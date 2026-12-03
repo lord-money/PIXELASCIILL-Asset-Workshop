@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#080d12" />
+  <meta name="description" content="PIXELASCIILL 3D voxel asset inspection workshop." />
+  <title>PIXELASCIILL · Asset Workshop</title>
+</head>
+<body class="workshop-body">
+  <main class="workshop">
+    <header class="topbar">
+      <a class="brand" href="./index.html" aria-label="PIXELASCIILL home"><span class="brand-mark">P</span><span>PIXELASCIILL</span></a>
+      <div class="topbar-tag">CREATOR LAB <span> / </span> ASSET 001</div>
+    </header>
+    <section class="heading">
+      <div><p class="eyebrow">VOXEL ASSET INSPECTOR</p><h1>Mature Oak <span>01</span></h1><p class="subheading">Inspect the tree before it enters the world.</p></div>
+      <div class="status"><i></i> ASSET LOADED</div>
+    </section>
+    <section class="workspace">
+      <div class="viewer-card">
+        <div class="viewer-toolbar">
+          <span class="view-label"><b></b> 3D VIEWPORT</span>
+          <div class="toolbar-actions">
+            <button type="button" data-action="grid" aria-pressed="true">GRID</button>
+            <button type="button" data-action="wireframe" aria-pressed="false">WIREFRAME</button>
+            <button type="button" data-action="reset">RESET VIEW</button>
+          </div>
+        </div>
+        <div class="preview-shell" id="preview-shell">
+          <canvas id="preview" aria-label="Interactive 3D oak tree preview"></canvas>
+          <pre id="ascii-preview" hidden aria-label="ASCII front view of the oak tree"></pre>
+          <div class="gesture-hint">DRAG TO ROTATE <span>·</span> PINCH TO ZOOM</div>
+          <div class="axis-label">X / Y / Z</div>
+        </div>
+        <div class="viewer-footer"><span>ORBIT CAMERA</span><span>REAL VOXEL GEOMETRY · NOT A SCREENSHOT</span></div>
+      </div>
+      <aside class="inspector">
+        <div class="panel-title">ASSET DETAILS <span>01</span></div>
+        <div class="detail-name">Mature Oak</div>
+        <div class="detail-id">tree.oak.001 · v1.0</div>
+        <div class="stats">
+          <div><small>VOXELS</small><strong id="voxel-count">—</strong></div>
+          <div><small>DIMENSIONS</small><strong id="dimensions">13 × 16 × 13</strong></div>
+        </div>
+        <div class="section-rule"></div>
+        <p class="section-label">MATERIALS</p>
+        <div id="materials" class="materials"></div>
+        <div class="section-rule"></div>
+        <p class="section-label">INSPECTION MODE</p>
+        <button class="mode-button active" data-action="3d" aria-pressed="true"><span>◇</span> 3D STRUCTURE <small>Orbit and inspect</small></button>
+        <button class="mode-button" data-action="ascii" aria-pressed="false"><span>▤</span> ASCII PREVIEW <small>Front-facing glyph view</small></button>
+        <div class="note"><b>WORKSHOP NOTE</b><p>This is a standalone asset preview. The native game will use the same asset definition when integration is completed.</p></div>
+      </aside>
+    </section>
+    <footer class="page-footer"><span>PIXELASCIILL ASSET WORKSHOP</span><span>BUILT FOR THE NATIVE C++ WORLD</span></footer>
+  </main>
+  <script type="module" src="/src/workshop.ts"></script>
+</body>
+</html>

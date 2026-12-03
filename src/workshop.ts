@@ -5,141 +5,130 @@ import './workshop.css';
 type MaterialName = 'bark' | 'heartwood' | 'leaf-dark' | 'leaf' | 'leaf-light';
 interface TreeVoxel { x:number; y:number; z:number; material:MaterialName }
 interface TreeAsset {
-  name:string;
-  asset_id:string;
-  version:number;
   dimensions:{x:number;y:number;z:number};
   materials:Record<MaterialName,{label:string;color:string}>;
   voxels:TreeVoxel[];
 }
-const canvas=document.querySelector<HTMLCanvasElement>('#preview')!;
-const shell=document.querySelector<HTMLDivElement>('#preview-shell')!;
-const asciiPanel=document.querySelector<HTMLPreElement>('#ascii-preview')!;
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.6));
-renderer.outputColorSpace=THREE.SRGBColorSpace;
-renderer.toneMapping=THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure=1.15;
-renderer.shadowMap.enabled=true;
-renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-const scene=new THREE.Scene();
-scene.background=new THREE.Color('#0c171c');
-scene.fog=new THREE.Fog('#0c171c',34,78);
-const camera=new THREE.PerspectiveCamera(42,1,.1,150);
-camera.position.set(19,15,22);
-const controls=new OrbitControls(camera,renderer.domElement);
-controls.enableDamping=true;
-controls.dampingFactor=.065;
-controls.target.set(0,7,0);
-controls.minDistance=6;
-controls.maxDistance=52;
-controls.maxPolarAngle=Math.PI*.49;
-scene.add(new THREE.HemisphereLight('#c8e4dc','#283526',2.0));
-const keyLight=new THREE.DirectionalLight('#fff0d4',3.1);
-keyLight.position.set(-12,22,13);
-keyLight.castShadow=true;
-keyLight.shadow.mapSize.set(1024,1024);
-keyLight.shadow.camera.left=-18;keyLight.shadow.camera.right=18;
-keyLight.shadow.camera.top=24;keyLight.shadow.camera.bottom=-8;
-scene.add(keyLight);
-const fillLight=new THREE.DirectionalLight('#8db8c9',.8);
-fillLight.position.set(13,8,-12);scene.add(fillLight);
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({color:'#18231f',roughness:1}));
-ground.rotation.x=-Math.PI/2;ground.position.y=-.54;ground.receiveShadow=true;scene.add(ground);
-const grid=new THREE.GridHelper(30,30,'#456052','#283c35');
-grid.position.y=-.525;scene.add(grid);
-const treeGroup=new THREE.Group();scene.add(treeGroup);
-const palette:Record<MaterialName,THREE.MeshStandardMaterial>={
- bark:new THREE.MeshStandardMaterial({color:'#795238',roughness:1}),
- heartwood:new THREE.MeshStandardMaterial({color:'#b17a45',roughness:.92}),
- 'leaf-dark':new THREE.MeshStandardMaterial({color:'#28583b',roughness:1}),
- leaf:new THREE.MeshStandardMaterial({color:'#3d8a4c',roughness:1}),
- 'leaf-light':new THREE.MeshStandardMaterial({color:'#82b95a',roughness:.95})
-};
-let wireframe=false;
-let asciiMode=false;
-let asset:TreeAsset;
-function makeAscii(data:TreeAsset):string{
- const minX=Math.min(...data.voxels.map(v=>v.x)),maxX=Math.max(...data.voxels.map(v=>v.x));
- const maxY=Math.max(...data.voxels.map(v=>v.y)),minY=Math.min(...data.voxels.map(v=>v.y));
- const view=new Map<string,TreeVoxel>();
- for(const voxel of data.voxels){const key=voxel.x+','+voxel.y;const previous=view.get(key);if(!previous||voxel.z>previous.z)view.set(key,voxel);}
- const glyph:Record<MaterialName,string>={bark:'▓',heartwood:'║','leaf-dark':'░',leaf:'▒','leaf-light':'*'};
- const rows:string[]=[];
- for(let y=maxY;y>=minY;y--){let line='';for(let x=minX;x<=maxX;x++){const voxel=view.get(x+','+y);line+=voxel?glyph[voxel.material]:' ';}rows.push(line.split('').map(ch=>ch===' '?'  ':ch+ch).join(''));}
- return rows.join('\n');
+
+const canvas = document.querySelector<HTMLCanvasElement>('#preview');
+if (!canvas) throw new Error('Missing preview canvas');
+
+const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.setClearColor(0x080d12, 1);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x080d12);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 150);
+camera.position.set(19, 15, 22);
+
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true;
+controls.dampingFactor = 0.07;
+controls.target.set(0, 7, 0);
+controls.minDistance = 6;
+controls.maxDistance = 52;
+controls.maxPolarAngle = Math.PI * 0.49;
+
+const vertexShader = `
+attribute vec3 aColor;
+attribute float aGlyph;
+uniform float uPointScale;
+varying vec3 vColor;
+flat varying int vGlyph;
+void main() {
+  vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
+  gl_Position = projectionMatrix * viewPosition;
+  gl_PointSize = clamp(uPointScale / max(1.0, -viewPosition.z), 2.0, 34.0);
+  vColor = aColor;
+  vGlyph = int(aGlyph + 0.5);
 }
-function populate(data:TreeAsset):void{
- treeGroup.clear();
- const geometry=new THREE.BoxGeometry(.96,.96,.96);
- const types:MaterialName[]=['bark','heartwood','leaf-dark','leaf','leaf-light'];
- for(const type of types){
-  const entries=data.voxels.filter(v=>v.material===type);
-  if(entries.length===0)continue;
-  const mesh=new THREE.InstancedMesh(geometry,palette[type],entries.length);
-  mesh.castShadow=true;mesh.receiveShadow=true;
-  const dummy=new THREE.Object3D();
-  entries.forEach((voxel,index)=>{
-   dummy.position.set(voxel.x,voxel.y,voxel.z);
-   dummy.updateMatrix();mesh.setMatrixAt(index,dummy.matrix);
-  });
-  mesh.instanceMatrix.needsUpdate=true;
-  treeGroup.add(mesh);
- }
+`;
+
+const fragmentShader = `
+precision highp float;
+varying vec3 vColor;
+flat varying int vGlyph;
+int glyphBits(int g, int r) {
+  if (g == 2) { int a[7]=int[7](0,4,0,0,4,0,0); return a[r]; }
+  if (g == 5) { int a[7]=int[7](10,21,10,21,10,21,10); return a[r]; }
+  if (g == 9) { int a[7]=int[7](0,0,0,31,0,0,0); return a[r]; }
+  if (g == 10) { int a[7]=int[7](4,4,4,4,4,4,4); return a[r]; }
+  return 0;
 }
-function setMode(mode:'3d'|'ascii'):void{
- asciiMode=mode==='ascii';
- canvas.hidden=asciiMode;
- asciiPanel.hidden=!asciiMode;
- shell.classList.toggle('ascii-mode',asciiMode);
- document.querySelectorAll<HTMLButtonElement>('[data-action="3d"],[data-action="ascii"]').forEach(button=>{
-  const active=button.dataset.action===mode;
-  button.classList.toggle('active',active);
-  button.setAttribute('aria-pressed',String(active));
- });
+void main() {
+  int x = clamp(int(gl_PointCoord.x * 5.0), 0, 4);
+  int y = clamp(int((1.0 - gl_PointCoord.y) * 7.0), 0, 6);
+  if (((glyphBits(vGlyph, y) >> (4-x)) & 1) == 0) discard;
+  gl_FragColor = vec4(vColor, 1.0);
 }
-function resize():void{
- const width=Math.max(1,shell.clientWidth),height=Math.max(1,shell.clientHeight);
- camera.aspect=width/height;camera.updateProjectionMatrix();
- renderer.setSize(width,height,false);
-}
-async function start():Promise<void>{
- const response=await fetch('./assets/trees/oak.json');
- if(!response.ok)throw new Error('Could not load the oak tree asset.');
- asset=await response.json() as TreeAsset;
- populate(asset);
- asciiPanel.textContent=makeAscii(asset);
- const counts=new Map<MaterialName,number>();
- for(const voxel of asset.voxels)counts.set(voxel.material,(counts.get(voxel.material)||0)+1);
- const count=document.querySelector<HTMLElement>('#voxel-count');
- if(count)count.textContent=asset.voxels.length.toLocaleString();
- const dimensions=document.querySelector<HTMLElement>('#dimensions');
- if(dimensions)dimensions.textContent=asset.dimensions.x+' × '+asset.dimensions.y+' × '+asset.dimensions.z;
- const materials=document.querySelector<HTMLElement>('#materials');
- if(materials)materials.innerHTML=(Object.keys(asset.materials) as MaterialName[]).map(type=>{
-  const item=asset.materials[type];return '<div class="material-row"><span class="swatch" style="background:'+item.color+'"></span>'+item.label+'<small>'+(counts.get(type)||0)+'</small></div>';
- }).join('');
- resize();
-}
-document.querySelector<HTMLButtonElement>('[data-action="grid"]')?.addEventListener('click',event=>{
- const button=event.currentTarget as HTMLButtonElement;grid.visible=!grid.visible;button.setAttribute('aria-pressed',String(grid.visible));
+`;
+
+const material = new THREE.ShaderMaterial({
+  vertexShader,
+  fragmentShader,
+  uniforms:{uPointScale:{value:560.0}},
+  transparent:true,
+  depthTest:true,
+  depthWrite:true
 });
-document.querySelector<HTMLButtonElement>('[data-action="wireframe"]')?.addEventListener('click',event=>{
- const button=event.currentTarget as HTMLButtonElement;wireframe=!wireframe;
- Object.values(palette).forEach(material=>material.wireframe=wireframe);
- button.setAttribute('aria-pressed',String(wireframe));
+
+function hash(x:number,y:number,z:number):number {
+  let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 1442695041);
+  n = Math.imul(n ^ (n >>> 13), 1274126177);
+  return (n ^ (n >>> 16)) >>> 0;
+}
+
+async function loadAsset():Promise<void> {
+  const response = await fetch('./assets/trees/oak.json');
+  if (!response.ok) throw new Error('Oak asset could not be loaded');
+  const asset = await response.json() as TreeAsset;
+
+  const positions:number[] = [];
+  const colors:number[] = [];
+  const glyphs:number[] = [];
+
+  for (const voxel of asset.voxels) {
+    const color = new THREE.Color(asset.materials[voxel.material].color);
+    positions.push(voxel.x, voxel.y, voxel.z);
+    colors.push(color.r, color.g, color.b);
+
+    const variation = hash(voxel.x, voxel.y, voxel.z);
+    let glyph = 5;
+    if (voxel.material === 'leaf-dark') glyph = variation % 4 === 0 ? 2 : 5;
+    else if (voxel.material === 'leaf-light') glyph = 5;
+    else if (voxel.material === 'bark') glyph = variation % 3 === 0 ? 10 : 5;
+    else if (voxel.material === 'heartwood') glyph = variation % 2 === 0 ? 10 : 9;
+    glyphs.push(glyph);
+  }
+
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('aGlyph', new THREE.Float32BufferAttribute(glyphs, 1));
+  geometry.computeBoundingSphere();
+
+  const tree = new THREE.Points(geometry, material);
+  tree.frustumCulled = true;
+  scene.add(tree);
+}
+
+function resize():void {
+  const width = Math.max(1, window.innerWidth);
+  const height = Math.max(1, window.innerHeight);
+  camera.aspect = width / height;
+  camera.updateProjectionMatrix();
+  renderer.setSize(width, height, false);
+}
+window.addEventListener('resize', resize, {passive:true});
+resize();
+
+loadAsset().catch(error => {
+  console.error(error);
+  document.body.dataset.error = 'asset-load-failed';
 });
-document.querySelector<HTMLButtonElement>('[data-action="reset"]')?.addEventListener('click',()=>{
- camera.position.set(19,15,22);controls.target.set(0,7,0);controls.update();
-});
-document.querySelector<HTMLButtonElement>('[data-action="3d"]')?.addEventListener('click',()=>setMode('3d'));
-document.querySelector<HTMLButtonElement>('[data-action="ascii"]')?.addEventListener('click',()=>setMode('ascii'));
-const observer=new ResizeObserver(resize);observer.observe(shell);
-renderer.setAnimationLoop(()=>{
- if(!asciiMode){controls.update();renderer.render(scene,camera);}
-});
-start().catch(error=>{
- const message=error instanceof Error?error.message:'Unknown asset loading error';
- const panel=document.querySelector<HTMLElement>('.status');if(panel)panel.textContent='LOAD ERROR';
- asciiPanel.hidden=false;asciiPanel.textContent=message;
+
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
 });

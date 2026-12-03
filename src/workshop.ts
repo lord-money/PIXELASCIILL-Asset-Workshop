@@ -19,15 +19,15 @@ renderer.setClearColor(0x080d12, 1);
 
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x080d12);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
-camera.position.set(22, 16, 26);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 150);
+camera.position.set(19, 15, 22);
 
 const controls = new OrbitControls(camera, canvas);
 controls.enableDamping = true;
 controls.dampingFactor = 0.07;
-controls.target.set(0, 8, 0);
+controls.target.set(0, 7, 0);
 controls.minDistance = 6;
-controls.maxDistance = 60;
+controls.maxDistance = 52;
 controls.maxPolarAngle = Math.PI * 0.49;
 
 const vertexShader = `
@@ -39,7 +39,7 @@ flat varying int vGlyph;
 void main() {
   vec4 viewPosition = modelViewMatrix * vec4(position, 1.0);
   gl_Position = projectionMatrix * viewPosition;
-  gl_PointSize = clamp(uPointScale / max(1.0, -viewPosition.z), 1.8, 28.0);
+  gl_PointSize = clamp(uPointScale / max(1.0, -viewPosition.z), 2.0, 34.0);
   vColor = aColor;
   vGlyph = int(aGlyph + 0.5);
 }
@@ -67,7 +67,7 @@ void main() {
 const material = new THREE.ShaderMaterial({
   vertexShader,
   fragmentShader,
-  uniforms:{uPointScale:{value:520.0}},
+  uniforms:{uPointScale:{value:560.0}},
   transparent:true,
   depthTest:true,
   depthWrite:true
@@ -80,12 +80,8 @@ function hash(x:number,y:number,z:number):number {
 }
 
 async function loadAsset():Promise<void> {
-  // Try hyper dense first, fallback to original
-  let response = await fetch('./assets/trees/hyper-oak.json');
-  if (!response.ok) {
-    response = await fetch('./assets/trees/oak.json');
-  }
-  if (!response.ok) throw new Error('Asset could not be loaded');
+  const response = await fetch('./assets/trees/oak.json');
+  if (!response.ok) throw new Error('Oak asset could not be loaded');
   const asset = await response.json() as TreeAsset;
 
   const positions:number[] = [];

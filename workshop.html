@@ -3,11 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#080d12" />
-  <title>PIXELASCIILL — Hyper Tree</title>
+  <meta name="theme-color" content="#000000" />
+  <title>hMASH STUDIO — Opening Intro Preview</title>
 </head>
 <body>
-  <canvas id="preview" aria-label="Interactive three-dimensional pure ASCII tree asset"></canvas>
+  <canvas id="preview" aria-label="Animated hMASH STUDIO opening intro screen"></canvas>
+  <div id="controls" aria-label="Intro playback controls">
+    <button id="replayBtn" type="button">Replay</button>
+    <button id="cycleBtn" type="button" title="Toggle fade-out exit transition">Full Intro</button>
+  </div>
   <script type="module" src="/src/workshop.ts"></script>
 </body>
 </html>

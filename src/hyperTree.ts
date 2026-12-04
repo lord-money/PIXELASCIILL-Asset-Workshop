@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 
-// 100% Pure 3D ASCII Tree — zero polygon meshes.
-// Optimized for smooth mobile WebGL performance via a pre-baked 5x7 ASCII DataTexture
-// atlas and balanced dual-layer volumetric packing with natural forest-green shadows.
+// 100% Pure 3D ASCII Ultra-Realistic Botanical Tree (Samanea / Rain-Tree Umbrella Architecture)
+// Zero polygon meshes — every root, bark fissure, sinuous branch, twig, foliage pad, and
+// drooping leaflet sprig is composed of tightly packed 3D ASCII characters rendered via
+// a 16-glyph 5x7 GPU DataTexture atlas with subtle real-time GPU wind sway.
 
 function createRng(seed: number): () => number {
   let s = seed >>> 0;
@@ -69,15 +70,17 @@ class AsciiCloudBuilder {
   colors: Float32Array;
   glyphs: Float32Array;
   sizes: Float32Array;
+  winds: Float32Array;
   count = 0;
   private cap: number;
 
-  constructor(initialCap = 180000) {
+  constructor(initialCap = 185000) {
     this.cap = initialCap;
     this.positions = new Float32Array(initialCap * 3);
     this.colors = new Float32Array(initialCap * 3);
     this.glyphs = new Float32Array(initialCap);
     this.sizes = new Float32Array(initialCap);
+    this.winds = new Float32Array(initialCap);
   }
 
   private ensure(extra: number): void {
@@ -92,6 +95,7 @@ class AsciiCloudBuilder {
     this.colors = grow(this.colors, 3);
     this.glyphs = grow(this.glyphs, 1);
     this.sizes = grow(this.sizes, 1);
+    this.winds = grow(this.winds, 1);
     this.cap = nextCap;
   }
 
@@ -103,7 +107,8 @@ class AsciiCloudBuilder {
     g: number,
     b: number,
     glyph: number,
-    worldSize: number
+    worldSize: number,
+    windWeight = 0
   ): void {
     this.ensure(1);
     const i3 = this.count * 3;
@@ -115,6 +120,7 @@ class AsciiCloudBuilder {
     this.colors[i3 + 2] = b;
     this.glyphs[this.count] = glyph;
     this.sizes[this.count] = worldSize;
+    this.winds[this.count] = windWeight;
     this.count++;
   }
 
@@ -136,27 +142,44 @@ class AsciiCloudBuilder {
       'aSize',
       new THREE.BufferAttribute(this.sizes.subarray(0, this.count), 1)
     );
+    geo.setAttribute(
+      'aWind',
+      new THREE.BufferAttribute(this.winds.subarray(0, this.count), 1)
+    );
     geo.computeBoundingSphere();
     return geo;
   }
 }
 
-// Natural bark palette (lifted shadow floor so crevices stay warm dark brown, never pitch black)
+// Photographic bark palette sampled from reference tree:
+// deep mahogany-espresso under-branches -> warm chestnut umber -> sunlit weathered ash-taupe ridges
 const BARK_STOPS: [number, number, number][] = [
-  [0.145, 0.095, 0.052], // deep espresso bark shadow
-  [0.235, 0.160, 0.092], // shadowed under-branch brown
-  [0.365, 0.265, 0.172], // mid warm umber
-  [0.535, 0.435, 0.325], // sunlit weathered bark ridge
-  [0.655, 0.555, 0.430], // bright bark highlight
+  [0.145, 0.088, 0.048], // deep mahogany fissure
+  [0.235, 0.148, 0.082], // shaded under-canopy branch
+  [0.365, 0.258, 0.162], // warm chestnut umber
+  [0.525, 0.425, 0.312], // sunlit weathered bark ridge
+  [0.665, 0.568, 0.442], // bright sunlit outer bark fiber
 ];
 
-// Natural foliage palette (lifted shadow floor so interior stays rich forest green, never black)
-const LEAF_STOPS: [number, number, number][] = [
-  [0.095, 0.215, 0.042], // deep shaded forest green (never black)
-  [0.155, 0.335, 0.062], // shaded lower bough
-  [0.265, 0.490, 0.102], // lush mid foliage green
-  [0.455, 0.665, 0.148], // sunlit bright green
-  [0.655, 0.815, 0.230], // top sunlit chartreuse leaf tips
+// Subtle lichen/moss accent for lower root crevices & upper branch crooks
+const MOSS_TINT: [number, number, number] = [0.24, 0.33, 0.14];
+
+// Warm sunlit botanical foliage ramp (olive-chartreuse crown highlights)
+const LEAF_WARM: [number, number, number][] = [
+  [0.088, 0.195, 0.036], // rich velvety pine-shadow underside
+  [0.155, 0.325, 0.056], // shaded lower foliage tier
+  [0.285, 0.505, 0.098], // vibrant botanical leaf green
+  [0.485, 0.685, 0.148], // sunlit lime-olive
+  [0.695, 0.845, 0.245], // warm sunlit chartreuse tips
+];
+
+// Cooler emerald botanical foliage ramp (adds micro-hue depth across overlapping boughs)
+const LEAF_COOL: [number, number, number][] = [
+  [0.068, 0.185, 0.045], // deep cool forest shadow
+  [0.128, 0.310, 0.072], // shaded emerald
+  [0.225, 0.475, 0.115], // lush emerald mid
+  [0.395, 0.635, 0.165], // bright sunlit spring green
+  [0.595, 0.785, 0.240], // crisp sunlit crown rim
 ];
 
 function sampleRamp(
@@ -174,9 +197,10 @@ function sampleRamp(
   out[2] = a[2] + (b[2] - a[2]) * f;
 }
 
-const SUN_X = -0.35;
-const SUN_Y = 0.86;
-const SUN_Z = 0.36;
+// Primary directional sunlight from upper-front-right matching reference trunk & canopy lighting
+const SUN_X = 0.42;
+const SUN_Y = 0.84;
+const SUN_Z = 0.34;
 const SUN_LEN = Math.hypot(SUN_X, SUN_Y, SUN_Z);
 const SX = SUN_X / SUN_LEN;
 const SY = SUN_Y / SUN_LEN;
@@ -192,6 +216,7 @@ interface AsciiTubeOptions {
   spacing: number;
   charSize: number;
   layers: number;
+  windWeight?: number;
 }
 
 function addAsciiTube(
@@ -205,13 +230,14 @@ function addAsciiTube(
     rEnd,
     isTrunk = false,
     darkness = 0,
-    furrowStrength = 0.12,
+    furrowStrength = 0.14,
     spacing,
     charSize,
     layers,
+    windWeight = 0,
   } = opts;
 
-  const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.45);
+  const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.48);
   const approxLen = curve.getLength();
   const steps = Math.max(6, Math.ceil(approxLen / spacing));
   const frames = curve.computeFrenetFrames(steps, false);
@@ -224,21 +250,25 @@ function addAsciiTube(
     const N = frames.normals[i];
     const B = frames.binormals[i];
 
-    let baseR = rStart * Math.pow(Math.max(0.03, rEnd / rStart), t);
+    // Natural smooth exponential taper + graceful buttress flare on trunk base
+    let baseR = rStart * Math.pow(Math.max(0.04, rEnd / rStart), t);
     if (isTrunk && t < 0.36) {
-      const flare = Math.pow(1 - t / 0.36, 2.15);
-      baseR *= 1 + flare * 0.54;
+      const flare = Math.pow(1 - t / 0.36, 2.35);
+      baseR *= 1 + flare * 0.62;
     }
 
     for (let layer = 0; layer < layers; layer++) {
-      const radialFrac = layer === 0 ? 1.0 : Math.max(0.55, 1.0 - layer * 0.28);
+      const radialFrac = layer === 0 ? 1.0 : Math.max(0.58, 1.0 - layer * 0.26);
       const layerR = baseR * radialFrac;
       const circum = 2 * Math.PI * layerR;
-      const ringCount = Math.max(5, Math.ceil(circum / (spacing * (layer === 0 ? 0.96 : 1.25))));
+      const ringCount = Math.max(
+        5,
+        Math.ceil(circum / (spacing * (layer === 0 ? 0.94 : 1.24)))
+      );
       const angleOffset = (i * 0.6180339 + layer * 0.37) * Math.PI * 2;
 
       for (let j = 0; j < ringCount; j++) {
-        const theta = angleOffset + (j / ringCount) * Math.PI * 2 + (rng() - 0.5) * 0.14;
+        const theta = angleOffset + (j / ringCount) * Math.PI * 2 + (rng() - 0.5) * 0.12;
         const cosT = Math.cos(theta);
         const sinT = Math.sin(theta);
 
@@ -247,60 +277,89 @@ function addAsciiTube(
         const rz = cosT * N.z + sinT * B.z;
 
         let r = layerR;
-        if (isTrunk && t < 0.40) {
-          const rootFade = Math.pow(1 - t / 0.40, 1.8);
+        let rootCrevice = 0;
+        if (isTrunk && t < 0.42) {
+          const rootFade = Math.pow(1 - t / 0.42, 1.85);
           const angleW = Math.atan2(rz, rx);
           const lobe =
             0.5 +
-            0.5 * Math.cos(angleW * 6.0 + 0.45) * 0.65 +
-            0.35 * Math.sin(angleW * 11.0 - 1.2);
+            0.5 * Math.cos(angleW * 6.0 + 0.35) * 0.68 +
+            0.32 * Math.sin(angleW * 11.0 - 0.9);
           r *= 1 + rootFade * lobe * 0.46;
+          rootCrevice = rootFade * (1 - lobe);
         }
 
-        const grain = fbm3(p.x * 2.3 + rx * 1.4, p.y * 0.9, p.z * 2.3 + rz * 1.4);
-        const ridge = Math.sin(theta * (isTrunk ? 15 : 8) + grain * 5.2) * 0.5 + 0.5;
+        // Deep longitudinal bark fissures (stretched vertically for realistic fibrous bark)
+        const grain = fbm3(p.x * 2.5 + rx * 1.5, p.y * 0.65, p.z * 2.5 + rz * 1.5);
+        const fineGrain = noise3(p.x * 6.0 + rx * 3.0, p.y * 1.4, p.z * 6.0 + rz * 3.0);
+        const ridge = Math.sin(theta * (isTrunk ? 16 : 9) + grain * 5.6) * 0.5 + 0.5;
+        const fissure = ridge * 0.72 + fineGrain * 0.28;
         const disp =
           layer === 0
-            ? (ridge - 0.5) * furrowStrength * r + (grain - 0.5) * 0.08 * r
-            : (rng() - 0.5) * 0.05 * r;
+            ? (fissure - 0.5) * furrowStrength * r + (grain - 0.5) * 0.08 * r
+            : (rng() - 0.5) * 0.04 * r;
         const finalR = Math.max(0.01, r + disp);
 
-        const jitter = spacing * 0.22;
+        const jitter = spacing * 0.20;
         const vx = p.x + rx * finalR + (rng() - 0.5) * jitter;
         const vy = p.y + ry * finalR + (rng() - 0.5) * jitter;
         const vz = p.z + rz * finalR + (rng() - 0.5) * jitter;
 
-        const canopyShadow = clamp((vy - 2.6) / 3.0, 0, 1);
+        // Warm sunlit right/front trunk vs cool shadowed left & dark espresso under-canopy branches
+        const canopyShadow = clamp((vy - 2.9) / 2.8, 0, 1);
         const sunDot = Math.max(0, rx * SX + ry * SY + rz * SZ);
+        const skyBounce = clamp(ry * 0.5 + 0.5, 0, 1);
         const coreDarken = layer * 0.12;
+
         const tone = clamp(
-          0.52 +
-            ridge * 0.24 +
-            grain * 0.20 -
-            canopyShadow * 0.40 -
-            darkness * 0.30 -
+          0.42 +
+            fissure * 0.28 +
+            sunDot * 0.32 +
+            skyBounce * 0.08 -
+            canopyShadow * 0.44 -
+            darkness * 0.34 -
+            rootCrevice * 0.22 -
             coreDarken +
-            sunDot * 0.22 +
-            (rng() - 0.5) * 0.07,
-          0.08,
+            (rng() - 0.5) * 0.06,
+          0.05,
           1
         );
 
         sampleRamp(BARK_STOPS, tone, rgb);
-        const groundAO = vy < 0.35 ? 0.86 + (vy / 0.35) * 0.14 : 1.0;
-        const shade = groundAO * (0.90 + 0.20 * sunDot);
 
+        // Subtle organic moss/lichen tinting tucked into lower root crevices & upper upward-facing branch backs
+        const mossNoise = noise3(vx * 1.8 + 4.1, vy * 1.8, vz * 1.8 - 2.7);
+        let mossMix = 0;
+        if (vy < 1.35 && rootCrevice > 0.25 && mossNoise > 0.56) {
+          mossMix = clamp((mossNoise - 0.56) * 1.15 * (1 - vy / 1.35), 0, 0.36);
+        } else if (vy > 3.0 && ry > 0.45 && mossNoise > 0.66) {
+          mossMix = clamp((mossNoise - 0.66) * 0.75, 0, 0.24);
+        }
+        if (mossMix > 0) {
+          rgb[0] = rgb[0] * (1 - mossMix) + MOSS_TINT[0] * mossMix;
+          rgb[1] = rgb[1] * (1 - mossMix) + MOSS_TINT[1] * mossMix;
+          rgb[2] = rgb[2] * (1 - mossMix) + MOSS_TINT[2] * mossMix;
+        }
+
+        const groundAO = vy < 0.32 ? 0.86 + (vy / 0.32) * 0.14 : 1.0;
+        const shade = groundAO * (0.88 + 0.24 * sunDot);
+
+        // Botanical bark ASCII glyphs:
+        // 7:'|' 12:'I' 6:'H' 3:'M' 1:'#' 13:'N' 11:':' 0:'@'
         let glyph: number;
         const gr = rng();
         if (layer > 0) {
           glyph = gr < 0.5 ? 0 : 1; // @ or #
-        } else if (ridge > 0.62) {
-          glyph = gr < 0.45 ? 7 : gr < 0.78 ? 6 : 3; // |, H, M
+        } else if (fissure > 0.68) {
+          glyph = gr < 0.36 ? 7 : gr < 0.68 ? 12 : gr < 0.88 ? 11 : 13; // |, I, :, N
+        } else if (fissure > 0.38) {
+          glyph = gr < 0.35 ? 6 : gr < 0.68 ? 3 : 13; // H, M, N
         } else {
-          glyph = gr < 0.35 ? 1 : gr < 0.68 ? 6 : gr < 0.88 ? 0 : 5; // #, H, @, &
+          glyph = gr < 0.45 ? 1 : gr < 0.78 ? 6 : 0; // #, H, @
         }
 
-        const sz = charSize * (layer === 0 ? 0.94 + rng() * 0.22 : 1.15 + rng() * 0.18);
+        const sz = charSize * (layer === 0 ? 0.92 + rng() * 0.22 : 1.14 + rng() * 0.16);
+        const wFactor = windWeight * t;
         cloud.push(
           vx,
           vy,
@@ -309,14 +368,15 @@ function addAsciiTube(
           clamp(rgb[1] * shade, 0, 1),
           clamp(rgb[2] * shade, 0, 1),
           glyph,
-          sz
+          sz,
+          wFactor
         );
       }
     }
   }
 }
 
-interface AsciiLobeOptions {
+interface FoliagePadOptions {
   cx: number;
   cy: number;
   cz: number;
@@ -325,13 +385,17 @@ interface AsciiLobeOptions {
   rz: number;
   pointCount: number;
   sunBias: number;
+  warmth: number;
   charSize: number;
   seedOffset: number;
 }
 
-function addAsciiFoliageLobe(
+// Sculpted flat-bottomed botanical foliage pad (Rain-Tree / Oak bough cushion)
+// Every individual pad gets its own top-lit sunlit crest + rich velvety forest-green underside
+// so overlapping pads create crisp, photographic 3D depth instead of smooth spheres.
+function addAsciiFoliagePad(
   cloud: AsciiCloudBuilder,
-  opts: AsciiLobeOptions,
+  opts: FoliagePadOptions,
   rng: () => number
 ): void {
   const {
@@ -343,11 +407,14 @@ function addAsciiFoliageLobe(
     rz,
     pointCount,
     sunBias,
+    warmth,
     charSize,
     seedOffset,
   } = opts;
 
-  const rgb: [number, number, number] = [0, 0, 0];
+  const rgbWarm: [number, number, number] = [0, 0, 0];
+  const rgbCool: [number, number, number] = [0, 0, 0];
+  const radialFromTrunk = Math.hypot(cx, cz);
 
   for (let i = 0; i < pointCount; i++) {
     const u = rng();
@@ -359,79 +426,81 @@ function addAsciiFoliageLobe(
     const dy = cosPhi;
     const dz = sinPhi * Math.sin(theta);
 
-    // Smart dual-shell distribution: 68% dense outer foliage + 32% lush inner backing
-    // (cuts wasted hidden overdraw in half while keeping 100% solid occlusion)
-    const layerRoll = rng();
-    let radScale: number;
-    let isOuter = false;
-    if (layerRoll < 0.68) {
-      radScale = 0.78 + rng() * 0.24;
-      isOuter = true;
-    } else {
-      radScale = 0.42 + rng() * 0.36;
-    }
+    // 70% outer sculpted foliage crust + 30% inner shaded backing for solid occlusion without lag
+    const isOuter = rng() < 0.70;
+    const radScale = isOuter ? 0.78 + rng() * 0.24 : 0.40 + rng() * 0.38;
 
+    // Flat-bottomed umbrella pad profile: underside compressed to 0.56 so tiers layer naturally
+    const yProfile = dy < 0 ? 0.56 : 1.05;
     const baseX = cx + dx * rx * radScale;
-    const baseY = cy + dy * ry * radScale * (dy < 0 ? 0.75 : 1.0);
+    const baseY = cy + dy * ry * radScale * yProfile;
     const baseZ = cz + dz * rz * radScale;
 
-    const billow = fbm3(baseX * 0.72 + seedOffset, baseY * 0.72, baseZ * 0.72 + seedOffset * 0.7);
-    const tuft = noise3(baseX * 2.7 + seedOffset * 1.9, baseY * 2.9, baseZ * 2.7 - seedOffset);
-    const disp = 0.78 + billow * 0.32 + (tuft - 0.5) * 0.24;
+    // Multi-frequency organic frond ruffling (breaks up spherical silhouette into leafy tufts)
+    const billow = fbm3(baseX * 0.85 + seedOffset, baseY * 0.95, baseZ * 0.85 + seedOffset * 0.7);
+    const frond = noise3(baseX * 3.1 + seedOffset * 1.7, baseY * 3.4, baseZ * 3.1 - seedOffset);
+    const edgeRuffle = isOuter ? (frond - 0.45) * 0.32 : 0;
+    const disp = 0.78 + billow * 0.30 + edgeRuffle;
 
     const vx = cx + (baseX - cx) * disp;
     const vy = cy + (baseY - cy) * disp;
     const vz = cz + (baseZ - cz) * disp;
 
     const nx = dx / rx;
-    const ny = dy / (ry * (dy < 0 ? 0.75 : 1.0));
+    const ny = dy / (ry * yProfile);
     const nz = dz / rz;
     const nLen = Math.hypot(nx, ny, nz) || 1;
     const sunDot = Math.max(0, (nx * SX + ny * SY + nz * SZ) / nLen);
 
-    const heightT = clamp((vy - 4.2) / 5.4, 0, 1);
-    const localTop = clamp(dy * 0.5 + 0.5, 0, 1);
+    // Per-pad local sculptural relief (bright crown crest, deep shaded underside) + global canopy height
+    const heightT = clamp((vy - 4.4) / 5.4, 0, 1);
+    const localTop = clamp(dy * 0.58 + 0.48, 0, 1);
     const radialAO = clamp((radScale - 0.25) / 0.75, 0.35, 1.0);
 
     let light =
-      heightT * 0.36 +
-      localTop * 0.30 +
-      sunDot * 0.26 +
-      (tuft - 0.45) * 0.16 +
+      localTop * 0.38 +
+      sunDot * 0.30 +
+      heightT * 0.24 +
+      (frond - 0.45) * 0.20 +
       sunBias +
-      (rng() - 0.5) * 0.08;
+      (rng() - 0.5) * 0.07;
 
-    light = clamp(light * (0.62 + 0.38 * radialAO), 0.06, 1.0);
-    sampleRamp(LEAF_STOPS, light, rgb);
-    const aoMult = 0.80 + 0.26 * radialAO;
+    light = clamp(light * (0.58 + 0.42 * radialAO), 0.04, 1.0);
 
+    // Blend between warm olive-chartreuse and cool emerald ramps per-pad + micro-noise
+    const warmMix = clamp(warmth + (billow - 0.5) * 0.45 + light * 0.22, 0, 1);
+    sampleRamp(LEAF_WARM, light, rgbWarm);
+    sampleRamp(LEAF_COOL, light, rgbCool);
+
+    const aoMult = 0.78 + 0.28 * radialAO;
+    const r = clamp((rgbCool[0] + (rgbWarm[0] - rgbCool[0]) * warmMix) * aoMult, 0, 1);
+    const g = clamp((rgbCool[1] + (rgbWarm[1] - rgbCool[1]) * warmMix) * aoMult, 0, 1);
+    const b = clamp((rgbCool[2] + (rgbWarm[2] - rgbCool[2]) * warmMix) * aoMult, 0, 1);
+
+    // 16-glyph botanical foliage selection:
+    // 0:'@' 1:'#' 2:'W' 3:'M' 4:'%' 5:'&' 8:'*' 9:'+' 10:'~' 14:'v' 15:'^'
     const gr = rng();
     let glyph: number;
     if (!isOuter) {
-      glyph = gr < 0.38 ? 0 : gr < 0.70 ? 1 : gr < 0.88 ? 2 : 3; // @ # W M
-    } else if (light > 0.72) {
-      glyph = gr < 0.26 ? 2 : gr < 0.50 ? 8 : gr < 0.72 ? 4 : gr < 0.88 ? 9 : 10; // W * % + ~
-    } else if (light > 0.40) {
-      glyph = gr < 0.25 ? 0 : gr < 0.50 ? 2 : gr < 0.72 ? 3 : gr < 0.88 ? 4 : 5; // @ W M % &
+      glyph = gr < 0.38 ? 0 : gr < 0.70 ? 1 : gr < 0.88 ? 2 : 3;
+    } else if (light > 0.74) {
+      glyph = gr < 0.24 ? 8 : gr < 0.46 ? 15 : gr < 0.66 ? 2 : gr < 0.84 ? 4 : 9; // * ^ W % +
+    } else if (light > 0.44) {
+      glyph = gr < 0.22 ? 2 : gr < 0.44 ? 0 : gr < 0.64 ? 3 : gr < 0.82 ? 4 : 10; // W @ M % ~
+    } else if (dy < -0.25) {
+      glyph = gr < 0.34 ? 14 : gr < 0.62 ? 1 : gr < 0.84 ? 5 : 0; // v # & @
     } else {
-      glyph = gr < 0.32 ? 1 : gr < 0.62 ? 0 : gr < 0.84 ? 5 : 3; // # @ & M
+      glyph = gr < 0.32 ? 1 : gr < 0.62 ? 0 : gr < 0.84 ? 5 : 3;
     }
 
-    const sz = charSize * (isOuter ? 0.90 + rng() * 0.30 : 1.18 + rng() * 0.28);
-    cloud.push(
-      vx,
-      vy,
-      vz,
-      clamp(rgb[0] * aoMult, 0, 1),
-      clamp(rgb[1] * aoMult, 0, 1),
-      clamp(rgb[2] * aoMult, 0, 1),
-      glyph,
-      sz
-    );
+    const sz = charSize * (isOuter ? 0.86 + rng() * 0.30 : 1.16 + rng() * 0.24);
+    const windW = clamp((radialFromTrunk * 0.14 + Math.max(0, vy - 4.0) * 0.12) * (isOuter ? 1.0 : 0.45), 0.1, 1.0);
+    cloud.push(vx, vy, vz, r, g, b, glyph, sz, windW);
   }
 }
 
-function addAsciiLeafSprig(
+// Delicate cascading compound-leaf frond tassels along outer umbrella rims & drooping skirts
+function addAsciiFrondSprig(
   cloud: AsciiCloudBuilder,
   ox: number,
   oy: number,
@@ -441,344 +510,356 @@ function addAsciiLeafSprig(
   dz: number,
   length: number,
   lightLevel: number,
+  warmth: number,
   charSize: number,
   rng: () => number
 ): void {
   const fdx = dx;
-  const fdy = dy - 0.32 - rng() * 0.22;
+  const fdy = dy - 0.38 - rng() * 0.28;
   const fdz = dz;
   const fLen = Math.hypot(fdx, fdy, fdz) || 1;
   const ux = fdx / fLen;
   const uy = fdy / fLen;
   const uz = fdz / fLen;
 
-  const rgb: [number, number, number] = [0, 0, 0];
+  const rgbWarm: [number, number, number] = [0, 0, 0];
+  const rgbCool: [number, number, number] = [0, 0, 0];
   const steps = 5 + Math.floor(rng() * 3);
 
   for (let s = 0; s < steps; s++) {
     const t = s / steps;
-    const spread = (1 - Math.abs(t - 0.45) * 1.4) * 0.13;
+    const archDroop = t * t * 0.18;
+    const spread = (1 - Math.abs(t - 0.45) * 1.35) * 0.12;
     const px = ox + ux * length * t + (rng() - 0.5) * spread;
-    const py = oy + uy * length * t - t * t * 0.12 + (rng() - 0.5) * spread;
+    const py = oy + uy * length * t - archDroop + (rng() - 0.5) * spread;
     const pz = oz + uz * length * t + (rng() - 0.5) * spread;
 
-    const tipLight = clamp(lightLevel + t * 0.14 + (rng() - 0.5) * 0.1, 0.12, 1);
-    sampleRamp(LEAF_STOPS, tipLight, rgb);
+    const tipLight = clamp(lightLevel + t * 0.16 + (rng() - 0.5) * 0.1, 0.10, 1);
+    sampleRamp(LEAF_WARM, tipLight, rgbWarm);
+    sampleRamp(LEAF_COOL, tipLight, rgbCool);
+    const wm = clamp(warmth + t * 0.2, 0, 1);
 
     const gr = rng();
     const glyph =
-      t > 0.65
-        ? gr < 0.4
-          ? 8
-          : gr < 0.72
-            ? 10
-            : 9
-        : gr < 0.35
+      t > 0.62
+        ? gr < 0.34
+          ? 14
+          : gr < 0.64
+            ? 8
+            : gr < 0.85
+              ? 10
+              : 9 // v * ~ +
+        : gr < 0.36
           ? 2
           : gr < 0.68
             ? 4
-            : 5;
+            : 5; // W % &
 
     cloud.push(
       px,
       py,
       pz,
-      rgb[0],
-      rgb[1],
-      rgb[2],
+      rgbCool[0] + (rgbWarm[0] - rgbCool[0]) * wm,
+      rgbCool[1] + (rgbWarm[1] - rgbCool[1]) * wm,
+      rgbCool[2] + (rgbWarm[2] - rgbCool[2]) * wm,
       glyph,
-      charSize * (0.76 + (1 - t * 0.32) * 0.26)
+      charSize * (0.72 + (1 - t * 0.35) * 0.28),
+      0.85 + t * 0.35
     );
   }
 }
 
-interface BranchTip {
+interface BranchNode {
   x: number;
   y: number;
   z: number;
+  level: number;
 }
 
-function buildAsciiSkeleton(cloud: AsciiCloudBuilder, rng: () => number): BranchTip[] {
-  const tips: BranchTip[] = [];
+// Builds a graceful, organic da Vinci hierarchical tree skeleton matching reference 8220.jpg:
+// Tall furrowed trunk -> sweeping buttress roots -> iconic low V-fork -> sinuous arching limbs -> fine dark twig lattice
+function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): BranchNode[] {
+  const leafAnchors: BranchNode[] = [];
 
-  // 1. Furrowed trunk (2 tight interlocking layers)
+  // 1. Tall, slightly curved furrowed main trunk (y = 0 -> 3.35)
   addAsciiTube(
     cloud,
     {
       points: [
         new THREE.Vector3(0.0, 0.0, 0.0),
-        new THREE.Vector3(0.04, 0.95, 0.02),
-        new THREE.Vector3(0.01, 2.15, -0.02),
-        new THREE.Vector3(-0.04, 3.35, 0.0),
+        new THREE.Vector3(0.05, 1.05, 0.02),
+        new THREE.Vector3(0.02, 2.20, -0.02),
+        new THREE.Vector3(-0.04, 3.35, 0.01),
       ],
-      rStart: 0.72,
-      rEnd: 0.48,
+      rStart: 0.64,
+      rEnd: 0.42,
       isTrunk: true,
       darkness: 0.0,
-      furrowStrength: 0.15,
-      spacing: 0.082,
-      charSize: 0.135,
+      furrowStrength: 0.17,
+      spacing: 0.078,
+      charSize: 0.128,
       layers: 2,
     },
     rng
   );
 
-  // Close off bottom root plate cleanly with warm earth/bark ASCII characters so underside isn't a dark hole
+  // Grounded root collar cap so bottom view is clean warm bark/earth
   const rgb: [number, number, number] = [0, 0, 0];
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 360; i++) {
     const a = rng() * Math.PI * 2;
-    const rad = Math.sqrt(rng()) * 1.05;
-    const x = Math.cos(a) * rad;
-    const z = Math.sin(a) * rad;
-    const y = 0.02 + rng() * 0.12;
-    sampleRamp(BARK_STOPS, 0.22 + rng() * 0.25, rgb);
-    cloud.push(x, y, z, rgb[0], rgb[1], rgb[2], rng() < 0.5 ? 1 : 0, 0.14);
+    const rad = Math.sqrt(rng()) * 0.92;
+    sampleRamp(BARK_STOPS, 0.20 + rng() * 0.26, rgb);
+    cloud.push(
+      Math.cos(a) * rad,
+      0.02 + rng() * 0.09,
+      Math.sin(a) * rad,
+      rgb[0],
+      rgb[1],
+      rgb[2],
+      rng() < 0.5 ? 1 : 6,
+      0.13,
+      0
+    );
   }
 
-  // 2. 7 flared 360° buttress roots
+  // 2. 7 sweeping, graceful buttress roots hugging the ground seamlessly (matching 8220.jpg)
   const rootCount = 7;
   for (let i = 0; i < rootCount; i++) {
-    const angle = (i / rootCount) * Math.PI * 2 + (rng() - 0.5) * 0.32;
-    const reach = 1.28 + rng() * 0.48;
+    const angle = (i / rootCount) * Math.PI * 2 + (rng() - 0.5) * 0.28;
+    const reach = 1.15 + rng() * 0.46;
     const cosA = Math.cos(angle);
     const sinA = Math.sin(angle);
-    const bend = (rng() - 0.5) * 0.25;
+    const curveSide = (rng() - 0.5) * 0.26;
     addAsciiTube(
       cloud,
       {
         points: [
-          new THREE.Vector3(cosA * 0.34, 1.05 + rng() * 0.25, sinA * 0.34),
-          new THREE.Vector3(
-            cosA * (reach * 0.52) - sinA * bend,
-            0.34,
-            sinA * (reach * 0.52) + cosA * bend
-          ),
-          new THREE.Vector3(cosA * reach, 0.04, sinA * reach),
+          new THREE.Vector3(cosA * 0.24, 1.38 + rng() * 0.25, sinA * 0.24),
+          new THREE.Vector3(cosA * 0.52 - sinA * curveSide * 0.4, 0.52, sinA * 0.52 + cosA * curveSide * 0.4),
+          new THREE.Vector3(cosA * (reach * 0.78) - sinA * curveSide, 0.14, sinA * (reach * 0.78) + cosA * curveSide),
+          new THREE.Vector3(cosA * reach, 0.02, sinA * reach),
         ],
-        rStart: 0.32 + rng() * 0.08,
-        rEnd: 0.075,
-        darkness: 0.08,
-        furrowStrength: 0.12,
-        spacing: 0.085,
-        charSize: 0.13,
+        rStart: 0.28 + rng() * 0.06,
+        rEnd: 0.045,
+        darkness: 0.06,
+        furrowStrength: 0.14,
+        spacing: 0.080,
+        charSize: 0.122,
         layers: 2,
       },
       rng
     );
   }
 
-  // 3. Exposed 360° dark-umber primary boughs
-  const primaryPaths: { pts: [number, number, number][]; r0: number; r1: number }[] = [
+  // 3. Iconic Primary V-Fork & 360° Sinuous Arched Boughs (da Vinci pipe taper: slender & graceful!)
+  const mainBoughs: { pts: [number, number, number][]; r0: number; r1: number }[] = [
+    // Iconic left arm of V-fork curving wide left & arching gracefully upward
     {
       pts: [
-        [-0.08, 2.75, 0.04],
-        [-0.95, 3.85, 0.24],
-        [-2.45, 4.75, 0.42],
-        [-4.15, 5.25, 0.38],
-        [-5.15, 5.45, 0.22],
-      ],
-      r0: 0.34,
-      r1: 0.085,
-    },
-    {
-      pts: [
-        [-0.06, 2.95, -0.02],
-        [-0.78, 4.35, -0.18],
-        [-1.85, 5.85, -0.22],
-        [-3.05, 7.15, -0.12],
-      ],
-      r0: 0.36,
-      r1: 0.095,
-    },
-    {
-      pts: [
-        [0.02, 3.15, 0.02],
-        [0.18, 4.75, 0.12],
-        [0.42, 6.45, 0.06],
-        [0.55, 8.05, -0.05],
-      ],
-      r0: 0.34,
-      r1: 0.09,
-    },
-    {
-      pts: [
-        [0.12, 3.25, 0.06],
-        [1.45, 4.15, 0.22],
-        [3.15, 4.85, 0.32],
-        [4.65, 5.35, 0.18],
-        [5.35, 5.55, 0.05],
-      ],
-      r0: 0.33,
-      r1: 0.08,
-    },
-    {
-      pts: [
-        [0.10, 3.20, -0.06],
-        [1.15, 4.65, -0.25],
-        [2.35, 6.15, -0.32],
-        [3.45, 7.25, -0.22],
+        [-0.08, 2.72, 0.02],
+        [-0.85, 3.85, 0.14],
+        [-2.25, 4.78, 0.34],
+        [-4.05, 5.15, 0.28],
+        [-5.45, 5.18, 0.14],
       ],
       r0: 0.30,
-      r1: 0.085,
+      r1: 0.055,
     },
+    // Left-upper ascending sinuous bough
     {
       pts: [
-        [0.04, 3.10, 0.12],
-        [0.45, 4.35, 1.35],
-        [0.85, 5.45, 2.85],
-        [1.15, 6.25, 4.05],
+        [-0.06, 3.05, -0.02],
+        [-0.65, 4.55, -0.15],
+        [-1.65, 6.05, -0.24],
+        [-2.95, 7.25, -0.14],
       ],
       r0: 0.28,
-      r1: 0.08,
+      r1: 0.060,
     },
+    // Iconic right arm of V-fork sweeping long and gracefully to the far right under canopy
     {
       pts: [
-        [-0.08, 3.05, 0.10],
-        [-1.05, 4.25, 1.25],
-        [-2.25, 5.35, 2.55],
-        [-3.15, 6.15, 3.45],
+        [0.08, 3.12, 0.04],
+        [1.15, 4.02, 0.18],
+        [2.75, 4.68, 0.26],
+        [4.45, 5.22, 0.16],
+        [5.65, 5.38, 0.04],
+      ],
+      r0: 0.29,
+      r1: 0.055,
+    },
+    // Central-right leader rising into the upper crown
+    {
+      pts: [
+        [0.04, 3.18, -0.02],
+        [0.32, 4.75, 0.08],
+        [0.85, 6.35, -0.05],
+        [1.45, 7.85, -0.10],
       ],
       r0: 0.27,
-      r1: 0.075,
+      r1: 0.058,
     },
+    // Front-reaching 3D umbrella bough
     {
       pts: [
-        [-0.06, 3.12, -0.10],
-        [-1.15, 4.35, -1.35],
-        [-2.45, 5.45, -2.75],
-        [-3.35, 6.25, -3.65],
+        [0.02, 3.08, 0.08],
+        [0.42, 4.25, 1.35],
+        [0.85, 5.22, 2.95],
+        [1.15, 5.88, 4.35],
       ],
-      r0: 0.28,
-      r1: 0.075,
+      r0: 0.24,
+      r1: 0.052,
     },
+    // Front-left 3D bough
     {
       pts: [
-        [0.08, 3.15, -0.10],
-        [1.15, 4.35, -1.35],
-        [2.35, 5.45, -2.65],
-        [3.35, 6.25, -3.65],
+        [-0.06, 3.02, 0.08],
+        [-1.05, 4.18, 1.25],
+        [-2.25, 5.18, 2.65],
+        [-3.25, 5.82, 3.75],
       ],
-      r0: 0.28,
-      r1: 0.075,
+      r0: 0.23,
+      r1: 0.050,
     },
+    // Back-left 3D bough
     {
       pts: [
-        [0.0, 3.20, -0.12],
-        [-0.25, 4.65, -1.45],
-        [-0.45, 6.15, -2.85],
-        [-0.65, 7.25, -3.75],
+        [-0.05, 3.10, -0.08],
+        [-1.12, 4.28, -1.32],
+        [-2.38, 5.28, -2.78],
+        [-3.45, 5.95, -3.85],
       ],
-      r0: 0.26,
-      r1: 0.075,
+      r0: 0.24,
+      r1: 0.052,
+    },
+    // Back-right 3D bough
+    {
+      pts: [
+        [0.06, 3.14, -0.08],
+        [1.15, 4.28, -1.32],
+        [2.42, 5.28, -2.72],
+        [3.48, 5.95, -3.82],
+      ],
+      r0: 0.24,
+      r1: 0.052,
     },
   ];
 
-  for (const primary of primaryPaths) {
-    const vecs = primary.pts.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+  for (const bough of mainBoughs) {
+    const vecs = bough.pts.map(([x, y, z]) => new THREE.Vector3(x, y, z));
     addAsciiTube(
       cloud,
       {
         points: vecs,
-        rStart: primary.r0,
-        rEnd: primary.r1,
-        darkness: 0.24,
-        furrowStrength: 0.10,
-        spacing: 0.088,
-        charSize: 0.13,
+        rStart: bough.r0,
+        rEnd: bough.r1,
+        darkness: 0.26,
+        furrowStrength: 0.11,
+        spacing: 0.084,
+        charSize: 0.122,
         layers: 2,
+        windWeight: 0.06,
       },
       rng
     );
 
     const curve = new THREE.CatmullRomCurve3(vecs);
-    const endPos = vecs[vecs.length - 1];
-    tips.push({ x: endPos.x, y: endPos.y, z: endPos.z });
+    const tip = vecs[vecs.length - 1];
+    leafAnchors.push({ x: tip.x, y: tip.y, z: tip.z, level: 1 });
 
-    const secCount = 4 + Math.floor(rng() * 2);
+    // Secondary slender sinuous branches forking organically along each primary bough
+    const secCount = 5;
     for (let s = 0; s < secCount; s++) {
-      const t = 0.34 + (s / secCount) * 0.62;
+      const t = 0.28 + (s / secCount) * 0.66;
       const start = curve.getPointAt(t);
       const tangent = curve.getTangentAt(t);
-      const rSec0 = THREE.MathUtils.lerp(primary.r0, primary.r1, t) * 0.66;
-      const rSec1 = Math.max(0.036, rSec0 * 0.36);
+      const parentR = THREE.MathUtils.lerp(bough.r0, bough.r1, t);
+      const rSec0 = parentR * 0.62;
+      const rSec1 = Math.max(0.026, rSec0 * 0.34);
 
-      const sideAngle = (s % 2 === 0 ? 1 : -1) * (0.48 + rng() * 0.55);
+      const sideAngle = (s % 2 === 0 ? 1 : -1) * (0.46 + rng() * 0.52);
       const outDir = tangent
         .clone()
         .applyAxisAngle(new THREE.Vector3(0, 1, 0), sideAngle);
-      outDir.y = clamp(outDir.y + 0.25 + rng() * 0.35, 0.12, 0.85);
+      outDir.y = clamp(outDir.y + 0.18 + rng() * 0.32, 0.06, 0.78);
       outDir.normalize();
 
-      const len = 1.35 + rng() * 1.15;
-      const mid = start
+      const len = 1.45 + rng() * 1.15;
+      const mid1 = start
         .clone()
-        .addScaledVector(outDir, len * 0.52)
-        .add(new THREE.Vector3((rng() - 0.5) * 0.35, 0.18 + rng() * 0.22, (rng() - 0.5) * 0.35));
+        .addScaledVector(outDir, len * 0.38)
+        .add(new THREE.Vector3((rng() - 0.5) * 0.32, 0.20 + rng() * 0.18, (rng() - 0.5) * 0.32));
+      const mid2 = start
+        .clone()
+        .addScaledVector(outDir, len * 0.74)
+        .add(new THREE.Vector3((rng() - 0.5) * 0.38, 0.26 + rng() * 0.22, (rng() - 0.5) * 0.38));
       const end = start
         .clone()
         .addScaledVector(outDir, len)
-        .add(new THREE.Vector3((rng() - 0.5) * 0.45, 0.15 + rng() * 0.3, (rng() - 0.5) * 0.45));
+        .add(new THREE.Vector3((rng() - 0.5) * 0.42, 0.18 + rng() * 0.24, (rng() - 0.5) * 0.42));
 
       addAsciiTube(
         cloud,
         {
-          points: [start, mid, end],
+          points: [start, mid1, mid2, end],
           rStart: rSec0,
           rEnd: rSec1,
-          darkness: 0.42,
+          darkness: 0.46,
           furrowStrength: 0.06,
-          spacing: 0.095,
-          charSize: 0.12,
+          spacing: 0.090,
+          charSize: 0.112,
           layers: 1,
+          windWeight: 0.12,
         },
         rng
       );
-      tips.push({ x: end.x, y: end.y, z: end.z });
+      leafAnchors.push({ x: end.x, y: end.y, z: end.z, level: 2 });
 
-      const twigCount = 2;
+      // Fine dark-espresso tertiary twigs forming the delicate lace visible under the canopy
+      const twigCount = 2 + (s > 1 ? 1 : 0);
       for (let tw = 0; tw < twigCount; tw++) {
-        const twT = 0.48 + tw * 0.26;
-        const twStart = new THREE.Vector3().lerpVectors(mid, end, twT);
+        const twStart = tw === 0 ? mid1.clone() : mid2.clone();
         const twDir = outDir
           .clone()
-          .applyAxisAngle(new THREE.Vector3(0, 1, 0), (rng() - 0.5) * 1.35);
-        twDir.y = clamp(twDir.y + 0.28 + rng() * 0.35, 0.05, 0.9);
+          .applyAxisAngle(new THREE.Vector3(0, 1, 0), (rng() - 0.5) * 1.45);
+        twDir.y = clamp(twDir.y + 0.24 + rng() * 0.34, 0.02, 0.88);
         twDir.normalize();
-        const twLen = 0.72 + rng() * 0.65;
-        const twMid = twStart.clone().addScaledVector(twDir, twLen * 0.55);
-        twMid.y += 0.12;
+        const twLen = 0.78 + rng() * 0.68;
+        const twMid = twStart.clone().addScaledVector(twDir, twLen * 0.52);
+        twMid.y += 0.14;
         const twEnd = twStart.clone().addScaledVector(twDir, twLen);
 
         addAsciiTube(
           cloud,
           {
             points: [twStart, twMid, twEnd],
-            rStart: rSec1 * 0.78,
-            rEnd: 0.024,
-            darkness: 0.52,
-            furrowStrength: 0.03,
-            spacing: 0.095,
-            charSize: 0.105,
+            rStart: rSec1 * 0.76,
+            rEnd: 0.018,
+            darkness: 0.58,
+            furrowStrength: 0.02,
+            spacing: 0.092,
+            charSize: 0.098,
             layers: 1,
+            windWeight: 0.22,
           },
           rng
         );
-        tips.push({ x: twEnd.x, y: twEnd.y, z: twEnd.z });
+        leafAnchors.push({ x: twEnd.x, y: twEnd.y, z: twEnd.z, level: 3 });
       }
     }
   }
 
-  return tips;
+  return leafAnchors;
 }
 
-function buildAsciiCanopy(
+function buildBotanicalCanopy(
   cloud: AsciiCloudBuilder,
-  tips: BranchTip[],
+  anchors: BranchNode[],
   rng: () => number
 ): void {
-  // All mounds are natural lush foliage — NO pitch-black interior blobs!
-  // Includes central crown-filler domes so the top view is 100% seamless sunlit green.
-  const heroMounds: {
+  // Sculpted umbrella dome built from layered, flat-bottomed foliage pads
+  // Wide Rain-Tree / Oak silhouette matching 8220.jpg with sunlit tiered mounds & delicate drooping skirts
+  const umbrellaPads: {
     x: number;
     y: number;
     z: number;
@@ -786,55 +867,56 @@ function buildAsciiCanopy(
     ry: number;
     rz: number;
     sunBias: number;
+    warmth: number;
   }[] = [
-    // Lush mid-shaded interior support foliage (natural deep moss green, NOT black)
-    { x: 0.0, y: 6.95, z: 0.0, rx: 3.1, ry: 1.35, rz: 2.8, sunBias: -0.10 },
-    { x: -1.75, y: 6.45, z: 0.2, rx: 2.2, ry: 1.15, rz: 2.0, sunBias: -0.08 },
-    { x: 1.85, y: 6.40, z: 0.1, rx: 2.2, ry: 1.15, rz: 2.0, sunBias: -0.08 },
+    // Inner shaded mid-canopy pads (natural deep moss-emerald, bridges crown without any black blobs)
+    { x: 0.0, y: 7.05, z: 0.0, rx: 2.85, ry: 1.05, rz: 2.65, sunBias: -0.10, warmth: 0.35 },
+    { x: -1.85, y: 6.55, z: 0.25, rx: 2.15, ry: 0.92, rz: 1.95, sunBias: -0.08, warmth: 0.38 },
+    { x: 1.95, y: 6.50, z: 0.15, rx: 2.15, ry: 0.92, rz: 1.95, sunBias: -0.08, warmth: 0.42 },
 
-    // Central crown cap + sunlit top billowing domes (eliminates top-view holes completely)
-    { x: 0.15, y: 8.85, z: 0.05, rx: 1.85, ry: 1.05, rz: 1.75, sunBias: 0.20 },
-    { x: -0.65, y: 8.95, z: 0.25, rx: 1.70, ry: 1.05, rz: 1.60, sunBias: 0.18 },
-    { x: 1.25, y: 8.70, z: -0.15, rx: 1.65, ry: 1.02, rz: 1.55, sunBias: 0.16 },
-    { x: 1.10, y: 8.35, z: 1.15, rx: 1.55, ry: 0.95, rz: 1.45, sunBias: 0.14 },
-    { x: -2.15, y: 8.35, z: -0.2, rx: 1.65, ry: 0.98, rz: 1.55, sunBias: 0.14 },
-    { x: 2.55, y: 8.05, z: 0.25, rx: 1.60, ry: 0.95, rz: 1.55, sunBias: 0.12 },
-    { x: 0.15, y: 8.60, z: 1.60, rx: 1.60, ry: 0.95, rz: 1.50, sunBias: 0.14 },
-    { x: -0.25, y: 8.50, z: -1.65, rx: 1.70, ry: 0.98, rz: 1.55, sunBias: 0.10 },
+    // High sunlit crown crest (tiered overlapping pillows — zero top-view gaps!)
+    { x: -0.45, y: 9.05, z: 0.10, rx: 1.75, ry: 0.88, rz: 1.65, sunBias: 0.22, warmth: 0.72 },
+    { x: 1.15, y: 8.85, z: -0.15, rx: 1.68, ry: 0.85, rz: 1.58, sunBias: 0.20, warmth: 0.75 },
+    { x: -1.95, y: 8.55, z: -0.15, rx: 1.65, ry: 0.82, rz: 1.55, sunBias: 0.16, warmth: 0.62 },
+    { x: 2.45, y: 8.25, z: 0.22, rx: 1.62, ry: 0.80, rz: 1.52, sunBias: 0.16, warmth: 0.68 },
+    { x: 0.25, y: 8.72, z: 1.55, rx: 1.68, ry: 0.82, rz: 1.55, sunBias: 0.18, warmth: 0.70 },
+    { x: -0.25, y: 8.65, z: -1.62, rx: 1.72, ry: 0.84, rz: 1.58, sunBias: 0.12, warmth: 0.54 },
+    { x: 1.15, y: 8.38, z: 1.25, rx: 1.55, ry: 0.78, rz: 1.48, sunBias: 0.15, warmth: 0.65 },
+    { x: -1.35, y: 8.35, z: 1.35, rx: 1.55, ry: 0.78, rz: 1.48, sunBias: 0.14, warmth: 0.58 },
 
-    // Upper-mid 360° umbrella shoulders
-    { x: -3.55, y: 7.45, z: 0.35, rx: 1.65, ry: 0.98, rz: 1.55, sunBias: 0.08 },
-    { x: -3.15, y: 7.35, z: -1.55, rx: 1.55, ry: 0.95, rz: 1.5, sunBias: 0.04 },
-    { x: -2.95, y: 7.25, z: 1.85, rx: 1.5, ry: 0.92, rz: 1.45, sunBias: 0.08 },
-    { x: 3.75, y: 7.15, z: 0.3, rx: 1.65, ry: 0.95, rz: 1.55, sunBias: 0.06 },
-    { x: 3.25, y: 7.1, z: -1.65, rx: 1.55, ry: 0.92, rz: 1.5, sunBias: 0.02 },
-    { x: 3.05, y: 7.05, z: 1.85, rx: 1.5, ry: 0.9, rz: 1.45, sunBias: 0.06 },
-    { x: 0.25, y: 7.55, z: 3.05, rx: 1.75, ry: 0.98, rz: 1.55, sunBias: 0.08 },
-    { x: -0.35, y: 7.5, z: -3.15, rx: 1.8, ry: 0.98, rz: 1.55, sunBias: 0.03 },
+    // Mid-tier 360° umbrella shoulders
+    { x: -3.45, y: 7.55, z: 0.35, rx: 1.72, ry: 0.82, rz: 1.60, sunBias: 0.10, warmth: 0.55 },
+    { x: -3.05, y: 7.45, z: -1.55, rx: 1.62, ry: 0.80, rz: 1.55, sunBias: 0.05, warmth: 0.45 },
+    { x: -2.85, y: 7.38, z: 1.85, rx: 1.58, ry: 0.78, rz: 1.50, sunBias: 0.10, warmth: 0.58 },
+    { x: 3.68, y: 7.32, z: 0.28, rx: 1.72, ry: 0.80, rz: 1.60, sunBias: 0.10, warmth: 0.66 },
+    { x: 3.22, y: 7.25, z: -1.62, rx: 1.62, ry: 0.78, rz: 1.55, sunBias: 0.04, warmth: 0.48 },
+    { x: 3.05, y: 7.22, z: 1.82, rx: 1.58, ry: 0.78, rz: 1.50, sunBias: 0.10, warmth: 0.62 },
+    { x: 0.25, y: 7.65, z: 3.08, rx: 1.80, ry: 0.82, rz: 1.58, sunBias: 0.10, warmth: 0.62 },
+    { x: -0.35, y: 7.60, z: -3.15, rx: 1.82, ry: 0.82, rz: 1.58, sunBias: 0.04, warmth: 0.46 },
 
-    // Wide sweeping umbrella wings & drooping skirt tufts
-    { x: -4.85, y: 6.15, z: 0.45, rx: 1.45, ry: 0.85, rz: 1.35, sunBias: 0.04 },
-    { x: -5.35, y: 5.35, z: 0.25, rx: 1.15, ry: 0.68, rz: 1.1, sunBias: -0.02 },
-    { x: -4.25, y: 5.85, z: 2.05, rx: 1.35, ry: 0.8, rz: 1.3, sunBias: 0.02 },
-    { x: -4.35, y: 5.9, z: -1.85, rx: 1.35, ry: 0.8, rz: 1.3, sunBias: -0.02 },
-    { x: 4.95, y: 6.05, z: 0.3, rx: 1.45, ry: 0.84, rz: 1.35, sunBias: 0.04 },
-    { x: 5.55, y: 5.45, z: 0.1, rx: 1.15, ry: 0.68, rz: 1.1, sunBias: 0.0 },
-    { x: 4.25, y: 5.85, z: 2.15, rx: 1.35, ry: 0.78, rz: 1.3, sunBias: 0.02 },
-    { x: 4.35, y: 5.85, z: -2.05, rx: 1.35, ry: 0.78, rz: 1.3, sunBias: -0.02 },
-    { x: 0.65, y: 6.35, z: 4.25, rx: 1.55, ry: 0.85, rz: 1.35, sunBias: 0.04 },
-    { x: -1.55, y: 6.25, z: 3.85, rx: 1.45, ry: 0.82, rz: 1.3, sunBias: 0.04 },
-    { x: 2.45, y: 6.15, z: 3.65, rx: 1.4, ry: 0.8, rz: 1.25, sunBias: 0.02 },
-    { x: -0.45, y: 6.35, z: -4.25, rx: 1.55, ry: 0.85, rz: 1.35, sunBias: -0.02 },
-    { x: -2.45, y: 6.15, z: -3.65, rx: 1.4, ry: 0.8, rz: 1.25, sunBias: -0.03 },
-    { x: 2.25, y: 6.15, z: -3.75, rx: 1.4, ry: 0.8, rz: 1.25, sunBias: -0.03 },
+    // Wide sweeping outer umbrella wings & graceful drooping rim pads (matches 8220.jpg silhouette!)
+    { x: -4.95, y: 6.25, z: 0.42, rx: 1.55, ry: 0.72, rz: 1.42, sunBias: 0.06, warmth: 0.52 },
+    { x: -5.68, y: 5.45, z: 0.20, rx: 1.25, ry: 0.58, rz: 1.15, sunBias: 0.02, warmth: 0.48 },
+    { x: -4.35, y: 5.95, z: 2.10, rx: 1.42, ry: 0.68, rz: 1.35, sunBias: 0.04, warmth: 0.54 },
+    { x: -4.42, y: 6.02, z: -1.92, rx: 1.42, ry: 0.68, rz: 1.35, sunBias: -0.01, warmth: 0.42 },
+    { x: 5.05, y: 6.18, z: 0.28, rx: 1.55, ry: 0.72, rz: 1.42, sunBias: 0.08, warmth: 0.64 },
+    { x: 5.82, y: 5.52, z: 0.08, rx: 1.28, ry: 0.58, rz: 1.15, sunBias: 0.05, warmth: 0.62 },
+    { x: 4.35, y: 5.98, z: 2.18, rx: 1.42, ry: 0.66, rz: 1.35, sunBias: 0.06, warmth: 0.58 },
+    { x: 4.42, y: 6.00, z: -2.08, rx: 1.42, ry: 0.66, rz: 1.35, sunBias: 0.0, warmth: 0.46 },
+    { x: 0.65, y: 6.42, z: 4.35, rx: 1.62, ry: 0.72, rz: 1.40, sunBias: 0.06, warmth: 0.58 },
+    { x: -1.58, y: 6.32, z: 3.92, rx: 1.52, ry: 0.70, rz: 1.35, sunBias: 0.05, warmth: 0.54 },
+    { x: 2.52, y: 6.25, z: 3.72, rx: 1.48, ry: 0.68, rz: 1.30, sunBias: 0.06, warmth: 0.58 },
+    { x: -0.45, y: 6.42, z: -4.35, rx: 1.62, ry: 0.72, rz: 1.40, sunBias: -0.01, warmth: 0.44 },
+    { x: -2.52, y: 6.25, z: -3.72, rx: 1.48, ry: 0.68, rz: 1.30, sunBias: -0.02, warmth: 0.42 },
+    { x: 2.32, y: 6.25, z: -3.82, rx: 1.48, ry: 0.68, rz: 1.30, sunBias: -0.02, warmth: 0.44 },
   ];
 
-  for (let i = 0; i < heroMounds.length; i++) {
-    const m = heroMounds[i];
-    const volumeScale = (m.rx * m.ry * m.rz) / (1.5 * 0.95 * 1.45);
-    const pointCount = Math.round(2350 * clamp(volumeScale, 0.55, 1.4));
+  for (let i = 0; i < umbrellaPads.length; i++) {
+    const m = umbrellaPads[i];
+    const volumeScale = (m.rx * m.ry * m.rz) / (1.55 * 0.80 * 1.45);
+    const pointCount = Math.round(2250 * clamp(volumeScale, 0.55, 1.45));
 
-    addAsciiFoliageLobe(
+    addAsciiFoliagePad(
       cloud,
       {
         cx: m.x,
@@ -845,13 +927,15 @@ function buildAsciiCanopy(
         rz: m.rz,
         pointCount,
         sunBias: m.sunBias,
-        charSize: 0.175,
+        warmth: m.warmth,
+        charSize: 0.168,
         seedOffset: i * 13.7 + 3.1,
       },
       rng
     );
 
-    const sprigCount = 18;
+    // Feathery cascading frond sprigs along the outer perimeter of each pad
+    const sprigCount = 20;
     for (let s = 0; s < sprigCount; s++) {
       const theta = rng() * Math.PI * 2;
       const cosPhi = 2 * rng() - 1;
@@ -861,34 +945,49 @@ function buildAsciiCanopy(
       const dz = sinPhi * Math.sin(theta);
 
       const ox = m.x + dx * m.rx * 0.90;
-      const oy = m.y + dy * m.ry * 0.85;
+      const oy = m.y + dy * m.ry * (dy < 0 ? 0.56 : 0.92);
       const oz = m.z + dz * m.rz * 0.90;
-      const heightT = clamp((oy - 4.2) / 5.4, 0, 1);
-      const light = clamp(heightT * 0.45 + (dy * 0.5 + 0.5) * 0.38 + m.sunBias, 0.12, 1.0);
-      addAsciiLeafSprig(cloud, ox, oy, oz, dx, dy, dz, 0.40 + rng() * 0.25, light, 0.145, rng);
+      const heightT = clamp((oy - 4.4) / 5.4, 0, 1);
+      const light = clamp(heightT * 0.42 + (dy * 0.5 + 0.5) * 0.40 + m.sunBias, 0.12, 1.0);
+      addAsciiFrondSprig(
+        cloud,
+        ox,
+        oy,
+        oz,
+        dx,
+        dy,
+        dz,
+        0.42 + rng() * 0.28,
+        light,
+        m.warmth,
+        0.138,
+        rng
+      );
     }
   }
 
-  for (let i = 0; i < tips.length; i++) {
-    const tip = tips[i];
-    if (tip.y < 4.35) continue;
+  // Attach crisp smaller foliage cushions directly to terminal branch & twig tips
+  for (let i = 0; i < anchors.length; i++) {
+    const a = anchors[i];
+    if (a.y < 4.55) continue;
 
-    const cx = tip.x + (rng() - 0.5) * 0.75;
-    const cy = tip.y + 0.18 + rng() * 0.42;
-    const cz = tip.z + (rng() - 0.5) * 0.75;
+    const cx = a.x + (rng() - 0.5) * 0.55;
+    const cy = a.y + 0.16 + rng() * 0.34;
+    const cz = a.z + (rng() - 0.5) * 0.55;
 
-    addAsciiFoliageLobe(
+    addAsciiFoliagePad(
       cloud,
       {
         cx,
         cy,
         cz,
-        rx: 0.65 + rng() * 0.45,
-        ry: 0.44 + rng() * 0.26,
-        rz: 0.65 + rng() * 0.45,
-        pointCount: 240,
+        rx: 0.68 + rng() * 0.42,
+        ry: 0.36 + rng() * 0.22,
+        rz: 0.68 + rng() * 0.42,
+        pointCount: 260,
         sunBias: (cy - 6.2) * 0.04,
-        charSize: 0.16,
+        warmth: 0.45 + rng() * 0.35,
+        charSize: 0.152,
         seedOffset: 500 + i * 7.3,
       },
       rng
@@ -896,21 +995,26 @@ function buildAsciiCanopy(
   }
 }
 
-// Pre-bake all 12 crisp 5x7 ASCII glyphs into a tiny 60x7 DataTexture (single GPU lookup per pixel!)
-// 0:'@' 1:'#' 2:'W' 3:'M' 4:'%' 5:'&' 6:'H' 7:'|' 8:'*' 9:'+' 10:'~' 11:':'
+// 16 crisp 5x7 botanical ASCII glyphs pre-baked into a single 80x7 GPU DataTexture atlas:
+// 0:'@' 1:'#' 2:'W' 3:'M' 4:'%' 5:'&' 6:'H' 7:'|'
+// 8:'*' 9:'+' 10:'~' 11:':' 12:'I' 13:'N' 14:'v' 15:'^'
 const GLYPH_BITMAPS: number[][] = [
-  [14, 17, 23, 21, 23, 16, 14], // @
-  [10, 10, 31, 10, 31, 10, 10], // #
-  [17, 17, 17, 21, 21, 27, 17], // W
-  [17, 27, 21, 21, 17, 17, 17], // M
-  [25, 25, 2, 4, 8, 19, 19],    // %
-  [12, 18, 12, 13, 18, 18, 13], // &
-  [17, 17, 17, 31, 17, 17, 17], // H
-  [4, 4, 4, 4, 4, 4, 4],        // |
-  [0, 21, 14, 31, 14, 21, 0],   // *
-  [0, 4, 4, 31, 4, 4, 0],       // +
-  [0, 0, 10, 21, 0, 0, 0],      // ~
-  [0, 4, 0, 0, 0, 4, 0],        // :
+  [14, 17, 23, 21, 23, 16, 14], // 0  @
+  [10, 10, 31, 10, 31, 10, 10], // 1  #
+  [17, 17, 17, 21, 21, 27, 17], // 2  W
+  [17, 27, 21, 21, 17, 17, 17], // 3  M
+  [25, 25, 2, 4, 8, 19, 19],    // 4  %
+  [12, 18, 12, 13, 18, 18, 13], // 5  &
+  [17, 17, 17, 31, 17, 17, 17], // 6  H
+  [4, 4, 4, 4, 4, 4, 4],        // 7  |
+  [0, 21, 14, 31, 14, 21, 0],   // 8  *
+  [0, 4, 4, 31, 4, 4, 0],       // 9  +
+  [0, 0, 10, 21, 0, 0, 0],      // 10 ~
+  [0, 4, 0, 0, 0, 4, 0],        // 11 :
+  [14, 4, 4, 4, 4, 4, 14],      // 12 I
+  [17, 25, 21, 19, 17, 17, 17], // 13 N
+  [0, 0, 17, 17, 10, 10, 4],    // 14 v
+  [4, 10, 17, 0, 0, 0, 0],      // 15 ^
 ];
 
 function createAsciiAtlasTexture(): THREE.DataTexture {
@@ -951,19 +1055,37 @@ const ASCII_VERTEX_SHADER = /* glsl */ `
 attribute vec3 aColor;
 attribute float aGlyph;
 attribute float aSize;
+attribute float aWind;
 
 uniform float uProjScale;
+uniform float uTime;
 
 varying vec3 vColor;
 varying float vGlyphIndex;
 
 void main() {
-  vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+  vec3 pos = position;
+
+  // Lightweight GPU breeze sway on outer foliage & drooping sprigs (zero CPU cost)
+  if (aWind > 0.001) {
+    float phase = pos.x * 0.55 + pos.z * 0.45 + pos.y * 0.25;
+    float gust = sin(uTime * 1.35 + phase) * 0.65 + sin(uTime * 2.75 + phase * 1.9) * 0.35;
+    float sway = gust * 0.055 * aWind;
+    pos.x += sway;
+    pos.z += sway * 0.55;
+    pos.y += cos(uTime * 2.1 + phase) * 0.018 * aWind;
+  }
+
+  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
   gl_Position = projectionMatrix * mvPos;
   float dist = max(0.2, -mvPos.z);
-  // Crisp perspective scaling capped at 52px to prevent mobile GPU fill-rate lag up close
-  gl_PointSize = clamp((aSize * uProjScale) / dist, 1.8, 52.0);
-  vColor = aColor;
+
+  // Perspective-accurate sizing capped at 48px for silky-smooth mobile GPU performance
+  gl_PointSize = clamp((aSize * uProjScale) / dist, 1.8, 48.0);
+
+  // Subtle sunlit sheen boost on outer sunlit foliage characters
+  float sunShimmer = 1.0 + 0.05 * aWind * sin(uTime * 1.6 + pos.x * 0.8 + pos.z * 0.8);
+  vColor = clamp(aColor * sunShimmer, 0.0, 1.0);
   vGlyphIndex = floor(aGlyph + 0.5);
 }
 `;
@@ -987,10 +1109,10 @@ void main() {
 
 export function createHyperTree(): THREE.Group {
   const rng = createRng(20261204);
-  const cloud = new AsciiCloudBuilder(175000);
+  const cloud = new AsciiCloudBuilder(185000);
 
-  const tips = buildAsciiSkeleton(cloud, rng);
-  buildAsciiCanopy(cloud, tips, rng);
+  const anchors = buildBotanicalSkeleton(cloud, rng);
+  buildBotanicalCanopy(cloud, anchors, rng);
 
   const geometry = cloud.toGeometry();
   const atlas = createAsciiAtlasTexture();
@@ -1000,6 +1122,7 @@ export function createHyperTree(): THREE.Group {
     fragmentShader: ASCII_FRAGMENT_SHADER,
     uniforms: {
       uProjScale: { value: 900.0 },
+      uTime: { value: 0.0 },
       uAtlas: { value: atlas },
       uGlyphCount: { value: GLYPH_BITMAPS.length },
     },
@@ -1013,11 +1136,13 @@ export function createHyperTree(): THREE.Group {
   points.frustumCulled = true;
 
   const bufSize = new THREE.Vector2();
+  const startTime = performance.now();
   points.onBeforeRender = (renderer, _scene, camera) => {
     renderer.getDrawingBufferSize(bufSize);
     const persp = camera as THREE.PerspectiveCamera;
     const fovRad = THREE.MathUtils.degToRad(persp.fov || 42);
     material.uniforms.uProjScale.value = bufSize.y / (2.0 * Math.tan(fovRad * 0.5));
+    material.uniforms.uTime.value = (performance.now() - startTime) * 0.001;
   };
 
   const group = new THREE.Group();

@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 
-// Deterministic PRNG (Mulberry32) so the tree is 100% reproducible across loads
+// 100% Pure 3D ASCII Tree — zero polygon meshes, zero texture-pasted geometry.
+// Every root, bark ridge, branch, twig, and leaf tuft is built from tightly packed
+// volumetric layers of individual 3D ASCII characters rendered via custom WebGL shaders.
+
 function createRng(seed: number): () => number {
   let s = seed >>> 0;
   return () => {
@@ -12,14 +15,21 @@ function createRng(seed: number): () => number {
 }
 
 function hash3(x: number, y: number, z: number): number {
-  let n = Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(z | 0, 1442695041);
+  let n =
+    Math.imul(x | 0, 374761393) +
+    Math.imul(y | 0, 668265263) +
+    Math.imul(z | 0, 1442695041);
   n = Math.imul(n ^ (n >>> 13), 1274126177);
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
 function noise3(x: number, y: number, z: number): number {
-  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
-  const xf = x - xi, yf = y - yi, zf = z - zi;
+  const xi = Math.floor(x),
+    yi = Math.floor(y),
+    zi = Math.floor(z);
+  const xf = x - xi,
+    yf = y - yi,
+    zf = z - zi;
   const u = xf * xf * (3 - 2 * xf);
   const v = yf * yf * (3 - 2 * yf);
   const w = zf * zf * (3 - 2 * zf);
@@ -50,423 +60,534 @@ function fbm3(x: number, y: number, z: number): number {
   );
 }
 
-interface MeshBuilder {
-  positions: number[];
-  normals: number[];
-  colors: number[];
-  ao: number[];
-  sun: number[];
-  kind: number[];
-  indices: number[];
+function clamp(v: number, lo: number, hi: number): number {
+  return v < lo ? lo : v > hi ? hi : v;
 }
 
-function createBuilder(): MeshBuilder {
-  return {
-    positions: [],
-    normals: [],
-    colors: [],
-    ao: [],
-    sun: [],
-    kind: [],
-    indices: [],
-  };
+// Allocation-free dynamic typed-array builder for ~280k+ pure ASCII points
+class AsciiCloudBuilder {
+  positions: Float32Array;
+  colors: Float32Array;
+  glyphs: Float32Array;
+  sizes: Float32Array;
+  count = 0;
+  private cap: number;
+
+  constructor(initialCap = 360000) {
+    this.cap = initialCap;
+    this.positions = new Float32Array(initialCap * 3);
+    this.colors = new Float32Array(initialCap * 3);
+    this.glyphs = new Float32Array(initialCap);
+    this.sizes = new Float32Array(initialCap);
+  }
+
+  private ensure(extra: number): void {
+    if (this.count + extra <= this.cap) return;
+    const nextCap = Math.max(this.cap * 2, this.count + extra + 16384);
+    const grow = (arr: Float32Array, stride: number) => {
+      const next = new Float32Array(nextCap * stride);
+      next.set(arr.subarray(0, this.count * stride));
+      return next;
+    };
+    this.positions = grow(this.positions, 3);
+    this.colors = grow(this.colors, 3);
+    this.glyphs = grow(this.glyphs, 1);
+    this.sizes = grow(this.sizes, 1);
+    this.cap = nextCap;
+  }
+
+  push(
+    x: number,
+    y: number,
+    z: number,
+    r: number,
+    g: number,
+    b: number,
+    glyph: number,
+    worldSize: number
+  ): void {
+    this.ensure(1);
+    const i3 = this.count * 3;
+    this.positions[i3] = x;
+    this.positions[i3 + 1] = y;
+    this.positions[i3 + 2] = z;
+    this.colors[i3] = r;
+    this.colors[i3 + 1] = g;
+    this.colors[i3 + 2] = b;
+    this.glyphs[this.count] = glyph;
+    this.sizes[this.count] = worldSize;
+    this.count++;
+  }
+
+  toGeometry(): THREE.BufferGeometry {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute(
+      'position',
+      new THREE.BufferAttribute(this.positions.subarray(0, this.count * 3), 3)
+    );
+    geo.setAttribute(
+      'aColor',
+      new THREE.BufferAttribute(this.colors.subarray(0, this.count * 3), 3)
+    );
+    geo.setAttribute(
+      'aGlyph',
+      new THREE.BufferAttribute(this.glyphs.subarray(0, this.count), 1)
+    );
+    geo.setAttribute(
+      'aSize',
+      new THREE.BufferAttribute(this.sizes.subarray(0, this.count), 1)
+    );
+    geo.computeBoundingSphere();
+    return geo;
+  }
 }
 
-function finalizeBuilder(b: MeshBuilder): THREE.BufferGeometry {
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.Float32BufferAttribute(b.positions, 3));
-  geo.setAttribute('normal', new THREE.Float32BufferAttribute(b.normals, 3));
-  geo.setAttribute('aColor', new THREE.Float32BufferAttribute(b.colors, 3));
-  geo.setAttribute('aAO', new THREE.Float32BufferAttribute(b.ao, 1));
-  geo.setAttribute('aSun', new THREE.Float32BufferAttribute(b.sun, 1));
-  geo.setAttribute('aKind', new THREE.Float32BufferAttribute(b.kind, 1));
-  geo.setIndex(b.indices);
-  geo.computeBoundingSphere();
-  return geo;
+// Photographic RGB palettes sampled from the reference tree
+// Bark: sunlit warm weathered taupe -> rich umber -> dark espresso under-branches
+const BARK_STOPS: [number, number, number][] = [
+  [0.09, 0.055, 0.028], // deep crevice espresso
+  [0.18, 0.115, 0.062], // shadowed under-branch dark brown
+  [0.34, 0.245, 0.155], // mid warm umber
+  [0.52, 0.425, 0.315], // sunlit weathered bark ridge
+  [0.64, 0.545, 0.420], // bright bark highlight
+];
+
+// Foliage: deep forest core -> shaded moss -> lush mid emerald -> sunlit lime -> bright chartreuse tips
+const LEAF_STOPS: [number, number, number][] = [
+  [0.055, 0.125, 0.022], // deep interior shadow
+  [0.125, 0.275, 0.048], // shaded lower bough
+  [0.245, 0.465, 0.095], // rich mid foliage green
+  [0.445, 0.655, 0.145], // sunlit bright green
+  [0.645, 0.805, 0.225], // top sunlit chartreuse leaf tips
+];
+
+function sampleRamp(
+  stops: [number, number, number][],
+  t: number,
+  out: [number, number, number]
+): void {
+  const scaled = clamp(t, 0, 1) * (stops.length - 1);
+  const idx = Math.min(stops.length - 2, Math.floor(scaled));
+  const f = scaled - idx;
+  const a = stops[idx];
+  const b = stops[idx + 1];
+  out[0] = a[0] + (b[0] - a[0]) * f;
+  out[1] = a[1] + (b[1] - a[1]) * f;
+  out[2] = a[2] + (b[2] - a[2]) * f;
 }
 
-// Bark color palette sampled directly from the reference tree:
-// warm weathered sepia/taupe on sunlit trunk ridges, deep umber mid-tones, dark espresso under-branches
-const BARK_LIGHT = new THREE.Color('#7f684e');
-const BARK_MID = new THREE.Color('#513b27');
-const BARK_DARK = new THREE.Color('#27180d');
-const BARK_DEEP = new THREE.Color('#190f08');
+const SUN_X = -0.35;
+const SUN_Y = 0.86;
+const SUN_Z = 0.36;
+const SUN_LEN = Math.hypot(SUN_X, SUN_Y, SUN_Z);
+const SX = SUN_X / SUN_LEN;
+const SY = SUN_Y / SUN_LEN;
+const SZ = SUN_Z / SUN_LEN;
 
-// Foliage color palette sampled from the reference tree:
-// bright sunlit chartreuse/lime tips -> lush emerald mid -> deep mossy forest shadow
-const LEAF_HIGHLIGHT = new THREE.Color('#9ec738');
-const LEAF_SUN = new THREE.Color('#6fa326');
-const LEAF_MID = new THREE.Color('#3f7219');
-const LEAF_SHADE = new THREE.Color('#22460d');
-const LEAF_DEEP = new THREE.Color('#122706');
-
-const SUN_DIR = new THREE.Vector3(-0.35, 0.86, 0.36).normalize();
-
-interface TubeOptions {
+interface AsciiTubeOptions {
   points: THREE.Vector3[];
   rStart: number;
   rEnd: number;
-  radialSegs: number;
-  lengthSegs: number;
   isTrunk?: boolean;
   darkness?: number;
   furrowStrength?: number;
+  spacing: number;
+  charSize: number;
+  layers: number;
 }
 
-function addOrganicTube(builder: MeshBuilder, opts: TubeOptions): void {
+// Packs multi-layer volumetric 3D ASCII characters along an organic 3D curve (trunk, roots, branches)
+function addAsciiTube(
+  cloud: AsciiCloudBuilder,
+  opts: AsciiTubeOptions,
+  rng: () => number
+): void {
   const {
     points,
     rStart,
     rEnd,
-    radialSegs,
-    lengthSegs,
     isTrunk = false,
     darkness = 0,
-    furrowStrength = 0.08,
+    furrowStrength = 0.12,
+    spacing,
+    charSize,
+    layers,
   } = opts;
 
   const curve = new THREE.CatmullRomCurve3(points, false, 'catmullrom', 0.45);
-  const frames = curve.computeFrenetFrames(lengthSegs, false);
-  const baseVertex = builder.positions.length / 3;
-  const tmpColor = new THREE.Color();
+  const approxLen = curve.getLength();
+  const steps = Math.max(6, Math.ceil(approxLen / spacing));
+  const frames = curve.computeFrenetFrames(steps, false);
   const p = new THREE.Vector3();
-  const n = new THREE.Vector3();
-  const radial = new THREE.Vector3();
+  const rgb: [number, number, number] = [0, 0, 0];
 
-  for (let i = 0; i <= lengthSegs; i++) {
-    const t = i / lengthSegs;
+  for (let i = 0; i <= steps; i++) {
+    const t = i / steps;
     curve.getPointAt(t, p);
     const N = frames.normals[i];
     const B = frames.binormals[i];
 
-    // Natural taper with slight swell at base for trunk
-    let baseR = rStart * Math.pow(Math.max(0.02, rEnd / rStart), t);
-    if (isTrunk && t < 0.34) {
-      const flare = Math.pow(1 - t / 0.34, 2.2);
-      baseR *= 1 + flare * 0.58;
+    let baseR = rStart * Math.pow(Math.max(0.03, rEnd / rStart), t);
+    if (isTrunk && t < 0.36) {
+      const flare = Math.pow(1 - t / 0.36, 2.15);
+      baseR *= 1 + flare * 0.56;
     }
 
-    for (let j = 0; j <= radialSegs; j++) {
-      const u = j / radialSegs;
-      const theta = u * Math.PI * 2;
-      const cosT = Math.cos(theta);
-      const sinT = Math.sin(theta);
+    // Multiple concentric volumetric shells from outer bark inward so no background ever leaks through
+    for (let layer = 0; layer < layers; layer++) {
+      const radialFrac = layer === 0 ? 1.0 : Math.max(0.28, 1.0 - layer * 0.24);
+      const layerR = baseR * radialFrac;
+      const circum = 2 * Math.PI * layerR;
+      const ringCount = Math.max(5, Math.ceil(circum / (spacing * (layer === 0 ? 0.92 : 1.15))));
+      const angleOffset = (i * 0.6180339 + layer * 0.37) * Math.PI * 2;
 
-      radial.set(
-        cosT * N.x + sinT * B.x,
-        cosT * N.y + sinT * B.y,
-        cosT * N.z + sinT * B.z
-      ).normalize();
+      for (let j = 0; j < ringCount; j++) {
+        const theta = angleOffset + (j / ringCount) * Math.PI * 2 + (rng() - 0.5) * 0.14;
+        const cosT = Math.cos(theta);
+        const sinT = Math.sin(theta);
 
-      // Fluted buttress roots near trunk base
-      let r = baseR;
-      if (isTrunk && t < 0.38) {
-        const rootFade = Math.pow(1 - t / 0.38, 1.85);
-        const angleW = Math.atan2(radial.z, radial.x);
-        const lobe =
-          0.5 +
-          0.5 * Math.cos(angleW * 6.0 + 0.45) * 0.65 +
-          0.35 * Math.sin(angleW * 11.0 - 1.2);
-        r *= 1 + rootFade * lobe * 0.48;
+        const rx = cosT * N.x + sinT * B.x;
+        const ry = cosT * N.y + sinT * B.y;
+        const rz = cosT * N.z + sinT * B.z;
+
+        let r = layerR;
+        if (isTrunk && t < 0.40) {
+          const rootFade = Math.pow(1 - t / 0.40, 1.8);
+          const angleW = Math.atan2(rz, rx);
+          const lobe =
+            0.5 +
+            0.5 * Math.cos(angleW * 6.0 + 0.45) * 0.65 +
+            0.35 * Math.sin(angleW * 11.0 - 1.2);
+          r *= 1 + rootFade * lobe * 0.48;
+        }
+
+        const grain = fbm3(p.x * 2.3 + rx * 1.4, p.y * 0.9, p.z * 2.3 + rz * 1.4);
+        const ridge = Math.sin(theta * (isTrunk ? 15 : 8) + grain * 5.2) * 0.5 + 0.5;
+        const disp =
+          layer === 0
+            ? (ridge - 0.5) * furrowStrength * r + (grain - 0.5) * 0.08 * r
+            : (rng() - 0.5) * 0.06 * r;
+        const finalR = Math.max(0.01, r + disp);
+
+        const jitter = spacing * 0.24;
+        const vx = p.x + rx * finalR + (rng() - 0.5) * jitter;
+        const vy = p.y + ry * finalR + (rng() - 0.5) * jitter;
+        const vz = p.z + rz * finalR + (rng() - 0.5) * jitter;
+
+        const canopyShadow = clamp((vy - 2.6) / 3.0, 0, 1);
+        const sunDot = Math.max(0, rx * SX + ry * SY + rz * SZ);
+        const coreDarken = layer * 0.24;
+        const tone = clamp(
+          0.50 +
+            ridge * 0.26 +
+            grain * 0.22 -
+            canopyShadow * 0.45 -
+            darkness * 0.36 -
+            coreDarken +
+            sunDot * 0.24 +
+            (rng() - 0.5) * 0.08,
+          0,
+          1
+        );
+
+        sampleRamp(BARK_STOPS, tone, rgb);
+        const groundAO = vy < 0.45 ? 0.72 + (vy / 0.45) * 0.28 : 1.0;
+        const shade = groundAO * (0.86 + 0.26 * sunDot) * (1 - coreDarken * 0.4);
+
+        // Dense woody ASCII glyphs: inner core uses heaviest solid blocks (@ # H M)
+        // outer bark mixes vertical grain (| H M # &)
+        let glyph: number;
+        const gr = rng();
+        if (layer > 0) {
+          glyph = gr < 0.5 ? 0 : 1; // @ or #
+        } else if (ridge > 0.62) {
+          glyph = gr < 0.45 ? 7 : gr < 0.78 ? 6 : 3; // |, H, M
+        } else {
+          glyph = gr < 0.35 ? 1 : gr < 0.68 ? 6 : gr < 0.88 ? 0 : 5; // #, H, @, &
+        }
+
+        const sz = charSize * (layer === 0 ? 0.92 + rng() * 0.24 : 1.18 + rng() * 0.2);
+        cloud.push(
+          vx,
+          vy,
+          vz,
+          clamp(rgb[0] * shade, 0, 1),
+          clamp(rgb[1] * shade, 0, 1),
+          clamp(rgb[2] * shade, 0, 1),
+          glyph,
+          sz
+        );
       }
-
-      // Vertical bark furrows and organic gnarl
-      const grain = fbm3(p.x * 2.2 + radial.x * 1.4, p.y * 0.85, p.z * 2.2 + radial.z * 1.4);
-      const ridge = Math.sin(theta * (isTrunk ? 14 : 8) + grain * 5.0) * 0.5 + 0.5;
-      const disp = (ridge - 0.5) * furrowStrength * r + (grain - 0.5) * 0.08 * r;
-      const finalR = Math.max(0.012, r + disp);
-
-      const vx = p.x + radial.x * finalR;
-      const vy = p.y + radial.y * finalR;
-      const vz = p.z + radial.z * finalR;
-
-      // Perturb normal slightly for bark ridges
-      n.copy(radial);
-      const nPerturb = (ridge - 0.5) * 0.28;
-      n.x += (grain - 0.5) * 0.18 + nPerturb * -radial.z;
-      n.z += (grain - 0.5) * 0.18 + nPerturb * radial.x;
-      n.normalize();
-
-      // Bark shading: sunlit trunk warm taupe, under-canopy branches dark espresso
-      const canopyShadow = THREE.MathUtils.clamp((vy - 2.6) / 3.2, 0, 1);
-      const sunDot = Math.max(0, n.dot(SUN_DIR));
-      const ridgeBright = ridge * 0.32 + grain * 0.25;
-      const tone = THREE.MathUtils.clamp(
-        0.55 + ridgeBright - canopyShadow * 0.46 - darkness * 0.35 + sunDot * 0.22,
-        0,
-        1
-      );
-
-      if (tone > 0.62) {
-        tmpColor.copy(BARK_MID).lerp(BARK_LIGHT, (tone - 0.62) / 0.38);
-      } else if (tone > 0.28) {
-        tmpColor.copy(BARK_DARK).lerp(BARK_MID, (tone - 0.28) / 0.34);
-      } else {
-        tmpColor.copy(BARK_DEEP).lerp(BARK_DARK, tone / 0.28);
-      }
-
-      // Ambient occlusion: darker near ground creases & inside upper branch forks
-      const groundAO = vy < 0.45 ? 0.72 + (vy / 0.45) * 0.28 : 1.0;
-      const aoVal = THREE.MathUtils.clamp(
-        groundAO * (0.68 + ridge * 0.28) * (1.0 - canopyShadow * 0.28 - darkness * 0.18),
-        0.24,
-        1.0
-      );
-
-      builder.positions.push(vx, vy, vz);
-      builder.normals.push(n.x, n.y, n.z);
-      builder.colors.push(tmpColor.r, tmpColor.g, tmpColor.b);
-      builder.ao.push(aoVal);
-      builder.sun.push(THREE.MathUtils.clamp(sunDot * (1 - canopyShadow * 0.55), 0, 1));
-      builder.kind.push(0.0);
-    }
-  }
-
-  const stride = radialSegs + 1;
-  for (let i = 0; i < lengthSegs; i++) {
-    for (let j = 0; j < radialSegs; j++) {
-      const a = baseVertex + i * stride + j;
-      const b = baseVertex + (i + 1) * stride + j;
-      const c = baseVertex + (i + 1) * stride + (j + 1);
-      const d = baseVertex + i * stride + (j + 1);
-      builder.indices.push(a, b, d, b, c, d);
     }
   }
 }
 
-// Shared base icosphere geometry for organic foliage lobes
-const UNIT_ICO_2 = new THREE.IcosahedronGeometry(1, 2);
-const UNIT_ICO_1 = new THREE.IcosahedronGeometry(1, 1);
-
-interface FoliageLobeOptions {
-  center: THREE.Vector3;
+interface AsciiLobeOptions {
+  cx: number;
+  cy: number;
+  cz: number;
   rx: number;
   ry: number;
   rz: number;
-  detail: 1 | 2;
+  pointCount: number;
+  sunBias: number;
   isInnerCore?: boolean;
-  sunBias?: number;
+  charSize: number;
   seedOffset: number;
 }
 
-function addFoliageLobe(builder: MeshBuilder, opts: FoliageLobeOptions): void {
+// Packs volumetric multi-shell 3D ASCII foliage clumps with dense dark cores + feathery sunlit tips
+function addAsciiFoliageLobe(
+  cloud: AsciiCloudBuilder,
+  opts: AsciiLobeOptions,
+  rng: () => number
+): void {
   const {
-    center,
+    cx,
+    cy,
+    cz,
     rx,
     ry,
     rz,
-    detail,
+    pointCount,
+    sunBias,
     isInnerCore = false,
-    sunBias = 0,
+    charSize,
     seedOffset,
   } = opts;
 
-  const src = detail === 2 ? UNIT_ICO_2 : UNIT_ICO_1;
-  const posAttr = src.attributes.position;
-  const idxAttr = src.index;
-  const baseVertex = builder.positions.length / 3;
-  const tmpColor = new THREE.Color();
-  const dir = new THREE.Vector3();
-  const norm = new THREE.Vector3();
+  const rgb: [number, number, number] = [0, 0, 0];
 
-  for (let i = 0; i < posAttr.count; i++) {
-    dir.set(posAttr.getX(i), posAttr.getY(i), posAttr.getZ(i)).normalize();
+  for (let i = 0; i < pointCount; i++) {
+    // Fibonacci-jittered uniform sphere direction for ultra-even packing without streaks
+    const u = rng();
+    const v = rng();
+    const theta = u * Math.PI * 2;
+    const cosPhi = 2 * v - 1;
+    const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+    const dx = sinPhi * Math.cos(theta);
+    const dy = cosPhi;
+    const dz = sinPhi * Math.sin(theta);
 
-    // Organic leaf-clump billowing + fine serrated foliage edge displacement
-    const sx = dir.x * rx;
-    const sy = dir.y * ry;
-    const sz = dir.z * rz;
+    // Multi-layer radial distribution:
+    // 55% packed in dense outer shell (0.76..1.0), 30% mid shell (0.50..0.76), 15% deep core (0.18..0.50)
+    // This makes the canopy completely solid from every angle & close-up zoom!
+    const layerRoll = rng();
+    let radScale: number;
+    let isOuter = false;
+    if (isInnerCore) {
+      radScale = 0.25 + Math.cbrt(rng()) * 0.75;
+    } else if (layerRoll < 0.56) {
+      radScale = 0.78 + rng() * 0.24;
+      isOuter = true;
+    } else if (layerRoll < 0.86) {
+      radScale = 0.50 + rng() * 0.28;
+    } else {
+      radScale = 0.18 + rng() * 0.34;
+    }
 
-    const wx = center.x + sx;
-    const wy = center.y + sy;
-    const wz = center.z + sz;
+    const baseX = cx + dx * rx * radScale;
+    const baseY = cy + dy * ry * radScale * (dy < 0 ? 0.74 : 1.0);
+    const baseZ = cz + dz * rz * radScale;
 
-    const billow = fbm3(wx * 0.72 + seedOffset, wy * 0.72, wz * 0.72 + seedOffset * 0.7);
-    const fineTuft = noise3(wx * 2.6 + seedOffset * 1.9, wy * 2.8, wz * 2.6 - seedOffset);
+    // Organic billowing + fine serrated foliage tufts
+    const billow = fbm3(baseX * 0.72 + seedOffset, baseY * 0.72, baseZ * 0.72 + seedOffset * 0.7);
+    const tuft = noise3(baseX * 2.7 + seedOffset * 1.9, baseY * 2.9, baseZ * 2.7 - seedOffset);
+    const disp = 0.76 + billow * 0.34 + (tuft - 0.5) * 0.26;
 
-    // Flatten underside of each foliage mound slightly like real layered boughs
-    const undersideFlatten = dir.y < 0 ? 0.72 : 1.0;
-    const disp = 0.78 + billow * 0.34 + (fineTuft - 0.5) * 0.22;
+    const vx = cx + (baseX - cx) * disp;
+    const vy = cy + (baseY - cy) * disp;
+    const vz = cz + (baseZ - cz) * disp;
 
-    const vx = center.x + sx * disp;
-    const vy = center.y + sy * disp * undersideFlatten;
-    const vz = center.z + sz * disp;
+    // 3D directional lighting + canopy height gradient + radial ambient occlusion
+    const nx = dx / rx;
+    const ny = dy / (ry * (dy < 0 ? 0.74 : 1.0));
+    const nz = dz / rz;
+    const nLen = Math.hypot(nx, ny, nz) || 1;
+    const sunDot = Math.max(0, (nx * SX + ny * SY + nz * SZ) / nLen);
 
-    // Outward normal blended with tuft noise for rich micro-lighting
-    norm.set(
-      dir.x / rx + (fineTuft - 0.5) * 0.45,
-      dir.y / (ry * undersideFlatten) + (billow - 0.5) * 0.32,
-      dir.z / rz + (fineTuft - 0.5) * 0.45
-    ).normalize();
-
-    // Global canopy height & radial position for realistic crown-to-underside light falloff
-    const heightT = THREE.MathUtils.clamp((vy - 4.2) / 5.4, 0, 1);
-    const localTop = THREE.MathUtils.clamp(dir.y * 0.5 + 0.5, 0, 1);
-    const sunDot = Math.max(0, norm.dot(SUN_DIR));
+    const heightT = clamp((vy - 4.2) / 5.4, 0, 1);
+    const localTop = clamp(dy * 0.5 + 0.5, 0, 1);
+    const radialAO = clamp((radScale - 0.15) / 0.85, 0.15, 1.0);
 
     let light =
-      heightT * 0.38 +
-      localTop * 0.34 +
-      sunDot * 0.26 +
-      (fineTuft - 0.45) * 0.16 +
-      sunBias;
+      heightT * 0.36 +
+      localTop * 0.30 +
+      sunDot * 0.28 +
+      (tuft - 0.45) * 0.18 +
+      sunBias +
+      (rng() - 0.5) * 0.08;
 
     if (isInnerCore) {
-      light = light * 0.38 - 0.14;
-    }
-    light = THREE.MathUtils.clamp(light, 0, 1);
-
-    // Map light level across the exact 5-stop photographic leaf palette of the reference tree
-    if (light > 0.78) {
-      tmpColor.copy(LEAF_SUN).lerp(LEAF_HIGHLIGHT, (light - 0.78) / 0.22);
-    } else if (light > 0.54) {
-      tmpColor.copy(LEAF_MID).lerp(LEAF_SUN, (light - 0.54) / 0.24);
-    } else if (light > 0.28) {
-      tmpColor.copy(LEAF_SHADE).lerp(LEAF_MID, (light - 0.28) / 0.26);
+      light = light * 0.32 - 0.15;
     } else {
-      tmpColor.copy(LEAF_DEEP).lerp(LEAF_SHADE, light / 0.28);
+      light *= 0.42 + 0.58 * radialAO;
+    }
+    light = clamp(light, 0, 1);
+
+    sampleRamp(LEAF_STOPS, light, rgb);
+    const aoMult = isInnerCore ? 0.58 : 0.62 + 0.46 * radialAO;
+
+    // Rich leafy ASCII glyph selection:
+    // Deep shadow/core -> heavy dense glyphs (@ # W M &) so no background leaks through
+    // Mid foliage -> organic cluster glyphs (@ W M % & #)
+    // Bright sunlit outer tips -> feathery sprigs (W % * + ~ @)
+    const gr = rng();
+    let glyph: number;
+    if (isInnerCore || !isOuter) {
+      glyph = gr < 0.36 ? 0 : gr < 0.68 ? 1 : gr < 0.86 ? 2 : 3; // @ # W M
+    } else if (light > 0.74) {
+      glyph = gr < 0.26 ? 2 : gr < 0.50 ? 8 : gr < 0.72 ? 4 : gr < 0.88 ? 9 : 10; // W * % + ~
+    } else if (light > 0.42) {
+      glyph = gr < 0.25 ? 0 : gr < 0.50 ? 2 : gr < 0.72 ? 3 : gr < 0.88 ? 4 : 5; // @ W M % &
+    } else {
+      glyph = gr < 0.32 ? 1 : gr < 0.62 ? 0 : gr < 0.84 ? 5 : 3; // # @ & M
     }
 
-    const aoVal = isInnerCore
-      ? 0.32 + localTop * 0.22
-      : THREE.MathUtils.clamp(0.42 + localTop * 0.38 + heightT * 0.22 + (billow - 0.5) * 0.15, 0.28, 1.0);
+    // Inner core characters slightly larger to guarantee zero-gap solid occlusion
+    const sz = charSize * (isOuter ? 0.84 + rng() * 0.32 : 1.15 + rng() * 0.32);
 
-    builder.positions.push(vx, vy, vz);
-    builder.normals.push(norm.x, norm.y, norm.z);
-    builder.colors.push(tmpColor.r, tmpColor.g, tmpColor.b);
-    builder.ao.push(aoVal);
-    builder.sun.push(light);
-    builder.kind.push(1.0);
-  }
-
-  if (idxAttr) {
-    for (let i = 0; i < idxAttr.count; i++) {
-      builder.indices.push(baseVertex + idxAttr.getX(i));
-    }
-  } else {
-    for (let i = 0; i < posAttr.count; i++) {
-      builder.indices.push(baseVertex + i);
-    }
+    cloud.push(
+      vx,
+      vy,
+      vz,
+      clamp(rgb[0] * aoMult, 0, 1),
+      clamp(rgb[1] * aoMult, 0, 1),
+      clamp(rgb[2] * aoMult, 0, 1),
+      glyph,
+      sz
+    );
   }
 }
 
-// Add delicate, feathery drooping leaf-sprig tufts around the outer silhouette
-function addLeafSprig(
-  builder: MeshBuilder,
-  origin: THREE.Vector3,
-  outDir: THREE.Vector3,
-  size: number,
+// Adds drooping feathery ASCII leaf-sprig tassels along the outer canopy perimeter
+function addAsciiLeafSprig(
+  cloud: AsciiCloudBuilder,
+  ox: number,
+  oy: number,
+  oz: number,
+  dx: number,
+  dy: number,
+  dz: number,
+  length: number,
   lightLevel: number,
+  charSize: number,
   rng: () => number
 ): void {
-  const baseVertex = builder.positions.length / 3;
-  const forward = outDir.clone().normalize();
-  // Slight natural downward droop like rain-tree / oak foliage tips
-  forward.y -= 0.28 + rng() * 0.22;
-  forward.normalize();
+  const fdx = dx;
+  const fdy = dy - 0.32 - rng() * 0.22;
+  const fdz = dz;
+  const fLen = Math.hypot(fdx, fdy, fdz) || 1;
+  const ux = fdx / fLen;
+  const uy = fdy / fLen;
+  const uz = fdz / fLen;
 
-  const upRef = Math.abs(forward.y) > 0.9 ? new THREE.Vector3(1, 0, 0) : new THREE.Vector3(0, 1, 0);
-  const right = new THREE.Vector3().crossVectors(forward, upRef).normalize();
-  const up = new THREE.Vector3().crossVectors(right, forward).normalize();
+  const rgb: [number, number, number] = [0, 0, 0];
+  const steps = 6 + Math.floor(rng() * 4);
 
-  // Crossed 3D diamond sprig (2 intersecting planes) so it reads richly from every 360° angle
-  const len = size * (0.95 + rng() * 0.55);
-  const wid = size * (0.48 + rng() * 0.24);
-  const c = new THREE.Color();
+  for (let s = 0; s < steps; s++) {
+    const t = s / steps;
+    const spread = (1 - Math.abs(t - 0.45) * 1.4) * 0.14;
+    const px = ox + ux * length * t + (rng() - 0.5) * spread;
+    const py = oy + uy * length * t - t * t * 0.12 + (rng() - 0.5) * spread;
+    const pz = oz + uz * length * t + (rng() - 0.5) * spread;
 
-  const l = THREE.MathUtils.clamp(lightLevel + (rng() - 0.45) * 0.14, 0, 1);
-  if (l > 0.74) c.copy(LEAF_SUN).lerp(LEAF_HIGHLIGHT, (l - 0.74) / 0.26);
-  else if (l > 0.48) c.copy(LEAF_MID).lerp(LEAF_SUN, (l - 0.48) / 0.26);
-  else if (l > 0.24) c.copy(LEAF_SHADE).lerp(LEAF_MID, (l - 0.24) / 0.24);
-  else c.copy(LEAF_DEEP).lerp(LEAF_SHADE, l / 0.24);
+    const tipLight = clamp(lightLevel + t * 0.14 + (rng() - 0.5) * 0.1, 0, 1);
+    sampleRamp(LEAF_STOPS, tipLight, rgb);
 
-  const planes = [
-    { side: right, norm: up },
-    { side: up, norm: right },
-  ];
+    const gr = rng();
+    const glyph =
+      t > 0.65
+        ? gr < 0.4
+          ? 8
+          : gr < 0.72
+            ? 10
+            : 9 // * ~ +
+        : gr < 0.35
+          ? 2
+          : gr < 0.68
+            ? 4
+            : 5; // W % &
 
-  for (let pIdx = 0; pIdx < 2; pIdx++) {
-    const { side, norm } = planes[pIdx];
-    const v0 = origin.clone();
-    const v1 = origin.clone().addScaledVector(forward, len * 0.42).addScaledVector(side, wid);
-    const v2 = origin.clone().addScaledVector(forward, len);
-    const v3 = origin.clone().addScaledVector(forward, len * 0.42).addScaledVector(side, -wid);
-
-    const pts = [v0, v1, v2, v3];
-    const tipBoost = [0.85, 0.96, 1.12, 0.96];
-    const vBase = baseVertex + pIdx * 4;
-
-    for (let k = 0; k < 4; k++) {
-      const pt = pts[k];
-      const b = tipBoost[k];
-      builder.positions.push(pt.x, pt.y, pt.z);
-      builder.normals.push(norm.x, norm.y, norm.z);
-      builder.colors.push(
-        Math.min(1, c.r * b),
-        Math.min(1, c.g * b),
-        Math.min(1, c.b * b)
-      );
-      builder.ao.push(0.55 + l * 0.45);
-      builder.sun.push(l);
-      builder.kind.push(1.0);
-    }
-    builder.indices.push(vBase, vBase + 1, vBase + 2, vBase, vBase + 2, vBase + 3);
+    cloud.push(
+      px,
+      py,
+      pz,
+      rgb[0],
+      rgb[1],
+      rgb[2],
+      glyph,
+      charSize * (0.72 + (1 - t * 0.35) * 0.28)
+    );
   }
 }
 
 interface BranchTip {
-  pos: THREE.Vector3;
-  dir: THREE.Vector3;
-  radius: number;
+  x: number;
+  y: number;
+  z: number;
 }
 
-function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchTip[] {
+function buildAsciiSkeleton(cloud: AsciiCloudBuilder, rng: () => number): BranchTip[] {
   const tips: BranchTip[] = [];
 
-  // 1. Main stout trunk with subtle organic curve (y = 0 -> 3.35)
-  addOrganicTube(barkBuilder, {
-    points: [
-      new THREE.Vector3(0.0, 0.0, 0.0),
-      new THREE.Vector3(0.04, 0.95, 0.02),
-      new THREE.Vector3(0.01, 2.15, -0.02),
-      new THREE.Vector3(-0.04, 3.35, 0.0),
-    ],
-    rStart: 0.72,
-    rEnd: 0.48,
-    radialSegs: 24,
-    lengthSegs: 20,
-    isTrunk: true,
-    darkness: 0.0,
-    furrowStrength: 0.14,
-  });
+  // 1. Stout furrowed trunk with buttress base (4 concentric ASCII layers = rock-solid up close)
+  addAsciiTube(
+    cloud,
+    {
+      points: [
+        new THREE.Vector3(0.0, 0.0, 0.0),
+        new THREE.Vector3(0.04, 0.95, 0.02),
+        new THREE.Vector3(0.01, 2.15, -0.02),
+        new THREE.Vector3(-0.04, 3.35, 0.0),
+      ],
+      rStart: 0.72,
+      rEnd: 0.48,
+      isTrunk: true,
+      darkness: 0.0,
+      furrowStrength: 0.15,
+      spacing: 0.068,
+      charSize: 0.115,
+      layers: 4,
+    },
+    rng
+  );
 
-  // 2. Sculpted 360° flared buttress roots gripping the ground
+  // 2. 7 flared 360° buttress roots gripping the ground
   const rootCount = 7;
   for (let i = 0; i < rootCount; i++) {
     const angle = (i / rootCount) * Math.PI * 2 + (rng() - 0.5) * 0.32;
-    const reach = 1.25 + rng() * 0.48;
+    const reach = 1.28 + rng() * 0.48;
     const cosA = Math.cos(angle);
     const sinA = Math.sin(angle);
     const bend = (rng() - 0.5) * 0.25;
-    addOrganicTube(barkBuilder, {
-      points: [
-        new THREE.Vector3(cosA * 0.34, 1.05 + rng() * 0.25, sinA * 0.34),
-        new THREE.Vector3(cosA * (reach * 0.52) - sinA * bend, 0.34, sinA * (reach * 0.52) + cosA * bend),
-        new THREE.Vector3(cosA * reach, 0.04, sinA * reach),
-      ],
-      rStart: 0.32 + rng() * 0.08,
-      rEnd: 0.07,
-      radialSegs: 10,
-      lengthSegs: 8,
-      darkness: 0.12,
-      furrowStrength: 0.12,
-    });
+    addAsciiTube(
+      cloud,
+      {
+        points: [
+          new THREE.Vector3(cosA * 0.34, 1.05 + rng() * 0.25, sinA * 0.34),
+          new THREE.Vector3(
+            cosA * (reach * 0.52) - sinA * bend,
+            0.34,
+            sinA * (reach * 0.52) + cosA * bend
+          ),
+          new THREE.Vector3(cosA * reach, 0.04, sinA * reach),
+        ],
+        rStart: 0.32 + rng() * 0.08,
+        rEnd: 0.075,
+        darkness: 0.10,
+        furrowStrength: 0.12,
+        spacing: 0.068,
+        charSize: 0.11,
+        layers: 3,
+      },
+      rng
+    );
   }
 
-  // 3. Primary boughs matching the iconic low V-fork & wide umbrella cathedral of the reference tree,
-  // plus full 360° depth limbs so every viewing angle is equally rich and balanced
+  // 3. Exposed 360° dark-espresso primary boughs matching the iconic low V-fork & sweeping limbs
   const primaryPaths: { pts: [number, number, number][]; r0: number; r1: number }[] = [
-    // Iconic low sweeping left-front main limb
+    // Sweeping low-left limb
     {
       pts: [
         [-0.08, 2.75, 0.04],
@@ -478,7 +599,7 @@ function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchT
       r0: 0.34,
       r1: 0.085,
     },
-    // Strong left-upper ascending bough (forms the left side of the iconic V-fork)
+    // Left-upper ascending bough (left arm of iconic V-fork)
     {
       pts: [
         [-0.06, 2.95, -0.02],
@@ -489,7 +610,7 @@ function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchT
       r0: 0.36,
       r1: 0.095,
     },
-    // Central-top main leader limb
+    // Central-top main leader
     {
       pts: [
         [0.02, 3.15, 0.02],
@@ -500,7 +621,7 @@ function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchT
       r0: 0.34,
       r1: 0.09,
     },
-    // Iconic low sweeping right bough reaching far right under the canopy
+    // Sweeping low-right limb reaching far right under canopy
     {
       pts: [
         [0.12, 3.25, 0.06],
@@ -523,7 +644,7 @@ function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchT
       r0: 0.30,
       r1: 0.085,
     },
-    // Front-reaching 3D depth bough
+    // Front 3D depth bough
     {
       pts: [
         [0.04, 3.10, 0.12],
@@ -567,7 +688,7 @@ function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchT
       r0: 0.28,
       r1: 0.075,
     },
-    // Straight-back ascending bough
+    // Back ascending bough
     {
       pts: [
         [0.0, 3.20, -0.12],
@@ -580,39 +701,41 @@ function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchT
     },
   ];
 
-  // Build primary, secondary, and tertiary branches
   for (const primary of primaryPaths) {
     const vecs = primary.pts.map(([x, y, z]) => new THREE.Vector3(x, y, z));
-    addOrganicTube(barkBuilder, {
-      points: vecs,
-      rStart: primary.r0,
-      rEnd: primary.r1,
-      radialSegs: 12,
-      lengthSegs: 14,
-      darkness: 0.25,
-      furrowStrength: 0.1,
-    });
+    addAsciiTube(
+      cloud,
+      {
+        points: vecs,
+        rStart: primary.r0,
+        rEnd: primary.r1,
+        darkness: 0.28,
+        furrowStrength: 0.10,
+        spacing: 0.072,
+        charSize: 0.11,
+        layers: 3,
+      },
+      rng
+    );
 
     const curve = new THREE.CatmullRomCurve3(vecs);
     const endPos = vecs[vecs.length - 1];
-    const endDir = curve.getTangentAt(1);
-    tips.push({ pos: endPos.clone(), dir: endDir.clone(), radius: primary.r1 });
+    tips.push({ x: endPos.x, y: endPos.y, z: endPos.z });
 
-    // Spawn 4–5 secondary curving branches along each primary limb
+    // Secondary curving branches
     const secCount = 4 + Math.floor(rng() * 2);
     for (let s = 0; s < secCount; s++) {
       const t = 0.34 + (s / secCount) * 0.62;
       const start = curve.getPointAt(t);
       const tangent = curve.getTangentAt(t);
       const rSec0 = THREE.MathUtils.lerp(primary.r0, primary.r1, t) * 0.66;
-      const rSec1 = Math.max(0.032, rSec0 * 0.34);
+      const rSec1 = Math.max(0.036, rSec0 * 0.36);
 
-      // Spread outward & upward organically
       const sideAngle = (s % 2 === 0 ? 1 : -1) * (0.48 + rng() * 0.55);
       const outDir = tangent
         .clone()
         .applyAxisAngle(new THREE.Vector3(0, 1, 0), sideAngle);
-      outDir.y = THREE.MathUtils.clamp(outDir.y + 0.25 + rng() * 0.35, 0.12, 0.85);
+      outDir.y = clamp(outDir.y + 0.25 + rng() * 0.35, 0.12, 0.85);
       outDir.normalize();
 
       const len = 1.35 + rng() * 1.15;
@@ -625,23 +748,23 @@ function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchT
         .addScaledVector(outDir, len)
         .add(new THREE.Vector3((rng() - 0.5) * 0.45, 0.15 + rng() * 0.3, (rng() - 0.5) * 0.45));
 
-      addOrganicTube(barkBuilder, {
-        points: [start, mid, end],
-        rStart: rSec0,
-        rEnd: rSec1,
-        radialSegs: 8,
-        lengthSegs: 8,
-        darkness: 0.48,
-        furrowStrength: 0.06,
-      });
+      addAsciiTube(
+        cloud,
+        {
+          points: [start, mid, end],
+          rStart: rSec0,
+          rEnd: rSec1,
+          darkness: 0.52,
+          furrowStrength: 0.06,
+          spacing: 0.075,
+          charSize: 0.105,
+          layers: 2,
+        },
+        rng
+      );
+      tips.push({ x: end.x, y: end.y, z: end.z });
 
-      tips.push({
-        pos: end.clone(),
-        dir: end.clone().sub(mid).normalize(),
-        radius: rSec1,
-      });
-
-      // Spawn 2–3 fine dark-espresso tertiary twigs reaching into the foliage dome
+      // Dark tertiary twigs reaching into the foliage dome
       const twigCount = 2 + (rng() > 0.45 ? 1 : 0);
       for (let tw = 0; tw < twigCount; tw++) {
         const twT = 0.45 + tw * 0.24;
@@ -649,28 +772,28 @@ function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchT
         const twDir = outDir
           .clone()
           .applyAxisAngle(new THREE.Vector3(0, 1, 0), (rng() - 0.5) * 1.35);
-        twDir.y = THREE.MathUtils.clamp(twDir.y + 0.28 + rng() * 0.35, 0.05, 0.9);
+        twDir.y = clamp(twDir.y + 0.28 + rng() * 0.35, 0.05, 0.9);
         twDir.normalize();
         const twLen = 0.72 + rng() * 0.65;
         const twMid = twStart.clone().addScaledVector(twDir, twLen * 0.55);
         twMid.y += 0.12;
         const twEnd = twStart.clone().addScaledVector(twDir, twLen);
 
-        addOrganicTube(barkBuilder, {
-          points: [twStart, twMid, twEnd],
-          rStart: rSec1 * 0.78,
-          rEnd: 0.018,
-          radialSegs: 6,
-          lengthSegs: 5,
-          darkness: 0.68,
-          furrowStrength: 0.03,
-        });
-
-        tips.push({
-          pos: twEnd.clone(),
-          dir: twDir.clone(),
-          radius: 0.02,
-        });
+        addAsciiTube(
+          cloud,
+          {
+            points: [twStart, twMid, twEnd],
+            rStart: rSec1 * 0.78,
+            rEnd: 0.022,
+            darkness: 0.70,
+            furrowStrength: 0.03,
+            spacing: 0.075,
+            charSize: 0.095,
+            layers: 1,
+          },
+          rng
+        );
+        tips.push({ x: twEnd.x, y: twEnd.y, z: twEnd.z });
       }
     }
   }
@@ -678,13 +801,11 @@ function buildTreeSkeleton(barkBuilder: MeshBuilder, rng: () => number): BranchT
   return tips;
 }
 
-function buildCanopyFoliage(
-  leafBuilder: MeshBuilder,
+function buildAsciiCanopy(
+  cloud: AsciiCloudBuilder,
   tips: BranchTip[],
   rng: () => number
 ): void {
-  // 1. Hand-sculpted hero umbrella crown mounds matching the exact asymmetrical billowing silhouette
-  // of the reference tree (wide dome, lush multi-lobed top, sweeping left/right skirt tufts)
   const heroMounds: {
     x: number;
     y: number;
@@ -695,12 +816,12 @@ function buildCanopyFoliage(
     sunBias: number;
     inner?: boolean;
   }[] = [
-    // Deep shadowed interior canopy core (gives rich photographic depth with zero see-through holes)
+    // Deep shadowed interior canopy core (guarantees solid zero-gap occlusion on white & black bg)
     { x: 0.0, y: 7.2, z: 0.0, rx: 3.5, ry: 1.55, rz: 3.1, sunBias: -0.22, inner: true },
     { x: -1.9, y: 6.5, z: 0.2, rx: 2.3, ry: 1.25, rz: 2.1, sunBias: -0.25, inner: true },
     { x: 2.0, y: 6.4, z: 0.1, rx: 2.3, ry: 1.2, rz: 2.1, sunBias: -0.25, inner: true },
 
-    // Sunlit top crown peaks (distinct billowing domes across the crest)
+    // Sunlit top crown billowing domes
     { x: -0.55, y: 8.95, z: 0.15, rx: 1.65, ry: 1.05, rz: 1.55, sunBias: 0.18 },
     { x: 1.15, y: 8.75, z: -0.1, rx: 1.55, ry: 1.02, rz: 1.45, sunBias: 0.16 },
     { x: -2.15, y: 8.35, z: -0.2, rx: 1.6, ry: 0.98, rz: 1.55, sunBias: 0.14 },
@@ -708,7 +829,7 @@ function buildCanopyFoliage(
     { x: 0.15, y: 8.65, z: 1.55, rx: 1.55, ry: 0.95, rz: 1.45, sunBias: 0.14 },
     { x: -0.25, y: 8.55, z: -1.65, rx: 1.65, ry: 0.98, rz: 1.5, sunBias: 0.10 },
 
-    // Upper-mid shoulders (full 360° umbrella)
+    // Upper-mid 360° umbrella shoulders
     { x: -3.55, y: 7.45, z: 0.35, rx: 1.65, ry: 0.98, rz: 1.55, sunBias: 0.08 },
     { x: -3.15, y: 7.35, z: -1.55, rx: 1.55, ry: 0.95, rz: 1.5, sunBias: 0.04 },
     { x: -2.95, y: 7.25, z: 1.85, rx: 1.5, ry: 0.92, rz: 1.45, sunBias: 0.08 },
@@ -718,7 +839,7 @@ function buildCanopyFoliage(
     { x: 0.25, y: 7.55, z: 3.05, rx: 1.75, ry: 0.98, rz: 1.55, sunBias: 0.08 },
     { x: -0.35, y: 7.5, z: -3.15, rx: 1.8, ry: 0.98, rz: 1.55, sunBias: 0.03 },
 
-    // Dramatic wide outer umbrella wings (far-left & far-right drooping skirt tufts)
+    // Wide sweeping umbrella wings & drooping skirt tufts
     { x: -4.85, y: 6.15, z: 0.45, rx: 1.45, ry: 0.85, rz: 1.35, sunBias: 0.04 },
     { x: -5.35, y: 5.35, z: 0.25, rx: 1.15, ry: 0.68, rz: 1.1, sunBias: -0.02 },
     { x: -4.25, y: 5.85, z: 2.05, rx: 1.35, ry: 0.8, rz: 1.3, sunBias: 0.02 },
@@ -737,326 +858,171 @@ function buildCanopyFoliage(
 
   for (let i = 0; i < heroMounds.length; i++) {
     const m = heroMounds[i];
-    const center = new THREE.Vector3(m.x, m.y, m.z);
-    addFoliageLobe(leafBuilder, {
-      center,
-      rx: m.rx,
-      ry: m.ry,
-      rz: m.rz,
-      detail: m.inner ? 1 : 2,
-      isInnerCore: Boolean(m.inner),
-      sunBias: m.sunBias,
-      seedOffset: i * 13.7 + 3.1,
-    });
+    const volumeScale = (m.rx * m.ry * m.rz) / (1.5 * 0.95 * 1.45);
+    const pointCount = m.inner
+      ? Math.round(3800 * Math.min(2.6, volumeScale))
+      : Math.round(4200 * clamp(volumeScale, 0.55, 1.45));
 
-    // Add fine feathery outer leaf sprigs around non-core mounds for natural lacy silhouette
+    addAsciiFoliageLobe(
+      cloud,
+      {
+        cx: m.x,
+        cy: m.y,
+        cz: m.z,
+        rx: m.rx,
+        ry: m.ry,
+        rz: m.rz,
+        pointCount,
+        sunBias: m.sunBias,
+        isInnerCore: Boolean(m.inner),
+        charSize: m.inner ? 0.24 : 0.155,
+        seedOffset: i * 13.7 + 3.1,
+      },
+      rng
+    );
+
+    // Feathery drooping ASCII leaf sprigs along the outer canopy silhouette
     if (!m.inner) {
-      const sprigCount = 16;
+      const sprigCount = 26;
       for (let s = 0; s < sprigCount; s++) {
         const theta = rng() * Math.PI * 2;
-        const phi = Math.acos(2 * rng() - 1);
-        const dx = Math.sin(phi) * Math.cos(theta);
-        const dy = Math.cos(phi);
-        const dz = Math.sin(phi) * Math.sin(theta);
+        const cosPhi = 2 * rng() - 1;
+        const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
+        const dx = sinPhi * Math.cos(theta);
+        const dy = cosPhi;
+        const dz = sinPhi * Math.sin(theta);
 
-        // Concentrate sprigs on outer & top-to-side surfaces
-        const outDir = new THREE.Vector3(dx, dy, dz).normalize();
-        const origin = new THREE.Vector3(
-          m.x + dx * m.rx * 0.88,
-          m.y + dy * m.ry * 0.84,
-          m.z + dz * m.rz * 0.88
-        );
-        const heightT = THREE.MathUtils.clamp((origin.y - 4.2) / 5.4, 0, 1);
-        const light = THREE.MathUtils.clamp(
-          heightT * 0.45 + (dy * 0.5 + 0.5) * 0.38 + m.sunBias,
-          0.08,
-          1.0
-        );
-        addLeafSprig(leafBuilder, origin, outDir, 0.34 + rng() * 0.24, light, rng);
+        const ox = m.x + dx * m.rx * 0.90;
+        const oy = m.y + dy * m.ry * 0.85;
+        const oz = m.z + dz * m.rz * 0.90;
+        const heightT = clamp((oy - 4.2) / 5.4, 0, 1);
+        const light = clamp(heightT * 0.45 + (dy * 0.5 + 0.5) * 0.38 + m.sunBias, 0.1, 1.0);
+        addAsciiLeafSprig(cloud, ox, oy, oz, dx, dy, dz, 0.42 + rng() * 0.28, light, 0.135, rng);
       }
     }
   }
 
-  // 2. Attach organic sub-clusters to every terminal branch tip so the foliage visibly grows from the limbs
+  // Attach dense ASCII leaf clusters to every terminal branch tip so foliage grows directly from branches
   for (let i = 0; i < tips.length; i++) {
     const tip = tips[i];
-    if (tip.pos.y < 4.35) continue;
+    if (tip.y < 4.35) continue;
 
-    const subCount = 2 + (rng() > 0.4 ? 1 : 0);
+    const subCount = 2;
     for (let k = 0; k < subCount; k++) {
-      const offset = new THREE.Vector3(
-        (rng() - 0.5) * 0.85,
-        0.15 + rng() * 0.45,
-        (rng() - 0.5) * 0.85
+      const cx = tip.x + (rng() - 0.5) * 0.85;
+      const cy = tip.y + 0.15 + rng() * 0.45;
+      const cz = tip.z + (rng() - 0.5) * 0.85;
+      const rx = 0.62 + rng() * 0.48;
+      const ry = 0.42 + rng() * 0.28;
+      const rz = 0.62 + rng() * 0.48;
+
+      addAsciiFoliageLobe(
+        cloud,
+        {
+          cx,
+          cy,
+          cz,
+          rx,
+          ry,
+          rz,
+          pointCount: 380,
+          sunBias: (cy - 6.2) * 0.04,
+          charSize: 0.145,
+          seedOffset: 500 + i * 7.3 + k * 2.9,
+        },
+        rng
       );
-      const center = tip.pos.clone().add(offset);
-      const rx = 0.62 + rng() * 0.52;
-      const ry = 0.42 + rng() * 0.32;
-      const rz = 0.62 + rng() * 0.52;
-
-      addFoliageLobe(leafBuilder, {
-        center,
-        rx,
-        ry,
-        rz,
-        detail: 1,
-        sunBias: (center.y - 6.2) * 0.04,
-        seedOffset: 500 + i * 7.3 + k * 2.9,
-      });
-
-      // Add 4 feathery leaf sprigs per branch-tip cluster
-      for (let s = 0; s < 4; s++) {
-        const outDir = new THREE.Vector3(rng() - 0.5, rng() * 0.7 - 0.2, rng() - 0.5).normalize();
-        const origin = center.clone().add(
-          new THREE.Vector3(outDir.x * rx * 0.82, outDir.y * ry * 0.82, outDir.z * rz * 0.82)
-        );
-        const light = THREE.MathUtils.clamp(
-          (origin.y - 4.3) / 5.2 * 0.5 + (outDir.y * 0.5 + 0.5) * 0.38,
-          0.1,
-          0.98
-        );
-        addLeafSprig(leafBuilder, origin, outDir, 0.28 + rng() * 0.2, light, rng);
-      }
     }
   }
 }
 
-const HYPER_VERTEX_SHADER = /* glsl */ `
+const ASCII_VERTEX_SHADER = /* glsl */ `
 attribute vec3 aColor;
-attribute float aAO;
-attribute float aSun;
-attribute float aKind;
+attribute float aGlyph;
+attribute float aSize;
 
-varying vec3 vLocalPos;
-varying vec3 vLocalNormal;
-varying vec3 vWorldNormal;
-varying vec3 vViewPos;
+uniform float uProjScale;
+
 varying vec3 vColor;
-varying float vAO;
-varying float vSun;
-varying float vKind;
+flat varying int vGlyph;
 
 void main() {
-  vLocalPos = position;
-  vLocalNormal = normalize(normal);
-  vWorldNormal = normalize(mat3(modelMatrix) * normal);
   vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-  vViewPos = -mvPos.xyz;
-  vColor = aColor;
-  vAO = aAO;
-  vSun = aSun;
-  vKind = aKind;
   gl_Position = projectionMatrix * mvPos;
+  float dist = max(0.15, -mvPos.z);
+  // True perspective world-space sizing so ASCII characters interlock tightly even at extreme close-up zoom
+  gl_PointSize = clamp((aSize * uProjScale) / dist, 1.6, 128.0);
+  vColor = aColor;
+  vGlyph = int(aGlyph + 0.5);
 }
 `;
 
-const HYPER_FRAGMENT_SHADER = /* glsl */ `
+const ASCII_FRAGMENT_SHADER = /* glsl */ `
 precision highp float;
 
-varying vec3 vLocalPos;
-varying vec3 vLocalNormal;
-varying vec3 vWorldNormal;
-varying vec3 vViewPos;
 varying vec3 vColor;
-varying float vAO;
-varying float vSun;
-varying float vKind;
+flat varying int vGlyph;
 
-float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
-}
-
-// 5x7 crisp bitmap ASCII glyph table (12 rich characters for bark & foliage)
-// 0: '@'  1: '#'  2: 'W'  3: 'M'  4: '%'  5: '&'
-// 6: 'H'  7: '|'  8: '*'  9: '+'  10: '~' 11: ':'
+// 12 crisp 5x7 bitmap ASCII characters:
+// 0:'@' 1:'#' 2:'W' 3:'M' 4:'%' 5:'&' 6:'H' 7:'|' 8:'*' 9:'+' 10:'~' 11:':'
 int glyphRow(int id, int r) {
-  if (id == 0) { // @
-    int g[7] = int[7](14, 17, 23, 21, 23, 16, 14);
-    return g[r];
-  }
-  if (id == 1) { // #
-    int g[7] = int[7](10, 10, 31, 10, 31, 10, 10);
-    return g[r];
-  }
-  if (id == 2) { // W
-    int g[7] = int[7](17, 17, 17, 21, 21, 27, 17);
-    return g[r];
-  }
-  if (id == 3) { // M
-    int g[7] = int[7](17, 27, 21, 21, 17, 17, 17);
-    return g[r];
-  }
-  if (id == 4) { // %
-    int g[7] = int[7](25, 25, 2, 4, 8, 19, 19);
-    return g[r];
-  }
-  if (id == 5) { // &
-    int g[7] = int[7](12, 18, 12, 13, 18, 18, 13);
-    return g[r];
-  }
-  if (id == 6) { // H
-    int g[7] = int[7](17, 17, 17, 31, 17, 17, 17);
-    return g[r];
-  }
-  if (id == 7) { // |
-    int g[7] = int[7](4, 4, 4, 4, 4, 4, 4);
-    return g[r];
-  }
-  if (id == 8) { // *
-    int g[7] = int[7](0, 21, 14, 31, 14, 21, 0);
-    return g[r];
-  }
-  if (id == 9) { // +
-    int g[7] = int[7](0, 4, 4, 31, 4, 4, 0);
-    return g[r];
-  }
-  if (id == 10) { // ~
-    int g[7] = int[7](0, 0, 10, 21, 0, 0, 0);
-    return g[r];
-  }
-  // 11: ':'
+  if (id == 0) { int g[7] = int[7](14, 17, 23, 21, 23, 16, 14); return g[r]; }
+  if (id == 1) { int g[7] = int[7](10, 10, 31, 10, 31, 10, 10); return g[r]; }
+  if (id == 2) { int g[7] = int[7](17, 17, 17, 21, 21, 27, 17); return g[r]; }
+  if (id == 3) { int g[7] = int[7](17, 27, 21, 21, 17, 17, 17); return g[r]; }
+  if (id == 4) { int g[7] = int[7](25, 25, 2, 4, 8, 19, 19); return g[r]; }
+  if (id == 5) { int g[7] = int[7](12, 18, 12, 13, 18, 18, 13); return g[r]; }
+  if (id == 6) { int g[7] = int[7](17, 17, 17, 31, 17, 17, 17); return g[r]; }
+  if (id == 7) { int g[7] = int[7](4, 4, 4, 4, 4, 4, 4); return g[r]; }
+  if (id == 8) { int g[7] = int[7](0, 21, 14, 31, 14, 21, 0); return g[r]; }
+  if (id == 9) { int g[7] = int[7](0, 4, 4, 31, 4, 4, 0); return g[r]; }
+  if (id == 10) { int g[7] = int[7](0, 0, 10, 21, 0, 0, 0); return g[r]; }
   int g[7] = int[7](0, 4, 0, 0, 0, 4, 0);
   return g[r];
 }
 
-float sampleAsciiLayer(vec2 uv, float density, float lum, float isLeaf) {
-  // Compact aspect ratio (6x8 virtual cell including 1px micro-kerning)
-  vec2 scaled = uv * vec2(density * 1.25, density);
-  vec2 cellId = floor(scaled);
-  vec2 local = fract(scaled);
-
-  // Subtle per-cell variation so adjacent characters form organic ASCII texture
-  float rnd = hash21(cellId);
-  int gid = 0;
-
-  if (isLeaf > 0.5) {
-    // Rich leafy ASCII ramp: dense symbols in lush areas, lighter sprigs on bright tips
-    float v = clamp(lum + (rnd - 0.5) * 0.24, 0.0, 1.0);
-    if (v > 0.80) gid = (rnd > 0.5) ? 8 : 9;        // * or +
-    else if (v > 0.62) gid = (rnd > 0.5) ? 2 : 4;   // W or %
-    else if (v > 0.44) gid = (rnd > 0.5) ? 0 : 3;   // @ or M
-    else if (v > 0.26) gid = (rnd > 0.5) ? 5 : 1;   // & or #
-    else gid = (rnd > 0.5) ? 1 : 0;                 // # or @
-  } else {
-    // Vertical woody bark ASCII ramp
-    float v = clamp(lum + (rnd - 0.5) * 0.25, 0.0, 1.0);
-    if (v > 0.65) gid = (rnd > 0.45) ? 7 : 11;      // | or :
-    else if (v > 0.42) gid = (rnd > 0.5) ? 6 : 3;   // H or M
-    else gid = (rnd > 0.5) ? 1 : 6;                 // # or H
-  }
-
-  // Map local [0..1] into 5x7 glyph bitmap with 1px tight border
-  int gx = int(floor(local.x * 6.0));
-  int gy = int(floor((1.0 - local.y) * 8.0));
-  if (gx < 0 || gx > 4 || gy < 0 || gy > 6) {
-    return 0.0;
-  }
-  int rowBits = glyphRow(gid, gy);
-  int bit = (rowBits >> (4 - gx)) & 1;
-  return float(bit);
-}
-
 void main() {
-  vec3 N = normalize(vWorldNormal);
-  vec3 V = normalize(vViewPos);
-  float dist = length(vViewPos);
-
-  // Dominant-axis triplanar projection so ASCII glyphs stay sharp & unstretched from all 360°
-  vec3 an = abs(vLocalNormal);
-  vec2 triUV;
-  if (an.x >= an.y && an.x >= an.z) {
-    triUV = vLocalPos.zy;
-  } else if (an.y >= an.x && an.y >= an.z) {
-    triUV = vLocalPos.xz;
-  } else {
-    triUV = vLocalPos.xy;
-  }
-
-  // Photorealistic 3D directional sunlight + sky/ground hemisphere bounce + leaf subsurface glow
-  vec3 sunDir = normalize(vec3(-0.35, 0.86, 0.36));
-  float ndl = max(dot(N, sunDir), 0.0);
-  float hemi = N.y * 0.5 + 0.5;
-  float rim = pow(1.0 - max(dot(N, V), 0.0), 2.6);
-
-  vec3 baseCol = vColor;
-  vec3 shaded;
-  if (vKind > 0.5) {
-    // Foliage: warm sunlit key, cool forest ambient, subtle sunlit edge translucency
-    float sss = pow(max(dot(-V, sunDir), 0.0), 2.5) * 0.25 * vSun;
-    vec3 lightFactor =
-      vec3(0.40, 0.46, 0.36) * mix(0.65, 1.05, hemi) +
-      vec3(0.78, 0.80, 0.62) * ndl +
-      vec3(0.32, 0.48, 0.10) * (sss + rim * 0.16 * vSun);
-    shaded = baseCol * lightFactor * mix(0.52, 1.16, vAO);
-  } else {
-    // Bark: crisp ridge lighting, deep warm crevice shadows
-    vec3 lightFactor =
-      vec3(0.46, 0.42, 0.38) * mix(0.62, 1.0, hemi) +
-      vec3(0.74, 0.68, 0.58) * ndl +
-      vec3(0.14, 0.11, 0.08) * rim;
-    shaded = baseCol * lightFactor * mix(0.45, 1.12, vAO);
-  }
-
-  float lum = dot(shaded, vec3(0.299, 0.587, 0.114));
-
-  // Hyper-compacted multi-scale ASCII layers:
-  // Layer 1 (macro-dense): crisp readable ASCII at normal inspection distance
-  // Layer 2 (micro-compacted): 2.6x denser ASCII that emerges seamlessly as you zoom right up to the surface
-  float baseDensity = (vKind > 0.5) ? 9.5 : 11.5;
-  float microDensity = baseDensity * 2.6;
-
-  float strokeBase = sampleAsciiLayer(triUV, baseDensity, lum, vKind);
-  float strokeMicro = sampleAsciiLayer(triUV + vec2(0.37, 0.19), microDensity, lum, vKind);
-
-  // Smooth zoom-adaptive blend so characters stay ultra-sharp up close and clean from afar
-  float closeFactor = 1.0 - smoothstep(3.0, 12.5, dist);
-  float farSoften = 1.0 - smoothstep(14.0, 34.0, dist);
-  float stroke = mix(strokeBase, max(strokeBase * 0.65, strokeMicro), closeFactor * 0.72);
-
-  // Zero-gap dual-tone ASCII ink rendering:
-  // Foreground character strokes glow crisply; sub-cell background uses rich deep-ink tone (no white holes!)
-  vec3 strokeColor = shaded * (vKind > 0.5 ? 1.24 : 1.28) + vec3(0.025, 0.03, 0.012) * vKind;
-  vec3 subInkColor = shaded * (vKind > 0.5 ? 0.62 : 0.56);
-
-  // At normal/close zoom, crisp ASCII characters; at far distance, smoothly anti-alias to preserve natural form
-  vec3 asciiColor = mix(subInkColor, strokeColor, stroke);
-  vec3 finalColor = mix(shaded * 0.94, asciiColor, 0.38 + 0.62 * farSoften);
-
-  // Subtle filmic tone curve so highlights stay vibrant and shadows stay rich
-  finalColor = finalColor / (finalColor + vec3(0.08)) * 1.08;
-  gl_FragColor = vec4(clamp(finalColor, 0.0, 1.0), 1.0);
+  int x = clamp(int(gl_PointCoord.x * 5.0), 0, 4);
+  int y = clamp(int(gl_PointCoord.y * 7.0), 0, 6);
+  int bits = glyphRow(vGlyph, y);
+  if (((bits >> (4 - x)) & 1) == 0) discard;
+  gl_FragColor = vec4(vColor, 1.0);
 }
 `;
 
 export function createHyperTree(): THREE.Group {
   const rng = createRng(20261204);
-  const barkBuilder = createBuilder();
-  const leafBuilder = createBuilder();
+  const cloud = new AsciiCloudBuilder(340000);
 
-  const tips = buildTreeSkeleton(barkBuilder, rng);
-  buildCanopyFoliage(leafBuilder, tips, rng);
+  const tips = buildAsciiSkeleton(cloud, rng);
+  buildAsciiCanopy(cloud, tips, rng);
 
-  const barkGeo = finalizeBuilder(barkBuilder);
-  const leafGeo = finalizeBuilder(leafBuilder);
-
+  const geometry = cloud.toGeometry();
   const material = new THREE.ShaderMaterial({
-    vertexShader: HYPER_VERTEX_SHADER,
-    fragmentShader: HYPER_FRAGMENT_SHADER,
-    side: THREE.DoubleSide,
+    vertexShader: ASCII_VERTEX_SHADER,
+    fragmentShader: ASCII_FRAGMENT_SHADER,
+    uniforms: {
+      uProjScale: { value: 900.0 },
+    },
+    transparent: false,
+    depthTest: true,
+    depthWrite: true,
   });
+
+  const points = new THREE.Points(geometry, material);
+  points.name = 'hyper-tree-pure-ascii';
+  points.frustumCulled = true;
+
+  const bufSize = new THREE.Vector2();
+  points.onBeforeRender = (renderer, _scene, camera) => {
+    renderer.getDrawingBufferSize(bufSize);
+    const persp = camera as THREE.PerspectiveCamera;
+    const fovRad = THREE.MathUtils.degToRad(persp.fov || 42);
+    material.uniforms.uProjScale.value = bufSize.y / (2.0 * Math.tan(fovRad * 0.5));
+  };
 
   const group = new THREE.Group();
   group.name = 'hyper-tree';
-
-  const barkMesh = new THREE.Mesh(barkGeo, material);
-  barkMesh.name = 'hyper-tree-bark';
-  group.add(barkMesh);
-
-  const leafMesh = new THREE.Mesh(leafGeo, material);
-  leafMesh.name = 'hyper-tree-foliage';
-  group.add(leafMesh);
-
+  group.add(points);
   return group;
 }

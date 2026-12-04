@@ -21,11 +21,35 @@ if (!canvas) throw new Error('Missing preview canvas');
 
 const renderer = new THREE.WebGLRenderer({canvas, antialias:true, alpha:false});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-renderer.setClearColor(0x080d12, 1);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x080d12);
-const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
+
+// Black / white background switch (remembered between visits)
+type Theme = 'dark' | 'light';
+const BACKGROUNDS:Record<Theme, number> = { dark: 0x080d12, light: 0xffffff };
+let theme:Theme = 'dark';
+try { if (window.localStorage.getItem('pixelasciill-bg') === 'light') theme = 'light'; } catch { /* storage unavailable */ }
+
+const themeButton = document.createElement('button');
+themeButton.id = 'themeToggle';
+themeButton.type = 'button';
+document.body.appendChild(themeButton);
+
+function applyTheme():void {
+  const color = new THREE.Color(BACKGROUNDS[theme]);
+  scene.background = color;
+  renderer.setClearColor(color, 1);
+  document.documentElement.dataset.theme = theme;
+  themeButton.textContent = theme === 'dark' ? 'White bg' : 'Black bg';
+  themeButton.setAttribute('aria-label', theme === 'dark' ? 'Switch to white background' : 'Switch to black background');
+  try { window.localStorage.setItem('pixelasciill-bg', theme); } catch { /* storage unavailable */ }
+}
+themeButton.addEventListener('click', () => {
+  theme = theme === 'dark' ? 'light' : 'dark';
+  applyTheme();
+});
+applyTheme();
 camera.position.set(26, 18, 28);
 
 const controls = new OrbitControls(camera, canvas);
@@ -109,9 +133,15 @@ async function loadPhotoTree():Promise<void> {
   material.uniforms.uPointScale.value = 500.0 * TREE_UNIT * 1.25;
   const height = built.dims.y * TREE_UNIT;
   controls.target.set(0, height * 0.5, 0);
+  // Pull the camera back far enough that the whole canopy fits, also on narrow phone screens
+  const width = built.dims.x * TREE_UNIT;
+  const aspect = Math.max(0.3, window.innerWidth / Math.max(1, window.innerHeight));
+  const fitWidth = (width * 1.15) / (2 * Math.tan(THREE.MathUtils.degToRad(21)) * aspect);
+  const distance = Math.max(height * 1.9, fitWidth);
+  const direction = new THREE.Vector3(1.1, 0.55, 1.35).normalize();
   controls.minDistance = 2.5;
-  controls.maxDistance = 80;
-  camera.position.set(height * 1.1, height * 0.7, height * 1.35);
+  controls.maxDistance = Math.max(80, distance * 1.6);
+  camera.position.copy(direction.multiplyScalar(distance)).add(controls.target);
   addPoints(scaled, built.colors, built.glyphs);
 }
 

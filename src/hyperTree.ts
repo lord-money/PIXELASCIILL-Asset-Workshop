@@ -3,7 +3,17 @@ import * as THREE from 'three';
 // 100% Pure 3D ASCII Ultra-Realistic Botanical Tree (Samanea / Rain-Tree Umbrella Architecture)
 // Zero polygon meshes — every root, bark fissure, sinuous branch, twig, foliage pad, and
 // drooping leaflet sprig is composed of tightly packed 3D ASCII characters rendered via
-// a 16-glyph 5x7 GPU DataTexture atlas with subtle real-time GPU wind sway.
+// a shared 16-glyph 5x7 GPU DataTexture atlas with anti-shimmer distance LOD,
+// real-time backlit leaf translucency, and subtle GPU wind sway.
+
+export interface HyperTreeOptions {
+  /** Deterministic PRNG seed for spawning unique tree variations in an open world. */
+  seed?: number;
+  /** Uniform world scale multiplier (default: 1.0). */
+  scale?: number;
+  /** GPU wind sway intensity multiplier (0 = static, 1 = gentle breeze). */
+  windStrength?: number;
+}
 
 function createRng(seed: number): () => number {
   let s = seed >>> 0;
@@ -390,9 +400,6 @@ interface FoliagePadOptions {
   seedOffset: number;
 }
 
-// Sculpted flat-bottomed botanical foliage pad (Rain-Tree / Oak bough cushion)
-// Every individual pad gets its own top-lit sunlit crest + rich velvety forest-green underside
-// so overlapping pads create crisp, photographic 3D depth instead of smooth spheres.
 function addAsciiFoliagePad(
   cloud: AsciiCloudBuilder,
   opts: FoliagePadOptions,
@@ -426,17 +433,14 @@ function addAsciiFoliagePad(
     const dy = cosPhi;
     const dz = sinPhi * Math.sin(theta);
 
-    // 70% outer sculpted foliage crust + 30% inner shaded backing for solid occlusion without lag
     const isOuter = rng() < 0.70;
     const radScale = isOuter ? 0.78 + rng() * 0.24 : 0.40 + rng() * 0.38;
 
-    // Flat-bottomed umbrella pad profile: underside compressed to 0.56 so tiers layer naturally
     const yProfile = dy < 0 ? 0.56 : 1.05;
     const baseX = cx + dx * rx * radScale;
     const baseY = cy + dy * ry * radScale * yProfile;
     const baseZ = cz + dz * rz * radScale;
 
-    // Multi-frequency organic frond ruffling (breaks up spherical silhouette into leafy tufts)
     const billow = fbm3(baseX * 0.85 + seedOffset, baseY * 0.95, baseZ * 0.85 + seedOffset * 0.7);
     const frond = noise3(baseX * 3.1 + seedOffset * 1.7, baseY * 3.4, baseZ * 3.1 - seedOffset);
     const edgeRuffle = isOuter ? (frond - 0.45) * 0.32 : 0;
@@ -452,7 +456,6 @@ function addAsciiFoliagePad(
     const nLen = Math.hypot(nx, ny, nz) || 1;
     const sunDot = Math.max(0, (nx * SX + ny * SY + nz * SZ) / nLen);
 
-    // Per-pad local sculptural relief (bright crown crest, deep shaded underside) + global canopy height
     const heightT = clamp((vy - 4.4) / 5.4, 0, 1);
     const localTop = clamp(dy * 0.58 + 0.48, 0, 1);
     const radialAO = clamp((radScale - 0.25) / 0.75, 0.35, 1.0);
@@ -467,7 +470,6 @@ function addAsciiFoliagePad(
 
     light = clamp(light * (0.58 + 0.42 * radialAO), 0.04, 1.0);
 
-    // Blend between warm olive-chartreuse and cool emerald ramps per-pad + micro-noise
     const warmMix = clamp(warmth + (billow - 0.5) * 0.45 + light * 0.22, 0, 1);
     sampleRamp(LEAF_WARM, light, rgbWarm);
     sampleRamp(LEAF_COOL, light, rgbCool);
@@ -477,29 +479,30 @@ function addAsciiFoliagePad(
     const g = clamp((rgbCool[1] + (rgbWarm[1] - rgbCool[1]) * warmMix) * aoMult, 0, 1);
     const b = clamp((rgbCool[2] + (rgbWarm[2] - rgbCool[2]) * warmMix) * aoMult, 0, 1);
 
-    // 16-glyph botanical foliage selection:
-    // 0:'@' 1:'#' 2:'W' 3:'M' 4:'%' 5:'&' 8:'*' 9:'+' 10:'~' 14:'v' 15:'^'
     const gr = rng();
     let glyph: number;
     if (!isOuter) {
       glyph = gr < 0.38 ? 0 : gr < 0.70 ? 1 : gr < 0.88 ? 2 : 3;
     } else if (light > 0.74) {
-      glyph = gr < 0.24 ? 8 : gr < 0.46 ? 15 : gr < 0.66 ? 2 : gr < 0.84 ? 4 : 9; // * ^ W % +
+      glyph = gr < 0.24 ? 8 : gr < 0.46 ? 15 : gr < 0.66 ? 2 : gr < 0.84 ? 4 : 9;
     } else if (light > 0.44) {
-      glyph = gr < 0.22 ? 2 : gr < 0.44 ? 0 : gr < 0.64 ? 3 : gr < 0.82 ? 4 : 10; // W @ M % ~
+      glyph = gr < 0.22 ? 2 : gr < 0.44 ? 0 : gr < 0.64 ? 3 : gr < 0.82 ? 4 : 10;
     } else if (dy < -0.25) {
-      glyph = gr < 0.34 ? 14 : gr < 0.62 ? 1 : gr < 0.84 ? 5 : 0; // v # & @
+      glyph = gr < 0.34 ? 14 : gr < 0.62 ? 1 : gr < 0.84 ? 5 : 0;
     } else {
       glyph = gr < 0.32 ? 1 : gr < 0.62 ? 0 : gr < 0.84 ? 5 : 3;
     }
 
     const sz = charSize * (isOuter ? 0.86 + rng() * 0.30 : 1.16 + rng() * 0.24);
-    const windW = clamp((radialFromTrunk * 0.14 + Math.max(0, vy - 4.0) * 0.12) * (isOuter ? 1.0 : 0.45), 0.1, 1.0);
+    const windW = clamp(
+      (radialFromTrunk * 0.14 + Math.max(0, vy - 4.0) * 0.12) * (isOuter ? 1.0 : 0.45),
+      0.1,
+      1.0
+    );
     cloud.push(vx, vy, vz, r, g, b, glyph, sz, windW);
   }
 }
 
-// Delicate cascading compound-leaf frond tassels along outer umbrella rims & drooping skirts
 function addAsciiFrondSprig(
   cloud: AsciiCloudBuilder,
   ox: number,
@@ -548,12 +551,12 @@ function addAsciiFrondSprig(
             ? 8
             : gr < 0.85
               ? 10
-              : 9 // v * ~ +
+              : 9
         : gr < 0.36
           ? 2
           : gr < 0.68
             ? 4
-            : 5; // W % &
+            : 5;
 
     cloud.push(
       px,
@@ -576,8 +579,6 @@ interface BranchNode {
   level: number;
 }
 
-// Builds a graceful, organic da Vinci hierarchical tree skeleton matching reference 8220.jpg:
-// Tall furrowed trunk -> sweeping buttress roots -> iconic low V-fork -> sinuous arching limbs -> fine dark twig lattice
 function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): BranchNode[] {
   const leafAnchors: BranchNode[] = [];
 
@@ -622,7 +623,7 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
     );
   }
 
-  // 2. 7 sweeping, graceful buttress roots hugging the ground seamlessly (matching 8220.jpg)
+  // 2. 7 sweeping, graceful buttress roots hugging the ground seamlessly
   const rootCount = 7;
   for (let i = 0; i < rootCount; i++) {
     const angle = (i / rootCount) * Math.PI * 2 + (rng() - 0.5) * 0.28;
@@ -635,8 +636,16 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
       {
         points: [
           new THREE.Vector3(cosA * 0.24, 1.38 + rng() * 0.25, sinA * 0.24),
-          new THREE.Vector3(cosA * 0.52 - sinA * curveSide * 0.4, 0.52, sinA * 0.52 + cosA * curveSide * 0.4),
-          new THREE.Vector3(cosA * (reach * 0.78) - sinA * curveSide, 0.14, sinA * (reach * 0.78) + cosA * curveSide),
+          new THREE.Vector3(
+            cosA * 0.52 - sinA * curveSide * 0.4,
+            0.52,
+            sinA * 0.52 + cosA * curveSide * 0.4
+          ),
+          new THREE.Vector3(
+            cosA * (reach * 0.78) - sinA * curveSide,
+            0.14,
+            sinA * (reach * 0.78) + cosA * curveSide
+          ),
           new THREE.Vector3(cosA * reach, 0.02, sinA * reach),
         ],
         rStart: 0.28 + rng() * 0.06,
@@ -651,9 +660,8 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
     );
   }
 
-  // 3. Iconic Primary V-Fork & 360° Sinuous Arched Boughs (da Vinci pipe taper: slender & graceful!)
+  // 3. Iconic Primary V-Fork & 360° Sinuous Arched Boughs (da Vinci pipe taper)
   const mainBoughs: { pts: [number, number, number][]; r0: number; r1: number }[] = [
-    // Iconic left arm of V-fork curving wide left & arching gracefully upward
     {
       pts: [
         [-0.08, 2.72, 0.02],
@@ -665,7 +673,6 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
       r0: 0.30,
       r1: 0.055,
     },
-    // Left-upper ascending sinuous bough
     {
       pts: [
         [-0.06, 3.05, -0.02],
@@ -676,7 +683,6 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
       r0: 0.28,
       r1: 0.060,
     },
-    // Iconic right arm of V-fork sweeping long and gracefully to the far right under canopy
     {
       pts: [
         [0.08, 3.12, 0.04],
@@ -688,7 +694,6 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
       r0: 0.29,
       r1: 0.055,
     },
-    // Central-right leader rising into the upper crown
     {
       pts: [
         [0.04, 3.18, -0.02],
@@ -699,7 +704,6 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
       r0: 0.27,
       r1: 0.058,
     },
-    // Front-reaching 3D umbrella bough
     {
       pts: [
         [0.02, 3.08, 0.08],
@@ -710,7 +714,6 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
       r0: 0.24,
       r1: 0.052,
     },
-    // Front-left 3D bough
     {
       pts: [
         [-0.06, 3.02, 0.08],
@@ -721,7 +724,6 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
       r0: 0.23,
       r1: 0.050,
     },
-    // Back-left 3D bough
     {
       pts: [
         [-0.05, 3.10, -0.08],
@@ -732,7 +734,6 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
       r0: 0.24,
       r1: 0.052,
     },
-    // Back-right 3D bough
     {
       pts: [
         [0.06, 3.14, -0.08],
@@ -767,7 +768,6 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
     const tip = vecs[vecs.length - 1];
     leafAnchors.push({ x: tip.x, y: tip.y, z: tip.z, level: 1 });
 
-    // Secondary slender sinuous branches forking organically along each primary bough
     const secCount = 5;
     for (let s = 0; s < secCount; s++) {
       const t = 0.28 + (s / secCount) * 0.66;
@@ -815,7 +815,6 @@ function buildBotanicalSkeleton(cloud: AsciiCloudBuilder, rng: () => number): Br
       );
       leafAnchors.push({ x: end.x, y: end.y, z: end.z, level: 2 });
 
-      // Fine dark-espresso tertiary twigs forming the delicate lace visible under the canopy
       const twigCount = 2 + (s > 1 ? 1 : 0);
       for (let tw = 0; tw < twigCount; tw++) {
         const twStart = tw === 0 ? mid1.clone() : mid2.clone();
@@ -857,8 +856,6 @@ function buildBotanicalCanopy(
   anchors: BranchNode[],
   rng: () => number
 ): void {
-  // Sculpted umbrella dome built from layered, flat-bottomed foliage pads
-  // Wide Rain-Tree / Oak silhouette matching 8220.jpg with sunlit tiered mounds & delicate drooping skirts
   const umbrellaPads: {
     x: number;
     y: number;
@@ -869,12 +866,12 @@ function buildBotanicalCanopy(
     sunBias: number;
     warmth: number;
   }[] = [
-    // Inner shaded mid-canopy pads (natural deep moss-emerald, bridges crown without any black blobs)
+    // Inner shaded mid-canopy pads
     { x: 0.0, y: 7.05, z: 0.0, rx: 2.85, ry: 1.05, rz: 2.65, sunBias: -0.10, warmth: 0.35 },
     { x: -1.85, y: 6.55, z: 0.25, rx: 2.15, ry: 0.92, rz: 1.95, sunBias: -0.08, warmth: 0.38 },
     { x: 1.95, y: 6.50, z: 0.15, rx: 2.15, ry: 0.92, rz: 1.95, sunBias: -0.08, warmth: 0.42 },
 
-    // High sunlit crown crest (tiered overlapping pillows — zero top-view gaps!)
+    // High sunlit crown crest
     { x: -0.45, y: 9.05, z: 0.10, rx: 1.75, ry: 0.88, rz: 1.65, sunBias: 0.22, warmth: 0.72 },
     { x: 1.15, y: 8.85, z: -0.15, rx: 1.68, ry: 0.85, rz: 1.58, sunBias: 0.20, warmth: 0.75 },
     { x: -1.95, y: 8.55, z: -0.15, rx: 1.65, ry: 0.82, rz: 1.55, sunBias: 0.16, warmth: 0.62 },
@@ -894,7 +891,7 @@ function buildBotanicalCanopy(
     { x: 0.25, y: 7.65, z: 3.08, rx: 1.80, ry: 0.82, rz: 1.58, sunBias: 0.10, warmth: 0.62 },
     { x: -0.35, y: 7.60, z: -3.15, rx: 1.82, ry: 0.82, rz: 1.58, sunBias: 0.04, warmth: 0.46 },
 
-    // Wide sweeping outer umbrella wings & graceful drooping rim pads (matches 8220.jpg silhouette!)
+    // Wide sweeping outer umbrella wings & graceful drooping rim pads
     { x: -4.95, y: 6.25, z: 0.42, rx: 1.55, ry: 0.72, rz: 1.42, sunBias: 0.06, warmth: 0.52 },
     { x: -5.68, y: 5.45, z: 0.20, rx: 1.25, ry: 0.58, rz: 1.15, sunBias: 0.02, warmth: 0.48 },
     { x: -4.35, y: 5.95, z: 2.10, rx: 1.42, ry: 0.68, rz: 1.35, sunBias: 0.04, warmth: 0.54 },
@@ -934,7 +931,6 @@ function buildBotanicalCanopy(
       rng
     );
 
-    // Feathery cascading frond sprigs along the outer perimeter of each pad
     const sprigCount = 20;
     for (let s = 0; s < sprigCount; s++) {
       const theta = rng() * Math.PI * 2;
@@ -966,7 +962,6 @@ function buildBotanicalCanopy(
     }
   }
 
-  // Attach crisp smaller foliage cushions directly to terminal branch & twig tips
   for (let i = 0; i < anchors.length; i++) {
     const a = anchors[i];
     if (a.y < 4.55) continue;
@@ -995,7 +990,7 @@ function buildBotanicalCanopy(
   }
 }
 
-// 16 crisp 5x7 botanical ASCII glyphs pre-baked into a single 80x7 GPU DataTexture atlas:
+// 16 crisp 5x7 botanical ASCII glyphs pre-baked into a shared 80x7 GPU DataTexture atlas:
 // 0:'@' 1:'#' 2:'W' 3:'M' 4:'%' 5:'&' 6:'H' 7:'|'
 // 8:'*' 9:'+' 10:'~' 11:':' 12:'I' 13:'N' 14:'v' 15:'^'
 const GLYPH_BITMAPS: number[][] = [
@@ -1017,7 +1012,11 @@ const GLYPH_BITMAPS: number[][] = [
   [4, 10, 17, 0, 0, 0, 0],      // 15 ^
 ];
 
-function createAsciiAtlasTexture(): THREE.DataTexture {
+let sharedAtlasTexture: THREE.DataTexture | null = null;
+
+function getAsciiAtlasTexture(): THREE.DataTexture {
+  if (sharedAtlasTexture) return sharedAtlasTexture;
+
   const glyphCount = GLYPH_BITMAPS.length;
   const gw = 5;
   const gh = 7;
@@ -1048,6 +1047,7 @@ function createAsciiAtlasTexture(): THREE.DataTexture {
   tex.generateMipmaps = false;
   tex.flipY = false;
   tex.needsUpdate = true;
+  sharedAtlasTexture = tex;
   return tex;
 }
 
@@ -1059,33 +1059,44 @@ attribute float aWind;
 
 uniform float uProjScale;
 uniform float uTime;
+uniform float uWindStrength;
+uniform float uScale;
 
 varying vec3 vColor;
 varying float vGlyphIndex;
+varying float vPointSize;
 
 void main() {
   vec3 pos = position;
 
-  // Lightweight GPU breeze sway on outer foliage & drooping sprigs (zero CPU cost)
-  if (aWind > 0.001) {
+  // Lightweight GPU breeze sway on outer foliage & drooping sprigs
+  if (aWind > 0.001 && uWindStrength > 0.001) {
     float phase = pos.x * 0.55 + pos.z * 0.45 + pos.y * 0.25;
     float gust = sin(uTime * 1.35 + phase) * 0.65 + sin(uTime * 2.75 + phase * 1.9) * 0.35;
-    float sway = gust * 0.055 * aWind;
+    float sway = gust * 0.055 * aWind * uWindStrength;
     pos.x += sway;
     pos.z += sway * 0.55;
-    pos.y += cos(uTime * 2.1 + phase) * 0.018 * aWind;
+    pos.y += cos(uTime * 2.1 + phase) * 0.018 * aWind * uWindStrength;
   }
 
-  vec4 mvPos = modelViewMatrix * vec4(pos, 1.0);
+  vec4 worldPos = modelMatrix * vec4(pos, 1.0);
+  vec4 mvPos = viewMatrix * worldPos;
   gl_Position = projectionMatrix * mvPos;
   float dist = max(0.2, -mvPos.z);
 
   // Perspective-accurate sizing capped at 48px for silky-smooth mobile GPU performance
-  gl_PointSize = clamp((aSize * uProjScale) / dist, 1.8, 48.0);
+  float ptSize = clamp((aSize * uScale * uProjScale) / dist, 1.6, 48.0);
+  gl_PointSize = ptSize;
+  vPointSize = ptSize;
 
-  // Subtle sunlit sheen boost on outer sunlit foliage characters
-  float sunShimmer = 1.0 + 0.05 * aWind * sin(uTime * 1.6 + pos.x * 0.8 + pos.z * 0.8);
-  vColor = clamp(aColor * sunShimmer, 0.0, 1.0);
+  // Real-time backlit leaf translucency + subtle breeze shimmer as you orbit around the canopy
+  vec3 viewDir = normalize(cameraPosition - worldPos.xyz);
+  vec3 sunDir = normalize(vec3(0.42, 0.84, 0.34));
+  float backLight = pow(max(dot(-viewDir, sunDir), 0.0), 3.0) * aWind * 0.16;
+  float sunShimmer = 1.0 + 0.045 * aWind * uWindStrength * sin(uTime * 1.6 + pos.x * 0.8 + pos.z * 0.8);
+
+  vec3 litColor = aColor * sunShimmer + vec3(0.32, 0.46, 0.08) * backLight;
+  vColor = clamp(litColor, 0.0, 1.0);
   vGlyphIndex = floor(aGlyph + 0.5);
 }
 `;
@@ -1098,24 +1109,38 @@ uniform float uGlyphCount;
 
 varying vec3 vColor;
 varying float vGlyphIndex;
+varying float vPointSize;
 
 void main() {
-  float u = (vGlyphIndex + clamp(gl_PointCoord.x, 0.001, 0.999)) / uGlyphCount;
-  float v = clamp(gl_PointCoord.y, 0.001, 0.999);
-  if (texture2D(uAtlas, vec2(u, v)).r < 0.5) discard;
+  // Distance-aware anti-shimmer LOD:
+  // Up close & mid-range: razor-sharp 5x7 ASCII characters.
+  // Far open-world distance (< 3.8px per point): solid rounded micro-dot so foliage never sparkles or thins out.
+  if (vPointSize >= 3.8) {
+    float u = (vGlyphIndex + clamp(gl_PointCoord.x, 0.001, 0.999)) / uGlyphCount;
+    float v = clamp(gl_PointCoord.y, 0.001, 0.999);
+    if (texture2D(uAtlas, vec2(u, v)).r < 0.5) discard;
+  } else {
+    vec2 centered = gl_PointCoord - 0.5;
+    if (dot(centered, centered) > 0.30) discard;
+  }
+
   gl_FragColor = vec4(vColor, 1.0);
 }
 `;
 
-export function createHyperTree(): THREE.Group {
-  const rng = createRng(20261204);
+export function createHyperTree(options: HyperTreeOptions = {}): THREE.Group {
+  const seed = options.seed ?? 20261204;
+  const scale = options.scale ?? 1.0;
+  const windStrength = options.windStrength ?? 1.0;
+
+  const rng = createRng(seed);
   const cloud = new AsciiCloudBuilder(185000);
 
   const anchors = buildBotanicalSkeleton(cloud, rng);
   buildBotanicalCanopy(cloud, anchors, rng);
 
   const geometry = cloud.toGeometry();
-  const atlas = createAsciiAtlasTexture();
+  const atlas = getAsciiAtlasTexture();
 
   const material = new THREE.ShaderMaterial({
     vertexShader: ASCII_VERTEX_SHADER,
@@ -1123,6 +1148,8 @@ export function createHyperTree(): THREE.Group {
     uniforms: {
       uProjScale: { value: 900.0 },
       uTime: { value: 0.0 },
+      uWindStrength: { value: windStrength },
+      uScale: { value: scale },
       uAtlas: { value: atlas },
       uGlyphCount: { value: GLYPH_BITMAPS.length },
     },
@@ -1147,6 +1174,7 @@ export function createHyperTree(): THREE.Group {
 
   const group = new THREE.Group();
   group.name = 'hyper-tree';
+  if (scale !== 1.0) group.scale.setScalar(scale);
   group.add(points);
   return group;
 }

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { buildPhotoTree, type PhotoTreeGrid } from './photoTree';
 import './workshop.css';
 
 type MaterialName = 'bark' | 'heartwood' | 'leaf-dark' | 'leaf' | 'leaf-light';
@@ -9,6 +10,11 @@ interface TreeAsset {
   materials:Record<MaterialName,{label:string;color:string}>;
   voxels:TreeVoxel[];
 }
+
+// ?asset=photo-tree (default, built from the reference photo) or ?asset=photo-oak
+const assetName = new URLSearchParams(window.location.search).get('asset') ?? 'photo-tree';
+// World size of one voxel of the photo tree (it is ~198 voxels tall)
+const TREE_UNIT = 0.13;
 
 const canvas = document.querySelector<HTMLCanvasElement>('#preview');
 if (!canvas) throw new Error('Missing preview canvas');
@@ -79,7 +85,37 @@ function hash(x:number,y:number,z:number):number {
   return (n ^ (n >>> 16)) >>> 0;
 }
 
-async function loadAsset():Promise<void> {
+function addPoints(positions:ArrayLike<number>, colors:ArrayLike<number>, glyphs:ArrayLike<number>):void {
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
+  geometry.setAttribute('aGlyph', new THREE.Float32BufferAttribute(glyphs, 1));
+  geometry.computeBoundingSphere();
+  const tree = new THREE.Points(geometry, material);
+  tree.frustumCulled = true;
+  scene.add(tree);
+}
+
+async function loadPhotoTree():Promise<void> {
+  const response = await fetch('./assets/trees/photo-tree.json');
+  if (!response.ok) throw new Error('Photo tree asset could not be loaded');
+  const grid = await response.json() as PhotoTreeGrid;
+  const built = buildPhotoTree(grid);
+
+  const scaled = new Float32Array(built.positions.length);
+  for (let i = 0; i < scaled.length; i++) scaled[i] = built.positions[i] * TREE_UNIT;
+
+  // Points are sized per voxel, so the dense hyper-ASCII look is kept at every zoom level
+  material.uniforms.uPointScale.value = 500.0 * TREE_UNIT * 1.25;
+  const height = built.dims.y * TREE_UNIT;
+  controls.target.set(0, height * 0.5, 0);
+  controls.minDistance = 2.5;
+  controls.maxDistance = 80;
+  camera.position.set(height * 1.1, height * 0.7, height * 1.35);
+  addPoints(scaled, built.colors, built.glyphs);
+}
+
+async function loadPhotoOak():Promise<void> {
   const response = await fetch('./assets/trees/photo-oak.json');
   if (!response.ok) throw new Error('Photo oak asset could not be loaded');
   const asset = await response.json() as TreeAsset;
@@ -101,16 +137,7 @@ async function loadAsset():Promise<void> {
     else if (voxel.material === 'heartwood') glyph = variation % 2 === 0 ? 10 : 9;
     glyphs.push(glyph);
   }
-
-  const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
-  geometry.setAttribute('aColor', new THREE.Float32BufferAttribute(colors, 3));
-  geometry.setAttribute('aGlyph', new THREE.Float32BufferAttribute(glyphs, 1));
-  geometry.computeBoundingSphere();
-
-  const tree = new THREE.Points(geometry, material);
-  tree.frustumCulled = true;
-  scene.add(tree);
+  addPoints(positions, colors, glyphs);
 }
 
 function resize():void {
@@ -123,7 +150,7 @@ function resize():void {
 window.addEventListener('resize', resize, {passive:true});
 resize();
 
-loadAsset().catch(error => {
+(assetName === 'photo-oak' ? loadPhotoOak() : loadPhotoTree()).catch(error => {
   console.error(error);
   document.body.dataset.error = 'asset-load-failed';
 });

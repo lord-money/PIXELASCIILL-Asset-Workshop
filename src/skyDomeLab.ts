@@ -886,11 +886,11 @@ CirrusContribution evaluateHighCirrus(
   return outC;
 }
 
-// --- STEP 3B (POLISHED 60 FPS): CRISP VOLUMETRIC FAIR-WEATHER CUMULUS ---
-// Sculpted cauliflower cumulus tops + flat condensation bases (1.25 km -> 2.95 km spherical slab).
-// Shapeless like water (randomized seed personality + fluid domain warp + live morphing),
-// sky-coupled ambient lighting (zero black blobs in Blue Hour or Deep Night!),
-// crisp sunlit/shadowed 3D billow volume, silver linings, and ~3.5x faster mobile raymarch.
+// --- STEP 3B (V3 CINEMA CAULIFLOWER + HIGH FPS): WORLEY-BILLOW VOLUMETRIC CUMULUS ---
+// Uses inverted 2D/3D cellular Worley bubble noise layered at 2 octaves + fine turbulent wisps
+// to sculpt unmistakable puffy cauliflower cumulus lobes & flat condensation bases (zero blurry eggs/ovals!).
+// High optical density makes cloud cores genuinely opaque (blocking stars cleanly),
+// with fast 6-step IGN-jittered raymarch + front-to-back early-out for silky mobile FPS.
 
 struct CumulusContribution {
   vec3 scatterHdr;
@@ -904,23 +904,43 @@ float hgPhase(float cosTheta, float g) {
 }
 
 float cloudPhase(float cosTheta) {
-  return mix(hgPhase(cosTheta, 0.70), hgPhase(cosTheta, -0.25), 0.30);
+  return mix(hgPhase(cosTheta, 0.72), hgPhase(cosTheta, -0.22), 0.30);
 }
 
-// Fast billowy cauliflower noise (sharp convex domes + fine frothy edges, 3x faster than 3D noise3!)
-float billowDetail(vec2 q, float hFrac, float morphT) {
-  vec2 p1 = q * 1.85 + vec2(hFrac * 0.55 - morphT * 0.35, -hFrac * 0.42 + morphT * 0.25);
-  float n1 = noise2(p1);
-  float dome1 = 1.0 - abs(n1 * 2.0 - 1.0);
+// Fast 2D hash returning 2 random floats in [0,1]
+vec2 hash22(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.xx + p3.yz) * p3.zy);
+}
 
-  vec2 p2 = q * 3.90 + vec2(-hFrac * 1.15 + 4.7, hFrac * 0.95 - morphT * 0.55);
-  float n2 = noise2(p2);
-  float dome2 = 1.0 - abs(n2 * 2.0 - 1.0);
+// Inverted cellular Worley bubble noise: returns puffy convex spheres (1.0 at bubble center -> 0.0 at crease)
+// This is the secret behind Horizon Zero Dawn / RDR2 cauliflower cumulus silhouettes!
+float worleyBubble(vec2 p) {
+  vec2 n = floor(p);
+  vec2 f = fract(p);
+  float minD2 = 1.6;
+  for (int j = -1; j <= 1; ++j) {
+    for (int i = -1; i <= 1; ++i) {
+      vec2 g = vec2(float(i), float(j));
+      vec2 o = 0.12 + 0.76 * hash22(n + g);
+      vec2 r = g + o - f;
+      float d2 = dot(r, r);
+      minD2 = min(minD2, d2);
+    }
+  }
+  return clamp(1.0 - sqrt(minD2), 0.0, 1.0);
+}
 
-  vec2 p3 = q * 8.40 + vec2(hFrac * 2.1 + morphT * 0.7, -hFrac * 1.7 + 9.2);
-  float n3 = noise2(p3);
-
-  return dome1 * 0.52 + dome2 * 0.30 + n3 * 0.18;
+// Multi-octave cauliflower puff sculpting: big convective turrets + medium rounded domes + fine frothy wisps
+float cauliflowerNoise(vec2 q, float hFrac, float morphT) {
+  // Primary puffy Worley domes shifted smoothly with altitude hFrac for true 3D convective turrets
+  float b1 = worleyBubble(q * 1.45 + vec2(hFrac * 0.45 - morphT * 0.25, -hFrac * 0.35 + morphT * 0.18));
+  // Secondary medium cauliflower sub-lobes
+  float b2 = worleyBubble(q * 3.15 + vec2(-hFrac * 0.95 + 4.3, hFrac * 0.85 - morphT * 0.42));
+  // Fine wispy edge froth (cheap noise2)
+  float f3 = noise2(q * 7.8 + vec2(hFrac * 1.8 + morphT * 0.6, -hFrac * 1.5 + 8.1));
+  return b1 * 0.56 + b2 * 0.30 + f3 * 0.14;
 }
 
 float sampleCumulusDensity(
@@ -928,36 +948,46 @@ float sampleCumulusDensity(
   mat2 windRot, vec2 seedOff, float driftT, float morphT,
   bool highDetail
 ) {
-  float baseGrad = smoothstep(0.0, 0.12, hFrac);
+  // Crisp flat condensation base (0.0 -> 0.10)
+  float baseGrad = smoothstep(0.0, 0.10, hFrac);
   if (baseGrad <= 0.002) return 0.0;
 
-  vec2 q = windRot * pKm.xz * 0.30 + seedOff + vec2(driftT, driftT * 0.14);
+  // Proper real-world cloud scale (0.58 km^-1 -> multiple distinct cumulus clouds across the sky, never 1 giant egg!)
+  vec2 q = windRot * pKm.xz * 0.58 + seedOff + vec2(driftT, driftT * 0.15);
 
+  // Fluid water-like domain warp (organic, non-repeating cloud outlines that gently evolve over time)
   vec2 w = vec2(
-    noise2(q * 0.52 + vec2(2.3 + morphT * 0.32, -4.1)) - 0.5,
-    noise2(q * 0.52 + vec2(-3.7, 5.9 - morphT * 0.28)) - 0.5
+    noise2(q * 0.42 + vec2(2.3 + morphT * 0.28, -4.1)) - 0.5,
+    noise2(q * 0.42 + vec2(-3.7, 5.9 - morphT * 0.24)) - 0.5
   );
-  vec2 qw = q + w * 1.35;
+  vec2 qw = q + w * 1.15;
 
-  float weather = fbm2Fast(qw * 0.46 + vec2(7.1, -3.4));
-  float towerH = mix(0.48, 1.0, smoothstep(0.28, 0.78, noise2(qw * 0.32 + vec2(-9.2, 6.4))));
-  float topGrad = 1.0 - smoothstep(towerH * 0.38, towerH, hFrac);
+  // Macro weather map: crisp distinct cloud islands separated by clear open sky
+  float weather = fbm2Fast(qw * 0.48 + vec2(7.1, -3.4));
+  // Varied tower height personality (gentle humilis puffs + tall bright mediocris towers)
+  float towerH = mix(0.45, 1.0, smoothstep(0.25, 0.78, noise2(qw * 0.36 + vec2(-9.2, 6.4))));
+  float topGrad = 1.0 - smoothstep(towerH * 0.35, towerH, hFrac);
   float shapeEnv = baseGrad * topGrad;
   if (shapeEnv <= 0.002) return 0.0;
 
-  float covThresh = mix(0.72, 0.28, coverage);
-  float baseShape = smoothstep(covThresh, covThresh + 0.22, weather) * shapeEnv;
-  if (baseShape <= 0.004) return 0.0;
+  float covThresh = mix(0.72, 0.30, coverage);
+  float baseShape = smoothstep(covThresh, covThresh + 0.18, weather) * shapeEnv;
+  if (baseShape <= 0.005) return 0.0;
 
   if (!highDetail) {
-    float coarse = 1.0 - abs(noise2(qw * 1.85 + vec2(hFrac * 0.55, -hFrac * 0.42)) * 2.0 - 1.0);
-    return clamp((baseShape - (1.0 - coarse) * 0.30) * 2.6, 0.0, 1.0);
+    // Fast shadow-tap density (skip Worley loop for big mobile FPS boost!)
+    float coarse = noise2(qw * 2.1 + vec2(hFrac * 0.5, -hFrac * 0.4));
+    return clamp((baseShape - (1.0 - coarse) * 0.28) * 2.4, 0.0, 1.0);
   }
 
-  float detail = billowDetail(qw, hFrac, morphT);
-  float edgeErode = mix(0.54, 0.18, clamp(baseShape * 1.85, 0.0, 1.0));
-  float rawD = baseShape - (1.0 - detail) * edgeErode;
-  return clamp(smoothstep(0.02, 0.38, rawD), 0.0, 1.0);
+  // Sculpt crisp puffy cauliflower lobes by eroding baseShape with inverted Worley bubbles!
+  float cauli = cauliflowerNoise(qw, hFrac, morphT);
+  // Stronger erosion near outer rims & upper tufts, solid condensed heart inside
+  float erodeAmt = mix(0.58, 0.20, clamp(baseShape * 1.75, 0.0, 1.0));
+  float sculpted = baseShape - (1.0 - cauli) * erodeAmt;
+
+  // Crisp silhouette ramp: turns soft noise into sharp, tangible, fluffy cloud puffs!
+  return clamp(smoothstep(0.015, 0.26, sculpted), 0.0, 1.0);
 }
 
 CumulusContribution evaluateCumulus(
@@ -970,10 +1000,11 @@ CumulusContribution evaluateCumulus(
   outC.transmittance = 1.0;
   outC.puffMask = 0.0;
 
-  if (coverage <= 0.01 || rd.y < 0.012) return outC;
+  if (coverage <= 0.01 || rd.y < 0.014) return outC;
 
-  const float kBaseAlt = 1.25;
-  const float kTopAlt  = 2.95;
+  // Spherical Fair-Weather Cumulus slab: 1.75 km flat condensation base -> 3.35 km cauliflower crowns
+  const float kBaseAlt = 1.75;
+  const float kTopAlt  = 3.35;
   const float kThick   = kTopAlt - kBaseAlt;
 
   vec3 ro = vec3(0.0, R_EARTH + 0.15, 0.0);
@@ -982,7 +1013,8 @@ CumulusContribution evaluateCumulus(
   if (hitBase.y <= 0.0 || hitTop.y <= hitBase.y) return outC;
 
   float tStart = hitBase.y;
-  float tEnd = min(hitTop.y, tStart + 14.0);
+  // Tight horizon march cap keeps distant clouds sharp and mobile GPU super fast!
+  float tEnd = min(hitTop.y, tStart + 10.5);
   float marchLen = tEnd - tStart;
   if (marchLen <= 0.05) return outC;
 
@@ -991,10 +1023,10 @@ CumulusContribution evaluateCumulus(
   mat2 windRot = mat2(cw, -sw, sw, cw);
   vec2 seedOff = vec2(fract(seed * 2.91 + 0.4) * 61.0 - 30.5, fract(seed * 3.77 + 0.7) * 61.0 - 30.5);
 
-  float driftT = time * 0.036;
+  float driftT = time * 0.038;
   float morphT = time * 0.018;
 
-  // --- SKY-COUPLED 24-HOUR LIGHTING (ZERO BLACK BLOBS AT BLUE HOUR OR NIGHT!) ---
+  // --- PHYSICAL 24-HOUR LIGHTING (CRISP SUNLIT BILLOWS + CLEAN MOONLIT NIGHT CLOUDS) ---
   float sunY = sunDir.y;
   float dayAmt    = smoothstep(-0.02, 0.22, sunY);
   float goldenAmt = smoothstep(-0.09, 0.04, sunY) * (1.0 - smoothstep(0.08, 0.30, sunY));
@@ -1002,32 +1034,34 @@ CumulusContribution evaluateCumulus(
 
   float moonUp = smoothstep(-0.04, 0.18, moonDir.y);
   bool useMoon = (sunY < -0.05 && moonUp > 0.05);
-  vec3 lightDir = useMoon ? moonDir : normalize(vec3(sunDir.x, max(sunDir.y, 0.04), sunDir.z));
+  vec3 lightDir = useMoon ? moonDir : normalize(vec3(sunDir.x, max(sunDir.y, 0.05), sunDir.z));
 
   float cosLight = dot(rd, lightDir);
   float phase = cloudPhase(cosLight);
-  float silverRim = pow(max(cosLight, 0.0), 10.0) * 1.25 + pow(max(cosLight, 0.0), 30.0) * 1.75;
+  float silverRim = pow(max(cosLight, 0.0), 10.0) * 1.35 + pow(max(cosLight, 0.0), 30.0) * 1.85;
 
-  vec3 sunDayCol  = vec3(1.85, 1.82, 1.76);
-  vec3 sunGoldCol = vec3(2.15, 0.94, 0.42);
-  vec3 sunTwiCol  = vec3(1.25, 0.44, 0.52);
+  // Direct sunlight radiance: blazing ivory-white at noon -> golden-peach/coral at sunrise & sunset
+  vec3 sunDayCol  = vec3(2.10, 2.06, 2.00);
+  vec3 sunGoldCol = vec3(2.40, 1.02, 0.46);
+  vec3 sunTwiCol  = vec3(1.35, 0.46, 0.56);
   vec3 directCol  = mix(sunTwiCol, sunDayCol, dayAmt);
   directCol = mix(directCol, sunGoldCol, goldenAmt * 0.88);
   directCol *= smoothstep(-0.09, 0.04, sunY);
 
-  float moonPower = (0.12 + 0.88 * moonIllum) * moonUp;
-  directCol += vec3(0.026, 0.042, 0.075) * moonPower * nightAmt;
+  // Direct moonlight radiance (silvery-blue moonlit cauliflower tops at night!)
+  float moonPower = (0.14 + 0.86 * moonIllum) * moonUp;
+  directCol += vec3(0.042, 0.064, 0.110) * moonPower * nightAmt;
 
-  // Sky-coupled ambient floor: harmonized with actual sky brightness so clouds NEVER turn pitch black!
-  vec3 clampedSky = clamp(skyBgHdr, vec3(0.0004, 0.0008, 0.0020), vec3(1.25));
-  vec3 ambTop  = mix(clampedSky * 0.92, vec3(0.62, 0.78, 1.05), dayAmt * 0.65);
-  vec3 ambBase = mix(clampedSky * 0.54, vec3(0.28, 0.36, 0.52), dayAmt * 0.72);
+  // Sky-harmonized ambient shading (subtle cool-slate undersides, NEVER dark bruises at Blue Hour/Night!)
+  vec3 clampedSky = clamp(skyBgHdr, vec3(0.0006, 0.0012, 0.0032), vec3(1.20));
+  vec3 ambTop  = mix(clampedSky * 1.05, vec3(0.72, 0.86, 1.12), dayAmt * 0.65);
+  vec3 ambBase = mix(clampedSky * 0.72, vec3(0.32, 0.42, 0.58), dayAmt * 0.75);
   float blueHrAmt = smoothstep(-0.15, -0.04, sunY) * (1.0 - smoothstep(-0.02, 0.06, sunY));
-  ambTop  += vec3(0.06, 0.05, 0.12) * blueHrAmt;
-  ambBase += vec3(0.03, 0.025, 0.07) * blueHrAmt;
+  ambTop  += vec3(0.055, 0.045, 0.105) * blueHrAmt;
+  ambBase += vec3(0.032, 0.028, 0.068) * blueHrAmt;
 
-  // --- FAST 8-STEP IGN-JITTERED VOLUMETRIC RAYMARCH ---
-  const int kSteps = 8;
+  // --- FAST 6-STEP IGN-JITTERED VOLUMETRIC RAYMARCH (SHARP + HIGH MOBILE FPS!) ---
+  const int kSteps = 6;
   float stepLen = marchLen / float(kSteps);
   float jitter = interleavedGradientNoise(fragCoord);
 
@@ -1036,7 +1070,7 @@ CumulusContribution evaluateCumulus(
   float maxDens = 0.0;
 
   for (int i = 0; i < kSteps; ++i) {
-    if (trans < 0.03) break;
+    if (trans < 0.025) break;
     float t = tStart + (float(i) + jitter) * stepLen;
     vec3 p = ro + rd * t;
     float alt = length(p) - R_EARTH;
@@ -1047,24 +1081,26 @@ CumulusContribution evaluateCumulus(
 
     maxDens = max(maxDens, dens);
 
-    vec3 pS = p + lightDir * 0.55;
+    // 1 fast coarse shadow tap toward Sun/Moon + analytical height shading
+    vec3 pS = p + lightDir * 0.52;
     float hS = clamp((length(pS) - R_EARTH - kBaseAlt) / kThick, 0.0, 1.0);
     float dS = (hS < 1.0) ? sampleCumulusDensity(pS, hS, coverage, windRot, seedOff, driftT, morphT, false) : 0.0;
 
-    float lightOptDepth = (dS * 1.45 + (1.0 - hFrac) * dens * 0.65) * 2.05;
+    float lightOptDepth = (dS * 1.55 + (1.0 - hFrac) * dens * 0.75) * 2.25;
     float beer = exp(-lightOptDepth);
-    float powder = 1.0 - exp(-lightOptDepth * 2.2);
-    float litEnergy = max(beer, exp(-lightOptDepth * 0.25) * 0.42) * mix(0.74, 1.42, powder);
+    float powder = 1.0 - exp(-lightOptDepth * 2.4);
+    float litEnergy = max(beer, exp(-lightOptDepth * 0.24) * 0.38) * mix(0.76, 1.48, powder);
 
-    vec3 ambCol = mix(ambBase, ambTop, smoothstep(0.08, 0.82, hFrac));
-    float underlit = (1.0 - smoothstep(0.0, 0.42, hFrac)) * goldenAmt;
-    vec3 underGlow = vec3(0.65, 0.26, 0.18) * underlit * (0.45 + 0.55 * max(cosLight, 0.0));
+    vec3 ambCol = mix(ambBase, ambTop, smoothstep(0.08, 0.80, hFrac));
+    float underlit = (1.0 - smoothstep(0.0, 0.40, hFrac)) * goldenAmt;
+    vec3 underGlow = vec3(0.72, 0.28, 0.20) * underlit * (0.45 + 0.55 * max(cosLight, 0.0));
 
-    float edgeThin = 1.0 - smoothstep(0.12, 0.72, dens);
-    vec3 directScatter = directCol * (litEnergy * (0.52 + 1.55 * phase) + silverRim * beer * edgeThin * 0.58);
-    vec3 stepColor = directScatter + ambCol * (0.62 + 0.38 * hFrac) + underGlow;
+    float edgeThin = 1.0 - smoothstep(0.10, 0.68, dens);
+    vec3 directScatter = directCol * (litEnergy * (0.55 + 1.55 * phase) + silverRim * beer * edgeThin * 0.62);
+    vec3 stepColor = directScatter + ambCol + underGlow;
 
-    float sigmaT = dens * 2.10;
+    // Strong optical density -> crisp opaque cumulus puffs that properly block stars behind them!
+    float sigmaT = dens * 3.85;
     float stepTrans = exp(-sigmaT * stepLen);
     accumLight += trans * stepColor * (1.0 - stepTrans);
     trans *= stepTrans;
@@ -1073,11 +1109,12 @@ CumulusContribution evaluateCumulus(
   float cloudAlpha = 1.0 - trans;
   if (cloudAlpha <= 0.002) return outC;
 
-  float distFade = exp(-max(0.0, tStart - 5.5) * 0.048);
-  float horizFade = smoothstep(0.012, 0.095, rd.y);
+  // Smooth aerial-perspective melt into distant horizon haze
+  float distFade = exp(-max(0.0, tStart - 6.0) * 0.044);
+  float horizFade = smoothstep(0.014, 0.090, rd.y);
   float aerialMix = clamp(distFade * horizFade, 0.0, 1.0);
 
-  vec3 finalScatter = mix(skyBgHdr * cloudAlpha * 0.90, accumLight, aerialMix);
+  vec3 finalScatter = mix(skyBgHdr * cloudAlpha * 0.92, accumLight, aerialMix);
   outC.scatterHdr = finalScatter * horizFade;
   outC.transmittance = mix(1.0, trans, horizFade);
   outC.puffMask = clamp(cloudAlpha * (0.45 + 0.55 * maxDens) * horizFade, 0.0, 1.0);
@@ -1170,23 +1207,27 @@ void main() {
 
   if (groundAmt < 0.999) {
     hdr = computePhysicalSkyHDR(rd, sunDir, moonDir, moonIllum, uSeason, isMorning);
-    space = evaluateNightSpace(
-      rd, sunDir, moonDir, moonIllum, uTimeOfDay, uSeason, uTime, uMilkyWay,
-      uMeteorAge, uMeteorStart, uMeteorEnd
-    );
-    cirrus = evaluateHighCirrus(
-      rd, sunDir, moonDir, moonIllum, uSeason, uTime, uCirrusCov, uCloudSeed
-    );
-    // Layer 1: Background sky + celestial bodies + high-altitude Cirrus wisps (7.2 km)
-    vec3 celestialBehind = space.hdr * (1.0 - moon.discMask) + sun.discAndCorona + moon.discAndHalo;
-    hdr = (hdr + celestialBehind) * cirrus.transmittance + cirrus.scatterHdr;
 
-    // Layer 2: Fair-Weather Volumetric Cumulus (1.55 - 3.35 km) in front of Cirrus & Celestial bodies!
+    // Front-to-Back Optimization: evaluate lower Volumetric Cumulus (1.75-3.35 km) first!
+    // On opaque cloud cores (transmittance < 0.03), skip Cirrus & Deep-Space Stars/Milky Way completely!
     CumulusContribution cumulus = evaluateCumulus(
       rd, sunDir, moonDir, moonIllum, uSeason, uTime, uCumulusCov, uCloudSeed, hdr, gl_FragCoord.xy
     );
+
+    if (cumulus.transmittance > 0.025) {
+      space = evaluateNightSpace(
+        rd, sunDir, moonDir, moonIllum, uTimeOfDay, uSeason, uTime, uMilkyWay,
+        uMeteorAge, uMeteorStart, uMeteorEnd
+      );
+      cirrus = evaluateHighCirrus(
+        rd, sunDir, moonDir, moonIllum, uSeason, uTime, uCirrusCov, uCloudSeed
+      );
+      vec3 celestialBehind = space.hdr * (1.0 - moon.discMask) + sun.discAndCorona + moon.discAndHalo;
+      hdr = (hdr + celestialBehind) * cirrus.transmittance + cirrus.scatterHdr;
+    }
+
     hdr = hdr * cumulus.transmittance + cumulus.scatterHdr + sun.skyGodRays * (0.35 + 0.65 * cumulus.transmittance);
-    cloudGlyphBoost = max(cirrus.wispMask * 0.34, cumulus.puffMask * 0.52);
+    cloudGlyphBoost = max(cirrus.wispMask * 0.34 * cumulus.transmittance, cumulus.puffMask * 0.55);
   } else {
     hdr = vec3(0.0);
   }
@@ -1639,7 +1680,7 @@ export class SkyDomeLab {
   }
 
   private render(): void {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
     const w = Math.max(1, Math.floor(this.canvas.clientWidth * dpr));
     const h = Math.max(1, Math.floor(this.canvas.clientHeight * dpr));
     if (this.canvas.width !== w || this.canvas.height !== h) {

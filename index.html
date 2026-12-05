@@ -3,83 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d1117" />
-  <title>PIXELASCIILL Workshop — Emerald Meadow (All 5 Stages)</title>
+  <meta name="theme-color" content="#05060b" />
+  <title>PIXELASCIILL Workshop — Sky Step 1: Base Sky Dome</title>
 </head>
 <body>
-  <canvas id="stageCanvas" aria-label="Emerald Meadow Complete Living Ecosystem"></canvas>
-  <canvas id="introCanvas" class="hidden" aria-label="hMASH STUDIO opening intro"></canvas>
+  <canvas id="skyCanvas" aria-label="Pure-ASCII Base Sky Dome and 24-Hour Light Cycle"></canvas>
 
-  <header id="topBar">
-    <div id="statusBadge">
-      <div class="badge-title">EMERALD MEADOW // ALL 5 STAGES</div>
-      <div id="statusMeta" class="badge-meta">07:24 | SPRING | MORNING MIST | 60 FPS</div>
-    </div>
-    <div id="topActions">
-      <button id="tabEmBtn" type="button" class="active">Emerald Meadow</button>
-      <button id="tabIntroBtn" type="button">hMASH Intro</button>
-      <button id="togglePanelBtn" type="button" class="active">Controls</button>
-    </div>
-  </header>
+  <nav id="chipBar" aria-label="Sky Dome Controls">
+    <span id="statusChip" class="chip chip-status">06:09 · SUNRISE · 60</span>
 
-  <div id="joyPad" aria-label="Touch movement joystick">
-    <div id="joyKnob"></div>
-  </div>
+    <span class="chip-sep" aria-hidden="true"></span>
 
-  <section id="controlPanel" aria-label="Emerald Meadow Ecosystem Controls">
-    <div class="ctrl-row">
-      <label>VIEW</label>
-      <div class="btn-group" id="presetGroup">
-        <button data-preset="overlook" type="button" class="active">Overlook</button>
-        <button data-preset="willows" type="button">Willows</button>
-        <button data-preset="oak" type="button">Oak</button>
-        <button data-preset="birches" type="button">Birches</button>
-        <button data-preset="meadow" type="button">Flora</button>
-        <button data-preset="wildlife" type="button">Wildlife</button>
-      </div>
-    </div>
+    <button class="chip" data-time="5.0" type="button">Pre-Dawn</button>
+    <button class="chip active" data-time="6.15" type="button">Sunrise</button>
+    <button class="chip" data-time="9.0" type="button">Morning</button>
+    <button class="chip" data-time="12.5" type="button">Noon</button>
+    <button class="chip" data-time="17.6" type="button">Golden</button>
+    <button class="chip" data-time="18.65" type="button">Sunset</button>
+    <button class="chip" data-time="19.55" type="button">Blue Hr</button>
+    <button class="chip" data-time="23.0" type="button">Night</button>
 
-    <div class="ctrl-row">
-      <label for="timeSlider">TIME <span id="timeVal">07:24</span></label>
-      <input id="timeSlider" type="range" min="0" max="24" step="0.05" value="7.4" />
-      <div class="btn-group">
-        <button data-speed="0" type="button">Pause</button>
-        <button data-speed="0.20" type="button" class="active">1x</button>
-        <button data-speed="1.4" type="button">Fast</button>
-      </div>
-    </div>
+    <span class="chip-sep" aria-hidden="true"></span>
 
-    <div class="ctrl-row">
-      <label>SEASON</label>
-      <div class="btn-group" id="seasonGroup">
-        <button data-season="auto" type="button">Auto Cycle</button>
-        <button data-season="0.35" type="button" class="active">Spring</button>
-        <button data-season="1.45" type="button">Summer</button>
-        <button data-season="2.45" type="button">Autumn</button>
-        <button data-season="3.35" type="button">Winter</button>
-      </div>
-    </div>
+    <button class="chip" data-speed="0" type="button">Pause</button>
+    <button class="chip active" data-speed="0.35" type="button">1x</button>
+    <button class="chip" data-speed="2.2" type="button">Fast</button>
 
-    <div class="ctrl-row">
-      <label>WEATHER</label>
-      <div class="btn-group" id="weatherGroup">
-        <button data-weather="auto" type="button" class="active">Auto</button>
-        <button data-weather="clear" type="button">Clear</button>
-        <button data-weather="mist" type="button">Mist</button>
-        <button data-weather="rain" type="button">Rain</button>
-      </div>
-    </div>
+    <span class="chip-sep" aria-hidden="true"></span>
 
-    <div class="ctrl-row">
-      <label for="windSlider">WIND <span id="windVal">48%</span></label>
-      <input id="windSlider" type="range" min="0" max="1" step="0.02" value="0.48" />
-    </div>
-  </section>
+    <button class="chip active" data-season="0" type="button">Spring</button>
+    <button class="chip" data-season="1" type="button">Summer</button>
+    <button class="chip" data-season="2" type="button">Autumn</button>
+    <button class="chip" data-season="3" type="button">Winter</button>
 
-  <div id="introControls" class="hidden" aria-label="Intro playback controls">
-    <button id="replayBtn" type="button">Replay</button>
-    <button id="cycleBtn" type="button">Full Intro</button>
-  </div>
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-density="dense" type="button">Dense</button>
+    <button class="chip active" data-density="ultra" type="button">Ultra</button>
+  </nav>
 
   <script type="module" src="/src/workshop.ts"></script>
 </body>

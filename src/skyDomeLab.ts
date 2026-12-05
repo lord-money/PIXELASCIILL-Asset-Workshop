@@ -21,6 +21,8 @@ export interface SkyDomeState {
   moonPhase: number;     // 0=New, 0.13=Crescent, 0.25=Half, 0.38=Gibbous, 0.5=Full, 0.78=Waning
   lunarHalo: boolean;
   milkyWay: boolean;
+  cirrusCoverage: number; // 0=Off, 0.35=Light, 0.65=Mid, 0.92=Rich
+  cloudSeed: number;      // Random fluid personality seed
   phaseLabel: string;
   fps: number;
 }
@@ -47,7 +49,9 @@ uniform float uZoom;
 uniform float uGodRays;
 uniform float uMoonPhase;
 uniform float uLunarHalo;
-uniform float uMilkyWay;   // 1.0 = enabled, 0.0 = disabled
+uniform float uMilkyWay;      // 1.0 = enabled, 0.0 = disabled
+uniform float uCirrusCov;     // 0.0..1.0 high cirrus coverage
+uniform float uCloudSeed;     // Randomized seed for unique shapeless formations
 uniform float uMeteorAge;  // 0..1 when user-triggered meteor is active, <0 otherwise
 uniform vec3 uMeteorStart; // Unit sphere start dir of triggered meteor
 uniform vec3 uMeteorEnd;   // Unit sphere end dir of triggered meteor
@@ -199,12 +203,9 @@ float maxMountainHeight(float az) {
 
 vec3 computeMoonDir(float timeOfDay, float season) {
   float hourAngle = ((timeOfDay - 6.0) / 24.0) * 6.2831853 + PI;
-  float decl = (season < 0.5) ? 0.06
-             : ((season < 1.5) ? -0.08
-             : ((season < 2.5) ? 0.08 : 0.18));
-  float arcScale = (season < 0.5) ? 0.82
-                 : ((season < 1.5) ? 0.68
-                 : ((season < 2.5) ? 0.86 : 0.94));
+  float seasonRad = season * 1.5707963;
+  float decl = 0.06 - 0.12 * sin(seasonRad);
+  float arcScale = 0.82 - 0.13 * sin(seasonRad);
   return normalize(vec3(cos(hourAngle) * 0.90, sin(hourAngle) * arcScale + decl, 0.42));
 }
 
@@ -733,6 +734,143 @@ NightSpaceContribution evaluateNightSpace(
   return outSpace;
 }
 
+// --- STEP 3A: MULTI-LAYER ASCII CLOUD ARCHITECTURE — HIGH CIRRUS WISPS ---
+// Shapeless-like-water fluid domain-warped high-altitude ice-crystal streaks (10.5 km spherical shell).
+// Morphs organically over time with randomized seed personality: mixes silky Cirrus Fibratus streaks,
+// hooked Cirrus Uncinus ("mares' tails"), and soft feathered Cirrus Spissatus veils.
+
+struct CirrusContribution {
+  vec3 scatterHdr;      // Lit ice-crystal radiance (pre-dawn glow, crisp noon white, fiery sunset rose/gold, moonlit silver)
+  float transmittance;  // 1.0 = clear sky, <1.0 = soft occlusion of stars/Milky Way/sun behind wisps
+  float wispMask;       // 0..1 visual density for airy ASCII glyph shaping
+};
+
+CirrusContribution evaluateHighCirrus(
+  vec3 rd, vec3 sunDir, vec3 moonDir, float moonIllum,
+  float season, float time, float coverage, float seed
+) {
+  CirrusContribution outC;
+  outC.scatterHdr = vec3(0.0);
+  outC.transmittance = 1.0;
+  outC.wispMask = 0.0;
+
+  if (coverage <= 0.01 || rd.y < 0.012) return outC;
+
+  // True curved spherical high-altitude shell at 10.5 km (authentic horizon perspective compression!)
+  const float kCirrusAlt = 10.5;
+  vec3 ro = vec3(0.0, R_EARTH + 0.15, 0.0);
+  vec2 hit = raySphere(ro, rd, R_EARTH + kCirrusAlt);
+  if (hit.y <= 0.0) return outC;
+  vec3 pShell = ro + rd * hit.y;
+  // Convert shell position to horizontal km coordinates (~60 km scale)
+  vec2 uvKm = pShell.xz * 0.042;
+
+  // Randomized jet-stream wind direction & seed offset so every shuffle creates a brand-new fluid sky!
+  float windAng = fract(seed * 0.317) * 6.2831853 + 0.45;
+  float cw = cos(windAng), sw = sin(windAng);
+  mat2 windRot = mat2(cw, -sw, sw, cw);
+  vec2 seedOff = vec2(fract(seed * 1.73) * 47.0 - 23.5, fract(seed * 2.41) * 47.0 - 23.5);
+
+  // Slow graceful jet-stream advection + continuous water-like internal morphing
+  float driftT = time * 0.018;
+  float morphT = time * 0.010;
+  vec2 flow = windRot * uvKm + seedOff + vec2(driftT, driftT * 0.22);
+
+  // Stage 1: Large fluid curl-like advection warp (breaks any grid or repetition; makes shapes flow like water!)
+  vec2 warp1 = vec2(
+    fbm2(flow * 0.34 + vec2(3.1 + morphT * 0.5, -2.7 - morphT * 0.35)) - 0.5,
+    fbm2(flow * 0.34 + vec2(-5.4 - morphT * 0.4, 6.2 + morphT * 0.45)) - 0.5
+  );
+  vec2 warped1 = flow + warp1 * 2.15;
+
+  // Stage 2: Secondary shear warp creating hooked "mares' tails" (Cirrus Uncinus) & swirling eddies
+  vec2 warp2 = vec2(
+    noise2(warped1 * 0.85 + vec2(morphT * 0.9, 1.7)) - 0.5,
+    noise2(warped1 * 0.85 + vec2(-2.3, -morphT * 0.7)) - 0.5
+  );
+  vec2 warped2 = warped1 + warp2 * 0.95;
+
+  // Macro sky-patch mask: ensures organic clear sky pockets & clustered wisp ribbons (never uniform wallpaper)
+  float macroPatch = fbm2(warped1 * 0.28 + vec2(9.2, -4.1));
+  float patchThresh = mix(0.68, 0.30, coverage);
+  float patchMask = smoothstep(patchThresh, patchThresh + 0.30, macroPatch);
+  if (patchMask <= 0.002) return outC;
+
+  // Personality A: Long silky stretched Cirrus Fibratus filaments aligned with jet stream
+  vec2 fibUv = vec2(warped2.x * 0.48, warped2.y * 2.85);
+  float fibRaw = fbm2(fibUv + vec2(1.7, 5.3));
+  float fibratus = smoothstep(0.42, 0.82, fibRaw);
+
+  // Personality B: Fine combed ice-crystal fallstreaks & hooked curls (Cirrus Uncinus)
+  vec2 uncUv = vec2(warped2.x * 1.15 + warp1.y * 1.8, warped2.y * 4.4 - warp2.x * 2.4);
+  float uncRaw = fbm2(uncUv + vec2(-6.1, 3.8));
+  float uncinus = pow(smoothstep(0.46, 0.86, uncRaw), 1.35);
+
+  // Personality C: Soft wispy gauze veil (Cirrus Spissatus)
+  float veil = smoothstep(0.48, 0.84, fbm2(warped1 * 0.92 + vec2(4.4, -7.2))) * 0.55;
+
+  // Spatially vary which personality dominates across different sky regions!
+  float personaMix = noise2(warped1 * 0.22 + vec2(-11.4, 8.6));
+  float wispShape = mix(fibratus * 0.78 + uncinus * 0.52, veil + uncinus * 0.65, personaMix);
+
+  // Delicate comb-like micro-striations inside each filament
+  float comb = 0.78 + 0.22 * sin(warped2.y * 22.0 + fibRaw * 9.0 + warp2.x * 5.0);
+  float density = clamp(patchMask * wispShape * comb * mix(0.55, 1.05, coverage), 0.0, 1.0);
+
+  // Smooth aerial perspective fade near horizon (10.5 km clouds dissolve naturally into distant haze)
+  float horizonFade = smoothstep(0.012, 0.14, rd.y);
+  density *= horizonFade;
+  if (density <= 0.002) return outC;
+
+  // --- PHYSICAL HIGH-ALTITUDE ICE-CRYSTAL LIGHTING ---
+  // High cirrus at 10.5 km catches sunlight even when the sun is up to ~7 deg below the ground horizon!
+  float highSunY = sunDir.y + 0.095;
+  float dayLit    = smoothstep(-0.04, 0.22, highSunY);
+  float twilight  = smoothstep(-0.12, 0.02, sunDir.y) * (1.0 - smoothstep(0.06, 0.28, sunDir.y));
+  float lateAfterglow = smoothstep(-0.14, -0.04, sunDir.y) * (1.0 - smoothstep(-0.01, 0.08, sunDir.y));
+
+  float cosSun = dot(rd, sunDir);
+  // Forward Mie scattering silver lining through translucent ice crystals
+  float silverLining = pow(max(cosSun, 0.0), 7.0) * 1.15 + pow(max(cosSun, 0.0), 28.0) * 1.65;
+  // Directional self-shadowing across thicker wisp ridges (sample density slightly sunward)
+  float sunShiftDens = fbm2(fibUv + sunDir.xz * 0.18 + vec2(1.7, 5.3));
+  float ridgeShade = clamp(0.76 + (fibRaw - sunShiftDens) * 1.45, 0.52, 1.22);
+
+  // Seasonal ice-wisp tint (crisper icy white in Winter, slightly warmer cream in Summer)
+  float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
+  vec3 noonIceCol = mix(vec3(0.95, 0.96, 0.98), vec3(0.90, 0.95, 1.00), isWinter);
+
+  // Iconic cinema sunrise/sunset underlit cirrus colors: blazing gold -> coral-rose -> deep crimson-violet!
+  vec3 goldUnder  = vec3(1.18, 0.62, 0.26);
+  vec3 roseUnder  = vec3(0.98, 0.34, 0.44);
+  vec3 afterCol   = vec3(0.52, 0.18, 0.34);
+
+  vec3 litCol = noonIceCol * dayLit * 0.92;
+  litCol = mix(litCol, mix(roseUnder, goldUnder, clamp(0.35 + 0.65 * max(cosSun, 0.0), 0.0, 1.0)), twilight * 0.88);
+  litCol += afterCol * lateAfterglow * (0.45 + 0.55 * max(cosSun, 0.0));
+  // Silver lining forward scatter boost
+  vec3 silverTint = mix(vec3(1.00, 0.97, 0.90), vec3(1.00, 0.62, 0.28), clamp(twilight * 1.15, 0.0, 1.0));
+  litCol += silverTint * silverLining * (dayLit * 0.48 + twilight * 0.65) * (1.0 - density * 0.35);
+
+  // Nighttime Moonlit Cirrus (silvery-indigo glow near bright Moon, subtle dark veil elsewhere)
+  float nightAmt = 1.0 - smoothstep(-0.14, 0.02, sunDir.y);
+  float moonUp = smoothstep(-0.04, 0.20, moonDir.y);
+  float moonPower = moonIllum * moonUp;
+  float cosMoon = max(dot(rd, moonDir), 0.0);
+  float moonRim = 0.22 + pow(cosMoon, 5.0) * 1.35 + pow(cosMoon, 18.0) * 1.8;
+  vec3 moonLitCol = vec3(0.016, 0.026, 0.048) * moonRim * moonPower;
+  // Tiny ambient starlight floor so wisps read softly against obsidian sky
+  vec3 nightAmbient = vec3(0.00055, 0.00095, 0.0020);
+  litCol += (moonLitCol + nightAmbient) * nightAmt;
+
+  // Optical thickness: cirrus are translucent ice veils (never opaque storm blocks)
+  float alpha = clamp(density * 0.62, 0.0, 0.72);
+  outC.scatterHdr = litCol * ridgeShade * alpha;
+  outC.transmittance = 1.0 - alpha * 0.78;
+  outC.wispMask = density;
+  return outC;
+}
+
 vec3 agxDefaultContrastApprox(vec3 x) {
   vec3 x2 = x * x;
   vec3 x4 = x2 * x2;
@@ -786,12 +924,9 @@ void main() {
   vec3 rd = normalize(fwd + right * (ndc.x * aspect * tanHalf) + upVec * (ndc.y * tanHalf));
 
   float hourAngle = ((uTimeOfDay - 6.0) / 24.0) * 6.2831853;
-  float seasonalDecl = (uSeason < 0.5) ? 0.02
-                     : ((uSeason < 1.5) ? 0.17
-                     : ((uSeason < 2.5) ? -0.02 : -0.17));
-  float arcScale = (uSeason < 0.5) ? 0.88
-                 : ((uSeason < 1.5) ? 0.98
-                 : ((uSeason < 2.5) ? 0.82 : 0.64));
+  float seasonRad = uSeason * 1.5707963;
+  float seasonalDecl = 0.17 * sin(seasonRad);
+  float arcScale = 0.82 + 0.16 * sin(seasonRad);
   vec3 sunDir = normalize(vec3(cos(hourAngle) * 0.92, sin(hourAngle) * arcScale + seasonalDecl, 0.38));
   vec3 moonDir = computeMoonDir(uTimeOfDay, uSeason);
   float moonIllum = moonIllumFraction(uMoonPhase);
@@ -813,6 +948,10 @@ void main() {
   NightSpaceContribution space;
   space.hdr = vec3(0.0);
   space.starBoost = 0.0;
+  CirrusContribution cirrus;
+  cirrus.scatterHdr = vec3(0.0);
+  cirrus.transmittance = 1.0;
+  cirrus.wispMask = 0.0;
   vec3 hdr;
 
   if (groundAmt < 0.999) {
@@ -821,9 +960,12 @@ void main() {
       rd, sunDir, moonDir, moonIllum, uTimeOfDay, uSeason, uTime, uMilkyWay,
       uMeteorAge, uMeteorStart, uMeteorEnd
     );
-    // The solid Moon sphere physically blocks background stars, Milky Way & meteors behind it!
-    hdr += space.hdr * (1.0 - moon.discMask);
-    hdr += sun.discAndCorona + sun.skyGodRays + moon.discAndHalo;
+    cirrus = evaluateHighCirrus(
+      rd, sunDir, moonDir, moonIllum, uSeason, uTime, uCirrusCov, uCloudSeed
+    );
+    // Solid Moon blocks stars/Milky Way; translucent high cirrus softens distant space & glows with high-altitude light!
+    vec3 celestialBehind = space.hdr * (1.0 - moon.discMask) + sun.discAndCorona + moon.discAndHalo;
+    hdr = (hdr + celestialBehind) * cirrus.transmittance + cirrus.scatterHdr + sun.skyGodRays;
   } else {
     hdr = vec3(0.0);
   }
@@ -871,7 +1013,7 @@ void main() {
   vec2 cellUv = fract(vec2(frag.x / uCellPx.x, frag.y / uCellPx.y + stagger));
 
   float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
-  float celestBoost = max(max(sun.coreMask, moon.glyphBoost * 0.72), space.starBoost * 0.85) * (1.0 - groundAmt);
+  float celestBoost = max(max(sun.coreMask, moon.glyphBoost * 0.72), max(space.starBoost * 0.85, cirrus.wispMask * 0.34)) * (1.0 - groundAmt);
   float skyPos = 1.0 + clamp(lum, 0.0, 0.999) * 9.0 + celestBoost * 5.0;
   float gndPos = 9.0 + clamp(lum * 1.4 + nearMask * 0.45, 0.0, 0.999) * 6.0;
   float glyphPos = clamp(mix(skyPos, gndPos, groundAmt), 1.0, uGlyphCount - 1.001);
@@ -928,6 +1070,8 @@ export class SkyDomeLab {
   private uMoonPhase: WebGLUniformLocation | null;
   private uLunarHalo: WebGLUniformLocation | null;
   private uMilkyWay: WebGLUniformLocation | null;
+  private uCirrusCov: WebGLUniformLocation | null;
+  private uCloudSeed: WebGLUniformLocation | null;
   private uMeteorAge: WebGLUniformLocation | null;
   private uMeteorStart: WebGLUniformLocation | null;
   private uMeteorEnd: WebGLUniformLocation | null;
@@ -955,16 +1099,18 @@ export class SkyDomeLab {
   private onUpdate?: (s: SkyDomeState) => void;
 
   public state: SkyDomeState = {
-    timeOfDay: 23.0,     // Deep Night so stars, Milky Way & Crescent Moon greet the user immediately
-    timeSpeed: 0.15,
-    season: 3,           // Crisp Winter night air for maximum starfield & Milky Way clarity
+    timeOfDay: 17.55,    // Golden Hour so high-altitude Cirrus Wisps blaze with gold/rose & silver lining
+    timeSpeed: 0.25,
+    season: 0,           // Spring crisp azure + golden horizon
     density: 'pixel',
     zoom: 1,
     godRays: true,
-    moonPhase: 0.12,     // Thin Waxing Crescent so Milky Way shines brightly alongside the Moon
+    moonPhase: 0.14,
     lunarHalo: true,
     milkyWay: true,
-    phaseLabel: 'DEEP NIGHT',
+    cirrusCoverage: 0.65,
+    cloudSeed: Math.round((Math.random() * 90 + 10) * 100) / 100,
+    phaseLabel: 'GOLDEN HR',
     fps: 60,
   };
 
@@ -994,6 +1140,8 @@ export class SkyDomeLab {
     this.uMoonPhase = gl.getUniformLocation(this.program, 'uMoonPhase');
     this.uLunarHalo = gl.getUniformLocation(this.program, 'uLunarHalo');
     this.uMilkyWay = gl.getUniformLocation(this.program, 'uMilkyWay');
+    this.uCirrusCov = gl.getUniformLocation(this.program, 'uCirrusCov');
+    this.uCloudSeed = gl.getUniformLocation(this.program, 'uCloudSeed');
     this.uMeteorAge = gl.getUniformLocation(this.program, 'uMeteorAge');
     this.uMeteorStart = gl.getUniformLocation(this.program, 'uMeteorStart');
     this.uMeteorEnd = gl.getUniformLocation(this.program, 'uMeteorEnd');
@@ -1003,14 +1151,15 @@ export class SkyDomeLab {
     this.uGlyphCount = gl.getUniformLocation(this.program, 'uGlyphCount');
 
     this.bindPointerLook();
-    this.lookAtMilkyWay();
+    this.lookAtSun();
+    this.pitch = 0.22;
   }
 
   private getSunDir(): [number, number, number] {
     const hourAngle = ((this.state.timeOfDay - 6.0) / 24.0) * Math.PI * 2;
-    const s = this.state.season;
-    const decl = s === 0 ? 0.02 : s === 1 ? 0.17 : s === 2 ? -0.02 : -0.17;
-    const arc = s === 0 ? 0.88 : s === 1 ? 0.98 : s === 2 ? 0.82 : 0.64;
+    const seasonRad = this.state.season * (Math.PI * 0.5);
+    const decl = 0.17 * Math.sin(seasonRad);
+    const arc = 0.82 + 0.16 * Math.sin(seasonRad);
     const sx = Math.cos(hourAngle) * 0.92;
     const sy = Math.sin(hourAngle) * arc + decl;
     const sz = 0.38;
@@ -1020,9 +1169,9 @@ export class SkyDomeLab {
 
   private getMoonDir(): [number, number, number] {
     const hourAngle = ((this.state.timeOfDay - 6.0) / 24.0) * Math.PI * 2 + Math.PI;
-    const s = this.state.season;
-    const decl = s === 0 ? 0.06 : s === 1 ? -0.08 : s === 2 ? 0.08 : 0.18;
-    const arc = s === 0 ? 0.82 : s === 1 ? 0.68 : s === 2 ? 0.86 : 0.94;
+    const seasonRad = this.state.season * (Math.PI * 0.5);
+    const decl = 0.06 - 0.12 * Math.sin(seasonRad);
+    const arc = 0.82 - 0.13 * Math.sin(seasonRad);
     const mx = Math.cos(hourAngle) * 0.90;
     const my = Math.sin(hourAngle) * arc + decl;
     const mz = 0.42;
@@ -1043,6 +1192,12 @@ export class SkyDomeLab {
   }
 
   // Compute exact world direction of the sweeping Milky Way core & frame it dramatically above the ridge!
+  // Generate a completely new shapeless organic cloud formation!
+  public shuffleClouds(): void {
+    this.state.cloudSeed = Math.round((Math.random() * 900 + 10) * 100) / 100;
+    this.onUpdate?.(this.state);
+  }
+
   public lookAtMilkyWay(): void {
     // Invert the shader's celestial tilt & sidereal rotation on gCore = normalize(cross(gNormal, up))
     const gnLen = Math.hypot(0.52, 0.56, -0.64);
@@ -1293,6 +1448,8 @@ export class SkyDomeLab {
     gl.uniform1f(this.uMoonPhase, this.state.moonPhase);
     gl.uniform1f(this.uLunarHalo, this.state.lunarHalo ? 1.0 : 0.0);
     gl.uniform1f(this.uMilkyWay, this.state.milkyWay ? 1.0 : 0.0);
+    gl.uniform1f(this.uCirrusCov, this.state.cirrusCoverage);
+    gl.uniform1f(this.uCloudSeed, this.state.cloudSeed);
     gl.uniform1f(this.uMeteorAge, this.meteorAge);
     gl.uniform3f(this.uMeteorStart, this.meteorStart[0], this.meteorStart[1], this.meteorStart[2]);
     gl.uniform3f(this.uMeteorEnd, this.meteorEnd[0], this.meteorEnd[1], this.meteorEnd[2]);

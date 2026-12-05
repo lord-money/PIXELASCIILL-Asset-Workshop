@@ -16,6 +16,8 @@ const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
 if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
+const shuffleBtn = document.querySelector<HTMLButtonElement>('#shuffleBtn');
+const cirrusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cirrus]'));
 const meteorBtn = document.querySelector<HTMLButtonElement>('#meteorBtn');
 const milkyBtn = document.querySelector<HTMLButtonElement>('#milkyBtn');
 const lookMwBtn = document.querySelector<HTMLButtonElement>('#lookMwBtn');
@@ -34,6 +36,17 @@ const sky = new SkyDomeLab(canvas, (s) => {
   if (statusChip) {
     statusChip.textContent = `${formatClock(s.timeOfDay)} · ${s.phaseLabel} · ${s.fps}`;
   }
+});
+
+shuffleBtn?.addEventListener('click', () => {
+  sky.shuffleClouds();
+});
+
+cirrusBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sky.state.cirrusCoverage = parseFloat(btn.dataset.cirrus || '0.65');
+    cirrusBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
 });
 
 meteorBtn?.addEventListener('click', () => {
@@ -69,7 +82,7 @@ raysBtn?.addEventListener('click', () => {
 
 phaseBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const p = parseFloat(btn.dataset.phase || '0.12');
+    const p = parseFloat(btn.dataset.phase || '0.14');
     sky.setMoonPhase(p);
     phaseBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -77,7 +90,7 @@ phaseBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const hrs = parseFloat(btn.dataset.time || '23');
+    const hrs = parseFloat(btn.dataset.time || '17.55');
     sky.setTimePreset(hrs);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -92,7 +105,7 @@ speedBtns.forEach((btn) => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    sky.state.season = Number(btn.dataset.season || '3') as SeasonId;
+    sky.state.season = Number(btn.dataset.season || '0') as SeasonId;
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });

@@ -1,9 +1,12 @@
-// PIXELASCIILL Workshop — Sky System Step 2A (Cinema Polish + 60 FPS Mobile Optimization):
-// Fixes caught from on-device testing:
-//   1. 60 FPS Mobile Speed: skips redundant horizon raymarch on sky pixels & optimizes ridge/ray math (~3x faster)
-//   2. Deep Cinema Contrast: prevents broad glare from washing out dark foreground mountain silhouettes
-//   3. Blazing Incandescent Sun: intense luminous white core + fiery golden-amber inner rim + tight optical halo
-//   4. Authentic God Rays: ridge-grazing crepuscular shafts at Sunrise/Golden/Sunset only (zero artificial pinwheel at High Noon!)
+// PIXELASCIILL Workshop — Sky System Step 2B: Celestial Bodies — The Moon
+// Builds directly on approved Step 1 (Physical Sky Dome) + Step 2A (The Sun):
+//   + 3D Ray-Traced Spherical Moon with Lommel-Seeliger dusty regolith shading & opposition surge
+//   + Procedural Lunar Maria (dark basaltic seas), bright highlands & micro-crater relief
+//   + Full Lunar Phase Cycle (New -> Crescent -> First Quarter -> Gibbous -> Full -> Waning)
+//   + Subtle Cool-Blue Earthshine (Da Vinci Glow) on the unlit lunar hemisphere
+//   + Physical Atmospheric Extinction (warm amber/copper Moonrise near horizon)
+//   + Silver-Blue Lunar Corona, faint 22-degree Ice Halo & Phase-Driven Night Sky / Ridge Moonlight
+//   + 100% Pure Mipmapped Pixel-Level ASCII (60 FPS mobile, AgX tone mapping, IGN debanding)
 
 export type SeasonId = 0 | 1 | 2 | 3; // 0=Spring, 1=Summer, 2=Autumn, 3=Winter
 export type AsciiDensity = 'pixel' | 'cinema' | 'macro';
@@ -15,6 +18,8 @@ export interface SkyDomeState {
   density: AsciiDensity;
   zoom: 1 | 4;
   godRays: boolean;
+  moonPhase: number;     // 0=New, 0.25=First Quarter, 0.5=Full, 0.75=Last Quarter
+  lunarHalo: boolean;
   phaseLabel: string;
   fps: number;
 }
@@ -39,6 +44,8 @@ uniform vec2 uCellPx;
 uniform float uAsciiDepth;
 uniform float uZoom;
 uniform float uGodRays;
+uniform float uMoonPhase;  // 0..1 (0=New, 0.14=Crescent, 0.25=Half, 0.38=Gibbous, 0.5=Full, 0.75=Waning)
+uniform float uLunarHalo;  // 1.0 = enabled, 0.0 = disabled
 uniform float uYaw;
 uniform float uPitch;
 uniform sampler2D uAtlas;
@@ -66,6 +73,36 @@ float triangularIGN(vec2 p) {
   return (n < 0.5) ? (sqrt(2.0 * n) - 1.0) : (1.0 - sqrt(2.0 - 2.0 * n));
 }
 
+float hash31(vec3 p) {
+  p = fract(p * 0.1031);
+  p += dot(p, p.yzx + 33.33);
+  return fract((p.x + p.y) * p.z);
+}
+
+float noise3(vec3 p) {
+  vec3 i = floor(p);
+  vec3 f = fract(p);
+  vec3 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(mix(hash31(i + vec3(0,0,0)), hash31(i + vec3(1,0,0)), u.x),
+        mix(hash31(i + vec3(0,1,0)), hash31(i + vec3(1,1,0)), u.x), u.y),
+    mix(mix(hash31(i + vec3(0,0,1)), hash31(i + vec3(1,0,1)), u.x),
+        mix(hash31(i + vec3(0,1,1)), hash31(i + vec3(1,1,1)), u.x), u.y),
+    u.z
+  );
+}
+
+float fbm3(vec3 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 4; ++i) {
+    v += a * noise3(p);
+    p = p * 2.07 + vec3(13.1, 7.7, 5.3);
+    a *= 0.5;
+  }
+  return v;
+}
+
 float sampleAtlas(float glyphId, vec2 uv) {
   float g = clamp(floor(glyphId + 0.5), 0.0, uGlyphCount - 1.0);
   float u = (g + mix(0.08, 0.92, clamp(uv.x, 0.0, 1.0))) / uGlyphCount;
@@ -86,7 +123,6 @@ float ozoneDensity(float h) {
   return max(0.0, 1.0 - abs(h - 25.0) / 15.0);
 }
 
-// Fast 3-step optical depth toward the sun (visually identical, 25% faster on mobile GPUs)
 vec3 sunTransmittance(vec3 p, vec3 sunDir, float mieScale, float ozoneScale) {
   vec2 hit = raySphere(p, sunDir, R_ATMOS);
   if (hit.y <= 0.0) return vec3(1.0);
@@ -121,7 +157,24 @@ float maxMountainHeight(float az) {
   return max(farH, midH);
 }
 
-vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, float season, float isMorning) {
+// Compute physical Moon direction (anti-solar nocturnal arc with gentle lunar orbital tilt)
+vec3 computeMoonDir(float timeOfDay, float season) {
+  float hourAngle = ((timeOfDay - 6.0) / 24.0) * 6.2831853 + PI;
+  float decl = (season < 0.5) ? 0.06
+             : ((season < 1.5) ? -0.08
+             : ((season < 2.5) ? 0.08 : 0.18));
+  float arcScale = (season < 0.5) ? 0.82
+                 : ((season < 1.5) ? 0.68
+                 : ((season < 2.5) ? 0.86 : 0.94));
+  return normalize(vec3(cos(hourAngle) * 0.90, sin(hourAngle) * arcScale + decl, 0.42));
+}
+
+// Fraction of the lunar disc illuminated by the Sun: 0.0 (New) -> 1.0 (Full)
+float moonIllumFraction(float phase) {
+  return 0.5 - 0.5 * cos(phase * 6.2831853);
+}
+
+vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, vec3 moonDir, float moonIllum, float season, float isMorning) {
   float isSummer = 1.0 - smoothstep(0.0, 1.0, abs(season - 1.0));
   float isAutumn = 1.0 - smoothstep(0.0, 1.0, abs(season - 2.0));
   float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
@@ -194,21 +247,33 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, float season, float isMorning) 
   float beltArch = exp(-pow((up - 0.075) / 0.07, 2.0)) * pow(antiSun, 2.0) * twiAmt;
   hdr += vec3(0.36, 0.12, 0.20) * beltArch;
 
+  // Deep Night physical airglow + Phase-Driven Moonlight Rayleigh Scattering!
+  // Full Moon casts a cool silver-cobalt atmospheric scatter; New Moon leaves the night sky ultra-dark!
   float nightAmt = 1.0 - smoothstep(-0.16, 0.02, sunDir.y);
-  vec3 nightZenith = mix(vec3(0.0045, 0.0085, 0.025), vec3(0.0025, 0.0055, 0.019), isWinter);
-  vec3 nightHorizon = vec3(0.018, 0.035, 0.070);
+  float moonUp = smoothstep(-0.04, 0.22, moonDir.y);
+  float moonPower = moonIllum * moonUp;
+  float moonCos = max(dot(viewRd, moonDir), 0.0);
+
+  vec3 nightZenith = mix(vec3(0.0035, 0.0068, 0.020), vec3(0.0020, 0.0046, 0.015), isWinter);
+  vec3 nightHorizon = vec3(0.014, 0.028, 0.056);
+
+  // Subtle moonlight dome lift (scales smoothly from New Moon -> Full Moon)
+  vec3 moonRayleigh = mix(vec3(0.024, 0.042, 0.078), vec3(0.008, 0.016, 0.036), pow(up, 0.55));
+  vec3 moonScatter = vec3(0.032, 0.048, 0.078) * pow(moonCos, 3.0) * (0.4 + 0.6 * (1.0 - up));
+
   vec3 nightSky = mix(nightHorizon, nightZenith, pow(up, 0.48));
-  nightSky += vec3(0.008, 0.022, 0.028) * exp(-pow((up - 0.045) / 0.08, 2.0));
+  nightSky += (moonRayleigh + moonScatter) * moonPower * 0.85;
+  nightSky += vec3(0.006, 0.018, 0.024) * exp(-pow((up - 0.045) / 0.08, 2.0));
   hdr += nightSky * nightAmt;
 
   return max(hdr, vec3(0.0));
 }
 
-// --- STEP 2A (REFINED): BLAZING INCANDESCENT SUN DISC, TIGHT CORONA & RIDGE-GRAZING GOD RAYS ---
+// --- STEP 2A: THE SUN ---
 struct SunContribution {
-  vec3 discAndCorona;   // Rendered behind mountains
-  vec3 skyGodRays;      // Volumetric shafts in sky/passes (kept clean off dark foreground faces!)
-  vec3 ridgeBloom;      // Subtle light-wrap right over the ridge edge when sun peeks behind
+  vec3 discAndCorona;
+  vec3 skyGodRays;
+  vec3 ridgeBloom;
   float coreMask;
 };
 
@@ -222,7 +287,6 @@ SunContribution evaluateSun(vec3 rd, vec3 sunDir, float season, float time, floa
   if (sunDir.y < -0.08) return outSun;
 
   float cosAngle = clamp(dot(rd, sunDir), -1.0, 1.0);
-  // Early out far away from the sun for big mobile FPS win!
   if (cosAngle < 0.45) return outSun;
 
   float isSummer = 1.0 - smoothstep(0.0, 1.0, abs(season - 1.0));
@@ -236,7 +300,6 @@ SunContribution evaluateSun(vec3 rd, vec3 sunDir, float season, float time, floa
   vec3 sunTrans = sunTransmittance(ro, clampedSun, mieScale, ozoneScale);
 
   float horizonLow = 1.0 - smoothstep(0.0, 0.24, sunDir.y);
-  // Crisp radiant solar color: diamond white-gold at noon -> blazing molten amber/orange at sunrise/sunset
   vec3 coreHue = mix(vec3(1.00, 0.98, 0.94), vec3(1.00, 0.62, 0.22), horizonLow * 0.78);
   vec3 rimHue  = mix(vec3(1.00, 0.90, 0.68), vec3(1.00, 0.34, 0.06), horizonLow * 0.92);
   vec3 solarLight = max(sunTrans, vec3(0.14, 0.045, 0.012) * smoothstep(-0.04, 0.05, sunDir.y));
@@ -254,7 +317,6 @@ SunContribution evaluateSun(vec3 rd, vec3 sunDir, float season, float time, floa
   float sunRadius = mix(0.0165, 0.0205, horizonLow);
   float sunVis = smoothstep(-0.035, 0.02, sunDir.y);
 
-  // 1) Blazing Incandescent Solar Disc with Eddington Limb Darkening (high HDR energy so AgX blooms it naturally!)
   float edgeAA = 0.0013;
   float discMask = 1.0 - smoothstep(sunRadius - edgeAA, sunRadius + edgeAA, ellipAng);
   float rNorm = clamp(ellipAng / sunRadius, 0.0, 1.0);
@@ -262,7 +324,6 @@ SunContribution evaluateSun(vec3 rd, vec3 sunDir, float season, float time, floa
   vec3 limbCol = mix(rimHue * 0.75, coreHue * 1.45, pow(mu, 0.55));
   vec3 discHdr = solarLight * limbCol * 115.0 * discMask * sunVis;
 
-  // 2) Tight Fiery Inner Corona + Soft Atmospheric Aureole (never washes out the sky)
   float innerGlow = exp(-ang * 58.0) * 14.0;
   float midCorona = exp(-ang * 18.0) * 1.65;
   float aureole   = exp(-ang * 5.8)  * (0.16 + 0.22 * horizonLow);
@@ -276,22 +337,17 @@ SunContribution evaluateSun(vec3 rd, vec3 sunDir, float season, float time, floa
   outSun.discAndCorona = discHdr + coronaHdr;
   outSun.coreMask = clamp(discMask + exp(-ang * 36.0) * 0.55, 0.0, 1.0) * sunVis;
 
-  // 3) Tight Ridge-Edge Light Wrap + Crisp Subtle Anamorphic Streak (only when sun clears ridge)
   float sunAz = atan(sunDir.x, sunDir.z);
   float ridgeAtSun = maxMountainHeight(sunAz);
   float sunClear = smoothstep(ridgeAtSun - 0.020, ridgeAtSun + 0.018, sunDir.y);
 
   if (sunClear > 0.01) {
-    // Tight horizontal cinema lens streak right through the solar core
     float anam = exp(-abs(dy) * 105.0) * exp(-abs(dx) * 6.5) * 0.55;
-    // Soft optical veil right around the disc edge (light wrapping over the ridge crest)
     float wrapGlow = exp(-ang * 22.0) * 0.42;
     vec3 glareCol = mix(coreHue, rimHue, 0.45);
     outSun.ridgeBloom += solarLight * glareCol * (anam + wrapGlow) * sunClear * sunVis;
   }
 
-  // 4) Authentic Horizon-Grazing Volumetric Crepuscular Rays (ONLY when low sun slices across mountain passes!)
-  // Eliminates artificial pinwheel spokes at High Noon in clear open sky!
   float lowSunGate = smoothstep(-0.02, 0.03, sunDir.y) * (1.0 - smoothstep(0.14, 0.34, sunDir.y));
   if (raysEnabled > 0.5 && lowSunGate > 0.01 && cosAngle > 0.65) {
     float raySpread = pow(max(cosAngle, 0.0), 8.0);
@@ -314,6 +370,144 @@ SunContribution evaluateSun(vec3 rd, vec3 sunDir, float season, float time, floa
   }
 
   return outSun;
+}
+
+// --- STEP 2B: 3D SPHERICAL MOON (PHASES, MARIA, CRATERS, EARTHSHINE, CORONA & 22° HALO) ---
+struct MoonContribution {
+  vec3 discAndHalo;  // Rendered behind mountains
+  float discMask;    // 0..1 hard lunar sphere mask (occludes background stars later in Step 2C!)
+  float glyphBoost;  // Elevates lunar highlands & craters into crisp architectural ASCIIs
+};
+
+MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, float season, float haloEnabled) {
+  MoonContribution outMoon;
+  outMoon.discAndHalo = vec3(0.0);
+  outMoon.discMask = 0.0;
+  outMoon.glyphBoost = 0.0;
+
+  if (moonDir.y < -0.08) return outMoon;
+
+  float cosAngle = clamp(dot(rd, moonDir), -1.0, 1.0);
+  // Early out outside the 22-degree lunar halo cone (cos(28 deg) ~ 0.88) for 60 FPS mobile speed!
+  if (cosAngle < 0.82) return outMoon;
+
+  float ang = acos(cosAngle);
+  float horizonLow = 1.0 - smoothstep(0.0, 0.24, moonDir.y);
+  float moonVis = smoothstep(-0.04, 0.015, moonDir.y);
+  float moonIllum = moonIllumFraction(phase);
+
+  // Subtle horizon Moon illusion (~20% larger near mountains) & crisp cinema angular radius (~1.45 deg)
+  float moonRadius = mix(0.0245, 0.0295, horizonLow);
+
+  // Local tangent basis on the Moon facing the viewer
+  vec3 moonRight = normalize(cross(vec3(0.0, 1.0, 0.0), moonDir));
+  vec3 moonUp    = cross(moonDir, moonRight);
+  vec3 delta     = rd - moonDir;
+  float dx = dot(delta, moonRight);
+  float dy = dot(delta, moonUp);
+
+  // Physical atmospheric extinction at low elevation (silvery ivory overhead -> warm harvest amber at moonrise)
+  vec3 atmoTint = mix(vec3(0.94, 0.96, 1.00), vec3(1.00, 0.64, 0.34), horizonLow * 0.82);
+
+  // Fade lunar corona/halo subtly during bright daylight (the disc itself can still peek faintly in blue sky!)
+  float nightFade = 1.0 - smoothstep(-0.04, 0.20, sunDir.y);
+
+  // 1) 3D Spherical Lunar Disc (Only computed inside the lunar radius!)
+  float edgeAA = 0.0012;
+  float discMask = 1.0 - smoothstep(moonRadius - edgeAA, moonRadius + edgeAA, ang);
+
+  if (discMask > 0.001) {
+    vec2 p2 = vec2(dx, dy) / moonRadius;
+    float r2 = dot(p2, p2);
+    float nz = sqrt(max(0.0, 1.0 - min(r2, 1.0)));
+    // Surface normal in Moon-local tangent space (X=right, Y=up, Z=toward viewer)
+    vec3 nLocal = normalize(vec3(p2.x, p2.y, nz));
+
+    // Phase-driven sunlight vector in Moon-local space:
+    // phase=0 (New): sun behind moon (0, 0, -1)
+    // phase=0.25 (First Quarter): sun from right (+1, 0.14, 0)
+    // phase=0.50 (Full): sun from viewer (0, 0.08, +1)
+    // phase=0.75 (Last Quarter): sun from left (-1, 0.14, 0)
+    float pAng = phase * 6.2831853;
+    vec3 lLocal = normalize(vec3(sin(pAng), 0.14 * sin(pAng * 0.5), -cos(pAng)));
+
+    // Procedural Lunar Geography (3D spherical coordinates -> zero pole seams!)
+    // Slight libration rotation so classic dark Maria sit naturally on the upper-left & center-right
+    vec3 surfP = vec3(nLocal.x * 1.0 + 0.15, nLocal.y * 1.0 - 0.10, nLocal.z);
+    float macroMaria = fbm3(surfP * 2.35 + vec3(1.4, -0.8, 2.2));
+    float midDetail  = fbm3(surfP * 6.80 + vec3(-3.1, 4.2, 1.7));
+    float fineCraters = noise3(surfP * 18.5 + vec3(7.3, -2.4, 5.1));
+
+    // Dark basaltic seas (Mare Imbrium / Serenitatis / Tranquillitatis) vs bright dusty highlands
+    float mariaMask = smoothstep(0.46, 0.64, macroMaria + (midDetail - 0.5) * 0.24);
+
+    // Subtle Tycho-like southern bright impact crater + ejecta rays
+    vec3 tychoDir = normalize(vec3(0.18, -0.56, 0.81));
+    float tychoDist = acos(clamp(dot(nLocal, tychoDir), -1.0, 1.0));
+    float tychoRim = exp(-pow((tychoDist - 0.095) / 0.028, 2.0)) * 0.26;
+    float tychoRays = exp(-tychoDist * 3.8) * pow(0.5 + 0.5 * sin(atan(nLocal.y - tychoDir.y, nLocal.x - tychoDir.x) * 7.0), 4.0) * 0.16;
+
+    // Crater micro-normal perturbation along the terminator (makes crescents & half moons pop in 3D!)
+    float craterBump = (fineCraters - 0.5) * 0.34 + (midDetail - 0.5) * 0.22;
+    vec3 bumpedN = normalize(nLocal + vec3(
+      (noise3(surfP * 16.0 + vec3(0.15, 0.0, 0.0)) - fineCraters) * 0.42,
+      (noise3(surfP * 16.0 + vec3(0.0, 0.15, 0.0)) - fineCraters) * 0.42,
+      0.0
+    ));
+
+    // Lunar albedo: dark slate-basalt maria (0.34) vs silvery-ivory highlands (0.94)
+    vec3 mariaCol    = vec3(0.32, 0.33, 0.36);
+    vec3 highlandCol = vec3(0.88, 0.87, 0.84);
+    vec3 albedo = mix(highlandCol, mariaCol, mariaMask * 0.82);
+    albedo += vec3(tychoRim + tychoRays) + vec3(craterBump * 0.14);
+    albedo = clamp(albedo, 0.16, 1.0);
+
+    // Lommel-Seeliger lunar regolith reflectance (physically authentic flat brightness across Full Moon,
+    // crisp sculpted crater contrast right along the crescent/quarter terminator!)
+    float ndl = max(dot(bumpedN, lLocal), 0.0);
+    float ndv = max(nLocal.z, 0.05);
+    float lommel = ndl / (ndl + ndv * 0.52 + 0.001);
+    // Soft terminator roll-off so shadow edge looks telescopic, not jagged
+    float termSoft = smoothstep(-0.04, 0.10, dot(nLocal, lLocal));
+    float oppositionSurge = 1.0 + 0.28 * pow(moonIllum, 4.0);
+    float litIntensity = lommel * termSoft * 1.85 * oppositionSurge;
+
+    // Subtle cool-blue Earthshine (Da Vinci Glow) illuminating the dark hemisphere on thin crescents!
+    float earthshineAmt = (1.0 - moonIllum) * (0.35 + 0.65 * nightFade);
+    vec3 earthshine = albedo * vec3(0.022, 0.036, 0.062) * earthshineAmt;
+
+    // Final lunar surface radiance (scales gracefully with day/night exposure)
+    float dayDim = mix(1.0, 0.42, 1.0 - nightFade);
+    vec3 moonSurface = (albedo * litIntensity * 1.45 * atmoTint + earthshine) * dayDim;
+
+    // Slight crisp limb softening
+    float limb = smoothstep(0.0, 0.18, nz);
+    outMoon.discAndHalo += moonSurface * (0.86 + 0.14 * limb) * discMask * moonVis;
+    outMoon.discMask = discMask * moonVis;
+    outMoon.glyphBoost = clamp(discMask * (0.45 + 0.55 * litIntensity), 0.0, 1.0) * moonVis;
+  }
+
+  // 2) Silver-Blue Lunar Corona & Atmospheric Mie Glow (proportional to phase illumination!)
+  float coronaPower = (0.06 + 0.94 * moonIllum) * moonVis * (0.15 + 0.85 * nightFade);
+  float innerHalo = exp(-max(0.0, ang - moonRadius * 0.92) * 32.0) * 0.52;
+  float outerHalo = exp(-ang * 7.8) * 0.11;
+  vec3 coronaTint = mix(vec3(0.68, 0.80, 1.00), vec3(1.00, 0.66, 0.36), horizonLow * 0.78);
+  outMoon.discAndHalo += coronaTint * (innerHalo + outerHalo) * coronaPower * (1.0 - discMask * 0.85);
+
+  // 3) Subtle 22-Degree Ice-Crystal Atmospheric Lunar Halo (crispest in Winter / humid nights!)
+  if (haloEnabled > 0.5 && moonIllum > 0.18 && nightFade > 0.25) {
+    float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
+    float haloAng = 0.285; // ~16-22 deg cinema-framed ring
+    float ringDist = ang - haloAng;
+    // Sharp inner edge, softly feathered outer edge (real hexagonal ice crystal refraction!)
+    float ringProfile = exp(-pow(ringDist / (ringDist < 0.0 ? 0.011 : 0.028), 2.0));
+    // Subtle prismatic warmth on inner edge, icy blue on outer edge
+    vec3 ringCol = mix(vec3(0.86, 0.78, 0.72), vec3(0.62, 0.78, 1.00), smoothstep(-0.014, 0.022, ringDist));
+    float haloStrength = (0.036 + 0.030 * isWinter) * moonIllum * nightFade * moonVis * (1.0 - horizonLow * 0.55);
+    outMoon.discAndHalo += ringCol * ringProfile * haloStrength;
+  }
+
+  return outMoon;
 }
 
 vec3 agxDefaultContrastApprox(vec3 x) {
@@ -376,9 +570,10 @@ void main() {
                  : ((uSeason < 1.5) ? 0.98
                  : ((uSeason < 2.5) ? 0.82 : 0.64));
   vec3 sunDir = normalize(vec3(cos(hourAngle) * 0.92, sin(hourAngle) * arcScale + seasonalDecl, 0.38));
+  vec3 moonDir = computeMoonDir(uTimeOfDay, uSeason);
+  float moonIllum = moonIllumFraction(uMoonPhase);
   float isMorning = 1.0 - smoothstep(11.0, 13.0, uTimeOfDay);
 
-  // Evaluate mountain heights first so we can SKIP the redundant horizon raymarch on all sky pixels! (Huge FPS boost!)
   float az = atan(rd.x, rd.z);
   float farH  = ridgeProfile(az, 3.0, 0.7,  0.012, 0.036);
   float midH  = ridgeProfile(az, 5.0, 2.4, -0.008, 0.028);
@@ -391,35 +586,36 @@ void main() {
   float groundAmt = max(farMask, max(midMask, nearMask));
 
   SunContribution sun = evaluateSun(rd, sunDir, uSeason, uTime, uGodRays);
+  MoonContribution moon = evaluateMoon(rd, moonDir, sunDir, uMoonPhase, uSeason, uLunarHalo);
   vec3 hdr;
 
   if (groundAmt < 0.999) {
-    // Sky pixel: physical sky + solar disc + corona + volumetric sky god rays
-    hdr = computePhysicalSkyHDR(rd, sunDir, uSeason, isMorning);
-    hdr += sun.discAndCorona + sun.skyGodRays;
+    hdr = computePhysicalSkyHDR(rd, sunDir, moonDir, moonIllum, uSeason, isMorning);
+    // Dark lunar hemisphere subtly occludes the background night sky
+    hdr *= (1.0 - moon.discMask * 0.88);
+    hdr += sun.discAndCorona + sun.skyGodRays + moon.discAndHalo;
   } else {
     hdr = vec3(0.0);
   }
 
   if (groundAmt > 0.001) {
-    // Ground pixel: ONLY compute horizon scattering when actually touching a mountain ridge!
-    vec3 horizHdr = computePhysicalSkyHDR(normalize(vec3(rd.x, 0.018, rd.z)), sunDir, uSeason, isMorning);
-    float sunAlign = pow(max(dot(normalize(vec3(rd.x, 0.0, rd.z)), normalize(vec3(sunDir.x, 0.0, sunDir.z))), 0.0), 5.0);
+    vec3 horizHdr = computePhysicalSkyHDR(normalize(vec3(rd.x, 0.018, rd.z)), sunDir, moonDir, moonIllum, uSeason, isMorning);
+    vec2 rdH = normalize(vec2(rd.x, rd.z));
+    float sunAlign  = pow(max(dot(rdH, normalize(vec2(sunDir.x, sunDir.z))), 0.0), 5.0);
+    float moonAlign = pow(max(dot(rdH, normalize(vec2(moonDir.x, moonDir.z))), 0.0), 4.0) * moonIllum * smoothstep(-0.04, 0.16, moonDir.y);
 
-    float farRim  = exp(-max(0.0, farH - rd.y) * 110.0) * sunAlign * 0.30;
-    float midRim  = exp(-max(0.0, midH - rd.y) * 130.0) * sunAlign * 0.22;
-    float nearRim = exp(-max(0.0, nearH - rd.y) * 160.0) * sunAlign * 0.14;
+    float farRim  = exp(-max(0.0, farH - rd.y) * 110.0) * (sunAlign * 0.30 + moonAlign * 0.24);
+    float midRim  = exp(-max(0.0, midH - rd.y) * 130.0) * (sunAlign * 0.22 + moonAlign * 0.18);
+    float nearRim = exp(-max(0.0, nearH - rd.y) * 160.0) * (sunAlign * 0.14 + moonAlign * 0.12);
 
     float farValley  = exp(-max(0.0, rd.y - (midH - 0.004)) * 42.0);
     float midValley  = exp(-max(0.0, rd.y - (nearH - 0.004)) * 50.0);
     float nearDepth  = clamp((nearH - rd.y) * 4.5, 0.0, 1.0);
 
-    // Rich, dramatic cinema silhouette depth (never washed out by milky fog!)
     vec3 farCol  = mix(horizHdr * 0.30, horizHdr * 0.62, clamp(farValley * 0.58 + farRim, 0.0, 1.0));
     vec3 midCol  = mix(horizHdr * 0.11, horizHdr * 0.30, clamp(midValley * 0.45 + midRim, 0.0, 1.0));
     vec3 nearCol = mix(horizHdr * (0.060 + nearRim), horizHdr * 0.022, nearDepth);
 
-    // Subtle aerial god-ray wrap ONLY on distant ridges, keeping near mountain crisp & dark
     farCol += sun.skyGodRays * 0.32;
     midCol += sun.skyGodRays * 0.12;
 
@@ -430,11 +626,10 @@ void main() {
     hdr = mtnHdr;
   }
 
-  // Tight optical glare & ridge-edge bloom (stays tightly focused around the sun!)
   hdr += sun.ridgeBloom;
 
   float dayExp = smoothstep(-0.14, 0.25, sunDir.y);
-  float exposure = mix(2.85, 1.06, dayExp);
+  float exposure = mix(2.75, 1.06, dayExp);
   vec3 srgb = agxToneMap(hdr * exposure);
 
   float vig = 1.0 - dot(ndc * vec2(0.52, 0.62), ndc * vec2(0.52, 0.62)) * 0.20;
@@ -446,8 +641,8 @@ void main() {
   vec2 cellUv = fract(vec2(frag.x / uCellPx.x, frag.y / uCellPx.y + stagger));
 
   float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
-  float sunBoost = sun.coreMask * (1.0 - groundAmt);
-  float skyPos = 1.0 + clamp(lum, 0.0, 0.999) * 9.0 + sunBoost * 5.0;
+  float celestBoost = max(sun.coreMask, moon.glyphBoost * 0.72) * (1.0 - groundAmt);
+  float skyPos = 1.0 + clamp(lum, 0.0, 0.999) * 9.0 + celestBoost * 5.0;
   float gndPos = 9.0 + clamp(lum * 1.4 + nearMask * 0.45, 0.0, 0.999) * 6.0;
   float glyphPos = clamp(mix(skyPos, gndPos, groundAmt), 1.0, uGlyphCount - 1.001);
 
@@ -500,6 +695,8 @@ export class SkyDomeLab {
   private uAsciiDepth: WebGLUniformLocation | null;
   private uZoom: WebGLUniformLocation | null;
   private uGodRays: WebGLUniformLocation | null;
+  private uMoonPhase: WebGLUniformLocation | null;
+  private uLunarHalo: WebGLUniformLocation | null;
   private uYaw: WebGLUniformLocation | null;
   private uPitch: WebGLUniformLocation | null;
   private uAtlas: WebGLUniformLocation | null;
@@ -509,8 +706,8 @@ export class SkyDomeLab {
   private running = false;
   private lastTs = 0;
   private elapsed = 0;
-  private yaw = 1.18;
-  private pitch = 0.14;
+  private yaw = 0.0;
+  private pitch = 0.35;
 
   private dragging = false;
   private lastPx = 0;
@@ -520,13 +717,15 @@ export class SkyDomeLab {
   private onUpdate?: (s: SkyDomeState) => void;
 
   public state: SkyDomeState = {
-    timeOfDay: 6.45,
-    timeSpeed: 0.35,
+    timeOfDay: 22.0,     // Deep Night so Step 2B Moon greets the user immediately
+    timeSpeed: 0.20,
     season: 0,
     density: 'pixel',
     zoom: 1,
     godRays: true,
-    phaseLabel: 'SUNRISE',
+    moonPhase: 0.38,     // Waxing Gibbous — shows rich sculpted crater terminator + maria + corona
+    lunarHalo: true,
+    phaseLabel: 'DEEP NIGHT',
     fps: 60,
   };
 
@@ -553,13 +752,15 @@ export class SkyDomeLab {
     this.uAsciiDepth = gl.getUniformLocation(this.program, 'uAsciiDepth');
     this.uZoom = gl.getUniformLocation(this.program, 'uZoom');
     this.uGodRays = gl.getUniformLocation(this.program, 'uGodRays');
+    this.uMoonPhase = gl.getUniformLocation(this.program, 'uMoonPhase');
+    this.uLunarHalo = gl.getUniformLocation(this.program, 'uLunarHalo');
     this.uYaw = gl.getUniformLocation(this.program, 'uYaw');
     this.uPitch = gl.getUniformLocation(this.program, 'uPitch');
     this.uAtlas = gl.getUniformLocation(this.program, 'uAtlas');
     this.uGlyphCount = gl.getUniformLocation(this.program, 'uGlyphCount');
 
     this.bindPointerLook();
-    this.lookAtSun();
+    this.lookAtMoon();
   }
 
   private getSunDir(): [number, number, number] {
@@ -574,10 +775,39 @@ export class SkyDomeLab {
     return [sx / len, sy / len, sz / len];
   }
 
+  private getMoonDir(): [number, number, number] {
+    const hourAngle = ((this.state.timeOfDay - 6.0) / 24.0) * Math.PI * 2 + Math.PI;
+    const s = this.state.season;
+    const decl = s === 0 ? 0.06 : s === 1 ? -0.08 : s === 2 ? 0.08 : 0.18;
+    const arc = s === 0 ? 0.82 : s === 1 ? 0.68 : s === 2 ? 0.86 : 0.94;
+    const mx = Math.cos(hourAngle) * 0.90;
+    const my = Math.sin(hourAngle) * arc + decl;
+    const mz = 0.42;
+    const len = Math.hypot(mx, my, mz) || 1;
+    return [mx / len, my / len, mz / len];
+  }
+
   public lookAtSun(): void {
     const [sx, sy, sz] = this.getSunDir();
     this.yaw = Math.atan2(sx, sz);
     this.pitch = Math.max(0.05, Math.min(1.25, Math.asin(Math.max(-1, Math.min(1, sy)))));
+  }
+
+  public lookAtMoon(): void {
+    const [mx, my, mz] = this.getMoonDir();
+    this.yaw = Math.atan2(mx, mz);
+    this.pitch = Math.max(0.05, Math.min(1.25, Math.asin(Math.max(-1, Math.min(1, my)))));
+  }
+
+  public setMoonPhase(phase: number): void {
+    this.state.moonPhase = ((phase % 1) + 1) % 1;
+    // If currently in bright daytime when user taps a Moon phase chip, switch to Night & frame Moon
+    if (this.state.timeOfDay > 6.8 && this.state.timeOfDay < 18.8) {
+      this.state.timeOfDay = 22.0;
+      this.state.phaseLabel = getSkyPhaseLabel(this.state.timeOfDay);
+    }
+    this.lookAtMoon();
+    this.onUpdate?.(this.state);
   }
 
   private compileShader(type: number, src: string): WebGLShader {
@@ -673,8 +903,10 @@ export class SkyDomeLab {
   public setTimePreset(hours: number): void {
     this.state.timeOfDay = ((hours % 24) + 24) % 24;
     this.state.phaseLabel = getSkyPhaseLabel(this.state.timeOfDay);
-    if (hours >= 5.2 && hours <= 19.2) {
+    if (hours >= 5.5 && hours <= 18.8) {
       this.lookAtSun();
+    } else {
+      this.lookAtMoon();
     }
     this.onUpdate?.(this.state);
   }
@@ -720,7 +952,6 @@ export class SkyDomeLab {
   }
 
   private render(): void {
-    // 1.75x DPR hits crisp retina clarity while restoring smooth 60 FPS on mobile GPUs
     const dpr = Math.min(window.devicePixelRatio || 1, 1.75);
     const w = Math.max(1, Math.floor(this.canvas.clientWidth * dpr));
     const h = Math.max(1, Math.floor(this.canvas.clientHeight * dpr));
@@ -751,6 +982,8 @@ export class SkyDomeLab {
     gl.uniform1f(this.uAsciiDepth, asciiDepth);
     gl.uniform1f(this.uZoom, this.state.zoom);
     gl.uniform1f(this.uGodRays, this.state.godRays ? 1.0 : 0.0);
+    gl.uniform1f(this.uMoonPhase, this.state.moonPhase);
+    gl.uniform1f(this.uLunarHalo, this.state.lunarHalo ? 1.0 : 0.0);
     gl.uniform1f(this.uYaw, this.yaw);
     gl.uniform1f(this.uPitch, this.pitch);
     gl.uniform1i(this.uAtlas, 0);

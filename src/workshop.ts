@@ -16,8 +16,11 @@ const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
 if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
+const lookMoonBtn = document.querySelector<HTMLButtonElement>('#lookMoonBtn');
 const lookSunBtn = document.querySelector<HTMLButtonElement>('#lookSunBtn');
+const haloBtn = document.querySelector<HTMLButtonElement>('#haloBtn');
 const raysBtn = document.querySelector<HTMLButtonElement>('#raysBtn');
+const phaseBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-phase]'));
 const timeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-time]'));
 const speedBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-speed]'));
 const seasonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-season]'));
@@ -30,8 +33,17 @@ const sky = new SkyDomeLab(canvas, (s) => {
   }
 });
 
+lookMoonBtn?.addEventListener('click', () => {
+  sky.lookAtMoon();
+});
+
 lookSunBtn?.addEventListener('click', () => {
   sky.lookAtSun();
+});
+
+haloBtn?.addEventListener('click', () => {
+  sky.state.lunarHalo = !sky.state.lunarHalo;
+  haloBtn.classList.toggle('active', sky.state.lunarHalo);
 });
 
 raysBtn?.addEventListener('click', () => {
@@ -39,9 +51,17 @@ raysBtn?.addEventListener('click', () => {
   raysBtn.classList.toggle('active', sky.state.godRays);
 });
 
+phaseBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const p = parseFloat(btn.dataset.phase || '0.5');
+    sky.setMoonPhase(p);
+    phaseBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const hrs = parseFloat(btn.dataset.time || '12');
+    const hrs = parseFloat(btn.dataset.time || '22');
     sky.setTimePreset(hrs);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

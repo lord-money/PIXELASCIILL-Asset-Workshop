@@ -4,34 +4,44 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Sky Step 2A: The Sun</title>
+  <title>PIXELASCIILL Workshop — Sky Step 2B: The Moon</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Pixel-Level Pure-ASCII Sun, Corona and Crepuscular Rays"></canvas>
+  <canvas id="skyCanvas" aria-label="Pixel-Level Pure-ASCII Sun and 3D Lunar Phase Engine"></canvas>
 
-  <nav id="chipBar" aria-label="Sky Dome and Sun Controls">
-    <span id="statusChip" class="chip chip-status">06:27 · SUNRISE · 60</span>
+  <nav id="chipBar" aria-label="Sky Dome, Sun and Moon Controls">
+    <span id="statusChip" class="chip chip-status">22:00 · DEEP NIGHT · 60</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
+    <button id="lookMoonBtn" class="chip" type="button">Look Moon</button>
     <button id="lookSunBtn" class="chip" type="button">Look Sun</button>
+    <button id="haloBtn" class="chip active" type="button">Halo</button>
     <button id="raysBtn" class="chip active" type="button">God Rays</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
+    <button class="chip" data-phase="0.0" type="button">New</button>
+    <button class="chip" data-phase="0.13" type="button">Crescent</button>
+    <button class="chip" data-phase="0.25" type="button">Half</button>
+    <button class="chip active" data-phase="0.38" type="button">Gibbous</button>
+    <button class="chip" data-phase="0.5" type="button">Full</button>
+    <button class="chip" data-phase="0.78" type="button">Waning</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-time="18.85" type="button">Moonrise</button>
+    <button class="chip active" data-time="22.0" type="button">Night</button>
     <button class="chip" data-time="5.5" type="button">Pre-Dawn</button>
-    <button class="chip active" data-time="6.45" type="button">Sunrise</button>
-    <button class="chip" data-time="9.2" type="button">Morning</button>
+    <button class="chip" data-time="6.45" type="button">Sunrise</button>
     <button class="chip" data-time="12.5" type="button">Noon</button>
-    <button class="chip" data-time="17.2" type="button">Golden</button>
     <button class="chip" data-time="18.25" type="button">Sunset</button>
     <button class="chip" data-time="19.5" type="button">Blue Hr</button>
-    <button class="chip" data-time="23.0" type="button">Night</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip" data-speed="0" type="button">Pause</button>
-    <button class="chip active" data-speed="0.35" type="button">1x</button>
+    <button class="chip active" data-speed="0.20" type="button">1x</button>
     <button class="chip" data-speed="2.2" type="button">Fast</button>
 
     <span class="chip-sep" aria-hidden="true"></span>

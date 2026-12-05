@@ -7,7 +7,7 @@
 //   - 60 FPS WebGL2 3D terrain renderer with Orbit + Ground-Level Walk cameras & live Geomorphology Inspection Modes
 
 export type SurfaceViewMode = 'terrain' | 'elevation' | 'slope' | 'curvature' | 'moisture';
-export type CameraMode = 'orbit' | 'walk';
+export type CameraMode = 'top' | 'orbit' | 'walk';
 export type SunPreset = 'morning' | 'noon' | 'golden';
 
 export interface SurfaceSample {
@@ -333,14 +333,14 @@ void main() {
 
   if (uViewMode == 0) {
     // Natural Sculptural Emerald Meadow Geomorphology Relief (previews landform readability!)
-    vec3 lushValleyGrass = vec3(0.08, 0.34, 0.13);
-    vec3 sunlitCrestGrass = vec3(0.24, 0.47, 0.17);
-    vec3 dampCloverHollow = vec3(0.05, 0.26, 0.12);
-    vec3 topsoilLoam = vec3(0.22, 0.16, 0.11);
-    vec3 clayBank = vec3(0.34, 0.25, 0.17);
-    vec3 paleLimestone = vec3(0.56, 0.56, 0.53);
-    vec3 wetRiverPebble = vec3(0.26, 0.27, 0.25);
-    vec3 washedSandbar = vec3(0.54, 0.49, 0.38);
+    vec3 lushValleyGrass = vec3(0.06, 0.36, 0.11);
+    vec3 sunlitCrestGrass = vec3(0.26, 0.52, 0.15);
+    vec3 dampCloverHollow = vec3(0.035, 0.24, 0.10);
+    vec3 topsoilLoam = vec3(0.21, 0.14, 0.09);
+    vec3 clayBank = vec3(0.38, 0.26, 0.16);
+    vec3 paleLimestone = vec3(0.60, 0.59, 0.55);
+    vec3 wetRiverPebble = vec3(0.22, 0.24, 0.23);
+    vec3 washedSandbar = vec3(0.62, 0.56, 0.43);
 
     // Meadow turf transitions smoothly from moist valley floor to sun-warmed crests
     float dryCrest = clamp((1.0 - moisture) * 0.72 + max(curv, 0.0) * 0.35, 0.0, 1.0);
@@ -432,12 +432,12 @@ void main() {
 
   vec3 col = albedo * (hemiSky + direct) * ao + uSunCol * wetSpec;
 
-  // Soft distance aerial perspective haze (blends terrain seamlessly into the horizon)
+  // Gentle high-visibility mountain air perspective (stays crystal clear from drone/top view!)
   float dist = length(vWorldPos - uCamPos);
-  float fogT = 1.0 - exp(-pow(max(dist - 22.0, 0.0) * 0.0068, 1.55));
-  float sunGlare = pow(max(dot(-V, L), 0.0), 5.0) * 0.25;
+  float fogT = 1.0 - exp(-pow(max(dist - 95.0, 0.0) * 0.0032, 1.45));
+  float sunGlare = pow(max(dot(-V, L), 0.0), 6.0) * 0.16;
   vec3 fogTarget = uFogCol + uSunCol * sunGlare;
-  col = mix(col, fogTarget, clamp(fogT, 0.0, 0.94));
+  col = mix(col, fogTarget, clamp(fogT, 0.0, 0.72));
 
   // Filmic tone curve + gamma
   col = col / (col + vec3(0.82));
@@ -484,7 +484,7 @@ void main() {
   vec3 N = normalize(vec3(w1 + w2, 1.0, w2 - w1 * 0.7));
 
   float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.0);
-  vec3 deepWater = vec3(0.04, 0.24, 0.28);
+  vec3 deepWater = vec3(0.03, 0.28, 0.36);
   vec3 reflCol = uSkyCol * 1.15;
   vec3 col = mix(deepWater, reflCol, clamp(0.18 + fresnel * 0.78, 0.0, 0.95));
 
@@ -493,12 +493,12 @@ void main() {
   col += uSunCol * spec;
 
   float dist = length(vWorldPos - uCamPos);
-  float fogT = 1.0 - exp(-pow(max(dist - 22.0, 0.0) * 0.0068, 1.55));
-  col = mix(col, uFogCol, clamp(fogT, 0.0, 0.94));
+  float fogT = 1.0 - exp(-pow(max(dist - 95.0, 0.0) * 0.0032, 1.45));
+  col = mix(col, uFogCol, clamp(fogT, 0.0, 0.72));
 
   col = col / (col + vec3(0.82));
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
-  outColor = vec4(col, clamp(0.62 + fresnel * 0.30, 0.0, 0.92));
+  outColor = vec4(col, clamp(0.74 + fresnel * 0.22, 0.0, 0.94));
 }
 `;
 
@@ -570,9 +570,10 @@ function lookAtMat4(eye: [number, number, number], target: [number, number, numb
   const rl = Math.hypot(rx, rz) || 1;
   rx /= rl; rz /= rl;
 
-  const ux = fy * rz - fz * ry;
-  const uy = fz * rx - fx * rz;
-  const uz = fx * ry - fy * rx;
+  // Right-handed up = cross(right, fwd) so uy > 0 and det(view) == +1 (never inverted/culled!)
+  const ux = ry * fz - rz * fy;
+  const uy = rz * fx - rx * fz;
+  const uz = rx * fy - ry * fx;
 
   const view = new Float32Array([
     rx, ux, -fx, 0,
@@ -683,9 +684,9 @@ export class EmeraldSurfaceLab {
   private readonly worldSpan = 240.0;
 
   // Camera state
-  private orbitYaw = 0.62;
-  private orbitPitch = 0.42;
-  private orbitDist = 92.0;
+  private orbitYaw = 0.55;
+  private orbitPitch = 0.88; // High drone-like angle so you see the full valley curves from above!
+  private orbitDist = 128.0;
   private orbitTarget: [number, number, number] = [0, 3.5, 0];
 
   private walkPos: [number, number] = [14.0, 26.0];
@@ -704,7 +705,7 @@ export class EmeraldSurfaceLab {
   public state: SurfaceLabState = {
     seed: 14.37,
     viewMode: 'terrain',
-    cameraMode: 'orbit',
+    cameraMode: 'top',
     sunPreset: 'golden',
     showContours: false,
     autoWalk: true,
@@ -925,11 +926,21 @@ export class EmeraldSurfaceLab {
 
   public setCameraMode(mode: CameraMode): void {
     this.state.cameraMode = mode;
-    if (mode === 'walk') {
+    if (mode === 'top') {
+      const rx0 = streamCenterX(0, this.state.seed);
+      this.orbitTarget = [rx0, 2.5, 0.0];
+      this.orbitPitch = 1.38; // ~79 deg near-vertical bird's-eye view from above!
+      this.orbitDist = 158.0;
+    } else if (mode === 'orbit') {
+      const rx0 = streamCenterX(0, this.state.seed);
+      this.orbitTarget = [rx0 + 4.0, 3.0, 0.0];
+      this.orbitPitch = 0.68; // ~39 deg scenic drone orbit
+      this.orbitDist = 108.0;
+    } else if (mode === 'walk') {
       const rx = streamCenterX(18.0, this.state.seed);
       this.walkPos = [rx + 15.0, 18.0];
       this.walkYaw = 3.25;
-      this.walkPitch = -0.05;
+      this.walkPitch = -0.06;
     }
     this.onUpdate?.(this.state);
   }
@@ -950,36 +961,37 @@ export class EmeraldSurfaceLab {
   }
 
   public focusPreset(spot: 'valley' | 'stream' | 'crest' | 'foothills'): void {
-    this.state.cameraMode = 'orbit';
+    const isTop = this.state.cameraMode === 'top';
+    if (!isTop) this.state.cameraMode = 'orbit';
     const rx0 = streamCenterX(0, this.state.seed);
     if (spot === 'valley') {
-      this.orbitTarget = [rx0 + 4.0, 3.0, 0.0];
-      this.orbitYaw = 0.58;
-      this.orbitPitch = 0.38;
-      this.orbitDist = 96.0;
+      this.orbitTarget = [rx0, 2.5, 0.0];
+      this.orbitYaw = 0.55;
+      this.orbitPitch = isTop ? 1.38 : 0.72;
+      this.orbitDist = isTop ? 158.0 : 112.0;
     } else if (spot === 'stream') {
       const rz = 22.0;
       const rx = streamCenterX(rz, this.state.seed);
       this.orbitTarget = [rx, 0.4, rz];
       this.orbitYaw = 0.32;
-      this.orbitPitch = 0.32;
-      this.orbitDist = 42.0;
+      this.orbitPitch = isTop ? 1.32 : 0.58;
+      this.orbitDist = isTop ? 74.0 : 48.0;
     } else if (spot === 'crest') {
       const cx = rx0 + 36.0;
       const cz = -16.0;
       const ch = sampleEmeraldMeadow(cx, cz, this.state.seed).height;
       this.orbitTarget = [cx, ch, cz];
       this.orbitYaw = -0.85;
-      this.orbitPitch = 0.26;
-      this.orbitDist = 52.0;
+      this.orbitPitch = isTop ? 1.28 : 0.46;
+      this.orbitDist = isTop ? 82.0 : 58.0;
     } else {
       const fx = rx0 - 62.0;
       const fz = -24.0;
       const fh = sampleEmeraldMeadow(fx, fz, this.state.seed).height;
       this.orbitTarget = [fx, fh * 0.85, fz];
       this.orbitYaw = 1.12;
-      this.orbitPitch = 0.30;
-      this.orbitDist = 78.0;
+      this.orbitPitch = isTop ? 1.25 : 0.50;
+      this.orbitDist = isTop ? 105.0 : 84.0;
     }
     this.onUpdate?.(this.state);
   }
@@ -1033,19 +1045,26 @@ export class EmeraldSurfaceLab {
       const dy = e.clientY - prev.y;
       this.pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-      if (this.pointers.size === 2 && this.state.cameraMode === 'orbit') {
+      if (this.pointers.size === 2 && this.state.cameraMode !== 'walk') {
         const pts = Array.from(this.pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (this.lastPinchDist > 1) {
-          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 18.0, 165.0);
+          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 22.0, 220.0);
         }
         this.lastPinchDist = dist;
         return;
       }
 
-      if (this.state.cameraMode === 'orbit') {
+      if (this.state.cameraMode === 'top') {
+        // In Top / Above view, 1-finger drag pans smoothly across the whole valley!
+        const panScale = this.orbitDist * 0.0018;
+        const cy = Math.cos(this.orbitYaw);
+        const sy = Math.sin(this.orbitYaw);
+        this.orbitTarget[0] = clamp(this.orbitTarget[0] - (dx * cy + dy * sy) * panScale, -95.0, 95.0);
+        this.orbitTarget[2] = clamp(this.orbitTarget[2] - (-dx * sy + dy * cy) * panScale, -95.0, 95.0);
+      } else if (this.state.cameraMode === 'orbit') {
         this.orbitYaw -= dx * 0.0065;
-        this.orbitPitch = clamp(this.orbitPitch + dy * 0.0055, 0.08, 1.32);
+        this.orbitPitch = clamp(this.orbitPitch + dy * 0.0055, 0.14, 1.48);
       } else {
         this.walkYaw -= dx * 0.0052;
         this.walkPitch = clamp(this.walkPitch - dy * 0.0045, -0.75, 0.85);
@@ -1063,8 +1082,8 @@ export class EmeraldSurfaceLab {
       'wheel',
       (e) => {
         e.preventDefault();
-        if (this.state.cameraMode === 'orbit') {
-          this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 18.0, 165.0);
+        if (this.state.cameraMode !== 'walk') {
+          this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 22.0, 220.0);
         }
       },
       { passive: false }
@@ -1108,7 +1127,7 @@ export class EmeraldSurfaceLab {
     let eye: [number, number, number];
     let target: [number, number, number];
 
-    if (this.state.cameraMode === 'orbit') {
+    if (this.state.cameraMode === 'orbit' || this.state.cameraMode === 'top') {
       const cp = Math.cos(this.orbitPitch);
       const sp = Math.sin(this.orbitPitch);
       const cy = Math.cos(this.orbitYaw);

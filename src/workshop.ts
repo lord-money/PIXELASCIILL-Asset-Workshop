@@ -34,7 +34,7 @@ viewBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.cam as CameraMode) || 'orbit';
+    const mode = (btn.dataset.cam as CameraMode) || 'top';
     lab.setCameraMode(mode);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -44,7 +44,7 @@ spotBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     const spot = (btn.dataset.spot as 'valley' | 'stream' | 'crest' | 'foothills') || 'valley';
     lab.focusPreset(spot);
-    camBtns.forEach((b) => b.classList.toggle('active', b.dataset.cam === 'orbit'));
+    camBtns.forEach((b) => b.classList.toggle('active', b.dataset.cam === lab.state.cameraMode));
   });
 });
 
@@ -70,5 +70,5 @@ autoWalkBtn?.addEventListener('click', () => {
   autoWalkBtn.classList.toggle('active', lab.state.autoWalk);
 });
 
-lab.focusPreset('valley');
+lab.setCameraMode('top');
 lab.start();

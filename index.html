@@ -10,7 +10,14 @@
   <canvas id="skyCanvas" aria-label="Emerald Meadow Geomorphology and Erosion-Shaped Surface Maker"></canvas>
 
   <nav id="chipBar" aria-label="Emerald Meadow Surface Maker Controls">
-    <span id="statusChip" class="chip chip-status">ELEV 3.0m · 8° · MOIST 55% · 60</span>
+    <span id="statusChip" class="chip chip-status">ELEV 2.5m · 8° · MOIST 55% · 60</span>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip active" data-cam="top" type="button">Top View</button>
+    <button class="chip" data-cam="orbit" type="button">Orbit</button>
+    <button class="chip" data-cam="walk" type="button">Walk</button>
+    <button id="autoWalkBtn" class="chip active" type="button">Glide</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -19,12 +26,6 @@
     <button class="chip" data-view="slope" type="button">Slope</button>
     <button class="chip" data-view="curvature" type="button">Curvature</button>
     <button class="chip" data-view="moisture" type="button">Moisture</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip active" data-cam="orbit" type="button">Orbit</button>
-    <button class="chip" data-cam="walk" type="button">Walk</button>
-    <button id="autoWalkBtn" class="chip active" type="button">Glide</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 

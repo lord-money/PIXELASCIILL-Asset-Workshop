@@ -4,82 +4,45 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Sky Step 4: Every Weather & Atmospheric Scenario</title>
+  <title>PIXELASCIILL Workshop — Emerald Meadow Surface Maker (Task 1: Geomorphology)</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Pixel-Level Pure-ASCII Sky System: All Weather and Atmospheric Scenarios"></canvas>
+  <canvas id="skyCanvas" aria-label="Emerald Meadow Geomorphology and Erosion-Shaped Surface Maker"></canvas>
 
-  <nav id="chipBar" aria-label="Weather, Atmosphere and Sky Controls">
-    <span id="statusChip" class="chip chip-status">16:39 · GOLDEN HR · 60</span>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip" data-weather="clear" type="button">Clear</button>
-    <button class="chip" data-weather="fog" type="button">Mist / Fog</button>
-    <button class="chip active" data-weather="sunshower" type="button">Rainbow</button>
-    <button class="chip" data-weather="rain" type="button">Rain</button>
-    <button class="chip" data-weather="storm" type="button">Storm</button>
-    <button class="chip" data-weather="snow" type="button">Snow</button>
-    <button class="chip" data-weather="blizzard" type="button">Blizzard</button>
-    <button class="chip" data-weather="sandstorm" type="button">Sandstorm</button>
-    <button class="chip" data-weather="aurora" type="button">Aurora</button>
+  <nav id="chipBar" aria-label="Emerald Meadow Surface Maker Controls">
+    <span id="statusChip" class="chip chip-status">ELEV 3.0m · 8° · MOIST 55% · 60</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button id="lightningBtn" class="chip" type="button">Lightning</button>
-    <button id="shuffleBtn" class="chip" type="button">New Shape</button>
-    <button id="lookRainbowBtn" class="chip" type="button">Look Bow</button>
+    <button class="chip active" data-view="terrain" type="button">Terrain</button>
+    <button class="chip" data-view="elevation" type="button">Elevation</button>
+    <button class="chip" data-view="slope" type="button">Slope</button>
+    <button class="chip" data-view="curvature" type="button">Curvature</button>
+    <button class="chip" data-view="moisture" type="button">Moisture</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip" data-time="5.5" type="button">Pre-Dawn</button>
-    <button class="chip" data-time="6.45" type="button">Sunrise</button>
-    <button class="chip" data-time="12.5" type="button">Noon</button>
-    <button class="chip" data-time="15.85" type="button">Afternoon</button>
-    <button class="chip active" data-time="16.65" type="button">Golden</button>
-    <button class="chip" data-time="18.40" type="button">Sunset</button>
-    <button class="chip" data-time="19.35" type="button">Blue Hr</button>
-    <button class="chip" data-time="23.2" type="button">Night</button>
+    <button class="chip active" data-cam="orbit" type="button">Orbit</button>
+    <button class="chip" data-cam="walk" type="button">Walk</button>
+    <button id="autoWalkBtn" class="chip active" type="button">Glide</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip" data-speed="0" type="button">Pause</button>
-    <button class="chip active" data-speed="0.25" type="button">1x</button>
-    <button class="chip" data-speed="2.2" type="button">Fast</button>
+    <button class="chip" data-spot="valley" type="button">Valley</button>
+    <button class="chip" data-spot="stream" type="button">Stream Bend</button>
+    <button class="chip" data-spot="crest" type="button">Hill Crest</button>
+    <button class="chip" data-spot="foothills" type="button">Foothills</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button id="lookSunBtn" class="chip" type="button">Look Sun</button>
-    <button id="lookMoonBtn" class="chip" type="button">Look Moon</button>
-    <button id="lookMwBtn" class="chip" type="button">Look Galaxy</button>
-    <button id="meteorBtn" class="chip" type="button">Meteor</button>
-    <button id="milkyBtn" class="chip active" type="button">Milky Way</button>
-    <button id="haloBtn" class="chip active" type="button">Halo</button>
-    <button id="raysBtn" class="chip active" type="button">God Rays</button>
+    <button id="seedBtn" class="chip" type="button">New Seed</button>
+    <button id="contoursBtn" class="chip" type="button">Contours</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip" data-phase="0.0" type="button">New</button>
-    <button class="chip active" data-phase="0.14" type="button">Crescent</button>
-    <button class="chip" data-phase="0.25" type="button">Half</button>
-    <button class="chip" data-phase="0.5" type="button">Full</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip active" data-season="0" type="button">Spring</button>
-    <button class="chip" data-season="1" type="button">Summer</button>
-    <button class="chip" data-season="2" type="button">Autumn</button>
-    <button class="chip" data-season="3" type="button">Winter</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip active" data-density="pixel" type="button">Pixel HD</button>
-    <button class="chip" data-density="cinema" type="button">Cinema</button>
-    <button class="chip" data-density="macro" type="button">Macro</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button id="zoomBtn" class="chip" type="button">Zoom 4x</button>
+    <button class="chip" data-sun="morning" type="button">Morning</button>
+    <button class="chip" data-sun="noon" type="button">Noon</button>
+    <button class="chip active" data-sun="golden" type="button">Golden</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

@@ -17,6 +17,7 @@ if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
 const shuffleBtn = document.querySelector<HTMLButtonElement>('#shuffleBtn');
+const cumulusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cumulus]'));
 const cirrusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cirrus]'));
 const meteorBtn = document.querySelector<HTMLButtonElement>('#meteorBtn');
 const milkyBtn = document.querySelector<HTMLButtonElement>('#milkyBtn');
@@ -42,9 +43,16 @@ shuffleBtn?.addEventListener('click', () => {
   sky.shuffleClouds();
 });
 
+cumulusBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sky.state.cumulusCoverage = parseFloat(btn.dataset.cumulus || '0.56');
+    cumulusBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
 cirrusBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    sky.state.cirrusCoverage = parseFloat(btn.dataset.cirrus || '0.65');
+    sky.state.cirrusCoverage = parseFloat(btn.dataset.cirrus || '0.55');
     cirrusBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
@@ -90,7 +98,7 @@ phaseBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const hrs = parseFloat(btn.dataset.time || '17.55');
+    const hrs = parseFloat(btn.dataset.time || '15.85');
     sky.setTimePreset(hrs);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

@@ -4,28 +4,38 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Sky Step 3A: High Cirrus Wisps</title>
+  <title>PIXELASCIILL Workshop — Sky Step 3B: Fair-Weather Cumulus</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Pixel-Level Pure-ASCII Sky Dome, Celestial Bodies and High Cirrus Wisps"></canvas>
+  <canvas id="skyCanvas" aria-label="Pixel-Level Pure-ASCII Multi-Layer Clouds: High Cirrus and Volumetric Fair-Weather Cumulus"></canvas>
 
-  <nav id="chipBar" aria-label="Cirrus and Sky Controls">
-    <span id="statusChip" class="chip chip-status">17:33 · GOLDEN HR · 60</span>
+  <nav id="chipBar" aria-label="Multi-Layer Cloud and Sky Controls">
+    <span id="statusChip" class="chip chip-status">15:51 · AFTERNOON · 60</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="shuffleBtn" class="chip" type="button">New Shape</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-cumulus="0" type="button">Cumulus Off</button>
+    <button class="chip" data-cumulus="0.32" type="button">Few</button>
+    <button class="chip active" data-cumulus="0.56" type="button">Puffy</button>
+    <button class="chip" data-cumulus="0.80" type="button">Dense</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
     <button class="chip" data-cirrus="0" type="button">Cirrus Off</button>
-    <button class="chip" data-cirrus="0.35" type="button">Light</button>
-    <button class="chip active" data-cirrus="0.65" type="button">Mid</button>
-    <button class="chip" data-cirrus="0.92" type="button">Rich</button>
+    <button class="chip active" data-cirrus="0.55" type="button">Cirrus Mid</button>
+    <button class="chip" data-cirrus="0.90" type="button">Cirrus Rich</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip" data-time="5.5" type="button">Pre-Dawn</button>
     <button class="chip" data-time="6.45" type="button">Sunrise</button>
     <button class="chip" data-time="12.5" type="button">Noon</button>
-    <button class="chip active" data-time="17.55" type="button">Golden</button>
+    <button class="chip active" data-time="15.85" type="button">Afternoon</button>
+    <button class="chip" data-time="17.55" type="button">Golden</button>
     <button class="chip" data-time="18.40" type="button">Sunset</button>
     <button class="chip" data-time="19.35" type="button">Blue Hr</button>
     <button class="chip" data-time="23.0" type="button">Night</button>

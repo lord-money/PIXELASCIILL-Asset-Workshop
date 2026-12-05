@@ -16,6 +16,8 @@ const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
 if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
+const lightningBtn = document.querySelector<HTMLButtonElement>('#lightningBtn');
+const stormBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-storm]'));
 const shuffleBtn = document.querySelector<HTMLButtonElement>('#shuffleBtn');
 const cumulusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cumulus]'));
 const cirrusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cirrus]'));
@@ -39,13 +41,29 @@ const sky = new SkyDomeLab(canvas, (s) => {
   }
 });
 
+lightningBtn?.addEventListener('click', () => {
+  sky.triggerLightning();
+  // Highlight Storm chip if auto-raised from Fair
+  stormBtns.forEach((b) => {
+    const v = parseFloat(b.dataset.storm || '0');
+    b.classList.toggle('active', Math.abs(v - sky.state.stormLevel) < 0.05);
+  });
+});
+
+stormBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    sky.state.stormLevel = parseFloat(btn.dataset.storm || '0');
+    stormBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
 shuffleBtn?.addEventListener('click', () => {
   sky.shuffleClouds();
 });
 
 cumulusBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    sky.state.cumulusCoverage = parseFloat(btn.dataset.cumulus || '0.56');
+    sky.state.cumulusCoverage = parseFloat(btn.dataset.cumulus || '0.62');
     cumulusBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });

@@ -1,5 +1,6 @@
 import {
   EmeraldSurfaceLab,
+  type AsciiSurfaceMode,
   type CameraMode,
   type SunPreset,
   type SurfaceViewMode,
@@ -12,6 +13,7 @@ if (!canvas) throw new Error('Missing #skyCanvas');
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
 const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-view]'));
 const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cam]'));
+const asciiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-ascii]'));
 const spotBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-spot]'));
 const sunBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-sun]'));
 const seedBtn = document.querySelector<HTMLButtonElement>('#seedBtn');
@@ -37,6 +39,14 @@ camBtns.forEach((btn) => {
     const mode = (btn.dataset.cam as CameraMode) || 'top';
     lab.setCameraMode(mode);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
+asciiBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const mode = (btn.dataset.ascii as AsciiSurfaceMode) || 'pixel';
+    lab.setAsciiMode(mode);
+    asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 

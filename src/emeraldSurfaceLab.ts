@@ -9,6 +9,7 @@
 export type SurfaceViewMode = 'terrain' | 'elevation' | 'slope' | 'curvature' | 'moisture';
 export type CameraMode = 'top' | 'orbit' | 'walk';
 export type SunPreset = 'morning' | 'noon' | 'golden';
+export type AsciiSurfaceMode = 'pixel' | 'cinema' | 'macro' | 'off';
 
 export interface SurfaceSample {
   height: number;      // meters above sea/datum (water surface = 0.0m)
@@ -25,6 +26,7 @@ export interface SurfaceLabState {
   viewMode: SurfaceViewMode;
   cameraMode: CameraMode;
   sunPreset: SunPreset;
+  asciiMode: AsciiSurfaceMode;
   showContours: boolean;
   autoWalk: boolean;
   fps: number;
@@ -202,27 +204,35 @@ export function sampleEmeraldMeadow(x: number, z: number, seed: number): Surface
     smoothstep(streamHalfW * 0.75, streamHalfW * 1.15, rDist) *
     (1.0 - smoothstep(streamHalfW * 1.2, streamHalfW + bankSpread + 2.0, rDist));
 
-  // 5. Meso Feature A: Shallow Rainwater Drainage Rills snaking down hillsides toward the stream
-  const slopeZone = smoothstep(2.6, 8.5, height) * (1.0 - smoothstep(18.0, 28.0, height));
-  const rillFlow = ridgedFbm2(wx * 0.038 + rDx * 0.012, wz * 0.038, seed + 77, 3);
-  const rillChannel = smoothstep(0.66, 0.92, rillFlow) * slopeZone;
-  height -= rillChannel * 0.62;
+  // 5. Meso Feature A: Smooth Erosion-Carved Rainwater Drainage Rills (zero diagonal grid staircasing!)
+  const slopeZone = smoothstep(3.2, 9.5, height) * (1.0 - smoothstep(17.0, 26.0, height));
+  const rillFlow = fbm2(wx * 0.026 + rDx * 0.008, wz * 0.026, seed + 77, 3);
+  const rillValley = 1.0 - Math.abs(rillFlow * 2.0 - 1.0);
+  const rillChannel = smoothstep(0.76, 0.96, rillValley) * slopeZone;
+  height -= rillChannel * 0.42;
 
-  // 6. Meso Feature B: Sunken Damp Groundwater Hollows on valley floor & gentle meadow bowls
-  const hollowNoise = noise2(wx * 0.032 + 14.3, wz * 0.032 - 9.1, seed + 89);
+  // 6. Meso Feature B: Sunken Damp Groundwater Hollows (holds rich clover & shallow reflective rain puddles!)
+  const hollowNoise = fbm2(wx * 0.028 + 14.3, wz * 0.028 - 9.1, seed + 89, 2);
   const hollowMask =
-    smoothstep(0.68, 0.88, hollowNoise) *
-    smoothstep(streamHalfW + 4.0, streamHalfW + 14.0, rDist) *
-    (1.0 - smoothstep(4.2, 8.5, height));
-  height -= hollowMask * 0.65;
+    smoothstep(0.66, 0.86, hollowNoise) *
+    smoothstep(streamHalfW + 5.0, streamHalfW + 15.0, rDist) *
+    (1.0 - smoothstep(3.8, 7.8, height));
+  height -= hollowMask * 0.58;
 
-  // 7. Meso Feature C: Organic Contour Trail winding gently along the sunny meadow shoulder (~4.2m elevation)
-  const targetContour = 4.6 + Math.sin(z * 0.028 + seed) * 1.4;
-  const contourDelta = Math.abs(height - targetContour);
-  const trailSide = smoothstep(0.0, 12.0, rDx); // hugs one side of the valley naturally
-  const trailBand = (1.0 - smoothstep(0.28, 0.95, contourDelta)) * trailSide * (1.0 - streamMask);
-  // Subtle natural compaction along the footpath
-  height = mix(height, targetContour - 0.08, trailBand * 0.35);
+  // 7. Meso Feature C: Narrow, Authentic Winding Meadow Footpath (~1.8m wide, NOT a wide brown highway!)
+  const pathCenterX =
+    rCenter +
+    19.0 +
+    Math.sin(z * 0.032 + seed * 1.2) * 7.5 +
+    Math.cos(z * 0.071 - seed * 0.8) * 2.8;
+  const pathDist = Math.abs(x - pathCenterX);
+  const pathBreakup = noise2(x * 0.25, z * 0.25, seed + 97) * 0.55;
+  const trailBand =
+    (1.0 - smoothstep(0.75, 1.95 + pathBreakup, pathDist)) *
+    (1.0 - streamMask) *
+    (1.0 - smoothstep(11.0, 16.0, height));
+  // Subtle natural worn-earth depression along the footpath
+  height -= trailBand * 0.09;
 
   // 8. Fine organic micro-undulation (tussocks & gentle earth ripples so ground never looks mathematically flat)
   const micro = (fbm2(x * 0.14, z * 0.14, seed + 101, 2) - 0.5) * 0.24 * (1.0 - streamMask * 0.7);
@@ -285,103 +295,230 @@ in vec3 vNormal;
 in vec4 vGeo;
 in vec2 vExtra;
 
+uniform vec2 uRes;
 uniform vec3 uCamPos;
 uniform vec3 uSunDir;
 uniform vec3 uSunCol;
 uniform vec3 uSkyCol;
 uniform vec3 uFogCol;
-uniform int uViewMode;     // 0=Terrain, 1=Elevation, 2=Slope, 3=Curvature, 4=Moisture
-uniform float uContours;   // 1.0 = show crisp elevation contour lines
+uniform float uTime;
+uniform float uTopView;     // 1.0 = crystal-clear overhead drone visibility
+uniform int uViewMode;      // 0=Terrain, 1=Elevation, 2=Slope, 3=Curvature, 4=Moisture
+uniform float uContours;    // 1.0 = show crisp elevation contour lines
+uniform vec2 uCellPx;       // Pure-ASCII micro-cell size
+uniform float uAsciiDepth;  // 0.0 = Raw PBR, 0.22..0.42 = Pure-ASCII material modulation
+uniform sampler2D uAtlas;
+uniform float uGlyphCount;
 
 out vec4 outColor;
 
 float hash21(vec2 p) {
-  p = fract(p * vec2(123.34, 456.21));
-  p += dot(p, p + 45.32);
-  return fract(p.x * p.y);
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
 }
 
-float microNoise(vec2 p) {
+float valNoise(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
-  f = f * f * (3.0 - 2.0 * f);
+  vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(
-    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
-    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
-    f.y
+    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+    u.y
   );
 }
 
+float fbm3(vec2 p) {
+  float v = 0.0;
+  float a = 0.52;
+  const mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+  for (int i = 0; i < 3; ++i) {
+    v += a * valNoise(p);
+    p = rot * p * 2.07 + vec2(7.3, 13.1);
+    a *= 0.48;
+  }
+  return v;
+}
+
+// Cellular rounded river cobbles & scree gravel pattern
+float pebbleField(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  float minD = 1.0;
+  for (int y = -1; y <= 1; ++y) {
+    for (int x = -1; x <= 1; ++x) {
+      vec2 nb = vec2(float(x), float(y));
+      vec2 rnd = vec2(hash21(i + nb), hash21(i + nb + vec2(37.2, 19.7)));
+      vec2 d = nb + 0.18 + 0.64 * rnd - f;
+      minD = min(minD, dot(d, d));
+    }
+  }
+  return sqrt(minD);
+}
+
+float sampleAtlas(float glyphId, vec2 uv) {
+  float g = clamp(floor(glyphId + 0.5), 0.0, uGlyphCount - 1.0);
+  float u = (g + mix(0.08, 0.92, clamp(uv.x, 0.0, 1.0))) / uGlyphCount;
+  float v = mix(0.06, 0.94, clamp(uv.y, 0.0, 1.0));
+  return texture(uAtlas, vec2(u, v)).r;
+}
+
+float ign(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
 void main() {
-  vec3 N = normalize(vNormal);
+  vec3 baseN = normalize(vNormal);
   float h = vWorldPos.y;
-  float slopeDeg = degrees(acos(clamp(N.y, 0.0, 1.0)));
+  float slopeDeg = degrees(acos(clamp(baseN.y, 0.0, 1.0)));
   float moisture = clamp(vGeo.x, 0.0, 1.0);
-  float curv = clamp(vGeo.y, -1.0, 1.0); // >0 convex hilltop, <0 concave valley/rill
+  float curv = clamp(vGeo.y, -1.0, 1.0);
   float trail = clamp(vGeo.z, 0.0, 1.0);
   float bankErosion = clamp(vGeo.w, 0.0, 1.0);
   float rill = clamp(vExtra.x, 0.0, 1.0);
   float outcrop = clamp(vExtra.y, 0.0, 1.0);
 
-  // Micro geological detail noise (breaks smooth vertex triangles into rich earth grain)
-  float g1 = microNoise(vWorldPos.xz * 0.45);
-  float g2 = microNoise(vWorldPos.xz * 1.90);
-  float grain = g1 * 0.65 + g2 * 0.35;
+  vec2 wp = vWorldPos.xz;
+  float dist = length(vWorldPos - uCamPos);
+  float detailFade = 1.0 - smoothstep(32.0, 155.0, dist);
 
-  // Base Albedo by Inspection Mode
+  // Multi-scale procedural micro-detail fields (destroys smooth "Play-Doh" clay look completely!)
+  float macroPatch = fbm3(wp * 0.085);
+  float midClump   = fbm3(wp * 0.55);
+  float grassBlade = valNoise(wp * 4.8 + vec2(midClump * 1.4, -midClump * 1.1));
+  float fineGrit   = valNoise(wp * 13.5);
+
+  // Rolling emerald meadow wind waves sweeping across the grass!
+  float windPhase = wp.x * 0.16 + wp.y * 0.11 - uTime * 1.35 + macroPatch * 3.2;
+  float windWave = sin(windPhase) * 0.5 + 0.5;
+  float windShimmer = smoothstep(0.35, 0.92, windWave) * (0.45 + 0.55 * midClump);
+
+  // Compute physical material weights (sum-blended cleanly)
+  float shoreZone  = 1.0 - smoothstep(-0.25, 0.95, h);
+  float wetMargin  = 1.0 - smoothstep(-0.15, 0.48, h);
+  float soilExpose = clamp(smoothstep(21.0, 33.0, slopeDeg) + bankErosion * 0.88, 0.0, 1.0);
+  float cliffRock  = clamp(smoothstep(31.0, 42.0, slopeDeg) + outcrop * smoothstep(16.0, 28.0, slopeDeg) * 0.82, 0.0, 1.0);
+  // Loose scree/gravel apron right below rocky cliffs
+  float screeZone  = clamp(smoothstep(18.0, 31.0, slopeDeg) * (1.0 - cliffRock) * (0.45 + 0.55 * outcrop) * smoothstep(5.0, 11.0, h), 0.0, 1.0);
+  // Natural grass breakup along the narrow footpath edges
+  float trailMask  = smoothstep(0.18, 0.78, trail - (midClump - 0.5) * 0.35) * (1.0 - cliffRock);
+  // Shallow reflective rainwater puddles in the deepest damp valley hollows!
+  float puddleMask = smoothstep(0.76, 0.94, moisture) * smoothstep(-0.08, -0.32, curv) * (1.0 - smoothstep(0.35, 2.8, h)) * smoothstep(8.0, 2.0, slopeDeg);
+
+  // --- PROCEDURAL MICRO-RELIEF NORMAL PERTURBATION (PBR-grade surface tactile depth!) ---
+  float eps = 0.18;
+  float hMicro0 = midClump * 0.6 + grassBlade * 0.4;
+  float hMicroX = fbm3((wp + vec2(eps, 0.0)) * 0.55) * 0.6 + valNoise((wp + vec2(eps, 0.0)) * 4.8) * 0.4;
+  float hMicroZ = fbm3((wp + vec2(0.0, eps)) * 0.55) * 0.6 + valNoise((wp + vec2(0.0, eps)) * 4.8) * 0.4;
+  vec3 grassBump = vec3((hMicro0 - hMicroX) * 2.1, 0.0, (hMicro0 - hMicroZ) * 2.1);
+
+  // Horizontal limestone sedimentary rock ledges + vertical fracture cracks
+  float strata = sin(h * 3.8 + macroPatch * 4.5) * 0.5 + 0.5;
+  float rockCrack = valNoise(vec2(wp.x * 1.4 + wp.y * 1.1, h * 2.8));
+  vec3 rockBump = vec3((rockCrack - 0.5) * 1.35, (strata - 0.5) * 0.85, (midClump - 0.5) * 1.35);
+
+  // River cobble & scree bump
+  float cobble = pebbleField(wp * 2.4);
+  vec3 cobbleBump = vec3((cobble - 0.45) * 1.1, 0.0, (fineGrit - 0.5) * 0.9);
+
+  vec3 bump = mix(grassBump, rockBump, cliffRock);
+  bump = mix(bump, cobbleBump, clamp(shoreZone + screeZone, 0.0, 1.0));
+  // Smooth water puddles flatten the normal to mirror-still vertical!
+  bump *= (1.0 - puddleMask * 0.96) * (0.28 + 0.72 * detailFade);
+  vec3 N = normalize(baseN + bump * 0.42);
+  N = normalize(mix(N, vec3(0.0, 1.0, 0.0), puddleMask * 0.92));
+
   vec3 albedo = vec3(0.2);
+  float roughness = 0.86;
+  float matGlyphBias = 0.0; // Shifts ASCII glyph family per material!
 
   if (uViewMode == 0) {
-    // Natural Sculptural Emerald Meadow Geomorphology Relief (previews landform readability!)
-    vec3 lushValleyGrass = vec3(0.06, 0.36, 0.11);
-    vec3 sunlitCrestGrass = vec3(0.26, 0.52, 0.15);
-    vec3 dampCloverHollow = vec3(0.035, 0.24, 0.10);
-    vec3 topsoilLoam = vec3(0.21, 0.14, 0.09);
-    vec3 clayBank = vec3(0.38, 0.26, 0.16);
-    vec3 paleLimestone = vec3(0.60, 0.59, 0.55);
-    vec3 wetRiverPebble = vec3(0.22, 0.24, 0.23);
-    vec3 washedSandbar = vec3(0.62, 0.56, 0.43);
+    // 1. Lush Emerald Meadow Turf (deep valley emerald -> warm sunlit crest -> dark clover hollows + humus peeking through)
+    vec3 humusSoil    = vec3(0.11, 0.085, 0.055);
+    vec3 valleyEmrld  = vec3(0.045, 0.31, 0.095);
+    vec3 sunlitPasture = vec3(0.22, 0.48, 0.13);
+    vec3 cloverDeep   = vec3(0.028, 0.21, 0.085);
+    vec3 windHighlight = vec3(0.30, 0.58, 0.18);
 
-    // Meadow turf transitions smoothly from moist valley floor to sun-warmed crests
-    float dryCrest = clamp((1.0 - moisture) * 0.72 + max(curv, 0.0) * 0.35, 0.0, 1.0);
-    albedo = mix(lushValleyGrass, sunlitCrestGrass, smoothstep(0.15, 0.85, dryCrest));
-    albedo = mix(albedo, dampCloverHollow, smoothstep(0.55, 0.95, moisture) * 0.55 + rill * 0.42);
-    albedo *= 0.88 + 0.24 * grain;
+    float dryCrest = clamp((1.0 - moisture) * 0.74 + max(curv, 0.0) * 0.34 + (macroPatch - 0.5) * 0.25, 0.0, 1.0);
+    vec3 turfCol = mix(valleyEmrld, sunlitPasture, smoothstep(0.16, 0.84, dryCrest));
+    // Clover & damp sedge micro-patches in moist hollows & rills
+    float cloverPatch = smoothstep(0.48, 0.88, moisture) * (0.45 + 0.55 * midClump) + rill * 0.45;
+    turfCol = mix(turfCol, cloverDeep, clamp(cloverPatch * 0.62, 0.0, 0.78));
+    // Dark humus soil peeking subtly between grass tufts
+    turfCol = mix(humusSoil, turfCol, 0.72 + 0.28 * grassBlade);
+    // Wind-rippled sunlight shimmer sweeping across grass blades
+    turfCol = mix(turfCol, windHighlight, windShimmer * 0.24 * (1.0 - cliffRock) * (1.0 - shoreZone));
 
-    // Organic contour footpath (compacted earth + subtle pale pebbles)
-    vec3 trailCol = mix(topsoilLoam, clayBank, 0.45 + 0.35 * g2);
-    albedo = mix(albedo, trailCol, smoothstep(0.22, 0.82, trail) * 0.72);
+    // Micro wildflower meadow flecks (white daisies, golden buttercups, soft violet) on sunny rolling turf!
+    float flCell = hash21(floor(wp * 2.6));
+    float flGate = step(0.955, flCell) * (1.0 - shoreZone) * (1.0 - cliffRock) * (1.0 - soilExpose) * (1.0 - trailMask) * detailFade;
+    float flKind = hash21(floor(wp * 2.6) + vec2(17.3, 9.1));
+    vec3 flCol = flKind < 0.45 ? vec3(0.96, 0.95, 0.86)
+               : flKind < 0.82 ? vec3(0.98, 0.82, 0.16)
+               : vec3(0.68, 0.46, 0.94);
+    turfCol = mix(turfCol, flCol, flGate * 0.72);
 
-    // Steep hill shoulders & outer meander cut-banks expose dark root-bound topsoil & clay
-    float soilExpose = clamp(smoothstep(22.0, 34.0, slopeDeg) + bankErosion * 0.82, 0.0, 1.0);
-    albedo = mix(albedo, mix(topsoilLoam, clayBank, g1), soilExpose * 0.85);
+    albedo = turfCol;
+    roughness = 0.88;
+    matGlyphBias = 0.15 + grassBlade * 0.35;
 
-    // Exposed limestone/slate outcrops on steep cliff faces (>34 deg) & rocky foothill shoulders
-    float cliffRock = smoothstep(32.0, 44.0, slopeDeg) + outcrop * smoothstep(18.0, 30.0, slopeDeg) * 0.75;
-    vec3 strataRock = mix(paleLimestone * 0.72, paleLimestone * 1.06, sin(h * 2.4 + g1 * 2.0) * 0.5 + 0.5);
-    albedo = mix(albedo, strataRock, clamp(cliffRock, 0.0, 1.0));
+    // 2. Narrow Organic Dirt Footpath (compacted warm loam + scattered pale pebbles)
+    vec3 pathLoam = mix(vec3(0.24, 0.17, 0.11), vec3(0.38, 0.30, 0.21), midClump * 0.65 + fineGrit * 0.35);
+    float pathPebble = smoothstep(0.28, 0.12, cobble) * 0.45;
+    pathLoam = mix(pathLoam, vec3(0.56, 0.54, 0.48), pathPebble * detailFade);
+    albedo = mix(albedo, pathLoam, trailMask * 0.82);
+    roughness = mix(roughness, 0.92, trailMask);
 
-    // Streambed pebbles & inner point-bar washed sandbars
-    float shoreZone = 1.0 - smoothstep(-0.2, 0.85, h);
-    vec3 shoreCol = mix(wetRiverPebble, washedSandbar, (1.0 - bankErosion) * smoothstep(-0.35, 0.45, h));
-    albedo = mix(albedo, shoreCol * (0.85 + 0.30 * g2), shoreZone * 0.92);
-    // Darken wet zone right along water line
-    float wetMargin = 1.0 - smoothstep(-0.1, 0.45, h);
-    albedo *= mix(1.0, 0.62, wetMargin);
+    // 3. Root-Bound Topsoil & Warm Clay Cut-Banks (22-36 deg shoulders + outer meander bends)
+    vec3 darkTopsoil = vec3(0.16, 0.11, 0.072);
+    vec3 ochreClay   = vec3(0.36, 0.24, 0.145);
+    float soilHorizon = smoothstep(0.25, 0.75, fract(h * 0.45 + macroPatch * 0.6));
+    vec3 bankCol = mix(darkTopsoil, ochreClay, soilHorizon * 0.75 + fineGrit * 0.25);
+    albedo = mix(albedo, bankCol, soilExpose * 0.88);
+    matGlyphBias = mix(matGlyphBias, 0.55, soilExpose);
+
+    // 4. Loose Scree / Talus Gravel Skirt below rock faces
+    vec3 screeCol = mix(vec3(0.36, 0.36, 0.34), vec3(0.54, 0.53, 0.49), smoothstep(0.15, 0.65, cobble));
+    albedo = mix(albedo, screeCol, screeZone * 0.76);
+
+    // 5. Stratified Pale Limestone & Fractured Slate Outcrops (>34 deg) + Moss on horizontal ledges!
+    vec3 paleLimestone = vec3(0.58, 0.57, 0.52);
+    vec3 darkSlate     = vec3(0.24, 0.26, 0.29);
+    vec3 rockCol = mix(darkSlate, paleLimestone, 0.38 + 0.62 * strata);
+    rockCol *= 0.80 + 0.34 * rockCrack;
+    // Moss clings naturally to upward-facing horizontal limestone ledges!
+    float ledgeMoss = smoothstep(0.58, 0.84, N.y) * smoothstep(0.35, 0.72, midClump) * cliffRock;
+    rockCol = mix(rockCol, vec3(0.08, 0.28, 0.10), ledgeMoss * 0.65);
+    albedo = mix(albedo, rockCol, cliffRock);
+    roughness = mix(roughness, 0.74, cliffRock);
+    matGlyphBias = mix(matGlyphBias, 0.85, cliffRock);
+
+    // 6. Streambed Rounded River Cobbles & Inner Point-Bar Washed Sandbars
+    vec3 cobbleCol = mix(vec3(0.18, 0.20, 0.21), vec3(0.42, 0.41, 0.37), smoothstep(0.16, 0.62, cobble));
+    vec3 sandCol   = mix(vec3(0.54, 0.48, 0.36), vec3(0.66, 0.60, 0.46), fineGrit);
+    vec3 shoreCol  = mix(cobbleCol, sandCol, (1.0 - bankErosion) * smoothstep(-0.30, 0.52, h));
+    albedo = mix(albedo, shoreCol, shoreZone * 0.94);
+    // Wet darkened silt & pebbles right along the waterline
+    albedo *= mix(1.0, 0.56, wetMargin);
+    roughness = mix(roughness, 0.26, wetMargin);
+
+    // 7. Shallow Reflective Rainwater Puddles in Damp Valley Hollows
+    albedo = mix(albedo, albedo * 0.48, puddleMask);
+    roughness = mix(roughness, 0.08, puddleMask);
   } else if (uViewMode == 1) {
-    // Hypsometric Elevation Map
     float t = clamp((h + 2.0) / 28.0, 0.0, 1.0);
-    vec3 c0 = vec3(0.08, 0.24, 0.46); // stream bed
-    vec3 c1 = vec3(0.11, 0.48, 0.26); // valley floor
-    vec3 c2 = vec3(0.46, 0.68, 0.24); // rolling hills
-    vec3 c3 = vec3(0.84, 0.66, 0.30); // upper hills
-    vec3 c4 = vec3(0.82, 0.84, 0.88); // foothill peaks
+    vec3 c0 = vec3(0.08, 0.24, 0.46);
+    vec3 c1 = vec3(0.11, 0.48, 0.26);
+    vec3 c2 = vec3(0.46, 0.68, 0.24);
+    vec3 c3 = vec3(0.84, 0.66, 0.30);
+    vec3 c4 = vec3(0.82, 0.84, 0.88);
     albedo = t < 0.14 ? mix(c0, c1, t / 0.14)
            : t < 0.42 ? mix(c1, c2, (t - 0.14) / 0.28)
            : t < 0.74 ? mix(c2, c3, (t - 0.42) / 0.32)
            : mix(c3, c4, (t - 0.74) / 0.26);
   } else if (uViewMode == 2) {
-    // Slope Angle Map (0-12 flat pasture, 12-24 rolling, 24-38 soil bank, >38 cliff outcrop)
     vec3 flatC = vec3(0.10, 0.46, 0.26);
     vec3 rollC = vec3(0.62, 0.74, 0.20);
     vec3 bankC = vec3(0.88, 0.46, 0.14);
@@ -390,14 +527,12 @@ void main() {
            : slopeDeg < 24.0 ? mix(rollC, bankC, (slopeDeg - 12.0) / 12.0)
            : mix(bankC, cliffC, clamp((slopeDeg - 24.0) / 18.0, 0.0, 1.0));
   } else if (uViewMode == 3) {
-    // Curvature Map (Blue = Concave hollows/rills/skirts, Neutral = Planar, Gold-Red = Convex crests)
     vec3 concC = vec3(0.12, 0.42, 0.86);
     vec3 midC  = vec3(0.32, 0.36, 0.40);
     vec3 convC = vec3(0.94, 0.56, 0.16);
     albedo = curv < 0.0 ? mix(midC, concC, clamp(-curv * 1.4, 0.0, 1.0))
                         : mix(midC, convC, clamp(curv * 1.4, 0.0, 1.0));
   } else {
-    // Hydrology / Moisture Map (Dry amber crests -> Emerald damp -> Deep cyan groundwater/stream)
     vec3 dryC = vec3(0.66, 0.52, 0.24);
     vec3 medC = vec3(0.14, 0.54, 0.36);
     vec3 wetC = vec3(0.06, 0.58, 0.92);
@@ -405,44 +540,70 @@ void main() {
                             : mix(medC, wetC, (moisture - 0.5) * 2.0);
   }
 
-  // Crisp Topographic Contour Lines (every 2.0m minor, every 10.0m major)
+  // Crisp Topographic Contour Lines
   if (uContours > 0.5) {
     float cMinor = abs(fract(h * 0.5 + 0.5) - 0.5) / max(fwidth(h * 0.5), 0.0005);
     float cMajor = abs(fract(h * 0.1 + 0.5) - 0.5) / max(fwidth(h * 0.1), 0.0005);
     float lineMinor = (1.0 - smoothstep(0.6, 1.5, cMinor)) * 0.24;
     float lineMajor = (1.0 - smoothstep(0.7, 1.8, cMajor)) * 0.52;
-    albedo = mix(albedo, vec3(0.04, 0.06, 0.08), max(lineMinor, lineMajor));
+    albedo = mix(albedo, vec3(0.03, 0.05, 0.07), max(lineMinor, lineMajor));
   }
 
-  // Physically Inspired Lighting (Sun + Hemisphere Sky + Warm Earth Bounce + Concave Crevice AO)
+  // Physically Grounded Lighting (Sun + Sky Hemisphere + Crevice AO + Puddle/Wet Specular)
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - vWorldPos);
   float ndl = max(dot(N, L), 0.0);
-  float wrapNdl = clamp((dot(N, L) + 0.25) / 1.25, 0.0, 1.0);
+  float wrapNdl = clamp((dot(N, L) + 0.22) / 1.22, 0.0, 1.0);
+  float ao = clamp(1.0 + curv * 0.28 - rill * 0.20 - (1.0 - grassBlade) * 0.10 * detailFade, 0.55, 1.08);
 
-  // Subtle ambient occlusion in concave hollows & rills
-  float ao = clamp(1.0 + curv * 0.22 - rill * 0.18, 0.62, 1.08);
-  vec3 hemiSky = mix(vec3(0.14, 0.18, 0.12), uSkyCol, N.y * 0.5 + 0.5) * 0.52;
-  vec3 direct = uSunCol * (ndl * 0.92 + wrapNdl * 0.18);
+  vec3 hemiSky = mix(vec3(0.12, 0.16, 0.10), uSkyCol, N.y * 0.5 + 0.5) * 0.50;
+  vec3 direct  = uSunCol * (ndl * 0.98 + wrapNdl * 0.14);
 
-  // Subtle wet specular sheen on damp banks/rills/stream margins
   vec3 H = normalize(L + V);
-  float specPow = mix(16.0, 64.0, moisture);
-  float wetSpec = pow(max(dot(N, H), 0.0), specPow) * smoothstep(0.55, 1.0, moisture) * 0.22;
+  float specExp = mix(14.0, 180.0, 1.0 - roughness);
+  float specAmt = mix(0.04, 0.95, 1.0 - roughness);
+  float spec = pow(max(dot(N, H), 0.0), specExp) * specAmt;
 
-  vec3 col = albedo * (hemiSky + direct) * ao + uSunCol * wetSpec;
+  vec3 col = albedo * (hemiSky + direct) * ao + uSunCol * spec;
 
-  // Gentle high-visibility mountain air perspective (stays crystal clear from drone/top view!)
-  float dist = length(vWorldPos - uCamPos);
-  float fogT = 1.0 - exp(-pow(max(dist - 95.0, 0.0) * 0.0032, 1.45));
-  float sunGlare = pow(max(dot(-V, L), 0.0), 6.0) * 0.16;
-  vec3 fogTarget = uFogCol + uSunCol * sunGlare;
-  col = mix(col, fogTarget, clamp(fogT, 0.0, 0.72));
+  // Sky mirror reflection in shallow rainwater puddles!
+  if (uViewMode == 0 && puddleMask > 0.02) {
+    float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
+    vec3 skyRefl = uSkyCol * 1.15 + uSunCol * pow(max(dot(reflect(-V, N), L), 0.0), 64.0) * 1.2;
+    col = mix(col, skyRefl, clamp(puddleMask * (0.28 + 0.65 * fres), 0.0, 0.88));
+  }
 
-  // Filmic tone curve + gamma
-  col = col / (col + vec3(0.82));
-  col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
-  outColor = vec4(col, 1.0);
+  // Crystal-clear Top View (minimal aerial washout) vs atmospheric distance haze in Orbit/Walk
+  float fogStart = mix(85.0, 220.0, uTopView);
+  float fogDens  = mix(0.0036, 0.0008, uTopView);
+  float fogT = 1.0 - exp(-pow(max(dist - fogStart, 0.0) * fogDens, 1.45));
+  float sunGlare = pow(max(dot(-V, L), 0.0), 6.0) * 0.14 * (1.0 - uTopView);
+  col = mix(col, uFogCol + uSunCol * sunGlare, clamp(fogT, 0.0, 0.72));
+
+  // Filmic tone curve -> sRGB
+  col = col / (col + vec3(0.78));
+  vec3 srgb = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+
+  // --- STAGGERED PIXEL-LEVEL PURE-ASCII MATERIAL MATRIX (Task 2 Signature Look!) ---
+  if (uAsciiDepth > 0.01) {
+    vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
+    float colIdx = floor(frag.x / uCellPx.x);
+    float stagger = (uCellPx.x <= 5.5) ? (mod(colIdx, 2.0) * 0.5) : 0.0;
+    vec2 cellUv = fract(vec2(frag.x / uCellPx.x, frag.y / uCellPx.y + stagger));
+
+    float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
+    float glyphPos = clamp(2.0 + lum * 8.5 + matGlyphBias * 4.5, 1.0, uGlyphCount - 1.001);
+    float g0 = floor(glyphPos);
+    float g1 = min(uGlyphCount - 1.0, g0 + 1.0);
+    float stroke = mix(sampleAtlas(g0, cellUv), sampleAtlas(g1, cellUv), fract(glyphPos));
+
+    vec3 bgCell = srgb * (1.0 - uAsciiDepth * 0.36);
+    vec3 fgCell = min(srgb * (1.0 + uAsciiDepth * 0.44) + vec3(0.012 * uAsciiDepth), vec3(1.0));
+    srgb = mix(bgCell, fgCell, stroke);
+  }
+
+  srgb = clamp(srgb + vec3((ign(gl_FragCoord.xy) - 0.5) / 255.0), 0.0, 1.0);
+  outColor = vec4(srgb, 1.0);
 }
 `;
 
@@ -471,6 +632,7 @@ uniform vec3 uSunCol;
 uniform vec3 uSkyCol;
 uniform vec3 uFogCol;
 uniform float uTime;
+uniform float uTopView;
 
 out vec4 outColor;
 
@@ -478,27 +640,31 @@ void main() {
   vec3 V = normalize(uCamPos - vWorldPos);
   vec3 L = normalize(uSunDir);
 
-  // Flowing clear mountain-stream ripples
-  float w1 = sin(vWorldPos.x * 1.45 + vWorldPos.z * 0.65 - uTime * 2.2) * 0.035;
-  float w2 = cos(vWorldPos.x * 0.85 - vWorldPos.z * 1.95 - uTime * 2.8) * 0.025;
-  vec3 N = normalize(vec3(w1 + w2, 1.0, w2 - w1 * 0.7));
+  // Multi-frequency clear mountain-stream ripples flowing downstream
+  float w1 = sin(vWorldPos.x * 1.65 + vWorldPos.z * 0.72 - uTime * 2.5) * 0.032;
+  float w2 = cos(vWorldPos.x * 0.95 - vWorldPos.z * 2.25 - uTime * 3.1) * 0.024;
+  float w3 = sin((vWorldPos.x - vWorldPos.z) * 3.4 - uTime * 4.2) * 0.012;
+  vec3 N = normalize(vec3(w1 + w2 + w3, 1.0, w2 - w1 * 0.75 + w3));
 
-  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 4.0);
-  vec3 deepWater = vec3(0.03, 0.28, 0.36);
-  vec3 reflCol = uSkyCol * 1.15;
-  vec3 col = mix(deepWater, reflCol, clamp(0.18 + fresnel * 0.78, 0.0, 0.95));
+  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.8);
+  vec3 shallowTeal = vec3(0.04, 0.34, 0.38);
+  vec3 reflCol = uSkyCol * 1.22;
+  vec3 col = mix(shallowTeal, reflCol, clamp(0.16 + fresnel * 0.80, 0.0, 0.94));
 
   vec3 H = normalize(L + V);
-  float spec = pow(max(dot(N, H), 0.0), 140.0) * 1.65;
+  float spec = pow(max(dot(N, H), 0.0), 180.0) * 2.1;
   col += uSunCol * spec;
 
   float dist = length(vWorldPos - uCamPos);
-  float fogT = 1.0 - exp(-pow(max(dist - 95.0, 0.0) * 0.0032, 1.45));
+  float fogStart = mix(85.0, 220.0, uTopView);
+  float fogDens  = mix(0.0036, 0.0008, uTopView);
+  float fogT = 1.0 - exp(-pow(max(dist - fogStart, 0.0) * fogDens, 1.45));
   col = mix(col, uFogCol, clamp(fogT, 0.0, 0.72));
 
-  col = col / (col + vec3(0.82));
+  col = col / (col + vec3(0.78));
   col = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
-  outColor = vec4(col, clamp(0.74 + fresnel * 0.22, 0.0, 0.94));
+  // Transparent enough to glimpse submerged rounded river cobbles underneath!
+  outColor = vec4(col, clamp(0.56 + fresnel * 0.34, 0.0, 0.90));
 }
 `;
 
@@ -531,7 +697,7 @@ out vec4 outColor;
 void main() {
   vec3 rd = normalize(uCamFwd + uCamRight * (vNdc.x * uAspect * uTanHalf) + uCamUp * (vNdc.y * uTanHalf));
   float up = clamp(rd.y, 0.0, 1.0);
-  vec3 sky = mix(uFogCol, uSkyCol * vec3(0.55, 0.74, 1.08), pow(up, 0.55));
+  vec3 sky = mix(uFogCol, uSkyCol * vec3(0.38, 0.68, 1.18), pow(up, 0.46));
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
   sky += uSunCol * (pow(sunDot, 10.0) * 0.38 + pow(sunDot, 420.0) * 2.5);
   sky = sky / (sky + vec3(0.82));
@@ -631,6 +797,42 @@ function compileProgram(gl: WebGL2RenderingContext, vsSrc: string, fsSrc: string
   return prog;
 }
 
+
+const SURFACE_GLYPHS = ' .,:;irsXA253hMH#';
+
+function buildSurfaceAsciiAtlas(gl: WebGL2RenderingContext): WebGLTexture {
+  const cellW = 32;
+  const cellH = 44;
+  const count = SURFACE_GLYPHS.length;
+  const canvas = document.createElement('canvas');
+  canvas.width = cellW * count;
+  canvas.height = cellH;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('2D canvas unavailable for ASCII atlas');
+
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = '#fff';
+  ctx.font = '700 32px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  for (let i = 0; i < count; i++) {
+    ctx.fillText(SURFACE_GLYPHS[i], i * cellW + cellW * 0.5, cellH * 0.54);
+  }
+
+  const tex = gl.createTexture();
+  if (!tex) throw new Error('Failed to create ASCII atlas texture');
+  gl.bindTexture(gl.TEXTURE_2D, tex);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, canvas);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  return tex;
+}
+
 export class EmeraldSurfaceLab {
   private canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
@@ -650,6 +852,7 @@ export class EmeraldSurfaceLab {
   private waterIbo: WebGLBuffer;
   private waterIndexCount = 0;
   private skyVao: WebGLVertexArrayObject;
+  private asciiAtlas: WebGLTexture;
 
   // Uniform locations
   private uTerrVP: WebGLUniformLocation | null;
@@ -659,7 +862,14 @@ export class EmeraldSurfaceLab {
   private uTerrSkyCol: WebGLUniformLocation | null;
   private uTerrFogCol: WebGLUniformLocation | null;
   private uTerrViewMode: WebGLUniformLocation | null;
+  private uTerrRes: WebGLUniformLocation | null;
+  private uTerrTime: WebGLUniformLocation | null;
+  private uTerrTopView: WebGLUniformLocation | null;
   private uTerrContours: WebGLUniformLocation | null;
+  private uTerrCellPx: WebGLUniformLocation | null;
+  private uTerrAsciiDepth: WebGLUniformLocation | null;
+  private uTerrAtlas: WebGLUniformLocation | null;
+  private uTerrGlyphCount: WebGLUniformLocation | null;
 
   private uWatVP: WebGLUniformLocation | null;
   private uWatCamPos: WebGLUniformLocation | null;
@@ -668,6 +878,7 @@ export class EmeraldSurfaceLab {
   private uWatSkyCol: WebGLUniformLocation | null;
   private uWatFogCol: WebGLUniformLocation | null;
   private uWatTime: WebGLUniformLocation | null;
+  private uWatTopView: WebGLUniformLocation | null;
 
   private uSkyRight: WebGLUniformLocation | null;
   private uSkyUp: WebGLUniformLocation | null;
@@ -707,6 +918,7 @@ export class EmeraldSurfaceLab {
     viewMode: 'terrain',
     cameraMode: 'top',
     sunPreset: 'golden',
+    asciiMode: 'pixel',
     showContours: false,
     autoWalk: true,
     fps: 60,
@@ -733,7 +945,14 @@ export class EmeraldSurfaceLab {
     this.uTerrSkyCol = gl.getUniformLocation(this.terrainProg, 'uSkyCol');
     this.uTerrFogCol = gl.getUniformLocation(this.terrainProg, 'uFogCol');
     this.uTerrViewMode = gl.getUniformLocation(this.terrainProg, 'uViewMode');
+    this.uTerrRes = gl.getUniformLocation(this.terrainProg, 'uRes');
+    this.uTerrTime = gl.getUniformLocation(this.terrainProg, 'uTime');
+    this.uTerrTopView = gl.getUniformLocation(this.terrainProg, 'uTopView');
     this.uTerrContours = gl.getUniformLocation(this.terrainProg, 'uContours');
+    this.uTerrCellPx = gl.getUniformLocation(this.terrainProg, 'uCellPx');
+    this.uTerrAsciiDepth = gl.getUniformLocation(this.terrainProg, 'uAsciiDepth');
+    this.uTerrAtlas = gl.getUniformLocation(this.terrainProg, 'uAtlas');
+    this.uTerrGlyphCount = gl.getUniformLocation(this.terrainProg, 'uGlyphCount');
 
     this.uWatVP = gl.getUniformLocation(this.waterProg, 'uViewProj');
     this.uWatCamPos = gl.getUniformLocation(this.waterProg, 'uCamPos');
@@ -742,6 +961,7 @@ export class EmeraldSurfaceLab {
     this.uWatSkyCol = gl.getUniformLocation(this.waterProg, 'uSkyCol');
     this.uWatFogCol = gl.getUniformLocation(this.waterProg, 'uFogCol');
     this.uWatTime = gl.getUniformLocation(this.waterProg, 'uTime');
+    this.uWatTopView = gl.getUniformLocation(this.waterProg, 'uTopView');
 
     this.uSkyRight = gl.getUniformLocation(this.skyProg, 'uCamRight');
     this.uSkyUp = gl.getUniformLocation(this.skyProg, 'uCamUp');
@@ -770,6 +990,7 @@ export class EmeraldSurfaceLab {
     this.waterVbo = wVbo;
     this.waterIbo = wIbo;
     this.skyVao = sVao;
+    this.asciiAtlas = buildSurfaceAsciiAtlas(gl);
 
     this.buildWaterPlane();
     this.rebuildTerrainMesh();
@@ -947,6 +1168,11 @@ export class EmeraldSurfaceLab {
 
   public setSunPreset(preset: SunPreset): void {
     this.state.sunPreset = preset;
+    this.onUpdate?.(this.state);
+  }
+
+  public setAsciiMode(mode: AsciiSurfaceMode): void {
+    this.state.asciiMode = mode;
     this.onUpdate?.(this.state);
   }
 
@@ -1193,7 +1419,25 @@ export class EmeraldSurfaceLab {
     gl.uniform3f(this.uTerrSkyCol, light.skyCol[0], light.skyCol[1], light.skyCol[2]);
     gl.uniform3f(this.uTerrFogCol, light.fogCol[0], light.fogCol[1], light.fogCol[2]);
     gl.uniform1i(this.uTerrViewMode, viewIdx);
+    const isTop = this.state.cameraMode === 'top' ? 1.0 : 0.0;
+    const cellW = this.state.asciiMode === 'pixel' ? 2.8 : this.state.asciiMode === 'cinema' ? 5.2 : 9.0;
+    const cellH = this.state.asciiMode === 'pixel' ? 3.8 : this.state.asciiMode === 'cinema' ? 7.2 : 12.5;
+    const asciiDepth =
+      this.state.asciiMode === 'off' ? 0.0
+      : this.state.asciiMode === 'pixel' ? 0.24
+      : this.state.asciiMode === 'cinema' ? 0.34
+      : 0.44;
+
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.asciiAtlas);
+    gl.uniform2f(this.uTerrRes, w, h);
+    gl.uniform1f(this.uTerrTime, elapsed);
+    gl.uniform1f(this.uTerrTopView, isTop);
     gl.uniform1f(this.uTerrContours, this.state.showContours ? 1.0 : 0.0);
+    gl.uniform2f(this.uTerrCellPx, cellW, cellH);
+    gl.uniform1f(this.uTerrAsciiDepth, asciiDepth);
+    gl.uniform1i(this.uTerrAtlas, 0);
+    gl.uniform1f(this.uTerrGlyphCount, SURFACE_GLYPHS.length);
 
     gl.bindVertexArray(this.terrainVao);
     gl.drawElements(gl.TRIANGLES, this.terrainIndexCount, gl.UNSIGNED_INT, 0);
@@ -1225,6 +1469,7 @@ export class EmeraldSurfaceLab {
     gl.uniform3f(this.uWatSkyCol, light.skyCol[0], light.skyCol[1], light.skyCol[2]);
     gl.uniform3f(this.uWatFogCol, light.fogCol[0], light.fogCol[1], light.fogCol[2]);
     gl.uniform1f(this.uWatTime, elapsed);
+    gl.uniform1f(this.uWatTopView, isTop);
     gl.bindVertexArray(this.waterVao);
     gl.drawElements(gl.TRIANGLES, this.waterIndexCount, gl.UNSIGNED_SHORT, 0);
 

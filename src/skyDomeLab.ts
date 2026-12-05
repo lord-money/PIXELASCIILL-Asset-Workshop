@@ -1,7 +1,8 @@
-// PIXELASCIILL Workshop — Sky System Step 1 (Pixel-Level Micro-ASCII Cinema Engine):
-// 100% Pure ASCII rendered through a mipmapped high-res monospace glyph atlas at pixel-level density.
-// At 1x view it fuses into an Ultra-HD movie sky with zero scattered noise or scanlines;
-// tap 4x Zoom in the top chip bar to inspect the razor-sharp ASCII characters composing every pixel.
+// PIXELASCIILL Workshop — Sky System Step 1 (Final Cinema Polish):
+// 100% Pure Mipmapped Pixel-Level ASCII + Physical Rayleigh/Mie/Ozone HDR Scattering
+// + AgX Cinema Tone Mapping (Inset/Outset + 7th-Order Sigmoid + Punchy Look)
+// + Triangular Interleaved Gradient Noise (IGN) Debanding + Staggered Micro-ASCII Weave
+// + 3-Layer Valley-Mist & Sun-Rim Mountain Horizon.
 
 export type SeasonId = 0 | 1 | 2 | 3; // 0=Spring, 1=Summer, 2=Autumn, 3=Winter
 export type AsciiDensity = 'pixel' | 'cinema' | 'macro';
@@ -11,12 +12,11 @@ export interface SkyDomeState {
   timeSpeed: number;     // 0=paused, 0.35=1x, 2.2=fast
   season: SeasonId;
   density: AsciiDensity;
-  zoom: 1 | 4;           // 1x = normal Ultra-HD movie view, 4x = magnifying glass to inspect real ASCIIs
+  zoom: 1 | 4;           // 1x = Ultra-HD movie view, 4x = magnifying glass to inspect real ASCIIs
   phaseLabel: string;
   fps: number;
 }
 
-// 16 real monospace ASCII characters ordered smoothly from lightest air to densest mass
 const ASCII_RAMP = ' .:-~=+*x/%#&WM@';
 
 const VS_SRC = `#version 300 es
@@ -31,11 +31,11 @@ precision highp float;
 
 uniform vec2 uRes;
 uniform float uTime;
-uniform float uTimeOfDay;  // 0..24
-uniform float uSeason;     // 0=Spring, 1=Summer, 2=Autumn, 3=Winter
-uniform vec2 uCellPx;      // Physical pixel size per ASCII character
-uniform float uAsciiDepth; // Optical glyph modulation strength
-uniform float uZoom;       // 1.0 = normal view, 4.0 = magnifying inspection
+uniform float uTimeOfDay;
+uniform float uSeason;
+uniform vec2 uCellPx;
+uniform float uAsciiDepth;
+uniform float uZoom;
 uniform float uYaw;
 uniform float uPitch;
 uniform sampler2D uAtlas;
@@ -54,9 +54,18 @@ const vec3 BETA_M = vec3(3.996e-3);
 const vec3 BETA_M_EXT = vec3(4.440e-3);
 const vec3 BETA_OZONE = vec3(0.650e-3, 1.881e-3, 0.085e-3);
 
+// Jorge Jimenez Interleaved Gradient Noise (eliminates 8-bit sky gradient banding cleanly)
+float interleavedGradientNoise(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+float triangularIGN(vec2 p) {
+  float n = interleavedGradientNoise(p);
+  return (n < 0.5) ? (sqrt(2.0 * n) - 1.0) : (1.0 - sqrt(2.0 - 2.0 * n));
+}
+
 float sampleAtlas(float glyphId, vec2 uv) {
   float g = clamp(floor(glyphId + 0.5), 0.0, uGlyphCount - 1.0);
-  // Pad slightly inside each glyph tile to prevent neighbor bleeding across mip levels
   float u = (g + mix(0.08, 0.92, clamp(uv.x, 0.0, 1.0))) / uGlyphCount;
   float v = mix(0.06, 0.94, clamp(uv.y, 0.0, 1.0));
   return texture(uAtlas, vec2(u, v)).r;
@@ -100,9 +109,9 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, float season, float isMorning) 
   float isAutumn = 1.0 - smoothstep(0.0, 1.0, abs(season - 2.0));
   float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
 
-  float mieScale   = 1.0 + 0.42 * isSummer + 0.14 * isAutumn - 0.34 * isWinter;
-  float ozoneScale = 1.0 + 0.25 * isAutumn + 0.12 * isWinter;
-  float gMie       = mix(0.76, 0.81, isSummer);
+  float mieScale   = 1.0 + 0.44 * isSummer + 0.16 * isAutumn - 0.34 * isWinter;
+  float ozoneScale = 1.0 + 0.28 * isAutumn + 0.14 * isWinter;
+  float gMie       = mix(0.76, 0.82, isSummer);
 
   vec3 ro = vec3(0.0, R_EARTH + 0.15, 0.0);
   vec3 viewRd = normalize(vec3(rd.x, max(rd.y, -0.015), rd.z));
@@ -151,14 +160,14 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, float season, float isMorning) 
     totalM += viewTrans * sunTrans * scatM;
 
     float sunLift = smoothstep(-0.18, 0.25, sunDir.y);
-    vec3 msColor = mix(vec3(0.24, 0.32, 0.62), vec3(0.55, 0.64, 0.85), sunLift);
-    multiScat += viewTrans * (scatR + scatM * 0.45) * msColor * (0.045 + 0.12 * sunLift);
+    vec3 msColor = mix(vec3(0.22, 0.30, 0.64), vec3(0.54, 0.64, 0.88), sunLift);
+    multiScat += viewTrans * (scatR + scatM * 0.45) * msColor * (0.048 + 0.125 * sunLift);
   }
 
   float goldenW = smoothstep(-0.08, 0.04, sunDir.y) * (1.0 - smoothstep(0.08, 0.30, sunDir.y));
-  vec3 sunIrradiance = vec3(23.5, 22.8, 21.8);
-  vec3 goldenTint = mix(vec3(1.18, 0.94, 0.78), vec3(1.12, 0.98, 0.88), isMorning);
-  sunIrradiance *= mix(vec3(1.0), goldenTint, goldenW * 0.55);
+  vec3 sunIrradiance = vec3(24.0, 23.2, 22.2);
+  vec3 goldenTint = mix(vec3(1.20, 0.92, 0.76), vec3(1.14, 0.98, 0.88), isMorning);
+  sunIrradiance *= mix(vec3(1.0), goldenTint, goldenW * 0.58);
 
   vec3 hdr = sunIrradiance * (totalR * phaseR + totalM * phaseM + multiScat);
 
@@ -166,11 +175,11 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, float season, float isMorning) 
   float antiSun = max(-cosTheta, 0.0);
   float twiAmt = smoothstep(-0.14, -0.01, sunDir.y) * (1.0 - smoothstep(0.03, 0.22, sunDir.y));
   float beltArch = exp(-pow((up - 0.075) / 0.07, 2.0)) * pow(antiSun, 2.0) * twiAmt;
-  hdr += vec3(0.32, 0.11, 0.18) * beltArch;
+  hdr += vec3(0.36, 0.12, 0.20) * beltArch;
 
   float nightAmt = 1.0 - smoothstep(-0.16, 0.02, sunDir.y);
-  vec3 nightZenith = mix(vec3(0.0045, 0.0085, 0.024), vec3(0.0025, 0.0055, 0.018), isWinter);
-  vec3 nightHorizon = vec3(0.018, 0.034, 0.068);
+  vec3 nightZenith = mix(vec3(0.0045, 0.0085, 0.025), vec3(0.0025, 0.0055, 0.019), isWinter);
+  vec3 nightHorizon = vec3(0.018, 0.035, 0.070);
   vec3 nightSky = mix(nightHorizon, nightZenith, pow(up, 0.48));
   nightSky += vec3(0.008, 0.022, 0.028) * exp(-pow((up - 0.045) / 0.08, 2.0));
   hdr += nightSky * nightAmt;
@@ -178,13 +187,42 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, float season, float isMorning) 
   return max(hdr, vec3(0.0));
 }
 
-vec3 acesFilmic(vec3 x) {
-  const float a = 2.51;
-  const float b = 0.03;
-  const float c = 2.43;
-  const float d = 0.59;
-  const float e = 0.14;
-  return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
+// Troy Sobotka / IOLITE Minimal AgX Cinema Tone Mapping (preserves sunset gold/rose & deep sapphire zenith!)
+vec3 agxDefaultContrastApprox(vec3 x) {
+  vec3 x2 = x * x;
+  vec3 x4 = x2 * x2;
+  vec3 x6 = x4 * x2;
+  return -17.86 * x6 * x + 78.01 * x6 - 126.7 * x4 * x + 92.06 * x4
+         - 28.72 * x2 * x + 4.361 * x2 - 0.1718 * x + 0.002857;
+}
+
+vec3 agxToneMap(vec3 val) {
+  const mat3 agxMat = mat3(
+    0.842479062253094,  0.0423282422610123, 0.0423756549057051,
+    0.0784335999999992, 0.878468636469772,  0.0784336,
+    0.0792237451477643, 0.0791661274605434, 0.879142973793104
+  );
+  const mat3 agxMatInv = mat3(
+     1.19687900512017,   -0.0528968517574562, -0.0529716355144438,
+    -0.0980208811401368,  1.15190312990417,   -0.0980434501171241,
+    -0.0990297440797205, -0.0989611768448433,  1.15107367264116
+  );
+
+  val = agxMat * max(val, vec3(1e-6));
+  const float minEv = -12.47393;
+  const float maxEv = 4.026069;
+  val = clamp(log2(val), minEv, maxEv);
+  val = (val - minEv) / (maxEv - minEv);
+  val = agxDefaultContrastApprox(val);
+
+  // Subtle Punchy cinema look (richer sapphire & golden contrast without clipping)
+  vec3 lumaW = vec3(0.2126, 0.7152, 0.0722);
+  val = pow(max(val, vec3(0.0)), vec3(1.16));
+  float luma = dot(val, lumaW);
+  val = luma + 1.18 * (val - luma);
+
+  val = agxMatInv * val;
+  return clamp(val, 0.0, 1.0);
 }
 
 float ridgeProfile(float az, float freq, float phase, float baseH, float amp) {
@@ -198,10 +236,8 @@ float ridgeProfile(float az, float freq, float phase, float baseH, float amp) {
 
 void main() {
   vec2 rawFrag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
-  // Magnifying zoom around screen center so user can inspect the exact real ASCII characters at 4x!
   vec2 frag = (rawFrag - uRes * 0.5) / uZoom + uRes * 0.5;
 
-  // Per-pixel smooth perspective ray (zero stepped or blocky horizon!)
   vec2 ndc = vec2((frag.x / uRes.x) * 2.0 - 1.0, 1.0 - (frag.y / uRes.y) * 2.0);
   float aspect = uRes.x / max(uRes.y, 1.0);
   float tanHalf = 0.64;
@@ -226,46 +262,55 @@ void main() {
 
   vec3 hdr = computePhysicalSkyHDR(rd, sunDir, uSeason, isMorning);
 
-  // Smooth anti-aliased 3-layer distant mountain ridges (zero blocky steps!)
+  // 3-Layer Atmospheric Mountain Ridges with Valley Mist & Sunward Crest Rim-Scatter
   float az = atan(rd.x, rd.z);
   float farH  = ridgeProfile(az, 3.0, 0.7,  0.012, 0.036);
   float midH  = ridgeProfile(az, 5.0, 2.4, -0.008, 0.028);
   float nearH = ridgeProfile(az, 7.0, 4.1, -0.032, 0.020);
 
   vec3 horizHdr = computePhysicalSkyHDR(normalize(vec3(rd.x, 0.018, rd.z)), sunDir, uSeason, isMorning);
+  float sunAlign = pow(max(dot(normalize(vec3(rd.x, 0.0, rd.z)), normalize(vec3(sunDir.x, 0.0, sunDir.z))), 0.0), 4.0);
   float aa = 0.0018 / uZoom;
 
   float farMask  = 1.0 - smoothstep(farH - aa,  farH + aa,  rd.y);
   float midMask  = 1.0 - smoothstep(midH - aa,  midH + aa,  rd.y);
   float nearMask = 1.0 - smoothstep(nearH - aa, nearH + aa, rd.y);
 
-  vec3 farCol  = mix(horizHdr * 0.42, horizHdr * 0.66, smoothstep(farH - 0.030, farH, rd.y) * 0.65);
-  vec3 midCol  = mix(horizHdr * 0.16, horizHdr * 0.32, smoothstep(midH - 0.025, midH, rd.y) * 0.55);
-  vec3 nearCol = horizHdr * 0.055;
+  // Valley mist pooling in troughs + subtle backlit sun rim on crests
+  float farRim  = exp(-max(0.0, farH - rd.y) * 90.0) * sunAlign * 0.28;
+  float midRim  = exp(-max(0.0, midH - rd.y) * 110.0) * sunAlign * 0.22;
+  float nearRim = exp(-max(0.0, nearH - rd.y) * 140.0) * sunAlign * 0.16;
+
+  float farValley  = exp(-max(0.0, rd.y - (midH - 0.004)) * 38.0);
+  float midValley  = exp(-max(0.0, rd.y - (nearH - 0.004)) * 45.0);
+  float nearDepth  = clamp((nearH - rd.y) * 4.5, 0.0, 1.0);
+
+  vec3 farCol  = mix(horizHdr * 0.40, horizHdr * 0.74, clamp(farValley * 0.65 + farRim, 0.0, 1.0));
+  vec3 midCol  = mix(horizHdr * 0.15, horizHdr * 0.42, clamp(midValley * 0.55 + midRim, 0.0, 1.0));
+  vec3 nearCol = mix(horizHdr * (0.095 + nearRim), horizHdr * 0.038, nearDepth);
 
   hdr = mix(hdr, farCol,  farMask);
   hdr = mix(hdr, midCol,  midMask);
   hdr = mix(hdr, nearCol, nearMask);
   float groundAmt = max(farMask, max(midMask, nearMask));
 
+  // Cinema Auto-Exposure + AgX Filmic Tone Mapping (output is already display-encoded sRGB!)
   float dayExp = smoothstep(-0.14, 0.25, sunDir.y);
-  float exposure = mix(2.25, 0.88, dayExp);
-  vec3 mapped = acesFilmic(hdr * exposure);
+  float exposure = mix(2.85, 1.08, dayExp);
+  vec3 srgb = agxToneMap(hdr * exposure);
 
-  mapped = mix(mapped, smoothstep(0.0, 1.0, mapped), 0.14);
-  float vig = 1.0 - dot(ndc * vec2(0.55, 0.65), ndc * vec2(0.55, 0.65)) * 0.22;
-  mapped *= clamp(vig, 0.80, 1.0);
+  // Subtle anamorphic lens vignette
+  float vig = 1.0 - dot(ndc * vec2(0.52, 0.62), ndc * vec2(0.52, 0.62)) * 0.20;
+  srgb *= clamp(vig, 0.80, 1.0);
 
-  vec3 srgb = pow(clamp(mapped, 0.0, 1.0), vec3(1.0 / 2.2));
+  // --- STAGGERED PIXEL-LEVEL PURE-ASCII MATRIX ---
+  // Half-cell vertical brick stagger on odd columns breaks up horizontal scanlines completely
+  // while preserving crisp, readable real ASCII glyphs at 4x Zoom!
+  float colIdx = floor(frag.x / uCellPx.x);
+  float stagger = (uZoom < 1.5 && uCellPx.x <= 5.5) ? (mod(colIdx, 2.0) * 0.5) : 0.0;
+  vec2 cellUv = fract(vec2(frag.x / uCellPx.x, frag.y / uCellPx.y + stagger));
 
-  // --- TRUE PIXEL-LEVEL PURE-ASCII MATRIX ---
-  // Zero random scatter, zero Bayer noise! Continuous smooth luminance maps directly to
-  // two adjacent real ASCII glyphs and crossfades smoothly so there are zero harsh transitions.
-  vec2 cellUv = fract(frag / uCellPx);
   float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
-
-  // Sky uses smooth airy-to-bright ASCII glyphs (1..10: . : - ~ = + * x / %);
-  // Mountain ridges use denser architectural glyphs (9..15: / % # & W M @)
   float skyPos = 1.0 + clamp(lum, 0.0, 0.999) * 9.0;
   float gndPos = 9.0 + clamp(lum * 1.4 + nearMask * 0.45, 0.0, 0.999) * 6.0;
   float glyphPos = mix(skyPos, gndPos, groundAmt);
@@ -274,23 +319,22 @@ void main() {
   float g1 = min(uGlyphCount - 1.0, g0 + 1.0);
   float gFrac = fract(glyphPos);
 
-  float s0 = sampleAtlas(g0, cellUv);
-  float s1 = sampleAtlas(g1, cellUv);
-  float stroke = mix(s0, s1, gFrac);
+  float stroke = mix(sampleAtlas(g0, cellUv), sampleAtlas(g1, cellUv), gFrac);
 
-  // At 1x normal view: ultra-fine pixel-level ASCII modulation (looks like a 4K movie, zero scanlines).
-  // At 4x zoom (or Macro density): boost glyph clarity so every real ASCII character is razor-sharp!
   float depth = uAsciiDepth;
   if (uZoom > 1.5) {
-    depth = max(depth, 0.62);
+    depth = max(depth, 0.64);
   }
 
-  // Luminance-preserving ASCII shading (mean cell brightness stays exact!)
   vec3 bgCell = srgb * (1.0 - depth * 0.34);
-  vec3 fgCell = min(srgb * (1.0 + depth * 0.42) + vec3(0.015 * depth), vec3(1.0));
+  vec3 fgCell = min(srgb * (1.0 + depth * 0.42) + vec3(0.014 * depth), vec3(1.0));
   vec3 finalRgb = mix(bgCell, fgCell, stroke);
 
-  outColor = vec4(clamp(finalRgb, 0.0, 1.0), 1.0);
+  // Triangular Interleaved Gradient Noise (1 LSB 8-bit debanding — zero sky gradient steps!)
+  float dither = triangularIGN(gl_FragCoord.xy) / 255.0;
+  finalRgb = clamp(finalRgb + vec3(dither), 0.0, 1.0);
+
+  outColor = vec4(finalRgb, 1.0);
 }
 `;
 
@@ -343,7 +387,7 @@ export class SkyDomeLab {
     timeOfDay: 6.18,
     timeSpeed: 0.35,
     season: 0,
-    density: 'pixel', // True pixel-level micro-ASCII default
+    density: 'pixel',
     zoom: 1,
     phaseLabel: 'SUNRISE',
     fps: 60,
@@ -412,8 +456,6 @@ export class SkyDomeLab {
     return p;
   }
 
-  // Render real crisp monospace ASCII characters at 32x48 px each + generate GPU mipmaps!
-  // Hardware trilinear filtering makes them silky-smooth at 3x4 px (Ultra-HD movie) and razor-sharp at 4x Zoom!
   private buildHighResFontAtlas(): WebGLTexture {
     const gl = this.gl;
     const count = ASCII_RAMP.length;
@@ -540,13 +582,9 @@ export class SkyDomeLab {
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
 
-    // Physical pixel cell size per real ASCII character:
-    // pixel  = 3.0 x 4.2 physical px -> completely seamless Ultra-HD movie at 1x, real readable ASCII at 4x Zoom!
-    // cinema = 5.0 x 7.0 physical px -> ultra-fine visible micro-ASCII weave
-    // macro  = 9.0 x 13.0 physical px -> crisp readable ASCII inspection without zoom
-    let cellW = 3.0, cellH = 4.2, asciiDepth = 0.24;
+    let cellW = 3.0, cellH = 4.2, asciiDepth = 0.22;
     if (this.state.density === 'cinema') {
-      cellW = 5.0; cellH = 7.0; asciiDepth = 0.38;
+      cellW = 5.0; cellH = 7.0; asciiDepth = 0.36;
     } else if (this.state.density === 'macro') {
       cellW = 9.0; cellH = 13.0; asciiDepth = 0.72;
     }

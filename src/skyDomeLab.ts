@@ -1676,7 +1676,7 @@ void main() {
 
   // Foreground 3D-Parallax Precipitation (Rain Streaks, Swirling Snow/Blizzard, Desert Sand Ribbons)
   PrecipOverlay precip = evaluatePrecipitation(
-    vNdc, rd, sunDir, uTime, uRainAmt, uSnowAmt, uSandAmt, uStormLevel, uBoltFlash
+    ndc, rd, sunDir, uTime, uRainAmt, uSnowAmt, uSandAmt, uStormLevel, uBoltFlash
   );
   hdr += precip.addHdr;
 

@@ -2,6 +2,7 @@ import {
   SkyDomeLab,
   type AsciiDensity,
   type SeasonId,
+  type WeatherScenario,
 } from './skyDomeLab';
 import './workshop.css';
 
@@ -16,11 +17,10 @@ const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
 if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
+const weatherBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-weather]'));
 const lightningBtn = document.querySelector<HTMLButtonElement>('#lightningBtn');
-const stormBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-storm]'));
 const shuffleBtn = document.querySelector<HTMLButtonElement>('#shuffleBtn');
-const cumulusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cumulus]'));
-const cirrusBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cirrus]'));
+const lookRainbowBtn = document.querySelector<HTMLButtonElement>('#lookRainbowBtn');
 const meteorBtn = document.querySelector<HTMLButtonElement>('#meteorBtn');
 const milkyBtn = document.querySelector<HTMLButtonElement>('#milkyBtn');
 const lookMwBtn = document.querySelector<HTMLButtonElement>('#lookMwBtn');
@@ -41,38 +41,29 @@ const sky = new SkyDomeLab(canvas, (s) => {
   }
 });
 
-lightningBtn?.addEventListener('click', () => {
-  sky.triggerLightning();
-  // Highlight Storm chip if auto-raised from Fair
-  stormBtns.forEach((b) => {
-    const v = parseFloat(b.dataset.storm || '0');
-    b.classList.toggle('active', Math.abs(v - sky.state.stormLevel) < 0.05);
+function syncSeasonButtons(season: SeasonId): void {
+  seasonBtns.forEach((b) => b.classList.toggle('active', Number(b.dataset.season) === season));
+}
+
+weatherBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const scenario = (btn.dataset.weather as WeatherScenario) || 'clear';
+    sky.setWeatherScenario(scenario);
+    weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    syncSeasonButtons(sky.state.season);
   });
 });
 
-stormBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    sky.state.stormLevel = parseFloat(btn.dataset.storm || '0');
-    stormBtns.forEach((b) => b.classList.toggle('active', b === btn));
-  });
+lightningBtn?.addEventListener('click', () => {
+  sky.triggerLightning();
 });
 
 shuffleBtn?.addEventListener('click', () => {
   sky.shuffleClouds();
 });
 
-cumulusBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    sky.state.cumulusCoverage = parseFloat(btn.dataset.cumulus || '0.62');
-    cumulusBtns.forEach((b) => b.classList.toggle('active', b === btn));
-  });
-});
-
-cirrusBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    sky.state.cirrusCoverage = parseFloat(btn.dataset.cirrus || '0.55');
-    cirrusBtns.forEach((b) => b.classList.toggle('active', b === btn));
-  });
+lookRainbowBtn?.addEventListener('click', () => {
+  sky.lookAtRainbow();
 });
 
 meteorBtn?.addEventListener('click', () => {
@@ -116,7 +107,7 @@ phaseBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const hrs = parseFloat(btn.dataset.time || '15.85');
+    const hrs = parseFloat(btn.dataset.time || '16.65');
     sky.setTimePreset(hrs);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -132,7 +123,7 @@ speedBtns.forEach((btn) => {
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     sky.state.season = Number(btn.dataset.season || '0') as SeasonId;
-    seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    syncSeasonButtons(sky.state.season);
   });
 });
 

@@ -4,49 +4,42 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Sky Step 3C: Storm Clouds & Lightning</title>
+  <title>PIXELASCIILL Workshop — Sky Step 4: Every Weather & Atmospheric Scenario</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Pixel-Level Pure-ASCII Multi-Layer Clouds: Cirrus, Cumulus, Storm Cumulonimbus and Lightning"></canvas>
+  <canvas id="skyCanvas" aria-label="Pixel-Level Pure-ASCII Sky System: All Weather and Atmospheric Scenarios"></canvas>
 
-  <nav id="chipBar" aria-label="Storm, Cloud and Sky Controls">
-    <span id="statusChip" class="chip chip-status">15:51 · AFTERNOON · 60</span>
+  <nav id="chipBar" aria-label="Weather, Atmosphere and Sky Controls">
+    <span id="statusChip" class="chip chip-status">16:39 · GOLDEN HR · 60</span>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-weather="clear" type="button">Clear</button>
+    <button class="chip" data-weather="fog" type="button">Mist / Fog</button>
+    <button class="chip active" data-weather="sunshower" type="button">Rainbow</button>
+    <button class="chip" data-weather="rain" type="button">Rain</button>
+    <button class="chip" data-weather="storm" type="button">Storm</button>
+    <button class="chip" data-weather="snow" type="button">Snow</button>
+    <button class="chip" data-weather="blizzard" type="button">Blizzard</button>
+    <button class="chip" data-weather="sandstorm" type="button">Sandstorm</button>
+    <button class="chip" data-weather="aurora" type="button">Aurora</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="lightningBtn" class="chip" type="button">Lightning</button>
-    <button class="chip" data-storm="0" type="button">Fair</button>
-    <button class="chip" data-storm="0.48" type="button">Overcast</button>
-    <button class="chip active" data-storm="0.82" type="button">Storm</button>
-    <button class="chip" data-storm="1.0" type="button">Tempest</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
     <button id="shuffleBtn" class="chip" type="button">New Shape</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip" data-cumulus="0" type="button">Cumulus Off</button>
-    <button class="chip" data-cumulus="0.32" type="button">Few</button>
-    <button class="chip active" data-cumulus="0.62" type="button">Puffy</button>
-    <button class="chip" data-cumulus="0.85" type="button">Dense</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip" data-cirrus="0" type="button">Cirrus Off</button>
-    <button class="chip active" data-cirrus="0.55" type="button">Cirrus Mid</button>
-    <button class="chip" data-cirrus="0.90" type="button">Cirrus Rich</button>
+    <button id="lookRainbowBtn" class="chip" type="button">Look Bow</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip" data-time="5.5" type="button">Pre-Dawn</button>
     <button class="chip" data-time="6.45" type="button">Sunrise</button>
     <button class="chip" data-time="12.5" type="button">Noon</button>
-    <button class="chip active" data-time="15.85" type="button">Afternoon</button>
-    <button class="chip" data-time="17.55" type="button">Golden</button>
+    <button class="chip" data-time="15.85" type="button">Afternoon</button>
+    <button class="chip active" data-time="16.65" type="button">Golden</button>
     <button class="chip" data-time="18.40" type="button">Sunset</button>
     <button class="chip" data-time="19.35" type="button">Blue Hr</button>
-    <button class="chip" data-time="23.0" type="button">Night</button>
+    <button class="chip" data-time="23.2" type="button">Night</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 

@@ -8,7 +8,17 @@
 //   + Sidereal sky rotation & true lunar-disc occlusion of background stars/Milky Way/meteors
 //   + 100% Pure Mipmapped Pixel-Level ASCII (60 FPS mobile, AgX tone mapping, IGN debanding)
 
-export type SeasonId = 0 | 1 | 2 | 3; // 0=Spring, 1=Summer, 2=Autumn, 3=Winter
+export type SeasonId = 0 | 1 | 2 | 3;
+export type WeatherScenario =
+  | 'clear'
+  | 'fog'
+  | 'sunshower'
+  | 'rain'
+  | 'storm'
+  | 'snow'
+  | 'blizzard'
+  | 'sandstorm'
+  | 'aurora'; // 0=Spring, 1=Summer, 2=Autumn, 3=Winter
 export type AsciiDensity = 'pixel' | 'cinema' | 'macro';
 
 export interface SkyDomeState {
@@ -24,6 +34,13 @@ export interface SkyDomeState {
   cirrusCoverage: number;  // 0=Off, 0.35=Light, 0.65=Mid, 0.92=Rich
   cumulusCoverage: number; // 0=Off, 0.32=Few, 0.56=Puffy, 0.80=Rich
   stormLevel: number;      // 0=Fair, 0.48=Overcast, 0.82=Storm, 1.0=Tempest
+  weather: WeatherScenario;
+  rainAmt: number;         // 0..1 slanted rain streaks
+  snowAmt: number;         // 0..1 drifting snow -> blizzard squall
+  fogAmt: number;          // 0..1 valley mist & dense atmospheric fog
+  sandAmt: number;         // 0..1 desert haboob sandstorm
+  auroraAmt: number;       // 0..1 shimmering Aurora Borealis curtains
+  rainbowAmt: number;      // 0..1 physical 42/51-deg double rainbow
   cloudSeed: number;      // Random fluid personality seed
   phaseLabel: string;
   fps: number;
@@ -57,6 +74,12 @@ uniform float uCumulusCov;    // 0.0..1.0 fair-weather volumetric cumulus covera
 uniform float uStormLevel;    // 0.0..1.0 overcast -> supercell storm / cumulonimbus
 uniform float uBoltFlash;     // 0.0..1.0 live sheet-lightning flash intensity
 uniform vec3 uBoltDir;        // Unit sphere direction of active lightning cell
+uniform float uRainAmt;       // 0..1 rainfall intensity
+uniform float uSnowAmt;       // 0..1 snowfall / blizzard intensity
+uniform float uFogAmt;        // 0..1 valley mist / dense fog intensity
+uniform float uSandAmt;       // 0..1 desert sandstorm / haboob intensity
+uniform float uAuroraAmt;     // 0..1 Aurora Borealis intensity
+uniform float uRainbowAmt;    // 0..1 physical Double Rainbow intensity
 uniform float uCloudSeed;     // Randomized seed for unique shapeless formations
 uniform float uMeteorAge;  // 0..1 when user-triggered meteor is active, <0 otherwise
 uniform vec3 uMeteorStart; // Unit sphere start dir of triggered meteor
@@ -311,7 +334,7 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, vec3 moonDir, float moonIllum, 
 
   // True midnight obsidian-indigo calibrated for AgX's deep shadow toe:
   // Velvet near-black zenith fading to a soft deep-navy horizon glow so stars & Milky Way dazzle!
-  vec3 nightZenith = mix(vec3(0.00010, 0.00022, 0.00085), vec3(0.00006, 0.00014, 0.00058), isWinter);
+  vec3 nightZenith = mix(vec3(0.00004, 0.00010, 0.00046), vec3(0.000025, 0.00006, 0.00030), isWinter);
   vec3 nightHorizon = vec3(0.00085, 0.00185, 0.00460);
 
   vec3 moonRayleigh = mix(vec3(0.0014, 0.0028, 0.0066), vec3(0.00030, 0.00072, 0.0021), pow(up, 0.52));
@@ -929,12 +952,12 @@ float sharpKink(float x, float seed) {
 float billowSculpt(vec2 q, float hFrac, float morphT) {
   const mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
   // Octave 1: Primary convective domes (inverted ridge noise creates puffy rounded cauliflower tops!)
-  vec2 p1 = q * 1.55 + vec2(hFrac * 0.50 - morphT * 0.25, -hFrac * 0.38 + morphT * 0.18);
+  vec2 p1 = q * 1.55 + vec2(hFrac * 0.32 - morphT * 0.25, -hFrac * 0.24 + morphT * 0.18);
   float d1 = 1.0 - abs(noise2(p1) * 2.0 - 1.0);
   d1 = d1 * d1;
 
   // Octave 2: Rotated secondary boiling sub-lobes
-  vec2 p2 = rot * (q * 3.35) + vec2(-hFrac * 0.95 + 4.3, hFrac * 0.85 - morphT * 0.42);
+  vec2 p2 = rot * (q * 3.35) + vec2(-hFrac * 0.62 + 4.3, hFrac * 0.55 - morphT * 0.42);
   float d2 = 1.0 - abs(noise2(p2) * 2.0 - 1.0);
 
   // Octave 3: Crisp frothy edge wisps
@@ -990,7 +1013,7 @@ vec2 sampleCloudField(
   // Keep strong billowing erosion even inside storm decks so churning cloud domes & dark valleys are unmistakably visible!
   float erodeAmt = mix(mix(0.62, 0.28, clamp(baseShape * 1.5, 0.0, 1.0)), 0.38, anvilSpread);
   float sculpted = baseShape - (1.0 - relief) * erodeAmt;
-  float dens = clamp(smoothstep(0.01, 0.34, sculpted), 0.0, 1.0);
+  float dens = clamp(smoothstep(0.0, 0.44, sculpted), 0.0, 1.0);
   return vec2(dens, relief);
 }
 
@@ -1072,7 +1095,7 @@ CumulusContribution evaluateCumulus(
   if (hitBase.y <= 0.0 || hitTop.y <= hitBase.y) return outC;
 
   float tStart = hitBase.y;
-  float tEnd = min(hitTop.y, tStart + mix(9.5, 13.5, stormLevel));
+  float tEnd = min(hitTop.y, tStart + mix(7.2, 10.2, stormLevel));
   float marchLen = tEnd - tStart;
   if (marchLen <= 0.05) return outC;
 
@@ -1133,7 +1156,7 @@ CumulusContribution evaluateCumulus(
   }
 
   // --- FAST 5-STEP IGN-JITTERED VOLUMETRIC RAYMARCH (~3x FASTER ON MOBILE GPUs!) ---
-  const int kSteps = 5;
+  const int kSteps = 10;
   float stepLen = marchLen / float(kSteps);
   float jitter = interleavedGradientNoise(fragCoord);
 
@@ -1186,7 +1209,7 @@ CumulusContribution evaluateCumulus(
 
     vec3 stepColor = directScatter + ambCol + underGlow + sheetGlow;
 
-    float sigmaT = dens * mix(3.40, 4.10, stormLevel);
+    float sigmaT = dens * mix(2.35, 3.05, stormLevel);
     float stepTrans = exp(-sigmaT * stepLen);
     accumLight += trans * stepColor * (1.0 - stepTrans);
     trans *= stepTrans;
@@ -1230,6 +1253,219 @@ CumulusContribution evaluateCumulus(
   outC.transmittance = mix(1.0, trans, horizFade);
   outC.puffMask = clamp(cloudAlpha * (0.45 + 0.55 * maxDens) * horizFade, 0.0, 1.0);
   return outC;
+}
+
+// --- STEP 4: EVERY WEATHER & ATMOSPHERIC SCENARIO ---
+// 1) Aurora Borealis (90-140 km shimmering vertical electromagnetic curtains: oxygen-green -> teal -> crimson-violet)
+// 2) Physical Double Rainbow (42-deg ROYGBIV primary + 51-deg reversed secondary + Alexander's Dark Band opposite Sun)
+// 3) Winter Sun Dogs (Parhelia) & 22-deg Solar Ice Halo
+// 4) 3D-Parallax Slanted Rain Streaks, Swirling Snow / Blizzard Squalls, Valley Fog / Mist, and Desert Sandstorm Haboob!
+
+// 4A. Shimmering High-Altitude Aurora Borealis Curtains (visible at Twilight & Night, occluded by clouds & mountains)
+vec3 evaluateAurora(vec3 rd, vec3 sunDir, float time, float auroraAmt) {
+  if (auroraAmt <= 0.01 || rd.y < 0.04) return vec3(0.0);
+  // Aurora shines brightest after sunset through Deep Night
+  float nightGate = 1.0 - smoothstep(-0.10, 0.05, sunDir.y);
+  if (nightGate <= 0.005) return vec3(0.0);
+
+  // Project ray onto an upper-ionosphere plane (~110 km) with 4 lightweight vertical slices for curtain height
+  vec3 accum = vec3(0.0);
+  float horizonFade = smoothstep(0.04, 0.22, rd.y);
+
+  for (int i = 0; i < 4; ++i) {
+    float hFrac = (float(i) + 0.5) / 4.0;
+    float altScale = mix(0.65, 1.35, hFrac);
+    vec2 p = (rd.xz / (rd.y + 0.24)) * altScale;
+
+    // Sweeping ribbon wave undulating slowly like silk in the solar wind
+    float wave1 = sin(p.x * 1.45 + time * 0.22 + noise2(p * 0.55 + vec2(time * 0.08, 0.0)) * 3.2);
+    float wave2 = cos(p.x * 2.30 - time * 0.17 + p.y * 0.9);
+    float ribbonDist = abs(p.y - 0.55 + wave1 * 0.42 + wave2 * 0.18);
+    float ribbon = exp(-ribbonDist * mix(4.2, 2.4, hFrac));
+
+    // Secondary distant curtain arc
+    float ribbon2Dist = abs(p.y + 0.65 - sin(p.x * 1.15 - time * 0.16) * 0.48);
+    float ribbon2 = exp(-ribbon2Dist * 3.5) * 0.65;
+
+    // Vertical magnetic field-line shimmer rays along the curtain
+    float rays = 0.55 + 0.45 * sin(p.x * 16.0 + time * 0.95 + wave1 * 4.0)
+               * (0.65 + 0.35 * noise2(vec2(p.x * 8.5, time * 0.35)));
+
+    // Authentic emission spectrum: 557.7nm oxygen-green base -> electric teal -> 630nm crimson-violet top!
+    vec3 greenBase  = vec3(0.06, 0.92, 0.42);
+    vec3 tealMid    = vec3(0.05, 0.72, 0.85);
+    vec3 violetTop  = vec3(0.58, 0.16, 0.88);
+    vec3 col = mix(greenBase, tealMid, smoothstep(0.15, 0.55, hFrac));
+    col = mix(col, violetTop, smoothstep(0.50, 0.95, hFrac));
+
+    // Brightest lower edge where solar electrons slam into dense upper air
+    float vertProfile = smoothstep(0.0, 0.20, hFrac) * (1.0 - smoothstep(0.45, 1.0, hFrac) * 0.72);
+    accum += col * (ribbon + ribbon2) * rays * vertProfile * 0.085;
+  }
+
+  return accum * auroraAmt * nightGate * horizonFade;
+}
+
+// 4B. Smooth Spectral ROYGBIV Helper for Physical Rainbow
+vec3 spectralColor(float t) {
+  // t = 0 (violet inner) -> 1 (red outer)
+  vec3 c = clamp(abs(mod(t * 5.2 + vec3(4.3, 2.3, 0.3), 6.0) - 3.0) - 1.0, 0.0, 1.0);
+  // Natural atmospheric rainbow saturation & warmth
+  return c * c * (3.0 - 2.0 * c);
+}
+
+// Physical Primary (42-deg) + Secondary (51-deg) Double Rainbow centered around anti-solar point (-sunDir)
+vec3 evaluateRainbow(vec3 rd, vec3 sunDir, float rainbowAmt) {
+  if (rainbowAmt <= 0.01 || sunDir.y < -0.02 || sunDir.y > 0.68 || rd.y < 0.005) return vec3(0.0);
+
+  // Angle from anti-solar point (-sunDir)
+  float cosAnti = clamp(dot(rd, -sunDir), -1.0, 1.0);
+  if (cosAnti < 0.52) return vec3(0.0);
+  float deg = acos(cosAnti) * 57.29578;
+
+  // Primary bow: 40.2 deg (violet) -> 42.4 deg (red)
+  float pT = (deg - 40.0) / 2.6;
+  float pEnv = exp(-pow((pT - 0.5) / 0.42, 2.0)) * step(-0.2, pT) * step(pT, 1.2);
+  vec3 primaryCol = spectralColor(clamp(pT, 0.0, 1.0)) * pEnv * 0.46;
+
+  // Secondary bow (reversed colors!): 50.2 deg (red) -> 53.2 deg (violet)
+  float sT = 1.0 - (deg - 50.0) / 3.2;
+  float sEnv = exp(-pow((sT - 0.5) / 0.44, 2.0)) * step(-0.2, sT) * step(sT, 1.2);
+  vec3 secondaryCol = spectralColor(clamp(sT, 0.0, 1.0)) * sEnv * 0.16;
+
+  // Subtle supernumerary bright glow inside primary bow
+  float innerGlow = smoothstep(40.2, 35.0, deg) * 0.035;
+
+  // Fade smoothly near ground horizon and when Sun is very low or too high
+  float sunVis = smoothstep(-0.01, 0.08, sunDir.y) * (1.0 - smoothstep(0.45, 0.68, sunDir.y));
+  float horizFade = smoothstep(0.008, 0.075, rd.y);
+  return (primaryCol + secondaryCol + vec3(0.95, 0.96, 1.0) * innerGlow) * rainbowAmt * sunVis * horizFade;
+}
+
+// 4C. Cold-Air Solar 22-deg Ice Halo & Parhelia (Sun Dogs) for Snow / Winter Skies
+vec3 evaluateSunDogs(vec3 rd, vec3 sunDir, float snowAmt, float season) {
+  float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
+  float iceStrength = clamp(snowAmt * 0.85 + isWinter * 0.35, 0.0, 1.0);
+  if (iceStrength <= 0.05 || sunDir.y < 0.02 || sunDir.y > 0.55) return vec3(0.0);
+
+  float cosS = clamp(dot(rd, sunDir), -1.0, 1.0);
+  if (cosS < 0.84) return vec3(0.0);
+  float ang = acos(cosS);
+
+  // 22-deg circular ice halo (0.384 rad)
+  float ringDist = ang - 0.384;
+  float halo22 = exp(-pow(ringDist / (ringDist < 0.0 ? 0.008 : 0.024), 2.0)) * 0.11;
+
+  // Two bright Parhelia (Sun Dogs) sitting horizontally left & right of the Sun at 22 deg!
+  vec3 sunRight = normalize(cross(vec3(0.0, 1.0, 0.0), sunDir));
+  vec3 sunUp    = cross(sunDir, sunRight);
+  vec3 delta    = rd - sunDir;
+  float dx = dot(delta, sunRight);
+  float dy = dot(delta, sunUp);
+  float dogL = exp(-pow((dx + 0.375) / 0.032, 2.0) - pow(dy / 0.022, 2.0));
+  float dogR = exp(-pow((dx - 0.375) / 0.032, 2.0) - pow(dy / 0.022, 2.0));
+  float dogs = (dogL + dogR) * 0.52;
+
+  vec3 prismTint = mix(vec3(1.00, 0.72, 0.45), vec3(0.76, 0.90, 1.00), smoothstep(-0.014, 0.022, ringDist));
+  float elevGate = smoothstep(0.02, 0.12, sunDir.y) * (1.0 - smoothstep(0.36, 0.55, sunDir.y));
+  return prismTint * (halo22 + dogs) * iceStrength * elevGate;
+}
+
+// 4D. Screen-Space 3D-Parallax Precipitation & Atmospheric Particles (Rain, Snow/Blizzard, Sandstorm Ribbons)
+struct PrecipOverlay {
+  vec3 addHdr;
+  float glyphLift;
+};
+
+PrecipOverlay evaluatePrecipitation(
+  vec2 ndc, vec3 rd, vec3 sunDir, float time,
+  float rainAmt, float snowAmt, float sandAmt, float stormLevel, float boltFlash
+) {
+  PrecipOverlay outP;
+  outP.addHdr = vec3(0.0);
+  outP.glyphLift = 0.0;
+
+  float dayAmt = smoothstep(-0.08, 0.22, sunDir.y);
+  float goldenAmt = smoothstep(-0.08, 0.04, sunDir.y) * (1.0 - smoothstep(0.08, 0.28, sunDir.y));
+
+  // 1) Multi-Depth Slanted Rain Streaks (near fast droplets + mid sheets)
+  if (rainAmt > 0.02) {
+    float windSlope = mix(0.14, 0.34, clamp(stormLevel * 0.8 + rainAmt * 0.3, 0.0, 1.0));
+    float streakSum = 0.0;
+    for (int layer = 0; layer < 2; ++layer) {
+      float fL = float(layer);
+      float cols = mix(52.0, 92.0, fL);
+      float speed = mix(2.8, 1.85, fL) * (1.0 + stormLevel * 0.45);
+      // Perspective-coupled screen coordinates so turning camera feels 3D!
+      float azShift = atan(rd.x, rd.z) * mix(16.0, 26.0, fL);
+      vec2 uv = vec2(ndc.x * cols + ndc.y * cols * windSlope + azShift, ndc.y * mix(7.0, 12.0, fL));
+      float colId = floor(uv.x);
+      float rnd = hash21(vec2(colId, fL * 19.7 + 3.1));
+      float yFlow = uv.y + time * speed * (0.8 + 0.4 * rnd) + rnd * 17.0;
+      float rowId = floor(yFlow);
+      float cellRnd = hash21(vec2(colId, rowId + fL * 41.3));
+      float densityGate = step(mix(0.84, 0.42, rainAmt), cellRnd);
+
+      float fx = fract(uv.x) - 0.5;
+      float fy = fract(yFlow);
+      float dropW = exp(-abs(fx) * mix(22.0, 28.0, fL));
+      float dropL = smoothstep(0.0, 0.18, fy) * (1.0 - smoothstep(0.55, 1.0, fy));
+      streakSum += dropW * dropL * densityGate * mix(0.65, 0.38, fL);
+    }
+    vec3 rainBaseCol = mix(vec3(0.06, 0.09, 0.16), vec3(0.42, 0.48, 0.58), dayAmt);
+    rainBaseCol = mix(rainBaseCol, vec3(0.55, 0.40, 0.34), goldenAmt * 0.45);
+    // Lightning strikes flash-illuminate falling rain sheets brilliantly!
+    rainBaseCol += vec3(0.65, 0.78, 1.25) * boltFlash * 1.15;
+    outP.addHdr += rainBaseCol * streakSum * rainAmt * 0.95;
+    outP.glyphLift = max(outP.glyphLift, clamp(streakSum * rainAmt * 0.75, 0.0, 1.0));
+  }
+
+  // 2) Multi-Depth Swirling Snowflakes & Blizzard Squalls
+  if (snowAmt > 0.02) {
+    float blizzard = smoothstep(0.55, 1.0, snowAmt);
+    float flakeSum = 0.0;
+    for (int layer = 0; layer < 3; ++layer) {
+      float fL = float(layer);
+      float scale = mix(18.0, 44.0, fL * 0.5);
+      float fallSpeed = mix(0.45, 0.24, fL * 0.5) * mix(1.0, 3.2, blizzard);
+      float windX = mix(0.18, 1.65, blizzard) * mix(1.0, 0.65, fL * 0.5);
+      float azShift = atan(rd.x, rd.z) * mix(10.0, 22.0, fL * 0.5);
+      vec2 uv = vec2(
+        ndc.x * scale + azShift + time * windX + sin(time * 1.2 + ndc.y * 5.0 + fL * 2.1) * mix(0.55, 0.25, blizzard),
+        ndc.y * scale * 0.72 + time * fallSpeed
+      );
+      vec2 cell = floor(uv);
+      vec2 f = fract(uv);
+      vec2 rnd = hash33(vec3(cell, fL * 13.7 + 1.9)).xy;
+      float spawn = step(mix(0.86, 0.45, snowAmt), rnd.x);
+      vec2 pos = 0.2 + 0.6 * vec2(rnd.y, fract(rnd.x * 17.3));
+      vec2 d = f - pos;
+      // Stretch snowflakes diagonally during howling blizzard squalls
+      d.x *= mix(1.0, 0.45, blizzard);
+      float flake = exp(-dot(d, d) * mix(38.0, 62.0, fL * 0.5)) * spawn;
+      flakeSum += flake * mix(0.95, 0.42, fL * 0.5);
+    }
+    vec3 snowCol = mix(vec3(0.08, 0.12, 0.22), vec3(1.15, 1.20, 1.30), dayAmt);
+    snowCol = mix(snowCol, vec3(1.10, 0.86, 0.74), goldenAmt * 0.55);
+    outP.addHdr += snowCol * flakeSum * snowAmt * 0.90;
+    outP.glyphLift = max(outP.glyphLift, clamp(flakeSum * snowAmt * 0.85, 0.0, 1.0));
+  }
+
+  // 3) Desert Sandstorm / Haboob Rolling Wind-Sheared Dust Ribbons
+  if (sandAmt > 0.02) {
+    float az = atan(rd.x, rd.z);
+    vec2 sandUv1 = vec2(az * 2.8 + time * 0.45, rd.y * 7.5 + sin(az * 2.0 + time * 0.3) * 0.35);
+    vec2 sandUv2 = vec2(az * 6.5 + time * 0.95, rd.y * 14.0 - time * 0.12);
+    float gust1 = fbm2Fast(sandUv1);
+    float gust2 = noise2(sandUv2);
+    float ribbons = smoothstep(0.32, 0.78, gust1 * 0.65 + gust2 * 0.35) * (1.0 - smoothstep(0.05, 0.62, rd.y));
+    vec3 dustCol = mix(vec3(0.09, 0.055, 0.032), vec3(0.86, 0.54, 0.26), dayAmt);
+    dustCol = mix(dustCol, vec3(1.05, 0.48, 0.20), goldenAmt * 0.65);
+    outP.addHdr += dustCol * ribbons * sandAmt * 0.55;
+    outP.glyphLift = max(outP.glyphLift, clamp(ribbons * sandAmt * 0.45, 0.0, 1.0));
+  }
+
+  return outP;
 }
 
 vec3 agxDefaultContrastApprox(vec3 x) {
@@ -1340,12 +1576,48 @@ void main() {
       cirrus = evaluateHighCirrus(
         rd, sunDir, moonDir, moonIllum, uSeason, uTime, uCirrusCov, uCloudSeed
       );
-      vec3 celestialBehind = space.hdr * (1.0 - moon.discMask) + sun.discAndCorona + moon.discAndHalo;
+      // High-altitude Aurora Borealis dances behind clouds & cirrus at night
+      vec3 auroraHdr = evaluateAurora(rd, sunDir, uTime, uAuroraAmt);
+      // Winter Sun Dogs & 22-deg Solar Ice Halo
+      vec3 sunDogsHdr = evaluateSunDogs(rd, sunDir, uSnowAmt, uSeason);
+      // Fog & Sandstorm soften direct solar/lunar discs naturally
+      float discAtten = (1.0 - uFogAmt * 0.62) * (1.0 - uSandAmt * 0.72);
+      vec3 celestialBehind = (space.hdr * (1.0 - moon.discMask) + auroraHdr) * (1.0 - uFogAmt * 0.75) * (1.0 - uSandAmt * 0.88)
+                           + (sun.discAndCorona + moon.discAndHalo + sunDogsHdr) * discAtten;
       hdr = (hdr + celestialBehind) * cirrus.transmittance + cirrus.scatterHdr;
     }
 
-    hdr = hdr * cumulus.transmittance + cumulus.scatterHdr + sun.skyGodRays * (0.35 + 0.65 * cumulus.transmittance) * (1.0 - uStormLevel * 0.72);
-    cloudGlyphBoost = max(cirrus.wispMask * 0.34 * cumulus.transmittance, cumulus.puffMask * 0.55);
+    float raysAtten = (1.0 - uStormLevel * 0.72) * (1.0 - uFogAmt * 0.55) * (1.0 - uSandAmt * 0.75);
+    hdr = hdr * cumulus.transmittance + cumulus.scatterHdr + sun.skyGodRays * (0.35 + 0.65 * cumulus.transmittance) * raysAtten;
+
+    // Physical Double Rainbow in front of distant rain/clouds opposite the Sun!
+    if (uRainbowAmt > 0.01) {
+      hdr += evaluateRainbow(rd, sunDir, uRainbowAmt) * (0.45 + 0.55 * cumulus.transmittance);
+    }
+
+    // Dense Atmospheric Fog / Blizzard Whiteout / Desert Sandstorm Sky Veil
+    float dayMix = smoothstep(-0.10, 0.22, sunDir.y);
+    float goldMix = smoothstep(-0.08, 0.04, sunDir.y) * (1.0 - smoothstep(0.08, 0.28, sunDir.y));
+    if (uFogAmt > 0.01 || uSnowAmt > 0.50) {
+      float whiteout = max(uFogAmt, smoothstep(0.50, 1.0, uSnowAmt) * 0.78);
+      vec3 fogCol = mix(vec3(0.008, 0.014, 0.028), vec3(0.56, 0.64, 0.74), dayMix);
+      fogCol = mix(fogCol, vec3(0.82, 0.56, 0.42), goldMix * 0.68);
+      // Glowing solar/lunar fogbow aureole through mist
+      float sunAureole = pow(max(dot(rd, sunDir), 0.0), 6.0) * dayMix * 0.45;
+      fogCol += mix(vec3(1.0, 0.94, 0.82), vec3(1.0, 0.60, 0.28), goldMix) * sunAureole;
+      float fogHeight = exp(-max(rd.y, 0.0) * mix(7.5, 2.2, whiteout));
+      hdr = mix(hdr, fogCol, clamp(whiteout * fogHeight * 0.92, 0.0, 0.92));
+    }
+    if (uSandAmt > 0.01) {
+      vec3 sandCol = mix(vec3(0.045, 0.026, 0.014), vec3(0.74, 0.46, 0.21), dayMix);
+      sandCol = mix(sandCol, vec3(0.95, 0.44, 0.16), goldMix * 0.65);
+      // Copper-peach dusty solar scatter
+      sandCol += vec3(1.0, 0.55, 0.22) * pow(max(dot(rd, sunDir), 0.0), 5.0) * dayMix * 0.55;
+      float sandHeight = exp(-max(rd.y, 0.0) * mix(5.5, 1.4, uSandAmt));
+      hdr = mix(hdr, sandCol, clamp(uSandAmt * (0.28 + 0.68 * sandHeight), 0.0, 0.94));
+    }
+
+    cloudGlyphBoost = max(cirrus.wispMask * 0.24 * cumulus.transmittance, cumulus.puffMask * 0.28);
   } else {
     hdr = vec3(0.0);
   }
@@ -1376,10 +1648,37 @@ void main() {
     mtnHdr = mix(mtnHdr, farCol,  farMask);
     mtnHdr = mix(mtnHdr, midCol,  midMask);
     mtnHdr = mix(mtnHdr, nearCol, nearMask);
+    // Settle dense valley mist, blizzard whiteout, or desert sandstorm over the 3 mountain ridge layers!
+    float dayM = smoothstep(-0.10, 0.22, sunDir.y);
+    float goldM = smoothstep(-0.08, 0.04, sunDir.y) * (1.0 - smoothstep(0.08, 0.28, sunDir.y));
+    if (uFogAmt > 0.01 || uSnowAmt > 0.50) {
+      float wOut = max(uFogAmt, smoothstep(0.50, 1.0, uSnowAmt) * 0.78);
+      vec3 fogM = mix(vec3(0.008, 0.014, 0.028), vec3(0.54, 0.62, 0.72), dayM);
+      fogM = mix(fogM, vec3(0.80, 0.54, 0.40), goldM * 0.65);
+      float ridgeMist = farMask * 0.85 + midMask * 0.58 + nearMask * 0.30;
+      mtnHdr = mix(mtnHdr, fogM, clamp(wOut * ridgeMist * 0.72, 0.0, 0.90));
+    }
+    if (uSandAmt > 0.01) {
+      vec3 sandM = mix(vec3(0.045, 0.026, 0.014), vec3(0.72, 0.44, 0.20), dayM);
+      sandM = mix(sandM, vec3(0.92, 0.42, 0.15), goldM * 0.65);
+      float ridgeSand = farMask * 0.90 + midMask * 0.68 + nearMask * 0.38;
+      mtnHdr = mix(mtnHdr, sandM, clamp(uSandAmt * ridgeSand * 0.80, 0.0, 0.92));
+    }
+    // Lightning strikes briefly flash-rim the dark mountain silhouettes!
+    if (uBoltFlash > 0.02) {
+      mtnHdr += vec3(0.18, 0.24, 0.42) * uBoltFlash * (farRim + midRim + 0.12);
+    }
+
     hdr = mtnHdr;
   }
 
-  hdr += sun.ridgeBloom * (1.0 - uStormLevel * 0.75);
+  hdr += sun.ridgeBloom * (1.0 - uStormLevel * 0.75) * (1.0 - uFogAmt * 0.70) * (1.0 - uSandAmt * 0.80);
+
+  // Foreground 3D-Parallax Precipitation (Rain Streaks, Swirling Snow/Blizzard, Desert Sand Ribbons)
+  PrecipOverlay precip = evaluatePrecipitation(
+    vNdc, rd, sunDir, uTime, uRainAmt, uSnowAmt, uSandAmt, uStormLevel, uBoltFlash
+  );
+  hdr += precip.addHdr;
 
   float dayExp = smoothstep(-0.14, 0.25, sunDir.y);
   float exposure = mix(1.45, 1.06, dayExp);
@@ -1394,7 +1693,7 @@ void main() {
   vec2 cellUv = fract(vec2(frag.x / uCellPx.x, frag.y / uCellPx.y + stagger));
 
   float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
-  float celestBoost = max(max(sun.coreMask, moon.glyphBoost * 0.72), max(space.starBoost * 0.85, cloudGlyphBoost)) * (1.0 - groundAmt);
+  float celestBoost = max(max(max(sun.coreMask, moon.glyphBoost * 0.72), max(space.starBoost * 0.85, cloudGlyphBoost)) * (1.0 - groundAmt), precip.glyphLift * 0.65);
   float skyPos = 1.0 + clamp(lum, 0.0, 0.999) * 9.0 + celestBoost * 5.0;
   float gndPos = 9.0 + clamp(lum * 1.4 + nearMask * 0.45, 0.0, 0.999) * 6.0;
   float glyphPos = clamp(mix(skyPos, gndPos, groundAmt), 1.0, uGlyphCount - 1.001);
@@ -1456,6 +1755,12 @@ export class SkyDomeLab {
   private uStormLevel: WebGLUniformLocation | null;
   private uBoltFlash: WebGLUniformLocation | null;
   private uBoltDir: WebGLUniformLocation | null;
+  private uRainAmt: WebGLUniformLocation | null;
+  private uSnowAmt: WebGLUniformLocation | null;
+  private uFogAmt: WebGLUniformLocation | null;
+  private uSandAmt: WebGLUniformLocation | null;
+  private uAuroraAmt: WebGLUniformLocation | null;
+  private uRainbowAmt: WebGLUniformLocation | null;
   private uCloudSeed: WebGLUniformLocation | null;
   private uMeteorAge: WebGLUniformLocation | null;
   private uMeteorStart: WebGLUniformLocation | null;
@@ -1499,7 +1804,14 @@ export class SkyDomeLab {
     milkyWay: true,
     cirrusCoverage: 0.55,
     cumulusCoverage: 0.62,
-    stormLevel: 0.82,
+    stormLevel: 0.25,
+    weather: 'sunshower',
+    rainAmt: 0.45,
+    snowAmt: 0.0,
+    fogAmt: 0.12,
+    sandAmt: 0.0,
+    auroraAmt: 0.0,
+    rainbowAmt: 0.95,
     cloudSeed: Math.round((Math.random() * 90 + 10) * 100) / 100,
     phaseLabel: 'AFTERNOON',
     fps: 60,
@@ -1536,6 +1848,12 @@ export class SkyDomeLab {
     this.uStormLevel = gl.getUniformLocation(this.program, 'uStormLevel');
     this.uBoltFlash = gl.getUniformLocation(this.program, 'uBoltFlash');
     this.uBoltDir = gl.getUniformLocation(this.program, 'uBoltDir');
+    this.uRainAmt = gl.getUniformLocation(this.program, 'uRainAmt');
+    this.uSnowAmt = gl.getUniformLocation(this.program, 'uSnowAmt');
+    this.uFogAmt = gl.getUniformLocation(this.program, 'uFogAmt');
+    this.uSandAmt = gl.getUniformLocation(this.program, 'uSandAmt');
+    this.uAuroraAmt = gl.getUniformLocation(this.program, 'uAuroraAmt');
+    this.uRainbowAmt = gl.getUniformLocation(this.program, 'uRainbowAmt');
     this.uCloudSeed = gl.getUniformLocation(this.program, 'uCloudSeed');
     this.uMeteorAge = gl.getUniformLocation(this.program, 'uMeteorAge');
     this.uMeteorStart = gl.getUniformLocation(this.program, 'uMeteorStart');
@@ -1546,8 +1864,7 @@ export class SkyDomeLab {
     this.uGlyphCount = gl.getUniformLocation(this.program, 'uGlyphCount');
 
     this.bindPointerLook();
-    this.lookAtSun();
-    this.pitch = 0.32;
+    this.setWeatherScenario('sunshower');
   }
 
   private getSunDir(): [number, number, number] {
@@ -1588,6 +1905,107 @@ export class SkyDomeLab {
 
   // Compute exact world direction of the sweeping Milky Way core & frame it dramatically above the ridge!
   // Generate a completely new shapeless organic cloud formation!
+  // One-tap presets for EVERY Weather & Atmospheric Scenario (auto-frames key optical phenomena!)
+  public setWeatherScenario(scenario: WeatherScenario): void {
+    this.state.weather = scenario;
+    this.state.rainAmt = 0;
+    this.state.snowAmt = 0;
+    this.state.fogAmt = 0;
+    this.state.sandAmt = 0;
+    this.state.auroraAmt = 0;
+    this.state.rainbowAmt = 0;
+
+    if (scenario === 'clear') {
+      this.state.stormLevel = 0.0;
+      this.state.cirrusCoverage = 0.48;
+      this.state.cumulusCoverage = 0.46;
+      this.state.timeOfDay = 15.2;
+      this.lookAtSun();
+      this.pitch = 0.24;
+    } else if (scenario === 'fog') {
+      this.state.stormLevel = 0.22;
+      this.state.cirrusCoverage = 0.55;
+      this.state.cumulusCoverage = 0.42;
+      this.state.fogAmt = 0.88;
+      this.state.timeOfDay = 6.55;
+      this.lookAtSun();
+      this.pitch = 0.14;
+    } else if (scenario === 'sunshower') {
+      this.state.stormLevel = 0.28;
+      this.state.cirrusCoverage = 0.45;
+      this.state.cumulusCoverage = 0.54;
+      this.state.rainAmt = 0.42;
+      this.state.fogAmt = 0.12;
+      this.state.rainbowAmt = 0.96;
+      this.state.timeOfDay = 16.65;
+      this.lookAtRainbow();
+    } else if (scenario === 'rain') {
+      this.state.stormLevel = 0.58;
+      this.state.cirrusCoverage = 0.72;
+      this.state.cumulusCoverage = 0.78;
+      this.state.rainAmt = 0.82;
+      this.state.fogAmt = 0.26;
+      this.state.timeOfDay = 14.5;
+      this.pitch = 0.18;
+    } else if (scenario === 'storm') {
+      this.state.stormLevel = 0.92;
+      this.state.cirrusCoverage = 0.82;
+      this.state.cumulusCoverage = 0.84;
+      this.state.rainAmt = 0.96;
+      this.state.fogAmt = 0.24;
+      this.state.timeOfDay = 17.1;
+      this.pitch = 0.20;
+      this.triggerLightning();
+    } else if (scenario === 'snow') {
+      this.state.season = 3;
+      this.state.stormLevel = 0.26;
+      this.state.cirrusCoverage = 0.65;
+      this.state.cumulusCoverage = 0.48;
+      this.state.snowAmt = 0.48;
+      this.state.fogAmt = 0.22;
+      this.state.timeOfDay = 10.6;
+      this.lookAtSun();
+      this.pitch = 0.22;
+    } else if (scenario === 'blizzard') {
+      this.state.season = 3;
+      this.state.stormLevel = 0.76;
+      this.state.cirrusCoverage = 0.80;
+      this.state.cumulusCoverage = 0.82;
+      this.state.snowAmt = 1.0;
+      this.state.fogAmt = 0.68;
+      this.state.timeOfDay = 13.5;
+      this.pitch = 0.14;
+    } else if (scenario === 'sandstorm') {
+      this.state.season = 1;
+      this.state.stormLevel = 0.18;
+      this.state.cirrusCoverage = 0.25;
+      this.state.cumulusCoverage = 0.18;
+      this.state.sandAmt = 0.92;
+      this.state.timeOfDay = 16.4;
+      this.lookAtSun();
+      this.pitch = 0.15;
+    } else if (scenario === 'aurora') {
+      this.state.season = 3;
+      this.state.stormLevel = 0.0;
+      this.state.cirrusCoverage = 0.25;
+      this.state.cumulusCoverage = 0.12;
+      this.state.auroraAmt = 1.0;
+      this.state.moonPhase = 0.10;
+      this.state.timeOfDay = 23.2;
+      this.yaw = 0.15;
+      this.pitch = 0.36;
+    }
+    this.state.phaseLabel = getSkyPhaseLabel(this.state.timeOfDay);
+    this.onUpdate?.(this.state);
+  }
+
+  public lookAtRainbow(): void {
+    const [sx, , sz] = this.getSunDir();
+    // Point directly at the anti-solar point where the 42-deg / 51-deg Double Rainbow arches!
+    this.yaw = Math.atan2(-sx, -sz);
+    this.pitch = 0.22;
+  }
+
   // Trigger an instant double-flicker sheet lightning + forked bolt inside the current camera view!
   public triggerLightning(): void {
     if (this.state.stormLevel < 0.55) {
@@ -1890,6 +2308,12 @@ export class SkyDomeLab {
     gl.uniform1f(this.uStormLevel, this.state.stormLevel);
     gl.uniform1f(this.uBoltFlash, this.boltFlash);
     gl.uniform3f(this.uBoltDir, this.boltDir[0], this.boltDir[1], this.boltDir[2]);
+    gl.uniform1f(this.uRainAmt, this.state.rainAmt);
+    gl.uniform1f(this.uSnowAmt, this.state.snowAmt);
+    gl.uniform1f(this.uFogAmt, this.state.fogAmt);
+    gl.uniform1f(this.uSandAmt, this.state.sandAmt);
+    gl.uniform1f(this.uAuroraAmt, this.state.auroraAmt);
+    gl.uniform1f(this.uRainbowAmt, this.state.rainbowAmt);
     gl.uniform1f(this.uCloudSeed, this.state.cloudSeed);
     gl.uniform1f(this.uMeteorAge, this.meteorAge);
     gl.uniform3f(this.uMeteorStart, this.meteorStart[0], this.meteorStart[1], this.meteorStart[2]);

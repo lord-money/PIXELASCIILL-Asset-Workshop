@@ -51,7 +51,7 @@ seasonBtns.forEach((btn) => {
 
 densityBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    sky.state.density = (btn.dataset.density as AsciiDensity) || 'ultra';
+    sky.state.density = (btn.dataset.density as AsciiDensity) || 'cinema';
     densityBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });

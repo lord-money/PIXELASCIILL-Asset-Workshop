@@ -1,11 +1,11 @@
-// PIXELASCIILL Workshop — Sky System Step 2B: Celestial Bodies — The Moon
-// Builds directly on approved Step 1 (Physical Sky Dome) + Step 2A (The Sun):
-//   + 3D Ray-Traced Spherical Moon with Lommel-Seeliger dusty regolith shading & opposition surge
-//   + Procedural Lunar Maria (dark basaltic seas), bright highlands & micro-crater relief
-//   + Full Lunar Phase Cycle (New -> Crescent -> First Quarter -> Gibbous -> Full -> Waning)
-//   + Subtle Cool-Blue Earthshine (Da Vinci Glow) on the unlit lunar hemisphere
-//   + Physical Atmospheric Extinction (warm amber/copper Moonrise near horizon)
-//   + Silver-Blue Lunar Corona, faint 22-degree Ice Halo & Phase-Driven Night Sky / Ridge Moonlight
+// PIXELASCIILL Workshop — Sky System Step 2C: Celestial Bodies — Night Sky & Deep Space
+// Builds directly on approved Step 1 (Physical Sky Dome) + Step 2A (The Sun) + Step 2B (The Moon):
+//   + 3-Layer 3D-Spherical Multi-Magnitude Starfield (zero pole pinching, O/B/A/F/G/K/M blackbody colors,
+//     horizon scintillation twinkle, subtle diffraction glint on hero stars, physical horizon extinction)
+//   + Sweeping Milky Way Galactic Band (Sagittarius warm core, silver star clouds, Great Rift dark dust lanes,
+//     realistic Full-Moon washout vs crisp New-Moon / Winter brilliance)
+//   + Periodic + On-Demand Shooting Stars (Meteors with incandescent cyan-white head & tapering amber trail)
+//   + Sidereal sky rotation & true lunar-disc occlusion of background stars/Milky Way/meteors
 //   + 100% Pure Mipmapped Pixel-Level ASCII (60 FPS mobile, AgX tone mapping, IGN debanding)
 
 export type SeasonId = 0 | 1 | 2 | 3; // 0=Spring, 1=Summer, 2=Autumn, 3=Winter
@@ -13,13 +13,14 @@ export type AsciiDensity = 'pixel' | 'cinema' | 'macro';
 
 export interface SkyDomeState {
   timeOfDay: number;     // 0..24 hours
-  timeSpeed: number;     // 0=paused, 0.35=1x, 2.2=fast
+  timeSpeed: number;     // 0=paused, 0.20=1x, 2.2=fast
   season: SeasonId;
   density: AsciiDensity;
   zoom: 1 | 4;
   godRays: boolean;
-  moonPhase: number;     // 0=New, 0.25=First Quarter, 0.5=Full, 0.75=Last Quarter
+  moonPhase: number;     // 0=New, 0.13=Crescent, 0.25=Half, 0.38=Gibbous, 0.5=Full, 0.78=Waning
   lunarHalo: boolean;
+  milkyWay: boolean;
   phaseLabel: string;
   fps: number;
 }
@@ -44,8 +45,12 @@ uniform vec2 uCellPx;
 uniform float uAsciiDepth;
 uniform float uZoom;
 uniform float uGodRays;
-uniform float uMoonPhase;  // 0..1 (0=New, 0.14=Crescent, 0.25=Half, 0.38=Gibbous, 0.5=Full, 0.75=Waning)
-uniform float uLunarHalo;  // 1.0 = enabled, 0.0 = disabled
+uniform float uMoonPhase;
+uniform float uLunarHalo;
+uniform float uMilkyWay;   // 1.0 = enabled, 0.0 = disabled
+uniform float uMeteorAge;  // 0..1 when user-triggered meteor is active, <0 otherwise
+uniform vec3 uMeteorStart; // Unit sphere start dir of triggered meteor
+uniform vec3 uMeteorEnd;   // Unit sphere end dir of triggered meteor
 uniform float uYaw;
 uniform float uPitch;
 uniform sampler2D uAtlas;
@@ -77,6 +82,12 @@ float hash31(vec3 p) {
   p = fract(p * 0.1031);
   p += dot(p, p.yzx + 33.33);
   return fract((p.x + p.y) * p.z);
+}
+
+vec3 hash33(vec3 p3) {
+  p3 = fract(p3 * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yxz + 33.33);
+  return fract((p3.xxy + p3.yxx) * p3.zyx);
 }
 
 float noise3(vec3 p) {
@@ -157,7 +168,6 @@ float maxMountainHeight(float az) {
   return max(farH, midH);
 }
 
-// Compute physical Moon direction (anti-solar nocturnal arc with gentle lunar orbital tilt)
 vec3 computeMoonDir(float timeOfDay, float season) {
   float hourAngle = ((timeOfDay - 6.0) / 24.0) * 6.2831853 + PI;
   float decl = (season < 0.5) ? 0.06
@@ -169,7 +179,6 @@ vec3 computeMoonDir(float timeOfDay, float season) {
   return normalize(vec3(cos(hourAngle) * 0.90, sin(hourAngle) * arcScale + decl, 0.42));
 }
 
-// Fraction of the lunar disc illuminated by the Sun: 0.0 (New) -> 1.0 (Full)
 float moonIllumFraction(float phase) {
   return 0.5 - 0.5 * cos(phase * 6.2831853);
 }
@@ -247,8 +256,6 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, vec3 moonDir, float moonIllum, 
   float beltArch = exp(-pow((up - 0.075) / 0.07, 2.0)) * pow(antiSun, 2.0) * twiAmt;
   hdr += vec3(0.36, 0.12, 0.20) * beltArch;
 
-  // Deep Night physical airglow + Subtle Phase-Driven Moonlight Rayleigh Scattering
-  // Keeps Deep Night truly dark, velvety obsidian-navy so the Moon & upcoming Stars pop like a 4K film!
   float nightAmt = 1.0 - smoothstep(-0.16, 0.02, sunDir.y);
   float moonUp = smoothstep(-0.04, 0.22, moonDir.y);
   float moonPower = moonIllum * moonUp;
@@ -257,7 +264,6 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, vec3 moonDir, float moonIllum, 
   vec3 nightZenith = mix(vec3(0.0007, 0.0014, 0.0048), vec3(0.0004, 0.0009, 0.0034), isWinter);
   vec3 nightHorizon = vec3(0.0036, 0.0074, 0.0165);
 
-  // Subtle moonlight dome lift (cool silver-indigo glow near horizon & moonward cone, never daytime blue!)
   vec3 moonRayleigh = mix(vec3(0.0048, 0.0092, 0.0195), vec3(0.0014, 0.0032, 0.0082), pow(up, 0.52));
   vec3 moonScatter = vec3(0.0085, 0.0135, 0.0240) * pow(moonCos, 6.0) * (0.45 + 0.55 * (1.0 - up));
 
@@ -372,11 +378,11 @@ SunContribution evaluateSun(vec3 rd, vec3 sunDir, float season, float time, floa
   return outSun;
 }
 
-// --- STEP 2B: 3D SPHERICAL MOON (PHASES, MARIA, CRATERS, EARTHSHINE, CORONA & 22° HALO) ---
+// --- STEP 2B: THE MOON ---
 struct MoonContribution {
-  vec3 discAndHalo;  // Rendered behind mountains
-  float discMask;    // 0..1 hard lunar sphere mask (occludes background stars later in Step 2C!)
-  float glyphBoost;  // Elevates lunar highlands & craters into crisp architectural ASCIIs
+  vec3 discAndHalo;
+  float discMask;
+  float glyphBoost;
 };
 
 MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, float season, float haloEnabled) {
@@ -388,7 +394,6 @@ MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, f
   if (moonDir.y < -0.08) return outMoon;
 
   float cosAngle = clamp(dot(rd, moonDir), -1.0, 1.0);
-  // Early out outside the 22-degree lunar halo cone (cos(28 deg) ~ 0.88) for 60 FPS mobile speed!
   if (cosAngle < 0.82) return outMoon;
 
   float ang = acos(cosAngle);
@@ -396,23 +401,18 @@ MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, f
   float moonVis = smoothstep(-0.04, 0.015, moonDir.y);
   float moonIllum = moonIllumFraction(phase);
 
-  // Subtle horizon Moon illusion (~20% larger near mountains) & crisp cinema angular radius (~1.45 deg)
   float moonRadius = mix(0.0245, 0.0295, horizonLow);
 
-  // Local tangent basis on the Moon facing the viewer
   vec3 moonRight = normalize(cross(vec3(0.0, 1.0, 0.0), moonDir));
   vec3 moonUp    = cross(moonDir, moonRight);
   vec3 delta     = rd - moonDir;
   float dx = dot(delta, moonRight);
   float dy = dot(delta, moonUp);
 
-  // Physical atmospheric extinction: silvery ivory overhead -> rich warm harvest amber/copper at Moonrise
   float moonriseWarm = 1.0 - smoothstep(0.0, 0.30, moonDir.y);
   vec3 atmoTint = mix(vec3(0.95, 0.97, 1.00), vec3(1.00, 0.56, 0.24), pow(moonriseWarm, 1.2) * 0.88);
-
   float nightFade = 1.0 - smoothstep(-0.04, 0.20, sunDir.y);
 
-  // 1) 3D Spherical Lunar Disc (Only computed inside the lunar radius!)
   float edgeAA = 0.0012;
   float discMask = 1.0 - smoothstep(moonRadius - edgeAA, moonRadius + edgeAA, ang);
 
@@ -430,7 +430,6 @@ MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, f
     float midDetail  = fbm3(surfP * 6.80 + vec3(-3.1, 4.2, 1.7));
     float fineCraters = noise3(surfP * 19.0 + vec3(7.3, -2.4, 5.1));
 
-    // Crisp, recognizable dark basaltic Maria vs luminous highlands (never washed out at Full Moon!)
     float mariaMask = smoothstep(0.45, 0.62, macroMaria + (midDetail - 0.5) * 0.26);
 
     vec3 tychoDir = normalize(vec3(0.18, -0.56, 0.81));
@@ -455,11 +454,9 @@ MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, f
     float ndv = max(nLocal.z, 0.05);
     float lommel = ndl / (ndl + ndv * 0.52 + 0.001);
     float termSoft = smoothstep(-0.04, 0.10, dot(nLocal, lLocal));
-    // Calibrated opposition surge so Full Moon stays rich & textured under AgX!
     float oppositionSurge = 1.0 + 0.14 * pow(moonIllum, 4.0);
     float litIntensity = lommel * termSoft * 1.18 * oppositionSurge;
 
-    // Subtle cool-blue Earthshine (Da Vinci Glow) — gently reveals the dark limb without looking grey
     float earthshineAmt = (1.0 - moonIllum) * (0.25 + 0.75 * nightFade);
     vec3 earthshine = albedo * vec3(0.0045, 0.0075, 0.0135) * earthshineAmt;
 
@@ -472,20 +469,17 @@ MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, f
     outMoon.glyphBoost = clamp(discMask * (0.45 + 0.55 * litIntensity), 0.0, 1.0) * moonVis;
   }
 
-  // 2) Tight, Silky Lunar Corona & Atmospheric Mie Glow (scaled cleanly for dark midnight skies!)
   float coronaPower = (0.04 + 0.96 * moonIllum) * moonVis * (0.12 + 0.88 * nightFade);
   float innerHalo = exp(-max(0.0, ang - moonRadius * 0.94) * 44.0) * 0.16;
   float outerHalo = exp(-ang * 10.5) * 0.024;
   vec3 coronaTint = mix(vec3(0.68, 0.80, 1.00), vec3(1.00, 0.58, 0.26), pow(moonriseWarm, 1.2) * 0.82);
   outMoon.discAndHalo += coronaTint * (innerHalo + outerHalo) * coronaPower * (1.0 - discMask * 0.88);
 
-  // 3) Ethereal Whisper-Faint 22-Degree Ice-Crystal Halo (delicate & photographic, never a thick hoop!)
   if (haloEnabled > 0.5 && moonIllum > 0.20 && nightFade > 0.30) {
     float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
     float haloAng = 0.295;
     float ringDist = ang - haloAng;
     float ringProfile = exp(-pow(ringDist / (ringDist < 0.0 ? 0.008 : 0.024), 2.0));
-    // Subtle organic ice-wisp variation around the ring circumference so it feels atmospheric, not geometric
     float ringTheta = atan(dy, dx);
     float wisp = 0.68 + 0.20 * sin(ringTheta * 3.0 + 0.8) + 0.12 * cos(ringTheta * 7.0 - 1.4);
     vec3 ringCol = mix(vec3(0.84, 0.76, 0.72), vec3(0.58, 0.74, 0.98), smoothstep(-0.010, 0.018, ringDist));
@@ -494,6 +488,228 @@ MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, f
   }
 
   return outMoon;
+}
+
+// --- STEP 2C: MULTI-MAGNITUDE STARFIELD, MILKY WAY GALACTIC BAND & SHOOTING STARS ---
+
+// Authentic O/B/A/F/G/K/M stellar blackbody color palette
+vec3 starBlackbodyColor(float t) {
+  if (t < 0.16) return vec3(0.64, 0.78, 1.00); // O/B blue-white (Rigel, Spica)
+  if (t < 0.42) return vec3(0.84, 0.90, 1.00); // A crisp sapphire-white (Sirius, Vega)
+  if (t < 0.68) return vec3(1.00, 0.98, 0.94); // F/G pure ivory-gold (Procyon, Capella)
+  if (t < 0.88) return vec3(1.00, 0.84, 0.60); // K warm amber (Arcturus, Aldebaran)
+  return vec3(1.00, 0.62, 0.38);               // M deep orange-red giant (Betelgeuse, Antares)
+}
+
+// Single 3D-grid star layer (zero pole pinching on the celestial sphere!)
+vec3 evalStarLayer(vec3 pDir, float gridScale, float densityThresh, float sharp, float time, float horizonTwinkle, bool heroGlint) {
+  vec3 gp = pDir * gridScale;
+  vec3 cell = floor(gp);
+  vec3 f = fract(gp);
+
+  vec3 rnd = hash33(cell);
+  if (rnd.x < densityThresh) return vec3(0.0);
+
+  // Keep star safely inside cell interior so no neighbors clip
+  vec3 starPos = 0.22 + 0.56 * hash33(cell + vec3(17.3, 41.9, 9.7));
+  vec3 d = f - starPos;
+  float dist2 = dot(d, d);
+  if (dist2 > 0.12) return vec3(0.0);
+
+  // Power-law stellar magnitude distribution (a few dazzling mag-1 stars, many delicate faint stars)
+  float magNorm = (rnd.x - densityThresh) / (1.0 - densityThresh);
+  float brightness = pow(magNorm, 2.8);
+
+  // Atmospheric scintillation (gentle slow pulse overhead, faster chromatic shimmer near horizon)
+  float twSpeed = mix(1.6, 5.2, horizonTwinkle);
+  float twWave = sin(time * twSpeed + rnd.y * 62.83) * 0.5 + 0.5;
+  float twWave2 = cos(time * (twSpeed * 1.47) + rnd.z * 41.2) * 0.5 + 0.5;
+  float twinkle = mix(1.0, 0.58 + 0.42 * (twWave * 0.65 + twWave2 * 0.35), mix(0.28, 0.82, horizonTwinkle));
+
+  float core = exp(-dist2 * sharp);
+  float glow = core;
+
+  // Delicate 4-point optical diffraction glint ONLY on the brightest hero stars
+  if (heroGlint && magNorm > 0.74) {
+    float glintAmt = (magNorm - 0.74) / 0.26;
+    float spikeA = exp(-abs(d.x) * 44.0) * exp(-abs(d.y) * 9.5);
+    float spikeB = exp(-abs(d.y) * 44.0) * exp(-abs(d.x) * 9.5);
+    glow += (spikeA + spikeB) * 0.24 * glintAmt;
+  }
+
+  vec3 col = starBlackbodyColor(rnd.z);
+  return col * glow * brightness * twinkle;
+}
+
+// Evaluate one glowing shooting star streak along unit-sphere arc [a -> b] at progress age in [0..1]
+vec3 evalMeteorArc(vec3 rd, vec3 a, vec3 b, float age) {
+  if (age <= 0.0 || age >= 1.0) return vec3(0.0);
+
+  vec3 dir = b - a;
+  float segLen = length(dir);
+  if (segLen < 0.001) return vec3(0.0);
+  vec3 axis = dir / segLen;
+
+  // Head shoots across arc; tail trails behind it
+  float headT = age;
+  float tailLen = 0.28;
+  float tailT = max(0.0, headT - tailLen);
+
+  vec3 headPos = normalize(a + axis * (headT * segLen));
+  // Fast early-out far from meteor head
+  if (dot(rd, headPos) < 0.90) return vec3(0.0);
+
+  // Project rd onto the chord between tail and head
+  vec3 tailPos = normalize(a + axis * (tailT * segLen));
+  vec3 chord = headPos - tailPos;
+  float cLen = length(chord);
+  if (cLen < 1e-5) return vec3(0.0);
+  vec3 cDir = chord / cLen;
+
+  float proj = clamp(dot(rd - tailPos, cDir), 0.0, cLen);
+  vec3 closest = tailPos + cDir * proj;
+  float perpDist = length(rd - closest);
+
+  float fracAlong = proj / cLen; // 0 = faint tail tip, 1 = blazing incandescent head
+  // Taper thickness from razor-thin tail to luminous plasma head
+  float width = mix(0.00055, 0.0018, pow(fracAlong, 1.5));
+  float coreLine = exp(-pow(perpDist / width, 2.0));
+  float softHalo = exp(-pow(perpDist / (width * 3.8), 2.0)) * 0.28;
+
+  // Smooth entry & burn-up envelope over its 0.65s lifetime
+  float lifeEnv = smoothstep(0.0, 0.16, age) * (1.0 - smoothstep(0.58, 1.0, age));
+  float tailFade = pow(fracAlong, 2.4);
+
+  // Incandescent white-cyan ionized head -> warm amber-gold fading wake
+  vec3 headCol = vec3(0.88, 0.96, 1.00);
+  vec3 tailCol = vec3(1.00, 0.72, 0.42);
+  vec3 col = mix(tailCol, headCol, smoothstep(0.35, 0.92, fracAlong));
+
+  // Extra bright point flash at the very tip
+  float tipDot = exp(-pow(length(rd - headPos) / 0.0028, 2.0)) * 2.2;
+  return col * ((coreLine + softHalo) * tailFade * 2.8 + tipDot) * lifeEnv;
+}
+
+struct NightSpaceContribution {
+  vec3 hdr;
+  float starBoost;
+};
+
+NightSpaceContribution evaluateNightSpace(
+  vec3 rd, vec3 sunDir, vec3 moonDir, float moonIllum,
+  float timeOfDay, float season, float time, float milkyWayEnabled,
+  float trigAge, vec3 trigStart, vec3 trigEnd
+) {
+  NightSpaceContribution outSpace;
+  outSpace.hdr = vec3(0.0);
+  outSpace.starBoost = 0.0;
+
+  // Stars & Milky Way emerge naturally during Blue Hour and reach peak brilliance in Deep Night
+  float nightVis = 1.0 - smoothstep(-0.14, 0.02, sunDir.y);
+  if (nightVis <= 0.002 || rd.y < -0.02) return outSpace;
+
+  // Atmospheric extinction near the horizon (stars fade & warm slightly below 12 degrees)
+  float horizExt = smoothstep(0.005, 0.22, rd.y);
+  float horizonTwinkle = 1.0 - smoothstep(0.04, 0.42, rd.y);
+
+  // Moon glare washout near the Moon & overall moonlight sky-glow attenuation
+  float moonUp = smoothstep(-0.04, 0.18, moonDir.y);
+  float moonPower = moonIllum * moonUp;
+  float moonCos = max(dot(rd, moonDir), 0.0);
+  float localMoonWash = 1.0 - smoothstep(0.92, 0.996, moonCos) * moonPower * 0.92;
+  float globalMoonWash = 1.0 - moonPower * 0.56; // Full Moon dims faint stars & Milky Way naturally
+
+  // Sidereal sky rotation around a tilted Earth celestial pole (~38° latitude)
+  float siderealAng = (timeOfDay / 24.0) * 6.2831853 + season * 1.15;
+  float cs = cos(siderealAng), sn = sin(siderealAng);
+  vec3 rotRd = vec3(rd.x * cs - rd.z * sn, rd.y, rd.x * sn + rd.z * cs);
+  // Tilt into celestial frame
+  float tiltC = 0.788, tiltS = 0.615;
+  vec3 starRd = normalize(vec3(rotRd.x, rotRd.y * tiltC - rotRd.z * tiltS, rotRd.y * tiltS + rotRd.z * tiltC));
+
+  // Galactic coordinate frame (sweeps diagonally across the dome at ~58° inclination)
+  vec3 gNormal = normalize(vec3(0.52, 0.56, -0.64));
+  vec3 gCore   = normalize(cross(gNormal, vec3(0.0, 1.0, 0.0)));
+  vec3 gSide   = cross(gNormal, gCore);
+  float galLat = dot(starRd, gNormal); // 0 along Galactic equator
+  float galLon = atan(dot(starRd, gSide), dot(starRd, gCore));
+
+  // 1) Multi-Magnitude 3-Layer Starfield
+  float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
+  float clarity = 1.0 + 0.25 * isWinter;
+
+  // Hero bright stars (appear even in late Blue Hour & survive mild moonlight!)
+  vec3 heroStars = evalStarLayer(starRd, 42.0, 0.945, 580.0, time, horizonTwinkle, true) * 1.85;
+  // Mid-magnitude stars
+  vec3 midStars  = evalStarLayer(starRd + vec3(0.37, 0.19, 0.53), 92.0, 0.920, 660.0, time * 0.85, horizonTwinkle, false) * 0.72;
+  // Faint sparkling deep-field stars (richer inside the Milky Way band!)
+  float mwBandBoost = exp(-pow(galLat / 0.24, 2.0));
+  float faintThresh = mix(0.91, 0.84, mwBandBoost * milkyWayEnabled);
+  vec3 faintStars = evalStarLayer(starRd + vec3(0.81, 0.43, 0.17), 165.0, faintThresh, 720.0, time * 0.6, horizonTwinkle, false)
+                  * (0.24 + 0.34 * mwBandBoost) * globalMoonWash;
+
+  // Horizon reddening for very low stars
+  vec3 lowTint = mix(vec3(1.0, 0.76, 0.58), vec3(1.0), smoothstep(0.02, 0.18, rd.y));
+  vec3 starsHdr = (heroStars + midStars * (0.45 + 0.55 * globalMoonWash) + faintStars) * lowTint * localMoonWash * clarity;
+
+  // 2) Sweeping Milky Way Galactic Band (Visible cleanly on dark/crescent/new-moon nights!)
+  vec3 milkyHdr = vec3(0.0);
+  if (milkyWayEnabled > 0.5) {
+    float bandEnv = exp(-pow(galLat / 0.185, 2.0));
+    if (bandEnv > 0.01) {
+      vec3 galP = vec3(galLon * 1.4, galLat * 5.2, 0.7);
+      float cloudMacro = fbm3(starRd * 3.8 + vec3(2.1, -1.3, 4.4));
+      float cloudFine  = fbm3(starRd * 9.5 + vec3(-4.2, 3.7, 1.9));
+
+      // Great Rift dark interstellar dust lanes bisecting the bright galactic plane!
+      float riftBand = exp(-pow((galLat - (cloudMacro - 0.5) * 0.08) / 0.055, 2.0));
+      float riftNoise = smoothstep(0.42, 0.68, fbm3(starRd * 6.4 + vec3(7.1, 2.3, -3.5)));
+      float dustAtten = 1.0 - riftBand * riftNoise * 0.82;
+
+      // Warm golden Sagittarius Galactic Core bulge vs cool silver-blue outer spiral arms
+      float coreBulge = exp(-pow(galLon - 0.35, 2.0) * 0.85) * exp(-pow(galLat / 0.13, 2.0));
+      vec3 armCol  = vec3(0.011, 0.016, 0.029);
+      vec3 coreCol = vec3(0.030, 0.024, 0.018);
+
+      float cloudDensity = bandEnv * (0.45 + 0.55 * cloudMacro) * (0.65 + 0.35 * cloudFine) * dustAtten;
+      // Strong moonlight washout: dramatic on New/Crescent Moon, faint whisper on Full Moon
+      float mwMoonFade = pow(1.0 - moonPower * 0.82, 1.4);
+      milkyHdr = (armCol * cloudDensity + coreCol * coreBulge * dustAtten * (0.55 + 0.45 * cloudFine))
+               * mwMoonFade * clarity * 1.25;
+    }
+  }
+
+  // 3) Shooting Stars (Periodic natural meteors every ~6.5s + instant user-triggered Meteor!)
+  vec3 meteorHdr = vec3(0.0);
+  if (rd.y > 0.06) {
+    // Periodic natural meteor
+    float period = 6.5;
+    float slot = floor(time / period);
+    float localT = fract(time / period);
+    float duration = 0.11; // ~0.72s visible streak per 6.5s cycle
+    if (localT < duration) {
+      float age = localT / duration;
+      vec3 mSeed = hash33(vec3(slot * 1.37, slot * 2.91, 4.17));
+      float az0 = mSeed.x * 6.2831853;
+      float el0 = 0.24 + mSeed.y * 0.55;
+      vec3 mStart = normalize(vec3(sin(az0) * cos(el0), sin(el0), cos(az0) * cos(el0)));
+      float streakAng = (mSeed.z - 0.5) * 2.4;
+      vec3 mRight = normalize(cross(vec3(0.0, 1.0, 0.0), mStart));
+      vec3 mDown  = -cross(mStart, mRight);
+      vec3 mEnd   = normalize(mStart + (mRight * sin(streakAng) + mDown * (0.55 + 0.45 * cos(streakAng))) * 0.36);
+      meteorHdr += evalMeteorArc(rd, mStart, mEnd, age);
+    }
+
+    // User-triggered on-demand shooting star right across the current view!
+    if (trigAge >= 0.0 && trigAge <= 1.0) {
+      meteorHdr += evalMeteorArc(rd, trigStart, trigEnd, trigAge) * 1.25;
+    }
+  }
+
+  outSpace.hdr = (starsHdr + milkyHdr + meteorHdr) * nightVis * horizExt;
+  float starLum = dot(starsHdr + meteorHdr, vec3(0.3, 0.6, 0.1));
+  outSpace.starBoost = clamp(starLum * 1.6, 0.0, 1.0) * nightVis * horizExt;
+  return outSpace;
 }
 
 vec3 agxDefaultContrastApprox(vec3 x) {
@@ -573,11 +789,19 @@ void main() {
 
   SunContribution sun = evaluateSun(rd, sunDir, uSeason, uTime, uGodRays);
   MoonContribution moon = evaluateMoon(rd, moonDir, sunDir, uMoonPhase, uSeason, uLunarHalo);
+  NightSpaceContribution space;
+  space.hdr = vec3(0.0);
+  space.starBoost = 0.0;
   vec3 hdr;
 
   if (groundAmt < 0.999) {
     hdr = computePhysicalSkyHDR(rd, sunDir, moonDir, moonIllum, uSeason, isMorning);
-    // The Moon sits behind Earth's atmosphere (so its dark hemisphere blends naturally with foreground sky scatter)
+    space = evaluateNightSpace(
+      rd, sunDir, moonDir, moonIllum, uTimeOfDay, uSeason, uTime, uMilkyWay,
+      uMeteorAge, uMeteorStart, uMeteorEnd
+    );
+    // The solid Moon sphere physically blocks background stars, Milky Way & meteors behind it!
+    hdr += space.hdr * (1.0 - moon.discMask);
     hdr += sun.discAndCorona + sun.skyGodRays + moon.discAndHalo;
   } else {
     hdr = vec3(0.0);
@@ -626,7 +850,7 @@ void main() {
   vec2 cellUv = fract(vec2(frag.x / uCellPx.x, frag.y / uCellPx.y + stagger));
 
   float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
-  float celestBoost = max(sun.coreMask, moon.glyphBoost * 0.72) * (1.0 - groundAmt);
+  float celestBoost = max(max(sun.coreMask, moon.glyphBoost * 0.72), space.starBoost * 0.85) * (1.0 - groundAmt);
   float skyPos = 1.0 + clamp(lum, 0.0, 0.999) * 9.0 + celestBoost * 5.0;
   float gndPos = 9.0 + clamp(lum * 1.4 + nearMask * 0.45, 0.0, 0.999) * 6.0;
   float glyphPos = clamp(mix(skyPos, gndPos, groundAmt), 1.0, uGlyphCount - 1.001);
@@ -682,6 +906,10 @@ export class SkyDomeLab {
   private uGodRays: WebGLUniformLocation | null;
   private uMoonPhase: WebGLUniformLocation | null;
   private uLunarHalo: WebGLUniformLocation | null;
+  private uMilkyWay: WebGLUniformLocation | null;
+  private uMeteorAge: WebGLUniformLocation | null;
+  private uMeteorStart: WebGLUniformLocation | null;
+  private uMeteorEnd: WebGLUniformLocation | null;
   private uYaw: WebGLUniformLocation | null;
   private uPitch: WebGLUniformLocation | null;
   private uAtlas: WebGLUniformLocation | null;
@@ -692,7 +920,11 @@ export class SkyDomeLab {
   private lastTs = 0;
   private elapsed = 0;
   private yaw = 0.0;
-  private pitch = 0.35;
+  private pitch = 0.36;
+
+  private meteorAge = -1.0;
+  private meteorStart: [number, number, number] = [0, 1, 0];
+  private meteorEnd: [number, number, number] = [0.2, 0.8, 0.2];
 
   private dragging = false;
   private lastPx = 0;
@@ -702,14 +934,15 @@ export class SkyDomeLab {
   private onUpdate?: (s: SkyDomeState) => void;
 
   public state: SkyDomeState = {
-    timeOfDay: 22.0,     // Deep Night so Step 2B Moon greets the user immediately
-    timeSpeed: 0.20,
-    season: 0,
+    timeOfDay: 23.0,     // Deep Night so stars, Milky Way & Crescent Moon greet the user immediately
+    timeSpeed: 0.15,
+    season: 3,           // Crisp Winter night air for maximum starfield & Milky Way clarity
     density: 'pixel',
     zoom: 1,
     godRays: true,
-    moonPhase: 0.38,     // Waxing Gibbous — shows rich sculpted crater terminator + maria + corona
+    moonPhase: 0.12,     // Thin Waxing Crescent so Milky Way shines brightly alongside the Moon
     lunarHalo: true,
+    milkyWay: true,
     phaseLabel: 'DEEP NIGHT',
     fps: 60,
   };
@@ -739,13 +972,17 @@ export class SkyDomeLab {
     this.uGodRays = gl.getUniformLocation(this.program, 'uGodRays');
     this.uMoonPhase = gl.getUniformLocation(this.program, 'uMoonPhase');
     this.uLunarHalo = gl.getUniformLocation(this.program, 'uLunarHalo');
+    this.uMilkyWay = gl.getUniformLocation(this.program, 'uMilkyWay');
+    this.uMeteorAge = gl.getUniformLocation(this.program, 'uMeteorAge');
+    this.uMeteorStart = gl.getUniformLocation(this.program, 'uMeteorStart');
+    this.uMeteorEnd = gl.getUniformLocation(this.program, 'uMeteorEnd');
     this.uYaw = gl.getUniformLocation(this.program, 'uYaw');
     this.uPitch = gl.getUniformLocation(this.program, 'uPitch');
     this.uAtlas = gl.getUniformLocation(this.program, 'uAtlas');
     this.uGlyphCount = gl.getUniformLocation(this.program, 'uGlyphCount');
 
     this.bindPointerLook();
-    this.lookAtMoon();
+    this.lookAtMilkyWay();
   }
 
   private getSunDir(): [number, number, number] {
@@ -784,14 +1021,54 @@ export class SkyDomeLab {
     this.pitch = Math.max(0.05, Math.min(1.25, Math.asin(Math.max(-1, Math.min(1, my)))));
   }
 
-  public setMoonPhase(phase: number): void {
-    this.state.moonPhase = ((phase % 1) + 1) % 1;
-    // If currently in bright daytime when user taps a Moon phase chip, switch to Night & frame Moon
-    if (this.state.timeOfDay > 6.8 && this.state.timeOfDay < 18.8) {
-      this.state.timeOfDay = 22.0;
+  // Aim nicely toward the sweeping Milky Way arch above the mountain horizon
+  public lookAtMilkyWay(): void {
+    const [mx, , mz] = this.getMoonDir();
+    this.yaw = Math.atan2(mx, mz) - 0.55;
+    this.pitch = 0.34;
+  }
+
+  // Fire an immediate shooting star right across the user's current view!
+  public triggerMeteor(): void {
+    if (this.state.timeOfDay > 5.8 && this.state.timeOfDay < 19.2) {
+      this.state.timeOfDay = 23.0;
       this.state.phaseLabel = getSkyPhaseLabel(this.state.timeOfDay);
     }
-    this.lookAtMoon();
+    const cy = Math.cos(this.yaw), sy = Math.sin(this.yaw);
+    const cp = Math.cos(this.pitch), sp = Math.sin(this.pitch);
+    const fwd: [number, number, number] = [sy * cp, sp, cy * cp];
+    const right: [number, number, number] = [cy, 0, -sy];
+    const up: [number, number, number] = [-sy * sp, cp, -cy * sp];
+
+    const flip = Math.random() > 0.5 ? 1 : -1;
+    const norm = (v: [number, number, number]): [number, number, number] => {
+      const l = Math.hypot(v[0], v[1], v[2]) || 1;
+      return [v[0] / l, v[1] / l, v[2] / l];
+    };
+    const startOffR = -0.26 * flip + (Math.random() - 0.5) * 0.14;
+    const startOffU = 0.24 + (Math.random() - 0.5) * 0.12;
+    const endOffR = 0.28 * flip + (Math.random() - 0.5) * 0.14;
+    const endOffU = -0.10 + (Math.random() - 0.5) * 0.10;
+
+    this.meteorStart = norm([
+      fwd[0] + right[0] * startOffR + up[0] * startOffU,
+      Math.max(0.14, fwd[1] + right[1] * startOffR + up[1] * startOffU),
+      fwd[2] + right[2] * startOffR + up[2] * startOffU,
+    ]);
+    this.meteorEnd = norm([
+      fwd[0] + right[0] * endOffR + up[0] * endOffU,
+      Math.max(0.08, fwd[1] + right[1] * endOffR + up[1] * endOffU),
+      fwd[2] + right[2] * endOffR + up[2] * endOffU,
+    ]);
+    this.meteorAge = 0.001;
+  }
+
+  public setMoonPhase(phase: number): void {
+    this.state.moonPhase = ((phase % 1) + 1) % 1;
+    if (this.state.timeOfDay > 6.8 && this.state.timeOfDay < 18.8) {
+      this.state.timeOfDay = 23.0;
+      this.state.phaseLabel = getSkyPhaseLabel(this.state.timeOfDay);
+    }
     this.onUpdate?.(this.state);
   }
 
@@ -890,7 +1167,7 @@ export class SkyDomeLab {
     this.state.phaseLabel = getSkyPhaseLabel(this.state.timeOfDay);
     if (hours >= 5.5 && hours <= 18.8) {
       this.lookAtSun();
-    } else {
+    } else if (hours >= 18.0 && hours <= 19.0) {
       this.lookAtMoon();
     }
     this.onUpdate?.(this.state);
@@ -924,6 +1201,11 @@ export class SkyDomeLab {
     if (this.state.timeSpeed > 0) {
       this.state.timeOfDay = (this.state.timeOfDay + dt * this.state.timeSpeed) % 24;
       this.state.phaseLabel = getSkyPhaseLabel(this.state.timeOfDay);
+    }
+
+    if (this.meteorAge > 0.0) {
+      this.meteorAge += dt * 1.45; // ~0.69s bright streak
+      if (this.meteorAge >= 1.0) this.meteorAge = -1.0;
     }
 
     this.fpsAccum += dt;
@@ -969,6 +1251,10 @@ export class SkyDomeLab {
     gl.uniform1f(this.uGodRays, this.state.godRays ? 1.0 : 0.0);
     gl.uniform1f(this.uMoonPhase, this.state.moonPhase);
     gl.uniform1f(this.uLunarHalo, this.state.lunarHalo ? 1.0 : 0.0);
+    gl.uniform1f(this.uMilkyWay, this.state.milkyWay ? 1.0 : 0.0);
+    gl.uniform1f(this.uMeteorAge, this.meteorAge);
+    gl.uniform3f(this.uMeteorStart, this.meteorStart[0], this.meteorStart[1], this.meteorStart[2]);
+    gl.uniform3f(this.uMeteorEnd, this.meteorEnd[0], this.meteorEnd[1], this.meteorEnd[2]);
     gl.uniform1f(this.uYaw, this.yaw);
     gl.uniform1f(this.uPitch, this.pitch);
     gl.uniform1i(this.uAtlas, 0);

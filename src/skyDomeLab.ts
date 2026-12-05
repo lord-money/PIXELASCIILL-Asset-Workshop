@@ -637,7 +637,6 @@ vec3 evalMeteorArc(vec3 rd, vec3 a, vec3 b, float age) {
 
 struct NightSpaceContribution {
   vec3 hdr;
-  float cloudGlyphBoost = 0.0;
   float starBoost;
 };
 
@@ -1175,6 +1174,7 @@ void main() {
   float farMask  = 1.0 - smoothstep(farH - aa,  farH + aa,  rd.y);
   float midMask  = 1.0 - smoothstep(midH - aa,  midH + aa,  rd.y);
   float nearMask = 1.0 - smoothstep(nearH - aa, nearH + aa, rd.y);
+  float cloudGlyphBoost = 0.0;
   float groundAmt = max(farMask, max(midMask, nearMask));
 
   SunContribution sun = evaluateSun(rd, sunDir, uSeason, uTime, uGodRays);

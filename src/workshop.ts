@@ -16,6 +16,8 @@ const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
 if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
+const lookSunBtn = document.querySelector<HTMLButtonElement>('#lookSunBtn');
+const raysBtn = document.querySelector<HTMLButtonElement>('#raysBtn');
 const timeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-time]'));
 const speedBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-speed]'));
 const seasonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-season]'));
@@ -26,6 +28,15 @@ const sky = new SkyDomeLab(canvas, (s) => {
   if (statusChip) {
     statusChip.textContent = `${formatClock(s.timeOfDay)} · ${s.phaseLabel} · ${s.fps}`;
   }
+});
+
+lookSunBtn?.addEventListener('click', () => {
+  sky.lookAtSun();
+});
+
+raysBtn?.addEventListener('click', () => {
+  sky.state.godRays = !sky.state.godRays;
+  raysBtn.classList.toggle('active', sky.state.godRays);
 });
 
 timeBtns.forEach((btn) => {

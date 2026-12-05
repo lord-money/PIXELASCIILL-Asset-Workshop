@@ -4,22 +4,27 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Sky Step 1: Pixel-HD ASCII Dome</title>
+  <title>PIXELASCIILL Workshop — Sky Step 2A: The Sun</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Pixel-Level Pure-ASCII Physical Sky Dome"></canvas>
+  <canvas id="skyCanvas" aria-label="Pixel-Level Pure-ASCII Sun, Corona and Crepuscular Rays"></canvas>
 
-  <nav id="chipBar" aria-label="Sky Dome Controls">
-    <span id="statusChip" class="chip chip-status">06:10 · SUNRISE · 60</span>
+  <nav id="chipBar" aria-label="Sky Dome and Sun Controls">
+    <span id="statusChip" class="chip chip-status">06:27 · SUNRISE · 60</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip" data-time="5.0" type="button">Pre-Dawn</button>
-    <button class="chip active" data-time="6.18" type="button">Sunrise</button>
+    <button id="lookSunBtn" class="chip" type="button">Look Sun</button>
+    <button id="raysBtn" class="chip active" type="button">God Rays</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-time="5.5" type="button">Pre-Dawn</button>
+    <button class="chip active" data-time="6.45" type="button">Sunrise</button>
     <button class="chip" data-time="9.2" type="button">Morning</button>
     <button class="chip" data-time="12.5" type="button">Noon</button>
-    <button class="chip" data-time="17.5" type="button">Golden</button>
-    <button class="chip" data-time="18.6" type="button">Sunset</button>
+    <button class="chip" data-time="17.2" type="button">Golden</button>
+    <button class="chip" data-time="18.25" type="button">Sunset</button>
     <button class="chip" data-time="19.5" type="button">Blue Hr</button>
     <button class="chip" data-time="23.0" type="button">Night</button>
 

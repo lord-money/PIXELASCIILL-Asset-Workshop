@@ -1,8 +1,9 @@
-// PIXELASCIILL Workshop — Sky System Step 1 (Final Cinema Polish):
-// 100% Pure Mipmapped Pixel-Level ASCII + Physical Rayleigh/Mie/Ozone HDR Scattering
-// + AgX Cinema Tone Mapping (Inset/Outset + 7th-Order Sigmoid + Punchy Look)
-// + Triangular Interleaved Gradient Noise (IGN) Debanding + Staggered Micro-ASCII Weave
-// + 3-Layer Valley-Mist & Sun-Rim Mountain Horizon.
+// PIXELASCIILL Workshop — Sky System Step 2A: Celestial Bodies — The Sun
+// Builds directly on approved Step 1 (Physical Rayleigh/Mie/Ozone HDR + AgX + Mipmapped Pixel-HD ASCII):
+//   + Physically-extinguished Solar Disc with Eddington limb darkening & horizon refraction
+//   + Multi-layer Solar Corona, Mie Aureole & subtle anamorphic cinema glare
+//   + Ridge-occluded Volumetric Crepuscular Rays (God Rays) pouring over mountain passes
+//   + 100% Pure Pixel-Level Mipmapped ASCII (looks Ultra-HD movie at 1x, crisp ASCIIs at 4x Zoom)
 
 export type SeasonId = 0 | 1 | 2 | 3; // 0=Spring, 1=Summer, 2=Autumn, 3=Winter
 export type AsciiDensity = 'pixel' | 'cinema' | 'macro';
@@ -12,7 +13,8 @@ export interface SkyDomeState {
   timeSpeed: number;     // 0=paused, 0.35=1x, 2.2=fast
   season: SeasonId;
   density: AsciiDensity;
-  zoom: 1 | 4;           // 1x = Ultra-HD movie view, 4x = magnifying glass to inspect real ASCIIs
+  zoom: 1 | 4;
+  godRays: boolean;
   phaseLabel: string;
   fps: number;
 }
@@ -36,6 +38,7 @@ uniform float uSeason;
 uniform vec2 uCellPx;
 uniform float uAsciiDepth;
 uniform float uZoom;
+uniform float uGodRays;    // 1.0 = enabled, 0.0 = disabled
 uniform float uYaw;
 uniform float uPitch;
 uniform sampler2D uAtlas;
@@ -54,7 +57,6 @@ const vec3 BETA_M = vec3(3.996e-3);
 const vec3 BETA_M_EXT = vec3(4.440e-3);
 const vec3 BETA_OZONE = vec3(0.650e-3, 1.881e-3, 0.085e-3);
 
-// Jorge Jimenez Interleaved Gradient Noise (eliminates 8-bit sky gradient banding cleanly)
 float interleavedGradientNoise(vec2 p) {
   return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
 }
@@ -102,6 +104,22 @@ vec3 sunTransmittance(vec3 p, vec3 sunDir, float mieScale, float ozoneScale) {
     od += (BETA_R * dR + BETA_M_EXT * dM + BETA_OZONE * dO) * dt;
   }
   return exp(-od);
+}
+
+float ridgeProfile(float az, float freq, float phase, float baseH, float amp) {
+  float h = sin(az * freq + phase) * 0.52
+          + sin(az * (freq * 2.13) - phase * 1.4) * 0.26
+          + cos(az * (freq * 4.71) + phase * 0.7) * 0.13
+          + sin(az * (freq * 9.3) - 1.2) * 0.06
+          + cos(az * (freq * 19.0) + 0.5) * 0.03;
+  return baseH + h * amp;
+}
+
+float maxMountainHeight(float az) {
+  float farH  = ridgeProfile(az, 3.0, 0.7,  0.012, 0.036);
+  float midH  = ridgeProfile(az, 5.0, 2.4, -0.008, 0.028);
+  float nearH = ridgeProfile(az, 7.0, 4.1, -0.032, 0.020);
+  return max(farH, max(midH, nearH));
 }
 
 vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, float season, float isMorning) {
@@ -187,7 +205,128 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, float season, float isMorning) 
   return max(hdr, vec3(0.0));
 }
 
-// Troy Sobotka / IOLITE Minimal AgX Cinema Tone Mapping (preserves sunset gold/rose & deep sapphire zenith!)
+// --- STEP 2A: PHYSICALLY-BASED SOLAR DISC, CORONA, GLARE & VOLUMETRIC CREPUSCULAR RAYS ---
+struct SunContribution {
+  vec3 discAndCorona;   // Occluded by mountains
+  vec3 aerialRaysGlare; // Streams in front of mountains (volumetric sunlit air + optical glare)
+  float coreMask;       // 0..1 intensity of solar core for dense ASCII glyph elevation
+};
+
+SunContribution evaluateSun(vec3 rd, vec3 sunDir, float season, float time, float raysEnabled) {
+  SunContribution outSun;
+  outSun.discAndCorona = vec3(0.0);
+  outSun.aerialRaysGlare = vec3(0.0);
+  outSun.coreMask = 0.0;
+
+  if (sunDir.y < -0.10) return outSun;
+
+  float isSummer = 1.0 - smoothstep(0.0, 1.0, abs(season - 1.0));
+  float isAutumn = 1.0 - smoothstep(0.0, 1.0, abs(season - 2.0));
+  float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
+  float mieScale   = 1.0 + 0.44 * isSummer + 0.16 * isAutumn - 0.34 * isWinter;
+  float ozoneScale = 1.0 + 0.28 * isAutumn + 0.14 * isWinter;
+
+  // Compute physical atmospheric transmittance directly through the observer's air column to the sun
+  vec3 ro = vec3(0.0, R_EARTH + 0.15, 0.0);
+  vec3 clampedSun = normalize(vec3(sunDir.x, max(sunDir.y, 0.004), sunDir.z));
+  vec3 sunTrans = sunTransmittance(ro, clampedSun, mieScale, ozoneScale);
+  // Warm spectral richness at ultra-low sunrise/sunset elevations
+  float horizonLow = 1.0 - smoothstep(0.0, 0.22, sunDir.y);
+  vec3 discColor = mix(vec3(1.00, 0.97, 0.91), vec3(1.00, 0.42, 0.12), horizonLow * 0.65);
+  vec3 solarLight = max(sunTrans, vec3(0.06, 0.018, 0.005) * smoothstep(-0.04, 0.06, sunDir.y)) * discColor;
+
+  // Local tangent frame around sunDir for anisotropic horizon flattening & radial rays
+  vec3 worldUp = vec3(0.0, 1.0, 0.0);
+  vec3 sunRight = normalize(cross(worldUp, sunDir));
+  vec3 sunUp    = cross(sunDir, sunRight);
+
+  vec3 delta = rd - sunDir;
+  float dx = dot(delta, sunRight);
+  float dy = dot(delta, sunUp);
+  float cosAngle = clamp(dot(rd, sunDir), -1.0, 1.0);
+  float ang = acos(cosAngle);
+
+  // Subtle atmospheric refraction flattens the solar disc vertically when touching the horizon
+  float flattenY = 1.0 + horizonLow * 0.14;
+  float ellipAng = length(vec2(dx, dy * flattenY));
+
+  // Cinema-balanced solar angular radius (~1.05° base, swells subtly ~20% via horizon illusion)
+  float sunRadius = mix(0.0175, 0.0215, horizonLow);
+  float sunVis = smoothstep(-0.04, 0.02, sunDir.y);
+
+  // 1) Crisp Solar Disc with Eddington Limb Darkening (blazing white core -> warm golden rim)
+  float edgeAA = 0.0014;
+  float discMask = 1.0 - smoothstep(sunRadius - edgeAA, sunRadius + edgeAA, ellipAng);
+  float rNorm = clamp(ellipAng / sunRadius, 0.0, 1.0);
+  float mu = sqrt(max(0.0, 1.0 - rNorm * rNorm));
+  // Physical solar limb darkening curve (u = 0.6) + subtle chromatic edge warmth
+  vec3 limbDark = vec3(
+    mix(0.55, 1.0, pow(mu, 0.45)),
+    mix(0.38, 1.0, pow(mu, 0.62)),
+    mix(0.22, 1.0, pow(mu, 0.85))
+  );
+  vec3 discHdr = solarLight * limbDark * 42.0 * discMask * sunVis;
+
+  // 2) Multi-Layered Solar Corona & Mie Atmospheric Aureole
+  float innerCorona = exp(-ang * 44.0) * 5.2;
+  float midCorona   = exp(-ang * 13.5) * 1.15;
+  float outerAureole = exp(-ang * 4.2) * (0.28 + 0.34 * horizonLow);
+
+  // Subtle shimmering radial corona filaments
+  float rayTheta = atan(dy, dx);
+  float shimmer = 0.88 + 0.12 * sin(rayTheta * 12.0 + time * 0.45) * cos(rayTheta * 7.0 - time * 0.30);
+  vec3 coronaCol = mix(vec3(1.00, 0.94, 0.82), vec3(1.00, 0.58, 0.24), horizonLow * 0.85);
+  vec3 coronaHdr = solarLight * coronaCol * (innerCorona * shimmer + midCorona + outerAureole) * sunVis;
+
+  outSun.discAndCorona = discHdr + coronaHdr;
+  outSun.coreMask = clamp(discMask + innerCorona * 0.25, 0.0, 1.0) * sunVis;
+
+  // 3) Ridge-Occluded Volumetric Crepuscular Rays (God Rays) + Subtle Anamorphic Lens Glare
+  // Check whether the sun itself is peering above/near the mountain ridge at the sun's azimuth
+  float sunAz = atan(sunDir.x, sunDir.z);
+  float ridgeAtSun = maxMountainHeight(sunAz);
+  float sunClear = smoothstep(ridgeAtSun - 0.035, ridgeAtSun + 0.025, sunDir.y);
+
+  // Subtle horizontal anamorphic optical streak (only when sun is directly visible)
+  if (sunClear > 0.01 && cosAngle > 0.35) {
+    float anam = exp(-abs(dy) * 75.0) * exp(-abs(dx) * 4.5) * 0.42;
+    float diag1 = exp(-abs(dx * 0.707 + dy * 0.707) * 95.0) * exp(-ang * 9.0) * 0.14;
+    float diag2 = exp(-abs(dx * 0.707 - dy * 0.707) * 95.0) * exp(-ang * 9.0) * 0.14;
+    vec3 flareTint = mix(vec3(1.0, 0.94, 0.84), vec3(1.0, 0.66, 0.36), horizonLow);
+    outSun.aerialRaysGlare += solarLight * flareTint * (anam + diag1 + diag2) * sunClear * sunVis;
+  }
+
+  // Volumetric God Rays: march 6 samples from current ray toward sunDir checking mountain pass occlusion
+  if (raysEnabled > 0.5 && cosAngle > 0.25) {
+    float raySpread = pow(max(cosAngle, 0.0), 4.5);
+    float rayShafts = 0.0;
+    const int kRaySamples = 6;
+    for (int i = 1; i <= kRaySamples; ++i) {
+      float frac = float(i) / float(kRaySamples + 1);
+      vec3 sampleDir = normalize(mix(rd, sunDir, frac * 0.88));
+      float sAz = atan(sampleDir.x, sampleDir.z);
+      float sRidge = maxMountainHeight(sAz);
+      // Soft volumetric transmittance over mountain ridges & gaps
+      float passOpen = smoothstep(sRidge - 0.012, sRidge + 0.018, sampleDir.y);
+      // Subtle atmospheric shaft modulation (drifting air density streams)
+      float shaftPattern = 0.58
+                         + 0.24 * sin(rayTheta * 9.0 + time * 0.12)
+                         + 0.18 * cos(rayTheta * 17.0 - time * 0.08 + 1.4);
+      rayShafts += passOpen * shaftPattern;
+    }
+    rayShafts /= float(kRaySamples);
+
+    // Strongest at sunrise, golden hour & sunset when low sunlight slices through mountain passes
+    float rayStrength = mix(0.22, 0.72, horizonLow) * smoothstep(-0.04, 0.04, sunDir.y);
+    // Fade gracefully if sun is buried far below the mountains
+    float ridgeFade = smoothstep(ridgeAtSun - 0.05, ridgeAtSun + 0.03, sunDir.y);
+    vec3 rayCol = mix(vec3(1.00, 0.95, 0.84), vec3(1.00, 0.60, 0.26), horizonLow * 0.88);
+    outSun.aerialRaysGlare += solarLight * rayCol * rayShafts * raySpread * rayStrength * ridgeFade;
+  }
+
+  return outSun;
+}
+
 vec3 agxDefaultContrastApprox(vec3 x) {
   vec3 x2 = x * x;
   vec3 x4 = x2 * x2;
@@ -215,7 +354,6 @@ vec3 agxToneMap(vec3 val) {
   val = (val - minEv) / (maxEv - minEv);
   val = agxDefaultContrastApprox(val);
 
-  // Subtle Punchy cinema look (richer sapphire & golden contrast without clipping)
   vec3 lumaW = vec3(0.2126, 0.7152, 0.0722);
   val = pow(max(val, vec3(0.0)), vec3(1.16));
   float luma = dot(val, lumaW);
@@ -223,15 +361,6 @@ vec3 agxToneMap(vec3 val) {
 
   val = agxMatInv * val;
   return clamp(val, 0.0, 1.0);
-}
-
-float ridgeProfile(float az, float freq, float phase, float baseH, float amp) {
-  float h = sin(az * freq + phase) * 0.52
-          + sin(az * (freq * 2.13) - phase * 1.4) * 0.26
-          + cos(az * (freq * 4.71) + phase * 0.7) * 0.13
-          + sin(az * (freq * 9.3) - 1.2) * 0.06
-          + cos(az * (freq * 19.0) + 0.5) * 0.03;
-  return baseH + h * amp;
 }
 
 void main() {
@@ -260,9 +389,14 @@ void main() {
   vec3 sunDir = normalize(vec3(cos(hourAngle) * 0.92, sin(hourAngle) * arcScale + seasonalDecl, 0.38));
   float isMorning = 1.0 - smoothstep(11.0, 13.0, uTimeOfDay);
 
+  // 1) Base Physical Sky Dome
   vec3 hdr = computePhysicalSkyHDR(rd, sunDir, uSeason, isMorning);
 
-  // 3-Layer Atmospheric Mountain Ridges with Valley Mist & Sunward Crest Rim-Scatter
+  // 2) Add Solar Disc & Corona BEHIND the mountain ridges
+  SunContribution sun = evaluateSun(rd, sunDir, uSeason, uTime, uGodRays);
+  hdr += sun.discAndCorona;
+
+  // 3) 3-Layer Atmospheric Mountain Ridges with Valley Mist & Sunward Crest Rim-Scatter
   float az = atan(rd.x, rd.z);
   float farH  = ridgeProfile(az, 3.0, 0.7,  0.012, 0.036);
   float midH  = ridgeProfile(az, 5.0, 2.4, -0.008, 0.028);
@@ -276,17 +410,16 @@ void main() {
   float midMask  = 1.0 - smoothstep(midH - aa,  midH + aa,  rd.y);
   float nearMask = 1.0 - smoothstep(nearH - aa, nearH + aa, rd.y);
 
-  // Valley mist pooling in troughs + subtle backlit sun rim on crests
-  float farRim  = exp(-max(0.0, farH - rd.y) * 90.0) * sunAlign * 0.28;
-  float midRim  = exp(-max(0.0, midH - rd.y) * 110.0) * sunAlign * 0.22;
-  float nearRim = exp(-max(0.0, nearH - rd.y) * 140.0) * sunAlign * 0.16;
+  float farRim  = exp(-max(0.0, farH - rd.y) * 90.0) * sunAlign * 0.34;
+  float midRim  = exp(-max(0.0, midH - rd.y) * 110.0) * sunAlign * 0.26;
+  float nearRim = exp(-max(0.0, nearH - rd.y) * 140.0) * sunAlign * 0.18;
 
   float farValley  = exp(-max(0.0, rd.y - (midH - 0.004)) * 38.0);
   float midValley  = exp(-max(0.0, rd.y - (nearH - 0.004)) * 45.0);
   float nearDepth  = clamp((nearH - rd.y) * 4.5, 0.0, 1.0);
 
-  vec3 farCol  = mix(horizHdr * 0.40, horizHdr * 0.74, clamp(farValley * 0.65 + farRim, 0.0, 1.0));
-  vec3 midCol  = mix(horizHdr * 0.15, horizHdr * 0.42, clamp(midValley * 0.55 + midRim, 0.0, 1.0));
+  vec3 farCol  = mix(horizHdr * 0.40, horizHdr * 0.76, clamp(farValley * 0.65 + farRim, 0.0, 1.0));
+  vec3 midCol  = mix(horizHdr * 0.15, horizHdr * 0.44, clamp(midValley * 0.55 + midRim, 0.0, 1.0));
   vec3 nearCol = mix(horizHdr * (0.095 + nearRim), horizHdr * 0.038, nearDepth);
 
   hdr = mix(hdr, farCol,  farMask);
@@ -294,26 +427,28 @@ void main() {
   hdr = mix(hdr, nearCol, nearMask);
   float groundAmt = max(farMask, max(midMask, nearMask));
 
-  // Cinema Auto-Exposure + AgX Filmic Tone Mapping (output is already display-encoded sRGB!)
+  // 4) Add Volumetric Crepuscular Rays & Optical Glare IN FRONT of mountain silhouettes!
+  hdr += sun.aerialRaysGlare;
+
+  // Cinema Auto-Exposure + AgX Filmic Tone Mapping
   float dayExp = smoothstep(-0.14, 0.25, sunDir.y);
   float exposure = mix(2.85, 1.08, dayExp);
   vec3 srgb = agxToneMap(hdr * exposure);
 
-  // Subtle anamorphic lens vignette
   float vig = 1.0 - dot(ndc * vec2(0.52, 0.62), ndc * vec2(0.52, 0.62)) * 0.20;
   srgb *= clamp(vig, 0.80, 1.0);
 
   // --- STAGGERED PIXEL-LEVEL PURE-ASCII MATRIX ---
-  // Half-cell vertical brick stagger on odd columns breaks up horizontal scanlines completely
-  // while preserving crisp, readable real ASCII glyphs at 4x Zoom!
   float colIdx = floor(frag.x / uCellPx.x);
   float stagger = (uZoom < 1.5 && uCellPx.x <= 5.5) ? (mod(colIdx, 2.0) * 0.5) : 0.0;
   vec2 cellUv = fract(vec2(frag.x / uCellPx.x, frag.y / uCellPx.y + stagger));
 
   float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
-  float skyPos = 1.0 + clamp(lum, 0.0, 0.999) * 9.0;
+  // Solar core & corona smoothly climb to the densest luminous ASCII glyphs (#, &, W, M, @)!
+  float sunBoost = sun.coreMask * (1.0 - groundAmt);
+  float skyPos = 1.0 + clamp(lum, 0.0, 0.999) * 9.0 + sunBoost * 5.0;
   float gndPos = 9.0 + clamp(lum * 1.4 + nearMask * 0.45, 0.0, 0.999) * 6.0;
-  float glyphPos = mix(skyPos, gndPos, groundAmt);
+  float glyphPos = clamp(mix(skyPos, gndPos, groundAmt), 1.0, uGlyphCount - 1.001);
 
   float g0 = floor(glyphPos);
   float g1 = min(uGlyphCount - 1.0, g0 + 1.0);
@@ -330,7 +465,7 @@ void main() {
   vec3 fgCell = min(srgb * (1.0 + depth * 0.42) + vec3(0.014 * depth), vec3(1.0));
   vec3 finalRgb = mix(bgCell, fgCell, stroke);
 
-  // Triangular Interleaved Gradient Noise (1 LSB 8-bit debanding — zero sky gradient steps!)
+  // Triangular IGN 1-LSB 8-bit debanding
   float dither = triangularIGN(gl_FragCoord.xy) / 255.0;
   finalRgb = clamp(finalRgb + vec3(dither), 0.0, 1.0);
 
@@ -364,6 +499,7 @@ export class SkyDomeLab {
   private uCellPx: WebGLUniformLocation | null;
   private uAsciiDepth: WebGLUniformLocation | null;
   private uZoom: WebGLUniformLocation | null;
+  private uGodRays: WebGLUniformLocation | null;
   private uYaw: WebGLUniformLocation | null;
   private uPitch: WebGLUniformLocation | null;
   private uAtlas: WebGLUniformLocation | null;
@@ -373,8 +509,8 @@ export class SkyDomeLab {
   private running = false;
   private lastTs = 0;
   private elapsed = 0;
-  private yaw = 1.44;
-  private pitch = 0.13;
+  private yaw = 1.18;
+  private pitch = 0.14;
 
   private dragging = false;
   private lastPx = 0;
@@ -384,11 +520,12 @@ export class SkyDomeLab {
   private onUpdate?: (s: SkyDomeState) => void;
 
   public state: SkyDomeState = {
-    timeOfDay: 6.18,
+    timeOfDay: 6.45, // Sun just clearing the eastern mountain ridge with volumetric god rays
     timeSpeed: 0.35,
     season: 0,
     density: 'pixel',
     zoom: 1,
+    godRays: true,
     phaseLabel: 'SUNRISE',
     fps: 60,
   };
@@ -415,12 +552,32 @@ export class SkyDomeLab {
     this.uCellPx = gl.getUniformLocation(this.program, 'uCellPx');
     this.uAsciiDepth = gl.getUniformLocation(this.program, 'uAsciiDepth');
     this.uZoom = gl.getUniformLocation(this.program, 'uZoom');
+    this.uGodRays = gl.getUniformLocation(this.program, 'uGodRays');
     this.uYaw = gl.getUniformLocation(this.program, 'uYaw');
     this.uPitch = gl.getUniformLocation(this.program, 'uPitch');
     this.uAtlas = gl.getUniformLocation(this.program, 'uAtlas');
     this.uGlyphCount = gl.getUniformLocation(this.program, 'uGlyphCount');
 
     this.bindPointerLook();
+    this.lookAtSun();
+  }
+
+  private getSunDir(): [number, number, number] {
+    const hourAngle = ((this.state.timeOfDay - 6.0) / 24.0) * Math.PI * 2;
+    const s = this.state.season;
+    const decl = s === 0 ? 0.02 : s === 1 ? 0.17 : s === 2 ? -0.02 : -0.17;
+    const arc = s === 0 ? 0.88 : s === 1 ? 0.98 : s === 2 ? 0.82 : 0.64;
+    const sx = Math.cos(hourAngle) * 0.92;
+    const sy = Math.sin(hourAngle) * arc + decl;
+    const sz = 0.38;
+    const len = Math.hypot(sx, sy, sz) || 1;
+    return [sx / len, sy / len, sz / len];
+  }
+
+  public lookAtSun(): void {
+    const [sx, sy, sz] = this.getSunDir();
+    this.yaw = Math.atan2(sx, sz);
+    this.pitch = Math.max(0.05, Math.min(1.25, Math.asin(Math.max(-1, Math.min(1, sy)))));
   }
 
   private compileShader(type: number, src: string): WebGLShader {
@@ -516,12 +673,8 @@ export class SkyDomeLab {
   public setTimePreset(hours: number): void {
     this.state.timeOfDay = ((hours % 24) + 24) % 24;
     this.state.phaseLabel = getSkyPhaseLabel(this.state.timeOfDay);
-    if (hours >= 4.5 && hours <= 8.0) {
-      this.yaw = 1.44;
-      this.pitch = 0.13;
-    } else if (hours >= 16.5 && hours <= 20.0) {
-      this.yaw = -1.44;
-      this.pitch = 0.13;
+    if (hours >= 5.2 && hours <= 19.2) {
+      this.lookAtSun();
     }
     this.onUpdate?.(this.state);
   }
@@ -596,6 +749,7 @@ export class SkyDomeLab {
     gl.uniform2f(this.uCellPx, cellW, cellH);
     gl.uniform1f(this.uAsciiDepth, asciiDepth);
     gl.uniform1f(this.uZoom, this.state.zoom);
+    gl.uniform1f(this.uGodRays, this.state.godRays ? 1.0 : 0.0);
     gl.uniform1f(this.uYaw, this.yaw);
     gl.uniform1f(this.uPitch, this.pitch);
     gl.uniform1i(this.uAtlas, 0);

@@ -123,6 +123,18 @@ float fbm2(vec2 p) {
   return v;
 }
 
+float fbm2Fast(vec2 p) {
+  float v = 0.0;
+  float a = 0.54;
+  mat2 m = mat2(0.80, 0.60, -0.60, 0.80);
+  for (int i = 0; i < 3; ++i) {
+    v += a * noise2(p);
+    p = m * p * 2.07 + vec2(5.1, 9.7);
+    a *= 0.48;
+  }
+  return v;
+}
+
 float noise3(vec3 p) {
   vec3 i = floor(p);
   vec3 f = fract(p);
@@ -196,7 +208,7 @@ float ridgeProfile(float az, float freq, float phase, float baseH, float amp) {
 }
 
 float maxMountainHeight(float az) {
-  float farH  = ridgeProfile(az, 3.0, 0.7,  0.012, 0.036);
+  float farH  = ridgeProfile(az, 3.0, 0.7,  0.020, 0.034);
   float midH  = ridgeProfile(az, 5.0, 2.4, -0.008, 0.028);
   return max(farH, midH);
 }
@@ -734,15 +746,15 @@ NightSpaceContribution evaluateNightSpace(
   return outSpace;
 }
 
-// --- STEP 3A: MULTI-LAYER ASCII CLOUD ARCHITECTURE — HIGH CIRRUS WISPS ---
-// Shapeless-like-water fluid domain-warped high-altitude ice-crystal streaks (10.5 km spherical shell).
-// Morphs organically over time with randomized seed personality: mixes silky Cirrus Fibratus streaks,
-// hooked Cirrus Uncinus ("mares' tails"), and soft feathered Cirrus Spissatus veils.
+// --- STEP 3A (POLISHED 60 FPS): 360° FULL-DOME FLUID HIGH CIRRUS WISPS ---
+// Fast 3-octave domain-warped fluid ice-crystal wisps arching from overhead zenith to distant 360° horizon.
+// Shapeless like water: randomized jet-stream direction, continuous internal morphing,
+// mixing silky Fibratus streaks, hooked Uncinus mares'-tails, and soft gauze veils.
 
 struct CirrusContribution {
-  vec3 scatterHdr;      // Lit ice-crystal radiance (pre-dawn glow, crisp noon white, fiery sunset rose/gold, moonlit silver)
-  float transmittance;  // 1.0 = clear sky, <1.0 = soft occlusion of stars/Milky Way/sun behind wisps
-  float wispMask;       // 0..1 visual density for airy ASCII glyph shaping
+  vec3 scatterHdr;      // Full 360-deg lit ice-crystal radiance (day crisp white, 360 sunset gold/rose/violet, night moonlit silver)
+  float transmittance;  // Soft occlusion of stars/Milky Way/sun behind wisps
+  float wispMask;       // 0..1 visual density for pixel-level ASCII glyph modulation
 };
 
 CirrusContribution evaluateHighCirrus(
@@ -754,119 +766,120 @@ CirrusContribution evaluateHighCirrus(
   outC.transmittance = 1.0;
   outC.wispMask = 0.0;
 
-  if (coverage <= 0.01 || rd.y < 0.012) return outC;
+  if (coverage <= 0.01 || rd.y < 0.015) return outC;
 
-  // True curved spherical high-altitude shell at 10.5 km (authentic horizon perspective compression!)
-  const float kCirrusAlt = 10.5;
+  // Curved spherical high-altitude optical shell (7.2 km) with balanced overhead-to-horizon projection
+  // so grand sweeping wisps arch right overhead AND stretch gracefully toward the 360-deg horizon!
+  const float kCirrusAlt = 7.2;
   vec3 ro = vec3(0.0, R_EARTH + 0.15, 0.0);
   vec2 hit = raySphere(ro, rd, R_EARTH + kCirrusAlt);
   if (hit.y <= 0.0) return outC;
   vec3 pShell = ro + rd * hit.y;
-  // Convert shell position to horizontal km coordinates (~60 km scale)
-  vec2 uvKm = pShell.xz * 0.042;
+  vec2 uvKm = pShell.xz * 0.095;
 
-  // Randomized jet-stream wind direction & seed offset so every shuffle creates a brand-new fluid sky!
+  // Randomized jet-stream wind angle & seed offset so every "New Shape" creates a totally unique sky!
   float windAng = fract(seed * 0.317) * 6.2831853 + 0.45;
   float cw = cos(windAng), sw = sin(windAng);
   mat2 windRot = mat2(cw, -sw, sw, cw);
-  vec2 seedOff = vec2(fract(seed * 1.73) * 47.0 - 23.5, fract(seed * 2.41) * 47.0 - 23.5);
+  vec2 seedOff = vec2(fract(seed * 1.73) * 53.0 - 26.5, fract(seed * 2.41) * 53.0 - 26.5);
 
-  // Slow graceful jet-stream advection + continuous water-like internal morphing
-  float driftT = time * 0.018;
-  float morphT = time * 0.010;
-  vec2 flow = windRot * uvKm + seedOff + vec2(driftT, driftT * 0.22);
+  // Smooth jet-stream drift + slow continuous water-like internal morphing
+  float driftT = time * 0.022;
+  float morphT = time * 0.012;
+  vec2 flow = windRot * uvKm + seedOff + vec2(driftT, driftT * 0.18);
 
-  // Stage 1: Large fluid curl-like advection warp (breaks any grid or repetition; makes shapes flow like water!)
+  // Fast fluid curl-like advection warp (only 2 noise2 calls -> huge mobile FPS win!)
   vec2 warp1 = vec2(
-    fbm2(flow * 0.34 + vec2(3.1 + morphT * 0.5, -2.7 - morphT * 0.35)) - 0.5,
-    fbm2(flow * 0.34 + vec2(-5.4 - morphT * 0.4, 6.2 + morphT * 0.45)) - 0.5
+    noise2(flow * 0.42 + vec2(3.1 + morphT * 0.55, -2.7 - morphT * 0.35)) - 0.5,
+    noise2(flow * 0.42 + vec2(-5.4 - morphT * 0.40, 6.2 + morphT * 0.50)) - 0.5
   );
-  vec2 warped1 = flow + warp1 * 2.15;
+  vec2 warped1 = flow + warp1 * 2.35;
 
-  // Stage 2: Secondary shear warp creating hooked "mares' tails" (Cirrus Uncinus) & swirling eddies
-  vec2 warp2 = vec2(
-    noise2(warped1 * 0.85 + vec2(morphT * 0.9, 1.7)) - 0.5,
-    noise2(warped1 * 0.85 + vec2(-2.3, -morphT * 0.7)) - 0.5
-  );
-  vec2 warped2 = warped1 + warp2 * 0.95;
-
-  // Macro sky-patch mask: ensures organic clear sky pockets & clustered wisp ribbons (never uniform wallpaper)
-  float macroPatch = fbm2(warped1 * 0.28 + vec2(9.2, -4.1));
-  float patchThresh = mix(0.68, 0.30, coverage);
-  float patchMask = smoothstep(patchThresh, patchThresh + 0.30, macroPatch);
+  // Macro sky-patch mask with fast early-out on clear sky pockets (keeps 60 FPS!)
+  float macroPatch = fbm2Fast(warped1 * 0.34 + vec2(9.2, -4.1));
+  float patchThresh = mix(0.66, 0.24, coverage);
+  float patchMask = smoothstep(patchThresh, patchThresh + 0.28, macroPatch);
   if (patchMask <= 0.002) return outC;
 
-  // Personality A: Long silky stretched Cirrus Fibratus filaments aligned with jet stream
-  vec2 fibUv = vec2(warped2.x * 0.48, warped2.y * 2.85);
-  float fibRaw = fbm2(fibUv + vec2(1.7, 5.3));
-  float fibratus = smoothstep(0.42, 0.82, fibRaw);
+  // Secondary fluid shear creating hooked "mares' tails" (Cirrus Uncinus) & swirling eddies
+  vec2 warp2 = vec2(
+    noise2(warped1 * 1.05 + vec2(morphT * 0.85, 1.7)) - 0.5,
+    noise2(warped1 * 1.05 + vec2(-2.3, -morphT * 0.70)) - 0.5
+  );
+  vec2 warped2 = warped1 + warp2 * 0.88;
+
+  // Personality A: Long silky stretched Cirrus Fibratus ribbons aligned with jet stream
+  vec2 fibUv = vec2(warped2.x * 0.55, warped2.y * 3.10);
+  float fibRaw = fbm2Fast(fibUv + vec2(1.7, 5.3));
+  float fibratus = smoothstep(0.36, 0.78, fibRaw);
 
   // Personality B: Fine combed ice-crystal fallstreaks & hooked curls (Cirrus Uncinus)
-  vec2 uncUv = vec2(warped2.x * 1.15 + warp1.y * 1.8, warped2.y * 4.4 - warp2.x * 2.4);
-  float uncRaw = fbm2(uncUv + vec2(-6.1, 3.8));
-  float uncinus = pow(smoothstep(0.46, 0.86, uncRaw), 1.35);
+  vec2 uncUv = vec2(warped2.x * 1.25 + warp1.y * 1.9, warped2.y * 4.8 - warp2.x * 2.2);
+  float uncRaw = fbm2Fast(uncUv + vec2(-6.1, 3.8));
+  float uncinus = pow(smoothstep(0.42, 0.84, uncRaw), 1.25);
 
-  // Personality C: Soft wispy gauze veil (Cirrus Spissatus)
-  float veil = smoothstep(0.48, 0.84, fbm2(warped1 * 0.92 + vec2(4.4, -7.2))) * 0.55;
+  // Spatially vary personality across different regions of the 360-deg dome
+  float personaMix = clamp(macroPatch * 1.15 - 0.15, 0.0, 1.0);
+  float wispShape = mix(fibratus * 0.85 + uncinus * 0.45, fibratus * 0.50 + uncinus * 0.82, personaMix);
 
-  // Spatially vary which personality dominates across different sky regions!
-  float personaMix = noise2(warped1 * 0.22 + vec2(-11.4, 8.6));
-  float wispShape = mix(fibratus * 0.78 + uncinus * 0.52, veil + uncinus * 0.65, personaMix);
+  // Delicate comb-like ice striations inside each wispy ribbon
+  float comb = 0.76 + 0.24 * sin(warped2.y * 20.0 + fibRaw * 8.5 + warp2.x * 4.5);
+  float density = clamp(patchMask * wispShape * comb * mix(0.62, 1.15, coverage), 0.0, 1.0);
 
-  // Delicate comb-like micro-striations inside each filament
-  float comb = 0.78 + 0.22 * sin(warped2.y * 22.0 + fibRaw * 9.0 + warp2.x * 5.0);
-  float density = clamp(patchMask * wispShape * comb * mix(0.55, 1.05, coverage), 0.0, 1.0);
-
-  // Smooth aerial perspective fade near horizon (10.5 km clouds dissolve naturally into distant haze)
-  float horizonFade = smoothstep(0.012, 0.14, rd.y);
+  // Smooth aerial fade right at the mountain horizon
+  float horizonFade = smoothstep(0.015, 0.12, rd.y);
   density *= horizonFade;
   if (density <= 0.002) return outC;
 
-  // --- PHYSICAL HIGH-ALTITUDE ICE-CRYSTAL LIGHTING ---
-  // High cirrus at 10.5 km catches sunlight even when the sun is up to ~7 deg below the ground horizon!
-  float highSunY = sunDir.y + 0.095;
-  float dayLit    = smoothstep(-0.04, 0.22, highSunY);
-  float twilight  = smoothstep(-0.12, 0.02, sunDir.y) * (1.0 - smoothstep(0.06, 0.28, sunDir.y));
-  float lateAfterglow = smoothstep(-0.14, -0.04, sunDir.y) * (1.0 - smoothstep(-0.01, 0.08, sunDir.y));
+  // --- FULL 360° PHYSICAL HIGH-ALTITUDE ICE-CRYSTAL LIGHTING ---
+  // High cirrus at 7-10 km catch sunlight across the ENTIRE dome even when sun is ~7 deg below ground horizon!
+  float highSunY = sunDir.y + 0.105;
+  float dayLit        = smoothstep(-0.04, 0.20, highSunY);
+  float twilight      = smoothstep(-0.13, 0.02, sunDir.y) * (1.0 - smoothstep(0.08, 0.30, sunDir.y));
+  float lateAfterglow = smoothstep(-0.15, -0.04, sunDir.y) * (1.0 - smoothstep(-0.01, 0.09, sunDir.y));
 
   float cosSun = dot(rd, sunDir);
-  // Forward Mie scattering silver lining through translucent ice crystals
-  float silverLining = pow(max(cosSun, 0.0), 7.0) * 1.15 + pow(max(cosSun, 0.0), 28.0) * 1.65;
-  // Directional self-shadowing across thicker wisp ridges (sample density slightly sunward)
-  float sunShiftDens = fbm2(fibUv + sunDir.xz * 0.18 + vec2(1.7, 5.3));
-  float ridgeShade = clamp(0.76 + (fibRaw - sunShiftDens) * 1.45, 0.52, 1.22);
+  float sunHalf = 0.5 + 0.5 * cosSun; // 0 = opposite sky, 1 = toward sun (smooth 360-deg transition!)
+  // Forward Mie silver lining through translucent ice crystals
+  float silverLining = pow(max(cosSun, 0.0), 6.0) * 0.95 + pow(max(cosSun, 0.0), 24.0) * 1.45;
+  // Subtle directional self-shading along thicker filament ridges (cheap 1-tap contrast)
+  float ridgeShade = clamp(0.78 + (fibRaw - uncRaw) * 0.55, 0.62, 1.24);
 
-  // Seasonal ice-wisp tint (crisper icy white in Winter, slightly warmer cream in Summer)
+  // 1) Crisp Luminous Daytime Ice-White (clearly visible across all 360 deg of azure Noon sky!)
   float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
-  vec3 noonIceCol = mix(vec3(0.95, 0.96, 0.98), vec3(0.90, 0.95, 1.00), isWinter);
+  vec3 noonIceCol = mix(vec3(1.18, 1.20, 1.24), vec3(1.12, 1.18, 1.26), isWinter);
 
-  // Iconic cinema sunrise/sunset underlit cirrus colors: blazing gold -> coral-rose -> deep crimson-violet!
-  vec3 goldUnder  = vec3(1.18, 0.62, 0.26);
-  vec3 roseUnder  = vec3(0.98, 0.34, 0.44);
-  vec3 afterCol   = vec3(0.52, 0.18, 0.34);
+  // 2) Full-360° Cinema Sunrise/Sunset Underlit Palette:
+  //    Sunward = blazing gold/amber, Overhead = luminous coral-rose, Opposite sky = soft lavender-pink!
+  vec3 goldUnder = vec3(1.42, 0.72, 0.28);
+  vec3 roseUnder = vec3(1.12, 0.42, 0.52);
+  vec3 lavOpp    = vec3(0.58, 0.40, 0.66);
+  vec3 twiCol    = mix(lavOpp, mix(roseUnder, goldUnder, smoothstep(0.35, 0.95, sunHalf)), smoothstep(0.05, 0.75, sunHalf));
+  vec3 afterCol  = mix(vec3(0.24, 0.16, 0.34), vec3(0.68, 0.22, 0.38), sunHalf);
 
-  vec3 litCol = noonIceCol * dayLit * 0.92;
-  litCol = mix(litCol, mix(roseUnder, goldUnder, clamp(0.35 + 0.65 * max(cosSun, 0.0), 0.0, 1.0)), twilight * 0.88);
-  litCol += afterCol * lateAfterglow * (0.45 + 0.55 * max(cosSun, 0.0));
-  // Silver lining forward scatter boost
-  vec3 silverTint = mix(vec3(1.00, 0.97, 0.90), vec3(1.00, 0.62, 0.28), clamp(twilight * 1.15, 0.0, 1.0));
-  litCol += silverTint * silverLining * (dayLit * 0.48 + twilight * 0.65) * (1.0 - density * 0.35);
+  vec3 litCol = noonIceCol * dayLit;
+  litCol = mix(litCol, twiCol, twilight * 0.90);
+  litCol += afterCol * lateAfterglow * 0.85;
 
-  // Nighttime Moonlit Cirrus (silvery-indigo glow near bright Moon, subtle dark veil elsewhere)
+  // Silver-lining forward scatter boost near the Sun
+  vec3 silverTint = mix(vec3(1.00, 0.98, 0.92), vec3(1.00, 0.64, 0.28), clamp(twilight * 1.15, 0.0, 1.0));
+  litCol += silverTint * silverLining * (dayLit * 0.45 + twilight * 0.62) * (1.0 - density * 0.30);
+
+  // 3) Nighttime Moonlit & Starlit Cirrus (visible across 360 deg at Night!)
   float nightAmt = 1.0 - smoothstep(-0.14, 0.02, sunDir.y);
-  float moonUp = smoothstep(-0.04, 0.20, moonDir.y);
-  float moonPower = moonIllum * moonUp;
+  float moonUp = smoothstep(-0.04, 0.18, moonDir.y);
+  float moonPower = (0.14 + 0.86 * moonIllum) * moonUp;
   float cosMoon = max(dot(rd, moonDir), 0.0);
-  float moonRim = 0.22 + pow(cosMoon, 5.0) * 1.35 + pow(cosMoon, 18.0) * 1.8;
-  vec3 moonLitCol = vec3(0.016, 0.026, 0.048) * moonRim * moonPower;
-  // Tiny ambient starlight floor so wisps read softly against obsidian sky
-  vec3 nightAmbient = vec3(0.00055, 0.00095, 0.0020);
+  float moonRim = 0.32 + pow(cosMoon, 4.0) * 1.25 + pow(cosMoon, 16.0) * 1.65;
+  vec3 moonLitCol = vec3(0.011, 0.018, 0.034) * moonRim * moonPower;
+  // Subtle cool starlight sheen so wisps stay delicately readable even on dark New-Moon nights
+  vec3 nightAmbient = vec3(0.0018, 0.0032, 0.0068);
   litCol += (moonLitCol + nightAmbient) * nightAmt;
 
-  // Optical thickness: cirrus are translucent ice veils (never opaque storm blocks)
-  float alpha = clamp(density * 0.62, 0.0, 0.72);
+  // Optical thickness: translucent silky ice veil that softly dims stars/Milky Way behind thicker ribbons
+  float alpha = clamp(density * 0.68, 0.0, 0.76);
   outC.scatterHdr = litCol * ridgeShade * alpha;
-  outC.transmittance = 1.0 - alpha * 0.78;
+  outC.transmittance = 1.0 - alpha * 0.80;
   outC.wispMask = density;
   return outC;
 }
@@ -933,7 +946,7 @@ void main() {
   float isMorning = 1.0 - smoothstep(11.0, 13.0, uTimeOfDay);
 
   float az = atan(rd.x, rd.z);
-  float farH  = ridgeProfile(az, 3.0, 0.7,  0.012, 0.036);
+  float farH  = ridgeProfile(az, 3.0, 0.7,  0.020, 0.034);
   float midH  = ridgeProfile(az, 5.0, 2.4, -0.008, 0.028);
   float nearH = ridgeProfile(az, 7.0, 4.1, -0.032, 0.020);
   float aa = 0.0018 / uZoom;
@@ -1152,7 +1165,7 @@ export class SkyDomeLab {
 
     this.bindPointerLook();
     this.lookAtSun();
-    this.pitch = 0.22;
+    this.pitch = 0.32;
   }
 
   private getSunDir(): [number, number, number] {

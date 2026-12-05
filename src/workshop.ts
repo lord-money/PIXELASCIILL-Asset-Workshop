@@ -20,6 +20,7 @@ const timeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button
 const speedBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-speed]'));
 const seasonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-season]'));
 const densityBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-density]'));
+const zoomBtn = document.querySelector<HTMLButtonElement>('#zoomBtn');
 
 const sky = new SkyDomeLab(canvas, (s) => {
   if (statusChip) {
@@ -51,9 +52,16 @@ seasonBtns.forEach((btn) => {
 
 densityBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    sky.state.density = (btn.dataset.density as AsciiDensity) || 'cinema';
+    sky.state.density = (btn.dataset.density as AsciiDensity) || 'pixel';
     densityBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
+});
+
+zoomBtn?.addEventListener('click', () => {
+  const next = sky.state.zoom === 1 ? 4 : 1;
+  sky.state.zoom = next;
+  zoomBtn.classList.toggle('active', next === 4);
+  zoomBtn.textContent = next === 4 ? 'Zoom 1x' : 'Zoom 4x';
 });
 
 sky.start();

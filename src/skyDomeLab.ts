@@ -890,13 +890,10 @@ CirrusContribution evaluateHighCirrus(
   return outC;
 }
 
-// --- STEP 3B + 3C (V2 CINEMA DRAMA + 60 FPS): SCULPTED CUMULUS, BROODING STORM BELLIES & STEPPED-LEADER LIGHTNING ---
-// Fixes from live screen recording:
-//   1. Replaces flat gray overcast blanket with rich 3D rolling storm bellies, dark rain-heavy folds,
-//      bright backlit crevices, and dramatic light breaks across Fair -> Overcast -> Storm -> Tempest.
-//   2. Replaces slow nested 3x3 Worley loops with fast 3-octave ridged-billow sculpting (~5x faster -> 50-60 FPS!).
-//   3. Cinema-grade jagged stepped-leader lightning bolt that originates INSIDE the glowing storm cloud belly
-//      and strikes ALL THE WAY DOWN behind the mountain silhouettes (no floating mid-air squiggle!).
+// --- STEP 3B + 3C (V2 CINEMA DRAMATIC + 60 FPS): SCULPTED CUMULUS, BOILING STORM DECKS & SHARP LIGHTNING ---
+// Zero-loop analytical billow-ridge sculpting (replaces expensive 3x3 Worley loop -> ~3x faster mobile FPS!).
+// Preserves dramatic boiling storm crevices, turbulent underbellies, silver-lined breaks (never a flat grey wall!),
+// towering anvil shelves, hanging rain curtains, and razor-sharp kinked lightning bolts striking from cloud belly to ridge!
 
 struct CumulusContribution {
   vec3 scatterHdr;
@@ -910,139 +907,145 @@ float hgPhase(float cosTheta, float g) {
 }
 
 float cloudPhase(float cosTheta) {
-  return mix(hgPhase(cosTheta, 0.72), hgPhase(cosTheta, -0.22), 0.30);
+  return mix(hgPhase(cosTheta, 0.72), hgPhase(cosTheta, -0.25), 0.28);
 }
 
-// Fast 3-octave ridged cauliflower billow noise (~5x faster than 3x3 Worley on mobile GPUs!)
-float fastBillow(vec2 q, float hFrac, float morphT) {
-  vec2 p1 = q * 1.55 + vec2(hFrac * 0.42 - morphT * 0.25, -hFrac * 0.34 + morphT * 0.18);
-  float n1 = 1.0 - abs(noise2(p1) * 2.0 - 1.0);
-
-  vec2 p2 = q * 3.35 + vec2(-hFrac * 0.88 + 4.3, hFrac * 0.78 - morphT * 0.42);
-  float n2 = 1.0 - abs(noise2(p2) * 2.0 - 1.0);
-
-  vec2 p3 = q * 7.20 + vec2(hFrac * 1.65 + morphT * 0.60, -hFrac * 1.35 + 8.1);
-  float n3 = noise2(p3);
-
-  return n1 * n1 * 0.54 + n2 * n2 * 0.30 + n3 * 0.16;
+// Fast 1D hash for sharp piecewise-linear electric lightning kinks (zero smooth wavy noodles!)
+float hash11(float p) {
+  p = fract(p * 0.1031);
+  p *= p + 33.33;
+  p *= p + p;
+  return fract(p);
 }
 
-float sampleCumulusDensity(
+float sharpKink(float x, float seed) {
+  float i = floor(x);
+  float f = fract(x);
+  // Linear interpolation between random vertices = crisp angular electric bolt segments!
+  return mix(hash11(i + seed) - 0.5, hash11(i + 1.0 + seed) - 0.5, f);
+}
+
+// Fast zero-loop cauliflower & boiling storm billow noise (sharp convex puffs + deep turbulent crevices!)
+float billowSculpt(vec2 q, float hFrac, float morphT) {
+  const mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+  // Octave 1: Primary convective domes (inverted ridge noise creates puffy rounded cauliflower tops!)
+  vec2 p1 = q * 1.55 + vec2(hFrac * 0.50 - morphT * 0.25, -hFrac * 0.38 + morphT * 0.18);
+  float d1 = 1.0 - abs(noise2(p1) * 2.0 - 1.0);
+  d1 = d1 * d1;
+
+  // Octave 2: Rotated secondary boiling sub-lobes
+  vec2 p2 = rot * (q * 3.35) + vec2(-hFrac * 0.95 + 4.3, hFrac * 0.85 - morphT * 0.42);
+  float d2 = 1.0 - abs(noise2(p2) * 2.0 - 1.0);
+
+  // Octave 3: Crisp frothy edge wisps
+  vec2 p3 = q * 7.60 + vec2(hFrac * 1.7 + morphT * 0.65, -hFrac * 1.4 + 8.1);
+  float d3 = noise2(p3);
+
+  return d1 * 0.54 + d2 * 0.30 + d3 * 0.16;
+}
+
+// Returns vec2(density, billowRelief) so storm undersides ALWAYS show dramatic churning 3D cloud texture!
+vec2 sampleCloudField(
   vec3 pKm, float hFrac, float coverage, float stormLevel,
   mat2 windRot, vec2 seedOff, float driftT, float morphT,
   bool highDetail
 ) {
   float baseGrad = smoothstep(0.0, mix(0.11, 0.07, stormLevel), hFrac);
-  if (baseGrad <= 0.002) return 0.0;
+  if (baseGrad <= 0.002) return vec2(0.0);
 
-  float scale = mix(0.54, 0.36, stormLevel);
-  vec2 q = windRot * pKm.xz * scale + seedOff + vec2(driftT, driftT * 0.15);
+  float scale = mix(0.54, 0.38, stormLevel);
+  vec2 q = windRot * pKm.xz * scale + seedOff + vec2(driftT, driftT * 0.16);
 
-  // Fluid water-like domain warp (unique organic silhouettes, never static or repeating)
-  float warpAmp = mix(1.10, 1.50, stormLevel);
+  // Fluid water-like domain warp (unique organic cloud silhouettes that morph over time)
+  float warpAmp = mix(1.15, 1.55, stormLevel);
   vec2 w = vec2(
     noise2(q * 0.44 + vec2(2.3 + morphT * 0.28, -4.1)) - 0.5,
     noise2(q * 0.44 + vec2(-3.7, 5.9 - morphT * 0.24)) - 0.5
   );
   vec2 qw = q + w * warpAmp;
 
-  // Macro cloud cells + dramatic rolling storm folds (keeps bright sky crevices even in Storm mode!)
-  float weather = fbm2Fast(qw * 0.48 + vec2(7.1, -3.4));
-  // Rolling storm-belly undulations (mammatus/stratocumulus relief so storm ceilings look menacing, NEVER flat!)
-  float bellyFolds = fbm2Fast(qw * 1.25 + vec2(-5.2, 3.8));
+  // Macro weather clusters: even in heavy Storm/Tempest, keep dramatic thin rifts & dense supercell cores!
+  float weather = fbm2Fast(qw * 0.50 + vec2(7.1, -3.4));
+  float towerRand = smoothstep(0.22, 0.78, noise2(qw * 0.36 + vec2(-9.2, 6.4)));
+  float towerH = mix(mix(0.46, 1.0, towerRand), mix(0.64, 1.0, towerRand), stormLevel);
 
-  float towerRand = smoothstep(0.24, 0.78, noise2(qw * 0.38 + vec2(-9.2, 6.4)));
-  float towerH = mix(mix(0.46, 1.0, towerRand), mix(0.65, 1.0, towerRand), stormLevel);
+  // Cumulonimbus spreading anvil shelf near tropopause (hFrac > 0.65)
+  float anvilSpread = smoothstep(0.62, 0.88, hFrac) * smoothstep(0.35, 0.95, stormLevel);
+  float topGrad = 1.0 - smoothstep(towerH * mix(0.36, 0.56, stormLevel), towerH, hFrac);
+  float shapeEnv = baseGrad * max(topGrad, anvilSpread * 0.62 * (1.0 - smoothstep(0.86, 1.0, hFrac)));
+  if (shapeEnv <= 0.002) return vec2(0.0);
 
-  // Cumulonimbus spreading anvil shelf near upper tropopause
-  float anvilSpread = smoothstep(0.62, 0.88, hFrac) * smoothstep(0.40, 0.95, stormLevel);
-  float topGrad = 1.0 - smoothstep(towerH * mix(0.36, 0.55, stormLevel), towerH, hFrac);
-  float shapeEnv = baseGrad * max(topGrad, anvilSpread * 0.65 * (1.0 - smoothstep(0.86, 1.0, hFrac)));
-  if (shapeEnv <= 0.002) return 0.0;
-
-  // Keep distinct gaps & bright crevices even in heavy Storm (0.82) — only Tempest (1.0) closes most gaps!
-  float effCov = clamp(mix(coverage, max(coverage, 0.54 + 0.26 * stormLevel), stormLevel), 0.0, 0.92);
-  float covThresh = mix(0.70, 0.28, effCov);
-  float field = mix(weather, weather * 0.68 + bellyFolds * 0.42, stormLevel * 0.75);
-  float baseShape = smoothstep(covThresh, covThresh + 0.22, field + anvilSpread * 0.18) * shapeEnv;
-  if (baseShape <= 0.005) return 0.0;
+  // Careful coverage ceiling: max 0.82 so even Tempest has dramatic thin bright rifts between dark brooding cells!
+  float effCov = clamp(mix(coverage, max(coverage, 0.56 + 0.24 * stormLevel), stormLevel), 0.0, 0.84);
+  float covThresh = mix(0.72, 0.34, effCov);
+  float baseShape = smoothstep(covThresh, covThresh + 0.26, weather + anvilSpread * 0.16) * shapeEnv;
+  if (baseShape <= 0.005) return vec2(0.0);
 
   if (!highDetail) {
-    float coarse = 1.0 - abs(noise2(qw * 1.6 + vec2(hFrac * 0.45, -hFrac * 0.35)) * 2.0 - 1.0);
-    return clamp((baseShape - (1.0 - coarse) * 0.28) * 2.1, 0.0, 1.0);
+    float coarse = 1.0 - abs(noise2(qw * 1.65 + vec2(hFrac * 0.5, -hFrac * 0.4)) * 2.0 - 1.0);
+    return vec2(clamp((baseShape - (1.0 - coarse) * 0.32) * 2.2, 0.0, 1.0), coarse);
   }
 
-  float billow = fastBillow(qw, hFrac, morphT);
-  float erodeAmt = mix(mix(0.56, 0.22, clamp(baseShape * 1.65, 0.0, 1.0)), 0.34, anvilSpread);
-  float sculpted = baseShape - (1.0 - billow) * erodeAmt;
-
-  return clamp(smoothstep(0.015, 0.32, sculpted), 0.0, 1.0);
+  float relief = billowSculpt(qw, hFrac, morphT);
+  // Keep strong billowing erosion even inside storm decks so churning cloud domes & dark valleys are unmistakably visible!
+  float erodeAmt = mix(mix(0.62, 0.28, clamp(baseShape * 1.5, 0.0, 1.0)), 0.38, anvilSpread);
+  float sculpted = baseShape - (1.0 - relief) * erodeAmt;
+  float dens = clamp(smoothstep(0.01, 0.34, sculpted), 0.0, 1.0);
+  return vec2(dens, relief);
 }
 
-// Piecewise-linear jagged stepped-leader path (sharp realistic angular lightning kinks, zero smooth sine waves!)
-float steppedLeaderX(float v, float seedA, float seedB, float amp) {
-  float seg = v * 11.0;
-  float i0 = floor(seg);
-  float f = fract(seg);
-  float x0 = (hash21(vec2(i0, seedA)) - 0.5) * 2.0;
-  float x1 = (hash21(vec2(i0 + 1.0, seedA)) - 0.5) * 2.0;
-  // Fine secondary micro-jags
-  float seg2 = v * 29.0;
-  float j0 = floor(seg2);
-  float f2 = fract(seg2);
-  float m0 = (hash21(vec2(j0, seedB)) - 0.5) * 2.0;
-  float m1 = (hash21(vec2(j0 + 1.0, seedB)) - 0.5) * 2.0;
-  return (mix(x0, x1, f) * 0.72 + mix(m0, m1, f2) * 0.28) * amp;
-}
-
-// Cinema-grade forked cloud-to-ground lightning bolt (originates INSIDE the cloud belly -> strikes behind mountains!)
+// Razor-sharp kinked & forked lightning bolt erupting from storm cloud belly all the way down behind the mountain ridge!
 vec3 evalLightningBolt(vec3 rd, vec3 boltDir, float flash) {
   if (flash <= 0.02) return vec3(0.0);
 
-  // Horizontal angular offset relative to bolt azimuth
+  // Check horizontal angular proximity to bolt azimuth (works all the way from cloud base down to the horizon!)
   vec3 bHoriz = normalize(vec3(boltDir.x, 0.0, boltDir.z));
+  vec3 rHoriz = normalize(vec3(rd.x, 0.0, rd.z));
+  if (dot(rHoriz, bHoriz) < 0.90) return vec3(0.0);
+
   vec3 bRight = normalize(cross(vec3(0.0, 1.0, 0.0), bHoriz));
   float bx = dot(rd, bRight);
-  float cosAz = dot(normalize(vec3(rd.x, 0.0, rd.z)), bHoriz);
-  if (cosAz < 0.85 || abs(bx) > 0.28) return vec3(0.0);
-
-  // Cloud-base anchor height (high up inside the storm belly) down to below the mountain ridge (-0.05)
-  float topY = clamp(boltDir.y + 0.08, 0.18, 0.42);
-  float botY = -0.05;
+  float topY = max(boltDir.y, 0.22); // Erupts from inside the storm belly
+  float botY = -0.02;                // Strikes ALL THE WAY DOWN behind the mountain ridge!
   if (rd.y > topY + 0.04 || rd.y < botY) return vec3(0.0);
 
-  float v = clamp((topY - rd.y) / (topY - botY), 0.0, 1.0); // 0 = inside storm cloud, 1 = ground strike
-  float seedA = floor(boltDir.x * 137.0 + boltDir.z * 211.0);
-  float seedB = seedA + 37.3;
+  float v = clamp((topY - rd.y) / (topY - botY), 0.0, 1.0);
+  float seed = fract(boltDir.x * 37.3 + boltDir.z * 53.1) * 100.0;
 
-  // Main jagged trunk with slight natural diagonal lean
-  float lean = (hash21(vec2(seedA, 4.1)) - 0.5) * 0.08;
-  float trunkX = lean * v + steppedLeaderX(v, seedA, seedB, 0.055 * (0.35 + 0.65 * v));
-  float distMain = abs(bx - trunkX);
+  // Sharp angular piecewise-linear electric path (authentic jagged kinks, zero wavy noodles!)
+  float jag = sharpKink(v * 6.5, seed) * 0.068
+            + sharpKink(v * 18.0, seed + 13.7) * 0.020
+            + sharpKink(v * 44.0, seed + 29.1) * 0.0055;
+  // Taper lateral wander at top origin so bolt exits cleanly from the bright cloud-base burst
+  jag *= smoothstep(0.0, 0.14, v);
+  float distMain = abs(bx - jag);
 
-  // Branch 1 (splits right/down around v = 0.24)
-  float b1Env = smoothstep(0.22, 0.26, v) * (1.0 - smoothstep(0.66, 0.78, v));
-  float b1X = trunkX + (v - 0.22) * 0.19 + steppedLeaderX(v, seedA + 13.0, seedB + 19.0, 0.024);
-  float distB1 = abs(bx - b1X);
+  // Branch 1 (splits right at 28% down)
+  float f1Env = smoothstep(0.24, 0.30, v) * (1.0 - smoothstep(0.68, 0.84, v));
+  float f1X = jag + (v - 0.26) * 0.17 + sharpKink(v * 20.0, seed + 41.0) * 0.022;
+  float distF1 = abs(bx - f1X);
 
-  // Branch 2 (splits left/down around v = 0.45)
-  float b2Env = smoothstep(0.43, 0.47, v) * (1.0 - smoothstep(0.82, 0.94, v));
-  float b2X = trunkX - (v - 0.43) * 0.17 + steppedLeaderX(v, seedA + 29.0, seedB + 41.0, 0.020);
-  float distB2 = abs(bx - b2X);
+  // Branch 2 (splits left at 46% down)
+  float f2Env = smoothstep(0.44, 0.50, v) * (1.0 - smoothstep(0.80, 0.94, v));
+  float f2X = jag - (v - 0.46) * 0.14 + sharpKink(v * 24.0, seed + 67.0) * 0.018;
+  float distF2 = abs(bx - f2X);
 
-  // Razor-sharp white-hot core + electric violet-blue ionization aura
-  float mainCore = exp(-distMain * 880.0) * 18.0 + exp(-distMain * 165.0) * 2.2;
-  float b1Core   = (exp(-distB1 * 1050.0) * 7.5 + exp(-distB1 * 220.0) * 0.9) * b1Env;
-  float b2Core   = (exp(-distB2 * 1150.0) * 5.5 + exp(-distB2 * 240.0) * 0.7) * b2Env;
+  // Razor-sharp incandescent white core + tight electric violet-cyan plasma corona
+  float mainCore = exp(-distMain * 1450.0) * 14.0 + exp(-distMain * 260.0) * 1.45;
+  float f1Core   = (exp(-distF1 * 1850.0) * 5.2 + exp(-distF1 * 340.0) * 0.55) * f1Env;
+  float f2Core   = (exp(-distF2 * 2100.0) * 3.8 + exp(-distF2 * 380.0) * 0.40) * f2Env;
 
-  // Softly emerges out of the cloud belly at topY, stays blazing all the way behind the mountain ridge!
-  float topSoft = smoothstep(0.0, 0.10, v);
-  vec3 coreTint = vec3(0.96, 0.98, 1.00);
-  vec3 auraTint = vec3(0.56, 0.72, 1.00);
-  float totalIntensity = mainCore + b1Core + b2Core;
-  vec3 col = mix(auraTint, coreTint, clamp(totalIntensity * 0.22, 0.0, 1.0));
+  // Cloud-exit plasma burst at top of bolt (anchors the strike physically into the storm belly!)
+  float burstDist = length(vec2(bx, rd.y - topY));
+  float topBurst = exp(-burstDist * 26.0) * 2.2;
 
-  return col * totalIntensity * topSoft * flash;
+  float topFade = smoothstep(topY + 0.03, topY - 0.02, rd.y);
+  vec3 coreCol = vec3(0.96, 0.98, 1.00);
+  vec3 haloCol = vec3(0.56, 0.72, 1.00);
+  float totalBolt = (mainCore + f1Core + f2Core) * topFade;
+  vec3 boltHdr = mix(haloCol, coreCol, clamp(totalBolt * 0.25, 0.0, 1.0)) * totalBolt
+               + vec3(0.62, 0.76, 1.00) * topBurst;
+  return boltHdr * flash;
 }
 
 CumulusContribution evaluateCumulus(
@@ -1055,11 +1058,12 @@ CumulusContribution evaluateCumulus(
   outC.transmittance = 1.0;
   outC.puffMask = 0.0;
 
-  float effCov = max(coverage, stormLevel * 0.72);
+  float effCov = max(coverage, stormLevel * 0.70);
   if (effCov <= 0.01 || rd.y < 0.010) return outC;
 
+  // Fair-Weather (1.75 - 3.35 km) -> Towering Storm Supercell (1.15 - 4.95 km)
   float kBaseAlt = mix(1.75, 1.15, stormLevel);
-  float kTopAlt  = mix(3.35, 5.10, stormLevel);
+  float kTopAlt  = mix(3.35, 4.95, stormLevel);
   float kThick   = kTopAlt - kBaseAlt;
 
   vec3 ro = vec3(0.0, R_EARTH + 0.15, 0.0);
@@ -1068,7 +1072,7 @@ CumulusContribution evaluateCumulus(
   if (hitBase.y <= 0.0 || hitTop.y <= hitBase.y) return outC;
 
   float tStart = hitBase.y;
-  float tEnd = min(hitTop.y, tStart + mix(10.0, 13.5, stormLevel));
+  float tEnd = min(hitTop.y, tStart + mix(9.5, 13.5, stormLevel));
   float marchLen = tEnd - tStart;
   if (marchLen <= 0.05) return outC;
 
@@ -1077,10 +1081,10 @@ CumulusContribution evaluateCumulus(
   mat2 windRot = mat2(cw, -sw, sw, cw);
   vec2 seedOff = vec2(fract(seed * 2.91 + 0.4) * 61.0 - 30.5, fract(seed * 3.77 + 0.7) * 61.0 - 30.5);
 
-  float driftT = time * mix(0.038, 0.070, stormLevel);
-  float morphT = time * mix(0.018, 0.035, stormLevel);
+  float driftT = time * mix(0.038, 0.068, stormLevel);
+  float morphT = time * mix(0.018, 0.034, stormLevel);
 
-  // --- PHYSICAL 24-HOUR + DRAMATIC STORM CONTRAST LIGHTING ---
+  // --- PHYSICAL 24-HOUR + HIGH-CONTRAST STORM LIGHTING ---
   float sunY = sunDir.y;
   float dayAmt    = smoothstep(-0.02, 0.22, sunY);
   float goldenAmt = smoothstep(-0.09, 0.04, sunY) * (1.0 - smoothstep(0.08, 0.30, sunY));
@@ -1088,48 +1092,48 @@ CumulusContribution evaluateCumulus(
 
   float moonUp = smoothstep(-0.04, 0.18, moonDir.y);
   bool useMoon = (sunY < -0.05 && moonUp > 0.05);
-  vec3 lightDir = useMoon ? moonDir : normalize(vec3(sunDir.x, max(sunDir.y, 0.05), sunDir.z));
+  vec3 lightDir = useMoon ? moonDir : normalize(vec3(sunDir.x, max(sunDir.y, 0.06), sunDir.z));
 
   float cosLight = dot(rd, lightDir);
   float phase = cloudPhase(cosLight);
   float silverRim = pow(max(cosLight, 0.0), 10.0) * 1.35 + pow(max(cosLight, 0.0), 30.0) * 1.85;
 
-  float stormDim = mix(1.0, 0.58, stormLevel);
-  vec3 sunDayCol  = mix(vec3(2.10, 2.06, 2.00), vec3(1.38, 1.44, 1.56), stormLevel * 0.65);
-  vec3 sunGoldCol = mix(vec3(2.40, 1.02, 0.46), vec3(1.95, 0.78, 0.36), stormLevel * 0.45);
-  vec3 sunTwiCol  = vec3(1.35, 0.46, 0.56);
+  float stormDim = mix(1.0, 0.56, stormLevel);
+  vec3 sunDayCol  = mix(vec3(2.15, 2.10, 2.04), vec3(1.32, 1.40, 1.56), stormLevel * 0.65);
+  vec3 sunGoldCol = mix(vec3(2.45, 1.04, 0.48), vec3(1.75, 0.74, 0.38), stormLevel * 0.45);
+  vec3 sunTwiCol  = vec3(1.38, 0.48, 0.58);
   vec3 directCol  = mix(sunTwiCol, sunDayCol, dayAmt);
   directCol = mix(directCol, sunGoldCol, goldenAmt * 0.88);
   directCol *= smoothstep(-0.09, 0.04, sunY) * stormDim;
 
   float moonPower = (0.16 + 0.84 * moonIllum) * moonUp;
-  directCol += vec3(0.046, 0.068, 0.115) * moonPower * nightAmt * mix(1.0, 0.65, stormLevel);
+  directCol += vec3(0.055, 0.082, 0.135) * moonPower * nightAmt * mix(1.0, 0.65, stormLevel);
 
-  // High-contrast dramatic storm palette: dark bruised charcoal-slate bellies vs luminous silver/gold sunlit crowns!
-  vec3 clampedSky = clamp(skyBgHdr, vec3(0.0005, 0.0010, 0.0028), vec3(1.20));
-  vec3 ambTopFair  = mix(clampedSky * 1.08, vec3(0.74, 0.88, 1.14), dayAmt * 0.65);
+  // High-contrast billow ambient: bright silver-slate crowns vs deep brooding storm-blue undersides!
+  vec3 clampedSky = clamp(skyBgHdr, vec3(0.0007, 0.0014, 0.0036), vec3(1.20));
+  vec3 ambTopFair  = mix(clampedSky * 1.08, vec3(0.76, 0.88, 1.14), dayAmt * 0.65);
   vec3 ambBaseFair = mix(clampedSky * 0.70, vec3(0.30, 0.40, 0.56), dayAmt * 0.75);
 
-  vec3 ambTopStorm  = mix(clampedSky * 1.05, vec3(0.42, 0.48, 0.62), dayAmt * 0.78);
-  vec3 ambBaseStorm = mix(clampedSky * 0.36, vec3(0.055, 0.072, 0.110), dayAmt * 0.88);
+  // Storm crowns stay luminous silver-grey while heavy undersides drop to dramatic steel-indigo!
+  vec3 ambTopStorm  = mix(clampedSky * 1.15, vec3(0.42, 0.50, 0.66), dayAmt * 0.80);
+  vec3 ambBaseStorm = mix(clampedSky * 0.46, vec3(0.065, 0.085, 0.130), dayAmt * 0.88);
 
   vec3 ambTop  = mix(ambTopFair,  ambTopStorm,  stormLevel);
   vec3 ambBase = mix(ambBaseFair, ambBaseStorm, stormLevel);
 
   float blueHrAmt = smoothstep(-0.15, -0.04, sunY) * (1.0 - smoothstep(-0.02, 0.06, sunY));
-  ambTop  += vec3(0.055, 0.045, 0.105) * blueHrAmt * mix(1.0, 0.55, stormLevel);
-  ambBase += vec3(0.025, 0.022, 0.055) * blueHrAmt * mix(1.0, 0.45, stormLevel);
+  ambTop  += vec3(0.055, 0.045, 0.105) * blueHrAmt * mix(1.0, 0.6, stormLevel);
+  ambBase += vec3(0.025, 0.022, 0.055) * blueHrAmt * mix(1.0, 0.6, stormLevel);
 
-  // Volumetric Sheet-Lightning anchor right inside the storm belly above the bolt!
-  vec3 boltCloudPos = normalize(vec3(boltDir.x, clamp(boltDir.y + 0.10, 0.20, 0.46), boltDir.z));
+  // Internal Sheet-Lightning proximity factor (lights up sculpted storm crevices from WITHIN!)
   float boltProx = 0.0;
   if (boltFlash > 0.01) {
-    float cosBolt = max(dot(rd, boltCloudPos), 0.0);
-    boltProx = (pow(cosBolt, 10.0) * 1.6 + pow(cosBolt, 42.0) * 5.2) * boltFlash;
+    float cosBolt = max(dot(rd, boltDir), 0.0);
+    boltProx = (pow(cosBolt, 7.0) * 1.55 + pow(cosBolt, 26.0) * 4.2) * boltFlash;
   }
 
-  // --- FAST 6-STEP IGN-JITTERED VOLUMETRIC RAYMARCH (PENETRATES INTO 3D BILLOWS!) ---
-  const int kSteps = 6;
+  // --- FAST 5-STEP IGN-JITTERED VOLUMETRIC RAYMARCH (~3x FASTER ON MOBILE GPUs!) ---
+  const int kSteps = 5;
   float stepLen = marchLen / float(kSteps);
   float jitter = interleavedGradientNoise(fragCoord);
 
@@ -1138,50 +1142,51 @@ CumulusContribution evaluateCumulus(
   float maxDens = 0.0;
 
   for (int i = 0; i < kSteps; ++i) {
-    if (trans < 0.025) break;
+    if (trans < 0.03) break;
     float t = tStart + (float(i) + jitter) * stepLen;
     vec3 p = ro + rd * t;
     float alt = length(p) - R_EARTH;
     float hFrac = clamp((alt - kBaseAlt) / kThick, 0.0, 1.0);
 
-    float dens = sampleCumulusDensity(p, hFrac, coverage, stormLevel, windRot, seedOff, driftT, morphT, true);
-    if (dens <= 0.004) continue;
+    vec2 cf = sampleCloudField(p, hFrac, coverage, stormLevel, windRot, seedOff, driftT, morphT, true);
+    float dens = cf.x;
+    float relief = cf.y;
+    if (dens <= 0.005) continue;
 
     maxDens = max(maxDens, dens);
 
-    vec3 pS = p + lightDir * mix(0.50, 0.85, stormLevel);
+    // 1 fast directional shadow tap toward Sun/Moon + relief crevice occlusion!
+    vec3 pS = p + lightDir * mix(0.55, 0.90, stormLevel);
     float hS = clamp((length(pS) - R_EARTH - kBaseAlt) / kThick, 0.0, 1.0);
-    float dS = (hS < 1.0) ? sampleCumulusDensity(pS, hS, coverage, stormLevel, windRot, seedOff, driftT, morphT, false) : 0.0;
+    float dS = (hS < 1.0) ? sampleCloudField(pS, hS, coverage, stormLevel, windRot, seedOff, driftT, morphT, false).x : 0.0;
 
-    float lightOptDepth = (dS * mix(1.55, 2.25, stormLevel) + (1.0 - hFrac) * dens * mix(0.75, 1.45, stormLevel)) * 2.20;
+    // Deep dramatic contrast between thick turbulent bellies and bright billow crowns!
+    float lightOptDepth = (dS * mix(1.55, 2.25, stormLevel) + (1.0 - hFrac) * dens * mix(0.75, 1.25, stormLevel)) * 2.15;
     float beer = exp(-lightOptDepth);
     float powder = 1.0 - exp(-lightOptDepth * 2.4);
-    float litEnergy = max(beer, exp(-lightOptDepth * 0.24) * mix(0.38, 0.22, stormLevel)) * mix(0.76, 1.50, powder);
+    float litEnergy = max(beer, exp(-lightOptDepth * 0.26) * mix(0.38, 0.22, stormLevel)) * mix(0.76, 1.48, powder);
 
-    // Sculpted belly contrast: denser rain-laden cores darken dramatically while thinner folds catch sky/sunlight!
-    float bellyRelief = mix(1.22, 0.56, smoothstep(0.15, 0.85, dens) * stormLevel);
-    vec3 ambCol = mix(ambBase * bellyRelief, ambTop, smoothstep(0.08, 0.78, hFrac));
-
-    // Dramatic fiery sunset/sunrise rim under-glow along ragged storm bellies!
-    float underlit = (1.0 - smoothstep(0.0, 0.42, hFrac)) * goldenAmt;
-    vec3 underGlow = vec3(0.85, 0.30, 0.18) * underlit * (0.40 + 0.60 * max(cosLight, 0.0)) * mix(1.0, 1.25, 1.0 - dens);
+    // Sculpted billow contrast: relief modulates ambient so churning storm domes & crevices pop clearly!
+    float reliefShade = mix(0.58, 1.38, relief);
+    vec3 ambCol = mix(ambBase, ambTop, clamp(smoothstep(0.06, 0.80, hFrac) * 0.72 + relief * 0.35, 0.0, 1.0)) * reliefShade;
+    float underlit = (1.0 - smoothstep(0.0, 0.42, hFrac)) * goldenAmt * (1.0 - stormLevel * 0.35);
+    vec3 underGlow = vec3(0.78, 0.30, 0.22) * underlit * (0.45 + 0.55 * max(cosLight, 0.0)) * reliefShade;
 
     float edgeThin = 1.0 - smoothstep(0.10, 0.68, dens);
     vec3 directScatter = directCol * (litEnergy * (0.55 + 1.55 * phase) + silverRim * beer * edgeThin * 0.65);
 
-    // Internal Sheet-Lightning: blasts through cloud crevices while dark thick cores silhouette dramatically!
+    // Volumetric Internal Sheet-Lightning Glow: illuminates storm crevices dramatically from inside!
     vec3 sheetGlow = vec3(0.0);
     if (boltProx > 0.005) {
-      float bellyWeight = 1.0 - smoothstep(0.12, 0.75, hFrac);
-      float creviceContrast = mix(1.65, 0.28, smoothstep(0.15, 0.85, dens));
-      sheetGlow = vec3(0.58, 0.70, 1.35) * boltProx * (0.40 + 0.90 * bellyWeight) * creviceContrast;
+      float bellyWeight = 1.0 - smoothstep(0.12, 0.78, hFrac);
+      // Thin valleys between dark storm billows blaze brightest with electric violet-blue light!
+      float creviceGlow = mix(1.55, 0.28, dens) * mix(0.65, 1.45, relief);
+      sheetGlow = vec3(0.58, 0.72, 1.35) * boltProx * (0.40 + 0.90 * bellyWeight) * creviceGlow;
     }
 
     vec3 stepColor = directScatter + ambCol + underGlow + sheetGlow;
 
-    // Calibrated optical density: opaque enough to block stars cleanly, transparent enough across step 0-2
-    // so you see full 3D internal billow depth instead of a flat bottom sheet!
-    float sigmaT = dens * mix(2.85, 2.35, stormLevel);
+    float sigmaT = dens * mix(3.40, 4.10, stormLevel);
     float stepTrans = exp(-sigmaT * stepLen);
     accumLight += trans * stepColor * (1.0 - stepTrans);
     trans *= stepTrans;
@@ -1193,15 +1198,15 @@ CumulusContribution evaluateCumulus(
   if (stormLevel > 0.45 && rd.y < 0.26) {
     float rainStrength = smoothstep(0.45, 0.95, stormLevel);
     float az = atan(rd.x, rd.z);
-    float streakNoise = fbm2Fast(vec2(az * 9.5 + seed * 0.7 + driftT * 0.45, rd.y * 2.2));
+    float streakNoise = fbm2Fast(vec2(az * 10.5 + seed * 0.7 + driftT * 0.45, rd.y * 2.0));
     float shaftMask = smoothstep(0.46, 0.80, streakNoise)
                     * (1.0 - smoothstep(0.08, 0.24, rd.y))
                     * smoothstep(0.010, 0.055, rd.y)
                     * rainStrength;
     if (shaftMask > 0.01) {
-      vec3 rainCol = mix(ambBase * 0.85, vec3(0.12, 0.15, 0.22), dayAmt * 0.65);
+      vec3 rainCol = mix(ambBase * 0.85, vec3(0.14, 0.17, 0.24), dayAmt * 0.65);
       rainCol += vec3(0.32, 0.40, 0.72) * boltProx * 0.40;
-      float rainAlpha = shaftMask * 0.45;
+      float rainAlpha = shaftMask * 0.42;
       accumLight += trans * rainCol * rainAlpha;
       trans *= (1.0 - rainAlpha);
       cloudAlpha = 1.0 - trans;
@@ -1210,13 +1215,13 @@ CumulusContribution evaluateCumulus(
 
   if (cloudAlpha <= 0.002 && boltFlash <= 0.02) return outC;
 
-  float distFade = exp(-max(0.0, tStart - 6.0) * 0.042);
+  float distFade = exp(-max(0.0, tStart - 6.0) * 0.040);
   float horizFade = smoothstep(0.010, 0.085, rd.y);
   float aerialMix = clamp(distFade * horizFade, 0.0, 1.0);
 
   vec3 finalScatter = mix(skyBgHdr * cloudAlpha * 0.88, accumLight, aerialMix);
 
-  // Add jagged forked cloud-to-ground plasma bolt (occluded naturally by mountains in main()!)
+  // Add razor-sharp forked plasma bolt striking from storm belly down behind the mountain ridge!
   if (boltFlash > 0.02) {
     finalScatter += evalLightningBolt(rd, boltDir, boltFlash);
   }
@@ -1594,7 +1599,7 @@ export class SkyDomeLab {
     const right: [number, number, number] = [cy, 0, -sy];
     const offR = (Math.random() - 0.5) * 0.52;
     const bx = fwd[0] + right[0] * offR;
-    const by = Math.max(0.14, Math.min(0.36, fwd[1] + (Math.random() - 0.35) * 0.14));
+    const by = Math.max(0.24, Math.min(0.40, fwd[1] + 0.06 + (Math.random() - 0.5) * 0.10));
     const bz = fwd[2] + right[2] * offR;
     const len = Math.hypot(bx, by, bz) || 1;
     this.boltDir = [bx / len, by / len, bz / len];

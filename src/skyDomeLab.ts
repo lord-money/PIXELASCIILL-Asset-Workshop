@@ -247,23 +247,23 @@ vec3 computePhysicalSkyHDR(vec3 rd, vec3 sunDir, vec3 moonDir, float moonIllum, 
   float beltArch = exp(-pow((up - 0.075) / 0.07, 2.0)) * pow(antiSun, 2.0) * twiAmt;
   hdr += vec3(0.36, 0.12, 0.20) * beltArch;
 
-  // Deep Night physical airglow + Phase-Driven Moonlight Rayleigh Scattering!
-  // Full Moon casts a cool silver-cobalt atmospheric scatter; New Moon leaves the night sky ultra-dark!
+  // Deep Night physical airglow + Subtle Phase-Driven Moonlight Rayleigh Scattering
+  // Keeps Deep Night truly dark, velvety obsidian-navy so the Moon & upcoming Stars pop like a 4K film!
   float nightAmt = 1.0 - smoothstep(-0.16, 0.02, sunDir.y);
   float moonUp = smoothstep(-0.04, 0.22, moonDir.y);
   float moonPower = moonIllum * moonUp;
   float moonCos = max(dot(viewRd, moonDir), 0.0);
 
-  vec3 nightZenith = mix(vec3(0.0035, 0.0068, 0.020), vec3(0.0020, 0.0046, 0.015), isWinter);
-  vec3 nightHorizon = vec3(0.014, 0.028, 0.056);
+  vec3 nightZenith = mix(vec3(0.0007, 0.0014, 0.0048), vec3(0.0004, 0.0009, 0.0034), isWinter);
+  vec3 nightHorizon = vec3(0.0036, 0.0074, 0.0165);
 
-  // Subtle moonlight dome lift (scales smoothly from New Moon -> Full Moon)
-  vec3 moonRayleigh = mix(vec3(0.024, 0.042, 0.078), vec3(0.008, 0.016, 0.036), pow(up, 0.55));
-  vec3 moonScatter = vec3(0.032, 0.048, 0.078) * pow(moonCos, 3.0) * (0.4 + 0.6 * (1.0 - up));
+  // Subtle moonlight dome lift (cool silver-indigo glow near horizon & moonward cone, never daytime blue!)
+  vec3 moonRayleigh = mix(vec3(0.0048, 0.0092, 0.0195), vec3(0.0014, 0.0032, 0.0082), pow(up, 0.52));
+  vec3 moonScatter = vec3(0.0085, 0.0135, 0.0240) * pow(moonCos, 6.0) * (0.45 + 0.55 * (1.0 - up));
 
-  vec3 nightSky = mix(nightHorizon, nightZenith, pow(up, 0.48));
-  nightSky += (moonRayleigh + moonScatter) * moonPower * 0.85;
-  nightSky += vec3(0.006, 0.018, 0.024) * exp(-pow((up - 0.045) / 0.08, 2.0));
+  vec3 nightSky = mix(nightHorizon, nightZenith, pow(up, 0.46));
+  nightSky += (moonRayleigh + moonScatter) * moonPower;
+  nightSky += vec3(0.0012, 0.0036, 0.0052) * exp(-pow((up - 0.045) / 0.08, 2.0));
   hdr += nightSky * nightAmt;
 
   return max(hdr, vec3(0.0));
@@ -406,10 +406,10 @@ MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, f
   float dx = dot(delta, moonRight);
   float dy = dot(delta, moonUp);
 
-  // Physical atmospheric extinction at low elevation (silvery ivory overhead -> warm harvest amber at moonrise)
-  vec3 atmoTint = mix(vec3(0.94, 0.96, 1.00), vec3(1.00, 0.64, 0.34), horizonLow * 0.82);
+  // Physical atmospheric extinction: silvery ivory overhead -> rich warm harvest amber/copper at Moonrise
+  float moonriseWarm = 1.0 - smoothstep(0.0, 0.30, moonDir.y);
+  vec3 atmoTint = mix(vec3(0.95, 0.97, 1.00), vec3(1.00, 0.56, 0.24), pow(moonriseWarm, 1.2) * 0.88);
 
-  // Fade lunar corona/halo subtly during bright daylight (the disc itself can still peek faintly in blue sky!)
   float nightFade = 1.0 - smoothstep(-0.04, 0.20, sunDir.y);
 
   // 1) 3D Spherical Lunar Disc (Only computed inside the lunar radius!)
@@ -420,91 +420,77 @@ MoonContribution evaluateMoon(vec3 rd, vec3 moonDir, vec3 sunDir, float phase, f
     vec2 p2 = vec2(dx, dy) / moonRadius;
     float r2 = dot(p2, p2);
     float nz = sqrt(max(0.0, 1.0 - min(r2, 1.0)));
-    // Surface normal in Moon-local tangent space (X=right, Y=up, Z=toward viewer)
     vec3 nLocal = normalize(vec3(p2.x, p2.y, nz));
 
-    // Phase-driven sunlight vector in Moon-local space:
-    // phase=0 (New): sun behind moon (0, 0, -1)
-    // phase=0.25 (First Quarter): sun from right (+1, 0.14, 0)
-    // phase=0.50 (Full): sun from viewer (0, 0.08, +1)
-    // phase=0.75 (Last Quarter): sun from left (-1, 0.14, 0)
     float pAng = phase * 6.2831853;
     vec3 lLocal = normalize(vec3(sin(pAng), 0.14 * sin(pAng * 0.5), -cos(pAng)));
 
-    // Procedural Lunar Geography (3D spherical coordinates -> zero pole seams!)
-    // Slight libration rotation so classic dark Maria sit naturally on the upper-left & center-right
-    vec3 surfP = vec3(nLocal.x * 1.0 + 0.15, nLocal.y * 1.0 - 0.10, nLocal.z);
+    vec3 surfP = vec3(nLocal.x + 0.15, nLocal.y - 0.10, nLocal.z);
     float macroMaria = fbm3(surfP * 2.35 + vec3(1.4, -0.8, 2.2));
     float midDetail  = fbm3(surfP * 6.80 + vec3(-3.1, 4.2, 1.7));
-    float fineCraters = noise3(surfP * 18.5 + vec3(7.3, -2.4, 5.1));
+    float fineCraters = noise3(surfP * 19.0 + vec3(7.3, -2.4, 5.1));
 
-    // Dark basaltic seas (Mare Imbrium / Serenitatis / Tranquillitatis) vs bright dusty highlands
-    float mariaMask = smoothstep(0.46, 0.64, macroMaria + (midDetail - 0.5) * 0.24);
+    // Crisp, recognizable dark basaltic Maria vs luminous highlands (never washed out at Full Moon!)
+    float mariaMask = smoothstep(0.45, 0.62, macroMaria + (midDetail - 0.5) * 0.26);
 
-    // Subtle Tycho-like southern bright impact crater + ejecta rays
     vec3 tychoDir = normalize(vec3(0.18, -0.56, 0.81));
     float tychoDist = acos(clamp(dot(nLocal, tychoDir), -1.0, 1.0));
-    float tychoRim = exp(-pow((tychoDist - 0.095) / 0.028, 2.0)) * 0.26;
-    float tychoRays = exp(-tychoDist * 3.8) * pow(0.5 + 0.5 * sin(atan(nLocal.y - tychoDir.y, nLocal.x - tychoDir.x) * 7.0), 4.0) * 0.16;
+    float tychoRim = exp(-pow((tychoDist - 0.095) / 0.026, 2.0)) * 0.24;
+    float tychoRays = exp(-tychoDist * 3.8) * pow(0.5 + 0.5 * sin(atan(nLocal.y - tychoDir.y, nLocal.x - tychoDir.x) * 7.0), 4.0) * 0.14;
 
-    // Crater micro-normal perturbation along the terminator (makes crescents & half moons pop in 3D!)
-    float craterBump = (fineCraters - 0.5) * 0.34 + (midDetail - 0.5) * 0.22;
+    float craterBump = (fineCraters - 0.5) * 0.36 + (midDetail - 0.5) * 0.24;
     vec3 bumpedN = normalize(nLocal + vec3(
-      (noise3(surfP * 16.0 + vec3(0.15, 0.0, 0.0)) - fineCraters) * 0.42,
-      (noise3(surfP * 16.0 + vec3(0.0, 0.15, 0.0)) - fineCraters) * 0.42,
+      (noise3(surfP * 16.0 + vec3(0.15, 0.0, 0.0)) - fineCraters) * 0.45,
+      (noise3(surfP * 16.0 + vec3(0.0, 0.15, 0.0)) - fineCraters) * 0.45,
       0.0
     ));
 
-    // Lunar albedo: dark slate-basalt maria (0.34) vs silvery-ivory highlands (0.94)
-    vec3 mariaCol    = vec3(0.32, 0.33, 0.36);
+    vec3 mariaCol    = vec3(0.24, 0.25, 0.29);
     vec3 highlandCol = vec3(0.88, 0.87, 0.84);
-    vec3 albedo = mix(highlandCol, mariaCol, mariaMask * 0.82);
-    albedo += vec3(tychoRim + tychoRays) + vec3(craterBump * 0.14);
-    albedo = clamp(albedo, 0.16, 1.0);
+    vec3 albedo = mix(highlandCol, mariaCol, mariaMask * 0.88);
+    albedo += vec3(tychoRim + tychoRays) + vec3(craterBump * 0.16);
+    albedo = clamp(albedo, 0.14, 1.0);
 
-    // Lommel-Seeliger lunar regolith reflectance (physically authentic flat brightness across Full Moon,
-    // crisp sculpted crater contrast right along the crescent/quarter terminator!)
     float ndl = max(dot(bumpedN, lLocal), 0.0);
     float ndv = max(nLocal.z, 0.05);
     float lommel = ndl / (ndl + ndv * 0.52 + 0.001);
-    // Soft terminator roll-off so shadow edge looks telescopic, not jagged
     float termSoft = smoothstep(-0.04, 0.10, dot(nLocal, lLocal));
-    float oppositionSurge = 1.0 + 0.28 * pow(moonIllum, 4.0);
-    float litIntensity = lommel * termSoft * 1.85 * oppositionSurge;
+    // Calibrated opposition surge so Full Moon stays rich & textured under AgX!
+    float oppositionSurge = 1.0 + 0.14 * pow(moonIllum, 4.0);
+    float litIntensity = lommel * termSoft * 1.18 * oppositionSurge;
 
-    // Subtle cool-blue Earthshine (Da Vinci Glow) illuminating the dark hemisphere on thin crescents!
-    float earthshineAmt = (1.0 - moonIllum) * (0.35 + 0.65 * nightFade);
-    vec3 earthshine = albedo * vec3(0.022, 0.036, 0.062) * earthshineAmt;
+    // Subtle cool-blue Earthshine (Da Vinci Glow) — gently reveals the dark limb without looking grey
+    float earthshineAmt = (1.0 - moonIllum) * (0.25 + 0.75 * nightFade);
+    vec3 earthshine = albedo * vec3(0.0045, 0.0075, 0.0135) * earthshineAmt;
 
-    // Final lunar surface radiance (scales gracefully with day/night exposure)
-    float dayDim = mix(1.0, 0.42, 1.0 - nightFade);
-    vec3 moonSurface = (albedo * litIntensity * 1.45 * atmoTint + earthshine) * dayDim;
+    float dayDim = mix(1.0, 0.45, 1.0 - nightFade);
+    vec3 moonSurface = (albedo * litIntensity * 0.92 * atmoTint + earthshine) * dayDim;
 
-    // Slight crisp limb softening
     float limb = smoothstep(0.0, 0.18, nz);
     outMoon.discAndHalo += moonSurface * (0.86 + 0.14 * limb) * discMask * moonVis;
     outMoon.discMask = discMask * moonVis;
     outMoon.glyphBoost = clamp(discMask * (0.45 + 0.55 * litIntensity), 0.0, 1.0) * moonVis;
   }
 
-  // 2) Silver-Blue Lunar Corona & Atmospheric Mie Glow (proportional to phase illumination!)
-  float coronaPower = (0.06 + 0.94 * moonIllum) * moonVis * (0.15 + 0.85 * nightFade);
-  float innerHalo = exp(-max(0.0, ang - moonRadius * 0.92) * 32.0) * 0.52;
-  float outerHalo = exp(-ang * 7.8) * 0.11;
-  vec3 coronaTint = mix(vec3(0.68, 0.80, 1.00), vec3(1.00, 0.66, 0.36), horizonLow * 0.78);
-  outMoon.discAndHalo += coronaTint * (innerHalo + outerHalo) * coronaPower * (1.0 - discMask * 0.85);
+  // 2) Tight, Silky Lunar Corona & Atmospheric Mie Glow (scaled cleanly for dark midnight skies!)
+  float coronaPower = (0.04 + 0.96 * moonIllum) * moonVis * (0.12 + 0.88 * nightFade);
+  float innerHalo = exp(-max(0.0, ang - moonRadius * 0.94) * 44.0) * 0.16;
+  float outerHalo = exp(-ang * 10.5) * 0.024;
+  vec3 coronaTint = mix(vec3(0.68, 0.80, 1.00), vec3(1.00, 0.58, 0.26), pow(moonriseWarm, 1.2) * 0.82);
+  outMoon.discAndHalo += coronaTint * (innerHalo + outerHalo) * coronaPower * (1.0 - discMask * 0.88);
 
-  // 3) Subtle 22-Degree Ice-Crystal Atmospheric Lunar Halo (crispest in Winter / humid nights!)
-  if (haloEnabled > 0.5 && moonIllum > 0.18 && nightFade > 0.25) {
+  // 3) Ethereal Whisper-Faint 22-Degree Ice-Crystal Halo (delicate & photographic, never a thick hoop!)
+  if (haloEnabled > 0.5 && moonIllum > 0.20 && nightFade > 0.30) {
     float isWinter = 1.0 - smoothstep(0.0, 1.0, abs(season - 3.0));
-    float haloAng = 0.285; // ~16-22 deg cinema-framed ring
+    float haloAng = 0.295;
     float ringDist = ang - haloAng;
-    // Sharp inner edge, softly feathered outer edge (real hexagonal ice crystal refraction!)
-    float ringProfile = exp(-pow(ringDist / (ringDist < 0.0 ? 0.011 : 0.028), 2.0));
-    // Subtle prismatic warmth on inner edge, icy blue on outer edge
-    vec3 ringCol = mix(vec3(0.86, 0.78, 0.72), vec3(0.62, 0.78, 1.00), smoothstep(-0.014, 0.022, ringDist));
-    float haloStrength = (0.036 + 0.030 * isWinter) * moonIllum * nightFade * moonVis * (1.0 - horizonLow * 0.55);
-    outMoon.discAndHalo += ringCol * ringProfile * haloStrength;
+    float ringProfile = exp(-pow(ringDist / (ringDist < 0.0 ? 0.008 : 0.024), 2.0));
+    // Subtle organic ice-wisp variation around the ring circumference so it feels atmospheric, not geometric
+    float ringTheta = atan(dy, dx);
+    float wisp = 0.68 + 0.20 * sin(ringTheta * 3.0 + 0.8) + 0.12 * cos(ringTheta * 7.0 - 1.4);
+    vec3 ringCol = mix(vec3(0.84, 0.76, 0.72), vec3(0.58, 0.74, 0.98), smoothstep(-0.010, 0.018, ringDist));
+    float haloStrength = (0.0042 + 0.0045 * isWinter) * moonIllum * nightFade * moonVis * (1.0 - horizonLow * 0.65);
+    outMoon.discAndHalo += ringCol * ringProfile * wisp * haloStrength;
   }
 
   return outMoon;
@@ -591,8 +577,7 @@ void main() {
 
   if (groundAmt < 0.999) {
     hdr = computePhysicalSkyHDR(rd, sunDir, moonDir, moonIllum, uSeason, isMorning);
-    // Dark lunar hemisphere subtly occludes the background night sky
-    hdr *= (1.0 - moon.discMask * 0.88);
+    // The Moon sits behind Earth's atmosphere (so its dark hemisphere blends naturally with foreground sky scatter)
     hdr += sun.discAndCorona + sun.skyGodRays + moon.discAndHalo;
   } else {
     hdr = vec3(0.0);
@@ -629,7 +614,7 @@ void main() {
   hdr += sun.ridgeBloom;
 
   float dayExp = smoothstep(-0.14, 0.25, sunDir.y);
-  float exposure = mix(2.75, 1.06, dayExp);
+  float exposure = mix(1.95, 1.06, dayExp);
   vec3 srgb = agxToneMap(hdr * exposure);
 
   float vig = 1.0 - dot(ndc * vec2(0.52, 0.62), ndc * vec2(0.52, 0.62)) * 0.20;

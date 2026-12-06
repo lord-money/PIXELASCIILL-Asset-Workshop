@@ -264,7 +264,7 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     branchCount++;
 
     const stepL = order === 0 ? 0.058 : order === 1 ? 0.064 : order === 2 ? 0.072 : 0.082;
-    const ptSize = order === 0 ? 0.165 : order === 1 ? 0.120 : order === 2 ? 0.072 : 0.044;
+    const ptSize = order === 0 ? 0.165 : order === 1 ? 0.118 : order === 2 ? 0.068 : 0.036;
     const stepC = order === 0 ? 0.056 : order === 1 ? 0.062 : 0.070;
     const isSapling = g.age === 'sapling';
 
@@ -387,7 +387,7 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
               r = 0.62; gr = 0.56; bCol = 0.42;
               glyphId = 8; // '*' pale resinous birch wart
             } else {
-              r = 0.27 * n; gr = 0.15 * n; bCol = 0.095 * n;
+              r = (order === 3 ? 0.36 : 0.29) * n; gr = (order === 3 ? 0.25 : 0.18) * n; bCol = (order === 3 ? 0.14 : 0.11) * n;
               glyphId = order === 3 ? 7 : (Math.abs(dy) < 0.45 ? 10 : 1);
             }
           }
@@ -405,10 +405,11 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
   // 2. EXACT BOTANICAL ORGAN GENERATORS PORTED DIRECTLY FROM silverBirchBotanyLab.ts!
   // ===========================================================================
 
-  // 2A. Sculpted 3D Doubly-Serrated Diamond-Ovate Acuminate Silver Birch Leaf (with petiole & pale midrib!)
+  // 2A. Sculpted 3D Doubly-Serrated Diamond-Ovate Acuminate Silver Birch Leaf (with petiole, pale midrib & 3D volume normals!)
   const emitTreeBirchLeaf = (
     ox: number, oy: number, oz: number,
     dx: number, dy: number, dz: number,
+    crownNx: number, crownNy: number, crownNz: number,
     leafLen: number,
     flex: number,
     lightMix: number,
@@ -421,11 +422,17 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     const rx = frame.u[0], ry = frame.u[1], rz = frame.u[2];
     const ux = frame.v[0], uy = frame.v[1], uz = frame.v[2];
 
-    const petLen = leafLen * 0.28;
-    // Slender petiole point
+    // Blend local blade normal with outward crown-dome normal for rich, sculpted 3D light/shadow volume!
+    const [lnx, lny, lnz] = normalize3(
+      ux * 0.42 + crownNx * 0.58,
+      uy * 0.42 + crownNy * 0.58,
+      uz * 0.42 + crownNz * 0.58
+    );
+
+    const petLen = leafLen * 0.26;
     pushPt(
       ox + fx * (petLen * 0.5), oy + fy * (petLen * 0.5), oz + fz * (petLen * 0.5),
-      ux, uy, uz, 0.20, 0.34, 0.10, 1, 7, 0.065, flex * 0.85, pSeed, variant
+      lnx, lny, lnz, 0.14, 0.26, 0.06, 1, 7, 0.055, flex * 0.85, pSeed, variant
     );
 
     const bx = ox + fx * petLen;
@@ -435,20 +442,18 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     const denseGlyphs = [0, 1, 2, 3, 4, 5, 6];
     const edgeGlyphs = [8, 9, 10, 14, 15];
     const hueVar = rng();
+    const isUnderside = lny < -0.18;
+    const isWarmTip = lightMix > 0.68 && hueVar > 0.48;
 
-    // Rich natural Silver Birch emerald-green palette (deep forest shadow -> lush mid-emerald -> sunlit olive-lime tips!)
-    // Fixes the washed-out neon chartreuse look from video_1.mp4!
     const rows = highDetail ? 6 : 4;
     for (let ir = 0; ir < rows; ir++) {
       const t = (ir + 0.45) / rows;
-      // Authentic Betula pendula diamond-ovate acuminate width envelope (broad base, widest at t=0.26, sharp pointed tip!)
-      const env = t < 0.26 ? Math.pow(t / 0.26, 0.58) : Math.pow(1.0 - (t - 0.26) / 0.74, 1.36);
-      // Biserrate margin modulation
-      const ser = 0.85 + 0.22 * (1.0 - ((t * 6.5) % 1.0));
-      const hw = leafLen * 0.38 * env * ser;
+      // Authentic Betula pendula diamond-ovate acuminate contour (widest at t=0.26, long sharp acuminate tip!)
+      const env = t < 0.26 ? Math.pow(t / 0.26, 0.58) : Math.pow(1.0 - (t - 0.26) / 0.74, 1.38);
+      const ser = 0.84 + 0.24 * (1.0 - ((t * 6.5) % 1.0));
+      const hw = leafLen * 0.37 * env * ser;
       const arch = Math.sin(t * Math.PI) * leafLen * 0.07;
 
-      // Center midrib point + left/right serrated blade points
       const cols = (ir === rows - 1) ? [0] : (highDetail && ir >= 1 && ir <= 3 ? [-1, -0.45, 0, 0.45, 1] : [-1, 0, 1]);
       for (let cIdx = 0; cIdx < cols.length; cIdx++) {
         const sFrac = cols[cIdx];
@@ -460,15 +465,31 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
         const py = by + fy * (t * leafLen) + ry * lat + uy * arch;
         const pz = bz + fz * (t * leafLen) + rz * lat + uz * arch;
 
-        const tipBoost = lightMix * (0.80 + 0.30 * t);
-        let lr = mix(0.024, 0.25, tipBoost * tipBoost * 0.5 + tipBoost * 0.5) * (0.86 + hueVar * 0.28);
-        let lg = mix(0.100, 0.50, tipBoost) * (0.88 + hueVar * 0.24);
-        let lb = mix(0.018, 0.088, tipBoost) * (0.84 + hueVar * 0.28);
+        // Authentic 4-stop Silver Birch foliage palette (NO flat milky pastel mint!):
+        //   1. Deep shaded inner-crown forest emerald-olive: [0.014, 0.068, 0.012]
+        //   2. Rich natural mid-birch leaf green:            [0.085, 0.285, 0.036]
+        //   3. Warm sunlit olive-gold outer crown tips:      [0.320, 0.460, 0.082]
+        //   4. Subtle silvery-sage underside shimmer:        [0.065, 0.175, 0.078]
+        const shadeT = clamp(Math.pow(lightMix, 1.28) * (0.76 + 0.34 * t), 0, 1);
+        let lr: number, lg: number, lb: number;
+        if (isUnderside) {
+          lr = mix(0.035, 0.15, shadeT) * (0.88 + hueVar * 0.24);
+          lg = mix(0.105, 0.28, shadeT) * (0.88 + hueVar * 0.24);
+          lb = mix(0.048, 0.13, shadeT) * (0.88 + hueVar * 0.24);
+        } else if (isWarmTip) {
+          lr = mix(0.095, 0.34, shadeT) * (0.88 + hueVar * 0.24);
+          lg = mix(0.220, 0.48, shadeT) * (0.88 + hueVar * 0.24);
+          lb = mix(0.024, 0.082, shadeT) * (0.86 + hueVar * 0.26);
+        } else {
+          lr = mix(0.014, 0.175, shadeT * shadeT * 0.45 + shadeT * 0.55) * (0.84 + hueVar * 0.30);
+          lg = mix(0.068, 0.380, shadeT) * (0.86 + hueVar * 0.26);
+          lb = mix(0.012, 0.056, shadeT) * (0.84 + hueVar * 0.28);
+        }
 
         if (isMid && highDetail) {
-          lr = mix(lr, 0.36, 0.45);
-          lg = mix(lg, 0.58, 0.45);
-          lb = mix(lb, 0.14, 0.45);
+          lr = mix(lr, 0.32, 0.42);
+          lg = mix(lg, 0.48, 0.42);
+          lb = mix(lb, 0.12, 0.42);
         }
 
         const glyphId = isMid
@@ -477,8 +498,9 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
             ? edgeGlyphs[(ir + cIdx) % edgeGlyphs.length]
             : denseGlyphs[Math.floor(rng() * denseGlyphs.length)];
 
-        const ptSize = (highDetail ? 0.135 : 0.178) * rRange(0.86, 1.22);
-        pushPt(px, py, pz, ux, uy, uz, lr, lg, lb, 1, glyphId, ptSize, flex, pSeed, variant);
+        // Crisp, feathery birch leaf point sizes so individual diamond leaves read cleanly!
+        const ptSize = (highDetail ? 0.112 : 0.152) * rRange(0.84, 1.20);
+        pushPt(px, py, pz, lnx, lny, lnz, lr, lg, lb, 1, glyphId, ptSize, flex, pSeed, variant);
       }
     }
   };
@@ -531,8 +553,8 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
-        const bump = (i + j) % 2 === 0 ? 0.85 : 0.55;
-        pushPt(cx + nx * rad, cy + ny * rad, cz + nz * rad, nx, ny, nz, 0.22 * bump, 0.48 * bump, 0.10 * bump, 3, bump > 0.7 ? 15 : 3, 0.068, flex, pSeed, bump);
+        const bump = (i + j) % 2 === 0 ? 0.92 : 0.72;
+        pushPt(cx + nx * rad, cy + ny * rad, cz + nz * rad, nx, ny, nz, 0.24 * bump, 0.46 * bump, 0.10 * bump, 3, bump > 0.8 ? 15 : 3, 0.044, flex, pSeed, bump);
       }
     }
   };
@@ -850,12 +872,18 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
       const ldy = rRange(-0.52, 0.30);
       const ldz = Math.sin(radAng) + (oz - crownCz) * 0.14;
 
-      const crownNorm = clamp(Math.hypot(ox - crownCx, oz - crownCz) / (maxCrownDist + 0.4), 0, 1);
-      const lightMix = clamp(0.14 + 0.48 * crownNorm + 0.38 * curt.heightFrac, 0.10, 1.0);
-      const leafLen = (g.age === 'sapling' ? 0.28 : 0.38) * rRange(0.78, 1.30);
-      const pSeed = clamp(lightMix * 0.50 + rng() * 0.50, 0, 1);
+      const crownNorm = clamp(Math.hypot(ox - crownCx, oz - crownCz) / (maxCrownDist + 0.35), 0, 1);
+      const [cNx, cNy, cNz] = normalize3(
+        (ox - crownCx) / (maxCrownDist + 0.1),
+        (oy - crownCy) / (g.trunkHeight * 0.42) + 0.18,
+        (oz - crownCz) / (maxCrownDist + 0.1)
+      );
+      // Strong exterior-vs-interior self-shadowing: deep shaded cavities inside, sunlit foliage outside!
+      const lightMix = clamp(0.06 + 0.54 * crownNorm + 0.34 * curt.heightFrac + (along < 0.35 ? 0.08 : -0.06), 0.04, 1.0);
+      const leafLen = (g.age === 'sapling' ? 0.26 : 0.35) * rRange(0.78, 1.28);
+      const pSeed = clamp(lightMix * 0.45 + rng() * 0.55, 0, 1);
 
-      emitTreeBirchLeaf(ox, oy, oz, ldx, ldy, ldz, leafLen, flex, lightMix, pSeed, rng(), highDetail);
+      emitTreeBirchLeaf(ox, oy, oz, ldx, ldy, ldz, cNx, cNy, cNz, leafLen, flex, lightMix, pSeed, rng(), highDetail);
     }
 
     // A. Pointed Reddish-Brown Axillary Winter/Spring Buds along the weeping twig (kind = 4)
@@ -876,7 +904,7 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     if (rng() < 0.42) {
       const mid = pts[Math.floor(pts.length * 0.55)];
       const pSeed = rng();
-      emitTreeFemaleCone(mid[0], mid[1], mid[2], rRange(-0.25, 0.25), 0.85, rRange(-0.25, 0.25), rRange(0.26, 0.36), 0.058, curt.flexEnd * 0.85, pSeed);
+      emitTreeFemaleCone(mid[0], mid[1], mid[2], rRange(-0.25, 0.25), 0.85, rRange(-0.25, 0.25), rRange(0.18, 0.24), 0.032, curt.flexEnd * 0.85, pSeed);
       emitTreeSamaraSeed(mid[0] + rRange(-0.08, 0.08), mid[1], mid[2] + rRange(-0.08, 0.08), pSeed);
       emitTreeSamaraSeed(mid[0] + rRange(-0.08, 0.08), mid[1] + 0.08, mid[2] + rRange(-0.08, 0.08), clamp(pSeed + 0.10, 0, 1));
     }
@@ -896,12 +924,18 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
       const ldy = rRange(-0.35, 0.42);
       const ldz = Math.sin(ang) + bs.dz * 0.35;
 
-      const crownNorm = clamp(Math.hypot(ox - crownCx, oz - crownCz) / (maxCrownDist + 0.4), 0, 1);
-      const lightMix = clamp(0.10 + 0.46 * crownNorm + 0.36 * bs.heightFrac, 0.08, 1.0);
-      const leafLen = (g.age === 'sapling' ? 0.26 : 0.36) * rRange(0.80, 1.28);
-      const pSeed = clamp(lightMix * 0.48 + rng() * 0.52, 0, 1);
+      const crownNorm = clamp(Math.hypot(ox - crownCx, oz - crownCz) / (maxCrownDist + 0.35), 0, 1);
+      const [cNx, cNy, cNz] = normalize3(
+        (ox - crownCx) / (maxCrownDist + 0.1),
+        (oy - crownCy) / (g.trunkHeight * 0.42) + 0.15,
+        (oz - crownCz) / (maxCrownDist + 0.1)
+      );
+      // Interior crown sprays sit deeper in shadow so the canopy reads with rich 3D depth!
+      const lightMix = clamp(0.03 + 0.44 * crownNorm + 0.30 * bs.heightFrac, 0.02, 0.82);
+      const leafLen = (g.age === 'sapling' ? 0.24 : 0.33) * rRange(0.78, 1.24);
+      const pSeed = clamp(lightMix * 0.45 + rng() * 0.55, 0, 1);
 
-      emitTreeBirchLeaf(ox, oy, oz, ldx, ldy, ldz, leafLen, bs.flex, lightMix, pSeed, rng(), false);
+      emitTreeBirchLeaf(ox, oy, oz, ldx, ldy, ldz, cNx, cNy, cNz, leafLen, bs.flex, lightMix, pSeed, rng(), false);
     }
   }
 
@@ -1225,7 +1259,8 @@ void main() {
       float budStart = 0.02 + pSeed * 0.08;
       float grow = smoothstep(budStart, budStart + 0.14, uSeason);
 
-      float detachTime = 0.58 + (1.0 - pSeed) * 0.16;
+      float clumpShift = fract(sin(floor(pos.x * 0.7) * 91.7 + floor(pos.z * 0.7) * 213.3) * 43758.5453);
+      float detachTime = 0.54 + (1.0 - pSeed) * 0.18 + clumpShift * 0.08;
       float fallElapsed = max(0.0, uSeason - detachTime);
       float fallDist = 0.5 * 500.0 * fallElapsed * fallElapsed + fallElapsed * 130.0;
       float targetGroundY = 0.05 + variant * 0.06;
@@ -1293,13 +1328,15 @@ void main() {
   float wrapNdl = clamp((dot(N, L) + 0.42) / 1.42, 0.0, 1.0);
   float sss = (kind > 0.5 && kind < 1.5) ? pow(clamp(dot(-L, V), 0.0, 1.0), 3.0) * (0.26 + 0.38 * flex) * max(L.y + 0.2, 0.0) : 0.0;
 
-  // Chalky white birch bark reflects strong diffuse sky fill so shaded side stays pearl-white (NEVER charcoal grey!)
-  float hemiBoost = mix(0.54, 0.92, vBrightPapery);
-  vec3 hemi = mix(vec3(0.10, 0.13, 0.10), uSkyCol * 0.92 + vec3(0.28), N.y * 0.5 + 0.5) * hemiBoost;
-  vec3 direct = uSunCol * (ndl * 0.92 + wrapNdl * 0.34);
-  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.48, 0.64, 0.14) * sss * uSunCol;
+  // Keep strong bright diffuse sky fill STRICTLY on chalky white bark (vBrightPapery);
+  // give leaves crisp, rich natural botanical shadow contrast (deep shaded cavities vs sunlit emerald tips!)
+  vec3 leafHemi = mix(vec3(0.035, 0.060, 0.028), uSkyCol * 0.62, N.y * 0.5 + 0.5) * 0.44;
+  vec3 whiteHemi = mix(vec3(0.16, 0.19, 0.18), uSkyCol * 0.92 + vec3(0.30), N.y * 0.5 + 0.5) * 0.92;
+  vec3 hemi = mix(leafHemi, whiteHemi, vBrightPapery);
+  vec3 direct = uSunCol * (ndl * 1.05 + wrapNdl * 0.18);
+  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.52, 0.68, 0.14) * sss * uSunCol;
 
-  lit = lit / (lit + vec3(0.72));
+  lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
@@ -1351,7 +1388,7 @@ void main() {
     if (vKind < 0.5 || (vKind > 1.5 && vKind < 4.5)) {
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.42) discard;
-      float bgMult = mix(0.40, 0.78, vBrightPapery);
+      float bgMult = (vKind > 2.5 && vKind < 3.5) ? 0.68 : mix(0.40, 0.78, vBrightPapery);
       vec3 bgCell = vColor * bgMult;
       vec3 fgCell = min(vColor * 1.18 + vec3(0.02), vec3(1.0));
       vec3 col = mix(bgCell, fgCell, smoothstep(0.28, 0.72, ink));

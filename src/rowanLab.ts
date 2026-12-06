@@ -258,12 +258,12 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
     });
   }
   const lenticels: { y: number; ang: number; halfA: number }[] = [];
-  const lentCount = Math.round(95 * (g.trunkHeight / 6.0));
+  const lentCount = Math.round(52 * (g.trunkHeight / 6.0));
   for (let l = 0; l < lentCount; l++) {
     lenticels.push({
-      y: 0.20 + rng() * (g.trunkHeight - 0.30),
+      y: 0.24 + rng() * (g.trunkHeight - 0.36),
       ang: rng() * Math.PI * 2,
-      halfA: 0.06 + rng() * 0.13,
+      halfA: 0.032 + rng() * 0.065,
     });
   }
 
@@ -274,9 +274,9 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
     if (nodes.length < 2) return;
     branchCount++;
 
-    const stepL = order === 0 ? 0.050 : order === 1 ? 0.058 : order === 2 ? 0.068 : 0.076;
-    const ptSize = order === 0 ? 0.145 : order === 1 ? 0.115 : order === 2 ? 0.072 : 0.044;
-    const stepC = order === 0 ? 0.050 : order === 1 ? 0.058 : 0.068;
+    const stepL = order === 0 ? 0.042 : order === 1 ? 0.052 : order === 2 ? 0.064 : 0.074;
+    const ptSize = order === 0 ? 0.118 : order === 1 ? 0.104 : order === 2 ? 0.066 : 0.038;
+    const stepC = order === 0 ? 0.042 : order === 1 ? 0.052 : 0.064;
     const baseFlex = order === 0 ? 0.01 : order === 1 ? 0.12 : order === 2 ? 0.26 : 0.46;
 
     for (let s = 0; s < nodes.length - 1; s++) {
@@ -303,7 +303,14 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
         const ringPhase = (s * 17 + k) * 0.6180339887 * Math.PI * 2;
 
         for (let j = 0; j < around; j++) {
-          const ang = (j / around) * Math.PI * 2 + ringPhase + (rng() - 0.5) * 0.12;
+          const ang = (j / around) * Math.PI * 2 + ringPhase + (rng() - 0.5) * 0.15;
+          // Full axial micro-jitter completely breaks horizontal zebra-ring banding on trunk & limbs!
+          const axJitter = (rng() - 0.5) * stepL * 0.90;
+          const jx = cx + dx * axJitter;
+          const jy = cy + dy * axJitter;
+          const jz = cz + dz * axJitter;
+          const jv = vCoord + axJitter;
+
           const ca = Math.cos(ang), sa = Math.sin(ang);
           const nx = u[0] * ca + v[0] * sa;
           const ny = u[1] * ca + v[1] * sa;
@@ -312,7 +319,7 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
           let localR = rad;
           let r = 0.50, gr = 0.48, bCol = 0.44;
           let glyphId = 3;
-          let satinFlag = 0.80;
+          let satinFlag = 0.84;
 
           if (order <= 1) {
             if (fluteCount > 0 && fluteAmt > 0.001) {
@@ -324,7 +331,7 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
             if (order === 0) {
               for (let l = 0; l < lenticels.length; l++) {
                 const lt = lenticels[l];
-                if (Math.abs(cy - lt.y) > 0.022) continue;
+                if (Math.abs(jy - lt.y) > 0.014) continue;
                 let da = Math.abs(ang - lt.ang);
                 if (da > Math.PI) da = Math.PI * 2 - da;
                 if (da < lt.halfA) {
@@ -333,63 +340,63 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
                 }
               }
             } else {
-              isLenticel = Math.sin(vCoord * 12.0 + Math.sin(ang * 3.0)) > 0.94 && rng() < 0.40;
+              isLenticel = Math.sin(jv * 11.0 + Math.sin(ang * 3.0)) > 0.965 && rng() < 0.28;
             }
 
             let inLichen = false;
             if (!isLenticel && order === 0) {
               for (let l = 0; l < lichens.length; l++) {
                 const lc = lichens[l];
-                const dyL = (cy - lc.y) / lc.radY;
+                const dyL = (jy - lc.y) / lc.radY;
                 if (Math.abs(dyL) > 1.1) continue;
                 let da = Math.abs(ang - lc.ang);
                 if (da > Math.PI) da = Math.PI * 2 - da;
                 const dxL = da / lc.radA;
-                if (dxL * dxL + dyL * dyL < 0.85 + 0.22 * Math.sin(ang * 7.0 + cy * 8.0)) {
+                if (dxL * dxL + dyL * dyL < 0.85 + 0.22 * Math.sin(ang * 7.0 + jy * 8.0)) {
                   inLichen = true;
                   break;
                 }
               }
             } else if (!isLenticel) {
-              inLichen = Math.sin(vCoord * 3.5 + ang * 3.0) > 0.88 && rng() < g.lichenDensity * 0.35;
+              inLichen = Math.sin(jv * 3.5 + ang * 3.0) > 0.88 && rng() < g.lichenDensity * 0.32;
             }
 
-            const n = 0.94 + rng() * 0.10;
-            const hasMoss = order === 0 && cy < 0.50 && rng() < (1.0 - cy / 0.50) * 0.42;
-            const baseCrack = order === 0 && g.age === 'ancient' && cy < 1.2 && Math.sin(ang * 14.0 + cy * 3.0) > 0.78;
+            const n = 0.95 + rng() * 0.08;
+            const hasMoss = order === 0 && jy < 0.45 && rng() < (1.0 - jy / 0.45) * 0.38;
+            const baseCrack = order === 0 && g.age === 'ancient' && jy < 1.1 && Math.sin(ang * 14.0 + jy * 3.0) > 0.80;
 
             if (hasMoss) {
               r = 0.08 * n; gr = 0.24 * n; bCol = 0.05 * n;
               glyphId = 4;
-              satinFlag = 0.40;
+              satinFlag = 0.45;
             } else if (baseCrack) {
-              localR *= 0.98;
-              r = 0.18 * n; gr = 0.15 * n; bCol = 0.12 * n;
+              localR *= 0.985;
+              r = 0.22 * n; gr = 0.18 * n; bCol = 0.14 * n;
               glyphId = 7;
-              satinFlag = 0.40;
+              satinFlag = 0.50;
             } else if (isLenticel) {
-              localR *= 1.005;
-              r = 0.28 * n; gr = 0.20 * n; bCol = 0.14 * n;
-              glyphId = 10; // '~' horizontal corky Rowan lenticel dash
-              satinFlag = 0.52;
+              localR *= 1.004;
+              // Warm corky russet-brown lenticel fleck (subtle & organic, zero black stripes!)
+              r = 0.34 * n; gr = 0.24 * n; bCol = 0.17 * n;
+              glyphId = 10;
+              satinFlag = 0.68;
             } else if (inLichen) {
               localR *= 1.003;
-              r = 0.76 * n; gr = 0.78 * n; bCol = 0.74 * n;
+              r = 0.74 * n; gr = 0.76 * n; bCol = 0.72 * n;
               glyphId = rng() < 0.5 ? 4 : 3;
               satinFlag = 0.86;
             } else {
               // Smooth satin silvery-grey mottled with warm cinnamon-brown under-bark (8849, 8850, 8853.jpg!)
-              const warmPatch = clamp(Math.sin(vCoord * 1.7 + ang * 2.2) * 0.5 + 0.5, 0, 1);
+              const warmPatch = clamp(Math.sin(jv * 1.6 + ang * 2.2) * 0.5 + 0.5, 0, 1);
               r = mix(0.50, 0.52, warmPatch) * n;
-              gr = mix(0.49, 0.40, warmPatch) * n;
-              bCol = mix(0.46, 0.31, warmPatch) * n;
+              gr = mix(0.49, 0.41, warmPatch) * n;
+              bCol = mix(0.46, 0.32, warmPatch) * n;
               glyphId = rng() < 0.5 ? 3 : 6;
-              satinFlag = 0.82;
+              satinFlag = 0.85;
             }
           } else {
-            // Slender purplish-grey-brown outer Rowan twigs with pale lenticel flecks (8856.jpg!)
-            const isLent = rng() < 0.045;
-            const n = 0.90 + rng() * 0.18;
+            const isLent = rng() < 0.04;
+            const n = 0.90 + rng() * 0.16;
             if (isLent) {
               r = 0.68; gr = 0.64; bCol = 0.56;
               glyphId = 10;
@@ -399,10 +406,10 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
               bCol = (order === 3 ? 0.28 : 0.32) * n;
               glyphId = Math.abs(dy) < 0.45 ? 10 : 3;
             }
-            satinFlag = 0.74;
+            satinFlag = 0.76;
           }
 
-          pushPt(cx + nx * localR, cy + ny * localR, cz + nz * localR,
+          pushPt(jx + nx * localR, jy + ny * localR, jz + nz * localR,
             nx, ny, nz, r, gr, bCol, 0, glyphId, ptSize, clamp(flex, 0, 1), rng(), satinFlag);
         }
       }
@@ -523,40 +530,40 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
   // 2C. Broad Flat-Topped Foamy Creamy-White Spring Flower Corymb (kind = 2 — Spring!)
   const emitTreeFlowerCorymb = (sh: RowanShootAnchor) => {
     const pSeed = rng();
-    const cx = sh.x + sh.dx * 0.16;
-    const cy = sh.y + sh.dy * 0.16 + 0.08;
-    const cz = sh.z + sh.dz * 0.16;
-    // 10 creamy-white 5-petaled blossoms forming a crisp flat-topped Spring corymb plate!
-    for (let b = 0; b < 10; b++) {
-      const rf = Math.sqrt((b + 0.5) / 10);
+    const cx = sh.x + sh.dx * 0.18;
+    const cy = sh.y + sh.dy * 0.16 + 0.09;
+    const cz = sh.z + sh.dz * 0.18;
+    // 14 creamy-white blossoms forming a lush flat-topped Spring corymb plate!
+    for (let b = 0; b < 14; b++) {
+      const rf = Math.sqrt((b + 0.5) / 14);
       const a = b * 2.39996 + rng() * 0.3;
-      const ox = Math.cos(a) * rf * 0.24;
-      const oz = Math.sin(a) * rf * 0.24;
-      const oy = 0.06 - rf * rf * 0.06 + (rng() - 0.5) * 0.03;
-      const isCenter = (b % 3 === 0);
-      pushPt(cx + ox, cy + oy, cz + oz, ox * 1.4, 0.9, oz * 1.4,
-        isCenter ? 0.94 : 0.97, isCenter ? 0.88 : 0.96, isCenter ? 0.44 : 0.88,
-        2, isCenter ? 8 : 0, 0.115, clamp(sh.flex + 0.12, 0.2, 1.0), pSeed, isCenter ? 0.88 : 0.82);
+      const ox = Math.cos(a) * rf * 0.28;
+      const oz = Math.sin(a) * rf * 0.28;
+      const oy = 0.07 - rf * rf * 0.06 + (rng() - 0.5) * 0.03;
+      const isCenter = (b % 4 === 0);
+      pushPt(cx + ox, cy + oy, cz + oz, ox * 1.2, 0.92, oz * 1.2,
+        isCenter ? 0.95 : 0.98, isCenter ? 0.90 : 0.97, isCenter ? 0.48 : 0.90,
+        2, isCenter ? 8 : 0, 0.125, clamp(sh.flex + 0.12, 0.2, 1.0), pSeed, isCenter ? 0.88 : 0.84);
     }
   };
 
-  // 2D. Heavy Hanging Corymb of Glossy Cherry-Scarlet Rowan Berries (kind = 3 — Late Summer -> Winter!)
+  // 2D. Plump, Rounded 3D Pendulous Cluster of Glossy Cherry-Scarlet Rowan Berries (kind = 3)
   const emitTreeRowanBerryCluster = (sh: RowanShootAnchor) => {
     const pSeed = rng();
-    // Hang slightly below & forward of outer shoot tips so clusters gleam visibly through the airy foliage (8852, 8853, 8856.jpg!)
-    const cx = sh.x + sh.dx * 0.14;
-    const cy = sh.y + sh.dy * 0.10 - 0.12;
-    const cz = sh.z + sh.dz * 0.14;
-    // 12 plump glossy cherry-scarlet berries packed into a round pendulous cluster!
-    for (let k = 0; k < 12; k++) {
-      const rf = Math.sqrt((k + 0.5) / 12);
-      const a = k * 2.39996 + rng() * 0.3;
-      const rx = Math.cos(a) * rf * 0.19;
-      const rz = Math.sin(a) * rf * 0.19;
-      const ry = -0.02 - (1.0 - rf * 0.45) * 0.13 + (rng() - 0.5) * 0.05;
-      const [nx, ny, nz] = normalize3(rx, ry + 0.08, rz);
+    const cx = sh.x + sh.dx * 0.16;
+    const cy = sh.y + sh.dy * 0.10 - 0.16;
+    const cz = sh.z + sh.dz * 0.16;
+    // 14 berries arranged in a true 3D plump rounded pendulous bunch (NOT a flat brown horizontal disc!)
+    for (let k = 0; k < 14; k++) {
+      const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 14));
+      const theta = k * 2.39996 + rng() * 0.25;
+      const rx = Math.sin(phi) * Math.cos(theta) * 0.15;
+      const ry = Math.cos(phi) * 0.14;
+      const rz = Math.sin(phi) * Math.sin(theta) * 0.15;
+      // Soft upward-biased spherical normal so berry undersides stay glowing cherry-red instead of dark brown!
+      const [nx, ny, nz] = normalize3(rx, ry + 0.12, rz);
       pushPt(cx + rx, cy + ry, cz + rz, nx, ny, nz,
-        0.86, 0.028, 0.014, 3, 0, 0.095, clamp(sh.flex + 0.16, 0.22, 1.0), pSeed, 0.86);
+        0.88, 0.026, 0.012, 3, 0, 0.098, clamp(sh.flex + 0.16, 0.22, 1.0), pSeed, 0.88);
     }
   };
 
@@ -634,15 +641,16 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
 
     for (let s = 1; s <= segs; s++) {
       const t = s / segs;
-      // Graceful Sorbus aucuparia limb sweep: ascends cleanly then arches softly outward at the berry-laden tips!
-      const sinCurve = Math.sin(t * Math.PI * 1.4 + boughId * 1.3) * 0.12;
+      // Organic sinuous Sorbus aucuparia limb flow (eliminates stiff straight skewer spokes!)
+      const sinCurve = Math.sin(t * Math.PI * 1.6 + boughId * 1.7) * 0.18;
+      const cosCurve = Math.cos(t * Math.PI * 1.5 + boughId * 1.1) * 0.15;
       if (isLowerOuter) {
-        cdy += (t < 0.45 ? 0.02 : -0.10 * g.archOutStrength) + (rng() - 0.5) * 0.08;
+        cdy += (t < 0.42 ? 0.02 : -0.11 * g.archOutStrength) + (rng() - 0.5) * 0.09;
       } else {
-        cdy += (t < 0.45 ? 0.05 : -0.08) + (rng() - 0.5) * 0.09;
+        cdy += (t < 0.42 ? 0.04 : -0.09) + (rng() - 0.5) * 0.10;
       }
-      cdx += sinCurve * (order === 1 ? 0.65 : 0.95) + (rng() - 0.5) * 0.16 + g.windBiasX * 0.05;
-      cdz += Math.cos(t * Math.PI * 1.3 + boughId) * 0.10 + (rng() - 0.5) * 0.16 + g.windBiasZ * 0.05;
+      cdx += sinCurve * (order === 1 ? 0.85 : 1.15) + (rng() - 0.5) * 0.20 + g.windBiasX * 0.05;
+      cdz += cosCurve * (order === 1 ? 0.85 : 1.15) + (rng() - 0.5) * 0.20 + g.windBiasZ * 0.05;
       [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.22, 0.88), cdz);
 
       cx += cdx * segLen;
@@ -720,19 +728,20 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
 
   const topN = trunkNodes[trunkNodes.length - 1];
   for (let i = 0; i < g.upperLeaderCount; i++) {
-    const az = azBase + (i / g.upperLeaderCount) * Math.PI * 2 + rRange(-0.30, 0.30);
-    const pitch = rRange(0.95, 1.24);
-    const len = rRange(3.6, 4.6) * g.spreadScale * (i === 0 ? 1.14 : 0.96);
+    const az = azBase + (i / g.upperLeaderCount) * Math.PI * 2 + rRange(-0.28, 0.28);
+    const pitch = rRange(0.88, 1.16);
+    const len = rRange(3.5, 4.5) * g.spreadScale * (i === 0 ? 1.10 : 0.96);
     growRowanLimb(topN.x, topN.y, topN.z, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
-      len, Math.max(0.032, topN.r * rRange(0.56, 0.72)), 1, 0.08, false, topN.r * 0.72, nextBoughId++);
+      len, Math.max(0.032, topN.r * rRange(0.54, 0.68)), 1, 0.08, false, topN.r * 0.72, nextBoughId++);
   }
-  // Central apex leader closing the rounded crown top cleanly
-  {
-    const cAz = rRange(0, Math.PI * 2);
-    const cPitch = rRange(1.28, 1.44);
-    const len = rRange(3.8, 4.8) * g.spreadScale;
+  // Dual interlaced central dome leaders closing the V-cleft into a natural rounded Rowan crown (8852, 8859.jpg!)
+  const cAz0 = rRange(0, Math.PI * 2);
+  for (let ci = 0; ci < 2; ci++) {
+    const cAz = cAz0 + ci * Math.PI + rRange(-0.4, 0.4);
+    const cPitch = rRange(1.24, 1.40);
+    const len = rRange(3.8, 4.7) * g.spreadScale * (ci === 0 ? 1.06 : 0.94);
     growRowanLimb(topN.x, topN.y, topN.z, Math.cos(cAz) * Math.cos(cPitch), Math.sin(cPitch), Math.sin(cAz) * Math.cos(cPitch),
-      len, Math.max(0.030, topN.r * 0.62), 1, 0.08, false, topN.r * 0.72, nextBoughId++);
+      len, Math.max(0.028, topN.r * 0.58), 1, 0.08, false, topN.r * 0.72, nextBoughId++);
   }
 
   // --- 6. Per-Bough Cloud Centers + Global Crown Center ---
@@ -778,7 +787,7 @@ export function generatePureAsciiRowan(seed: number, age: RowanAgeStage): Genera
     for (let f = 0; f < frondsPerShoot; f++) {
       const ang = f * goldenAng + rng() * 0.55;
       const distR = rRange(0.04, g.age === 'sapling' ? 0.42 : 0.72);
-      const tipFwd = sh.isTerminal ? rRange(-0.06, 0.28) : rRange(-0.14, 0.14);
+      const tipFwd = sh.isTerminal ? rRange(-0.04, 0.34) : rRange(-0.14, 0.16);
       const ox = sh.x + sh.dx * tipFwd + Math.cos(ang) * distR;
       const oy = sh.y + sh.dy * tipFwd + rRange(-0.34, 0.40);
       const oz = sh.z + sh.dz * tipFwd + Math.sin(ang) * distR;
@@ -1120,8 +1129,8 @@ void main() {
       vec3 goldenAmber = vec3(0.94, 0.44, 0.03);
       vec3 cherryRed   = vec3(0.86, 0.028, 0.014);
       vec3 deepRuby    = vec3(0.58, 0.018, 0.018);
-      float amberT = smoothstep(0.32 + pSeed * 0.06, 0.46 + pSeed * 0.06, uSeason);
-      float redT   = smoothstep(0.46 + pSeed * 0.06, 0.60 + pSeed * 0.06, uSeason);
+      float amberT = smoothstep(0.28 + pSeed * 0.05, 0.40 + pSeed * 0.05, uSeason);
+      float redT   = smoothstep(0.40 + pSeed * 0.05, 0.53 + pSeed * 0.05, uSeason);
       float rubyT  = smoothstep(0.78, 0.90, uSeason);
       albedo = mix(youngGreen, goldenAmber, amberT);
       albedo = mix(albedo, cherryRed, redT);
@@ -1502,7 +1511,7 @@ export class RowanLab {
   public state: RowanLabState = {
     seed: 20261206,
     age: 'mature',
-    seasonPhase: 0.56,
+    seasonPhase: 0.60,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',

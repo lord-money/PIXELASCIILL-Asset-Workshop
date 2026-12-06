@@ -2,18 +2,18 @@
 // 100% Pure 3D ASCII Botanical Component Lab (following PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on specimens: 15-float (60-byte) stride Pure 3D ASCII point cloud,
 //     shared 16-glyph botanical atlas ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells at macro zoom.
-//   - Complete Sorbus aucuparia Botanical Specimens for visual approval before building the full tree:
-//       1. Smooth Silvery-Grey / Warm-Brown Rowan Bark Log (closed pale-cream end-grain caps) with
-//          prominent short horizontal corky lenticel dashes, cinnamon-brown mottling & pale lichen patches.
-//       2. Feathery 13-Leaflet Odd-Pinnate Compound Leaf: arching green-reddish rachis with 6 opposite
-//          pairs + 1 terminal sharply-serrated oblong-lanceolate leaflet (Spring lime -> Summer woodland
-//          green -> Autumn fiery scarlet-orange -> Winter russet).
-//       3. Slender Grey-Brown Winter Twig with Sorbus aucuparia's iconic plump dark purplish-black
-//          pointed winter buds frosted in silvery-white silky woolly hairs.
-//       4. Broad Flat-Topped Creamy-White Flower Corymb: continuous branching green pedicels supporting
-//          26 distinct 5-petaled creamy-white blossoms with golden stamen centers + enlarged macro flower.
-//       5. Hanging Corymb of 22 Glossy Scarlet-Red Rowan Berries (pomes with tiny dark calyx dimples)
-//          on continuous branching stalks + enlarged macro halved berry cross-section showing seeds.
+//   - Polished Sorbus aucuparia Botanical Specimens:
+//       1. Smooth Silvery-Grey / Warm-Brown Rowan Bark Log (vertical jitter -> zero horizontal scanline
+//          bands!) with crisp short horizontal corky lenticels, cinnamon mottling & pale lichen patches.
+//       2. Feathery 13-Leaflet Odd-Pinnate Compound Leaf (Summer woodland green -> fiery scarlet-crimson
+//          & flame-orange Autumn!).
+//       3. Slender Grey-Brown Winter Twig with plump dark purplish-black winter buds frosted in fine
+//          silvery-white silky woolly hairs + pale crescent leaf scars.
+//       4. Broad Flat-Topped Creamy-White Flower Corymb: organic multi-tier branching green pedicels
+//          holding 24 densely sculpted 5-petaled blossoms + solid, densely-petalled macro single blossom
+//          on its own pedicel stalk (zero sparse floating tiles!).
+//       5. Hanging Corymb of 18 Plump, Smooth, Glossy SCARLET-CRIMSON Rowan Berries on organic branching
+//          fruiting twigs (zero rigid umbrella cone!) + true 3D hemispherical halved berry cross-section!
 
 export type RowanSpecimenView = 'all' | 'bark' | 'leaf' | 'buds' | 'flowers' | 'berries';
 export type RowanSeasonPreset = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -26,13 +26,6 @@ export interface RowanBotanyState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard:
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind(0=bark/twig/bud/seed, 1=leaflet, 2=flower corymb, 3=rowan berry),
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const ROWAN_ASCII_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -97,7 +90,7 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
   };
 
   // ===========================================================================
-  // Helper: Solid Continuous Stem / Pedicel Segment (zero floating dots!)
+  // Helper: Solid Continuous Stem / Pedicel Segment
   // ===========================================================================
   const emitSolidStem = (
     ax: number, ay: number, az: number,
@@ -109,29 +102,29 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
     const dx = bx - ax, dy = by - ay, dz = bz - az;
     const len = Math.hypot(dx, dy, dz);
     if (len < 0.004) return;
-    const steps = Math.max(4, Math.ceil(len / 0.013));
+    const steps = Math.max(4, Math.ceil(len / 0.012));
     const [fx, fy, fz] = [dx / len, dy / len, dz / len];
     const { u, v } = tangentFrame(fx, fy, fz);
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const cx = ax + dx * t, cy = ay + dy * t, cz = az + dz * t;
       const flex = mix(flexStart, flexEnd, t);
-      if (radius < 0.016) {
-        pushPt(cx, cy, cz, u[0], u[1], u[2], r, g, b, kind, 7, Math.max(0.020, radius * 2.1), flex, pSeed, 0.72);
+      if (radius < 0.015) {
+        pushPt(cx, cy, cz, u[0], u[1], u[2], r, g, b, kind, 7, Math.max(0.018, radius * 2.0), flex, pSeed, 0.76);
       } else {
         for (let j = 0; j < 5; j++) {
           const ang = (j / 5) * Math.PI * 2 + i * 0.618;
           const nx = u[0] * Math.cos(ang) + v[0] * Math.sin(ang);
           const ny = u[1] * Math.cos(ang) + v[1] * Math.sin(ang);
           const nz = u[2] * Math.cos(ang) + v[2] * Math.sin(ang);
-          pushPt(cx + nx * radius, cy + ny * radius, cz + nz * radius, nx, ny, nz, r, g, b, kind, 3, Math.max(0.024, radius * 1.45), flex, pSeed, 0.72);
+          pushPt(cx + nx * radius, cy + ny * radius, cz + nz * radius, nx, ny, nz, r, g, b, kind, 3, Math.max(0.022, radius * 1.4), flex, pSeed, 0.76);
         }
       }
     }
   };
 
   // ===========================================================================
-  // Helper: Slender Grey-Brown / Purplish Rowan Twig (satin backing, closed end-cap!)
+  // Helper: Slender Grey-Brown / Purplish Rowan Twig
   // ===========================================================================
   const emitRowanTwig = (
     pts: [number, number, number][],
@@ -168,14 +161,13 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
           const ny = u[1] * ca + v[1] * sa;
           const nz = u[2] * ca + v[2] * sa;
 
-          const isLent = rng() < 0.055;
-          const n = 0.92 + rng() * 0.16;
-          // Purplish-grey-brown young Rowan shoot with pale horizontal lenticel flecks (8842, 8846.jpg!)
+          const isLent = rng() < 0.052;
+          const n = 0.92 + rng() * 0.14;
           const tr = isLent ? 0.72 : 0.42 * n;
           const tg = isLent ? 0.68 : 0.34 * n;
           const tb = isLent ? 0.58 : 0.30 * n;
           const glyphId = isLent ? 10 : twigGlyphs[Math.floor(rng() * twigGlyphs.length)];
-          pushPt(cx + nx * rad, cy + ny * rad, cz + nz * rad, nx, ny, nz, tr, tg, tb, 0, glyphId, Math.max(0.024, rad * 1.18), flex, 0.5, 0.78);
+          pushPt(cx + nx * rad, cy + ny * rad, cz + nz * rad, nx, ny, nz, tr, tg, tb, 0, glyphId, Math.max(0.024, rad * 1.18), flex, 0.5, 0.80);
         }
       }
     }
@@ -188,7 +180,7 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
           const ang = (jp / nPts) * Math.PI * 2;
           const shade = rr < rCap * 0.35 ? 0.88 : 0.72;
           pushPt(p[0] + Math.cos(ang) * rr, p[1], p[2] + Math.sin(ang) * rr,
-            0, dirY, 0, shade * 0.98, shade * 0.90, shade * 0.74, 0, 0, 0.026, flex, 0.5, 0.78);
+            0, dirY, 0, shade * 0.98, shade * 0.90, shade * 0.74, 0, 0, 0.026, flex, 0.5, 0.80);
         }
       }
     };
@@ -197,9 +189,7 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
   };
 
   // ===========================================================================
-  // Helper: Draw a Sharply-Serrated Oblong-Lanceolate Rowan Leaflet (Sorbus aucuparia)
-  //   - Narrower, parallel-sided oblong-lanceolate shape (distinct from Ash!)
-  //   - Bold, crisp forward-pointing saw teeth along upper 80% of margin + pale pinnate veins
+  // Helper: Sharply-Serrated Oblong-Lanceolate Rowan Leaflet
   // ===========================================================================
   const emitRowanLeaflet = (
     ox: number, oy: number, oz: number,
@@ -214,12 +204,10 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
     const [rx, ry, rz] = normalize3(...cross3(faceDir[0], faceDir[1], faceDir[2], fx, fy, fz));
     const [ux, uy, uz] = normalize3(...cross3(fx, fy, fz, rx, ry, rz));
 
-    // Nearly sessile leaflet attachment
     const bx = ox + fx * 0.025;
     const by = oy + fy * 0.025;
     const bz = oz + fz * 0.025;
 
-    // Oblong-lanceolate Rowan leaflet with pronounced sharp saw-tooth serrations!
     const halfWidthAt = (t: number): number => {
       if (t <= 0 || t >= 1) return 0;
       const env = Math.pow(Math.sin(Math.pow(t, 0.86) * Math.PI), 0.78);
@@ -268,17 +256,16 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
         const isLatVein = (t > 0.12 && t < 0.88 && absS > 0.08 && absS < 0.88 && veinDist < 0.105);
         const isEdge = absS > 0.86;
 
-        // Fresh matte woodland Rowan green (slightly cooler sage-emerald than Ash/Beech!)
         const shade = 0.68 + 0.34 * t + (rng() - 0.5) * 0.08;
-        let lr = 0.105 * shade;
-        let lg = 0.385 * shade;
-        let lb = 0.082 * shade;
+        let lr = 0.095 * shade;
+        let lg = 0.395 * shade;
+        let lb = 0.075 * shade;
 
         if (isMidrib || isLatVein) {
           const vb = isMidrib ? 1.0 : 0.72;
           lr = mix(lr, 0.48, vb * 0.75);
-          lg = mix(lg, 0.66, vb * 0.75);
-          lb = mix(lb, 0.24, vb * 0.75);
+          lg = mix(lg, 0.68, vb * 0.75);
+          lb = mix(lb, 0.22, vb * 0.75);
         } else if (isEdge) {
           lr *= 0.84; lg *= 0.90; lb *= 0.84;
         }
@@ -296,8 +283,7 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
   };
 
   // ===========================================================================
-  // Helper: Draw Sorbus aucuparia's ICONIC Silvery-Woolly Dark Purplish-Black Winter Bud!
-  //   (matching 8846.jpg #5 left — plump pointed dark purple-black scales frosted in white down!)
+  // Helper: Silvery-Woolly Dark Purplish-Black Rowan Winter Bud
   // ===========================================================================
   const emitWoollyRowanBud = (
     ox: number, oy: number, oz: number,
@@ -307,13 +293,12 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
-    const steps = Math.max(14, Math.ceil(length / 0.014));
+    const steps = Math.max(16, Math.ceil(length / 0.013));
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      // Plump conical-ovoid silhouette curving gently at the pointed tip
       const env = t < 0.32 ? Math.pow(t / 0.32, 0.48) : Math.pow(Math.max(0.01, 1.0 - (t - 0.32) / 0.68), 0.92);
       const rad = maxRad * env;
-      const around = Math.max(7, Math.ceil((2 * Math.PI * rad) / 0.014));
+      const around = Math.max(8, Math.ceil((2 * Math.PI * rad) / 0.013));
       for (let j = 0; j < around; j++) {
         const ang = (j / around) * Math.PI * 2 + i * 0.618;
         const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -324,22 +309,20 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
         const py = oy + fy * (t * length) + ny * rad;
         const pz = oz + fz * (t * length) + nz * rad;
 
-        // Dark purplish-black bud core + frosty silvery-white silky woolly hairs on scale margins & apex!
-        const woolMask = (t > 0.48 && (i + j) % 2 === 0) || (Math.sin(t * 20.0 + ang * 2.0) > 0.45);
+        const woolMask = (t > 0.50 && (i + j) % 2 === 0) || (Math.sin(t * 22.0 + ang * 2.0) > 0.52);
         if (woolMask) {
-          const wR = rad + 0.012;
+          const wR = rad + 0.010;
           pushPt(ox + fx * (t * length) + nx * wR, oy + fy * (t * length) + ny * wR, oz + fz * (t * length) + nz * wR,
-            nx, ny, nz, 0.78, 0.79, 0.80, 0, 8, 0.024, flex, 0.5, 0.82);
+            nx, ny, nz, 0.80, 0.81, 0.83, 0, 8, 0.020, flex, 0.5, 0.84);
         } else {
-          pushPt(px, py, pz, nx, ny, nz, 0.14, 0.10, 0.13, 0, 0, 0.026, flex, 0.5, 0.65);
+          pushPt(px, py, pz, nx, ny, nz, 0.12, 0.08, 0.11, 0, 0, 0.024, flex, 0.5, 0.65);
         }
       }
     }
   };
 
   // ===========================================================================
-  // Helper: Draw a 5-Petaled Creamy-White Rowan Blossom with Golden-Yellow Stamen Ring!
-  //   (matching 8841.jpg #1/#2, 8843.jpg #3, 8845.jpg, 8846.jpg!)
+  // Helper: Densely Sculpted 5-Petaled Creamy-White Rowan Blossom (ZERO sparse floating tiles!)
   // ===========================================================================
   const emitRowanBlossom = (
     cx: number, cy: number, cz: number,
@@ -351,8 +334,12 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
     const [ux, uy, uz] = normalize3(normalDir[0], normalDir[1], normalDir[2]);
     const { u: rx, v: bx } = tangentFrame(ux, uy, uz);
 
-    // 5 Rounded Creamy-White Petals arranged at 72° intervals
-    const ptsPerPetal = isMacro ? 14 : 5;
+    // Small green calyx cup directly beneath the blossom
+    pushPt(cx - ux * (radius * 0.16), cy - uy * (radius * 0.16), cz - uz * (radius * 0.16),
+      -ux, -uy, -uz, 0.28, 0.46, 0.14, 2, 0, isMacro ? 0.048 : 0.028, flex, 0.4, 0.76);
+
+    // 5 Densely Filled Rounded Obovate Creamy-White Petals!
+    const nRad = isMacro ? 11 : 5;
     for (let p = 0; p < 5; p++) {
       const pAng = (p / 5) * Math.PI * 2 + 0.25;
       const pc = Math.cos(pAng), ps = Math.sin(pAng);
@@ -363,34 +350,54 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
       const tdy = -rx[1] * ps + bx[1] * pc;
       const tdz = -rx[2] * ps + bx[2] * pc;
 
-      for (let k = 0; k < ptsPerPetal; k++) {
-        const ringT = isMacro ? (k % 4) / 3.0 : (k / Math.max(1, ptsPerPetal - 1));
-        const latT = isMacro ? (Math.floor(k / 4) - 1.2) * 0.42 : (k % 2 === 0 ? 0.35 : -0.35) * Math.sin(ringT * Math.PI);
-        const radDist = radius * (0.34 + 0.62 * ringT);
-        const latDist = radius * 0.34 * latT;
-        const cup = Math.sin(ringT * Math.PI * 0.8) * radius * 0.16;
-        const px = cx + pdx * radDist + tdx * latDist + ux * cup;
-        const py = cy + pdy * radDist + tdy * latDist + uy * cup;
-        const pz = cz + pdz * radDist + tdz * latDist + uz * cup;
-        pushPt(px, py, pz, ux, uy, uz, 0.96, 0.95, 0.87, 2, 0, isMacro ? 0.036 : 0.030, flex, 0.4, 0.82);
+      for (let ir = 1; ir <= nRad; ir++) {
+        const rt = ir / nRad;
+        // Rounded obovate petal contour (widest near rt = 0.65, smoothly rounded tip!)
+        const pWidth = Math.pow(Math.sin(Math.pow(rt, 0.72) * Math.PI), 0.75) * radius * 0.34;
+        const nLat = isMacro ? Math.max(1, Math.ceil(pWidth / 0.017)) : (rt > 0.25 && rt < 0.90 ? 1 : 0);
+        const radDist = radius * (0.22 + 0.78 * rt);
+        const cup = Math.sin(rt * Math.PI * 0.82) * radius * 0.14;
+
+        for (let il = -nLat; il <= nLat; il++) {
+          const latFrac = nLat > 0 ? il / nLat : 0;
+          const latDist = latFrac * pWidth;
+          const px = cx + pdx * radDist + tdx * latDist + ux * cup;
+          const py = cy + pdy * radDist + tdy * latDist + uy * cup;
+          const pz = cz + pdz * radDist + tdz * latDist + uz * cup;
+          // Warm creamy-white petal shading (slightly warmer ivory near base, pure snow-cream at tips!)
+          const pr = mix(0.92, 0.98, rt);
+          const pg = mix(0.92, 0.97, rt);
+          const pb = mix(0.80, 0.91, rt);
+          pushPt(px, py, pz, ux, uy, uz, pr, pg, pb, 2, (ir + Math.abs(il)) % 2 === 0 ? 0 : 4, isMacro ? 0.026 : 0.022, flex, 0.4, 0.86);
+        }
       }
     }
 
-    // Greenish-yellow nectar disc center + radiating golden-yellow stamens!
-    pushPt(cx + ux * 0.01, cy + uy * 0.01, cz + uz * 0.01, ux, uy, uz, 0.56, 0.66, 0.22, 2, 4, isMacro ? 0.040 : 0.028, flex, 0.4, 0.72);
-    const nStamens = isMacro ? 14 : 6;
+    // Greenish-yellow central nectar disc + radiating golden-yellow stamens!
+    pushPt(cx + ux * (radius * 0.06), cy + uy * (radius * 0.06), cz + uz * (radius * 0.06),
+      ux, uy, uz, 0.54, 0.66, 0.20, 2, 0, isMacro ? 0.044 : 0.026, flex, 0.4, 0.78);
+    const nStamens = isMacro ? 18 : 7;
     for (let s = 0; s < nStamens; s++) {
       const a = (s / nStamens) * Math.PI * 2;
-      const sr = radius * (isMacro ? 0.38 : 0.32);
-      const sx = cx + (rx[0] * Math.cos(a) + bx[0] * Math.sin(a)) * sr + ux * (radius * 0.28);
-      const sy = cy + (rx[1] * Math.cos(a) + bx[1] * Math.sin(a)) * sr + uy * (radius * 0.28);
-      const sz = cz + (rx[2] * Math.cos(a) + bx[2] * Math.sin(a)) * sr + uz * (radius * 0.28);
-      pushPt(sx, sy, sz, ux, uy, uz, 0.94, 0.84, 0.22, 2, 8, isMacro ? 0.026 : 0.022, flex, 0.4, 0.86);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const sr = radius * (isMacro ? 0.38 : 0.30);
+      const sx = cx + (rx[0] * ca + bx[0] * sa) * sr + ux * (radius * 0.26);
+      const sy = cy + (rx[1] * ca + bx[1] * sa) * sr + uy * (radius * 0.26);
+      const sz = cz + (rx[2] * ca + bx[2] * sa) * sr + uz * (radius * 0.26);
+      if (isMacro) {
+        emitSolidStem(
+          cx + (rx[0] * ca + bx[0] * sa) * (radius * 0.14) + ux * (radius * 0.06),
+          cy + (rx[1] * ca + bx[1] * sa) * (radius * 0.14) + uy * (radius * 0.06),
+          cz + (rx[2] * ca + bx[2] * sa) * (radius * 0.14) + uz * (radius * 0.06),
+          sx, sy, sz, 0.008, 0.86, 0.86, 0.56, 2, flex, flex, 0.4
+        );
+      }
+      pushPt(sx, sy, sz, ux, uy, uz, 0.96, 0.82, 0.14, 2, 8, isMacro ? 0.024 : 0.019, flex, 0.4, 0.88);
     }
   };
 
   // ===========================================================================
-  // Helper: Draw a Glossy 3D Scarlet-Red Rowan Berry (Pome) with Dark 5-Star Calyx Dimple!
+  // Helper: Smooth, Plump, Glossy SCARLET-CRIMSON Rowan Berry (high spherical density!)
   // ===========================================================================
   const emitRowanBerry = (
     cx: number, cy: number, cz: number,
@@ -398,45 +405,44 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
     flex: number,
     pSeed: number
   ) => {
-    const nLat = 7;
+    const nLat = 11;
     for (let i = 0; i <= nLat; i++) {
       const phi = (i / nLat) * Math.PI;
       const sinP = Math.sin(phi), cosP = Math.cos(phi);
-      const around = Math.max(4, Math.round(sinP * 12));
+      const around = Math.max(5, Math.round(sinP * 18));
       for (let j = 0; j < around; j++) {
-        const theta = (j / around) * Math.PI * 2 + i * 0.4;
+        const theta = (j / around) * Math.PI * 2 + i * 0.618;
         const nx = sinP * Math.cos(theta);
         const ny = cosP;
         const nz = sinP * Math.sin(theta);
-        const isCalyx = (i === nLat || (i === nLat - 1 && j % 2 === 0));
-        // Glossy scarlet-vermilion berry skin with tiny dark brown calyx star at the bottom!
-        const r = isCalyx ? 0.20 : 0.88;
-        const g = isCalyx ? 0.12 : 0.16;
-        const b = isCalyx ? 0.08 : 0.06;
-        pushPt(cx + nx * radius, cy + ny * radius * 0.94, cz + nz * radius,
-          nx, ny, nz, r, g, b, isCalyx ? 0 : 3, isCalyx ? 8 : 0, 0.032, flex, pSeed, isCalyx ? 0.45 : 0.84);
+        const isCalyx = (i >= nLat - 1 && (i === nLat || j % 3 === 0));
+        // Vivid linear scarlet-crimson (low G & B so gamma 2.2 produces true glossy cherry-scarlet, NOT salmon-orange!)
+        const r = isCalyx ? 0.14 : 0.86;
+        const g = isCalyx ? 0.07 : 0.028;
+        const b = isCalyx ? 0.04 : 0.014;
+        pushPt(cx + nx * radius, cy + ny * radius * 0.95, cz + nz * radius,
+          nx, ny, nz, r, g, b, isCalyx ? 0 : 3, isCalyx ? 8 : 0, 0.023, flex, pSeed, isCalyx ? 0.50 : 0.88);
       }
     }
   };
 
   // ===========================================================================
-  // SPECIMEN 1: Smooth Silvery-Grey / Warm-Brown Rowan Bark Log with Horizontal Lenticels!
+  // SPECIMEN 1: Smooth Silvery-Grey / Warm-Brown Rowan Bark Log (ZERO horizontal scanlines!)
   // Positioned at [-3.65, 0.0, 0.0] (matching 8849.jpg & 8850.jpg!)
   // ===========================================================================
   {
     const bx = -3.65, by0 = -2.05, height = 4.10, radius = 0.72;
-    const stepY = 0.034;
+    const stepY = 0.028;
     const nY = Math.ceil(height / stepY);
-    const around = 96;
+    const around = 104;
 
-    // 1A. Closed Creamy-Pale Rowan Wood End-Grain Caps
     for (const isTop of [true, false]) {
       const capY = isTop ? (by0 + height) : by0;
       const capNy = isTop ? 1.0 : -1.0;
-      const nRings = Math.ceil(radius / 0.036);
+      const nRings = Math.ceil(radius / 0.034);
       for (let ir = 0; ir <= nRings; ir++) {
         const rr = (ir / nRings) * (radius - 0.01);
-        const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.038));
+        const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.034));
         for (let jp = 0; jp < nPts; jp++) {
           const ang = (jp / nPts) * Math.PI * 2 + ir * 0.3;
           const ringBand = Math.sin(rr * 42.0 + Math.sin(ang * 3.0) * 0.4) * 0.5 + 0.5;
@@ -444,27 +450,27 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
           const shade = (isHeart ? 0.56 : 0.84) * (0.88 + 0.16 * ringBand);
           pushPt(bx + Math.cos(ang) * rr, capY, Math.sin(ang) * rr,
             0.0, capNy, 0.0, shade * 1.00, shade * 0.88, shade * 0.72,
-            0, ringBand > 0.5 ? 4 : 3, 0.056, 0.0, 0.5, 0.76);
+            0, ringBand > 0.5 ? 4 : 3, 0.052, 0.0, 0.5, 0.80);
         }
       }
     }
 
-    // Pre-generate irregular pale-white lichen patches & prominent horizontal lenticel dashes (8849 & 8850.jpg!)
+    // Irregular pale-white crustose lichen patches & short crisp horizontal corky lenticel dashes!
     const lichens: { y: number; ang: number; radY: number; radA: number }[] = [];
-    for (let l = 0; l < 30; l++) {
+    for (let l = 0; l < 28; l++) {
       lichens.push({
         y: by0 + 0.25 + rng() * (height - 0.50),
         ang: rng() * Math.PI * 2,
-        radY: 0.11 + rng() * 0.22,
-        radA: 0.20 + rng() * 0.36,
+        radY: 0.12 + rng() * 0.22,
+        radA: 0.22 + rng() * 0.36,
       });
     }
     const lenticels: { y: number; ang: number; halfA: number }[] = [];
-    for (let l = 0; l < 115; l++) {
+    for (let l = 0; l < 88; l++) {
       lenticels.push({
-        y: by0 + 0.12 + rng() * (height - 0.24),
+        y: by0 + 0.14 + rng() * (height - 0.28),
         ang: rng() * Math.PI * 2,
-        halfA: 0.07 + rng() * 0.14,
+        halfA: 0.05 + rng() * 0.11,
       });
     }
 
@@ -473,14 +479,15 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
       const ringPhase = iy * 0.6180339887 * Math.PI * 2;
 
       for (let j = 0; j < around; j++) {
-        const ang = (j / around) * Math.PI * 2 + ringPhase + (rng() - 0.5) * 0.018;
-        const y = clamp(yBase + (rng() - 0.5) * 0.012, by0, by0 + height);
+        const ang = (j / around) * Math.PI * 2 + ringPhase + (rng() - 0.5) * 0.025;
+        // Full vertical micro-jitter completely breaks horizontal scanline banding!
+        const y = clamp(yBase + (rng() - 0.5) * stepY * 0.90, by0, by0 + height);
         const ca = Math.cos(ang), sa = Math.sin(ang);
 
         let isLenticel = false;
         for (let l = 0; l < lenticels.length; l++) {
           const lt = lenticels[l];
-          if (Math.abs(y - lt.y) > 0.024) continue;
+          if (Math.abs(y - lt.y) > 0.017) continue;
           let da = Math.abs(ang - lt.ang);
           if (da > Math.PI) da = Math.PI * 2 - da;
           if (da < lt.halfA) {
@@ -505,39 +512,38 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
           }
         }
 
-        const n = 0.94 + rng() * 0.10;
+        const n = 0.95 + rng() * 0.08;
         let r: number, g: number, b: number, glyphId: number;
         let localR = radius;
-        let satinFlag = 0.80;
+        let satinFlag = 0.84;
 
         if (isLenticel) {
-          localR = radius * 1.006;
-          r = 0.26 * n; g = 0.20 * n; b = 0.15 * n;
-          glyphId = 10; // '~' prominent horizontal corky Rowan lenticel dash!
-          satinFlag = 0.45;
+          localR = radius * 1.005;
+          r = 0.30 * n; g = 0.21 * n; b = 0.14 * n;
+          glyphId = 10;
+          satinFlag = 0.55;
         } else if (inLichen) {
-          localR = radius * 1.004;
+          localR = radius * 1.003;
           r = 0.78 * n; g = 0.80 * n; b = 0.76 * n;
           glyphId = rng() < 0.5 ? 4 : 3;
-          satinFlag = 0.86;
+          satinFlag = 0.88;
         } else {
-          // Smooth satin silvery-grey mottled with warm cinnamon-brown under-bark (exact 8849 & 8850.jpg!)
-          const warmPatch = clamp(Math.sin(y * 1.9 + ang * 2.5) * 0.5 + 0.5, 0, 1);
-          const smoothBand = 0.96 + 0.04 * Math.sin(y * 7.0 + ang * 2.0);
-          r = mix(0.54, 0.52, warmPatch) * smoothBand * n;
-          g = mix(0.52, 0.42, warmPatch) * smoothBand * n;
-          b = mix(0.49, 0.34, warmPatch) * smoothBand * n;
+          // Smooth satin silvery-grey & warm cinnamon-brown mottled Rowan bark (8849 & 8850.jpg!)
+          const warmPatch = clamp(Math.sin(y * 1.7 + ang * 2.2) * 0.5 + 0.5, 0, 1);
+          r = mix(0.50, 0.52, warmPatch) * n;
+          g = mix(0.49, 0.40, warmPatch) * n;
+          b = mix(0.46, 0.31, warmPatch) * n;
           glyphId = rng() < 0.5 ? 3 : 6;
         }
 
-        pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.068, 0.0, 0.5, satinFlag);
+        pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.062, 0.0, 0.5, satinFlag);
       }
     }
   }
 
   // ===========================================================================
-  // SPECIMEN 2: Feathery 13-Leaflet Odd-Pinnate Rowan Compound Leaf!
-  // Positioned at center-left [-0.55, 0.25, 0.0] (matching 8841, 8842, 8846.jpg!)
+  // SPECIMEN 2: Feathery 13-Leaflet Odd-Pinnate Rowan Compound Leaf
+  // Positioned at center-left [-0.55, 0.25, 0.0]
   // ===========================================================================
   {
     const rachisPts: [number, number, number][] = [
@@ -551,11 +557,10 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
       emitSolidStem(
         rachisPts[s][0], rachisPts[s][1], rachisPts[s][2],
         rachisPts[s + 1][0], rachisPts[s + 1][1], rachisPts[s + 1][2],
-        0.014, 0.34, 0.48, 0.16, 1, 0.10 + s * 0.05, 0.15 + s * 0.05, 0.4
+        0.013, 0.34, 0.48, 0.16, 1, 0.10 + s * 0.05, 0.15 + s * 0.05, 0.4
       );
     }
 
-    // 6 Strictly Opposite Pairs of Sharply-Serrated Oblong-Lanceolate Leaflets + 1 Terminal Leaflet = 13 Leaflets!
     const pairs: { p: [number, number, number]; len: number }[] = [
       { p: [-1.18, -0.96, -0.01], len: 0.64 },
       { p: [-0.96, -0.50,  0.03], len: 0.78 },
@@ -569,13 +574,12 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
       emitRowanLeaflet(a.p[0], a.p[1], a.p[2], -0.84, 0.54, 0.06, [-0.10, 0.14, 0.98], a.len, 0.32, 0.22 + pi * 0.03, 0.16 + pi * 0.12);
       emitRowanLeaflet(a.p[0], a.p[1], a.p[2],  0.94, -0.30, 0.06, [ 0.10, 0.14, 0.98], a.len, 0.32, 0.22 + pi * 0.03, 0.20 + pi * 0.12);
     }
-    // Terminal odd leaflet at rachis apex
     emitRowanLeaflet(0.12, 1.46, 0.02, 0.48, 0.88, 0.04, [0.04, 0.14, 0.99], 0.76, 0.33, 0.40, 0.82);
   }
 
   // ===========================================================================
-  // SPECIMEN 3: Slender Grey-Brown Winter Twig with Silvery-Woolly Dark Purple-Black Buds!
-  // Positioned at [1.55, 0.20, 0.10] (matching 8846.jpg #5 left!)
+  // SPECIMEN 3: Slender Grey-Brown Winter Twig with Silvery-Woolly Dark Purple-Black Buds
+  // Positioned at [1.55, 0.20, 0.10]
   // ===========================================================================
   {
     const twigPts: [number, number, number][] = [
@@ -585,107 +589,133 @@ export function generateRowanBotany(seed = 20261206): GeneratedRowanBotany {
       [1.58,  0.95, 0.08],
       [1.56,  1.80, 0.06],
     ];
-    emitRowanTwig(twigPts, 0.060, 0.042, 0.02, 0.14, true, false);
+    emitRowanTwig(twigPts, 0.058, 0.040, 0.02, 0.14, true, false);
 
-    // Alternating appressed lateral woolly buds hugged close to the slender shoot
-    emitWoollyRowanBud(1.54, -0.85, 0.08,  0.34, 0.94, 0.12, 0.32, 0.072, 0.06);
-    emitWoollyRowanBud(1.52,  0.05, 0.10, -0.34, 0.94, 0.12, 0.34, 0.074, 0.09);
-    emitWoollyRowanBud(1.58,  0.95, 0.08,  0.32, 0.94, 0.12, 0.34, 0.074, 0.12);
-    // Large plump conical silvery-woolly terminal bud crowning the apex!
-    emitWoollyRowanBud(1.56,  1.80, 0.06,  0.04, 1.00, 0.05, 0.46, 0.105, 0.14);
+    const latBuds: [number, number, number, number][] = [
+      [1.54, -0.85, 0.08,  1],
+      [1.52,  0.05, 0.10, -1],
+      [1.58,  0.95, 0.08,  1],
+    ];
+    for (let bi = 0; bi < latBuds.length; bi++) {
+      const [lx, ly, lz, side] = latBuds[bi];
+      emitWoollyRowanBud(lx, ly, lz, side * 0.34, 0.94, 0.12, 0.34, 0.072, 0.06 + bi * 0.03);
+      // Curved pale corky crescent leaf scar right beneath each lateral bud
+      for (let sc = -1; sc <= 1; sc++) {
+        pushPt(lx + side * 0.045, ly - 0.04 + Math.abs(sc) * 0.01, lz + 0.02 + sc * 0.02,
+          side, -0.2, 0.4, 0.68, 0.62, 0.50, 0, 14, 0.026, 0.05, 0.5, 0.75);
+      }
+    }
+    emitWoollyRowanBud(1.56,  1.80, 0.06,  0.04, 1.00, 0.05, 0.46, 0.102, 0.14);
   }
 
   // ===========================================================================
-  // SPECIMEN 4: Broad Flat-Topped Creamy-White Rowan Flower Corymb + Enlarged Macro Blossom!
-  // Positioned at [3.55, 1.05, 0.12] (matching 8841, 8842, 8845, 8846.jpg!)
+  // SPECIMEN 4: Broad Flat-Topped Creamy-White Flower Corymb + Solid Macro Blossom!
+  // Positioned at [3.55, 1.05, 0.12]
   // ===========================================================================
   {
-    const fx = 3.45, fy = 0.60, fz = 0.12;
-    // Short fruiting/flowering spur twig
-    emitRowanTwig([[fx - 0.15, fy - 0.42, fz - 0.04], [fx, fy + 0.06, fz]], 0.048, 0.036, 0.04, 0.12, true, true);
+    const fx = 3.42, fy = 0.56, fz = 0.12;
+    emitRowanTwig([[fx - 0.15, fy - 0.40, fz - 0.04], [fx, fy + 0.06, fz]], 0.044, 0.034, 0.04, 0.12, true, true);
 
-    // 26 creamy-white 5-petaled blossoms arranged in a classic broad flat-topped/gently domed corymb!
-    const nBlossoms = 26;
-    for (let b = 0; b < nBlossoms; b++) {
-      const ringF = Math.sqrt((b + 0.5) / nBlossoms);
-      const ang = b * 2.39996;
-      const spreadX = Math.cos(ang) * ringF * 0.72;
-      const spreadZ = Math.sin(ang) * ringF * 0.54;
-      const domeY = fy + 0.68 - ringF * ringF * 0.20 + (rng() - 0.5) * 0.05;
+    // 5 primary branching corymb arms radiating organically from the spur apex (zero broom look!)
+    const nArms = 5;
+    for (let a = 0; a < nArms; a++) {
+      const aAng = (a / nArms) * Math.PI * 2 + 0.2;
+      const armX = fx + Math.cos(aAng) * 0.34;
+      const armY = fy + 0.40;
+      const armZ = fz + Math.sin(aAng) * 0.26;
+      emitSolidStem(fx, fy + 0.05, fz, armX, armY, armZ, 0.012, 0.32, 0.50, 0.15, 2, 0.08, 0.20, 0.3);
 
-      const bx = fx + spreadX;
-      const by = domeY;
-      const bz = fz + spreadZ;
+      // 5 blossoms per arm (25 blossoms total) forming a lush flat-topped domed corymb!
+      for (let sb = 0; sb < 5; sb++) {
+        const sbAng = aAng + (sb - 2) * 0.58 + (rng() - 0.5) * 0.2;
+        const sbRad = sb === 0 ? 0.05 : (0.18 + (sb % 2) * 0.16);
+        const bx = armX + Math.cos(sbAng) * sbRad;
+        const bz = armZ + Math.sin(sbAng) * sbRad * 0.85;
+        const distFromCenter = Math.hypot(bx - fx, bz - fz);
+        const by = fy + 0.72 - distFromCenter * distFromCenter * 0.24 + (rng() - 0.5) * 0.04;
 
-      // Continuous branching green corymb stalk from spur apex -> mid-fork -> blossom base!
-      const midX = fx + spreadX * 0.48;
-      const midY = fy + 0.34;
-      const midZ = fz + spreadZ * 0.48;
-      emitSolidStem(fx, fy + 0.05, fz, midX, midY, midZ, 0.011, 0.34, 0.52, 0.16, 2, 0.10, 0.22, 0.3);
-      emitSolidStem(midX, midY, midZ, bx, by - 0.04, bz, 0.009, 0.38, 0.56, 0.18, 2, 0.22, 0.34, 0.3);
-
-      const [nx, ny, nz] = normalize3(spreadX * 0.35, 0.85, spreadZ * 0.35 + 0.30);
-      emitRowanBlossom(bx, by, bz, [nx, ny, nz], 0.135, 0.35, false);
+        emitSolidStem(armX, armY, armZ, bx, by - 0.03, bz, 0.008, 0.38, 0.56, 0.18, 2, 0.20, 0.34, 0.3);
+        const [nx, ny, nz] = normalize3((bx - fx) * 0.38, 0.86, (bz - fz) * 0.38 + 0.28);
+        emitRowanBlossom(bx, by, bz, [nx, ny, nz], 0.135, 0.34, false);
+      }
     }
 
-    // Enlarged Macro Single 5-Petaled Rowan Blossom facing forward right beside the corymb (8841.jpg #1!)
-    emitRowanBlossom(4.56, 1.02, 0.24, [0.0, 0.14, 0.99], 0.34, 0.18, true);
+    // Densely Sculpted Macro Single 5-Petaled Rowan Blossom on its own curved green pedicel stalk!
+    const mx = 4.62, my = 1.04, mz = 0.22;
+    emitSolidStem(mx - 0.12, my - 0.46, mz - 0.06, mx, my - 0.06, mz - 0.04, 0.012, 0.34, 0.52, 0.16, 2, 0.08, 0.18, 0.4);
+    emitRowanBlossom(mx, my, mz, [0.0, 0.14, 0.99], 0.35, 0.18, true);
   }
 
   // ===========================================================================
-  // SPECIMEN 5: Hanging Corymb of 22 Glossy Scarlet-Red Rowan Berries
-  //             + Enlarged Macro Halved Berry Cross-Section Showing Seeds!
-  // Positioned at [3.55, -1.20, 0.18] (matching 8841, 8845, 8846, 8848.jpg!)
+  // SPECIMEN 5: Hanging Corymb of 18 Plump, Smooth, Glossy SCARLET-CRIMSON Rowan Berries
+  //             + True 3D Hemispherical Halved Berry Cross-Section!
+  // Positioned at [3.55, -1.20, 0.18]
   // ===========================================================================
   {
-    const bx0 = 3.38, by0 = -0.62, bz0 = 0.18;
-    emitRowanTwig([[bx0 - 0.42, by0 + 0.26, bz0 - 0.05], [bx0, by0, bz0]], 0.052, 0.038, 0.04, 0.12, true, true);
+    const bx0 = 3.36, by0 = -0.60, bz0 = 0.18;
+    emitRowanTwig([[bx0 - 0.42, by0 + 0.26, bz0 - 0.05], [bx0, by0, bz0]], 0.048, 0.034, 0.04, 0.12, true, true);
 
-    // 22 glossy scarlet-red globose pomes hanging in a full, heavy pendulous corymb cluster!
-    const nBerries = 22;
-    for (let k = 0; k < nBerries; k++) {
-      const ringF = Math.sqrt((k + 0.5) / nBerries);
-      const ang = k * 2.39996;
-      const sx = Math.cos(ang) * ringF * 0.52;
-      const sz = Math.sin(ang) * ringF * 0.42;
-      const sy = -0.58 - (1.0 - ringF * 0.45) * 0.24 + (rng() - 0.5) * 0.08;
+    // Organic 2-tier branching fruiting corymb (central peduncle -> 4 spreading arms -> 18 plump glossy scarlet berries!)
+    const pedY = by0 - 0.20;
+    emitSolidStem(bx0, by0, bz0, bx0, pedY, bz0, 0.015, 0.42, 0.44, 0.16, 0, 0.06, 0.14, 0.4);
 
-      const px = bx0 + sx;
-      const py = by0 + sy;
-      const pz = bz0 + sz;
+    const bArms = 4;
+    let bIdx = 0;
+    for (let a = 0; a < bArms; a++) {
+      const aAng = (a / bArms) * Math.PI * 2 + 0.38;
+      const armX = bx0 + Math.cos(aAng) * 0.24;
+      const armY = pedY - 0.18;
+      const armZ = bz0 + Math.sin(aAng) * 0.18;
+      emitSolidStem(bx0, pedY, bz0, armX, armY, armZ, 0.011, 0.46, 0.42, 0.16, 0, 0.14, 0.24, 0.4);
 
-      // Continuous branching green-reddish fruiting pedicel stalk!
-      const midX = bx0 + sx * 0.45;
-      const midY = by0 - 0.24;
-      const midZ = bz0 + sz * 0.45;
-      emitSolidStem(bx0, by0, bz0, midX, midY, midZ, 0.012, 0.44, 0.46, 0.16, 0, 0.08, 0.22, 0.4);
-      emitSolidStem(midX, midY, midZ, px, py + 0.11, pz, 0.010, 0.52, 0.36, 0.16, 0, 0.22, 0.34, 0.4);
-
-      emitRowanBerry(px, py, pz, 0.118 + rng() * 0.016, 0.36, 0.15 + (k / nBerries) * 0.75);
+      const perArm = a < 2 ? 5 : 4;
+      for (let k = 0; k < perArm; k++) {
+        const kAng = aAng + (k - (perArm - 1) * 0.5) * 0.65;
+        const kRad = k === 0 ? 0.06 : 0.20 + (k % 2) * 0.08;
+        const px = armX + Math.cos(kAng) * kRad;
+        const pz = armZ + Math.sin(kAng) * kRad * 0.85;
+        const py = armY - 0.24 - (k % 3) * 0.10;
+        emitSolidStem(armX, armY, armZ, px, py + 0.11, pz, 0.008, 0.54, 0.32, 0.14, 0, 0.24, 0.34, 0.4);
+        emitRowanBerry(px, py, pz, 0.112 + (bIdx % 3) * 0.008, 0.34, 0.15 + (bIdx / 18) * 0.75);
+        bIdx++;
+      }
     }
 
-    // Enlarged Macro Halved Rowan Berry Cross-Section beside the bunch (matching 8841.jpg #6 & 8848.jpg!)
-    const mx = 4.46, my = -1.26, mz = 0.26, mRad = 0.34;
-    for (let ir = 0; ir <= 12; ir++) {
-      const rf = ir / 12;
+    // True 3D Hemispherical Halved Rowan Berry (rounded glossy scarlet back dome + flat cut front face showing 3 seeds!)
+    const mx = 4.54, my = -1.24, mz = 0.26, mRad = 0.33;
+    // 5A. Flat Cut Front Cross-Section Face (facing +Z)
+    for (let ir = 0; ir <= 14; ir++) {
+      const rf = ir / 14;
       const rr = rf * mRad;
-      const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.022));
+      const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.019));
       for (let jp = 0; jp < nPts; jp++) {
         const a = (jp / nPts) * Math.PI * 2;
         const ca = Math.cos(a), sa = Math.sin(a);
-        const isSkin = rf > 0.86;
-        // 3 small brown teardrop seed chambers radiating at 120° in the pale orange-peach core
+        const isSkin = rf > 0.88;
         const star3 = Math.cos(a * 3.0);
         const isSeed = rf > 0.14 && rf < 0.48 && star3 > 0.82;
         let r: number, g: number, b: number, kind: number;
         if (isSkin) {
-          r = 0.88; g = 0.16; b = 0.06; kind = 3;
+          r = 0.86; g = 0.028; b = 0.014; kind = 3;
         } else if (isSeed) {
-          r = 0.42; g = 0.22; b = 0.08; kind = 0;
+          r = 0.36; g = 0.16; b = 0.06; kind = 0;
         } else {
-          r = 0.94; g = 0.64; b = 0.36; kind = 0;
+          r = 0.94; g = 0.58; b = 0.28; kind = 0;
         }
-        pushPt(mx + ca * rr, my + sa * rr, mz, 0.0, 0.1, 0.99, r, g, b, kind, isSeed ? 7 : 0, 0.034, 0.08, 0.5, 0.82);
+        pushPt(mx + ca * rr, my + sa * rr, mz, 0.0, 0.08, 0.99, r, g, b, kind, isSeed ? 7 : 0, 0.028, 0.08, 0.5, 0.86);
+      }
+    }
+    // 5B. Rounded 3D Glossy Scarlet Back Hemisphere (extending into -Z so it is a solid 3D half-berry from every angle!)
+    for (let i = 1; i <= 9; i++) {
+      const phi = (i / 9) * (Math.PI * 0.5); // 0 = rim, pi/2 = back pole
+      const ringR = Math.cos(phi) * mRad;
+      const backZ = -Math.sin(phi) * mRad;
+      const around = Math.max(6, Math.round(Math.cos(phi) * 28));
+      for (let j = 0; j < around; j++) {
+        const a = (j / around) * Math.PI * 2 + i * 0.4;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const nx = ca * Math.cos(phi), ny = sa * Math.cos(phi), nz = -Math.sin(phi);
+        pushPt(mx + ca * ringR, my + sa * ringR, mz + backZ, nx, ny, nz, 0.86, 0.028, 0.014, 3, 0, 0.028, 0.08, 0.5, 0.88);
       }
     }
   }
@@ -760,30 +790,32 @@ void main() {
   if (flex > 0.001) {
     float ph = pos.x * 1.4 + pos.y * 1.1 + pos.z * 0.9;
     float gust = sin(uTime * 1.8 + ph) * 0.65 + sin(uTime * 3.2 - ph * 1.6) * 0.35;
-    pos.x += gust * 0.024 * flex;
-    pos.z += gust * 0.014 * flex;
+    pos.x += gust * 0.022 * flex;
+    pos.z += gust * 0.013 * flex;
   }
 
   // Authentic Sorbus aucuparia Seasonal Shifts:
-  //   - Leaflets (kind=1): Spring fresh lime -> Summer matte woodland green ->
-  //                        Autumn FIERY SCARLET-RED & ORANGE-GOLD -> Winter dry russet!
-  //   - Rowan Berries (kind=3): Spring yellow-green -> Summer ripening orange-gold ->
-  //                             Autumn brilliant glossy scarlet-vermilion -> Winter deep ruby!
+  //   - Leaflets (kind=1): Spring fresh lime -> Summer vibrant woodland green ->
+  //                        Autumn FIERY SCARLET-CRIMSON & FLAME-ORANGE -> Winter russet!
+  //   - Rowan Berries (kind=3): Spring yellow-green -> Summer bright orange-scarlet ->
+  //                             Autumn vivid glossy cherry-scarlet -> Winter deep ruby!
   if (kind > 0.5 && kind < 1.5) {
     float springT = 1.0 - smoothstep(0.14, 0.32, uSeason);
     float autT = smoothstep(0.46, 0.68, uSeason);
     float winT = smoothstep(0.76, 0.90, uSeason);
-    albedo = mix(albedo, vec3(0.30, 0.60, 0.12) * (0.84 + 0.28 * variant), springT * 0.55);
-    vec3 rowanAutumn = mix(vec3(0.86, 0.28, 0.06), vec3(0.76, 0.10, 0.08), variant);
-    albedo = mix(albedo, rowanAutumn * (0.82 + 0.30 * pSeed), autT * 0.94);
-    albedo = mix(albedo, vec3(0.48, 0.24, 0.10), winT * 0.65);
+    albedo = mix(albedo, vec3(0.28, 0.62, 0.10) * (0.84 + 0.28 * variant), springT * 0.55);
+    vec3 flameOrange  = vec3(0.92, 0.20, 0.02);
+    vec3 fieryScarlet = vec3(0.84, 0.035, 0.025);
+    vec3 rowanAutumn = mix(flameOrange, fieryScarlet, variant);
+    albedo = mix(albedo, rowanAutumn * (0.86 + 0.28 * pSeed), autT * 0.96);
+    albedo = mix(albedo, vec3(0.48, 0.16, 0.05), winT * 0.62);
   } else if (kind > 2.5 && kind < 3.5) {
-    float greenT = 1.0 - smoothstep(0.16, 0.34, uSeason);
-    float orangeT = smoothstep(0.24, 0.42, uSeason) * (1.0 - smoothstep(0.48, 0.64, uSeason));
-    float winT = smoothstep(0.76, 0.92, uSeason);
-    albedo = mix(albedo, vec3(0.56, 0.68, 0.16), greenT * 0.90);
-    albedo = mix(albedo, vec3(0.92, 0.46, 0.08), orangeT * 0.65);
-    albedo = mix(albedo, vec3(0.62, 0.08, 0.06), winT * 0.55);
+    float greenT = 1.0 - smoothstep(0.16, 0.32, uSeason);
+    float orangeT = smoothstep(0.22, 0.40, uSeason) * (1.0 - smoothstep(0.48, 0.64, uSeason));
+    float winT = smoothstep(0.78, 0.92, uSeason);
+    albedo = mix(albedo, vec3(0.52, 0.68, 0.12), greenT * 0.90);
+    albedo = mix(albedo, vec3(0.92, 0.24, 0.02), orangeT * 0.55);
+    albedo = mix(albedo, vec3(0.58, 0.02, 0.02), winT * 0.50);
   }
 
   vec3 N = normalize(aNormal);
@@ -792,20 +824,19 @@ void main() {
   float ndl = max(dot(N, L), 0.0);
   float wrapNdl = clamp((dot(N, L) + 0.38) / 1.38, 0.0, 1.0);
   float rim = pow(1.0 - max(dot(N, V), 0.0), 3.0) * 0.16;
-  // Subtle glossy highlight on scarlet Rowan berries!
-  float spec = (kind > 2.5 && kind < 3.5) ? pow(max(dot(reflect(-L, N), V), 0.0), 18.0) * 0.42 : 0.0;
+  float spec = (kind > 2.5 && kind < 3.5) ? pow(max(dot(reflect(-L, N), V), 0.0), 22.0) * 0.55 : 0.0;
 
-  vec3 lit = albedo * (vec3(0.36, 0.39, 0.44) + vec3(1.18, 1.15, 1.08) * (ndl * 0.72 + wrapNdl * 0.34)) + albedo * rim + vec3(1.0, 0.95, 0.90) * spec;
+  vec3 lit = albedo * (vec3(0.36, 0.39, 0.44) + vec3(1.18, 1.15, 1.08) * (ndl * 0.72 + wrapNdl * 0.34)) + albedo * rim + vec3(1.0, 0.94, 0.90) * spec;
   lit = lit / (lit + vec3(0.72));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
-  vSatin = (kind < 0.5 || kind > 1.5) ? clamp(variant, 0.42, 0.90) : 0.48;
+  vSatin = (kind < 0.5 || kind > 1.5) ? clamp(variant, 0.45, 0.90) : 0.48;
 
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.35);
-  float maxPx = (kind < 0.5 || kind > 2.5) ? 44.0 : 32.0;
+  float maxPx = (kind < 0.5) ? 44.0 : 30.0;
   float ptSize = clamp((baseSize * uProjScale) / dist, 2.2, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -837,8 +868,8 @@ void main() {
 
     vec2 c = gl_PointCoord - 0.5;
     if (dot(c, c) > 0.42) discard;
-    float bgMult = mix(0.46, 0.80, vSatin);
-    float fgMult = mix(1.22, 1.12, vSatin);
+    float bgMult = mix(0.48, 0.84, vSatin);
+    float fgMult = mix(1.22, 1.10, vSatin);
     vec3 bgCell = vColor * bgMult;
     vec3 fgCell = min(vColor * fgMult + vec3(0.015), vec3(1.0));
     vec3 col = mix(bgCell, fgCell, smoothstep(0.26, 0.70, ink));
@@ -980,8 +1011,8 @@ export class RowanBotanyLab {
 
   private orbitYaw = 0.06;
   private orbitPitch = 0.04;
-  private orbitDist = 10.4;
-  private orbitTarget: [number, number, number] = [0.25, 0.0, 0.10];
+  private orbitDist = 10.6;
+  private orbitTarget: [number, number, number] = [0.35, 0.0, 0.10];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -994,7 +1025,7 @@ export class RowanBotanyLab {
 
   public state: RowanBotanyState = {
     view: 'all',
-    season: 'autumn',
+    season: 'summer',
     autoSpin: false,
     pointCount: 0,
     fps: 60,
@@ -1073,10 +1104,10 @@ export class RowanBotanyLab {
     } else if (view === 'flowers') {
       this.orbitTarget = [3.85, 0.96, 0.16];
       this.orbitYaw = 0.10;
-      this.orbitPitch = 0.18;
+      this.orbitPitch = 0.22;
       this.orbitDist = 2.8;
     } else {
-      this.orbitTarget = [3.78, -1.20, 0.20];
+      this.orbitTarget = [3.80, -1.20, 0.20];
       this.orbitYaw = 0.10;
       this.orbitPitch = 0.08;
       this.orbitDist = 2.7;

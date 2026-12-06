@@ -1,19 +1,19 @@
 // PIXELASCIILL Asset Workshop — Living Botanical Engine #2: Silver Birch (Betula pendula)
 // 100% Pure 3D ASCII Ultra-Realistic Botanical Tree (strictly following PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on the tree: 15-float (60-byte) stride Pure 3D ASCII point cloud,
-//     shared 16-glyph botanical atlas ('@#WM%&H|*+~:INv^'), solid opaque bark/cones/catkins/buds
-//     at macro zoom, and crisp ASCII cutouts on lacy leaves & samara seeds so blue sky filters through!
-//   - Authentic Betula pendula Architecture & Living Nature Lifecycle:
-//       * Age-Accurate Bark: Sapling coppery-bronze -> Young smooth chalky white -> Mature/Ancient
-//         chalky silvery-white with horizontal dark lenticels, craggy charcoal-black diamond fissures
-//         at the trunk base, dark branch-collar scars, and 3D curling golden-cinnamon bark peels.
-//       * Tall, Slender, Graceful Silhouette (W/H ~ 0.48-0.58): Continuous sinuous white central leader,
-//         slender ascending primary limbs transitioning to dark reddish-brown warty twigs, and long
-//         pendulous weeping curtain shoots swaying fluidly in the breeze.
-//       * Complete Living Organs: Pointed winter/spring axillary buds (kind=4), pendulous checkered
-//         gold-and-brown Spring male catkins (kind=2), cylindrical-ovoid green->brown female seed cones
-//         (kind=3), wind-dispersed double-winged samara seeds (kind=5), and lacy doubly-serrated diamond
-//         leaves (kind=1) with gradual Spring budburst, luminous golden-yellow Autumn & real gravity fall!
+//     shared 16-glyph botanical atlas ('@#WM%&H|*+~:INv^'), solid opaque bark/catkins/cones/buds
+//     at macro zoom, and crisp ASCII cutouts on lacy doubly-serrated leaves & butterfly samara seeds.
+//   - Exact Botany Ported Directly from Silver Birch Botanical Specimen Study (silverBirchBotanyLab.ts):
+//       1. Gleaming Chalky Silvery-White Bark (Sapling coppery-bronze -> Mature/Ancient luminous white)
+//          with crisp horizontal dark charcoal lenticels, black diamond base fissures (8710.jpg),
+//          triangular branch-collar scars, and 3D raggedly torn golden-cinnamon curling papery peels!
+//       2. Tall, Slender, Graceful Silhouette (W/H ~ 0.48-0.58, matching 8711-8715.jpg): sinuous white
+//          central leader, slender ascending white primary limbs transitioning into delicate whip-thin
+//          reddish-brown warty twigs and graceful cascading weeping curtains.
+//       3. Sculpted Doubly-Serrated Diamond-Ovate Acuminate Birch Leaves with pale midribs & petioles,
+//          paired 3D cylindrical checkered golden-and-brown Spring Male Catkins, 3D cylindrical-ovoid
+//          Female Seed Cones (green -> papery brown), pointed reddish-brown Axillary Buds, and
+//          wind-dispersed Double-Winged Butterfly Samara Seeds!
 
 export type BirchAgeStage = 'sapling' | 'young' | 'mature' | 'ancient';
 export type BirchWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -112,24 +112,24 @@ export function createBirchGenome(seed: number, age: BirchAgeStage): BirchGenome
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
 
   const windAng = rRange(0, Math.PI * 2);
-  const windStr = rRange(0.02, 0.08);
+  const windStr = rRange(0.02, 0.07);
 
   if (age === 'sapling') {
     return {
       seed, age,
       ageYears: Math.round(rRange(4, 9)),
-      trunkHeight: rRange(6.8, 8.2),
-      trunkRadius: rRange(0.09, 0.13),
-      crownStartFrac: rRange(0.28, 0.36),
-      spreadScale: rRange(0.48, 0.58),
+      trunkHeight: rRange(7.4, 8.8),
+      trunkRadius: rRange(0.085, 0.115),
+      crownStartFrac: rRange(0.30, 0.38),
+      spreadScale: rRange(0.36, 0.44),
       trunkLeanX: rRange(-0.04, 0.04),
       trunkLeanZ: rRange(-0.04, 0.04),
-      sinuosity: rRange(0.28, 0.45),
+      sinuosity: rRange(0.24, 0.40),
       primaryBranchCount: Math.floor(rRange(14, 18)),
-      droopStrength: rRange(0.45, 0.65),
-      foliageFullness: rRange(0.88, 1.02),
-      baseFissureHeight: rRange(0.20, 0.45),
-      peelAmount: rRange(0.05, 0.15),
+      droopStrength: rRange(0.42, 0.58),
+      foliageFullness: rRange(0.90, 1.04),
+      baseFissureHeight: rRange(0.15, 0.35),
+      peelAmount: rRange(0.08, 0.18),
       windBiasX: Math.cos(windAng) * windStr,
       windBiasZ: Math.sin(windAng) * windStr,
     };
@@ -138,18 +138,18 @@ export function createBirchGenome(seed: number, age: BirchAgeStage): BirchGenome
     return {
       seed, age,
       ageYears: Math.round(rRange(15, 28)),
-      trunkHeight: rRange(12.2, 14.0),
-      trunkRadius: rRange(0.18, 0.24),
-      crownStartFrac: rRange(0.26, 0.34),
-      spreadScale: rRange(0.76, 0.88),
-      trunkLeanX: rRange(-0.05, 0.05),
-      trunkLeanZ: rRange(-0.05, 0.05),
-      sinuosity: rRange(0.38, 0.56),
-      primaryBranchCount: Math.floor(rRange(19, 24)),
-      droopStrength: rRange(0.70, 0.90),
-      foliageFullness: rRange(0.95, 1.08),
-      baseFissureHeight: rRange(0.90, 1.50),
-      peelAmount: rRange(0.32, 0.52),
+      trunkHeight: rRange(12.8, 14.6),
+      trunkRadius: rRange(0.16, 0.21),
+      crownStartFrac: rRange(0.28, 0.36),
+      spreadScale: rRange(0.56, 0.66),
+      trunkLeanX: rRange(-0.04, 0.04),
+      trunkLeanZ: rRange(-0.04, 0.04),
+      sinuosity: rRange(0.32, 0.48),
+      primaryBranchCount: Math.floor(rRange(18, 23)),
+      droopStrength: rRange(0.68, 0.85),
+      foliageFullness: rRange(0.96, 1.08),
+      baseFissureHeight: rRange(0.85, 1.35),
+      peelAmount: rRange(0.36, 0.55),
       windBiasX: Math.cos(windAng) * windStr,
       windBiasZ: Math.sin(windAng) * windStr,
     };
@@ -158,38 +158,38 @@ export function createBirchGenome(seed: number, age: BirchAgeStage): BirchGenome
     return {
       seed, age,
       ageYears: Math.round(rRange(75, 115)),
-      trunkHeight: rRange(17.8, 20.2),
-      trunkRadius: rRange(0.38, 0.48),
-      crownStartFrac: rRange(0.22, 0.30),
-      spreadScale: rRange(1.08, 1.24),
-      trunkLeanX: rRange(-0.08, 0.08),
-      trunkLeanZ: rRange(-0.08, 0.08),
-      sinuosity: rRange(0.65, 0.90),
-      primaryBranchCount: Math.floor(rRange(24, 30)),
-      droopStrength: rRange(1.05, 1.32),
-      foliageFullness: rRange(1.02, 1.16),
-      baseFissureHeight: rRange(2.40, 3.40),
-      peelAmount: rRange(0.68, 0.95),
+      trunkHeight: rRange(18.6, 20.8),
+      trunkRadius: rRange(0.34, 0.44),
+      crownStartFrac: rRange(0.24, 0.32),
+      spreadScale: rRange(0.78, 0.90),
+      trunkLeanX: rRange(-0.07, 0.07),
+      trunkLeanZ: rRange(-0.07, 0.07),
+      sinuosity: rRange(0.55, 0.78),
+      primaryBranchCount: Math.floor(rRange(24, 29)),
+      droopStrength: rRange(0.95, 1.18),
+      foliageFullness: rRange(1.04, 1.18),
+      baseFissureHeight: rRange(2.20, 3.10),
+      peelAmount: rRange(0.72, 0.96),
       windBiasX: Math.cos(windAng) * windStr * 1.2,
       windBiasZ: Math.sin(windAng) * windStr * 1.2,
     };
   }
-  // Default: 'mature' — Classic graceful tall Betula pendula (matching 8710-8715.jpg!)
+  // Default: 'mature' — Tall, slender, graceful Betula pendula (W/H ~ 0.52-0.58 matching 8711-8715.jpg!)
   return {
     seed, age,
     ageYears: Math.round(rRange(38, 62)),
-    trunkHeight: rRange(15.6, 17.6),
-    trunkRadius: rRange(0.26, 0.34),
-    crownStartFrac: rRange(0.24, 0.32),
-    spreadScale: rRange(0.92, 1.06),
-    trunkLeanX: rRange(-0.06, 0.06),
-    trunkLeanZ: rRange(-0.06, 0.06),
-    sinuosity: rRange(0.46, 0.68),
-    primaryBranchCount: Math.floor(rRange(22, 27)),
-    droopStrength: rRange(0.90, 1.15),
-    foliageFullness: rRange(0.98, 1.12),
-    baseFissureHeight: rRange(1.55, 2.25),
-    peelAmount: rRange(0.50, 0.78),
+    trunkHeight: rRange(16.2, 18.2),
+    trunkRadius: rRange(0.24, 0.31),
+    crownStartFrac: rRange(0.25, 0.33),
+    spreadScale: rRange(0.66, 0.78),
+    trunkLeanX: rRange(-0.05, 0.05),
+    trunkLeanZ: rRange(-0.05, 0.05),
+    sinuosity: rRange(0.40, 0.58),
+    primaryBranchCount: Math.floor(rRange(21, 26)),
+    droopStrength: rRange(0.84, 1.05),
+    foliageFullness: rRange(1.00, 1.14),
+    baseFissureHeight: rRange(1.45, 2.05),
+    peelAmount: rRange(0.55, 0.80),
     windBiasX: Math.cos(windAng) * windStr,
     windBiasZ: Math.sin(windAng) * windStr,
   };
@@ -200,6 +200,7 @@ interface WeepCurtain {
   flexStart: number;
   flexEnd: number;
   heightFrac: number;
+  isLowInspectable: boolean;
 }
 
 export interface GeneratedPureAsciiBirch {
@@ -238,30 +239,32 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     r: number; flex: number; v: number;
   }
 
-  // Pre-generate deterministic horizontal dark charcoal lenticels along the white trunk!
+  // Crisp, thin horizontal dark charcoal lenticels (like 8710.jpg & 8720.jpg — NOT thick black bands!)
   const lenticels: { y: number; ang: number; halfAng: number; halfH: number }[] = [];
-  const lentCount = Math.round(g.trunkHeight * 14);
+  const lentCount = Math.round(g.trunkHeight * 16);
   for (let l = 0; l < lentCount; l++) {
     lenticels.push({
-      y: 0.4 + rng() * (g.trunkHeight - 0.8),
+      y: 0.35 + rng() * (g.trunkHeight - 0.7),
       ang: rng() * Math.PI * 2,
-      halfAng: 0.14 + rng() * 0.34,
-      halfH: 0.024 + rng() * 0.036,
+      halfAng: 0.08 + rng() * 0.22,
+      halfH: 0.011 + rng() * 0.017,
     });
   }
 
-  // --- Pack solid, opaque 3D ASCII characters along Silver Birch trunk, limbs & warty weeping twigs ---
+  // ===========================================================================
+  // 1. SOLID CHALKY SILVERY-WHITE BARK & DELICATE WARTY CHESTNUT TWIGS
+  // ===========================================================================
   const emitBirchWoodSpine = (
     nodes: SpineNode[],
-    order: number, // 0=trunk/root, 1=white->brown primary limb, 2=dark brown secondary, 3=pendulous weeping twig
+    order: number, // 0=trunk/root, 1=white ascending primary limb, 2=fine chestnut secondary, 3=delicate weeping twig
     isRoot = false
   ) => {
     if (nodes.length < 2) return;
     branchCount++;
 
-    const stepL = order === 0 ? 0.064 : order === 1 ? 0.070 : order === 2 ? 0.078 : 0.088;
-    const ptSize = order === 0 ? 0.175 : order === 1 ? 0.142 : order === 2 ? 0.112 : 0.086;
-    const stepC = order === 0 ? 0.062 : order === 1 ? 0.068 : 0.076;
+    const stepL = order === 0 ? 0.058 : order === 1 ? 0.064 : order === 2 ? 0.072 : 0.082;
+    const ptSize = order === 0 ? 0.165 : order === 1 ? 0.125 : order === 2 ? 0.082 : 0.056;
+    const stepC = order === 0 ? 0.056 : order === 1 ? 0.062 : 0.070;
     const isSapling = g.age === 'sapling';
 
     for (let s = 0; s < nodes.length - 1; s++) {
@@ -271,7 +274,7 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
       const segDy = b.y - a.y;
       const segDz = b.z - a.z;
       const segLen = Math.hypot(segDx, segDy, segDz);
-      if (segLen < 0.015) continue;
+      if (segLen < 0.014) continue;
       const [dx, dy, dz] = [segDx / segLen, segDy / segLen, segDz / segLen];
       const { u, v } = tangentFrame(dx, dy, dz);
 
@@ -286,12 +289,12 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
         const flex = mix(a.flex, b.flex, tSeg);
         const vCoord = mix(a.v, b.v, tSeg);
 
-        const circ = 2 * Math.PI * Math.max(rad, 0.022);
-        const around = order === 3 ? 4 : Math.max(order === 2 ? 5 : 8, Math.min(44, Math.ceil(circ / stepC)));
+        const circ = 2 * Math.PI * Math.max(rad, 0.018);
+        const around = order === 3 ? 3 : Math.max(order === 2 ? 5 : 8, Math.min(48, Math.ceil(circ / stepC)));
         const stagger = ((s + k) & 1) * (Math.PI / around);
 
         for (let j = 0; j < around; j++) {
-          const ang = (j / around) * Math.PI * 2 + stagger + (rng() - 0.5) * 0.14;
+          const ang = (j / around) * Math.PI * 2 + stagger + (rng() - 0.5) * 0.12;
           const ca = Math.cos(ang);
           const sa = Math.sin(ang);
           const nx = u[0] * ca + v[0] * sa;
@@ -299,87 +302,91 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
           const nz = u[2] * ca + v[2] * sa;
 
           let localR = rad;
-          let r = 0.22, gr = 0.12, bCol = 0.08;
+          let r = 0.24, gr = 0.13, bCol = 0.085;
           let glyphId = 1;
+          let isWhiteBark = 0.0; // stored in variant > 0.75 so shader preserves bright chalky white!
 
-          // Determine whether this point is silvery-white birch bark or slender dark chestnut-brown twig!
-          // (Order 0 trunk & inner half of Order 1 limbs are white; outer limbs & weeping twigs are dark chestnut-brown, matching 8710 & 8713.jpg!)
-          const isWhiteZone = !isRoot && (order === 0 || (order === 1 && tSpine < 0.56 && rad > 0.048));
+          // White bark climbs the full central leader AND 72% of ascending primary limbs (exact 8713.jpg!)
+          const isWhiteZone = !isRoot && (order === 0 || (order === 1 && tSpine < 0.72 && rad > 0.032));
 
           if (isRoot) {
-            // Craggy dark charcoal-brown root buttress gripping the soil
-            const crag = 0.45 + 0.55 * (Math.sin(ang * 10.0 + vCoord * 3.0) * 0.5 + 0.5);
+            const crag = 0.42 + 0.58 * (Math.sin(ang * 10.0 + vCoord * 3.0) * 0.5 + 0.5);
             localR = rad * (0.94 + 0.10 * crag);
-            r = 0.17 * crag; gr = 0.14 * crag; bCol = 0.11 * crag;
+            r = 0.16 * crag; gr = 0.135 * crag; bCol = 0.105 * crag;
             glyphId = crag < 0.65 ? 7 : 1;
           } else if (isWhiteZone) {
             if (isSapling) {
-              // Authentic young Silver Birch sapling: warm coppery-bronze bark with pale horizontal lenticels!
-              const isLent = Math.sin(cy * 26.0 + Math.sin(ang * 2.0)) > 0.86;
+              // Authentic young Silver Birch sapling: smooth coppery-bronze bark with pale horizontal lenticels!
+              const isLent = Math.sin(cy * 26.0 + Math.sin(ang * 2.0)) > 0.87;
               const n = 0.90 + rng() * 0.20;
               if (isLent) {
-                r = 0.72 * n; gr = 0.58 * n; bCol = 0.42 * n;
-                glyphId = 10; // '~'
+                r = 0.76 * n; gr = 0.62 * n; bCol = 0.46 * n;
+                glyphId = 10;
               } else {
-                r = 0.42 * n; gr = 0.24 * n; bCol = 0.14 * n;
+                r = 0.44 * n; gr = 0.24 * n; bCol = 0.14 * n;
                 glyphId = rng() < 0.5 ? 3 : 1;
               }
             } else {
-              // Mature / Young / Ancient Betula pendula:
-              // 1. Craggy charcoal-black DIAMOND FISSURES at the lower trunk base (exact 8710.jpg!)
-              const diamondWave = Math.abs(Math.sin(ang * 4.5 + cy * 3.6)) * Math.abs(Math.sin(ang * 4.5 - cy * 3.6));
-              const baseFrac = clamp(1.0 - cy / Math.max(0.4, g.baseFissureHeight), 0, 1);
-              const isBaseDiamond = order === 0 && (baseFrac > 0.05) && (diamondWave < baseFrac * 0.68 + 0.08 * Math.sin(ang * 9.0 + cy * 5.0));
+              // 1. Iconic Black Diamond Fissures strictly hugging the trunk base (exact 8710.jpg!)
+              const diamondWave = Math.abs(Math.sin(ang * 4.5 + cy * 3.4)) * Math.abs(Math.sin(ang * 4.5 - cy * 3.4));
+              const baseFrac = clamp(1.0 - cy / Math.max(0.35, g.baseFissureHeight), 0, 1);
+              const isBaseDiamond = order === 0 && (baseFrac > 0.06) && (diamondWave < baseFrac * 0.62 + 0.06 * Math.sin(ang * 8.0 + cy * 4.0));
 
-              // 2. Dark triangular branch-scar knots scattered up the white trunk (8710.jpg!)
-              const knotWave = Math.sin(cy * 2.1 + ang * 1.5) * Math.cos(cy * 3.7 - ang * 2.5);
-              const isKnotScar = order === 0 && cy > g.baseFissureHeight * 0.7 && knotWave > 0.88;
+              // 2. Dark chevron branch-collar scars spaced naturally along the white trunk (8710.jpg!)
+              const scarWave = Math.sin(cy * 1.85 + ang * 1.0) * Math.cos(cy * 3.10 - ang * 2.0);
+              const isKnotScar = order === 0 && cy > g.baseFissureHeight * 0.85 && scarWave > 0.92;
 
-              // 3. Crisp horizontal dark charcoal lenticels!
+              // 3. Crisp, thin horizontal dark lenticel slits!
               let isLenticel = false;
               if (order === 0) {
                 for (let l = 0; l < lenticels.length; l++) {
                   const lt = lenticels[l];
-                  if (Math.abs(cy - lt.y) > lt.halfH) continue;
+                  const dyL = Math.abs(cy - lt.y);
+                  if (dyL > lt.halfH) continue;
                   let da = Math.abs(ang - lt.ang);
                   if (da > Math.PI) da = Math.PI * 2 - da;
                   if (da < lt.halfAng) {
-                    isLenticel = true;
-                    break;
+                    const taper = 1.0 - da / lt.halfAng;
+                    if (dyL < lt.halfH * Math.sqrt(Math.max(0.08, taper))) {
+                      isLenticel = true;
+                      break;
+                    }
                   }
                 }
               } else {
-                isLenticel = Math.sin(vCoord * 18.0 + Math.cos(ang * 2.0)) > 0.84;
+                isLenticel = Math.sin(vCoord * 16.0 + Math.cos(ang * 2.0)) > 0.90;
               }
 
               if (isBaseDiamond || isKnotScar) {
-                const crag = 0.35 + 0.65 * (Math.sin(ang * 20.0 + cy * 8.0) * 0.5 + 0.5);
+                const crag = 0.34 + 0.66 * (Math.sin(ang * 20.0 + cy * 8.0) * 0.5 + 0.5);
                 localR = rad * (0.94 + 0.11 * crag);
-                r = 0.145 * crag; gr = 0.125 * crag; bCol = 0.105 * crag;
-                glyphId = crag < 0.60 ? 7 : 1; // '|' / '#' deep black-grey diamond bark!
+                r = 0.14 * crag; gr = 0.12 * crag; bCol = 0.10 * crag;
+                glyphId = crag < 0.60 ? 7 : 1;
               } else if (isLenticel) {
-                r = 0.18; gr = 0.15; bCol = 0.125;
-                glyphId = 10; // '~' horizontal dark lenticel slit!
+                localR = rad * 0.992;
+                r = 0.16; gr = 0.135; bCol = 0.11;
+                glyphId = 10; // '~' horizontal dark lenticel slit
               } else {
-                // Luminous chalky papery silvery-white birch bark!
-                const paperBand = 0.94 + Math.sin(cy * 12.0 + Math.sin(ang * 3.0) * 0.8) * 0.05;
-                const n = 0.94 + rng() * 0.09;
-                r = 0.88 * paperBand * n;
-                gr = 0.86 * paperBand * n;
-                bCol = 0.82 * paperBand * n;
-                glyphId = rng() < 0.45 ? 3 : (rng() < 0.72 ? 6 : 0); // 'M', 'H', '@'
+                // LUMINOUS CHALKY SILVERY-WHITE BIRCH BARK (variant = 0.92 flags bright papery backing in FS!)
+                const paperBand = 0.95 + Math.sin(cy * 14.0 + Math.sin(ang * 3.0) * 0.9) * 0.04;
+                const n = 0.95 + rng() * 0.08;
+                r = 0.94 * paperBand * n;
+                gr = 0.92 * paperBand * n;
+                bCol = 0.88 * paperBand * n;
+                glyphId = rng() < 0.45 ? 3 : (rng() < 0.75 ? 6 : 0); // 'M', 'H', '@'
+                isWhiteBark = 0.92;
               }
             }
           } else {
-            // Slender dark reddish-brown warty Betula pendula branches & weeping twigs (8713.jpg!)
-            const isWart = rng() < 0.055;
+            // Delicate reddish-brown warty Betula pendula twigs (8713.jpg & silverBirchBotanyLab.ts!)
+            const isWart = rng() < 0.06;
             const n = 0.88 + rng() * 0.24;
             if (isWart) {
               localR = rad * 1.18;
-              r = 0.58; gr = 0.52; bCol = 0.40;
+              r = 0.62; gr = 0.56; bCol = 0.42;
               glyphId = 8; // '*' pale resinous birch wart
             } else {
-              r = 0.24 * n; gr = 0.135 * n; bCol = 0.090 * n;
+              r = 0.27 * n; gr = 0.15 * n; bCol = 0.095 * n;
               glyphId = order === 3 ? 7 : (Math.abs(dy) < 0.45 ? 10 : 1);
             }
           }
@@ -387,19 +394,174 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
           const px = cx + nx * localR;
           const py = cy + ny * localR;
           const pz = cz + nz * localR;
-          pushPt(px, py, pz, nx, ny, nz, r, gr, bCol, 0, glyphId, ptSize, clamp(flex, 0, 1), rng(), rng());
+          pushPt(px, py, pz, nx, ny, nz, r, gr, bCol, 0, glyphId, ptSize, clamp(flex, 0, 1), rng(), isWhiteBark > 0.5 ? 0.92 : 0.20);
         }
       }
     }
   };
 
-  // --- 1. Subtle Grounded Root Flare Collar ---
+  // ===========================================================================
+  // 2. EXACT BOTANICAL ORGAN GENERATORS PORTED DIRECTLY FROM silverBirchBotanyLab.ts!
+  // ===========================================================================
+
+  // 2A. Sculpted 3D Doubly-Serrated Diamond-Ovate Acuminate Silver Birch Leaf (with petiole & pale midrib!)
+  const emitTreeBirchLeaf = (
+    ox: number, oy: number, oz: number,
+    dx: number, dy: number, dz: number,
+    leafLen: number,
+    flex: number,
+    lightMix: number,
+    pSeed: number,
+    variant: number,
+    highDetail: boolean
+  ) => {
+    const [fx, fy, fz] = normalize3(dx, dy, dz);
+    const frame = tangentFrame(fx, fy, fz);
+    const rx = frame.u[0], ry = frame.u[1], rz = frame.u[2];
+    const ux = frame.v[0], uy = frame.v[1], uz = frame.v[2];
+
+    const petLen = leafLen * 0.28;
+    // Slender petiole point
+    pushPt(
+      ox + fx * (petLen * 0.5), oy + fy * (petLen * 0.5), oz + fz * (petLen * 0.5),
+      ux, uy, uz, 0.20, 0.34, 0.10, 1, 7, 0.065, flex * 0.85, pSeed, variant
+    );
+
+    const bx = ox + fx * petLen;
+    const by = oy + fy * petLen;
+    const bz = oz + fz * petLen;
+
+    const denseGlyphs = [0, 1, 2, 3, 4, 5, 6];
+    const edgeGlyphs = [8, 9, 10, 14, 15];
+    const hueVar = rng();
+
+    // Rich natural Silver Birch emerald-green palette (deep forest shadow -> lush mid-emerald -> sunlit olive-lime tips!)
+    // Fixes the washed-out neon chartreuse look from video_1.mp4!
+    const rows = highDetail ? 6 : 4;
+    for (let ir = 0; ir < rows; ir++) {
+      const t = (ir + 0.45) / rows;
+      // Authentic Betula pendula diamond-ovate acuminate width envelope (broad base, widest at t=0.26, sharp pointed tip!)
+      const env = t < 0.26 ? Math.pow(t / 0.26, 0.58) : Math.pow(1.0 - (t - 0.26) / 0.74, 1.36);
+      // Biserrate margin modulation
+      const ser = 0.85 + 0.22 * (1.0 - ((t * 6.5) % 1.0));
+      const hw = leafLen * 0.38 * env * ser;
+      const arch = Math.sin(t * Math.PI) * leafLen * 0.07;
+
+      // Center midrib point + left/right serrated blade points
+      const cols = (ir === rows - 1) ? [0] : (highDetail && ir >= 1 && ir <= 3 ? [-1, -0.45, 0, 0.45, 1] : [-1, 0, 1]);
+      for (let cIdx = 0; cIdx < cols.length; cIdx++) {
+        const sFrac = cols[cIdx];
+        const lat = sFrac * hw;
+        const isMid = Math.abs(sFrac) < 0.05;
+        const isEdge = Math.abs(sFrac) > 0.85;
+
+        const px = bx + fx * (t * leafLen) + rx * lat + ux * arch;
+        const py = by + fy * (t * leafLen) + ry * lat + uy * arch;
+        const pz = bz + fz * (t * leafLen) + rz * lat + uz * arch;
+
+        const tipBoost = lightMix * (0.82 + 0.28 * t);
+        let lr = mix(0.032, 0.22, tipBoost * tipBoost * 0.5 + tipBoost * 0.5) * (0.86 + hueVar * 0.28);
+        let lg = mix(0.115, 0.46, tipBoost) * (0.88 + hueVar * 0.24);
+        let lb = mix(0.022, 0.085, tipBoost) * (0.84 + hueVar * 0.28);
+
+        if (isMid && highDetail) {
+          lr = mix(lr, 0.36, 0.45);
+          lg = mix(lg, 0.58, 0.45);
+          lb = mix(lb, 0.14, 0.45);
+        }
+
+        const glyphId = isMid
+          ? 7 // '|' pale midrib
+          : isEdge
+            ? edgeGlyphs[(ir + cIdx) % edgeGlyphs.length]
+            : denseGlyphs[Math.floor(rng() * denseGlyphs.length)];
+
+        const ptSize = (highDetail ? 0.082 : 0.118) * rRange(0.88, 1.18);
+        pushPt(px, py, pz, ux, uy, uz, lr, lg, lb, 1, glyphId, ptSize, flex, pSeed, variant);
+      }
+    }
+  };
+
+  // 2B. Real 3D Cylindrical Checkered Pendulous Male Catkin (ported from silverBirchBotanyLab.ts!)
+  const emitTreeMaleCatkin = (
+    ox: number, oy: number, oz: number,
+    length: number, radius: number,
+    curveX: number, curveZ: number,
+    flex: number, pSeed: number
+  ) => {
+    const steps = 10;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const cx = ox + Math.sin(t * Math.PI * 0.85) * curveX;
+      const cy = oy - t * length;
+      const cz = oz + Math.sin(t * Math.PI * 0.85) * curveZ;
+      const rad = radius * (0.48 + 0.58 * Math.pow(Math.sin(clamp(t, 0.03, 0.98) * Math.PI), 0.36));
+      for (let j = 0; j < 4; j++) {
+        const ang = (j / 4) * Math.PI * 2 + i * 0.72;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const isDarkTip = ((i + j) % 2 === 1);
+        const cr = isDarkTip ? 0.24 : 0.82;
+        const cg = isDarkTip ? 0.14 : 0.72;
+        const cb = isDarkTip ? 0.05 : 0.16;
+        pushPt(cx + ca * rad, cy, cz + sa * rad, ca, -0.15, sa, cr, cg, cb, 2, isDarkTip ? 15 : 8, 0.064, flex * (0.4 + 0.6 * t), pSeed, isDarkTip ? 0.15 : 0.85);
+      }
+    }
+  };
+
+  // 2C. Real 3D Cylindrical-Ovoid Female Fruiting Seed Cone (ported from silverBirchBotanyLab.ts!)
+  const emitTreeFemaleCone = (
+    ox: number, oy: number, oz: number,
+    dx: number, dy: number, dz: number,
+    length: number, radius: number,
+    flex: number, pSeed: number
+  ) => {
+    const [fx, fy, fz] = normalize3(dx, dy, dz);
+    const { u, v } = tangentFrame(fx, fy, fz);
+    const steps = 7;
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps;
+      const cx = ox + fx * (t * length);
+      const cy = oy + fy * (t * length);
+      const cz = oz + fz * (t * length);
+      const rad = radius * Math.pow(Math.sin(clamp(t, 0.02, 0.98) * Math.PI), 0.28);
+      for (let j = 0; j < 5; j++) {
+        const ang = (j / 5) * Math.PI * 2 + i * 0.78;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const nx = u[0] * ca + v[0] * sa;
+        const ny = u[1] * ca + v[1] * sa;
+        const nz = u[2] * ca + v[2] * sa;
+        const bump = (i + j) % 2 === 0 ? 0.85 : 0.55;
+        pushPt(cx + nx * rad, cy + ny * rad, cz + nz * rad, nx, ny, nz, 0.22 * bump, 0.48 * bump, 0.10 * bump, 3, bump > 0.7 ? 15 : 3, 0.068, flex, pSeed, bump);
+      }
+    }
+  };
+
+  // 2D. Real 5-Point Double-Winged Butterfly Samara Seed (golden nutlet + twin translucent wings!)
+  const emitTreeSamaraSeed = (ox: number, oy: number, oz: number, pSeed: number) => {
+    const v = rng();
+    // Central oval golden-brown nutlet
+    pushPt(ox, oy, oz, 0, 1, 0, 0.48, 0.29, 0.10, 5, 0, 0.056, 0.95, pSeed, 0.15);
+    // Twin rounded papery butterfly wings left & right
+    pushPt(ox - 0.055, oy + 0.01, oz, 0, 1, 0, 0.84, 0.86, 0.56, 5, 10, 0.062, 0.95, pSeed, 0.80);
+    pushPt(ox + 0.055, oy + 0.01, oz, 0, 1, 0, 0.84, 0.86, 0.56, 5, 10, 0.062, 0.95, pSeed, 0.80);
+    pushPt(ox - 0.035, oy - 0.02, oz, 0, 1, 0, 0.80, 0.82, 0.52, 5, 4, 0.054, 0.95, pSeed, v);
+    pushPt(ox + 0.035, oy - 0.02, oz, 0, 1, 0, 0.80, 0.82, 0.52, 5, 4, 0.054, 0.95, pSeed, v);
+  };
+
+  // 2E. Real Pointed Ovoid Reddish-Brown Axillary Bud
+  const emitTreeAxillaryBud = (ox: number, oy: number, oz: number, flex: number) => {
+    const pSeed = rng();
+    pushPt(ox, oy, oz, 0, 0.6, 0.8, 0.36, 0.18, 0.09, 4, 0, 0.058, flex, pSeed, 0.2);
+    pushPt(ox, oy + 0.045, oz, 0, 0.8, 0.6, 0.46, 0.24, 0.11, 4, 15, 0.048, flex, pSeed, 0.8);
+  };
+
+  // --- 3. Grounded Dark Charcoal Root Collar ---
   const rootCount = g.age === 'sapling' ? 4 : g.age === 'ancient' ? 7 : 5;
   for (let r = 0; r < rootCount; r++) {
     const ang = (r / rootCount) * Math.PI * 2 + rRange(-0.28, 0.28);
-    const rootLen = g.trunkRadius * rRange(2.0, 3.0);
-    const startY = g.trunkRadius * rRange(1.0, 1.5);
-    const startR = g.trunkRadius * rRange(0.42, 0.56);
+    const rootLen = g.trunkRadius * rRange(1.9, 2.8);
+    const startY = g.trunkRadius * rRange(0.95, 1.45);
+    const startR = g.trunkRadius * rRange(0.40, 0.54);
     const nodes: SpineNode[] = [{ x: 0, y: startY + 0.15, z: 0, r: startR * 0.9, flex: 0, v: 0 }];
     let px = Math.cos(ang) * g.trunkRadius * 0.3;
     let pz = Math.sin(ang) * g.trunkRadius * 0.3;
@@ -407,14 +569,14 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
       const t = s / 4;
       px += Math.cos(ang + rRange(-0.15, 0.15)) * (rootLen / 4);
       pz += Math.sin(ang + rRange(-0.15, 0.15)) * (rootLen / 4);
-      nodes.push({ x: px, y: startY * Math.pow(1.0 - t, 2.2) - 0.14 * t, z: pz, r: Math.max(0.035, startR * (1.0 - t * 0.82)), flex: 0, v: t * 1.8 });
+      nodes.push({ x: px, y: startY * Math.pow(1.0 - t, 2.2) - 0.14 * t, z: pz, r: Math.max(0.032, startR * (1.0 - t * 0.82)), flex: 0, v: t * 1.6 });
     }
     emitBirchWoodSpine(nodes, 0, true);
   }
 
-  // --- 2. Tall, Slender, Graceful Sinuous Silver Birch Main Trunk (Continuous Leader to Top!) ---
+  // --- 4. Tall, Slender, Gleaming White Sinuous Central Trunk ---
   const trunkNodes: SpineNode[] = [];
-  const trunkSegs = 22;
+  const trunkSegs = 24;
   let tx = 0, ty = -0.15, tz = 0;
   let [tdx, tdy, tdz] = normalize3(g.trunkLeanX, 1.0, g.trunkLeanZ);
   const segLen = (g.trunkHeight + 0.15) / trunkSegs;
@@ -423,14 +585,13 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
 
   for (let i = 0; i <= trunkSegs; i++) {
     const t = i / trunkSegs;
-    const baseFlare = 1.0 + 0.42 * Math.pow(1.0 - t, 3.2);
-    // Slender graceful birch taper from sturdy base to whip-thin upper leader!
-    const rad = Math.max(0.022, g.trunkRadius * baseFlare * Math.pow(1.0 - t * 0.92, 0.82));
-    trunkNodes.push({ x: tx, y: ty, z: tz, r: rad, flex: Math.pow(t, 1.8) * 0.32, v: ty });
+    const baseFlare = 1.0 + 0.40 * Math.pow(1.0 - t, 3.2);
+    const rad = Math.max(0.020, g.trunkRadius * baseFlare * Math.pow(1.0 - t * 0.92, 0.82));
+    trunkNodes.push({ x: tx, y: ty, z: tz, r: rad, flex: Math.pow(t, 1.8) * 0.28, v: ty });
     if (i < trunkSegs) {
-      tdx += Math.sin(t * 5.2 + sinPhaseX) * 0.035 * g.sinuosity + g.windBiasX * 0.02;
-      tdz += Math.cos(t * 4.6 + sinPhaseZ) * 0.035 * g.sinuosity + g.windBiasZ * 0.02;
-      [tdx, tdy, tdz] = normalize3(tdx, Math.max(0.92, tdy), tdz);
+      tdx += Math.sin(t * 4.8 + sinPhaseX) * 0.032 * g.sinuosity + g.windBiasX * 0.02;
+      tdz += Math.cos(t * 4.2 + sinPhaseZ) * 0.032 * g.sinuosity + g.windBiasZ * 0.02;
+      [tdx, tdy, tdz] = normalize3(tdx, Math.max(0.93, tdy), tdz);
       tx += tdx * segLen;
       ty += tdy * segLen;
       tz += tdz * segLen;
@@ -438,75 +599,103 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
   }
   emitBirchWoodSpine(trunkNodes, 0, false);
 
-  // Add subtle 3D golden-cinnamon curling bark peels along the lower-mid white trunk (8720.jpg!)
+  // --- 5. REAL 3D RAGGEDLY TORN GOLDEN-CINNAMON CURLING PAPERY BARK PEELS (from silverBirchBotanyLab.ts!) ---
   if (g.age !== 'sapling') {
-    const peelCount = Math.round(4 + g.peelAmount * 7);
-    for (let p = 0; p < peelCount; p++) {
-      const pyFrac = rRange(0.14, 0.54);
+    const peelCount = Math.round(5 + g.peelAmount * 7);
+    for (let pIdx = 0; pIdx < peelCount; pIdx++) {
+      const pyFrac = rRange(0.11, 0.48);
       const nodeIdx = Math.min(trunkNodes.length - 1, Math.floor(pyFrac * trunkNodes.length));
       const tn = trunkNodes[nodeIdx];
-      const baseAng = rng() * Math.PI * 2;
-      const curlDir = rng() < 0.5 ? 1 : -1;
-      const peelH = rRange(0.16, 0.28);
-      for (let iu = 0; iu <= 8; iu++) {
-        const uf = iu / 8;
-        const spAng = uf * Math.PI * 1.9;
-        const cR = 0.07 * (1.0 - uf * 0.45);
-        const ax = tn.x + Math.cos(baseAng) * (tn.r + 0.01);
-        const az = tn.z + Math.sin(baseAng) * (tn.r + 0.01);
-        const outX = Math.cos(baseAng), outZ = Math.sin(baseAng);
-        const tanX = -outZ * curlDir, tanZ = outX * curlDir;
-        for (let iv = 0; iv <= 3; iv++) {
-          const vf = iv / 3;
-          const px = ax + outX * (uf * 0.14 + Math.sin(spAng) * cR) + tanX * ((1.0 - Math.cos(spAng)) * cR);
-          const py = tn.y + (vf - 0.5) * peelH * (1.0 - uf * 0.4) - uf * 0.06;
-          const pz = az + outZ * (uf * 0.14 + Math.sin(spAng) * cR) + tanZ * ((1.0 - Math.cos(spAng)) * cR);
-          pushPt(px, py, pz, outX, 0.15, outZ, 0.82, 0.52, 0.22, 0, 4, 0.088, tn.flex + 0.03, 0.5, 0.5);
+      const baseAng = (pIdx / peelCount) * Math.PI * 2 + rRange(-0.4, 0.4);
+      const curlDir = (pIdx % 2 === 0) ? 1 : -1;
+      const peelH = rRange(0.24, 0.42);
+      const reach = rRange(0.18, 0.30);
+      const tiltY = rRange(-0.14, 0.08);
+      const turns = rRange(0.95, 1.30);
+
+      const outX = Math.cos(baseAng), outZ = Math.sin(baseAng);
+      const tanX = -outZ * curlDir, tanZ = outX * curlDir;
+      const anchorX = tn.x + outX * (tn.r + 0.008);
+      const anchorZ = tn.z + outZ * (tn.r + 0.008);
+
+      const uSteps = 18;
+      const vSteps = 7;
+      for (let iu = 0; iu <= uSteps; iu++) {
+        const uf = iu / uSteps;
+        const raggedW = peelH * (1.0 - uf * 0.48) * (0.84 + 0.22 * Math.sin(uf * 10.0 + pIdx * 2.1));
+        const spAng = uf * Math.PI * 2 * turns;
+        const curlR = 0.085 * (1.0 - uf * 0.50);
+
+        for (let iv = 0; iv <= vSteps; iv++) {
+          const vf = iv / vSteps;
+          if (uf > 0.72 && Math.sin(vf * 14.0 + pIdx * 3.7) > (1.1 - uf)) continue;
+
+          const outDist = uf * reach + Math.sin(spAng) * curlR;
+          const tanDist = (1.0 - Math.cos(spAng)) * curlR + (vf - 0.5) * 0.06;
+          const px = anchorX + outX * outDist + tanX * tanDist;
+          const py = tn.y + (vf - 0.5) * raggedW + uf * tiltY;
+          const pz = anchorZ + outZ * outDist + tanZ * tanDist;
+          const [nx, ny, nz] = normalize3(outX * Math.cos(spAng) + tanX * Math.sin(spAng), 0.16, outZ * Math.cos(spAng) + tanZ * Math.sin(spAng));
+
+          const hasDash = (Math.sin(py * 38.0 + uf * 5.0) > 0.80 && Math.cos(uf * 22.0) > 0.2);
+          let cr: number, cg: number, cb: number, glyphId: number;
+          if (hasDash) {
+            cr = 0.24; cg = 0.12; cb = 0.05;
+            glyphId = 10; // '~'
+          } else {
+            const warm = 0.90 + rng() * 0.16;
+            cr = mix(0.88, 0.80, uf) * warm;
+            cg = mix(0.68, 0.46, uf) * warm;
+            cb = mix(0.38, 0.17, uf) * warm;
+            glyphId = rng() < 0.5 ? 4 : 3;
+          }
+          // variant = 0.88 so papery golden-cinnamon peels stay bright & luminous!
+          pushPt(px, py, pz, nx, ny, nz, cr, cg, cb, 0, glyphId, 0.062, tn.flex + 0.04 * uf, 0.5, 0.88);
         }
       }
     }
   }
 
-  // --- 3. Helper: Spawn a Pendulous Weeping Birch Curtain Twig (Betula pendula's signature!) ---
+  // --- 6. Helper: Spawn a Delicate Whip-Thin Pendulous Weeping Birch Curtain ---
   const spawnWeepingCurtain = (
     sx: number, sy: number, sz: number,
     outDx: number, outDz: number,
     curtainLen: number,
     flexStart: number,
-    heightFrac: number
+    heightFrac: number,
+    isLowInspectable: boolean
   ) => {
     const segs = 6;
     const step = curtainLen / segs;
     const nodes: SpineNode[] = [];
     const pts: [number, number, number][] = [];
     let cx = sx, cy = sy, cz = sz;
-    let [dx, dy, dz] = normalize3(outDx * 0.72 + (rng() - 0.5) * 0.35, 0.12, outDz * 0.72 + (rng() - 0.5) * 0.35);
+    let [dx, dy, dz] = normalize3(outDx * 0.65 + (rng() - 0.5) * 0.32, 0.18, outDz * 0.65 + (rng() - 0.5) * 0.32);
 
     for (let i = 0; i <= segs; i++) {
       const t = i / segs;
-      nodes.push({ x: cx, y: cy, z: cz, r: mix(0.020, 0.008, t), flex: clamp(flexStart + t * 0.45, 0.3, 1.0), v: t * curtainLen });
+      nodes.push({ x: cx, y: cy, z: cz, r: mix(0.014, 0.006, t), flex: clamp(flexStart + t * 0.45, 0.3, 1.0), v: t * curtainLen });
       pts.push([cx, cy, cz]);
       if (i < segs) {
-        // Arches outward briefly, then hangs gracefully nearly straight DOWN like a weeping curtain!
-        dy = mix(dy, -0.96, 0.42);
-        dx = dx * 0.72 + g.windBiasX * 0.15 + (rng() - 0.5) * 0.10;
-        dz = dz * 0.72 + g.windBiasZ * 0.15 + (rng() - 0.5) * 0.10;
+        dy = mix(dy, -0.96, 0.44);
+        dx = dx * 0.70 + g.windBiasX * 0.14 + (rng() - 0.5) * 0.10;
+        dz = dz * 0.70 + g.windBiasZ * 0.14 + (rng() - 0.5) * 0.10;
         [dx, dy, dz] = normalize3(dx, dy, dz);
         cx += dx * step;
-        cy = Math.max(1.2, cy + dy * step);
+        cy = Math.max(1.4, cy + dy * step);
         cz += dz * step;
       }
     }
     emitBirchWoodSpine(nodes, 3, false);
-    curtains.push({ pts, flexStart, flexEnd: clamp(flexStart + 0.48, 0.35, 1.0), heightFrac });
+    curtains.push({ pts, flexStart, flexEnd: clamp(flexStart + 0.48, 0.35, 1.0), heightFrac, isLowInspectable });
   };
 
-  // --- 4. Slender Ascending Primary Limbs + Secondary Forks + Pendulous Weeping Curtains ---
+  // --- 7. Slender Ascending White Primary Limbs -> Delicate Chestnut Secondary Twigs -> Weeping Curtains ---
   const goldenAngle = 2.39996323;
   const azOffset = rRange(0, Math.PI * 2);
 
   for (let i = 0; i < g.primaryBranchCount; i++) {
-    const frac = i / Math.max(1, g.primaryBranchCount - 1); // 0 = lowest crown limb, 1 = apex tip
+    const frac = i / Math.max(1, g.primaryBranchCount - 1);
     const hFrac = mix(g.crownStartFrac, 0.96, frac);
     const nodePos = hFrac * trunkSegs;
     const n0 = Math.min(trunkSegs - 1, Math.floor(nodePos));
@@ -517,14 +706,14 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     const parentR = mix(trunkNodes[n0].r, trunkNodes[n0 + 1].r, nf);
     const parentFlex = mix(trunkNodes[n0].flex, trunkNodes[n0 + 1].flex, nf);
 
-    // Narrowly ovate / columnar Silver Birch crown envelope (widest around mid-lower crown, tapering smoothly to apex!)
-    const crownEnv = Math.sin(Math.pow(clamp(frac, 0.04, 0.98), 0.76) * Math.PI);
-    const limbLen = (1.6 + 3.2 * crownEnv) * g.spreadScale * rRange(0.84, 1.18);
-    const limbR = Math.max(0.022, parentR * rRange(0.42, 0.58));
+    // Tall, narrow, graceful ovate Silver Birch crown envelope (W/H ~ 0.50-0.58, matching 8711 & 8712.jpg!)
+    const crownEnv = Math.sin(Math.pow(clamp(frac, 0.04, 0.98), 0.78) * Math.PI);
+    const limbLen = (1.3 + 2.75 * crownEnv) * g.spreadScale * rRange(0.84, 1.16);
+    const limbR = Math.max(0.018, parentR * rRange(0.32, 0.46));
 
-    const az = azOffset + i * goldenAngle + rRange(-0.24, 0.24);
-    // Ascending Silver Birch branch angle (36° lower -> 62° upper!)
-    const pitch = mix(0.62, 1.08, frac) + rRange(-0.10, 0.10);
+    const az = azOffset + i * goldenAngle + rRange(-0.22, 0.22);
+    // Ascending graceful birch angle (40° lower -> 68° upper — NOT horizontal octopus arms!)
+    const pitch = mix(0.70, 1.18, frac) + rRange(-0.08, 0.08);
     let dx = Math.cos(az) * Math.cos(pitch);
     let dy = Math.sin(pitch);
     let dz = Math.sin(az) * Math.cos(pitch);
@@ -532,36 +721,36 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     const pSegs = 6;
     const pStep = limbLen / pSegs;
     const pNodes: SpineNode[] = [];
-    // Embedded collar inside white trunk
-    pNodes.push({ x: sx - dx * parentR * 0.4, y: sy - dy * parentR * 0.4, z: sz - dz * parentR * 0.4, r: limbR * 1.14, flex: parentFlex, v: -0.1 });
+    pNodes.push({ x: sx - dx * parentR * 0.4, y: sy - dy * parentR * 0.4, z: sz - dz * parentR * 0.4, r: limbR * 1.12, flex: parentFlex, v: -0.1 });
     let cx = sx, cy = sy, cz = sz;
+
+    const isLowInspectable = frac < 0.36;
 
     for (let s = 0; s <= pSegs; s++) {
       const t = s / pSegs;
-      const rCur = Math.max(0.016, limbR * Math.pow(1.0 - t * 0.72, 1.05));
-      const fCur = clamp(parentFlex + t * 0.30, 0.05, 0.95);
+      const rCur = Math.max(0.012, limbR * Math.pow(1.0 - t * 0.74, 1.05));
+      const fCur = clamp(parentFlex + t * 0.28, 0.05, 0.95);
       pNodes.push({ x: cx, y: cy, z: cz, r: rCur, flex: fCur, v: t * limbLen });
 
-      // Spawn ascending-then-arching secondary dark-brown twigs & weeping curtains along outer 65% of limb!
       if (s >= 2 && s < pSegs) {
         const subCount = (s >= 4) ? 2 : 1;
         for (let sb = 0; sb < subCount; sb++) {
           const side = (sb === 0 ? 1 : -1) * ((s & 1) === 0 ? 1 : -1);
           const [latX, , latZ] = normalize3(-dz * side, 0, dx * side);
           const [sdx, sdy, sdz] = normalize3(
-            dx * 0.55 + latX * rRange(0.50, 0.82),
-            dy * 0.35 + rRange(-0.12, 0.22),
-            dz * 0.55 + latZ * rRange(0.50, 0.82)
+            dx * 0.58 + latX * rRange(0.46, 0.76),
+            dy * 0.42 + rRange(0.02, 0.26),
+            dz * 0.58 + latZ * rRange(0.46, 0.76)
           );
-          const subLen = limbLen * rRange(0.32, 0.48);
+          const subLen = limbLen * rRange(0.28, 0.42);
           const subNodes: SpineNode[] = [];
           let bx = cx, by = cy, bz = cz;
           let [bdx, bdy, bdz] = [sdx, sdy, sdz];
           for (let bs = 0; bs <= 3; bs++) {
             const bt = bs / 3;
-            subNodes.push({ x: bx, y: by, z: bz, r: mix(rCur * 0.62, 0.014, bt), flex: clamp(fCur + bt * 0.22, 0.1, 1.0), v: bt * subLen });
+            subNodes.push({ x: bx, y: by, z: bz, r: mix(rCur * 0.56, 0.010, bt), flex: clamp(fCur + bt * 0.22, 0.1, 1.0), v: bt * subLen });
             if (bs < 3) {
-              bdy -= 0.18 * g.droopStrength;
+              bdy -= 0.14 * g.droopStrength;
               [bdx, bdy, bdz] = normalize3(bdx, bdy, bdz);
               bx += bdx * (subLen / 3);
               by += bdy * (subLen / 3);
@@ -570,17 +759,16 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
           }
           emitBirchWoodSpine(subNodes, 2, false);
 
-          // Hang 1-2 weeping curtains off the secondary twig!
-          const cLen = rRange(1.45, 2.75) * g.droopStrength * (0.68 + 0.45 * crownEnv);
-          spawnWeepingCurtain(bx, by, bz, bdx, bdz, cLen, clamp(fCur + 0.22, 0.2, 1.0), hFrac);
+          const cLen = rRange(1.40, 2.55) * g.droopStrength * (0.65 + 0.45 * crownEnv);
+          spawnWeepingCurtain(bx, by, bz, bdx, bdz, cLen, clamp(fCur + 0.22, 0.2, 1.0), hFrac, isLowInspectable);
         }
       }
 
       if (s < pSegs) {
-        // Outer tip of primary birch limb gently arches over under gravity!
-        dy -= (0.12 + t * 0.26) * g.droopStrength;
-        dx += (rng() - 0.5) * 0.16;
-        dz += (rng() - 0.5) * 0.16;
+        // Ascending inner bough gently arches over only at its outer tip!
+        dy -= (0.06 + t * 0.22) * g.droopStrength;
+        dx += (rng() - 0.5) * 0.14;
+        dz += (rng() - 0.5) * 0.14;
         [dx, dy, dz] = normalize3(dx, dy, dz);
         cx += dx * pStep;
         cy += dy * pStep;
@@ -589,26 +777,25 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     }
     emitBirchWoodSpine(pNodes, 1, false);
 
-    // Terminal weeping curtains cascading from the outer tip of the primary limb!
     const tipCurtains = frac < 0.85 ? 2 : 1;
     for (let tc = 0; tc < tipCurtains; tc++) {
-      const cLen = rRange(1.75, 3.15) * g.droopStrength * (0.65 + 0.45 * crownEnv);
+      const cLen = rRange(1.65, 2.85) * g.droopStrength * (0.62 + 0.45 * crownEnv);
       spawnWeepingCurtain(
-        cx + (rng() - 0.5) * 0.18, cy, cz + (rng() - 0.5) * 0.18,
-        dx + (rng() - 0.5) * 0.4, dz + (rng() - 0.5) * 0.4,
-        cLen, clamp(parentFlex + 0.34, 0.3, 1.0), hFrac
+        cx + (rng() - 0.5) * 0.14, cy, cz + (rng() - 0.5) * 0.14,
+        dx + (rng() - 0.5) * 0.35, dz + (rng() - 0.5) * 0.35,
+        cLen, clamp(parentFlex + 0.34, 0.3, 1.0), hFrac, isLowInspectable
       );
     }
   }
 
-  // Crown apex weeping sprays
+  // Graceful feathery crown apex sprays
   const topNode = trunkNodes[trunkNodes.length - 1];
-  for (let a = 0; a < 4; a++) {
-    const ang = (a / 4) * Math.PI * 2 + rng() * 0.5;
-    spawnWeepingCurtain(topNode.x, topNode.y, topNode.z, Math.cos(ang), Math.sin(ang), rRange(1.1, 1.8) * g.droopStrength, 0.45, 0.98);
+  for (let a = 0; a < 5; a++) {
+    const ang = (a / 5) * Math.PI * 2 + rng() * 0.5;
+    spawnWeepingCurtain(topNode.x, topNode.y, topNode.z, Math.cos(ang), Math.sin(ang), rRange(1.1, 1.75) * g.droopStrength, 0.45, 0.98, false);
   }
 
-  // --- 5. Crown Center & Radius for Volumetric Self-Shadowing ---
+  // --- 8. Crown Bounding Center & Radius ---
   let sumX = 0, sumY = 0, sumZ = 0, cCount = 0;
   for (const c of curtains) {
     const mid = c.pts[Math.floor(c.pts.length / 2)];
@@ -620,27 +807,26 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
   let maxCrownDist = 1.0;
   for (const c of curtains) {
     for (const p of c.pts) {
-      const d = Math.hypot(p[0] - crownCx, (p[1] - crownCy) * 0.55, p[2] - crownCz);
+      const d = Math.hypot(p[0] - crownCx, p[2] - crownCz);
       if (d > maxCrownDist) maxCrownDist = d;
     }
   }
 
-  // --- 6. Pack Airy Shimmering Doubly-Serrated Diamond Birch Leaf Sprays + Catkins + Seed Cones + Samaras + Buds! ---
+  // --- 9. Populate Exact Sculpted Silver Birch Leaves + Male Catkins + Female Seed Cones + Samaras + Buds! ---
   const targetLeaves = Math.round(
-    (g.age === 'sapling' ? 52000 : g.age === 'young' ? 118000 : g.age === 'ancient' ? 198000 : 162000) *
+    (g.age === 'sapling' ? 75000 : g.age === 'young' ? 148000 : g.age === 'ancient' ? 235000 : 195000) *
     g.foliageFullness
   );
-  const spraysPerCurtain = Math.max(16, Math.min(44, Math.round(targetLeaves / (Math.max(1, curtains.length) * 6))));
-  const denseGlyphs = [0, 1, 2, 3, 4, 5, 6]; // @ # W M % & H
-  const tipGlyphs = [8, 9, 10, 14, 15];       // * + ~ v ^
+  const leavesPerCurtain = Math.max(10, Math.min(26, Math.round(targetLeaves / (Math.max(1, curtains.length) * 14))));
 
   for (let ci = 0; ci < curtains.length; ci++) {
     const curt = curtains[ci];
     const pts = curt.pts;
+    const highDetail = curt.isLowInspectable; // Extra-detailed biserrate diamond leaves right where Under Crown / Bark Close zoom in!
 
-    for (let sp = 0; sp < spraysPerCurtain; sp++) {
-      const along = rng();
-      const segF = along * (pts.length - 1);
+    for (let li = 0; li < leavesPerCurtain; li++) {
+      const along = (li + rng() * 0.7) / leavesPerCurtain;
+      const segF = clamp(along, 0, 0.999) * (pts.length - 1);
       const i0 = Math.min(pts.length - 2, Math.floor(segF));
       const f = segF - i0;
       const sx = mix(pts[i0][0], pts[i0 + 1][0], f);
@@ -648,96 +834,45 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
       const sz = mix(pts[i0][2], pts[i0 + 1][2], f);
       const flex = mix(curt.flexStart, curt.flexEnd, along);
 
-      // Lacy airy dispersion around the hanging weeping curtain twig!
-      const radAng = sp * goldenAngle + rng() * 0.6;
-      const radDist = rRange(0.06, 0.52);
+      const radAng = li * goldenAngle + rng() * 0.55;
+      const radDist = rRange(0.04, 0.34);
       const ox = sx + Math.cos(radAng) * radDist;
-      const oy = sy + (rng() - 0.5) * 0.22;
+      const oy = sy + (rng() - 0.5) * 0.14;
       const oz = sz + Math.sin(radAng) * radDist;
 
-      // Outward & slightly drooping birch leaf blade direction
-      const [ldx, ldy, ldz] = normalize3(
-        Math.cos(radAng) + (ox - crownCx) * 0.15,
-        rRange(-0.55, 0.25),
-        Math.sin(radAng) + (oz - crownCz) * 0.15
-      );
-      const lFrame = tangentFrame(ldx, ldy, ldz);
-      const leafLen = (g.age === 'sapling' ? 0.22 : 0.28) * rRange(0.75, 1.30);
+      const ldx = Math.cos(radAng) + (ox - crownCx) * 0.14;
+      const ldy = rRange(-0.48, 0.28);
+      const ldz = Math.sin(radAng) + (oz - crownCz) * 0.14;
 
-      const crownNorm = clamp(
-        Math.hypot(ox - crownCx, (oy - crownCy) * 0.55, oz - crownCz) / (maxCrownDist + 0.6),
-        0, 1
-      );
-      const lightMix = clamp(0.18 + 0.46 * crownNorm + 0.36 * curt.heightFrac, 0.14, 1.0);
-      const [nx, ny, nz] = normalize3(
-        (ox - crownCx) / maxCrownDist * 0.55 + Math.cos(radAng) * 0.45,
-        0.35 + (oy - crownCy) / (g.trunkHeight * 0.5) * 0.45,
-        (oz - crownCz) / maxCrownDist * 0.55 + Math.sin(radAng) * 0.45
-      );
+      const crownNorm = clamp(Math.hypot(ox - crownCx, oz - crownCz) / (maxCrownDist + 0.4), 0, 1);
+      const lightMix = clamp(0.16 + 0.48 * crownNorm + 0.36 * curt.heightFrac, 0.12, 1.0);
+      const leafLen = (g.age === 'sapling' ? 0.24 : 0.32) * rRange(0.78, 1.28);
+      const pSeed = clamp(lightMix * 0.50 + rng() * 0.50, 0, 1);
 
-      const hueVar = rng();
-      const phenoSeed = clamp(lightMix * 0.50 + rng() * 0.50, 0, 1);
-      const variant = rng();
-
-      // 6 tightly-packed ASCII glyphs sculpted into a diamond-ovate pointed Silver Birch leaf!
-      for (let m = 0; m < 6; m++) {
-        const tLeaf = (m + 0.5) / 6.0;
-        // Widest near base-middle (t=0.28), tapering to sharp acuminate point (t=1.0)!
-        const wEnv = tLeaf < 0.28 ? Math.pow(tLeaf / 0.28, 0.6) : Math.pow(1.0 - (tLeaf - 0.28) / 0.72, 1.3);
-        const sideSign = (m % 2 === 0 ? 1 : -1) * (m === 5 ? 0.0 : 1.0);
-        const lat = sideSign * wEnv * leafLen * 0.44;
-        const px = ox + ldx * (tLeaf * leafLen) + lFrame.u[0] * lat;
-        const py = oy + ldy * (tLeaf * leafLen) + lFrame.u[1] * lat;
-        const pz = oz + ldz * (tLeaf * leafLen) + lFrame.u[2] * lat;
-
-        // Luminous Silver Birch bright emerald-chartreuse palette (lighter & airier than English Oak!)
-        const tipBoost = lightMix * (0.85 + 0.25 * tLeaf);
-        const baseR = mix(0.055, 0.34, tipBoost) * (0.86 + hueVar * 0.28);
-        const baseG = mix(0.20, 0.62, tipBoost) * (0.88 + hueVar * 0.24);
-        const baseB = mix(0.032, 0.11, tipBoost) * (0.84 + hueVar * 0.28);
-
-        const glyphId = (m >= 4)
-          ? tipGlyphs[Math.floor(rng() * tipGlyphs.length)]
-          : denseGlyphs[Math.floor(rng() * denseGlyphs.length)];
-        const ptSize = (g.age === 'sapling' ? 0.135 : 0.168) * rRange(0.84, 1.24);
-        pushPt(px, py, pz, nx, ny, nz, baseR, baseG, baseB, 1, glyphId, ptSize, flex, phenoSeed, variant);
-      }
+      emitTreeBirchLeaf(ox, oy, oz, ldx, ldy, ldz, leafLen, flex, lightMix, pSeed, rng(), highDetail);
     }
 
     // A. Pointed Reddish-Brown Axillary Winter/Spring Buds along the weeping twig (kind = 4)
     for (let bi = 1; bi < pts.length; bi += 2) {
       const bp = pts[bi];
-      pushPt(bp[0], bp[1], bp[2], 0, 0.5, 0.8, 0.40, 0.20, 0.10, 4, 15, 0.075, mix(curt.flexStart, curt.flexEnd, bi / pts.length), rng(), rng());
+      emitTreeAxillaryBud(bp[0], bp[1], bp[2], mix(curt.flexStart, curt.flexEnd, bi / pts.length));
     }
 
-    // B. Paired Pendulous Checkered Male Catkins hanging from weeping twig tips (kind = 2)
-    if (rng() < 0.45) {
+    // B. Paired 3D Checkered Golden-and-Brown Spring Male Catkins hanging from weeping twig tips (kind = 2)
+    if (rng() < 0.52) {
       const tip = pts[pts.length - 1];
       const pSeed = rng();
-      for (const side of [-1, 1]) {
-        const cxA = tip[0] + side * 0.055;
-        const czA = tip[2] + side * 0.035;
-        for (let seg = 0; seg < 6; seg++) {
-          const isDark = (seg % 2 === 1);
-          const cr = isDark ? 0.24 : 0.80;
-          const cg = isDark ? 0.14 : 0.70;
-          const cb = isDark ? 0.05 : 0.16;
-          pushPt(cxA, tip[1] - seg * 0.065, czA, side * 0.3, -0.5, 0.8, cr, cg, cb, 2, isDark ? 15 : 8, 0.088, curt.flexEnd, pSeed, isDark ? 0.15 : 0.85);
-        }
-      }
+      emitTreeMaleCatkin(tip[0] - 0.045, tip[1], tip[2] - 0.02, rRange(0.36, 0.52), 0.036, -0.05, 0.03, curt.flexEnd, pSeed);
+      emitTreeMaleCatkin(tip[0] + 0.045, tip[1], tip[2] + 0.03, rRange(0.32, 0.46), 0.034,  0.05, 0.04, curt.flexEnd, clamp(pSeed + 0.08, 0, 1));
     }
 
-    // C. Cylindrical-Ovoid Female Seed Cones (kind = 3) & Wind-Dispersed Winged Samara Seeds (kind = 5)
-    if (rng() < 0.34) {
+    // C. 3D Cylindrical-Ovoid Female Seed Cones (kind = 3) & Double-Winged Butterfly Samara Seeds (kind = 5)
+    if (rng() < 0.42) {
       const mid = pts[Math.floor(pts.length * 0.55)];
       const pSeed = rng();
-      for (let seg = 0; seg < 4; seg++) {
-        pushPt(mid[0], mid[1] - seg * 0.055, mid[2], 0, 0.4, 0.9, 0.22, 0.48, 0.10, 3, seg % 2 === 0 ? 15 : 3, 0.095, curt.flexEnd * 0.85, pSeed, seg / 3.0);
-      }
-      // 2 tiny winged samara seeds released from this cone into the autumn wind!
-      for (let sm = 0; sm < 2; sm++) {
-        pushPt(mid[0] + rRange(-0.08, 0.08), mid[1], mid[2] + rRange(-0.08, 0.08), 0, 1, 0, 0.78, 0.80, 0.46, 5, 10, 0.085, 0.95, clamp(pSeed + sm * 0.12, 0, 1), rng());
-      }
+      emitTreeFemaleCone(mid[0], mid[1], mid[2], rRange(-0.25, 0.25), 0.85, rRange(-0.25, 0.25), rRange(0.26, 0.36), 0.058, curt.flexEnd * 0.85, pSeed);
+      emitTreeSamaraSeed(mid[0] + rRange(-0.08, 0.08), mid[1], mid[2] + rRange(-0.08, 0.08), pSeed);
+      emitTreeSamaraSeed(mid[0] + rRange(-0.08, 0.08), mid[1] + 0.08, mid[2] + rRange(-0.08, 0.08), clamp(pSeed + 0.10, 0, 1));
     }
   }
 
@@ -943,23 +1078,22 @@ void main() {
   vec3 col = mix(emeraldTurf, autumnTurf, aut * 0.72);
   col = mix(col, winterTurf, win * 0.72);
 
-  float rootMulch = 1.0 - smoothstep(0.55, 1.9, r);
+  float rootMulch = 1.0 - smoothstep(0.45, 1.5, r);
   col = mix(col, vec3(0.10, 0.08, 0.05) * (0.75 + 0.5 * fibers), rootMulch * 0.62);
 
   col = mix(col, vec3(0.82, 0.88, 0.95), uSnow * smoothstep(0.25, 0.85, n1 * 0.5 + 0.45) * 0.86);
   col *= mix(1.0, 0.76, uWet * 0.5);
 
-  // Light, airy dappled Silver Birch canopy shadow (brighter sun-flecks than dense oak!)
   vec3 L = normalize(uSunDir);
-  vec2 shCenter = -L.xz / max(L.y, 0.30) * (uCrownRadius * 0.52);
+  vec2 shCenter = -L.xz / max(L.y, 0.30) * (uCrownRadius * 0.60);
   vec2 shRel = vWorldPos.xz - shCenter;
   float shDist = length(shRel);
   float outlineWarp = (noise2(shRel * 0.30 + vec2(4.2, -1.9)) - 0.5) * uCrownRadius * 0.42;
   float shadowFootprint = 1.0 - smoothstep(uCrownRadius * 0.25, uCrownRadius * 1.25 + outlineWarp, shDist);
   float sunFlecks = smoothstep(0.48, 0.76, noise2(shRel * 1.45 + vec2(7.1, 3.3)));
   float canopyDensity = mix(1.0, 0.24, win);
-  float dappleShadow = 1.0 - shadowFootprint * (1.0 - sunFlecks * 0.58) * 0.58 * canopyDensity;
-  float contactAo = 1.0 - (1.0 - smoothstep(0.35, uCrownRadius * 0.68, r)) * 0.34;
+  float dappleShadow = 1.0 - shadowFootprint * (1.0 - sunFlecks * 0.58) * 0.56 * canopyDensity;
+  float contactAo = 1.0 - (1.0 - smoothstep(0.32, uCrownRadius * 0.68, r)) * 0.32;
 
   vec3 lit = col * (uSkyCol * 0.44 * contactAo + uSunCol * max(L.y, 0.0) * 0.96 * dappleShadow);
   float edgeFade = smoothstep(22.0, 37.5, r);
@@ -972,25 +1106,25 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Silver Birch Shader (Living Phenology, Luminous Golden Autumn & Gravity Fall!) ---
+// --- 100% Pure 3D ASCII Silver Birch Shader ---
 const PURE_BIRCH_VS = `#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec4 aAttr; // x=kind(0=bark,1=leaf,2=maleCatkin,3=femaleCone,4=bud,5=samara), y=glyphId, z=size, w=flex
-layout(location = 4) in vec2 aLife; // x=phenoSeed, y=variant
+layout(location = 3) in vec4 aAttr;
+layout(location = 4) in vec2 aLife;
 
 uniform mat4 uViewProj;
 uniform vec3 uCamPos;
 uniform float uProjScale;
 uniform float uTime;
-uniform float uSeason;   // 0..1 annual cycle
-uniform float uWind;     // 0..1 wind intensity
-uniform float uWet;      // 0..1 rain wetness
-uniform float uSnow;     // 0..1 snow accumulation
-uniform float uBareMode; // 1.0 hides leaves/catkins/cones/samaras to inspect pure skeleton
+uniform float uSeason;
+uniform float uWind;
+uniform float uWet;
+uniform float uSnow;
+uniform float uBareMode;
 uniform vec3 uSunDir;
 uniform vec3 uSunCol;
 uniform vec3 uSkyCol;
@@ -1000,6 +1134,7 @@ out float vGlyphId;
 out float vPointSize;
 out float vDiscard;
 out float vKind;
+out float vBrightPapery;
 
 void main() {
   float kind = aAttr.x;
@@ -1010,58 +1145,54 @@ void main() {
   float variant = aLife.y;
 
   vDiscard = 0.0;
+  vBrightPapery = (kind < 0.5 && variant > 0.75) ? 1.0 : 0.0;
   float sizeScale = 1.0;
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
   // --- 1. LIVING SILVER BIRCH ANNUAL PHENOLOGY ---
   if (kind > 0.5) {
-    if (uBareMode > 0.5 && kind < 3.5) {
-      vDiscard = 1.0;
-    }
-    if (uBareMode > 0.5 && kind > 4.5) {
+    if (uBareMode > 0.5 && (kind < 3.5 || kind > 4.5)) {
       vDiscard = 1.0;
     }
 
     if (kind > 4.5) {
-      // Wind-Dispersed Winged Samara Seeds: released from ripening cones in Autumn (0.58..0.82), gliding far on the wind!
-      float releaseT = 0.58 + pSeed * 0.16;
+      // Double-Winged Butterfly Samara Seeds: glide out of ripening cones on the Autumn wind!
+      float releaseT = 0.56 + pSeed * 0.16;
       float flight = max(0.0, uSeason - releaseT);
       float vis = step(0.001, flight) * (1.0 - smoothstep(0.84, 0.94, uSeason));
       sizeScale = vis;
       if (sizeScale < 0.05) vDiscard = 1.0;
-      float drop = min(flight * 52.0, max(0.0, pos.y - 0.06));
+      float drop = min(flight * 48.0, max(0.0, pos.y - 0.06));
       pos.y -= drop;
       float spin = flight * 44.0 + pSeed * 30.0;
       pos.x += sin(spin) * 1.1 + flight * (8.0 + uWind * 18.0);
       pos.z += cos(spin) * 1.1 + flight * (3.0 + uWind * 7.0);
-      albedo = vec3(0.82, 0.80, 0.46);
     } else if (kind > 3.5) {
       // Pointed Reddish-Brown Axillary Winter/Spring Buds
       float winterVis = smoothstep(0.68, 0.80, uSeason) + (1.0 - smoothstep(0.08, 0.20, uSeason));
       sizeScale = clamp(winterVis, 0.0, 1.0);
       if (sizeScale < 0.08) vDiscard = 1.0;
-      albedo = vec3(0.42, 0.20, 0.10);
     } else if (kind > 2.5) {
-      // Cylindrical-Ovoid Female Seed Cones: grow green in Spring/Summer -> ripen papery tan-brown in Autumn -> shed in Winter!
+      // 3D Cylindrical-Ovoid Female Seed Cones: fresh green -> papery tan-brown in Autumn!
       float bud = smoothstep(0.10 + pSeed * 0.06, 0.28 + pSeed * 0.06, uSeason);
       float ripe = smoothstep(0.48 + pSeed * 0.06, 0.64 + pSeed * 0.06, uSeason);
-      float shed = 1.0 - smoothstep(0.76 + pSeed * 0.08, 0.86 + pSeed * 0.08, uSeason);
+      float shed = 1.0 - smoothstep(0.78 + pSeed * 0.08, 0.88 + pSeed * 0.08, uSeason);
       sizeScale = bud * shed;
       if (sizeScale < 0.05) vDiscard = 1.0;
       vec3 greenCone = vec3(0.22, 0.48, 0.10);
       vec3 brownCone = mix(vec3(0.40, 0.26, 0.12), vec3(0.58, 0.42, 0.22), variant);
       albedo = mix(greenCone, brownCone, ripe);
     } else if (kind > 1.5) {
-      // Paired Pendulous Male Catkins: elongate & shed pollen in Spring (0.02..0.24), then drop under gravity!
+      // 3D Paired Checkered Male Catkins: hang & sway in Spring (0.02..0.28), then detach under gravity!
       float bud = smoothstep(0.01 + pSeed * 0.04, 0.09 + pSeed * 0.04, uSeason);
-      float dropT = max(0.0, uSeason - (0.17 + pSeed * 0.05));
-      float fade = 1.0 - smoothstep(0.24, 0.30, uSeason);
+      float dropT = max(0.0, uSeason - (0.18 + pSeed * 0.05));
+      float fade = 1.0 - smoothstep(0.26, 0.32, uSeason);
       sizeScale = bud * fade;
       if (sizeScale < 0.05) vDiscard = 1.0;
       pos.y -= dropT * 28.0;
     } else {
-      // Silver Birch Leaves: gradual Spring budburst -> luminous GOLDEN-YELLOW Autumn -> real gravity fall onto grass!
+      // Doubly-Serrated Diamond Birch Leaves: Spring budburst -> Summer emerald -> Golden Autumn -> Gravity fall!
       float budStart = 0.02 + pSeed * 0.08;
       float grow = smoothstep(budStart, budStart + 0.14, uSeason);
 
@@ -1095,16 +1226,15 @@ void main() {
         }
       }
 
-      // Spring vibrant bright chartreuse-lime -> Summer shimmering emerald -> Autumn LUMINOUS PURE SILVER-BIRCH GOLD!
       float springTint = 1.0 - smoothstep(0.10, 0.26, uSeason);
-      albedo = mix(albedo, vec3(0.36, 0.66, 0.10) * (0.80 + 0.34 * pSeed), springTint * 0.72);
+      albedo = mix(albedo, vec3(0.28, 0.58, 0.09) * (0.80 + 0.34 * pSeed), springTint * 0.65);
 
       float clumpPatch = fract(sin(floor(pos.x * 0.55) * 127.1 + floor(pos.z * 0.55) * 311.7 + floor(pos.y * 0.55) * 74.7) * 43758.5453);
       float autStart = 0.44 + clumpPatch * 0.14 + (1.0 - pSeed) * 0.08;
       float autProg = smoothstep(autStart, autStart + 0.15, uSeason);
-      vec3 lemonGold  = vec3(0.88, 0.78, 0.10);
-      vec3 brightGold = vec3(0.95, 0.72, 0.08);
-      vec3 warmAmber  = vec3(0.72, 0.46, 0.08);
+      vec3 lemonGold  = vec3(0.88, 0.76, 0.10);
+      vec3 brightGold = vec3(0.95, 0.70, 0.08);
+      vec3 warmAmber  = vec3(0.72, 0.44, 0.08);
       vec3 autCol = mix(lemonGold, brightGold, smoothstep(0.10, 0.60, autProg));
       autCol = mix(autCol, warmAmber, clamp(smoothstep(0.72, 0.88, uSeason) + onGround * 0.55, 0.0, 1.0));
       albedo = mix(albedo, autCol * (0.78 + 0.36 * pSeed), clamp(autProg + onGround * 0.92, 0.0, 1.0) * 0.96);
@@ -1122,23 +1252,25 @@ void main() {
     pos.y -= abs(sway) * 0.12;
   }
 
-  albedo *= mix(1.0, 0.78, uWet * 0.45);
+  albedo *= mix(1.0, 0.80, uWet * 0.42);
   vec3 N = normalize(aNormal);
   float snowCoat = uSnow * smoothstep(0.32, 0.78, N.y);
   albedo = mix(albedo, vec3(0.92, 0.96, 1.00), snowCoat * 0.86);
 
-  // --- 3. LUMINOUS DIRECTIONAL LIGHTING + SUNLIT BIRCH LEAF TRANSLUCENCY ---
+  // --- 3. LUMINOUS DIRECTIONAL LIGHTING (Preserves Gleaming Chalky White Bark on All Sides!) ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   float ndl = max(dot(N, L), 0.0);
-  float wrapNdl = clamp((dot(N, L) + 0.34) / 1.34, 0.0, 1.0);
-  float sss = (kind > 0.5 && kind < 1.5) ? pow(clamp(dot(-L, V), 0.0, 1.0), 3.0) * (0.28 + 0.42 * flex) * max(L.y + 0.2, 0.0) : 0.0;
+  float wrapNdl = clamp((dot(N, L) + 0.42) / 1.42, 0.0, 1.0);
+  float sss = (kind > 0.5 && kind < 1.5) ? pow(clamp(dot(-L, V), 0.0, 1.0), 3.0) * (0.26 + 0.38 * flex) * max(L.y + 0.2, 0.0) : 0.0;
 
-  vec3 hemi = mix(vec3(0.06, 0.09, 0.05), uSkyCol, N.y * 0.5 + 0.5) * 0.54;
-  vec3 direct = uSunCol * (ndl * 0.96 + wrapNdl * 0.26);
-  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.52, 0.68, 0.16) * sss * uSunCol;
+  // Chalky white birch bark reflects strong diffuse sky fill so shaded side stays pearl-white (NEVER charcoal grey!)
+  float hemiBoost = mix(0.54, 0.92, vBrightPapery);
+  vec3 hemi = mix(vec3(0.10, 0.13, 0.10), uSkyCol * 0.92 + vec3(0.28), N.y * 0.5 + 0.5) * hemiBoost;
+  vec3 direct = uSunCol * (ndl * 0.92 + wrapNdl * 0.34);
+  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.48, 0.64, 0.14) * sss * uSunCol;
 
-  lit = lit / (lit + vec3(0.76));
+  lit = lit / (lit + vec3(0.72));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
@@ -1146,8 +1278,8 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.45);
-  float maxPx = (kind < 0.5) ? 68.0 : 36.0;
-  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 2.2, maxPx);
+  float maxPx = (kind < 0.5) ? 68.0 : 34.0;
+  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 2.0, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
 
@@ -1159,7 +1291,10 @@ void main() {
 }
 `;
 
-// 100% Pure 3D ASCII Fragment Shader (exact guide rule: solid opaque bark/catkins/cones/buds, crisp cutout lacy leaves!)
+// 100% Pure 3D ASCII Fragment Shader:
+// - Chalky white bark & golden peels use BRIGHT papery cell backing (vColor * 0.78) so white bark stays gleaming WHITE!
+// - Dark fissures, twigs, catkins, cones & buds use solid dark-recessed cell backing (vColor * 0.40) -> zero see-through on zoom!
+// - Lacy diamond birch leaves & butterfly samara wings keep crisp ASCII cutouts so blue sky filters through!
 const PURE_BIRCH_FS = `#version 300 es
 precision highp float;
 
@@ -1171,6 +1306,7 @@ in float vGlyphId;
 in float vPointSize;
 in float vDiscard;
 in float vKind;
+in float vBrightPapery;
 
 out vec4 outColor;
 
@@ -1183,16 +1319,15 @@ void main() {
     float v = clamp(gl_PointCoord.y, 0.02, 0.98);
     float ink = texture(uAtlas, vec2(u, v)).r;
 
-    // Solid opaque condensed ASCII cells for bark (0), male catkins (2), female cones (3) & buds (4) -> zero see-through on zoom!
     if (vKind < 0.5 || (vKind > 1.5 && vKind < 4.5)) {
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.42) discard;
-      vec3 bgCell = vColor * 0.40;
-      vec3 fgCell = min(vColor * 1.22 + vec3(0.018), vec3(1.0));
+      float bgMult = mix(0.40, 0.78, vBrightPapery);
+      vec3 bgCell = vColor * bgMult;
+      vec3 fgCell = min(vColor * 1.18 + vec3(0.02), vec3(1.0));
       vec3 col = mix(bgCell, fgCell, smoothstep(0.28, 0.72, ink));
       outColor = vec4(col, 1.0);
     } else {
-      // Lacy birch leaves (1) & winged samara seeds (5): crisp ASCII cutouts so blue sky filters naturally through!
       if (ink < 0.36) discard;
       vec3 col = mix(vColor * 0.86, min(vColor * 1.16 + vec3(0.016), vec3(1.0)), smoothstep(0.36, 0.76, ink));
       outColor = vec4(col, 1.0);
@@ -1579,17 +1714,17 @@ export class SilverBirchLab {
       this.orbitTarget = [0, h * 0.48, 0];
       this.orbitYaw = 0.42;
       this.orbitPitch = 0.05;
-      this.orbitDist = Math.max(12.0, h * 1.42);
+      this.orbitDist = Math.max(12.0, h * 1.44);
     } else if (preset === 'under') {
       this.orbitTarget = [0, h * 0.46, 0];
       this.orbitYaw = 0.85;
       this.orbitPitch = -0.58;
-      this.orbitDist = Math.max(4.8, r * 0.85);
+      this.orbitDist = Math.max(4.6, r * 0.92);
     } else if (preset === 'bark') {
-      this.orbitTarget = [0, Math.max(1.2, this.birch.genome.baseFissureHeight * 0.95), 0];
+      this.orbitTarget = [0, Math.max(1.4, this.birch.genome.baseFissureHeight * 1.15), 0];
       this.orbitYaw = 0.25;
       this.orbitPitch = 0.04;
-      this.orbitDist = Math.max(2.6, this.birch.genome.trunkRadius * 9.5);
+      this.orbitDist = Math.max(2.4, this.birch.genome.trunkRadius * 9.5);
     } else {
       this.orbitTarget = [0, h * 0.55, 0];
       this.orbitYaw = 0.35;
@@ -1622,7 +1757,7 @@ export class SilverBirchLab {
         const pts = Array.from(this.pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (this.lastPinchDist > 1) {
-          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 1.8, 56.0);
+          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 1.6, 56.0);
         }
         this.lastPinchDist = dist;
         return;
@@ -1643,7 +1778,7 @@ export class SilverBirchLab {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 1.8, 56.0);
+        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 1.6, 56.0);
       },
       { passive: false }
     );

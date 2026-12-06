@@ -47,7 +47,7 @@ ageBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as OakAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as OakAsciiMode) || 'pure';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

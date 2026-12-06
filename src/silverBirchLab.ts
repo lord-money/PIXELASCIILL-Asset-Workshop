@@ -220,6 +220,7 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
 
   const buf: number[] = [];
   const curtains: WeepCurtain[] = [];
+  const branchShoots: { x: number; y: number; z: number; dx: number; dy: number; dz: number; flex: number; heightFrac: number }[] = [];
   let branchCount = 0;
   let maxY = 2.0;
 
@@ -263,7 +264,7 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     branchCount++;
 
     const stepL = order === 0 ? 0.058 : order === 1 ? 0.064 : order === 2 ? 0.072 : 0.082;
-    const ptSize = order === 0 ? 0.165 : order === 1 ? 0.125 : order === 2 ? 0.082 : 0.056;
+    const ptSize = order === 0 ? 0.165 : order === 1 ? 0.120 : order === 2 ? 0.072 : 0.044;
     const stepC = order === 0 ? 0.056 : order === 1 ? 0.062 : 0.070;
     const isSapling = g.age === 'sapling';
 
@@ -459,10 +460,10 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
         const py = by + fy * (t * leafLen) + ry * lat + uy * arch;
         const pz = bz + fz * (t * leafLen) + rz * lat + uz * arch;
 
-        const tipBoost = lightMix * (0.82 + 0.28 * t);
-        let lr = mix(0.032, 0.22, tipBoost * tipBoost * 0.5 + tipBoost * 0.5) * (0.86 + hueVar * 0.28);
-        let lg = mix(0.115, 0.46, tipBoost) * (0.88 + hueVar * 0.24);
-        let lb = mix(0.022, 0.085, tipBoost) * (0.84 + hueVar * 0.28);
+        const tipBoost = lightMix * (0.80 + 0.30 * t);
+        let lr = mix(0.024, 0.25, tipBoost * tipBoost * 0.5 + tipBoost * 0.5) * (0.86 + hueVar * 0.28);
+        let lg = mix(0.100, 0.50, tipBoost) * (0.88 + hueVar * 0.24);
+        let lb = mix(0.018, 0.088, tipBoost) * (0.84 + hueVar * 0.28);
 
         if (isMid && highDetail) {
           lr = mix(lr, 0.36, 0.45);
@@ -476,7 +477,7 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
             ? edgeGlyphs[(ir + cIdx) % edgeGlyphs.length]
             : denseGlyphs[Math.floor(rng() * denseGlyphs.length)];
 
-        const ptSize = (highDetail ? 0.082 : 0.118) * rRange(0.88, 1.18);
+        const ptSize = (highDetail ? 0.135 : 0.178) * rRange(0.86, 1.22);
         pushPt(px, py, pz, ux, uy, uz, lr, lg, lb, 1, glyphId, ptSize, flex, pSeed, variant);
       }
     }
@@ -758,8 +759,10 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
             }
           }
           emitBirchWoodSpine(subNodes, 2, false);
+          branchShoots.push({ x: cx, y: cy, z: cz, dx: sdx, dy: sdy, dz: sdz, flex: fCur, heightFrac: hFrac });
+          branchShoots.push({ x: (cx + bx) * 0.5, y: (cy + by) * 0.5, z: (cz + bz) * 0.5, dx: bdx, dy: bdy, dz: bdz, flex: clamp(fCur + 0.14, 0.15, 1.0), heightFrac: hFrac });
 
-          const cLen = rRange(1.40, 2.55) * g.droopStrength * (0.65 + 0.45 * crownEnv);
+          const cLen = rRange(1.55, 2.85) * g.droopStrength * (0.65 + 0.45 * crownEnv);
           spawnWeepingCurtain(bx, by, bz, bdx, bdz, cLen, clamp(fCur + 0.22, 0.2, 1.0), hFrac, isLowInspectable);
         }
       }
@@ -812,20 +815,22 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
     }
   }
 
-  // --- 9. Populate Exact Sculpted Silver Birch Leaves + Male Catkins + Female Seed Cones + Samaras + Buds! ---
-  const targetLeaves = Math.round(
-    (g.age === 'sapling' ? 75000 : g.age === 'young' ? 148000 : g.age === 'ancient' ? 235000 : 195000) *
+  // --- 9. Populate Lush Sculpted Silver Birch Leaves (Weeping Curtains + Interior Crown Sprays) + Catkins + Cones + Samaras + Buds! ---
+  const targetLeafPts = Math.round(
+    (g.age === 'sapling' ? 92000 : g.age === 'young' ? 185000 : g.age === 'ancient' ? 285000 : 240000) *
     g.foliageFullness
   );
-  const leavesPerCurtain = Math.max(10, Math.min(26, Math.round(targetLeaves / (Math.max(1, curtains.length) * 14))));
+  // 70% of leaves clothe the cascading weeping curtains; 30% fill the lush interior crown along ascending limbs!
+  const leavesPerCurtain = Math.max(22, Math.min(48, Math.round((targetLeafPts * 0.70) / (Math.max(1, curtains.length) * 12))));
+  const leavesPerBranchShoot = Math.max(10, Math.min(26, Math.round((targetLeafPts * 0.30) / (Math.max(1, branchShoots.length) * 11))));
 
   for (let ci = 0; ci < curtains.length; ci++) {
     const curt = curtains[ci];
     const pts = curt.pts;
-    const highDetail = curt.isLowInspectable; // Extra-detailed biserrate diamond leaves right where Under Crown / Bark Close zoom in!
+    const highDetail = curt.isLowInspectable;
 
     for (let li = 0; li < leavesPerCurtain; li++) {
-      const along = (li + rng() * 0.7) / leavesPerCurtain;
+      const along = (li + rng() * 0.75) / leavesPerCurtain;
       const segF = clamp(along, 0, 0.999) * (pts.length - 1);
       const i0 = Math.min(pts.length - 2, Math.floor(segF));
       const f = segF - i0;
@@ -834,19 +839,20 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
       const sz = mix(pts[i0][2], pts[i0 + 1][2], f);
       const flex = mix(curt.flexStart, curt.flexEnd, along);
 
-      const radAng = li * goldenAngle + rng() * 0.55;
-      const radDist = rRange(0.04, 0.34);
+      // Lush leafy veil wrapping tightly around each weeping curtain (like 8714_2.jpg & 8715_2.jpg!)
+      const radAng = li * goldenAngle + rng() * 0.6;
+      const radDist = rRange(0.03, 0.44);
       const ox = sx + Math.cos(radAng) * radDist;
-      const oy = sy + (rng() - 0.5) * 0.14;
+      const oy = sy + (rng() - 0.5) * 0.18;
       const oz = sz + Math.sin(radAng) * radDist;
 
       const ldx = Math.cos(radAng) + (ox - crownCx) * 0.14;
-      const ldy = rRange(-0.48, 0.28);
+      const ldy = rRange(-0.52, 0.30);
       const ldz = Math.sin(radAng) + (oz - crownCz) * 0.14;
 
       const crownNorm = clamp(Math.hypot(ox - crownCx, oz - crownCz) / (maxCrownDist + 0.4), 0, 1);
-      const lightMix = clamp(0.16 + 0.48 * crownNorm + 0.36 * curt.heightFrac, 0.12, 1.0);
-      const leafLen = (g.age === 'sapling' ? 0.24 : 0.32) * rRange(0.78, 1.28);
+      const lightMix = clamp(0.14 + 0.48 * crownNorm + 0.38 * curt.heightFrac, 0.10, 1.0);
+      const leafLen = (g.age === 'sapling' ? 0.28 : 0.38) * rRange(0.78, 1.30);
       const pSeed = clamp(lightMix * 0.50 + rng() * 0.50, 0, 1);
 
       emitTreeBirchLeaf(ox, oy, oz, ldx, ldy, ldz, leafLen, flex, lightMix, pSeed, rng(), highDetail);
@@ -873,6 +879,29 @@ export function generatePureAsciiSilverBirch(seed: number, age: BirchAgeStage): 
       emitTreeFemaleCone(mid[0], mid[1], mid[2], rRange(-0.25, 0.25), 0.85, rRange(-0.25, 0.25), rRange(0.26, 0.36), 0.058, curt.flexEnd * 0.85, pSeed);
       emitTreeSamaraSeed(mid[0] + rRange(-0.08, 0.08), mid[1], mid[2] + rRange(-0.08, 0.08), pSeed);
       emitTreeSamaraSeed(mid[0] + rRange(-0.08, 0.08), mid[1] + 0.08, mid[2] + rRange(-0.08, 0.08), clamp(pSeed + 0.10, 0, 1));
+    }
+  }
+
+  // Interior crown leafy birch sprays along ascending limbs & secondary forks (fills mid/upper crown like 8711_2.jpg!)
+  for (let bi = 0; bi < branchShoots.length; bi++) {
+    const bs = branchShoots[bi];
+    for (let li = 0; li < leavesPerBranchShoot; li++) {
+      const ang = li * goldenAngle + rng() * 0.7;
+      const distR = rRange(0.08, 0.72);
+      const ox = bs.x + Math.cos(ang) * distR;
+      const oy = bs.y + rRange(-0.36, 0.42);
+      const oz = bs.z + Math.sin(ang) * distR;
+
+      const ldx = Math.cos(ang) + bs.dx * 0.35;
+      const ldy = rRange(-0.35, 0.42);
+      const ldz = Math.sin(ang) + bs.dz * 0.35;
+
+      const crownNorm = clamp(Math.hypot(ox - crownCx, oz - crownCz) / (maxCrownDist + 0.4), 0, 1);
+      const lightMix = clamp(0.10 + 0.46 * crownNorm + 0.36 * bs.heightFrac, 0.08, 1.0);
+      const leafLen = (g.age === 'sapling' ? 0.26 : 0.36) * rRange(0.80, 1.28);
+      const pSeed = clamp(lightMix * 0.48 + rng() * 0.52, 0, 1);
+
+      emitTreeBirchLeaf(ox, oy, oz, ldx, ldy, ldz, leafLen, bs.flex, lightMix, pSeed, rng(), false);
     }
   }
 

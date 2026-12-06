@@ -291,57 +291,53 @@ export function generatePureAsciiEuropeanAsh(seed: number, age: AshAgeStage): Ge
           let barkToneFlag = 0.25;
 
           if (order <= 1) {
-            // CONTINUOUS VERTICAL-DIAGONAL DIAMOND FISSURE NETWORK:
-            //   min(|sin(u)|, |sin(v)|) == 0 along the entire continuous fissure lines,
-            //   and rises smoothly to broad flat-topped elongated diamond plates in between!
-            const warpA = Math.sin(vCoord * 0.85 + ang * 2.0) * 0.55 + Math.cos(vCoord * 2.1 - ang * 3.0) * 0.22;
-            const warpB = Math.cos(vCoord * 0.78 - ang * 2.0) * 0.55 + Math.sin(vCoord * 1.9 + ang * 3.0) * 0.22;
-            const freqA = order === 0 ? 5.5 : 4.0;
-            const f1 = Math.abs(Math.sin(ang * freqA + vCoord * 1.35 + warpA));
-            const f2 = Math.abs(Math.sin(ang * freqA - vCoord * 1.35 + warpB));
-            // Continuous V-shaped dark furrows with broad weathered ridges!
+            // CONTINUOUS ANASTOMOSING DIAMOND-RIDGE ASH BARK (helically warped -> zero vertical stripes!)
+            const twistAng = ang + vCoord * 0.18 + Math.sin(vCoord * 0.55) * 0.35;
+            const warpA = Math.sin(vCoord * 0.92 + twistAng * 2.0) * 0.62 + Math.cos(vCoord * 2.3 - twistAng * 3.0) * 0.24;
+            const warpB = Math.cos(vCoord * 0.84 - twistAng * 2.0) * 0.62 + Math.sin(vCoord * 2.0 + twistAng * 3.0) * 0.24;
+            const freqA = order === 0 ? 6.0 : 4.5;
+            const f1 = Math.abs(Math.sin(twistAng * freqA + vCoord * 1.45 + warpA));
+            const f2 = Math.abs(Math.sin(twistAng * freqA - vCoord * 1.45 + warpB));
             const continuousFissure = Math.min(f1, f2);
-            const plateRelief = clamp(Math.pow(continuousFissure / 0.78, 0.62), 0, 1);
-            // Secondary fine vertical bark grain along the plates
-            const fineGrain = 0.86 + 0.14 * Math.sin(ang * 26.0 + vCoord * 3.2);
+            const plateRelief = clamp(Math.pow(continuousFissure / 0.76, 0.60), 0, 1);
+            const fineGrain = 0.86 + 0.14 * Math.sin(twistAng * 24.0 + vCoord * 3.4);
             const rawRelief = plateRelief * fineGrain;
             const relief = mix(0.72, rawRelief, clamp(g.barkFissureDepth, 0.16, 1.0));
 
-            localR = rad * (1.0 + (relief - 0.55) * 0.15 * g.barkFissureDepth);
+            localR = rad * (1.0 + (relief - 0.55) * 0.14 * g.barkFissureDepth);
             if (fluteCount > 0 && fluteAmt > 0.001) {
               const flute = Math.pow(Math.max(0, Math.cos(ang * fluteCount + (g.seed & 0xff) * 0.25)), 1.8);
               localR += flute * fluteAmt;
             }
 
             const n = 0.92 + rng() * 0.16;
-
-            // Ground-collar moss strictly below y < 0.75m, subtle pale-sage lichen on upper ridges
             const hasMoss = order === 0 && cy < 0.75 && rng() < (1.0 - cy / 0.75) * 0.42;
-            const hasLichen = !hasMoss && relief > 0.72 && Math.sin(ang * 6.0 + vCoord * 2.2) > 0.80 && rng() < 0.28;
+            const hasLichen = !hasMoss && relief > 0.72 && Math.sin(twistAng * 6.0 + vCoord * 2.2) > 0.82 && rng() < 0.24;
 
             if (hasMoss) {
               r = 0.085 * n; gr = 0.22 * n; bCol = 0.055 * n;
               glyphId = rng() < 0.5 ? 4 : 5;
+              barkToneFlag = 0.20;
             } else if (hasLichen) {
-              r = 0.50 * n; gr = 0.54 * n; bCol = 0.44 * n;
+              r = 0.48 * n; gr = 0.52 * n; bCol = 0.42 * n;
               glyphId = 4;
-              barkToneFlag = 0.62;
+              barkToneFlag = 0.65;
             } else {
-              // Authentic WARM weathered ash-grey / taupe-grey plates over deep dark-umber furrows!
-              // (Eliminates cold concrete-grey tint completely!)
+              // Warm weathered ash-grey / taupe-grey diamond plates over deep dark-umber furrows
               const furrowR = 0.11, furrowG = 0.095, furrowB = 0.075;
-              const ridgeR = isYoungSmooth ? 0.44 : 0.49;
-              const ridgeG = isYoungSmooth ? 0.45 : 0.46;
-              const ridgeB = isYoungSmooth ? 0.38 : 0.40;
+              const ridgeR = isYoungSmooth ? 0.43 : 0.48;
+              const ridgeG = isYoungSmooth ? 0.44 : 0.45;
+              const ridgeB = isYoungSmooth ? 0.37 : 0.39;
               r = mix(furrowR, ridgeR, relief) * n;
               gr = mix(furrowG, ridgeG, relief) * n;
               bCol = mix(furrowB, ridgeB, relief) * n;
 
-              if (relief < 0.28) glyphId = 7;      // '|' deep vertical-diagonal furrow
-              else if (relief < 0.52) glyphId = 1; // '#' rough fissure wall
-              else if (relief < 0.78) glyphId = 3; // 'M' textured bark plate
-              else glyphId = 6;                    // 'H' sunlit warm ash-grey ridge
-              if (relief > 0.64) barkToneFlag = 0.58;
+              if (relief < 0.28) glyphId = 7;
+              else if (relief < 0.52) glyphId = 1;
+              else if (relief < 0.78) glyphId = 3;
+              else glyphId = 6;
+              // Smooth continuous relief value (NO binary threshold jump!)
+              barkToneFlag = clamp(relief * 0.78, 0.10, 0.78);
             }
           } else {
             // Slender warm olive-ash-grey outer branches & twigs (blends organically into foliage!)
@@ -429,13 +425,13 @@ export function generatePureAsciiEuropeanAsh(seed: number, age: AshAgeStage): Ge
           lg = mix(0.105, 0.27, shadeT) * (0.88 + hueVar * 0.24);
           lb = mix(0.046, 0.12, shadeT) * (0.88 + hueVar * 0.24);
         } else if (isSunTip) {
-          lr = mix(0.088, 0.32, shadeT) * (0.88 + hueVar * 0.24);
-          lg = mix(0.210, 0.49, shadeT) * (0.88 + hueVar * 0.24);
-          lb = mix(0.025, 0.078, shadeT) * (0.86 + hueVar * 0.26);
+          lr = mix(0.072, 0.27, shadeT) * (0.88 + hueVar * 0.24);
+          lg = mix(0.185, 0.44, shadeT) * (0.88 + hueVar * 0.24);
+          lb = mix(0.022, 0.072, shadeT) * (0.86 + hueVar * 0.26);
         } else {
-          lr = mix(0.014, 0.155, shadeT * shadeT * 0.45 + shadeT * 0.55) * (0.84 + hueVar * 0.28);
-          lg = mix(0.064, 0.370, shadeT) * (0.86 + hueVar * 0.24);
-          lb = mix(0.012, 0.056, shadeT) * (0.84 + hueVar * 0.26);
+          lr = mix(0.012, 0.132, shadeT * shadeT * 0.45 + shadeT * 0.55) * (0.84 + hueVar * 0.28);
+          lg = mix(0.054, 0.335, shadeT) * (0.86 + hueVar * 0.24);
+          lb = mix(0.010, 0.052, shadeT) * (0.84 + hueVar * 0.26);
         }
 
         const glyphId = (m === 2)
@@ -500,20 +496,21 @@ export function generatePureAsciiEuropeanAsh(seed: number, age: AshAgeStage): Ge
 
   // 2D. Full Pendulous Hanging Bunch of Single-Winged Samara "Ash Keys" (kind = 3)
   const emitTreeAshKeyBunch = (sh: ShootAnchor) => {
-    const pSeed = rng();
+    const baseSeed = rng() * 0.72;
     for (let k = 0; k < 8; k++) {
       const ang = (k / 8) * Math.PI * 2 + rng() * 0.35;
       const spread = 0.06 + (k % 2) * 0.06;
       const rx = Math.cos(ang) * spread;
       const rz = Math.sin(ang) * spread;
       const dropOff = (k % 3) * 0.07;
-      // 3 vertical points per hanging ash key so bunches read as real hanging papery tassels!
+      // Per-key staggered pSeed so individual winged keys helicopter away one by one instead of dropping as whole cones!
+      const keySeed = clamp(baseSeed + k * 0.032, 0, 1);
       pushPt(sh.x + rx, sh.y - 0.08 - dropOff, sh.z + rz, Math.cos(ang), 0.2, Math.sin(ang),
-        0.34, 0.50, 0.14, 3, 7, 0.084, clamp(sh.flex + 0.12, 0.2, 1.0), pSeed, 0.20);
+        0.34, 0.50, 0.14, 3, 7, 0.084, clamp(sh.flex + 0.12, 0.2, 1.0), keySeed, 0.20);
       pushPt(sh.x + rx * 1.25, sh.y - 0.22 - dropOff, sh.z + rz * 1.25, Math.cos(ang), 0.0, Math.sin(ang),
-        0.42, 0.58, 0.16, 3, 4, 0.105, clamp(sh.flex + 0.18, 0.25, 1.0), pSeed, 0.65);
+        0.42, 0.58, 0.16, 3, 4, 0.105, clamp(sh.flex + 0.18, 0.25, 1.0), keySeed, 0.65);
       pushPt(sh.x + rx * 1.45, sh.y - 0.36 - dropOff, sh.z + rz * 1.45, Math.cos(ang), -0.2, Math.sin(ang),
-        0.44, 0.60, 0.18, 3, 6, 0.098, clamp(sh.flex + 0.24, 0.30, 1.0), pSeed, 0.90);
+        0.44, 0.60, 0.18, 3, 6, 0.098, clamp(sh.flex + 0.24, 0.30, 1.0), keySeed, 0.90);
     }
   };
 
@@ -686,16 +683,27 @@ export function generatePureAsciiEuropeanAsh(seed: number, age: AshAgeStage): Ge
     growAshLimb(bx, by, bz, dx, dy, dz, len, Math.max(0.055, bR * rRange(0.50, 0.64)), 1, 0.06, isLower, bR * 0.72, nextBoughId++);
   }
 
-  // High domed crown leaders arching gracefully out from the trunk apex
+  // High domed crown leaders arching gracefully out from the trunk apex + central crown-dome spire!
   const topN = trunkNodes[trunkNodes.length - 1];
   for (let i = 0; i < g.upperLeaderCount; i++) {
-    const az = azBase + (i / g.upperLeaderCount) * Math.PI * 2 + rRange(-0.32, 0.32);
-    const pitch = rRange(0.88, 1.18);
+    const az = azBase + (i / g.upperLeaderCount) * Math.PI * 2 + rRange(-0.30, 0.30);
+    const pitch = rRange(0.92, 1.24);
     const dx = Math.cos(az) * Math.cos(pitch);
     const dy = Math.sin(pitch);
     const dz = Math.sin(az) * Math.cos(pitch);
-    const len = rRange(4.8, 6.2) * g.spreadScale * (i === 0 ? 1.12 : 0.92);
-    growAshLimb(topN.x, topN.y, topN.z, dx, dy, dz, len, Math.max(0.055, topN.r * rRange(0.58, 0.74)), 1, 0.08, false, topN.r * 0.72, nextBoughId++);
+    const len = rRange(5.2, 6.6) * g.spreadScale * (i === 0 ? 1.16 : 0.96);
+    growAshLimb(topN.x, topN.y, topN.z, dx, dy, dz, len, Math.max(0.055, topN.r * rRange(0.56, 0.72)), 1, 0.08, false, topN.r * 0.72, nextBoughId++);
+  }
+  // Dedicated central crown-apex leader closing the center canopy hole (Canopy Top) into a lush high dome!
+  {
+    const cAz = rRange(0, Math.PI * 2);
+    const cPitch = rRange(1.26, 1.42);
+    const len = rRange(5.4, 6.8) * g.spreadScale;
+    growAshLimb(
+      topN.x, topN.y, topN.z,
+      Math.cos(cAz) * Math.cos(cPitch), Math.sin(cPitch), Math.sin(cAz) * Math.cos(cPitch),
+      len, Math.max(0.05, topN.r * 0.62), 1, 0.08, false, topN.r * 0.72, nextBoughId++
+    );
   }
 
   // --- 6. Compute Per-Bough Cloud Centers + Global Crown Center for Sculpted Billowing 3D Volume! ---
@@ -739,13 +747,14 @@ export function generatePureAsciiEuropeanAsh(seed: number, age: AshAgeStage): Ge
     const bCy = boughSumY[sh.boughId] / bc;
     const bCz = boughSumZ[sh.boughId] / bc;
 
-    // Group fronds into tight billowing bough pillows (smaller scatter radius opens crisp sky windows between boughs!)
+    // Group fronds into billowing bough pillows extending gently past terminal twig tips (hiding bare black tips!)
     for (let f = 0; f < frondsPerShoot; f++) {
       const ang = f * goldenAng + rng() * 0.55;
-      const distR = rRange(0.06, g.age === 'sapling' ? 0.56 : 0.92);
-      const ox = sh.x + (frame.u[0] * Math.cos(ang) + frame.v[0] * Math.sin(ang)) * distR;
-      const oy = sh.y + (frame.u[1] * Math.cos(ang) + frame.v[1] * Math.sin(ang)) * distR + rRange(-0.20, 0.30);
-      const oz = sh.z + (frame.u[2] * Math.cos(ang) + frame.v[2] * Math.sin(ang)) * distR;
+      const distR = rRange(0.05, g.age === 'sapling' ? 0.56 : 0.94);
+      const tipFwd = sh.isTerminal ? rRange(-0.08, 0.34) : rRange(-0.18, 0.18);
+      const ox = sh.x + sh.dx * tipFwd + (frame.u[0] * Math.cos(ang) + frame.v[0] * Math.sin(ang)) * distR;
+      const oy = sh.y + sh.dy * tipFwd + (frame.u[1] * Math.cos(ang) + frame.v[1] * Math.sin(ang)) * distR + rRange(-0.18, 0.30);
+      const oz = sh.z + sh.dz * tipFwd + (frame.u[2] * Math.cos(ang) + frame.v[2] * Math.sin(ang)) * distR;
 
       const ldx = Math.cos(ang) + (ox - bCx) * 0.25;
       const ldy = rRange(-0.26, 0.38);
@@ -1052,7 +1061,7 @@ void main() {
   float variant = aLife.y;
 
   vDiscard = 0.0;
-  vPaleBark = (kind < 0.5 && variant > 0.52) ? 1.0 : 0.0;
+  vPaleBark = (kind < 0.5) ? clamp((variant - 0.15) * 1.15, 0.0, 1.0) : 0.0;
   float sizeScale = 1.0;
   vec3 albedo = aColor;
   vec3 pos = aPos;
@@ -1074,16 +1083,18 @@ void main() {
       // PERSIST hanging as whole bunches on bare winter limbs before helicoptering down in late Winter!
       float grow = smoothstep(0.18 + pSeed * 0.08, 0.36 + pSeed * 0.08, uSeason);
       float ripe = smoothstep(0.50 + pSeed * 0.06, 0.66 + pSeed * 0.06, uSeason);
-      float dropElapsed = max(0.0, uSeason - (0.86 + pSeed * 0.08));
-      float dropDist = min(dropElapsed * 65.0, max(0.0, pos.y - 0.06));
-      float fade = 1.0 - smoothstep(0.95, 0.995, uSeason);
-      sizeScale = grow * fade;
+      float dropElapsed = max(0.0, uSeason - (0.84 + pSeed * 0.10));
+      float dropAvail = max(0.0, pos.y - 0.05);
+      float dropDist = min(dropElapsed * 72.0, dropAvail);
+      float onGroundKey = step(0.99, dropDist / max(dropAvail, 0.1)) * step(0.001, dropElapsed);
+      float fade = 1.0 - smoothstep(0.94, 0.99, uSeason) - onGroundKey * 0.45;
+      sizeScale = grow * max(0.0, fade);
       if (sizeScale < 0.05) vDiscard = 1.0;
-      pos.y -= dropDist;
+      pos.y = mix(pos.y - dropDist, 0.05 + variant * 0.04, onGroundKey);
       if (dropElapsed > 0.001) {
-        float spin = dropElapsed * 48.0 + pSeed * 25.0;
-        pos.x += sin(spin) * 0.7 + dropElapsed * (5.0 + uWind * 12.0);
-        pos.z += cos(spin) * 0.7 + dropElapsed * (2.0 + uWind * 5.0);
+        float spin = dropElapsed * 56.0 + pSeed * 31.0;
+        pos.x += sin(spin) * 1.1 + dropElapsed * (7.0 + uWind * 16.0);
+        pos.z += cos(spin) * 1.1 + dropElapsed * (3.0 + uWind * 7.0);
       }
       vec3 greenKey = mix(vec3(0.32, 0.48, 0.14), vec3(0.42, 0.58, 0.16), variant);
       vec3 dryKey = mix(vec3(0.72, 0.56, 0.22), vec3(0.58, 0.40, 0.16), variant);

@@ -1,84 +1,81 @@
 import {
-  EmeraldSurfaceLab,
-  type AsciiSurfaceMode,
-  type CameraMode,
-  type SunPreset,
-  type SurfaceViewMode,
-} from './emeraldSurfaceLab';
+  EmeraldStrataLab,
+  type AsciiStrataMode,
+  type StrataPreset,
+} from './emeraldStrataLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
 if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
-const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-view]'));
-const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cam]'));
+const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-preset]'));
 const asciiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-ascii]'));
-const spotBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-spot]'));
-const sunBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-sun]'));
+const sliceZMinus = document.querySelector<HTMLButtonElement>('#sliceZMinus');
+const sliceZPlus = document.querySelector<HTMLButtonElement>('#sliceZPlus');
+const sliceXMinus = document.querySelector<HTMLButtonElement>('#sliceXMinus');
+const sliceXPlus = document.querySelector<HTMLButtonElement>('#sliceXPlus');
+const digModeBtn = document.querySelector<HTMLButtonElement>('#digModeBtn');
+const demoShaftBtn = document.querySelector<HTMLButtonElement>('#demoShaftBtn');
+const resetDigsBtn = document.querySelector<HTMLButtonElement>('#resetDigsBtn');
+const oreGlowBtn = document.querySelector<HTMLButtonElement>('#oreGlowBtn');
+const rulerBtn = document.querySelector<HTMLButtonElement>('#rulerBtn');
 const seedBtn = document.querySelector<HTMLButtonElement>('#seedBtn');
-const contoursBtn = document.querySelector<HTMLButtonElement>('#contoursBtn');
-const autoWalkBtn = document.querySelector<HTMLButtonElement>('#autoWalkBtn');
 
-const lab = new EmeraldSurfaceLab(canvas, (s) => {
+const lab = new EmeraldStrataLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `ELEV ${s.elevationAtCam.toFixed(1)}m · ${s.slopeAtCam}° · MOIST ${s.moistureAtCam}% · ${s.fps}`;
+    const digTag = s.digMode ? 'DIG ON · ' : '';
+    statusChip.textContent = `${digTag}${s.inspectDepth.toFixed(1)}m · ${s.inspectLabel} · ${s.fps}`;
   }
 });
 
-viewBtns.forEach((btn) => {
+presetBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.view as SurfaceViewMode) || 'terrain';
-    lab.setViewMode(mode);
-    viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
-  });
-});
-
-camBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const mode = (btn.dataset.cam as CameraMode) || 'top';
-    lab.setCameraMode(mode);
-    camBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    const preset = (btn.dataset.preset as StrataPreset) || 'cutaway';
+    lab.setPreset(preset);
+    presetBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as AsciiSurfaceMode) || 'pixel';
+    const mode = (btn.dataset.ascii as AsciiStrataMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
-spotBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const spot = (btn.dataset.spot as 'valley' | 'stream' | 'crest' | 'foothills') || 'valley';
-    lab.focusPreset(spot);
-    camBtns.forEach((b) => b.classList.toggle('active', b.dataset.cam === lab.state.cameraMode));
-  });
+sliceZMinus?.addEventListener('click', () => lab.stepSliceZ(-10));
+sliceZPlus?.addEventListener('click', () => lab.stepSliceZ(10));
+sliceXMinus?.addEventListener('click', () => lab.stepSliceX(-10));
+sliceXPlus?.addEventListener('click', () => lab.stepSliceX(10));
+
+digModeBtn?.addEventListener('click', () => {
+  lab.toggleDigMode();
+  digModeBtn.classList.toggle('active', lab.state.digMode);
 });
 
-sunBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const preset = (btn.dataset.sun as SunPreset) || 'golden';
-    lab.setSunPreset(preset);
-    sunBtns.forEach((b) => b.classList.toggle('active', b === btn));
-  });
+demoShaftBtn?.addEventListener('click', () => {
+  lab.excavateDemoShaft();
+});
+
+resetDigsBtn?.addEventListener('click', () => {
+  lab.resetDigs();
+});
+
+oreGlowBtn?.addEventListener('click', () => {
+  lab.toggleOreGlow();
+  oreGlowBtn.classList.toggle('active', lab.state.oreGlow);
+});
+
+rulerBtn?.addEventListener('click', () => {
+  lab.toggleDepthRuler();
+  rulerBtn.classList.toggle('active', lab.state.depthRuler);
 });
 
 seedBtn?.addEventListener('click', () => {
   lab.shuffleSeed();
 });
 
-contoursBtn?.addEventListener('click', () => {
-  lab.toggleContours();
-  contoursBtn.classList.toggle('active', lab.state.showContours);
-});
-
-autoWalkBtn?.addEventListener('click', () => {
-  lab.toggleAutoWalk();
-  autoWalkBtn.classList.toggle('active', lab.state.autoWalk);
-});
-
-lab.setCameraMode('top');
+lab.setPreset('cutaway');
 lab.start();

@@ -284,14 +284,18 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
           const ca = Math.cos(ang);
           const sa = Math.sin(ang);
 
-          // Deep vertical Quercus robur bark fissures & craggy ridges (sharp vertical cracks + rough ash-brown plates!)
-          const meander = Math.sin(vCoord * 0.85 + ang * 2.0) * 0.35;
+          // Age-accurate Quercus robur bark:
+          //   Sapling/Young -> smoother silvery-brown bark with shallow fissures
+          //   Mature/Ancient -> deeply fissured vertical ridges, rugged plates & near-black crevices!
+          const ageFissure = g.age === 'sapling' ? 0.28 : g.age === 'young' ? 0.55 : g.age === 'ancient' ? 1.15 : 0.95;
+          const meander = Math.sin(vCoord * 0.85 + ang * 2.0) * 0.38;
           const ridgeA = 1.0 - Math.abs(Math.sin(ang * (order === 0 ? 7.5 : 5.5) + meander));
           const ridgeB = 1.0 - Math.abs(Math.sin(ang * (order === 0 ? 15.0 : 11.0) - vCoord * 0.9 + meander));
-          const crossCrack = Math.sin(vCoord * 6.5 + ang * 3.0) > 0.86 ? 0.45 : 1.0;
-          const relief = clamp((ridgeA * 0.68 + ridgeB * 0.32) * crossCrack, 0, 1);
+          const crossCrack = Math.sin(vCoord * 6.8 + ang * 3.2) > 0.84 ? (1.0 - 0.58 * ageFissure) : 1.0;
+          const rawRelief = clamp((ridgeA * 0.66 + ridgeB * 0.34) * crossCrack, 0, 1);
+          const relief = mix(0.62, rawRelief, clamp(ageFissure, 0.25, 1.0));
 
-          let localR = rad * (1.0 + (relief - 0.5) * (order <= 1 ? 0.15 : 0.09));
+          let localR = rad * (1.0 + (relief - 0.5) * (order <= 1 ? 0.16 * ageFissure : 0.09));
           if (fluteCount > 0 && fluteAmt > 0.001) {
             const flute = Math.pow(Math.max(0, Math.cos(ang * fluteCount + (g.seed & 0xff) * 0.25)), 1.8);
             localR += flute * fluteAmt;
@@ -305,12 +309,13 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
           const py = cy + ny * localR;
           const pz = cz + nz * localR;
 
-          // Authentic weathered Quercus robur grey-brown bark (near-black vertical cracks -> dark umber -> matte grey-brown ridges)
-          const shade = 0.18 + 0.82 * Math.pow(relief, 1.15);
+          // Young silvery-brown -> Mature/Ancient rugged charcoal-brown fissures & ash-brown plates!
+          const shade = mix(0.55, 0.14, clamp(ageFissure, 0, 1)) + mix(0.45, 0.86, clamp(ageFissure, 0, 1)) * Math.pow(relief, 1.2);
           const nVar = 0.90 + rng() * 0.20;
-          const br = 0.215 * shade * nVar;
-          const bg = 0.188 * shade * nVar;
-          const bb = 0.158 * shade * nVar;
+          const isYoung = g.age === 'sapling' || g.age === 'young';
+          const br = (isYoung ? 0.265 : 0.220) * shade * nVar;
+          const bg = (isYoung ? 0.242 : 0.192) * shade * nVar;
+          const bb = (isYoung ? 0.218 : 0.160) * shade * nVar;
 
           // Choose crisp ASCII character matching bark fissure depth & limb angle
           let glyphId = 1; // '#'
@@ -484,15 +489,16 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
   const crownY = ty - 0.22;
 
   for (let i = 0; i < g.lowBoughCount; i++) {
-    const az = azBase + (i / g.lowBoughCount) * Math.PI * 2 + rRange(-0.26, 0.26);
-    const pitch = rRange(0.40, 0.74);
+    const az = azBase + (i / g.lowBoughCount) * Math.PI * 2 + rRange(-0.24, 0.24);
+    // Alternating wide horizontal lower limbs (14°-28°) & mid-spreading shoulders (30°-44°) matching Quercus robur!
+    const pitch = (i % 2 === 0) ? rRange(0.24, 0.48) : rRange(0.50, 0.76);
     const dx = Math.cos(az) * Math.cos(pitch);
     const dy = Math.sin(pitch);
     const dz = Math.sin(az) * Math.cos(pitch);
-    const bumpMult = (i % 2 === 0) ? rRange(1.02, 1.18) : rRange(0.84, 0.98);
-    const len = rRange(4.8, 5.8) * g.spreadScale * bumpMult;
+    const bumpMult = (i % 2 === 0) ? rRange(1.04, 1.20) : rRange(0.86, 1.00);
+    const len = rRange(5.0, 6.1) * g.spreadScale * bumpMult;
     const rad = crownTopR * rRange(0.56, 0.70);
-    growLimb(tx + dx * crownTopR * 0.15, crownY - rRange(0.08, 0.35), tz + dz * crownTopR * 0.15, dx, dy, dz, len, rad, 1, 0.05, false, crownTopR * 0.55);
+    growLimb(tx + dx * crownTopR * 0.15, crownY - rRange(0.08, 0.38), tz + dz * crownTopR * 0.15, dx, dy, dz, len, rad, 1, 0.05, false, crownTopR * 0.55);
   }
 
   for (let i = 0; i < g.upperLeaderCount; i++) {
@@ -641,25 +647,58 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
       }
     }
 
-    // Hanging Pedunculate Acorns (kind = 2) on slender stalks beneath outer leaf clusters
-    if (rng() < 0.34) {
-      const aCount = 1 + (rng() < 0.45 ? 1 : 0);
-      for (let a = 0; a < aCount; a++) {
-        const ax = lcx + rRange(-0.45, 0.45);
-        const ay = lcy - lobeRy * rRange(0.45, 0.88);
-        const az = lcz + rRange(-0.45, 0.45);
-        // Stalk point + nut point
-        pushPt(ax, ay + 0.12, az, 0, 1, 0, 0.24, 0.22, 0.15, 2, 7, 0.11, clamp(sh.flex + 0.1, 0.2, 1.0), rng(), rng());
-        pushPt(ax, ay, az, 0, -1, 0, 0.34, 0.24, 0.11, 2, 0, 0.15, clamp(sh.flex + 0.15, 0.2, 1.0), rng(), rng());
+    // A. CLUSTERED TERMINAL OAK BUDS (kind = 4 — iconic Quercus robur ovoid chestnut-brown bud clusters at twig tips!)
+    const budFlex = clamp(sh.flex + 0.05, 0.15, 1.0);
+    for (let b = 0; b < 3; b++) {
+      const ba = b * 2.094 + rng() * 0.4;
+      const bx = sh.x + sh.dx * 0.08 + (frame.u[0] * Math.cos(ba) + frame.v[0] * Math.sin(ba)) * 0.055;
+      const by = sh.y + sh.dy * 0.08 + (frame.u[1] * Math.cos(ba) + frame.v[1] * Math.sin(ba)) * 0.055;
+      const bz = sh.z + sh.dz * 0.08 + (frame.u[2] * Math.cos(ba) + frame.v[2] * Math.sin(ba)) * 0.055;
+      pushPt(bx, by, bz, sh.dx, sh.dy, sh.dz, 0.36, 0.22, 0.13, 4, b === 0 ? 0 : 1, 0.105, budFlex, rng(), rng());
+    }
+
+    // B. PAIRED PEDUNCULATE ACORNS ON A LONG CURVED SLENDER STALK (kind = 2 — exact bottom-right of 8705.jpg!)
+    if (rng() < 0.36) {
+      const ax = lcx + rRange(-0.45, 0.45);
+      const ay = lcy - lobeRy * rRange(0.38, 0.78);
+      const az = lcz + rRange(-0.45, 0.45);
+      const pSeed = rng();
+      const aFlex = clamp(sh.flex + 0.15, 0.25, 1.0);
+      const pairAng = rng() * Math.PI * 2;
+      const pxOff = Math.cos(pairAng) * 0.095;
+      const pzOff = Math.sin(pairAng) * 0.095;
+      // 3-point long slender peduncle stalk (variant = 0.05 -> stalk color)
+      pushPt(ax, ay + 0.24, az, 0, 1, 0, 0.32, 0.34, 0.14, 2, 7, 0.085, aFlex, pSeed, 0.05);
+      pushPt(ax + pxOff * 0.18, ay + 0.14, az + pzOff * 0.18, 0, 1, 0, 0.32, 0.34, 0.14, 2, 7, 0.085, aFlex, pSeed, 0.05);
+      pushPt(ax + pxOff * 0.30, ay + 0.06, az + pzOff * 0.30, 0, 1, 0, 0.32, 0.34, 0.14, 2, 11, 0.085, aFlex, pSeed, 0.05);
+      // Paired hanging acorns (cupule variant = 0.45, smooth oval nut variant = 0.85)
+      for (const side of [-1, 1]) {
+        const nxA = ax + pxOff * side;
+        const nzA = az + pzOff * side;
+        const nyA = ay - (side === 1 ? 0.02 : 0.05);
+        // Scaly grey-brown cupule cap
+        pushPt(nxA, nyA + 0.04, nzA, 0, 1, 0, 0.34, 0.30, 0.22, 2, 15, 0.135, aFlex, pSeed, 0.45);
+        // Smooth oval nut (ripens green -> glossy warm chestnut-brown in shader!)
+        pushPt(nxA, nyA - 0.05, nzA, 0, -1, 0, 0.32, 0.44, 0.12, 2, 0, 0.145, aFlex, pSeed, 0.85);
       }
     }
 
-    // Spring Male Catkins (kind = 3) hanging from outer shoots
-    if (rng() < 0.38) {
-      const cx = lcx + rRange(-0.40, 0.40);
-      const cy = lcy - lobeRy * rRange(0.35, 0.78);
-      const cz = lcz + rRange(-0.40, 0.40);
-      pushPt(cx, cy, cz, 0, -1, 0, 0.56, 0.54, 0.22, 3, 14, 0.13, clamp(sh.flex + 0.2, 0.3, 1.0), rng(), rng());
+    // C. DROOPING MULTI-BEAD SPRING MALE CATKIN TASSELS (kind = 3 — exact bottom-center of 8705.jpg!)
+    if (rng() < 0.40) {
+      const cFlex = clamp(sh.flex + 0.22, 0.32, 1.0);
+      const pSeed = rng();
+      for (let tIdx = 0; tIdx < 3; tIdx++) {
+        const txA = lcx + rRange(-0.42, 0.42);
+        const tyA = lcy - lobeRy * rRange(0.25, 0.65);
+        const tzA = lcz + rRange(-0.42, 0.42);
+        // 5-bead drooping yellow-green flower string
+        for (let bead = 0; bead < 5; bead++) {
+          const dropY = bead * 0.085;
+          const curveX = Math.sin(bead * 0.65 + tIdx) * 0.028;
+          const glyph = (bead % 2 === 0) ? 8 : 11; // '*' and ':' beaded tassel look!
+          pushPt(txA + curveX, tyA - dropY, tzA, 0, -1, 0, 0.62, 0.66, 0.20, 3, glyph, 0.105, cFlex, pSeed, bead / 4.0);
+        }
+      }
     }
   }
 
@@ -943,17 +982,23 @@ void main() {
       vDiscard = 1.0;
     }
 
-    if (kind > 2.5) {
-      // Spring Male Catkins: grow in early Spring (0.03..0.12), sway, drop under gravity after 0.18
+    if (kind > 3.5) {
+      // Clustered Ovoid Terminal Buds (visible on bare twigs in Winter & swelling in early Spring, then hidden by open leaves!)
+      float winterVis = smoothstep(0.68, 0.80, uSeason) + (1.0 - smoothstep(0.10, 0.22, uSeason));
+      sizeScale = clamp(winterVis, 0.0, 1.0) * (1.0 + 0.28 * (1.0 - smoothstep(0.04, 0.16, uSeason)));
+      if (sizeScale < 0.08) vDiscard = 1.0;
+      albedo = vec3(0.36, 0.22, 0.13);
+    } else if (kind > 2.5) {
+      // Drooping Multi-Bead Spring Male Catkins: grow in early Spring (0.03..0.12), sway, drop under gravity after 0.18
       float bud = smoothstep(0.02 + pSeed * 0.04, 0.11 + pSeed * 0.05, uSeason);
       float dropT = max(0.0, uSeason - (0.18 + pSeed * 0.05));
       float fade = 1.0 - smoothstep(0.25, 0.31, uSeason);
       sizeScale = bud * fade;
       if (sizeScale < 0.05) vDiscard = 1.0;
       pos.y -= dropT * 26.0;
-      albedo = vec3(0.68, 0.66, 0.24);
+      albedo = mix(vec3(0.56, 0.62, 0.18), vec3(0.76, 0.74, 0.26), variant);
     } else if (kind > 1.5) {
-      // Hanging Pedunculate Acorns: grow in Summer (0.22..0.44), ripen chestnut brown (0.50..0.64), fall under gravity!
+      // Paired Pedunculate Acorns: stalk (variant<0.25), scaly grey-brown cupule (<0.65), nut (green -> warm chestnut-brown!)
       float bud = smoothstep(0.22 + pSeed * 0.08, 0.42 + pSeed * 0.08, uSeason);
       float ripe = smoothstep(0.50 + pSeed * 0.06, 0.64 + pSeed * 0.06, uSeason);
       float fallElapsed = max(0.0, uSeason - (0.63 + pSeed * 0.12));
@@ -963,7 +1008,13 @@ void main() {
       sizeScale = bud * fade;
       if (sizeScale < 0.05) vDiscard = 1.0;
       pos.y -= actualDrop;
-      albedo = mix(vec3(0.28, 0.42, 0.11), vec3(0.38, 0.20, 0.07), ripe);
+      if (variant < 0.25) {
+        albedo = mix(vec3(0.34, 0.38, 0.16), vec3(0.32, 0.26, 0.15), ripe);
+      } else if (variant < 0.65) {
+        albedo = vec3(0.36, 0.31, 0.23);
+      } else {
+        albedo = mix(vec3(0.30, 0.45, 0.12), vec3(0.46, 0.24, 0.09), ripe);
+      }
     } else {
       // English Oak Leaves: gradual Spring budburst growth + patchy Autumn color + real gravity fall onto ground!
       float budStart = 0.03 + pSeed * 0.09;
@@ -1094,7 +1145,7 @@ void main() {
     float v = clamp(gl_PointCoord.y, 0.02, 0.98);
     float ink = texture(uAtlas, vec2(u, v)).r;
 
-    if (vKind < 0.5 || (vKind > 1.5 && vKind < 2.5)) {
+    if (vKind < 0.5 || (vKind > 1.5 && vKind < 2.5) || vKind > 3.5) {
       // SOLID BARK & ACORNS: 100% opaque condensed ASCII cell (zero see-through holes at any zoom!)
       // Subtle rounded corners keep the organic silhouette soft while keeping the trunk completely solid.
       vec2 c = gl_PointCoord - 0.5;

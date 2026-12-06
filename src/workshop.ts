@@ -1,100 +1,43 @@
 import {
-  EuropeanBeechLab,
-  type BeechAgeStage,
-  type BeechAsciiMode,
-  type BeechCamPreset,
-  type BeechTimePreset,
-  type BeechWeather,
-} from './europeanBeechLab';
+  RowanBotanyLab,
+  type RowanSeasonPreset,
+  type RowanSpecimenView,
+} from './rowanBotanyLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
 if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
-const dnaBtn = document.querySelector<HTMLButtonElement>('#dnaBtn');
-const ageBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-age]'));
-const asciiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-ascii]'));
-const cycleBtn = document.querySelector<HTMLButtonElement>('#cycleBtn');
+const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-view]'));
 const seasonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-season]'));
-const weatherBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-weather]'));
-const timeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-time]'));
-const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cam]'));
-const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
+const spinBtn = document.querySelector<HTMLButtonElement>('#spinBtn');
 
-function seasonName(phase: number): string {
-  if (phase < 0.25) return 'SPRING';
-  if (phase < 0.55) return 'SUMMER';
-  if (phase < 0.80) return 'AUTUMN';
-  return 'WINTER';
-}
-
-const lab = new EuropeanBeechLab(canvas, (s) => {
+const lab = new RowanBotanyLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `BEECH · ${s.age.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `ROWAN BOTANY · ${s.view.toUpperCase()} · ${s.season.toUpperCase()} · ${s.fps} FPS`;
   }
 });
 
-dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
-
-ageBtns.forEach((btn) => {
+viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const age = (btn.dataset.age as BeechAgeStage) || 'mature';
-    lab.setAge(age);
-    ageBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    const v = (btn.dataset.view as RowanSpecimenView) || 'all';
+    lab.setView(v);
+    viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
-});
-
-asciiBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as BeechAsciiMode) || 'pixel';
-    lab.setAsciiMode(mode);
-    asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
-  });
-});
-
-cycleBtn?.addEventListener('click', () => {
-  lab.toggleAutoCycle();
-  cycleBtn.classList.toggle('active', lab.state.autoCycle);
-  if (lab.state.autoCycle) seasonBtns.forEach((b) => b.classList.remove('active'));
 });
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.38');
-    lab.setSeason(phase);
-    cycleBtn?.classList.remove('active');
+    const s = (btn.dataset.season as RowanSeasonPreset) || 'autumn';
+    lab.setSeason(s);
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
-weatherBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as BeechWeather) || 'breeze';
-    lab.setWeather(w);
-    weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
-  });
-});
-
-timeBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as BeechTimePreset) || 'noon';
-    lab.setTimePreset(t);
-    timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
-  });
-});
-
-camBtns.forEach((btn) => {
-  btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as BeechCamPreset) || 'hero';
-    lab.setCamPreset(c);
-    camBtns.forEach((b) => b.classList.toggle('active', b === btn));
-  });
-});
-
-bareBtn?.addEventListener('click', () => {
-  lab.toggleBareSkeleton();
-  bareBtn.classList.toggle('active', lab.state.bareSkeleton);
+spinBtn?.addEventListener('click', () => {
+  lab.toggleAutoSpin();
+  spinBtn.classList.toggle('active', lab.state.autoSpin);
 });
 
 lab.start();

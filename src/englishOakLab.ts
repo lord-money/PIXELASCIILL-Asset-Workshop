@@ -1,20 +1,22 @@
 // PIXELASCIILL Asset Workshop — Living Botanical Engine #1: English Oak (Quercus robur)
-// Ultra-Dense Compact 3D Pure-ASCII Tree with Autonomous Botanical Growth Brain:
-//   - Unique DNA Genome per seed (same species, every individual tree grows uniquely!)
-//   - 4 Growth Ages: Sapling (12y), Young (45y), Mature (140y), Ancient Veteran (380y)
-//   - Authentic Quercus robur Architecture:
-//       * Fluted buttress root flares anchoring into meadow turf + damp bark moss
-//       * Deeply fissured grey-brown trunk with low crown break & organic lean
-//       * Wide-angle (38°-68°) gnarled primary boughs obeying Leonardo's Pipe Model
-//       * Sympodial zigzag oak elbows, phototropic upward sweep, pale upper-branch lichen
-//       * Billowing multi-lobe "cauliflower" leaf clouds with deep interior branch cavities
-//   - Living Annual Phenology Cycle (Spring budburst -> Summer emerald -> Autumn gold/russet + leaf fall -> Winter bare skeleton)
-//   - Real-Time Atmospheric & Weather Response (Hierarchical Wind Sway, Rain wetness, Snow accumulation, 24h Sun/Sky)
+// Ultra-Condensed Pixel-Level Pure-ASCII 3D Tree Engine (exact Sky & Ground Pixel-ASCII architecture!):
+//   - True 3D Sculpted Wood Mesh: Fluted buttress root flares, deeply furrowed gnarled oak trunk,
+//     wide-spreading horizontal & dome-forming primary boughs (wider than tall!), crooked sympodial
+//     oak elbows, twigs, damp bark moss, and pale upper-branch lichen.
+//   - True 3D Billowing Oak Foliage Clouds: Thousands of overlapping, multi-plane scalloped Quercus robur
+//     leaf-spray clusters forming deeply sculpted "cauliflower" crown cushions with dark interior cavities
+//     and visible dark boughs beneath.
+//   - Ultra-Condensed Pixel-Level Pure-ASCII Matrix: Every pixel of bark, moss, lichen, and scalloped
+//     oak leaf is woven through a staggered 2.2x3.0px / 2.8x3.8px / 4.8x6.4px Pure-ASCII glyph matrix!
+//   - Autonomous Botanical Brain: Unique DNA per seed, 4 ages (Sapling/Young/Mature/Ancient),
+//     continuous annual phenology (Spring/Summer/Autumn/Winter + falling leaves), hierarchical wind,
+//     rain wetness, snow accumulation, and 24h atmospheric sky/lighting at locked 60 FPS on mobile.
 
 export type OakAgeStage = 'sapling' | 'young' | 'mature' | 'ancient';
 export type OakWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
 export type OakTimePreset = 'dawn' | 'noon' | 'golden' | 'night';
 export type OakCamPreset = 'hero' | 'under' | 'bark' | 'top';
+export type OakAsciiMode = 'ultra' | 'pixel' | 'cinema';
 
 export interface OakGenome {
   seed: number;
@@ -27,7 +29,9 @@ export interface OakGenome {
   trunkLeanX: number;
   trunkLeanZ: number;
   rootFlareCount: number;
-  primaryLimbCount: number;
+  lowBoughCount: number;
+  midBoughCount: number;
+  upperLeaderCount: number;
   gnarliness: number;
   foliageFullness: number;
   mossAmount: number;
@@ -39,13 +43,15 @@ export interface OakGenome {
 export interface OakLabState {
   seed: number;
   age: OakAgeStage;
-  seasonPhase: number; // 0..1 (0.12 Spring, 0.40 Summer, 0.68 Autumn, 0.92 Winter)
+  seasonPhase: number; // 0..1 (0.14 Spring, 0.38 Summer, 0.66 Autumn, 0.92 Winter)
   autoCycle: boolean;
   weather: OakWeather;
   timePreset: OakTimePreset;
   camPreset: OakCamPreset;
+  asciiMode: OakAsciiMode;
   bareSkeleton: boolean;
-  pointCount: number;
+  woodTris: number;
+  leafQuads: number;
   branchCount: number;
   fps: number;
 }
@@ -82,7 +88,6 @@ function cross3(
   return [ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx];
 }
 
-// Build an orthonormal tangent frame around unit direction d
 function tangentFrame(dx: number, dy: number, dz: number): {
   u: [number, number, number];
   v: [number, number, number];
@@ -98,25 +103,27 @@ export function createOakGenome(seed: number, age: OakAgeStage): OakGenome {
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
 
   const windAng = rRange(0, Math.PI * 2);
-  const windStr = rRange(0.03, 0.16);
+  const windStr = rRange(0.02, 0.12);
 
   if (age === 'sapling') {
     return {
       seed,
       age,
       ageYears: Math.round(rRange(10, 18)),
-      heightScale: rRange(0.42, 0.52),
-      spreadScale: rRange(0.36, 0.48),
-      trunkRadius: rRange(0.16, 0.23),
-      crownBreakY: rRange(1.35, 1.85),
-      trunkLeanX: rRange(-0.07, 0.07),
-      trunkLeanZ: rRange(-0.07, 0.07),
+      heightScale: rRange(0.42, 0.50),
+      spreadScale: rRange(0.42, 0.52),
+      trunkRadius: rRange(0.16, 0.22),
+      crownBreakY: rRange(1.45, 1.95),
+      trunkLeanX: rRange(-0.06, 0.06),
+      trunkLeanZ: rRange(-0.06, 0.06),
       rootFlareCount: Math.floor(rRange(4, 6)),
-      primaryLimbCount: Math.floor(rRange(4, 6)),
-      gnarliness: rRange(0.28, 0.44),
-      foliageFullness: rRange(0.76, 0.92),
-      mossAmount: rRange(0.08, 0.22),
-      lichenAmount: rRange(0.02, 0.10),
+      lowBoughCount: Math.floor(rRange(3, 5)),
+      midBoughCount: Math.floor(rRange(3, 5)),
+      upperLeaderCount: 2,
+      gnarliness: rRange(0.32, 0.48),
+      foliageFullness: rRange(0.84, 0.98),
+      mossAmount: rRange(0.10, 0.24),
+      lichenAmount: rRange(0.04, 0.12),
       windBiasX: Math.cos(windAng) * windStr,
       windBiasZ: Math.sin(windAng) * windStr,
     };
@@ -125,19 +132,21 @@ export function createOakGenome(seed: number, age: OakAgeStage): OakGenome {
     return {
       seed,
       age,
-      ageYears: Math.round(rRange(38, 65)),
-      heightScale: rRange(0.72, 0.84),
-      spreadScale: rRange(0.70, 0.86),
-      trunkRadius: rRange(0.36, 0.48),
-      crownBreakY: rRange(2.15, 2.95),
-      trunkLeanX: rRange(-0.08, 0.08),
-      trunkLeanZ: rRange(-0.08, 0.08),
+      ageYears: Math.round(rRange(40, 65)),
+      heightScale: rRange(0.72, 0.82),
+      spreadScale: rRange(0.76, 0.88),
+      trunkRadius: rRange(0.38, 0.48),
+      crownBreakY: rRange(2.25, 2.85),
+      trunkLeanX: rRange(-0.07, 0.07),
+      trunkLeanZ: rRange(-0.07, 0.07),
       rootFlareCount: Math.floor(rRange(5, 7)),
-      primaryLimbCount: Math.floor(rRange(5, 7)),
-      gnarliness: rRange(0.42, 0.62),
-      foliageFullness: rRange(0.88, 1.04),
-      mossAmount: rRange(0.22, 0.45),
-      lichenAmount: rRange(0.12, 0.28),
+      lowBoughCount: Math.floor(rRange(4, 6)),
+      midBoughCount: Math.floor(rRange(4, 6)),
+      upperLeaderCount: 3,
+      gnarliness: rRange(0.48, 0.66),
+      foliageFullness: rRange(0.94, 1.08),
+      mossAmount: rRange(0.24, 0.44),
+      lichenAmount: rRange(0.14, 0.28),
       windBiasX: Math.cos(windAng) * windStr,
       windBiasZ: Math.sin(windAng) * windStr,
     };
@@ -147,504 +156,500 @@ export function createOakGenome(seed: number, age: OakAgeStage): OakGenome {
       seed,
       age,
       ageYears: Math.round(rRange(320, 520)),
-      heightScale: rRange(1.06, 1.18),
-      spreadScale: rRange(1.06, 1.20),
-      trunkRadius: rRange(0.88, 1.12),
-      crownBreakY: rRange(3.15, 3.95),
-      trunkLeanX: rRange(-0.09, 0.09),
-      trunkLeanZ: rRange(-0.09, 0.09),
-      rootFlareCount: Math.floor(rRange(7, 9)),
-      primaryLimbCount: Math.floor(rRange(7, 9)),
-      gnarliness: rRange(0.68, 0.88),
-      foliageFullness: rRange(1.08, 1.22),
-      mossAmount: rRange(0.55, 0.82),
-      lichenAmount: rRange(0.38, 0.70),
-      windBiasX: Math.cos(windAng) * windStr * 1.2,
-      windBiasZ: Math.sin(windAng) * windStr * 1.2,
+      heightScale: rRange(1.04, 1.14),
+      spreadScale: rRange(1.22, 1.38),
+      trunkRadius: rRange(0.95, 1.24),
+      crownBreakY: rRange(2.35, 3.05),
+      trunkLeanX: rRange(-0.10, 0.10),
+      trunkLeanZ: rRange(-0.10, 0.10),
+      rootFlareCount: Math.floor(rRange(7, 10)),
+      lowBoughCount: Math.floor(rRange(5, 7)),
+      midBoughCount: Math.floor(rRange(5, 7)),
+      upperLeaderCount: 3,
+      gnarliness: rRange(0.82, 1.05),
+      foliageFullness: rRange(1.02, 1.18),
+      mossAmount: rRange(0.56, 0.86),
+      lichenAmount: rRange(0.45, 0.78),
+      windBiasX: Math.cos(windAng) * windStr * 1.25,
+      windBiasZ: Math.sin(windAng) * windStr * 1.25,
     };
   }
-  // Default: 'mature' (Classic iconic open-grown English Oak 120-200y)
+  // Default: 'mature' — Iconic open-grown English Oak (Quercus robur), crown wider than tall!
   return {
     seed,
     age,
-    ageYears: Math.round(rRange(125, 195)),
-    heightScale: rRange(0.96, 1.08),
-    spreadScale: rRange(0.92, 1.06),
-    trunkRadius: rRange(0.62, 0.78),
-    crownBreakY: rRange(3.25, 4.15),
-    trunkLeanX: rRange(-0.07, 0.07),
-    trunkLeanZ: rRange(-0.07, 0.07),
-    rootFlareCount: Math.floor(rRange(6, 8)),
-    primaryLimbCount: Math.floor(rRange(7, 9)),
-    gnarliness: rRange(0.50, 0.70),
-    foliageFullness: rRange(1.06, 1.20),
-    mossAmount: rRange(0.32, 0.56),
-    lichenAmount: rRange(0.20, 0.42),
+    ageYears: Math.round(rRange(130, 210)),
+    heightScale: rRange(0.95, 1.06),
+    spreadScale: rRange(1.04, 1.18),
+    trunkRadius: rRange(0.64, 0.80),
+    crownBreakY: rRange(2.55, 3.25),
+    trunkLeanX: rRange(-0.08, 0.08),
+    trunkLeanZ: rRange(-0.08, 0.08),
+    rootFlareCount: Math.floor(rRange(6, 9)),
+    lowBoughCount: Math.floor(rRange(5, 7)),
+    midBoughCount: Math.floor(rRange(4, 6)),
+    upperLeaderCount: 3,
+    gnarliness: rRange(0.62, 0.82),
+    foliageFullness: rRange(1.00, 1.15),
+    mossAmount: rRange(0.35, 0.60),
+    lichenAmount: rRange(0.24, 0.46),
     windBiasX: Math.cos(windAng) * windStr,
     windBiasZ: Math.sin(windAng) * windStr,
   };
 }
 
-// Per-point interleaved buffer layout (12 floats = 48 bytes per ASCII point):
-//   0..2 : pos (x, y, z)
-//   3..5 : normal (nx, ny, nz)
-//   6..8 : baseColor (r, g, b)
-//   9    : metaA = kind (0=Bark, 1=Moss, 2=Lichen, 3=Leaf, 4=Catkin/Blossom)
-//  10    : metaB = packed (glyphIdx 0..19 in integer part, flex 0..0.99 in fractional part)
-//  11    : metaC = packed (ao 0.15..1.0 in low, phenologySeed 0..1 encoded cleanly? -> better: separate 14 floats!)
-// Let's use 14 floats (56 bytes) for crystal-clear zero-artifact precision:
-//   loc0: aPos (vec3)
-//   loc1: aNormal (vec3)
-//   loc2: aColor (vec3)
-//   loc3: aAttr (vec4): x=kind(0..4), y=glyphId(0..19), z=size(m), w=flex(0..1)
-//   loc4: aLife (vec2): x=ao(0.2..1.0), y=phenoSeed(0..1)
-export const OAK_FLOAT_STRIDE = 15;
+// Wood vertex layout (10 floats = 40 bytes):
+//   0..2: pos (x, y, z)
+//   3..5: normal (nx, ny, nz)
+//   6..7: uv (u_around, v_along)
+//   8   : flex (0..1)
+//   9   : order (0..4)
+export const WOOD_FLOAT_STRIDE = 10;
 
-interface TwigTip {
+// Leaf spray card vertex layout (14 floats = 56 bytes):
+//   0..2: pos (x, y, z)
+//   3..5: normal (nx, ny, nz)
+//   6..7: uv (0..1, 0..1)
+//   8..10: colorTint (r, g, b)
+//   11  : ao (0.15..1.0)
+//   12  : flex (0.2..1.0)
+//   13  : phenoSeed (0..1)
+export const LEAF_FLOAT_STRIDE = 14;
+
+interface FoliageAnchor {
   x: number;
   y: number;
   z: number;
-  dx: number;
-  dy: number;
-  dz: number;
-  radius: number;
   flex: number;
-  order: number;
+  lobeScale: number;
 }
 
-export interface GeneratedOakCloud {
+export interface GeneratedOakGeometry {
   genome: OakGenome;
-  data: Float32Array;
-  pointCount: number;
+  woodVerts: Float32Array;
+  woodIndices: Uint32Array;
+  leafVerts: Float32Array;
+  leafIndices: Uint32Array;
   branchCount: number;
   crownCenterY: number;
   crownRadius: number;
   maxY: number;
 }
 
-// Glyph Atlas Index Map (20 ultra-crisp ASCII characters):
-//   0:' '  1:'.'  2:','  3:'`'  4:'\'' 5:':'  6:';'  7:'~'  8:'-'  9:'+'
-//  10:'*' 11:'/' 12:'\\' 13:'|' 14:'(' 15:'%' 16:'&' 17:'#' 18:'@' 19:'M'
-export const OAK_GLYPHS = " .,`':;~-+*/\\|(%&#@M";
+// Pixel-Level Pure-ASCII ramp (16 carefully balanced ASCII density steps, matching Sky & Ground!)
+export const PIXEL_ASCII_GLYPHS = ' .,:;irsXA253hMH#';
 
-export function generateEnglishOak(seed: number, age: OakAgeStage): GeneratedOakCloud {
+export function generateEnglishOakGeometry(seed: number, age: OakAgeStage): GeneratedOakGeometry {
   const g = createOakGenome(seed, age);
   const rng = createRng(seed ^ 0x517cc1b7);
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
 
-  // Pre-allocate dynamic float array (grows cleanly, ~100k-140k points)
-  const buf: number[] = [];
+  const wVerts: number[] = [];
+  const wIdx: number[] = [];
+  const anchors: FoliageAnchor[] = [];
   let branchCount = 0;
-  let maxY = 1.0;
+  let maxY = 2.0;
 
-  const pushPoint = (
-    x: number, y: number, z: number,
-    nx: number, ny: number, nz: number,
-    r: number, gr: number, b: number,
-    kind: number, glyphId: number, size: number, flex: number,
-    ao: number, phenoSeed: number
-  ) => {
-    buf.push(x, y, z, nx, ny, nz, r, gr, b, kind, glyphId, size, flex, ao, phenoSeed);
-    if (y > maxY) maxY = y;
-  };
+  // --- Helper: Build continuous 3D sculpted branch/trunk/root tube with organic flutes & bark rings ---
+  interface TubeNode {
+    x: number; y: number; z: number;
+    r: number;
+    flex: number;
+    v: number;
+    fluteAmt: number;
+  }
 
-  // --- Helper: Pack a tapered, furrowed cylindrical bark/branch segment with moss & lichen ---
-  const emitBranchTube = (
-    x0: number, y0: number, z0: number, r0: number,
-    x1: number, y1: number, z1: number, r1: number,
-    order: number, flex0: number, flex1: number,
-    fluteCount: number, fluteDepth: number
-  ) => {
-    const segDx = x1 - x0;
-    const segDy = y1 - y0;
-    const segDz = z1 - z0;
-    const len = Math.hypot(segDx, segDy, segDz);
-    if (len < 0.03) return;
-    const [dx, dy, dz] = [segDx / len, segDy / len, segDz / len];
-    const { u, v } = tangentFrame(dx, dy, dz);
+  const emitTubeChain = (nodes: TubeNode[], sides: number, order: number, fluteCount: number) => {
+    if (nodes.length < 2) return;
+    branchCount++;
+    const baseVert = wVerts.length / WOOD_FLOAT_STRIDE;
+    const ringStride = sides + 1;
 
-    const avgR = 0.5 * (r0 + r1);
-    // Ultra-dense compact Pure-ASCII bark packing (zero circles -> overlapping bold glyphs build solid furrowed bark!)
-    const stepL = order === 0 ? 0.072 : order === 1 ? 0.082 : order === 2 ? 0.102 : order === 3 ? 0.132 : 0.160;
-    const rings = Math.max(2, Math.ceil(len / stepL));
-    const ptSize = order === 0 ? 0.24 : order === 1 ? 0.215 : order === 2 ? 0.185 : order === 3 ? 0.155 : 0.130;
+    for (let i = 0; i < nodes.length; i++) {
+      const cur = nodes[i];
+      const prev = nodes[Math.max(0, i - 1)];
+      const next = nodes[Math.min(nodes.length - 1, i + 1)];
+      const [tx, ty, tz] = normalize3(next.x - prev.x, next.y - prev.y, next.z - prev.z);
+      const { u, v } = tangentFrame(tx, ty, tz);
 
-    for (let i = 0; i <= rings; i++) {
-      const t = i / rings;
-      const cx = x0 + segDx * t;
-      const cy = y0 + segDy * t;
-      const cz = z0 + segDz * t;
-      const rad = mix(r0, r1, t);
-      const flex = mix(flex0, flex1, t);
-
-      const circ = 2 * Math.PI * Math.max(rad, 0.035);
-      const stepC = order === 0 ? 0.09 : order === 1 ? 0.10 : order === 2 ? 0.12 : 0.15;
-      const around = Math.max(order >= 3 ? 4 : 6, Math.min(48, Math.ceil(circ / stepC)));
-      const phase = (i & 1) * (Math.PI / around);
-
-      for (let j = 0; j < around; j++) {
-        const ang = (j / around) * Math.PI * 2 + phase + (rng() - 0.5) * 0.14;
+      for (let j = 0; j <= sides; j++) {
+        const uFrac = j / sides;
+        const ang = uFrac * Math.PI * 2;
         const ca = Math.cos(ang);
         const sa = Math.sin(ang);
 
-        // Deep English Oak bark ridges & helical fissures + root fluting near ground!
-        const furrowFreq = order === 0 ? 11.0 : order === 1 ? 8.0 : 6.0;
-        const twist = cy * (order === 0 ? 0.65 : 1.1) + cx * 0.4;
-        const ridge = Math.sin(ang * furrowFreq + twist) * 0.5 + 0.5;
-        const subRidge = Math.sin(ang * furrowFreq * 2.1 - twist * 1.4) * 0.5 + 0.5;
-        const barkRelief = ridge * 0.68 + subRidge * 0.32;
-
-        let localR = rad * (1.0 + (barkRelief - 0.5) * (order <= 1 ? 0.14 : 0.09));
-        if (fluteCount > 0 && fluteDepth > 0) {
-          const flute = Math.pow(Math.max(0, Math.cos(ang * fluteCount + g.seed * 0.3)), 2.2);
-          localR += flute * fluteDepth * Math.pow(1.0 - t, 1.4);
+        let localR = cur.r;
+        // Organic trunk root buttress fluting + subtle gnarl knot swell
+        if (fluteCount > 0 && cur.fluteAmt > 0.001) {
+          const flute = Math.pow(Math.max(0, Math.cos(ang * fluteCount + g.seed * 0.25)), 2.0);
+          localR += flute * cur.fluteAmt;
+        }
+        // Subtle bark ridge geometric undulation on trunk & heavy boughs
+        if (order <= 1) {
+          localR *= 1.0 + Math.sin(ang * (order === 0 ? 9.0 : 6.0) + cur.v * 1.4) * 0.045;
         }
 
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
 
-        const px = cx + nx * localR;
-        const py = cy + ny * localR;
-        const pz = cz + nz * localR;
+        const px = cur.x + nx * localR;
+        const py = cur.y + ny * localR;
+        const pz = cur.z + nz * localR;
+        if (py > maxY) maxY = py;
 
-        // Authentic Quercus robur grey-brown fissured bark palette
-        const deepCrevice = 0.42 + 0.58 * barkRelief;
-        const ageSilver = g.age === 'ancient' ? 0.16 : g.age === 'mature' ? 0.08 : 0.02;
-        const rndTone = 0.88 + rng() * 0.24;
-        let br = (0.21 + ageSilver * 0.55) * deepCrevice * rndTone;
-        let bg = (0.175 + ageSilver * 0.52) * deepCrevice * rndTone;
-        let bb = (0.135 + ageSilver * 0.48) * deepCrevice * rndTone;
+        wVerts.push(px, py, pz, nx, ny, nz, uFrac * (order === 0 ? 4.0 : 2.0), cur.v, cur.flex, order);
+      }
+    }
 
-        let kind = 0; // Bark
-        let glyph = order <= 1
-          ? (barkRelief < 0.30 ? 13 : barkRelief < 0.56 ? 17 : barkRelief < 0.80 ? 19 : 18) // | # M @
-          : (barkRelief < 0.45 ? 17 : barkRelief < 0.78 ? 19 : 16); // # M &
-
-        // Biological damp bark moss on lower shaded/north trunk & root flares (like 8654.jpg & 8656.jpg)
-        const northShade = clamp(-nz * 0.55 + ny * 0.45 + 0.25, 0, 1);
-        const lowHeight = clamp(1.0 - py / (g.crownBreakY * 1.45), 0, 1);
-        const mossChance = g.mossAmount * northShade * lowHeight * (0.45 + 0.55 * (1.0 - barkRelief));
-        if (order <= 1 && rng() < mossChance * 0.68) {
-          kind = 1; // Moss
-          const mv = 0.78 + rng() * 0.38;
-          br = 0.11 * mv;
-          bg = 0.30 * mv;
-          bb = 0.07 * mv;
-          glyph = rng() < 0.5 ? 15 : 16; // % &
-        } else if (
-          // Pale sage-green foliose lichen colonizing older upper horizontal boughs (like 8654.jpg!)
-          order >= 1 && order <= 3 && ny > 0.28 && py > g.crownBreakY * 0.85 &&
-          rng() < g.lichenAmount * 0.24
-        ) {
-          kind = 2; // Lichen
-          const lv = 0.85 + rng() * 0.26;
-          br = 0.44 * lv;
-          bg = 0.52 * lv;
-          bb = 0.38 * lv;
-          glyph = rng() < 0.5 ? 10 : 7; // * ~
-        }
-
-        const ao = clamp(0.45 + 0.32 * barkRelief + (py / (14.0 * g.heightScale)) * 0.25, 0.30, 1.0);
-        pushPoint(px, py, pz, nx, ny, nz, br, bg, bb, kind, glyph, ptSize, flex, ao, rng());
+    for (let i = 0; i < nodes.length - 1; i++) {
+      const r0 = baseVert + i * ringStride;
+      const r1 = baseVert + (i + 1) * ringStride;
+      for (let j = 0; j < sides; j++) {
+        wIdx.push(r0 + j, r1 + j, r0 + j + 1);
+        wIdx.push(r0 + j + 1, r1 + j, r1 + j + 1);
       }
     }
   };
 
-  // --- 1. Fluted Buttress Root Flares Anchoring into the Ground (like 8651.jpg & 8656.jpg) ---
-  for (let rIdx = 0; rIdx < g.rootFlareCount; rIdx++) {
-    const baseAng = (rIdx / g.rootFlareCount) * Math.PI * 2 + rRange(-0.28, 0.28);
-    const rootLen = g.trunkRadius * rRange(2.1, 3.4);
-    const startY = g.trunkRadius * rRange(1.25, 2.15);
-    const startR = g.trunkRadius * rRange(0.42, 0.62);
+  // --- 1. Massive Fluted Buttress Root Flares Gripping the Meadow Turf (8651.jpg & 8656.jpg) ---
+  for (let r = 0; r < g.rootFlareCount; r++) {
+    const baseAng = (r / g.rootFlareCount) * Math.PI * 2 + rRange(-0.26, 0.26);
+    const rootLen = g.trunkRadius * rRange(2.3, 3.6);
+    const startY = g.trunkRadius * rRange(1.25, 2.05);
+    const startR = g.trunkRadius * rRange(0.42, 0.60);
+    const nodes: TubeNode[] = [];
 
-    let px = Math.cos(baseAng) * g.trunkRadius * 0.55;
-    let py = startY;
-    let pz = Math.sin(baseAng) * g.trunkRadius * 0.55;
+    let px = Math.cos(baseAng) * g.trunkRadius * 0.45;
+    let pz = Math.sin(baseAng) * g.trunkRadius * 0.45;
     let ang = baseAng;
     const steps = 6;
-    for (let s = 0; s < steps; s++) {
-      const t0 = s / steps;
-      const t1 = (s + 1) / steps;
-      ang += rRange(-0.22, 0.22);
-      const nx = px + Math.cos(ang) * (rootLen / steps);
-      const nz = pz + Math.sin(ang) * (rootLen / steps);
-      // Graceful exponential buttress curve plunging cleanly into the turf
-      const ny = startY * Math.pow(1.0 - t1, 2.2) - 0.08 * t1;
-      emitBranchTube(
-        px, py, pz, startR * (1.0 - t0 * 0.72),
-        nx, ny, nz, startR * (1.0 - t1 * 0.80),
-        0, 0.0, 0.0, 0, 0
-      );
-      px = nx; py = ny; pz = nz;
+    for (let s = 0; s <= steps; s++) {
+      const t = s / steps;
+      if (s > 0) {
+        ang += rRange(-0.22, 0.22);
+        px += Math.cos(ang) * (rootLen / steps);
+        pz += Math.sin(ang) * (rootLen / steps);
+      }
+      const py = startY * Math.pow(1.0 - t, 2.3) - 0.14 * t;
+      nodes.push({
+        x: px, y: py, z: pz,
+        r: Math.max(0.05, startR * (1.0 - t * 0.78)),
+        flex: 0.0,
+        v: t * 2.4,
+        fluteAmt: 0.0,
+      });
     }
-    branchCount++;
+    emitTubeChain(nodes, 8, 0, 0);
   }
 
   // --- 2. Gnarled Fluted Trunk (Order 0) up to Crown Break ---
-  const trunkSteps = 10;
-  let tx = 0;
-  let ty = -0.10;
-  let tz = 0;
-  let tDirX = g.trunkLeanX;
-  let tDirY = 1.0;
-  let tDirZ = g.trunkLeanZ;
-  [tDirX, tDirY, tDirZ] = normalize3(tDirX, tDirY, tDirZ);
+  const trunkNodes: TubeNode[] = [];
+  const trunkSteps = 9;
+  let tx = 0, ty = -0.15, tz = 0;
+  let [tdx, tdy, tdz] = normalize3(g.trunkLeanX, 1.0, g.trunkLeanZ);
+  const trunkStepLen = (g.crownBreakY + 0.15) / trunkSteps;
 
-  const trunkSegLen = (g.crownBreakY + 0.15) / trunkSteps;
-  for (let i = 0; i < trunkSteps; i++) {
-    const t0 = i / trunkSteps;
-    const t1 = (i + 1) / trunkSteps;
-    // Slight organic gnarl bend along trunk
-    tDirX += rRange(-0.04, 0.04) * g.gnarliness;
-    tDirZ += rRange(-0.04, 0.04) * g.gnarliness;
-    [tDirX, tDirY, tDirZ] = normalize3(tDirX, Math.max(0.86, tDirY), tDirZ);
-
-    const nx = tx + tDirX * trunkSegLen;
-    const ny = ty + tDirY * trunkSegLen;
-    const nz = tz + tDirZ * trunkSegLen;
-
-    // Classic oak flared base + subtle collar swell right at the crown break!
-    const flare0 = 1.0 + 0.42 * Math.pow(1.0 - t0, 2.6) + 0.12 * Math.pow(t0, 4.0);
-    const flare1 = 1.0 + 0.42 * Math.pow(1.0 - t1, 2.6) + 0.12 * Math.pow(t1, 4.0);
-    const r0 = g.trunkRadius * flare0 * mix(1.0, 0.84, t0);
-    const r1 = g.trunkRadius * flare1 * mix(1.0, 0.84, t1);
-
-    emitBranchTube(
-      tx, ty, tz, r0,
-      nx, ny, nz, r1,
-      0, t0 * 0.04, t1 * 0.04,
-      g.rootFlareCount,
-      g.trunkRadius * 0.34 * Math.pow(1.0 - t0, 1.5)
-    );
-    tx = nx; ty = ny; tz = nz;
+  for (let i = 0; i <= trunkSteps; i++) {
+    const t = i / trunkSteps;
+    const flare = 1.0 + 0.48 * Math.pow(1.0 - t, 2.4) + 0.14 * Math.pow(t, 4.5);
+    trunkNodes.push({
+      x: tx, y: ty, z: tz,
+      r: g.trunkRadius * flare * mix(1.0, 0.86, t),
+      flex: t * 0.03,
+      v: t * 3.6,
+      fluteAmt: g.trunkRadius * 0.36 * Math.pow(1.0 - t, 1.6),
+    });
+    if (i < trunkSteps) {
+      tdx += rRange(-0.04, 0.04) * g.gnarliness;
+      tdz += rRange(-0.04, 0.04) * g.gnarliness;
+      [tdx, tdy, tdz] = normalize3(tdx, Math.max(0.88, tdy), tdz);
+      tx += tdx * trunkStepLen;
+      ty += tdy * trunkStepLen;
+      tz += tdz * trunkStepLen;
+    }
   }
-  branchCount++;
+  emitTubeChain(trunkNodes, 14, 0, g.rootFlareCount);
 
-  // --- 3. Recursive Sympodial / Zigzag English Oak Crown Brain (Orders 1 -> 4) ---
-  const twigTips: TwigTip[] = [];
-  const baseScale = 1.0 * g.heightScale;
+  // --- 3. Authentic English Oak Wide-Spreading Sympodial Crown Architecture (Orders 1 -> 4) ---
+  // Key Quercus robur trait: heavy LOW limbs reach FAR OUTWARD horizontally with crooked elbows,
+  // mid limbs arch outward into broad billowing tiers, and upper leaders form a rounded dome roof!
   const maxOrder = g.age === 'sapling' ? 3 : 4;
 
   const growLimb = (
     sx: number, sy: number, sz: number,
     dx: number, dy: number, dz: number,
     length: number, radius: number,
-    order: number, flexStart: number
+    order: number, flexStart: number,
+    tier: 'low' | 'mid' | 'upper'
   ) => {
-    branchCount++;
     const segs = order === 1 ? 8 : order === 2 ? 6 : order === 3 ? 4 : 3;
     const segLen = length / segs;
+    const flexEnd = clamp(flexStart + (order === 1 ? 0.16 : order === 2 ? 0.24 : order === 3 ? 0.28 : 0.26), 0, 1);
 
+    const nodes: TubeNode[] = [];
     let cx = sx, cy = sy, cz = sz;
-    let cdx = dx, cdy = dy, cdz = dz;
-    const flexEnd = clamp(flexStart + (order === 1 ? 0.16 : order === 2 ? 0.24 : order === 3 ? 0.30 : 0.25), 0, 1);
+    let [cdx, cdy, cdz] = normalize3(dx, dy, dz);
+    let vDist = 0;
 
-    for (let s = 0; s < segs; s++) {
-      const t0 = s / segs;
-      const t1 = (s + 1) / segs;
+    nodes.push({ x: cx, y: cy, z: cz, r: radius, flex: flexStart, v: 0, fluteAmt: 0 });
 
-      // Signature English Oak sympodial zigzag elbows + gravity droop on low heavy limbs + phototropism upward!
-      const elbow = (order >= 1 ? 0.24 : 0.08) * g.gnarliness;
-      cdx += (rng() - 0.5) * elbow + g.windBiasX * 0.06;
-      cdz += (rng() - 0.5) * elbow + g.windBiasZ * 0.06;
+    for (let s = 1; s <= segs; s++) {
+      const t = s / segs;
+      // Signature English Oak crooked zigzag elbow bends!
+      const elbow = (order === 1 ? 0.28 : order === 2 ? 0.34 : 0.38) * g.gnarliness;
+      cdx += (rng() - 0.5) * elbow + g.windBiasX * 0.05;
+      cdz += (rng() - 0.5) * elbow + g.windBiasZ * 0.05;
 
-      // Stately upward-arching English Oak boughs (no drooping spider legs!)
-      const gravityDip = order === 1 ? (t0 < 0.35 ? 0.04 : 0.14) : 0.10;
-      const phototropism = order >= 2 ? 0.13 : gravityDip;
-      cdy += phototropism + (rng() - 0.5) * elbow * 0.62;
-      [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.08, 0.95), cdz);
+      // Natural Quercus robur gravity & phototropism:
+      // - Heavy LOW boughs stretch horizontally, dip slightly mid-span from weight, then curl gently up at tips!
+      // - MID boughs arch outward and gradually flatten into wide canopy shelves!
+      // - UPPER leaders rise into a broad rounded dome (flattening near the top so it's NEVER a pointy cone!)
+      let yForce = 0.0;
+      if (order === 1) {
+        if (tier === 'low') yForce = t < 0.52 ? -0.10 : 0.15;
+        else if (tier === 'mid') yForce = t < 0.45 ? 0.05 : -0.02;
+        else yForce = t < 0.55 ? 0.06 : -0.12; // Rounds off the top dome!
+      } else {
+        // Sub-branches fan horizontally & gently upward toward open sky
+        yForce = tier === 'low' ? 0.09 : tier === 'upper' && t > 0.6 ? -0.05 : 0.04;
+      }
+      cdy += yForce + (rng() - 0.5) * elbow * 0.55;
+      // Keep low limbs from crashing into the ground and upper limbs from going needle-vertical
+      const minDy = tier === 'low' ? -0.26 : -0.16;
+      const maxDy = tier === 'upper' ? 0.78 : tier === 'mid' ? 0.58 : 0.44;
+      [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, minDy, maxDy), cdz);
 
-      const nx = cx + cdx * segLen;
-      const ny = Math.max(1.35, cy + cdy * segLen);
-      const nz = cz + cdz * segLen;
+      cx += cdx * segLen;
+      cy = Math.max(1.85, cy + cdy * segLen);
+      cz += cdz * segLen;
+      vDist += segLen * 0.7;
 
-      const r0 = Math.max(0.022, radius * mix(1.0, 0.62, t0));
-      const r1 = Math.max(0.018, radius * mix(1.0, 0.62, t1));
-      const f0 = mix(flexStart, flexEnd, t0);
-      const f1 = mix(flexStart, flexEnd, t1);
+      const rCur = Math.max(0.018, radius * mix(1.0, 0.54, t));
+      const fCur = mix(flexStart, flexEnd, t);
+      nodes.push({ x: cx, y: cy, z: cz, r: rCur, flex: fCur, v: vDist, fluteAmt: 0 });
 
-      emitBranchTube(cx, cy, cz, r0, nx, ny, nz, r1, order, f0, f1, 0, 0);
-
-      // Lateral sub-branches erupting along mid-limb elbows (classic wide-angled oak forks!)
-      if (order < maxOrder && s >= 1 && s < segs - 1) {
-        const spawnProb = order === 1 ? 0.68 : order === 2 ? 0.56 : 0.42;
-        if (rng() < spawnProb) {
-          const sideSign = rng() < 0.5 ? -1 : 1;
-          const { u, v } = tangentFrame(cdx, cdy, cdz);
-          const phi = rRange(0.55, 1.15) * sideSign;
-          const elev = rRange(0.18, 0.62);
+      // Wide-angled lateral oak branches erupting from mid-limb elbows (classic 45-75 deg forks!)
+      if (order < maxOrder && s >= 2 && s < segs) {
+        const prob = order === 1 ? 0.76 : order === 2 ? 0.58 : 0.36;
+        if (rng() < prob) {
+          const sideSign = (s % 2 === 0 ? 1 : -1) * (rng() < 0.8 ? 1 : -1);
+          // Horizontal lateral vector perpendicular to branch
+          const [latX, , latZ] = normalize3(-cdz * sideSign, 0, cdx * sideSign);
+          const outMix = rRange(0.55, 0.88);
+          const upBias = tier === 'low' ? rRange(0.10, 0.44) : rRange(0.02, 0.36);
           const [bdx, bdy, bdz] = normalize3(
-            cdx * 0.58 + u[0] * Math.cos(phi) * 0.72 + v[0] * Math.sin(phi) * 0.45,
-            cdy * 0.55 + elev,
-            cdz * 0.58 + u[2] * Math.cos(phi) * 0.72 + v[2] * Math.sin(phi) * 0.45
+            cdx * 0.48 + latX * outMix,
+            cdy * 0.42 + upBias,
+            cdz * 0.48 + latZ * outMix
           );
-          // Leonardo da Vinci pipe-model child radius scaling
-          const childR = Math.max(0.024, r1 * rRange(0.54, 0.70));
-          const childL = length * rRange(0.46, 0.66);
-          growLimb(nx, ny, nz, bdx, bdy, bdz, childL, childR, order + 1, f1);
+          const childR = Math.max(0.022, rCur * rRange(0.54, 0.68));
+          const childL = length * rRange(0.48, 0.68);
+          growLimb(cx, cy, cz, bdx, bdy, bdz, childL, childR, order + 1, fCur, tier);
         }
       }
 
-      // Record intermediate outer branch tips for fuller billowing oak foliage pads
-      if (order >= maxOrder - 1 && s >= segs - 2) {
-        twigTips.push({ x: nx, y: ny, z: nz, dx: cdx, dy: cdy, dz: cdz, radius: r1, flex: f1, order });
+      // Anchor billowing foliage cushions along outer terminal twigs
+      if (order >= maxOrder - 1 && s >= segs - 1) {
+        anchors.push({
+          x: cx, y: cy, z: cz,
+          flex: fCur,
+          lobeScale: (order === maxOrder ? 1.0 : 0.82) * rRange(0.84, 1.18),
+        });
       }
-
-      cx = nx; cy = ny; cz = nz;
     }
 
-    // Terminal sympodial bifurcation (2-3 twigs fanning outward at the tip!)
+    const sides = order === 1 ? 9 : order === 2 ? 7 : order === 3 ? 5 : 4;
+    emitTubeChain(nodes, sides, order, 0);
+
+    // Terminal sympodial forks fanning outward into a wide oak crown pad
     if (order < maxOrder) {
       const forks = order === 1 ? 3 : 2;
-      const { u, v } = tangentFrame(cdx, cdy, cdz);
       for (let f = 0; f < forks; f++) {
-        const az = (f / forks) * Math.PI * 2 + rRange(-0.45, 0.45);
-        const spread = order === 1 ? rRange(0.52, 0.85) : rRange(0.45, 0.78);
-        const [fdx, fdy, fdz] = normalize3(
-          cdx * 0.66 + (u[0] * Math.cos(az) + v[0] * Math.sin(az)) * spread,
-          cdy * 0.62 + (u[1] * Math.cos(az) + v[1] * Math.sin(az)) * spread + 0.22,
-          cdz * 0.66 + (u[2] * Math.cos(az) + v[2] * Math.sin(az)) * spread
-        );
-        // Pipe model: sum(r_child^2) ~= r_parent^2 -> r_child ~= r_parent / sqrt(forks)
-        const childR = Math.max(0.020, radius * 0.62 * (0.92 / Math.sqrt(forks)) * rRange(0.88, 1.12));
-        const childL = length * rRange(0.56, 0.74);
-        growLimb(cx, cy, cz, fdx, fdy, fdz, childL, childR, order + 1, flexEnd);
+        const spreadAng = (f - (forks - 1) * 0.5) * rRange(0.75, 1.15) + rRange(-0.22, 0.22);
+        const ca = Math.cos(spreadAng);
+        const sa = Math.sin(spreadAng);
+        const rotX = cdx * ca - cdz * sa;
+        const rotZ = cdx * sa + cdz * ca;
+        const upLift = tier === 'upper' ? rRange(-0.08, 0.28) : rRange(0.04, 0.36);
+        const [fdx, fdy, fdz] = normalize3(rotX, clamp(cdy * 0.65 + upLift, -0.18, 0.68), rotZ);
+        const childR = Math.max(0.018, radius * 0.54 * (0.94 / Math.sqrt(forks)) * rRange(0.88, 1.12));
+        const childL = length * rRange(0.56, 0.72);
+        growLimb(cx, cy, cz, fdx, fdy, fdz, childL, childR, order + 1, flexEnd, tier);
       }
     } else {
-      twigTips.push({ x: cx, y: cy, z: cz, dx: cdx, dy: cdy, dz: cdz, radius: Math.max(0.018, radius * 0.6), flex: flexEnd, order });
+      anchors.push({
+        x: cx, y: cy, z: cz,
+        flex: flexEnd,
+        lobeScale: rRange(0.92, 1.26),
+      });
     }
   };
 
-  // Spawn Primary Boughs radiating upward & outward from the crown break (classic English Oak vase/dome!)
-  const crownTopR = g.trunkRadius * 0.84;
-  for (let i = 0; i < g.primaryLimbCount; i++) {
-    const az = (i / g.primaryLimbCount) * Math.PI * 2 + rRange(-0.22, 0.22);
-    // 3 steep central crown leaders + remaining ascending wide boughs (42-68 deg) -> zero center hole!
-    const isUpperLeader = i < 3;
-    const pitch = isUpperLeader ? rRange(1.02, 1.34) : rRange(0.62, 0.96);
+  // --- Spawn 3-Tier English Oak Bough System from Crown Break ---
+  const crownTopR = g.trunkRadius * 0.86;
+  const azBase = rRange(0, Math.PI * 2);
+
+  // Tier A: Heavy wide-spreading LOW primary boughs (pitch 10° to 28° — gives authentic English Oak breadth!)
+  for (let i = 0; i < g.lowBoughCount; i++) {
+    const az = azBase + (i / g.lowBoughCount) * Math.PI * 2 + rRange(-0.24, 0.24);
+    const pitch = rRange(0.18, 0.48); // 10° - 27° wide spreading arms!
     const dx = Math.cos(az) * Math.cos(pitch);
     const dy = Math.sin(pitch);
     const dz = Math.sin(az) * Math.cos(pitch);
-
-    const limbLen = (isUpperLeader ? rRange(4.6, 5.8) : rRange(4.4, 5.6)) * g.spreadScale;
-    const limbR = crownTopR * (isUpperLeader ? rRange(0.52, 0.66) : rRange(0.44, 0.58));
-    const startY = ty - (isUpperLeader ? 0.0 : rRange(0.10, 0.45));
-
-    growLimb(
-      tx + dx * crownTopR * 0.30,
-      startY,
-      tz + dz * crownTopR * 0.30,
-      dx, dy, dz,
-      limbLen, limbR,
-      1, 0.05
-    );
+    const len = rRange(3.4, 4.4) * g.spreadScale;
+    const rad = crownTopR * rRange(0.46, 0.60);
+    growLimb(tx + dx * crownTopR * 0.25, ty - rRange(0.15, 0.50), tz + dz * crownTopR * 0.25, dx, dy, dz, len, rad, 1, 0.05, 'low');
   }
 
-  // --- 4. Compute Crown Bounding Center for Physically Grounded Volumetric Self-Shadowing (AO) ---
+  // Tier B: Broad ascending MID boughs (pitch 34° to 54° — builds the lush rounded mid-crown billows!)
+  for (let i = 0; i < g.midBoughCount; i++) {
+    const az = azBase + ((i + 0.5) / g.midBoughCount) * Math.PI * 2 + rRange(-0.26, 0.26);
+    const pitch = rRange(0.60, 0.94);
+    const dx = Math.cos(az) * Math.cos(pitch);
+    const dy = Math.sin(pitch);
+    const dz = Math.sin(az) * Math.cos(pitch);
+    const len = rRange(3.6, 4.6) * g.spreadScale;
+    const rad = crownTopR * rRange(0.44, 0.56);
+    growLimb(tx + dx * crownTopR * 0.22, ty - rRange(0.0, 0.18), tz + dz * crownTopR * 0.22, dx, dy, dz, len, rad, 1, 0.05, 'mid');
+  }
+
+  // Tier C: Broad Dome UPPER leaders (pitch 58° to 76° — forms the tall rounded dome roof!)
+  for (let i = 0; i < g.upperLeaderCount; i++) {
+    const az = azBase + (i / g.upperLeaderCount) * Math.PI * 2 + rRange(-0.32, 0.32);
+    const pitch = rRange(1.02, 1.32);
+    const dx = Math.cos(az) * Math.cos(pitch);
+    const dy = Math.sin(pitch);
+    const dz = Math.sin(az) * Math.cos(pitch);
+    const len = rRange(4.8, 5.9) * g.heightScale;
+    const rad = crownTopR * rRange(0.44, 0.56);
+    growLimb(tx + dx * crownTopR * 0.16, ty, tz + dz * crownTopR * 0.16, dx, dy, dz, len, rad, 1, 0.05, 'upper');
+  }
+
+  // --- 4. Compute Crown Center & Radius for Volumetric Self-Shadowing (AO) ---
   let sumX = 0, sumY = 0, sumZ = 0;
-  for (let i = 0; i < twigTips.length; i++) {
-    sumX += twigTips[i].x;
-    sumY += twigTips[i].y;
-    sumZ += twigTips[i].z;
+  for (let i = 0; i < anchors.length; i++) {
+    sumX += anchors[i].x;
+    sumY += anchors[i].y;
+    sumZ += anchors[i].z;
   }
-  const tipCount = Math.max(1, twigTips.length);
-  const crownCx = sumX / tipCount;
-  const crownCy = sumY / tipCount;
-  const crownCz = sumZ / tipCount;
+  const aCount = Math.max(1, anchors.length);
+  const crownCx = sumX / aCount;
+  const crownCy = sumY / aCount;
+  const crownCz = sumZ / aCount;
 
   let maxCrownDist = 1.0;
-  for (let i = 0; i < twigTips.length; i++) {
-    const t = twigTips[i];
-    const d = Math.hypot(t.x - crownCx, (t.y - crownCy) * 1.15, t.z - crownCz);
+  for (let i = 0; i < anchors.length; i++) {
+    const a = anchors[i];
+    const d = Math.hypot(a.x - crownCx, (a.y - crownCy) * 1.15, a.z - crownCz);
     if (d > maxCrownDist) maxCrownDist = d;
   }
 
-  // --- 5. Pack Ultra-Dense Compact Pure-ASCII Billowing Oak Foliage Clouds (EXACT 8283.jpg / 8282.jpg look!) ---
-  const targetLeaves = Math.round(
-    (g.age === 'sapling' ? 42000 : g.age === 'young' ? 88000 : g.age === 'ancient' ? 132000 : 118000) *
+  // --- 5. Build Dense 3D Sculpted Billowing Oak-Leaf Spray Clusters (Scalloped Leaf Cards!) ---
+  // Each anchor spawns a tight pillow of intersecting 3D leaf-spray quads that paint crisp
+  // scalloped oak-leaf clusters at pixel resolution -> then rendered through the Pixel-ASCII Matrix!
+  const targetQuads = Math.round(
+    (g.age === 'sapling' ? 3200 : g.age === 'young' ? 7600 : g.age === 'ancient' ? 12800 : 10800) *
     g.foliageFullness
   );
-  const leavesPerTip = Math.max(24, Math.min(130, Math.round(targetLeaves / tipCount)));
+  const quadsPerAnchor = Math.max(4, Math.min(18, Math.round(targetQuads / aCount)));
 
-  // Dense core glyphs (@ # M % &) vs feathery outer-fringe glyphs (* + ~ ; : ,)
-  const denseLeafGlyphs = [18, 17, 19, 15, 16]; // @ # M % &
-  const fringeLeafGlyphs = [16, 10, 9, 7, 6, 5, 2]; // & * + ~ ; : ,
+  const lVerts: number[] = [];
+  const lIdx: number[] = [];
 
-  for (let i = 0; i < twigTips.length; i++) {
-    const tip = twigTips[i];
-    // 3 tightly overlapping pillows per twig tip -> lush continuous billowing oak cloud!
-    const lobeRadius = (g.age === 'sapling' ? 0.85 : 1.25) * (0.82 + rng() * 0.36);
-    const subLobes = [
-      [0, 0.16 * lobeRadius, 0, lobeRadius],
-      [rRange(-0.52, 0.52) * lobeRadius, rRange(-0.10, 0.30) * lobeRadius, rRange(-0.52, 0.52) * lobeRadius, lobeRadius * 0.82],
-      [rRange(-0.52, 0.52) * lobeRadius, rRange(-0.18, 0.24) * lobeRadius, rRange(-0.52, 0.52) * lobeRadius, lobeRadius * 0.78],
-    ];
+  for (let i = 0; i < anchors.length; i++) {
+    const anc = anchors[i];
+    const lobeR = (g.age === 'sapling' ? 0.85 : 1.32) * anc.lobeScale;
 
-    for (let k = 0; k < leavesPerTip; k++) {
-      const lobe = subLobes[k % 3];
+    for (let k = 0; k < quadsPerAnchor; k++) {
+      // Cluster into billowing cauliflower sub-domes around each twig tip
       const u1 = rng();
       const u2 = rng();
       const theta = u1 * Math.PI * 2;
       const cosPhi = 2 * u2 - 1;
       const sinPhi = Math.sqrt(Math.max(0, 1 - cosPhi * cosPhi));
-      const normR = Math.pow(rng(), 0.48);
-      const shellR = lobe[3] * (0.18 + 0.82 * normR);
+      const shellR = lobeR * (0.18 + 0.82 * Math.pow(rng(), 0.52));
 
-      const lx = tip.x + lobe[0] + sinPhi * Math.cos(theta) * shellR * 1.18;
-      const ly = tip.y + lobe[1] + cosPhi * shellR * 0.80;
-      const lz = tip.z + lobe[2] + sinPhi * Math.sin(theta) * shellR * 1.18;
+      const px = anc.x + sinPhi * Math.cos(theta) * shellR * 1.24;
+      const py = anc.y + cosPhi * shellR * 0.72 + lobeR * 0.14;
+      const pz = anc.z + sinPhi * Math.sin(theta) * shellR * 1.24;
+      if (py + 0.5 > maxY) maxY = py + 0.5;
 
-      const [lnx, lny, lnz] = normalize3(
-        sinPhi * Math.cos(theta) * 0.58 + (lx - crownCx) / maxCrownDist * 0.42,
-        cosPhi * 0.52 + (ly - crownCy) / maxCrownDist * 0.48 + 0.20,
-        sinPhi * Math.sin(theta) * 0.58 + (lz - crownCz) / maxCrownDist * 0.42
+      // Sculpted outward dome normal (blends local pillow + whole-crown dome so sunlight carves real lobes!)
+      const [nx, ny, nz] = normalize3(
+        sinPhi * Math.cos(theta) * 0.56 + (px - crownCx) / maxCrownDist * 0.44,
+        cosPhi * 0.48 + (py - crownCy) / maxCrownDist * 0.52 + 0.22,
+        sinPhi * Math.sin(theta) * 0.56 + (pz - crownCz) / maxCrownDist * 0.44
       );
 
-      // Deep volumetric interior shadow cavities + bright sunlit outer lobes (just like 8283.jpg & 8282.jpg!)
-      const crownDistNorm = clamp(
-        Math.hypot(lx - crownCx, (ly - crownCy) * 1.12, lz - crownCz) / (maxCrownDist + lobeRadius * 0.6),
+      // Deep volumetric ambient occlusion (rich dark shadow clefts between oak bough clouds like 8650.jpg!)
+      const crownNorm = clamp(
+        Math.hypot(px - crownCx, (py - crownCy) * 1.22, pz - crownCz) / (maxCrownDist + lobeR * 0.55),
         0, 1
       );
-      const lobeOuter = clamp(shellR / lobe[3], 0, 1);
-      const heightShade = clamp((ly - g.crownBreakY) / (maxY - g.crownBreakY + 0.5), 0, 1);
-      const ao = clamp(0.14 + 0.48 * crownDistNorm + 0.24 * lobeOuter + 0.16 * heightShade, 0.12, 1.0);
+      const lobeOuter = clamp(shellR / lobeR, 0, 1);
+      const heightShade = clamp((py - g.crownBreakY) / (maxY - g.crownBreakY + 0.5), 0, 1);
+      const ao = clamp(0.14 + 0.46 * crownNorm + 0.24 * lobeOuter + 0.18 * heightShade, 0.12, 1.0);
 
-      // Rich vibrant English Oak green palette (deep shadow pine-emerald -> bright sunlit meadow-leaf green)
-      const sunExpose = clamp(ao * 0.68 + lny * 0.32, 0, 1);
-      const rndHue = rng();
-      const baseR = mix(0.035, 0.30, sunExpose) * (0.86 + rndHue * 0.28);
-      const baseG = mix(0.165, 0.58, sunExpose) * (0.88 + rndHue * 0.24);
-      const baseB = mix(0.028, 0.10, sunExpose) * (0.84 + rndHue * 0.28);
+      // Rich English Oak summer foliage tint (deep forest emerald shadows -> sunlit warm olive-emerald tips)
+      const sunExpose = clamp(ao * 0.65 + ny * 0.35, 0, 1);
+      const hueVar = rng();
+      const cr = mix(0.045, 0.24, sunExpose) * (0.86 + hueVar * 0.28);
+      const cg = mix(0.165, 0.48, sunExpose) * (0.88 + hueVar * 0.24);
+      const cb = mix(0.032, 0.095, sunExpose) * (0.84 + hueVar * 0.28);
 
-      const isCatkin = (k === 0 && rng() < 0.12);
-      const kind = isCatkin ? 4 : 3;
-      const isFringe = lobeOuter > 0.80 && rng() < 0.55;
-      const glyph = isCatkin
-        ? 5
-        : isFringe
-          ? fringeLeafGlyphs[Math.floor(rng() * fringeLeafGlyphs.length)]
-          : denseLeafGlyphs[Math.floor(rng() * denseLeafGlyphs.length)];
-      // Compact overlapping pure-ASCII character size so glyphs weave together densely with ZERO circle backdrop!
-      const ptSize = isCatkin ? 0.16 : isFringe ? rRange(0.20, 0.28) : rRange(0.24, 0.34);
-
-      // Outer sunlit leaves turn autumn gold & shed earlier; sheltered inner leaves linger longer!
-      const phenoSeed = clamp(sunExpose * 0.58 + rng() * 0.42, 0.0, 1.0);
-      pushPoint(
-        lx, ly, lz,
-        lnx, lny, lnz,
-        baseR, baseG, baseB,
-        kind, glyph, ptSize,
-        clamp(tip.flex * (0.85 + 0.25 * lobeOuter), 0.2, 1.0),
-        ao, phenoSeed
+      // Random 3D-oriented crossed leaf spray quad (visible from ALL angles — side, under-crown, & top!)
+      const qYaw = rng() * Math.PI * 2;
+      const qPitch = rRange(-0.85, 0.85);
+      const qRoll = rng() * Math.PI * 2;
+      const [fwdX, fwdY, fwdZ] = normalize3(
+        Math.cos(qYaw) * Math.cos(qPitch),
+        Math.sin(qPitch),
+        Math.sin(qYaw) * Math.cos(qPitch)
       );
+      const frame = tangentFrame(fwdX, fwdY, fwdZ);
+      const crl = Math.cos(qRoll);
+      const srl = Math.sin(qRoll);
+      const rx = frame.u[0] * crl + frame.v[0] * srl;
+      const ry = frame.u[1] * crl + frame.v[1] * srl;
+      const rz = frame.u[2] * crl + frame.v[2] * srl;
+      const ux = -frame.u[0] * srl + frame.v[0] * crl;
+      const uy = -frame.u[1] * srl + frame.v[1] * crl;
+      const uz = -frame.u[2] * srl + frame.v[2] * crl;
+
+      const halfSize = (g.age === 'sapling' ? 0.36 : 0.52) * rRange(0.76, 1.24);
+      const flex = clamp(anc.flex * (0.85 + 0.25 * lobeOuter), 0.25, 1.0);
+      const phenoSeed = clamp(sunExpose * 0.58 + rng() * 0.42, 0, 1);
+
+      const baseV = lVerts.length / LEAF_FLOAT_STRIDE;
+      const corners: [number, number, number, number][] = [
+        [-1, -1, 0, 0],
+        [ 1, -1, 1, 0],
+        [ 1,  1, 1, 1],
+        [-1,  1, 0, 1],
+      ];
+      for (let c = 0; c < 4; c++) {
+        const [sx, sy, u0, v0] = corners[c];
+        lVerts.push(
+          px + (rx * sx + ux * sy) * halfSize,
+          py + (ry * sx + uy * sy) * halfSize,
+          pz + (rz * sx + uz * sy) * halfSize,
+          nx, ny, nz,
+          u0, v0,
+          cr, cg, cb,
+          ao, flex, phenoSeed
+        );
+      }
+      lIdx.push(baseV, baseV + 1, baseV + 2, baseV, baseV + 2, baseV + 3);
     }
   }
 
   return {
     genome: g,
-    data: new Float32Array(buf),
-    pointCount: buf.length / OAK_FLOAT_STRIDE,
+    woodVerts: new Float32Array(wVerts),
+    woodIndices: new Uint32Array(wIdx),
+    leafVerts: new Float32Array(lVerts),
+    leafIndices: new Uint32Array(lIdx),
     branchCount,
     crownCenterY: crownCy,
     crownRadius: maxCrownDist,
@@ -653,8 +658,53 @@ export function generateEnglishOak(seed: number, age: OakAgeStage): GeneratedOak
 }
 
 // ==============================================================================
-// WebGL2 Shaders: Atmospheric Sky + Grounded Meadow Pad + Ultra-Dense ASCII Oak + Weather Particles
+// Shared Pixel-Level Pure-ASCII Matrix GLSL Helper (EXACT Sky & Ground Signature!)
 // ==============================================================================
+const PIXEL_ASCII_GLSL = `
+float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
+  float g = clamp(floor(glyphId + 0.5), 0.0, glyphCount - 1.0);
+  float u = (g + mix(0.06, 0.94, clamp(uv.x, 0.0, 1.0))) / glyphCount;
+  float v = mix(0.06, 0.94, clamp(uv.y, 0.0, 1.0));
+  return texture(atlas, vec2(u, v)).r;
+}
+
+float ignDither(vec2 p) {
+  return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
+}
+
+vec3 applyPixelAscii(
+  vec3 srgb,
+  vec2 fragCoord,
+  vec2 res,
+  vec2 cellPx,
+  float asciiDepth,
+  float matBias,
+  sampler2D atlas,
+  float glyphCount
+) {
+  vec2 frag = vec2(fragCoord.x, res.y - fragCoord.y);
+  float colIdx = floor(frag.x / cellPx.x);
+  float stagger = (cellPx.x <= 5.5) ? (mod(colIdx, 2.0) * 0.5) : 0.0;
+  vec2 cellUv = fract(vec2(frag.x / cellPx.x, frag.y / cellPx.y + stagger));
+
+  float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
+  float glyphPos = clamp(1.5 + lum * 9.5 + matBias * 4.5, 1.0, glyphCount - 1.001);
+  float g0 = floor(glyphPos);
+  float g1 = min(glyphCount - 1.0, g0 + 1.0);
+  float stroke = mix(
+    sampleAsciiAtlas(atlas, glyphCount, g0, cellUv),
+    sampleAsciiAtlas(atlas, glyphCount, g1, cellUv),
+    fract(glyphPos)
+  );
+
+  vec3 bgCell = srgb * (1.0 - asciiDepth * 0.44);
+  vec3 fgCell = min(srgb * (1.0 + asciiDepth * 0.52) + vec3(0.015 * asciiDepth), vec3(1.0));
+  vec3 outCol = mix(bgCell, fgCell, stroke);
+  return clamp(outCol + vec3((ignDither(fragCoord) - 0.5) / 255.0), 0.0, 1.0);
+}
+`;
+
+// --- 1. Atmospheric Sky Dome Shader (also rendered in Pixel-Level Pure-ASCII!) ---
 const SKY_VS = `#version 300 es
 precision highp float;
 const vec2 POS[3] = vec2[3](vec2(-1.0, -1.0), vec2(3.0, -1.0), vec2(-1.0, 3.0));
@@ -669,6 +719,11 @@ void main() {
 const SKY_FS = `#version 300 es
 precision highp float;
 in vec2 vUv;
+uniform vec2 uRes;
+uniform vec2 uCellPx;
+uniform float uAsciiDepth;
+uniform sampler2D uAtlas;
+uniform float uGlyphCount;
 uniform vec3 uCamRight;
 uniform vec3 uCamUp;
 uniform vec3 uCamFwd;
@@ -681,6 +736,8 @@ uniform vec3 uHorizonCol;
 uniform float uStorm;
 uniform float uTime;
 out vec4 outColor;
+
+${PIXEL_ASCII_GLSL}
 
 float hash21(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -705,7 +762,6 @@ void main() {
   float up = clamp(rd.y, 0.0, 1.0);
   vec3 sky = mix(uHorizonCol, uZenithCol, pow(up, 0.55));
 
-  // Soft passing cumulus clouds above the horizon
   if (rd.y > 0.03) {
     vec2 cp = rd.xz / (rd.y + 0.18) * 0.85 + vec2(uTime * 0.012, uTime * 0.004);
     float c = noise2(cp) * 0.62 + noise2(cp * 2.3 + vec2(4.1, 7.3)) * 0.38;
@@ -714,21 +770,21 @@ void main() {
     sky = mix(sky, cloudCol, cov * 0.72);
   }
 
-  // Solar / lunar atmospheric glow
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
   sky += uSunCol * (pow(sunDot, 22.0) * 0.32 + pow(sunDot, 280.0) * 1.4) * (1.0 - uStorm * 0.7);
 
-  // Subtle dark ground fade below horizon
   if (rd.y < 0.0) {
     sky = mix(uHorizonCol * 0.75, vec3(0.05, 0.09, 0.05), clamp(-rd.y * 4.0, 0.0, 1.0));
   }
 
   sky = sky / (sky + vec3(0.85));
-  sky = pow(clamp(sky, 0.0, 1.0), vec3(1.0 / 2.2));
-  outColor = vec4(sky, 1.0);
+  vec3 srgb = pow(clamp(sky, 0.0, 1.0), vec3(1.0 / 2.2));
+  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.55, 0.18, uAtlas, uGlyphCount);
+  outColor = vec4(srgb, 1.0);
 }
 `;
 
+// --- 2. Grounded Meadow Pad Shader (Pixel-Level Pure-ASCII Turf + Cast Oak Shadow + Autumn Leaf Carpet) ---
 const GROUND_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
@@ -743,6 +799,11 @@ void main() {
 const GROUND_FS = `#version 300 es
 precision highp float;
 in vec3 vWorldPos;
+uniform vec2 uRes;
+uniform vec2 uCellPx;
+uniform float uAsciiDepth;
+uniform sampler2D uAtlas;
+uniform float uGlyphCount;
 uniform vec3 uCamPos;
 uniform vec3 uSunDir;
 uniform vec3 uSunCol;
@@ -752,10 +813,9 @@ uniform float uSeason;
 uniform float uWet;
 uniform float uSnow;
 uniform float uCrownRadius;
-uniform vec2 uRes;
-uniform sampler2D uAtlas;
-uniform float uGlyphCount;
 out vec4 outColor;
+
+${PIXEL_ASCII_GLSL}
 
 float hash21(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -776,252 +836,379 @@ float noise2(vec2 p) {
 
 void main() {
   float r = length(vWorldPos.xz);
-  if (r > 36.0) discard;
+  if (r > 38.0) discard;
 
   float n1 = noise2(vWorldPos.xz * 0.28);
   float n2 = noise2(vWorldPos.xz * 1.9);
-  float fibers = noise2(vWorldPos.xz * 14.0);
+  float fibers = noise2(vWorldPos.xz * 16.0);
 
-  // Living seasonal meadow turf under the oak (emerald summer -> golden autumn leaf carpet -> frosted winter)
   float aut = smoothstep(0.50, 0.72, uSeason) * (1.0 - smoothstep(0.84, 0.96, uSeason));
-  float win = smoothstep(0.76, 0.92, uSeason) + (1.0 - smoothstep(0.0, 0.10, uSeason));
-  win = clamp(win, 0.0, 1.0);
+  float win = clamp(smoothstep(0.76, 0.92, uSeason) + (1.0 - smoothstep(0.0, 0.10, uSeason)), 0.0, 1.0);
 
-  vec3 emeraldTurf = mix(vec3(0.055, 0.27, 0.075), vec3(0.18, 0.42, 0.10), n1 * 0.65 + fibers * 0.35);
+  vec3 emeraldTurf = mix(vec3(0.045, 0.26, 0.068), vec3(0.18, 0.42, 0.10), n1 * 0.6 + fibers * 0.4);
   vec3 autumnTurf  = mix(vec3(0.24, 0.20, 0.07), vec3(0.46, 0.24, 0.08), n2 * 0.6 + fibers * 0.4);
-  vec3 winterTurf  = mix(vec3(0.15, 0.17, 0.11), vec3(0.25, 0.24, 0.17), n1);
+  vec3 winterTurf  = mix(vec3(0.14, 0.16, 0.10), vec3(0.24, 0.23, 0.16), n1);
 
   vec3 col = mix(emeraldTurf, autumnTurf, aut * 0.78);
   col = mix(col, winterTurf, win * 0.72);
 
-  // Fallen golden-russet oak leaf carpet directly beneath the crown in Autumn!
-  float underCrown = 1.0 - smoothstep(uCrownRadius * 0.45, uCrownRadius * 1.15, r);
+  float underCrown = 1.0 - smoothstep(uCrownRadius * 0.45, uCrownRadius * 1.18, r);
   float leafLitter = underCrown * smoothstep(0.56, 0.80, uSeason) * smoothstep(0.32, 0.75, n2);
   col = mix(col, mix(vec3(0.48, 0.23, 0.06), vec3(0.72, 0.42, 0.10), fibers), leafLitter * 0.75);
 
-  // Rich soil & root-collar mulch right around the oak's buttress roots
-  float rootMulch = 1.0 - smoothstep(0.8, 2.5, r);
-  col = mix(col, vec3(0.11, 0.08, 0.05) * (0.75 + 0.5 * fibers), rootMulch * 0.62);
+  float rootMulch = 1.0 - smoothstep(0.9, 2.8, r);
+  col = mix(col, vec3(0.10, 0.075, 0.045) * (0.75 + 0.5 * fibers), rootMulch * 0.65);
 
-  // Snow blanket when snow weather is active
   col = mix(col, vec3(0.82, 0.88, 0.95), uSnow * smoothstep(0.25, 0.85, n1 * 0.5 + 0.45) * 0.86);
   col *= mix(1.0, 0.76, uWet * 0.5);
 
-  // Grounded soft directional cast shadow of the oak canopy!
   vec3 L = normalize(uSunDir);
-  vec2 shCenter = -L.xz / max(L.y, 0.26) * (uCrownRadius * 0.62);
+  vec2 shCenter = -L.xz / max(L.y, 0.26) * (uCrownRadius * 0.55);
   float shDist = length(vWorldPos.xz - shCenter);
-  float canopyDensity = mix(1.0, 0.34, win);
-  float castShad = 1.0 - (1.0 - smoothstep(uCrownRadius * 0.35, uCrownRadius * 1.18, shDist)) * 0.62 * canopyDensity;
-  float contactAo = 1.0 - (1.0 - smoothstep(0.4, uCrownRadius * 0.72, r)) * 0.34;
+  float canopyDensity = mix(1.0, 0.30, win);
+  float castShad = 1.0 - (1.0 - smoothstep(uCrownRadius * 0.32, uCrownRadius * 1.15, shDist)) * 0.64 * canopyDensity;
+  float contactAo = 1.0 - (1.0 - smoothstep(0.5, uCrownRadius * 0.78, r)) * 0.36;
 
-  vec3 lit = col * (uSkyCol * 0.48 * contactAo + uSunCol * max(L.y, 0.0) * 0.92 * castShad);
-  float edgeFade = smoothstep(20.0, 35.5, r);
+  vec3 lit = col * (uSkyCol * 0.46 * contactAo + uSunCol * max(L.y, 0.0) * 0.92 * castShad);
+  float edgeFade = smoothstep(22.0, 37.5, r);
   lit = mix(lit, uHorizonCol, edgeFade);
 
   lit = lit / (lit + vec3(0.82));
   vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
-
-  // Subtle Pixel-Level Pure-ASCII ground matrix
-  vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
-  vec2 cellUv = fract(frag / vec2(3.2, 4.2));
-  float lum = dot(srgb, vec3(0.299, 0.587, 0.114));
-  float gid = clamp(floor(2.0 + lum * 10.0), 1.0, uGlyphCount - 1.0);
-  float stroke = texture(uAtlas, vec2((gid + mix(0.1, 0.9, cellUv.x)) / uGlyphCount, mix(0.08, 0.92, cellUv.y))).r;
-  srgb = mix(srgb * 0.90, min(srgb * 1.10, vec3(1.0)), stroke);
-
+  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.82, 0.24 + fibers * 0.3, uAtlas, uGlyphCount);
   outColor = vec4(srgb, 1.0 - edgeFade);
 }
 `;
 
-const OAK_VS = `#version 300 es
+// --- 3. Sculpted 3D English Oak Wood Shader (Deep Bark Fissures, Moss, Lichen & Pixel-Level Pure-ASCII!) ---
+const WOOD_VS = `#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
-layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec4 aAttr; // x=kind(0..4), y=glyphId, z=size(m), w=flex(0..1)
-layout(location = 4) in vec2 aLife; // x=ao, y=phenoSeed(0..1)
+layout(location = 2) in vec2 aUv;
+layout(location = 3) in float aFlex;
+layout(location = 4) in float aOrder;
 
 uniform mat4 uViewProj;
-uniform vec3 uCamPos;
-uniform float uProjScale;
 uniform float uTime;
-uniform float uSeason;      // 0..1 annual cycle
-uniform float uWind;        // 0..1 wind strength
-uniform float uWet;         // 0..1 rain wetness
-uniform float uSnow;        // 0..1 snow accumulation
-uniform float uBareMode;    // 1.0 hides leaves to inspect pure skeleton
+uniform float uWind;
+uniform float uWet;
+
+out vec3 vWorldPos;
+out vec3 vNormal;
+out vec2 vUv;
+out float vOrder;
+
+void main() {
+  vec3 pos = aPos;
+  float hFactor = clamp(pos.y / 12.0, 0.0, 1.0);
+  float gust = sin(uTime * (1.2 + uWind * 1.6) + pos.x * 0.20 + pos.z * 0.16) * 0.65
+             + sin(uTime * (2.5 + uWind * 2.1) - pos.x * 0.42 + pos.y * 0.28) * 0.35;
+  float bendAmp = (0.03 + uWind * 0.46) * aFlex * (0.30 + 0.70 * hFactor);
+  pos.x += (gust + uWind * 0.48) * bendAmp;
+  pos.z += (gust * 0.45) * bendAmp;
+  pos.y -= (uWind * 0.10 + uWet * 0.05) * aFlex * hFactor;
+
+  vWorldPos = pos;
+  vNormal = aNormal;
+  vUv = aUv;
+  vOrder = aOrder;
+  gl_Position = uViewProj * vec4(pos, 1.0);
+}
+`;
+
+const WOOD_FS = `#version 300 es
+precision highp float;
+
+in vec3 vWorldPos;
+in vec3 vNormal;
+in vec2 vUv;
+in float vOrder;
+
+uniform vec2 uRes;
+uniform vec2 uCellPx;
+uniform float uAsciiDepth;
+uniform sampler2D uAtlas;
+uniform float uGlyphCount;
+uniform vec3 uCamPos;
 uniform vec3 uSunDir;
 uniform vec3 uSunCol;
 uniform vec3 uSkyCol;
-
-out vec3 vColor;
-out float vGlyphId;
-out float vPointSize;
-out float vDiscard;
-
-void main() {
-  float kind = aAttr.x;
-  float glyphId = aAttr.y;
-  float baseSize = aAttr.z;
-  float flex = aAttr.w;
-  float ao = aLife.x;
-  float pSeed = aLife.y;
-
-  vDiscard = 0.0;
-  float leafScale = 1.0;
-  vec3 albedo = aColor;
-
-  // --- LIVING ANNUAL PHENOLOGY CYCLE (0.0 Spring -> 0.4 Summer -> 0.68 Autumn -> 0.92 Winter) ---
-  if (kind > 2.5) {
-    if (uBareMode > 0.5) {
-      vDiscard = 1.0;
-    }
-
-    if (kind > 3.5) {
-      // Spring Oak Catkins: bloom only during Spring (0.04 .. 0.24)
-      float springBloom = smoothstep(0.04, 0.11, uSeason) * (1.0 - smoothstep(0.18, 0.25, uSeason));
-      if (springBloom < 0.05) vDiscard = 1.0;
-      albedo = vec3(0.76, 0.74, 0.34);
-      leafScale = 0.65 + 0.45 * springBloom;
-    } else {
-      // Oak Foliage Lifecycle
-      // 1. Spring budburst (0.0 .. 0.22): buds open progressively by phenoSeed
-      float budOpen = smoothstep(0.02 + pSeed * 0.10, 0.12 + pSeed * 0.12, uSeason);
-      // 2. Autumn leaf drop (0.64 .. 0.86): outer sunlit leaves drop first, ~4% marcescent bronze cling in winter!
-      float marcescent = step(0.96, pSeed);
-      float dropT = smoothstep(0.64 + (1.0 - pSeed) * 0.14, 0.74 + (1.0 - pSeed) * 0.14, uSeason);
-      float alive = budOpen * (1.0 - dropT * (1.0 - marcescent));
-
-      if (alive < 0.08) {
-        vDiscard = 1.0;
-      }
-      leafScale = clamp(0.45 + 0.55 * alive, 0.45, 1.0);
-
-      // Spring tender chartreuse-lime flush -> Rich Summer emerald
-      float springTint = (1.0 - smoothstep(0.10, 0.28, uSeason));
-      vec3 springLime = vec3(0.30, 0.58, 0.11) * (0.75 + 0.4 * pSeed);
-      albedo = mix(albedo, springLime, springTint * 0.78);
-
-      // Autumn Quercus robur golden-amber -> russet-copper senescence
-      float autStart = 0.48 + (1.0 - pSeed) * 0.12;
-      float autProg = smoothstep(autStart, autStart + 0.16, uSeason);
-      vec3 goldCol   = vec3(0.76, 0.52, 0.09);
-      vec3 russetCol = vec3(0.56, 0.22, 0.06);
-      vec3 dryBronze = vec3(0.36, 0.20, 0.09);
-      vec3 autCol = mix(goldCol, russetCol, smoothstep(0.25, 0.85, autProg));
-      autCol = mix(autCol, dryBronze, smoothstep(0.76, 0.90, uSeason));
-      albedo = mix(albedo, autCol * (0.72 + 0.5 * ao), autProg * 0.94);
-    }
-  }
-
-  // --- HIERARCHICAL LIVING WIND & WEATHER PHYSICS ---
-  vec3 pos = aPos;
-  float hFactor = clamp(pos.y / 12.0, 0.0, 1.0);
-  // Traveling atmospheric gust wave across the crown
-  float gust = sin(uTime * (1.2 + uWind * 1.6) + pos.x * 0.22 + pos.z * 0.16) * 0.65
-             + sin(uTime * (2.6 + uWind * 2.2) - pos.x * 0.45 + pos.y * 0.30) * 0.35;
-  float bendAmp = (0.04 + uWind * 0.52) * flex * (0.35 + 0.65 * hFactor);
-  pos.x += (gust + uWind * 0.55) * bendAmp;
-  pos.z += (gust * 0.48) * bendAmp;
-  // Subtle downward droop under heavy wind + rain weight
-  pos.y -= (uWind * 0.14 + uWet * 0.08) * flex * hFactor;
-
-  if (kind > 2.5) {
-    // High-frequency individual oak leaf flutter in the breeze
-    float flt = sin(uTime * (4.2 + uWind * 5.8) + pSeed * 25.0 + pos.x * 2.4 + pos.z * 2.1);
-    float fAmp = (0.012 + uWind * 0.075) * flex;
-    pos.x += flt * fAmp;
-    pos.y += cos(uTime * (3.6 + uWind * 4.5) + pSeed * 19.0) * fAmp * 0.7;
-  }
-
-  // Wet bark/leaves darken slightly; snow accumulates on upward-facing boughs & crown shelves!
-  albedo *= mix(1.0, 0.74, uWet * 0.55);
-  float snowCoat = uSnow * smoothstep(0.32, 0.78, aNormal.y) * (kind < 2.5 ? 0.92 : 0.78);
-  albedo = mix(albedo, vec3(0.88, 0.93, 0.98), snowCoat);
-
-  // --- PHYSICALLY GROUNDED LIGHTING + TRANSLUCENT LEAF SUBSURFACE GLOW ---
-  vec3 N = normalize(aNormal);
-  vec3 L = normalize(uSunDir);
-  vec3 V = normalize(uCamPos - pos);
-
-  float ndl = max(dot(N, L), 0.0);
-  float wrapNdl = clamp((dot(N, L) + 0.32) / 1.32, 0.0, 1.0);
-  // Warm sunlit translucency when sunlight shines through oak leaves toward the viewer!
-  float sss = (kind > 2.5) ? pow(clamp(dot(-L, V), 0.0, 1.0), 3.0) * (0.28 + 0.55 * ao) : 0.0;
-  vec3 sssCol = albedo * vec3(1.45, 1.25, 0.55) * sss * max(L.y + 0.2, 0.0);
-
-  // Wet specular sheen on rain-soaked bark & glossy oak leaves
-  vec3 H = normalize(L + V);
-  float spec = pow(max(dot(N, H), 0.0), mix(18.0, 64.0, uWet)) * (0.04 + 0.38 * uWet);
-
-  vec3 hemi = mix(vec3(0.06, 0.09, 0.05), uSkyCol, N.y * 0.5 + 0.5) * 0.52;
-  vec3 direct = uSunCol * (ndl * 0.92 + wrapNdl * 0.24);
-  vec3 lit = albedo * (hemi + direct) * ao + sssCol * uSunCol + uSunCol * spec * ao;
-
-  lit = lit / (lit + vec3(0.76));
-  vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
-  vGlyphId = glyphId;
-
-  vec4 clip = uViewProj * vec4(pos, 1.0);
-  gl_Position = clip;
-  float dist = max(clip.w, 0.5);
-  // Crisp Pure-ASCII character scale (exact HyperTree proportions — no circles!)
-  float ptSize = clamp((baseSize * leafScale * uProjScale) / dist, 2.0, 32.0);
-  gl_PointSize = ptSize;
-  vPointSize = ptSize;
-  if (vDiscard > 0.5) {
-    gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
-    gl_PointSize = 0.0;
-    vPointSize = 0.0;
-  }
-}
-`;
-
-const OAK_FS = `#version 300 es
-precision highp float;
-in vec3 vColor;
-in float vGlyphId;
-in float vPointSize;
-in float vDiscard;
-
-uniform sampler2D uAtlas;
-uniform float uGlyphCount;
+uniform float uWet;
+uniform float uSnow;
+uniform float uMossAmt;
+uniform float uLichenAmt;
+uniform float uCrownBreakY;
 
 out vec4 outColor;
 
+${PIXEL_ASCII_GLSL}
+
+float hash21(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.x + p3.y) * p3.z);
+}
+
+float noise2(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  vec2 u = f * f * (3.0 - 2.0 * f);
+  return mix(
+    mix(hash21(i), hash21(i + vec2(1.0, 0.0)), u.x),
+    mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), u.x),
+    u.y
+  );
+}
+
 void main() {
-  if (vDiscard > 0.5 || vPointSize < 1.0) discard;
-  // 100% PURE-ASCII GLYPH CUTOUT — ZERO CIRCLES, ZERO DISCS, ZERO BACKDROPS!
-  if (vPointSize >= 3.2) {
-    vec2 uv = gl_PointCoord;
-    float g = clamp(floor(vGlyphId + 0.5), 0.0, uGlyphCount - 1.0);
-    float u = (g + clamp(uv.x, 0.02, 0.98)) / uGlyphCount;
-    float v = clamp(uv.y, 0.02, 0.98);
-    float stroke = texture(uAtlas, vec2(u, v)).r;
-    if (stroke < 0.34) discard;
-    // Slight bright crisp ink highlight on the core of each ASCII stroke
-    vec3 col = mix(vColor * 0.90, min(vColor * 1.08, vec3(1.0)), smoothstep(0.34, 0.78, stroke));
-    outColor = vec4(col, 1.0);
-  } else {
-    // Sub-3px distant LOD micro-glyph pixel (prevents aliasing sparkle far away)
-    outColor = vec4(vColor, 1.0);
-  }
+  vec3 baseN = normalize(vNormal);
+
+  // Authentic Quercus robur deeply fissured vertical/helical oak bark ridges!
+  float warp = noise2(vec2(vUv.x * 3.5, vUv.y * 1.4)) * 1.4;
+  float ridge1 = sin((vUv.x * 16.0 + vUv.y * 1.2 + warp) * 3.14159) * 0.5 + 0.5;
+  float ridge2 = noise2(vec2(vUv.x * 26.0 + warp, vUv.y * 5.5));
+  float microGrit = noise2(vec2(vUv.x * 54.0, vUv.y * 18.0));
+  float furrow = smoothstep(0.18, 0.84, ridge1 * 0.62 + ridge2 * 0.38);
+
+  // Tactile screen-space micro-relief normal perturbation on bark fissures!
+  float hBump = furrow * 0.72 + microGrit * 0.28;
+  vec3 bGrad = vec3(dFdx(hBump), dFdy(hBump), 0.0);
+  vec3 N = normalize(baseN - clamp(bGrad * 2.2, vec3(-0.42), vec3(0.42)));
+
+  // Weathered grey-brown English Oak bark (dark deep crevices, silvery-brown outer plates)
+  vec3 creviceCol = vec3(0.048, 0.038, 0.028);
+  vec3 plateCol   = vec3(0.24, 0.20, 0.155) * (0.86 + 0.28 * microGrit);
+  vec3 albedo     = mix(creviceCol, plateCol, furrow);
+
+  // Damp emerald bark moss creeping up shaded lower trunk & root buttresses (8654.jpg & 8656.jpg)
+  float mossNoise = noise2(vWorldPos.xz * 1.9 + vec2(vWorldPos.y * 0.85, 3.1));
+  float lowZone   = 1.0 - smoothstep(0.4, uCrownBreakY * 1.55, vWorldPos.y);
+  float shadeSide = clamp(-baseN.z * 0.55 + baseN.y * 0.45 + 0.25, 0.0, 1.0);
+  float mossMask  = smoothstep(0.38, 0.74, mossNoise + uMossAmt * 0.35 - 0.15) * lowZone * shadeSide * smoothstep(2.0, 0.0, vOrder);
+  albedo = mix(albedo, mix(vec3(0.055, 0.22, 0.045), vec3(0.15, 0.36, 0.08), microGrit), mossMask * 0.84);
+
+  // Pale sage-green foliose lichen colonizing older upper boughs (8654.jpg!)
+  float lichenNoise = noise2(vWorldPos.xz * 2.4 - vec2(vWorldPos.y * 1.1, 7.4));
+  float lichenMask  = smoothstep(0.56, 0.82, lichenNoise + uLichenAmt * 0.28 - 0.14)
+                    * smoothstep(0.25, 0.72, baseN.y) * smoothstep(uCrownBreakY * 0.75, uCrownBreakY * 1.4, vWorldPos.y);
+  albedo = mix(albedo, vec3(0.42, 0.50, 0.36) * (0.85 + 0.3 * microGrit), lichenMask * 0.72);
+
+  // Rain wetness + Snow accumulation on upward-facing boughs!
+  albedo *= mix(1.0, 0.68, uWet * 0.58);
+  float snowCoat = uSnow * smoothstep(0.36, 0.78, baseN.y) * (0.65 + 0.35 * microGrit);
+  albedo = mix(albedo, vec3(0.88, 0.93, 0.98), snowCoat * 0.92);
+
+  vec3 L = normalize(uSunDir);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  float ndl = max(dot(N, L), 0.0);
+  float wrapNdl = clamp((dot(N, L) + 0.24) / 1.24, 0.0, 1.0);
+  // Under-crown ambient shadowing on inner boughs
+  float ao = clamp(0.36 + 0.42 * furrow + 0.22 * smoothstep(0.0, 8.0, vWorldPos.y), 0.24, 1.0);
+
+  vec3 H = normalize(L + V);
+  float spec = pow(max(dot(N, H), 0.0), mix(16.0, 72.0, uWet)) * (0.03 + 0.36 * uWet);
+  vec3 hemi = mix(vec3(0.06, 0.08, 0.05), uSkyCol, N.y * 0.5 + 0.5) * 0.48;
+  vec3 lit = albedo * (hemi + uSunCol * (ndl * 0.96 + wrapNdl * 0.18)) * ao + uSunCol * spec;
+
+  lit = lit / (lit + vec3(0.76));
+  vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
+
+  // ULTRA-CONDENSED PIXEL-LEVEL PURE-ASCII MATRIX (exact Sky & Ground engine!)
+  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth, 0.58 + furrow * 0.35, uAtlas, uGlyphCount);
+  outColor = vec4(srgb, 1.0);
 }
 `;
 
-// Falling Autumn Leaves / Rain Streaks / Drifting Snowflakes (Pure-ASCII Weather Particles!)
+// --- 4. Sculpted 3D Scalloped Oak-Leaf Spray Shader (Pixel-Level Pure-ASCII Foliage Clouds!) ---
+const LEAF_VS = `#version 300 es
+precision highp float;
+
+layout(location = 0) in vec3 aPos;
+layout(location = 1) in vec3 aNormal;
+layout(location = 2) in vec2 aUv;
+layout(location = 3) in vec3 aColor;
+layout(location = 4) in float aAo;
+layout(location = 5) in float aFlex;
+layout(location = 6) in float aPheno;
+
+uniform mat4 uViewProj;
+uniform float uTime;
+uniform float uSeason;
+uniform float uWind;
+uniform float uWet;
+uniform float uBareMode;
+
+out vec3 vWorldPos;
+out vec3 vNormal;
+out vec2 vUv;
+out vec3 vColor;
+out float vAo;
+out float vPheno;
+out float vAlive;
+
+void main() {
+  // Living Annual Phenology Cycle (0.0 Spring -> 0.38 Summer -> 0.66 Autumn -> 0.92 Winter)
+  float budOpen = smoothstep(0.02 + aPheno * 0.10, 0.12 + aPheno * 0.12, uSeason);
+  float marcescent = step(0.955, aPheno);
+  float dropT = smoothstep(0.62 + (1.0 - aPheno) * 0.15, 0.73 + (1.0 - aPheno) * 0.15, uSeason);
+  float alive = budOpen * (1.0 - dropT * (1.0 - marcescent)) * (1.0 - uBareMode);
+
+  vec3 pos = aPos;
+  if (alive > 0.05) {
+    float hFactor = clamp(pos.y / 12.0, 0.0, 1.0);
+    float gust = sin(uTime * (1.2 + uWind * 1.6) + pos.x * 0.20 + pos.z * 0.16) * 0.65
+               + sin(uTime * (2.5 + uWind * 2.1) - pos.x * 0.42 + pos.y * 0.28) * 0.35;
+    float bendAmp = (0.03 + uWind * 0.48) * aFlex * (0.30 + 0.70 * hFactor);
+    pos.x += (gust + uWind * 0.50) * bendAmp;
+    pos.z += (gust * 0.45) * bendAmp;
+    pos.y -= (uWind * 0.12 + uWet * 0.06) * aFlex * hFactor;
+
+    // Individual oak-leaf cluster flutter in the breeze
+    float flt = sin(uTime * (4.0 + uWind * 5.5) + aPheno * 24.0 + pos.x * 2.2 + pos.z * 2.0);
+    float fAmp = (0.012 + uWind * 0.065) * aFlex * (aUv.x - 0.5);
+    pos.x += flt * fAmp;
+    pos.y += cos(uTime * (3.5 + uWind * 4.5) + aPheno * 19.0) * fAmp * 0.7;
+  } else {
+    pos = vec3(0.0, -999.0, 0.0);
+  }
+
+  vWorldPos = pos;
+  vNormal = aNormal;
+  vUv = aUv;
+  vColor = aColor;
+  vAo = aAo;
+  vPheno = aPheno;
+  vAlive = alive;
+  gl_Position = uViewProj * vec4(pos, 1.0);
+}
+`;
+
+const LEAF_FS = `#version 300 es
+precision highp float;
+
+in vec3 vWorldPos;
+in vec3 vNormal;
+in vec2 vUv;
+in vec3 vColor;
+in float vAo;
+in float vPheno;
+in float vAlive;
+
+uniform vec2 uRes;
+uniform vec2 uCellPx;
+uniform float uAsciiDepth;
+uniform sampler2D uAtlas;
+uniform float uGlyphCount;
+uniform vec3 uCamPos;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSkyCol;
+uniform float uSeason;
+uniform float uWet;
+uniform float uSnow;
+
+out vec4 outColor;
+
+${PIXEL_ASCII_GLSL}
+
+// Procedural multi-leaf scalloped Quercus robur oak-leaf rosette cutout!
+// Draws 5 radiating lobed oak leaves per quad -> ultra-crisp natural foliage silhouettes!
+float oakLeafSprayMask(vec2 uv, float seed, out float vein) {
+  vec2 p = uv * 2.0 - 1.0;
+  float best = 0.0;
+  vein = 0.0;
+
+  // 5 radiating scalloped oak leaves in a natural twig rosette
+  for (int i = 0; i < 5; ++i) {
+    float ang = float(i) * 1.2566 + seed * 6.2831;
+    float ca = cos(ang);
+    float sa = sin(ang);
+    vec2 lp = vec2(p.x * ca - p.y * sa, p.x * sa + p.y * ca);
+    // Leaf grows outward from center (0,0) along +Y
+    float ly = (lp.y - 0.04) / 0.88;
+    if (ly > -0.05 && ly < 1.05) {
+      // Classic lobed Quercus robur oak leaf width profile (4 rounded scallops along each side!)
+      float baseWidth = sin(clamp(ly, 0.0, 1.0) * 3.14159) * (0.28 + 0.20 * ly);
+      float lobes = 1.0 + 0.34 * sin(ly * 18.8495 - 1.2);
+      float halfW = baseWidth * lobes;
+      float d = abs(lp.x) - halfW;
+      float inside = 1.0 - smoothstep(-0.04, 0.03, d);
+      if (inside > best) {
+        best = inside;
+        // Subtle central midrib & leaf tip highlight
+        vein = clamp(1.0 - abs(lp.x) / max(halfW, 0.04), 0.0, 1.0) * 0.55 + ly * 0.45;
+      }
+    }
+  }
+  return best;
+}
+
+void main() {
+  if (vAlive < 0.08) discard;
+
+  float vein = 0.5;
+  float mask = oakLeafSprayMask(vUv, vPheno, vein);
+  // Budburst scales leaf rosette cleanly from tiny spring shoots to full summer sprays
+  float thresh = mix(0.72, 0.36, clamp(vAlive, 0.0, 1.0));
+  if (mask < thresh) discard;
+
+  vec3 albedo = vColor * (0.82 + 0.34 * vein);
+
+  // Living Annual Color Evolution (Spring tender lime -> Summer deep emerald -> Autumn gold/russet -> Winter dry bronze)
+  float springTint = 1.0 - smoothstep(0.10, 0.28, uSeason);
+  albedo = mix(albedo, vec3(0.28, 0.56, 0.10) * (0.78 + 0.38 * vein), springTint * 0.78);
+
+  float autStart = 0.48 + (1.0 - vPheno) * 0.12;
+  float autProg  = smoothstep(autStart, autStart + 0.16, uSeason);
+  vec3 goldCol   = vec3(0.76, 0.52, 0.08);
+  vec3 russetCol = vec3(0.54, 0.21, 0.05);
+  vec3 dryBronze = vec3(0.34, 0.19, 0.08);
+  vec3 autCol = mix(goldCol, russetCol, smoothstep(0.25, 0.85, autProg));
+  autCol = mix(autCol, dryBronze, smoothstep(0.76, 0.90, uSeason));
+  albedo = mix(albedo, autCol * (0.72 + 0.46 * vAo), autProg * 0.94);
+
+  // Rain wetness + Snow dusting on upper canopy shelves
+  albedo *= mix(1.0, 0.76, uWet * 0.50);
+  vec3 N = normalize(vNormal);
+  float snowCoat = uSnow * smoothstep(0.28, 0.76, N.y) * (0.65 + 0.35 * vein);
+  albedo = mix(albedo, vec3(0.88, 0.93, 0.98), snowCoat * 0.84);
+
+  // Physically Grounded Sun + Sky Hemisphere + Translucent Backlit Leaf Glow!
+  vec3 L = normalize(uSunDir);
+  vec3 V = normalize(uCamPos - vWorldPos);
+  float ndl = max(dot(N, L), 0.0);
+  float wrapNdl = clamp((dot(N, L) + 0.34) / 1.34, 0.0, 1.0);
+  float sss = pow(clamp(dot(-L, V), 0.0, 1.0), 3.0) * (0.28 + 0.58 * vAo) * max(L.y + 0.2, 0.0);
+
+  vec3 H = normalize(L + V);
+  float spec = pow(max(dot(N, H), 0.0), mix(24.0, 80.0, uWet)) * (0.04 + 0.32 * uWet);
+
+  vec3 hemi = mix(vec3(0.05, 0.09, 0.04), uSkyCol, N.y * 0.5 + 0.5) * 0.50;
+  vec3 direct = uSunCol * (ndl * 0.92 + wrapNdl * 0.24);
+  vec3 lit = albedo * (hemi + direct) * vAo
+           + albedo * vec3(1.45, 1.25, 0.45) * sss * uSunCol
+           + uSunCol * spec * vAo;
+
+  lit = lit / (lit + vec3(0.76));
+  vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
+
+  // ULTRA-CONDENSED PIXEL-LEVEL PURE-ASCII MATRIX (exact Sky & Ground engine!)
+  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth, 0.24 + vein * 0.42, uAtlas, uGlyphCount);
+  outColor = vec4(srgb, 1.0);
+}
+`;
+
+// --- 5. Pure-ASCII Atmospheric Weather Particles (Autumn Falling Leaves / Rain / Snow) ---
 const PARTICLE_VS = `#version 300 es
 precision highp float;
-layout(location = 0) in vec4 aSeed; // x=px, y=py, z=pz, w=phase
-
+layout(location = 0) in vec4 aSeed;
 uniform mat4 uViewProj;
 uniform float uProjScale;
 uniform float uTime;
 uniform float uMode; // 0=none, 1=autumn leaves, 2=rain, 3=snow
 uniform float uWind;
-
 out vec3 vColor;
 out float vGlyphId;
 out float vActive;
@@ -1032,31 +1219,28 @@ void main() {
   float ph = aSeed.w;
 
   if (uMode > 1.5 && uMode < 2.5) {
-    // Rain streaks
     float t = fract(ph + uTime * 1.35);
     p.y = mix(22.0, 0.0, t);
     p.x += t * (1.8 + uWind * 4.5);
-    vColor = vec3(0.68, 0.78, 0.90);
-    vGlyphId = 11.0; // '/'
-    gl_PointSize = clamp((0.18 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 1.0), 3.0, 12.0);
+    vColor = vec3(0.70, 0.80, 0.92);
+    vGlyphId = 5.0; // 'i'
+    gl_PointSize = clamp((0.14 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 1.0), 2.5, 9.0);
   } else if (uMode > 2.5) {
-    // Snowflakes
     float t = fract(ph + uTime * 0.14);
     p.y = mix(20.0, 0.0, t);
     p.x += sin(uTime * 1.2 + ph * 18.0) * 1.4 + t * uWind * 3.0;
     p.z += cos(uTime * 1.0 + ph * 14.0) * 1.2;
     vColor = vec3(0.92, 0.96, 1.00);
-    vGlyphId = 10.0; // '*'
-    gl_PointSize = clamp((0.16 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 1.0), 3.0, 11.0);
+    vGlyphId = 3.0; // ':'
+    gl_PointSize = clamp((0.13 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 1.0), 2.5, 8.0);
   } else {
-    // Spiraling Autumn Oak Leaves detaching from the crown!
     float t = fract(ph + uTime * (0.09 + uWind * 0.07));
     p.y = mix(11.5, 0.08, t);
     p.x += sin(uTime * 1.8 + ph * 22.0) * 1.2 + t * (1.2 + uWind * 5.2);
     p.z += cos(uTime * 1.5 + ph * 19.0) * 1.0 + t * uWind * 1.8;
     vColor = mix(vec3(0.86, 0.56, 0.12), vec3(0.66, 0.24, 0.07), fract(ph * 7.3));
-    vGlyphId = (fract(ph * 3.7) < 0.5) ? 7.0 : 2.0; // ~ or ,
-    gl_PointSize = clamp((0.20 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 1.0), 3.5, 14.0);
+    vGlyphId = 2.0; // ','
+    gl_PointSize = clamp((0.16 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 1.0), 3.0, 10.0);
   }
 
   gl_Position = uViewProj * vec4(p, 1.0);
@@ -1081,12 +1265,12 @@ void main() {
   float u = (g + mix(0.08, 0.92, gl_PointCoord.x)) / uGlyphCount;
   float v = mix(0.08, 0.92, gl_PointCoord.y);
   float stroke = texture(uAtlas, vec2(u, v)).r;
-  if (stroke < 0.22) discard;
-  outColor = vec4(vColor, stroke * 0.92);
+  if (stroke < 0.25) discard;
+  outColor = vec4(vColor, stroke * 0.90);
 }
 `;
 
-// --- Matrix & GL Helpers ---
+// --- Matrix & WebGL2 Helpers ---
 function perspectiveMat4(fovRad: number, aspect: number, near: number, far: number): Float32Array {
   const f = 1.0 / Math.tan(fovRad * 0.5);
   const nf = 1.0 / (near - far);
@@ -1176,10 +1360,10 @@ function compileProgram(gl: WebGL2RenderingContext, vsSrc: string, fsSrc: string
   return prog;
 }
 
-function buildOakAsciiAtlas(gl: WebGL2RenderingContext): WebGLTexture {
-  const cellW = 36;
-  const cellH = 36;
-  const count = OAK_GLYPHS.length;
+function buildPixelAsciiAtlas(gl: WebGL2RenderingContext): WebGLTexture {
+  const cellW = 32;
+  const cellH = 44;
+  const count = PIXEL_ASCII_GLYPHS.length;
   const canvas = document.createElement('canvas');
   canvas.width = cellW * count;
   canvas.height = cellH;
@@ -1188,11 +1372,11 @@ function buildOakAsciiAtlas(gl: WebGL2RenderingContext): WebGLTexture {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = '#fff';
-  ctx.font = '900 34px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
+  ctx.font = '800 34px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   for (let i = 0; i < count; i++) {
-    ctx.fillText(OAK_GLYPHS[i], i * cellW + cellW * 0.5, cellH * 0.54);
+    ctx.fillText(PIXEL_ASCII_GLYPHS[i], i * cellW + cellW * 0.5, cellH * 0.54);
   }
   const tex = gl.createTexture();
   if (!tex) throw new Error('Failed to create atlas');
@@ -1213,25 +1397,35 @@ export class EnglishOakLab {
 
   private skyProg: WebGLProgram;
   private groundProg: WebGLProgram;
-  private oakProg: WebGLProgram;
+  private woodProg: WebGLProgram;
+  private leafProg: WebGLProgram;
   private partProg: WebGLProgram;
   private atlas: WebGLTexture;
 
   private skyVao: WebGLVertexArrayObject;
   private groundVao: WebGLVertexArrayObject;
   private groundVbo: WebGLBuffer;
-  private oakVao: WebGLVertexArrayObject;
-  private oakVbo: WebGLBuffer;
+
+  private woodVao: WebGLVertexArrayObject;
+  private woodVbo: WebGLBuffer;
+  private woodIbo: WebGLBuffer;
+  private woodIndexCount = 0;
+
+  private leafVao: WebGLVertexArrayObject;
+  private leafVbo: WebGLBuffer;
+  private leafIbo: WebGLBuffer;
+  private leafIndexCount = 0;
+
   private partVao: WebGLVertexArrayObject;
   private partVbo: WebGLBuffer;
   private partCount = 900;
 
-  private oak: GeneratedOakCloud;
+  private oak: GeneratedOakGeometry;
 
   private orbitYaw = 0.42;
-  private orbitPitch = 0.14;
-  private orbitDist = 24.5;
-  private orbitTarget: [number, number, number] = [0, 6.4, 0];
+  private orbitPitch = 0.12;
+  private orbitDist = 24.0;
+  private orbitTarget: [number, number, number] = [0, 6.2, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1245,13 +1439,15 @@ export class EnglishOakLab {
   public state: OakLabState = {
     seed: 202612,
     age: 'mature',
-    seasonPhase: 0.38, // Lush full summer emerald by default!
+    seasonPhase: 0.38,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
     camPreset: 'hero',
+    asciiMode: 'pixel',
     bareSkeleton: false,
-    pointCount: 0,
+    woodTris: 0,
+    leafQuads: 0,
     branchCount: 0,
     fps: 60,
   };
@@ -1265,39 +1461,45 @@ export class EnglishOakLab {
 
     this.skyProg = compileProgram(gl, SKY_VS, SKY_FS);
     this.groundProg = compileProgram(gl, GROUND_VS, GROUND_FS);
-    this.oakProg = compileProgram(gl, OAK_VS, OAK_FS);
+    this.woodProg = compileProgram(gl, WOOD_VS, WOOD_FS);
+    this.leafProg = compileProgram(gl, LEAF_VS, LEAF_FS);
     this.partProg = compileProgram(gl, PARTICLE_VS, PARTICLE_FS);
-    this.atlas = buildOakAsciiAtlas(gl);
+    this.atlas = buildPixelAsciiAtlas(gl);
 
-    const skyVao = gl.createVertexArray();
-    const gVao = gl.createVertexArray();
-    const gVbo = gl.createBuffer();
-    const oVao = gl.createVertexArray();
-    const oVbo = gl.createBuffer();
-    const pVao = gl.createVertexArray();
-    const pVbo = gl.createBuffer();
-    if (!skyVao || !gVao || !gVbo || !oVao || !oVbo || !pVao || !pVbo) {
-      throw new Error('Failed to create WebGL2 buffers');
-    }
-    this.skyVao = skyVao;
-    this.groundVao = gVao;
-    this.groundVbo = gVbo;
-    this.oakVao = oVao;
-    this.oakVbo = oVbo;
-    this.partVao = pVao;
-    this.partVbo = pVbo;
+    const mkVao = () => {
+      const v = gl.createVertexArray();
+      if (!v) throw new Error('VAO failed');
+      return v;
+    };
+    const mkBuf = () => {
+      const b = gl.createBuffer();
+      if (!b) throw new Error('Buffer failed');
+      return b;
+    };
+
+    this.skyVao = mkVao();
+    this.groundVao = mkVao();
+    this.groundVbo = mkBuf();
+    this.woodVao = mkVao();
+    this.woodVbo = mkBuf();
+    this.woodIbo = mkBuf();
+    this.leafVao = mkVao();
+    this.leafVbo = mkBuf();
+    this.leafIbo = mkBuf();
+    this.partVao = mkVao();
+    this.partVbo = mkBuf();
 
     this.initGroundMesh();
     this.initParticles();
-    this.oak = generateEnglishOak(this.state.seed, this.state.age);
-    this.uploadOakMesh();
+    this.oak = generateEnglishOakGeometry(this.state.seed, this.state.age);
+    this.uploadOakGeometry();
     this.setCamPreset('hero');
     this.bindControls();
   }
 
   private initGroundMesh(): void {
     const gl = this.gl;
-    const s = 38.0;
+    const s = 40.0;
     const verts = new Float32Array([
       -s, 0, -s,   s, 0, -s,   s, 0,  s,
       -s, 0, -s,   s, 0,  s,  -s, 0,  s,
@@ -1330,26 +1532,55 @@ export class EnglishOakLab {
     gl.bindVertexArray(null);
   }
 
-  private uploadOakMesh(): void {
+  private uploadOakGeometry(): void {
     const gl = this.gl;
-    const strideBytes = OAK_FLOAT_STRIDE * 4;
-    gl.bindVertexArray(this.oakVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.oakVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, this.oak.data, gl.STATIC_DRAW);
 
+    // 1. Wood Mesh
+    this.woodIndexCount = this.oak.woodIndices.length;
+    const wStride = WOOD_FLOAT_STRIDE * 4;
+    gl.bindVertexArray(this.woodVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.woodVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, this.oak.woodVerts, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, strideBytes, 0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, wStride, 0);
     gl.enableVertexAttribArray(1);
-    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, strideBytes, 12);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, wStride, 12);
     gl.enableVertexAttribArray(2);
-    gl.vertexAttribPointer(2, 3, gl.FLOAT, false, strideBytes, 24);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, wStride, 24);
     gl.enableVertexAttribArray(3);
-    gl.vertexAttribPointer(3, 4, gl.FLOAT, false, strideBytes, 36);
+    gl.vertexAttribPointer(3, 1, gl.FLOAT, false, wStride, 32);
     gl.enableVertexAttribArray(4);
-    gl.vertexAttribPointer(4, 2, gl.FLOAT, false, strideBytes, 52);
+    gl.vertexAttribPointer(4, 1, gl.FLOAT, false, wStride, 36);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.woodIbo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.oak.woodIndices, gl.STATIC_DRAW);
+
+    // 2. Scalloped Leaf Spray Quads
+    this.leafIndexCount = this.oak.leafIndices.length;
+    const lStride = LEAF_FLOAT_STRIDE * 4;
+    gl.bindVertexArray(this.leafVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.leafVbo);
+    gl.bufferData(gl.ARRAY_BUFFER, this.oak.leafVerts, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, lStride, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 3, gl.FLOAT, false, lStride, 12);
+    gl.enableVertexAttribArray(2);
+    gl.vertexAttribPointer(2, 2, gl.FLOAT, false, lStride, 24);
+    gl.enableVertexAttribArray(3);
+    gl.vertexAttribPointer(3, 3, gl.FLOAT, false, lStride, 32);
+    gl.enableVertexAttribArray(4);
+    gl.vertexAttribPointer(4, 1, gl.FLOAT, false, lStride, 44);
+    gl.enableVertexAttribArray(5);
+    gl.vertexAttribPointer(5, 1, gl.FLOAT, false, lStride, 48);
+    gl.enableVertexAttribArray(6);
+    gl.vertexAttribPointer(6, 1, gl.FLOAT, false, lStride, 52);
+    gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, this.leafIbo);
+    gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, this.oak.leafIndices, gl.STATIC_DRAW);
+
     gl.bindVertexArray(null);
 
-    this.state.pointCount = this.oak.pointCount;
+    this.state.woodTris = Math.round(this.woodIndexCount / 3);
+    this.state.leafQuads = Math.round(this.leafIndexCount / 6);
     this.state.branchCount = this.oak.branchCount;
     this.onUpdate?.(this.state);
   }
@@ -1357,14 +1588,13 @@ export class EnglishOakLab {
   public regenerate(newSeed?: number, newAge?: OakAgeStage): void {
     if (typeof newSeed === 'number') this.state.seed = newSeed;
     if (newAge) this.state.age = newAge;
-    this.oak = generateEnglishOak(this.state.seed, this.state.age);
-    this.uploadOakMesh();
+    this.oak = generateEnglishOakGeometry(this.state.seed, this.state.age);
+    this.uploadOakGeometry();
     this.setCamPreset(this.state.camPreset);
   }
 
   public shuffleDNA(): void {
-    const nextSeed = Math.floor(Math.random() * 900000 + 100000);
-    this.regenerate(nextSeed, this.state.age);
+    this.regenerate(Math.floor(Math.random() * 900000 + 100000), this.state.age);
   }
 
   public setAge(age: OakAgeStage): void {
@@ -1392,6 +1622,11 @@ export class EnglishOakLab {
     this.onUpdate?.(this.state);
   }
 
+  public setAsciiMode(mode: OakAsciiMode): void {
+    this.state.asciiMode = mode;
+    this.onUpdate?.(this.state);
+  }
+
   public toggleBareSkeleton(): void {
     this.state.bareSkeleton = !this.state.bareSkeleton;
     this.onUpdate?.(this.state);
@@ -1402,28 +1637,25 @@ export class EnglishOakLab {
     const h = this.oak.maxY;
     const r = this.oak.crownRadius;
     if (preset === 'hero') {
-      this.orbitTarget = [0, h * 0.46, 0];
+      this.orbitTarget = [0, h * 0.44, 0];
       this.orbitYaw = 0.42;
-      this.orbitPitch = 0.10;
-      this.orbitDist = Math.max(11.0, Math.max(h * 1.45, r * 2.45));
+      this.orbitPitch = 0.08;
+      this.orbitDist = Math.max(12.0, Math.max(h * 1.45, r * 2.55));
     } else if (preset === 'under') {
-      // Looking up into the gnarled boughs & sunlit oak crown (like 8651.jpg & 8657.jpg!)
-      this.orbitTarget = [0, this.oak.genome.crownBreakY + 2.4, 0];
+      this.orbitTarget = [0, this.oak.genome.crownBreakY + 2.0, 0];
       this.orbitYaw = 0.85;
-      this.orbitPitch = -0.34;
-      this.orbitDist = Math.max(5.5, r * 0.95);
+      this.orbitPitch = -0.32;
+      this.orbitDist = Math.max(6.0, r * 0.92);
     } else if (preset === 'bark') {
-      // Close-up of fluted buttress root flares, bark fissures & moss
-      this.orbitTarget = [0, this.oak.genome.crownBreakY * 0.62, 0];
+      this.orbitTarget = [0, this.oak.genome.crownBreakY * 0.58, 0];
       this.orbitYaw = 0.25;
       this.orbitPitch = 0.04;
-      this.orbitDist = Math.max(3.6, this.oak.genome.trunkRadius * 6.8);
+      this.orbitDist = Math.max(3.6, this.oak.genome.trunkRadius * 6.5);
     } else {
-      // Overhead crown canopy silhouette
-      this.orbitTarget = [0, h * 0.55, 0];
+      this.orbitTarget = [0, h * 0.50, 0];
       this.orbitYaw = 0.35;
-      this.orbitPitch = 1.28;
-      this.orbitDist = Math.max(12.0, r * 2.55);
+      this.orbitPitch = 1.30;
+      this.orbitDist = Math.max(14.0, r * 2.65);
     }
     this.onUpdate?.(this.state);
   }
@@ -1451,7 +1683,7 @@ export class EnglishOakLab {
         const pts = Array.from(this.pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (this.lastPinchDist > 1) {
-          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 2.4, 48.0);
+          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 2.4, 56.0);
         }
         this.lastPinchDist = dist;
         return;
@@ -1472,7 +1704,7 @@ export class EnglishOakLab {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 2.4, 48.0);
+        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 2.4, 56.0);
       },
       { passive: false }
     );
@@ -1507,13 +1739,7 @@ export class EnglishOakLab {
     cancelAnimationFrame(this.rafId);
   }
 
-  private getLighting(): {
-    sunDir: [number, number, number];
-    sunCol: [number, number, number];
-    skyCol: [number, number, number];
-    zenithCol: [number, number, number];
-    horizonCol: [number, number, number];
-  } {
+  private getLighting() {
     const storm = this.state.weather === 'storm' ? 0.85 : this.state.weather === 'rain' ? 0.55 : this.state.weather === 'snow' ? 0.45 : 0.0;
     let sunDir: [number, number, number] = [0.58, 0.72, 0.38];
     let sunCol: [number, number, number] = [1.55, 1.48, 1.32];
@@ -1584,15 +1810,28 @@ export class EnglishOakLab {
     const snow = this.state.weather === 'snow' ? 0.92 : 0.0;
     const storm = this.state.weather === 'storm' ? 0.88 : this.state.weather === 'rain' ? 0.58 : this.state.weather === 'snow' ? 0.42 : 0.0;
 
+    // Ultra-condensed pixel-level ASCII cell sizing!
+    const cellW = this.state.asciiMode === 'ultra' ? 2.2 : this.state.asciiMode === 'pixel' ? 2.8 : 4.8;
+    const cellH = this.state.asciiMode === 'ultra' ? 3.0 : this.state.asciiMode === 'pixel' ? 3.8 : 6.4;
+    const asciiDepth = this.state.asciiMode === 'ultra' ? 0.34 : this.state.asciiMode === 'pixel' ? 0.40 : 0.52;
+
     gl.viewport(0, 0, w, h);
     gl.clearColor(0.03, 0.04, 0.07, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // 1. Atmospheric Sky Dome
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindTexture(gl.TEXTURE_2D, this.atlas);
+
+    // 1. Pixel-Level Pure-ASCII Atmospheric Sky Dome
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(false);
     gl.disable(gl.BLEND);
     gl.useProgram(this.skyProg);
+    gl.uniform2f(gl.getUniformLocation(this.skyProg, 'uRes'), w, h);
+    gl.uniform2f(gl.getUniformLocation(this.skyProg, 'uCellPx'), cellW, cellH);
+    gl.uniform1f(gl.getUniformLocation(this.skyProg, 'uAsciiDepth'), asciiDepth);
+    gl.uniform1i(gl.getUniformLocation(this.skyProg, 'uAtlas'), 0);
+    gl.uniform1f(gl.getUniformLocation(this.skyProg, 'uGlyphCount'), PIXEL_ASCII_GLYPHS.length);
     gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uCamRight'), cam.right);
     gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uCamUp'), cam.up);
     gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uCamFwd'), cam.fwd);
@@ -1610,14 +1849,17 @@ export class EnglishOakLab {
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
-    gl.activeTexture(gl.TEXTURE0);
-    gl.bindTexture(gl.TEXTURE_2D, this.atlas);
 
-    // 2. Grounded Emerald Meadow Turf Disc with Soft Cast Oak Shadow
+    // 2. Grounded Emerald Meadow Turf Disc
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.groundProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.groundProg, 'uViewProj'), false, vp);
+    gl.uniform2f(gl.getUniformLocation(this.groundProg, 'uRes'), w, h);
+    gl.uniform2f(gl.getUniformLocation(this.groundProg, 'uCellPx'), cellW, cellH);
+    gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uAsciiDepth'), asciiDepth);
+    gl.uniform1i(gl.getUniformLocation(this.groundProg, 'uAtlas'), 0);
+    gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uGlyphCount'), PIXEL_ASCII_GLYPHS.length);
     gl.uniform3fv(gl.getUniformLocation(this.groundProg, 'uCamPos'), eye);
     gl.uniform3fv(gl.getUniformLocation(this.groundProg, 'uSunDir'), light.sunDir);
     gl.uniform3fv(gl.getUniformLocation(this.groundProg, 'uSunCol'), light.sunCol);
@@ -1627,33 +1869,57 @@ export class EnglishOakLab {
     gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uWet'), wet);
     gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uSnow'), snow);
     gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uCrownRadius'), this.oak.crownRadius);
-    gl.uniform2f(gl.getUniformLocation(this.groundProg, 'uRes'), w, h);
-    gl.uniform1i(gl.getUniformLocation(this.groundProg, 'uAtlas'), 0);
-    gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uGlyphCount'), OAK_GLYPHS.length);
     gl.bindVertexArray(this.groundVao);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-    // 3. Ultra-Dense Compact 3D Pure-ASCII English Oak
+    // 3. Sculpted 3D English Oak Wood Skeleton (Roots + Trunk + Wide Gnarled Boughs + Twigs)
     gl.disable(gl.BLEND);
-    gl.useProgram(this.oakProg);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.oakProg, 'uViewProj'), false, vp);
-    gl.uniform3fv(gl.getUniformLocation(this.oakProg, 'uCamPos'), eye);
-    gl.uniform1f(gl.getUniformLocation(this.oakProg, 'uProjScale'), projScale);
-    gl.uniform1f(gl.getUniformLocation(this.oakProg, 'uTime'), elapsed);
-    gl.uniform1f(gl.getUniformLocation(this.oakProg, 'uSeason'), this.state.seasonPhase);
-    gl.uniform1f(gl.getUniformLocation(this.oakProg, 'uWind'), wind);
-    gl.uniform1f(gl.getUniformLocation(this.oakProg, 'uWet'), wet);
-    gl.uniform1f(gl.getUniformLocation(this.oakProg, 'uSnow'), snow);
-    gl.uniform1f(gl.getUniformLocation(this.oakProg, 'uBareMode'), this.state.bareSkeleton ? 1.0 : 0.0);
-    gl.uniform3fv(gl.getUniformLocation(this.oakProg, 'uSunDir'), light.sunDir);
-    gl.uniform3fv(gl.getUniformLocation(this.oakProg, 'uSunCol'), light.sunCol);
-    gl.uniform3fv(gl.getUniformLocation(this.oakProg, 'uSkyCol'), light.skyCol);
-    gl.uniform1i(gl.getUniformLocation(this.oakProg, 'uAtlas'), 0);
-    gl.uniform1f(gl.getUniformLocation(this.oakProg, 'uGlyphCount'), OAK_GLYPHS.length);
-    gl.bindVertexArray(this.oakVao);
-    gl.drawArrays(gl.POINTS, 0, this.oak.pointCount);
+    gl.disable(gl.CULL_FACE);
+    gl.useProgram(this.woodProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.woodProg, 'uViewProj'), false, vp);
+    gl.uniform2f(gl.getUniformLocation(this.woodProg, 'uRes'), w, h);
+    gl.uniform2f(gl.getUniformLocation(this.woodProg, 'uCellPx'), cellW, cellH);
+    gl.uniform1f(gl.getUniformLocation(this.woodProg, 'uAsciiDepth'), asciiDepth);
+    gl.uniform1i(gl.getUniformLocation(this.woodProg, 'uAtlas'), 0);
+    gl.uniform1f(gl.getUniformLocation(this.woodProg, 'uGlyphCount'), PIXEL_ASCII_GLYPHS.length);
+    gl.uniform3fv(gl.getUniformLocation(this.woodProg, 'uCamPos'), eye);
+    gl.uniform3fv(gl.getUniformLocation(this.woodProg, 'uSunDir'), light.sunDir);
+    gl.uniform3fv(gl.getUniformLocation(this.woodProg, 'uSunCol'), light.sunCol);
+    gl.uniform3fv(gl.getUniformLocation(this.woodProg, 'uSkyCol'), light.skyCol);
+    gl.uniform1f(gl.getUniformLocation(this.woodProg, 'uTime'), elapsed);
+    gl.uniform1f(gl.getUniformLocation(this.woodProg, 'uWind'), wind);
+    gl.uniform1f(gl.getUniformLocation(this.woodProg, 'uWet'), wet);
+    gl.uniform1f(gl.getUniformLocation(this.woodProg, 'uSnow'), snow);
+    gl.uniform1f(gl.getUniformLocation(this.woodProg, 'uMossAmt'), this.oak.genome.mossAmount);
+    gl.uniform1f(gl.getUniformLocation(this.woodProg, 'uLichenAmt'), this.oak.genome.lichenAmount);
+    gl.uniform1f(gl.getUniformLocation(this.woodProg, 'uCrownBreakY'), this.oak.genome.crownBreakY);
+    gl.bindVertexArray(this.woodVao);
+    gl.drawElements(gl.TRIANGLES, this.woodIndexCount, gl.UNSIGNED_INT, 0);
 
-    // 4. Living Atmospheric Pure-ASCII Particles (Falling Autumn Leaves / Rain / Snow)
+    // 4. Dense Billowing 3D Scalloped Oak-Leaf Spray Clouds (Pixel-Level Pure-ASCII!)
+    if (!this.state.bareSkeleton) {
+      gl.useProgram(this.leafProg);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.leafProg, 'uViewProj'), false, vp);
+      gl.uniform2f(gl.getUniformLocation(this.leafProg, 'uRes'), w, h);
+      gl.uniform2f(gl.getUniformLocation(this.leafProg, 'uCellPx'), cellW, cellH);
+      gl.uniform1f(gl.getUniformLocation(this.leafProg, 'uAsciiDepth'), asciiDepth);
+      gl.uniform1i(gl.getUniformLocation(this.leafProg, 'uAtlas'), 0);
+      gl.uniform1f(gl.getUniformLocation(this.leafProg, 'uGlyphCount'), PIXEL_ASCII_GLYPHS.length);
+      gl.uniform3fv(gl.getUniformLocation(this.leafProg, 'uCamPos'), eye);
+      gl.uniform3fv(gl.getUniformLocation(this.leafProg, 'uSunDir'), light.sunDir);
+      gl.uniform3fv(gl.getUniformLocation(this.leafProg, 'uSunCol'), light.sunCol);
+      gl.uniform3fv(gl.getUniformLocation(this.leafProg, 'uSkyCol'), light.skyCol);
+      gl.uniform1f(gl.getUniformLocation(this.leafProg, 'uTime'), elapsed);
+      gl.uniform1f(gl.getUniformLocation(this.leafProg, 'uSeason'), this.state.seasonPhase);
+      gl.uniform1f(gl.getUniformLocation(this.leafProg, 'uWind'), wind);
+      gl.uniform1f(gl.getUniformLocation(this.leafProg, 'uWet'), wet);
+      gl.uniform1f(gl.getUniformLocation(this.leafProg, 'uSnow'), snow);
+      gl.uniform1f(gl.getUniformLocation(this.leafProg, 'uBareMode'), 0.0);
+      gl.bindVertexArray(this.leafVao);
+      gl.drawElements(gl.TRIANGLES, this.leafIndexCount, gl.UNSIGNED_INT, 0);
+    }
+
+    // 5. Living Atmospheric Pure-ASCII Particles (Falling Autumn Leaves / Rain / Snow)
     let pMode = 0.0;
     if (this.state.weather === 'rain' || this.state.weather === 'storm') pMode = 2.0;
     else if (this.state.weather === 'snow') pMode = 3.0;
@@ -1670,7 +1936,7 @@ export class EnglishOakLab {
       gl.uniform1f(gl.getUniformLocation(this.partProg, 'uMode'), pMode);
       gl.uniform1f(gl.getUniformLocation(this.partProg, 'uWind'), wind);
       gl.uniform1i(gl.getUniformLocation(this.partProg, 'uAtlas'), 0);
-      gl.uniform1f(gl.getUniformLocation(this.partProg, 'uGlyphCount'), OAK_GLYPHS.length);
+      gl.uniform1f(gl.getUniformLocation(this.partProg, 'uGlyphCount'), PIXEL_ASCII_GLYPHS.length);
       gl.bindVertexArray(this.partVao);
       gl.drawArrays(gl.POINTS, 0, this.partCount);
       gl.depthMask(true);

@@ -1,6 +1,7 @@
 import {
   EnglishOakLab,
   type OakAgeStage,
+  type OakAsciiMode,
   type OakCamPreset,
   type OakTimePreset,
   type OakWeather,
@@ -13,6 +14,7 @@ if (!canvas) throw new Error('Missing #skyCanvas');
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
 const dnaBtn = document.querySelector<HTMLButtonElement>('#dnaBtn');
 const ageBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-age]'));
+const asciiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-ascii]'));
 const cycleBtn = document.querySelector<HTMLButtonElement>('#cycleBtn');
 const seasonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-season]'));
 const weatherBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-weather]'));
@@ -29,14 +31,11 @@ function seasonName(phase: number): string {
 
 const lab = new EnglishOakLab(canvas, (s) => {
   if (statusChip) {
-    const kPts = Math.round(s.pointCount / 1000);
-    statusChip.textContent = `OAK · ${s.age.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${kPts}K · ${s.fps}`;
+    statusChip.textContent = `OAK · ${s.age.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
-dnaBtn?.addEventListener('click', () => {
-  lab.shuffleDNA();
-});
+dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 ageBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -46,12 +45,18 @@ ageBtns.forEach((btn) => {
   });
 });
 
+asciiBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const mode = (btn.dataset.ascii as OakAsciiMode) || 'pixel';
+    lab.setAsciiMode(mode);
+    asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
 cycleBtn?.addEventListener('click', () => {
   lab.toggleAutoCycle();
   cycleBtn.classList.toggle('active', lab.state.autoCycle);
-  if (lab.state.autoCycle) {
-    seasonBtns.forEach((b) => b.classList.remove('active'));
-  }
+  if (lab.state.autoCycle) seasonBtns.forEach((b) => b.classList.remove('active'));
 });
 
 seasonBtns.forEach((btn) => {

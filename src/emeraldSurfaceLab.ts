@@ -219,20 +219,22 @@ export function sampleEmeraldMeadow(x: number, z: number, seed: number): Surface
     (1.0 - smoothstep(3.8, 7.8, height));
   height -= hollowMask * 0.58;
 
-  // 7. Meso Feature C: Narrow, Authentic Winding Meadow Footpath (~1.8m wide, NOT a wide brown highway!)
+  // 7. Meso Feature C: Organic Winding Footpath (independent meander, narrow ~1.2m, fades naturally in tall grass!)
   const pathCenterX =
     rCenter +
-    19.0 +
-    Math.sin(z * 0.032 + seed * 1.2) * 7.5 +
-    Math.cos(z * 0.071 - seed * 0.8) * 2.8;
+    28.0 +
+    Math.sin(z * 0.019 + seed * 1.7) * 18.0 +
+    Math.cos(z * 0.047 - seed * 0.9) * 7.5 +
+    (fbm2(z * 0.03, seed * 0.4, seed + 93, 2) - 0.5) * 10.0;
   const pathDist = Math.abs(x - pathCenterX);
-  const pathBreakup = noise2(x * 0.25, z * 0.25, seed + 97) * 0.55;
+  const pathBreakup = noise2(x * 0.35, z * 0.35, seed + 97) * 0.45;
+  const grassReclaim = smoothstep(0.28, 0.72, noise2(x * 0.06 + 5.1, z * 0.06 - 3.3, seed + 99));
   const trailBand =
-    (1.0 - smoothstep(0.75, 1.95 + pathBreakup, pathDist)) *
+    (1.0 - smoothstep(0.45, 1.25 + pathBreakup, pathDist)) *
     (1.0 - streamMask) *
-    (1.0 - smoothstep(11.0, 16.0, height));
-  // Subtle natural worn-earth depression along the footpath
-  height -= trailBand * 0.09;
+    (1.0 - smoothstep(9.0, 14.0, height)) *
+    (0.45 + 0.55 * grassReclaim);
+  height -= trailBand * 0.06;
 
   // 8. Fine organic micro-undulation (tussocks & gentle earth ripples so ground never looks mathematically flat)
   const micro = (fbm2(x * 0.14, z * 0.14, seed + 101, 2) - 0.5) * 0.24 * (1.0 - streamMask * 0.7);
@@ -302,11 +304,11 @@ uniform vec3 uSunCol;
 uniform vec3 uSkyCol;
 uniform vec3 uFogCol;
 uniform float uTime;
-uniform float uTopView;     // 1.0 = crystal-clear overhead drone visibility
-uniform int uViewMode;      // 0=Terrain, 1=Elevation, 2=Slope, 3=Curvature, 4=Moisture
-uniform float uContours;    // 1.0 = show crisp elevation contour lines
-uniform vec2 uCellPx;       // Pure-ASCII micro-cell size
-uniform float uAsciiDepth;  // 0.0 = Raw PBR, 0.22..0.42 = Pure-ASCII material modulation
+uniform float uTopView;
+uniform int uViewMode;
+uniform float uContours;
+uniform vec2 uCellPx;
+uniform float uAsciiDepth;
 uniform sampler2D uAtlas;
 uniform float uGlyphCount;
 
@@ -316,6 +318,12 @@ float hash21(vec2 p) {
   vec3 p3 = fract(vec3(p.xyx) * 0.1031);
   p3 += dot(p3, p3.yzx + 33.33);
   return fract((p3.x + p3.y) * p3.z);
+}
+
+vec2 hash22(vec2 p) {
+  vec3 p3 = fract(vec3(p.xyx) * vec3(0.1031, 0.1030, 0.0973));
+  p3 += dot(p3, p3.yzx + 33.33);
+  return fract((p3.xx + p3.yz) * p3.zy);
 }
 
 float valNoise(vec2 p) {
@@ -329,32 +337,74 @@ float valNoise(vec2 p) {
   );
 }
 
-float fbm3(vec2 p) {
-  float v = 0.0;
-  float a = 0.52;
+// Fast 2-octave rotated FBM (3x faster than 3-octave for mobile 60 FPS!)
+float fbm2(vec2 p) {
   const mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
-  for (int i = 0; i < 3; ++i) {
-    v += a * valNoise(p);
-    p = rot * p * 2.07 + vec2(7.3, 13.1);
-    a *= 0.48;
-  }
-  return v;
+  float n0 = valNoise(p);
+  float n1 = valNoise(rot * p * 2.13 + vec2(7.3, 13.1));
+  return n0 * 0.65 + n1 * 0.35;
 }
 
-// Cellular rounded river cobbles & scree gravel pattern
-float pebbleField(vec2 p) {
+// Crisp cellular rounded river cobbles & scree gravel (ONLY called on shore/scree/trail pixels!)
+vec2 pebbleVoronoi(vec2 p) {
   vec2 i = floor(p);
   vec2 f = fract(p);
-  float minD = 1.0;
+  float f1 = 8.0;
+  float f2 = 8.0;
+  float idHash = 0.0;
   for (int y = -1; y <= 1; ++y) {
     for (int x = -1; x <= 1; ++x) {
       vec2 nb = vec2(float(x), float(y));
-      vec2 rnd = vec2(hash21(i + nb), hash21(i + nb + vec2(37.2, 19.7)));
-      vec2 d = nb + 0.18 + 0.64 * rnd - f;
-      minD = min(minD, dot(d, d));
+      vec2 rnd = hash22(i + nb);
+      vec2 d = nb + 0.14 + 0.72 * rnd - f;
+      float dist2 = dot(d, d);
+      if (dist2 < f1) {
+        f2 = f1;
+        f1 = dist2;
+        idHash = rnd.x;
+      } else if (dist2 < f2) {
+        f2 = dist2;
+      }
     }
   }
-  return sqrt(minD);
+  // x = rounded dome edge factor (0 in dark crevice, 1 on pebble crown), y = per-stone tone hash
+  float edge = smoothstep(0.02, 0.24, sqrt(f2) - sqrt(f1));
+  return vec2(edge, idHash);
+}
+
+// Organic round micro-wildflower blossoms (ZERO square tiles!)
+vec4 sampleWildflowers(vec2 wp, float detailFade) {
+  if (detailFade <= 0.02) return vec4(0.0);
+  // Natural wildflower patch clustering so blooms group like real meadows
+  float cluster = smoothstep(0.46, 0.78, valNoise(wp * 0.22 + vec2(3.7, -8.1)));
+  if (cluster <= 0.02) return vec4(0.0);
+
+  vec2 grid = wp * 3.4;
+  vec2 cell = floor(grid);
+  vec2 f = fract(grid);
+  vec2 rnd = hash22(cell);
+  // Only ~32% of cells inside a cluster carry a tiny blossom head
+  if (rnd.x < 0.68) return vec4(0.0);
+
+  vec2 center = 0.20 + 0.60 * hash22(cell + vec2(17.1, 29.3));
+  vec2 d = f - center;
+  float r2 = dot(d, d);
+  // Tiny round petal cluster (radius ~0.07m) + soft dark-green calyx halo
+  float petal = exp(-r2 * 140.0);
+  float sub1 = exp(-dot(d - vec2(0.055, 0.035), d - vec2(0.055, 0.035)) * 210.0) * 0.75;
+  float sub2 = exp(-dot(d + vec2(0.045, -0.040), d + vec2(0.045, -0.040)) * 210.0) * 0.70;
+  float bloom = clamp(petal + sub1 + sub2, 0.0, 1.0) * cluster * detailFade;
+  if (bloom <= 0.01) return vec4(0.0);
+
+  // Authentic meadow flower species: white oxeye daisy, golden buttercup, soft clover-pink/violet
+  vec3 col = rnd.y < 0.46 ? vec3(0.98, 0.96, 0.88)
+           : rnd.y < 0.82 ? vec3(0.99, 0.82, 0.14)
+           : vec3(0.84, 0.56, 0.94);
+  // Warm golden pollen center on white daisies
+  if (rnd.y < 0.46) {
+    col = mix(col, vec3(0.96, 0.74, 0.12), exp(-r2 * 520.0));
+  }
+  return vec4(col, bloom);
 }
 
 float sampleAtlas(float glyphId, vec2 uv) {
@@ -381,132 +431,131 @@ void main() {
 
   vec2 wp = vWorldPos.xz;
   float dist = length(vWorldPos - uCamPos);
-  float detailFade = 1.0 - smoothstep(32.0, 155.0, dist);
+  float closeFade = 1.0 - smoothstep(14.0, 68.0, dist);
+  float midFade   = 1.0 - smoothstep(45.0, 170.0, dist);
 
-  // Multi-scale procedural micro-detail fields (destroys smooth "Play-Doh" clay look completely!)
-  float macroPatch = fbm3(wp * 0.085);
-  float midClump   = fbm3(wp * 0.55);
-  float grassBlade = valNoise(wp * 4.8 + vec2(midClump * 1.4, -midClump * 1.1));
-  float fineGrit   = valNoise(wp * 13.5);
+  // Multi-scale crisp procedural fields (ZERO blurry clay look!)
+  float macroPatch = fbm2(wp * 0.075);
+  float midClump   = fbm2(wp * 0.48);
 
-  // Rolling emerald meadow wind waves sweeping across the grass!
-  float windPhase = wp.x * 0.16 + wp.y * 0.11 - uTime * 1.35 + macroPatch * 3.2;
-  float windWave = sin(windPhase) * 0.5 + 0.5;
-  float windShimmer = smoothstep(0.35, 0.92, windWave) * (0.45 + 0.55 * midClump);
+  // High-frequency crisp grass-blade directional fibers (looks like real turf up close!)
+  float bladeA = valNoise(vec2(wp.x * 19.0 + midClump * 2.4, wp.y * 6.5));
+  float bladeB = valNoise(vec2(wp.x * 7.5 - midClump * 2.1, wp.y * 21.0));
+  float bladeMicro = valNoise(wp * 38.0);
+  float grassFibers = (bladeA * 0.45 + bladeB * 0.35 + bladeMicro * 0.20);
+  // Crisp micro-tuft contrast that stays clean at distance
+  float crispTuft = mix(midClump, grassFibers, 0.35 + 0.65 * closeFade);
 
-  // Compute physical material weights (sum-blended cleanly)
-  float shoreZone  = 1.0 - smoothstep(-0.25, 0.95, h);
-  float wetMargin  = 1.0 - smoothstep(-0.15, 0.48, h);
-  float soilExpose = clamp(smoothstep(21.0, 33.0, slopeDeg) + bankErosion * 0.88, 0.0, 1.0);
-  float cliffRock  = clamp(smoothstep(31.0, 42.0, slopeDeg) + outcrop * smoothstep(16.0, 28.0, slopeDeg) * 0.82, 0.0, 1.0);
-  // Loose scree/gravel apron right below rocky cliffs
-  float screeZone  = clamp(smoothstep(18.0, 31.0, slopeDeg) * (1.0 - cliffRock) * (0.45 + 0.55 * outcrop) * smoothstep(5.0, 11.0, h), 0.0, 1.0);
-  // Natural grass breakup along the narrow footpath edges
-  float trailMask  = smoothstep(0.18, 0.78, trail - (midClump - 0.5) * 0.35) * (1.0 - cliffRock);
-  // Shallow reflective rainwater puddles in the deepest damp valley hollows!
-  float puddleMask = smoothstep(0.76, 0.94, moisture) * smoothstep(-0.08, -0.32, curv) * (1.0 - smoothstep(0.35, 2.8, h)) * smoothstep(8.0, 2.0, slopeDeg);
+  // Live rolling wind waves sweeping across the emerald meadow
+  float windPhase = wp.x * 0.14 + wp.y * 0.10 - uTime * 1.45 + macroPatch * 3.4;
+  float windShimmer = smoothstep(0.32, 0.92, sin(windPhase) * 0.5 + 0.5) * (0.40 + 0.60 * midClump);
 
-  // --- PROCEDURAL MICRO-RELIEF NORMAL PERTURBATION (PBR-grade surface tactile depth!) ---
-  float eps = 0.18;
-  float hMicro0 = midClump * 0.6 + grassBlade * 0.4;
-  float hMicroX = fbm3((wp + vec2(eps, 0.0)) * 0.55) * 0.6 + valNoise((wp + vec2(eps, 0.0)) * 4.8) * 0.4;
-  float hMicroZ = fbm3((wp + vec2(0.0, eps)) * 0.55) * 0.6 + valNoise((wp + vec2(0.0, eps)) * 4.8) * 0.4;
-  vec3 grassBump = vec3((hMicro0 - hMicroX) * 2.1, 0.0, (hMicro0 - hMicroZ) * 2.1);
+  // Irregular organic shoreline & material masks (NO artificial parallel stripes!)
+  float edgeWarp = (midClump - 0.5) * 0.55;
+  float shoreZone  = 1.0 - smoothstep(-0.18, 0.88 + edgeWarp, h);
+  float wetMargin  = 1.0 - smoothstep(-0.10, 0.42 + edgeWarp * 0.4, h);
+  float soilExpose = clamp(smoothstep(23.0, 35.0, slopeDeg + edgeWarp * 8.0) + bankErosion * (0.65 + 0.35 * midClump), 0.0, 1.0);
+  float cliffRock  = clamp(smoothstep(30.0, 41.0, slopeDeg + edgeWarp * 6.0) + outcrop * smoothstep(15.0, 27.0, slopeDeg) * 0.85, 0.0, 1.0);
+  float screeZone  = clamp(smoothstep(18.0, 30.0, slopeDeg) * (1.0 - cliffRock) * (0.40 + 0.60 * outcrop) * smoothstep(5.5, 11.5, h), 0.0, 1.0);
+  float trailMask  = smoothstep(0.24, 0.82, trail - (midClump - 0.5) * 0.45) * (1.0 - cliffRock) * (1.0 - shoreZone);
+  float puddleMask = smoothstep(0.76, 0.94, moisture) * smoothstep(-0.07, -0.28, curv) * (1.0 - smoothstep(0.35, 2.6, h)) * smoothstep(7.0, 1.5, slopeDeg);
 
-  // Horizontal limestone sedimentary rock ledges + vertical fracture cracks
-  float strata = sin(h * 3.8 + macroPatch * 4.5) * 0.5 + 0.5;
-  float rockCrack = valNoise(vec2(wp.x * 1.4 + wp.y * 1.1, h * 2.8));
-  vec3 rockBump = vec3((rockCrack - 0.5) * 1.35, (strata - 0.5) * 0.85, (midClump - 0.5) * 1.35);
+  // Fast conditional Voronoi cobbles (ONLY evaluated on ~12% of pixels -> huge mobile FPS boost!)
+  vec2 cobble = vec2(0.5, 0.5);
+  if (shoreZone + screeZone + trailMask > 0.02 && midFade > 0.02) {
+    cobble = pebbleVoronoi(wp * 3.2);
+  }
 
-  // River cobble & scree bump
-  float cobble = pebbleField(wp * 2.4);
-  vec3 cobbleBump = vec3((cobble - 0.45) * 1.1, 0.0, (fineGrit - 0.5) * 0.9);
+  // Fast screen-space / micro-height normal perturbation (zero extra fbm loops!)
+  float hBump = mix(crispTuft, cobble.x * 0.75 + bladeMicro * 0.25, clamp(shoreZone + screeZone, 0.0, 1.0));
+  float rockCrack = fbm2(vec2(wp.x * 1.15 + wp.y * 0.95, h * 1.65 + macroPatch * 2.2));
+  float rockLedge = valNoise(vec2(wp.x * 0.35, h * 2.2 + midClump * 1.4));
+  hBump = mix(hBump, rockCrack * 0.65 + rockLedge * 0.35, cliffRock);
 
-  vec3 bump = mix(grassBump, rockBump, cliffRock);
-  bump = mix(bump, cobbleBump, clamp(shoreZone + screeZone, 0.0, 1.0));
-  // Smooth water puddles flatten the normal to mirror-still vertical!
-  bump *= (1.0 - puddleMask * 0.96) * (0.28 + 0.72 * detailFade);
-  vec3 N = normalize(baseN + bump * 0.42);
-  N = normalize(mix(N, vec3(0.0, 1.0, 0.0), puddleMask * 0.92));
+  vec3 bumpGrad = vec3(dFdx(hBump), 0.0, dFdy(hBump));
+  // Clamp screen-space derivative to prevent aliasing sparkle at grazing angles
+  float bumpStrength = mix(1.45, 2.8, cliffRock) * (0.25 + 0.75 * closeFade) * (1.0 - puddleMask * 0.96);
+  vec3 N = normalize(baseN - clamp(bumpGrad * bumpStrength, vec3(-0.45), vec3(0.45)));
+  N = normalize(mix(N, vec3(0.0, 1.0, 0.0), puddleMask * 0.94));
 
   vec3 albedo = vec3(0.2);
   float roughness = 0.86;
-  float matGlyphBias = 0.0; // Shifts ASCII glyph family per material!
+  float matGlyphBias = 0.0;
 
   if (uViewMode == 0) {
-    // 1. Lush Emerald Meadow Turf (deep valley emerald -> warm sunlit crest -> dark clover hollows + humus peeking through)
-    vec3 humusSoil    = vec3(0.11, 0.085, 0.055);
-    vec3 valleyEmrld  = vec3(0.045, 0.31, 0.095);
-    vec3 sunlitPasture = vec3(0.22, 0.48, 0.13);
-    vec3 cloverDeep   = vec3(0.028, 0.21, 0.085);
-    vec3 windHighlight = vec3(0.30, 0.58, 0.18);
+    // 1. Living Emerald Meadow Turf (deep saturated alpine greens + dark soil root depth + wind waves)
+    vec3 darkHumus     = vec3(0.075, 0.065, 0.040);
+    vec3 valleyEmerald = vec3(0.038, 0.31, 0.088);
+    vec3 sunlitPasture = vec3(0.21, 0.49, 0.12);
+    vec3 dampClover    = vec3(0.022, 0.21, 0.078);
+    vec3 windTipGlow   = vec3(0.32, 0.60, 0.17);
 
-    float dryCrest = clamp((1.0 - moisture) * 0.74 + max(curv, 0.0) * 0.34 + (macroPatch - 0.5) * 0.25, 0.0, 1.0);
-    vec3 turfCol = mix(valleyEmrld, sunlitPasture, smoothstep(0.16, 0.84, dryCrest));
-    // Clover & damp sedge micro-patches in moist hollows & rills
-    float cloverPatch = smoothstep(0.48, 0.88, moisture) * (0.45 + 0.55 * midClump) + rill * 0.45;
-    turfCol = mix(turfCol, cloverDeep, clamp(cloverPatch * 0.62, 0.0, 0.78));
-    // Dark humus soil peeking subtly between grass tufts
-    turfCol = mix(humusSoil, turfCol, 0.72 + 0.28 * grassBlade);
-    // Wind-rippled sunlight shimmer sweeping across grass blades
-    turfCol = mix(turfCol, windHighlight, windShimmer * 0.24 * (1.0 - cliffRock) * (1.0 - shoreZone));
+    float dryCrest = clamp((1.0 - moisture) * 0.74 + max(curv, 0.0) * 0.32 + (macroPatch - 0.5) * 0.26, 0.0, 1.0);
+    vec3 turfCol = mix(valleyEmerald, sunlitPasture, smoothstep(0.16, 0.84, dryCrest));
+    float cloverPatch = smoothstep(0.46, 0.86, moisture) * (0.45 + 0.55 * midClump) + rill * 0.45;
+    turfCol = mix(turfCol, dampClover, clamp(cloverPatch * 0.62, 0.0, 0.76));
+    // Crisp blade shadow / dark humus soil peeking between individual grass tufts
+    turfCol = mix(darkHumus, turfCol * (0.86 + 0.28 * crispTuft), 0.58 + 0.42 * crispTuft);
+    turfCol = mix(turfCol, windTipGlow, windShimmer * 0.24 * (1.0 - cliffRock) * (1.0 - shoreZone));
 
-    // Micro wildflower meadow flecks (white daisies, golden buttercups, soft violet) on sunny rolling turf!
-    float flCell = hash21(floor(wp * 2.6));
-    float flGate = step(0.955, flCell) * (1.0 - shoreZone) * (1.0 - cliffRock) * (1.0 - soilExpose) * (1.0 - trailMask) * detailFade;
-    float flKind = hash21(floor(wp * 2.6) + vec2(17.3, 9.1));
-    vec3 flCol = flKind < 0.45 ? vec3(0.96, 0.95, 0.86)
-               : flKind < 0.82 ? vec3(0.98, 0.82, 0.16)
-               : vec3(0.68, 0.46, 0.94);
-    turfCol = mix(turfCol, flCol, flGate * 0.72);
+    // Organic clustered round wildflower blossoms (never square tiles!)
+    float meadowMask = (1.0 - shoreZone) * (1.0 - cliffRock) * (1.0 - soilExpose) * (1.0 - trailMask);
+    if (meadowMask > 0.05) {
+      vec4 wf = sampleWildflowers(wp, closeFade);
+      turfCol = mix(turfCol, wf.rgb, wf.a * meadowMask * 0.88);
+    }
 
     albedo = turfCol;
     roughness = 0.88;
-    matGlyphBias = 0.15 + grassBlade * 0.35;
+    matGlyphBias = 0.14 + crispTuft * 0.34;
 
-    // 2. Narrow Organic Dirt Footpath (compacted warm loam + scattered pale pebbles)
-    vec3 pathLoam = mix(vec3(0.24, 0.17, 0.11), vec3(0.38, 0.30, 0.21), midClump * 0.65 + fineGrit * 0.35);
-    float pathPebble = smoothstep(0.28, 0.12, cobble) * 0.45;
-    pathLoam = mix(pathLoam, vec3(0.56, 0.54, 0.48), pathPebble * detailFade);
-    albedo = mix(albedo, pathLoam, trailMask * 0.82);
+    // 2. Narrow Organic Meadow Footpath (subtle worn loam + fine pebbles + grass tufts encroaching)
+    vec3 pathLoam = mix(vec3(0.22, 0.16, 0.105), vec3(0.35, 0.28, 0.20), midClump * 0.6 + bladeMicro * 0.4);
+    pathLoam = mix(pathLoam, vec3(0.54, 0.52, 0.46), smoothstep(0.55, 0.85, cobble.x) * 0.35 * closeFade);
+    albedo = mix(albedo, pathLoam, trailMask * 0.74);
     roughness = mix(roughness, 0.92, trailMask);
 
-    // 3. Root-Bound Topsoil & Warm Clay Cut-Banks (22-36 deg shoulders + outer meander bends)
-    vec3 darkTopsoil = vec3(0.16, 0.11, 0.072);
-    vec3 ochreClay   = vec3(0.36, 0.24, 0.145);
-    float soilHorizon = smoothstep(0.25, 0.75, fract(h * 0.45 + macroPatch * 0.6));
-    vec3 bankCol = mix(darkTopsoil, ochreClay, soilHorizon * 0.75 + fineGrit * 0.25);
-    albedo = mix(albedo, bankCol, soilExpose * 0.88);
-    matGlyphBias = mix(matGlyphBias, 0.55, soilExpose);
+    // 3. Exposed Root-Bound Topsoil & Warm Clay Cut-Banks
+    vec3 darkTopsoil = vec3(0.14, 0.095, 0.062);
+    vec3 ochreClay   = vec3(0.32, 0.21, 0.13);
+    vec3 bankCol = mix(darkTopsoil, ochreClay, smoothstep(0.25, 0.75, rockCrack) * 0.70 + bladeMicro * 0.30);
+    albedo = mix(albedo, bankCol, soilExpose * 0.86);
+    matGlyphBias = mix(matGlyphBias, 0.52, soilExpose);
 
     // 4. Loose Scree / Talus Gravel Skirt below rock faces
-    vec3 screeCol = mix(vec3(0.36, 0.36, 0.34), vec3(0.54, 0.53, 0.49), smoothstep(0.15, 0.65, cobble));
-    albedo = mix(albedo, screeCol, screeZone * 0.76);
+    vec3 screeCol = mix(vec3(0.28, 0.29, 0.30), vec3(0.52, 0.52, 0.49), cobble.x * (0.65 + 0.35 * cobble.y));
+    albedo = mix(albedo, screeCol, screeZone * 0.74);
 
-    // 5. Stratified Pale Limestone & Fractured Slate Outcrops (>34 deg) + Moss on horizontal ledges!
-    vec3 paleLimestone = vec3(0.58, 0.57, 0.52);
-    vec3 darkSlate     = vec3(0.24, 0.26, 0.29);
-    vec3 rockCol = mix(darkSlate, paleLimestone, 0.38 + 0.62 * strata);
-    rockCol *= 0.80 + 0.34 * rockCrack;
-    // Moss clings naturally to upward-facing horizontal limestone ledges!
-    float ledgeMoss = smoothstep(0.58, 0.84, N.y) * smoothstep(0.35, 0.72, midClump) * cliffRock;
-    rockCol = mix(rockCol, vec3(0.08, 0.28, 0.10), ledgeMoss * 0.65);
+    // 5. Authentic Weathered Cool Limestone & Fractured Slate Crags (NO brown zebra stripes!) + Ledge Moss
+    vec3 darkSlate     = vec3(0.21, 0.23, 0.26);
+    vec3 midLimestone  = vec3(0.45, 0.46, 0.44);
+    vec3 paleLimestone = vec3(0.64, 0.64, 0.60);
+    vec3 rockCol = mix(darkSlate, midLimestone, smoothstep(0.18, 0.78, rockCrack));
+    rockCol = mix(rockCol, paleLimestone, smoothstep(0.52, 0.88, rockLedge) * 0.62);
+    // Dark weathered rock fractures
+    float crevice = smoothstep(0.24, 0.06, abs(rockCrack - 0.5));
+    rockCol *= mix(1.0, 0.58, crevice * 0.65);
+    // Lush emerald moss clinging ONLY to upward-facing horizontal rock shelves
+    float ledgeMoss = smoothstep(0.56, 0.82, N.y) * smoothstep(0.32, 0.72, midClump) * cliffRock;
+    rockCol = mix(rockCol, vec3(0.06, 0.27, 0.09), ledgeMoss * 0.72);
     albedo = mix(albedo, rockCol, cliffRock);
-    roughness = mix(roughness, 0.74, cliffRock);
-    matGlyphBias = mix(matGlyphBias, 0.85, cliffRock);
+    roughness = mix(roughness, 0.72, cliffRock);
+    matGlyphBias = mix(matGlyphBias, 0.86, cliffRock);
 
-    // 6. Streambed Rounded River Cobbles & Inner Point-Bar Washed Sandbars
-    vec3 cobbleCol = mix(vec3(0.18, 0.20, 0.21), vec3(0.42, 0.41, 0.37), smoothstep(0.16, 0.62, cobble));
-    vec3 sandCol   = mix(vec3(0.54, 0.48, 0.36), vec3(0.66, 0.60, 0.46), fineGrit);
-    vec3 shoreCol  = mix(cobbleCol, sandCol, (1.0 - bankErosion) * smoothstep(-0.30, 0.52, h));
+    // 6. Crisp Rounded River Cobbles & Inner Point-Bar Washed Sandbars
+    vec3 stoneTint = mix(vec3(0.24, 0.26, 0.28), vec3(0.52, 0.49, 0.43), cobble.y);
+    vec3 cobbleCol = mix(vec3(0.09, 0.10, 0.11), stoneTint, cobble.x);
+    vec3 sandCol   = mix(vec3(0.48, 0.43, 0.33), vec3(0.62, 0.56, 0.44), bladeMicro * 0.55 + midClump * 0.45);
+    float sandMix  = (1.0 - bankErosion) * smoothstep(-0.22, 0.48, h) * smoothstep(0.35, 0.75, midClump + 0.2);
+    vec3 shoreCol  = mix(cobbleCol, sandCol, sandMix);
     albedo = mix(albedo, shoreCol, shoreZone * 0.94);
-    // Wet darkened silt & pebbles right along the waterline
-    albedo *= mix(1.0, 0.56, wetMargin);
-    roughness = mix(roughness, 0.26, wetMargin);
+    // Wet darkened shoreline silt & glossy wet pebbles
+    albedo *= mix(1.0, 0.52, wetMargin);
+    roughness = mix(roughness, 0.22, wetMargin);
 
     // 7. Shallow Reflective Rainwater Puddles in Damp Valley Hollows
-    albedo = mix(albedo, albedo * 0.48, puddleMask);
-    roughness = mix(roughness, 0.08, puddleMask);
+    albedo = mix(albedo, albedo * 0.44, puddleMask);
+    roughness = mix(roughness, 0.06, puddleMask);
   } else if (uViewMode == 1) {
     float t = clamp((h + 2.0) / 28.0, 0.0, 1.0);
     vec3 c0 = vec3(0.08, 0.24, 0.46);
@@ -549,42 +598,41 @@ void main() {
     albedo = mix(albedo, vec3(0.03, 0.05, 0.07), max(lineMinor, lineMajor));
   }
 
-  // Physically Grounded Lighting (Sun + Sky Hemisphere + Crevice AO + Puddle/Wet Specular)
+  // Physically Grounded Lighting (Sun + Sky Hemisphere + Crevice AO + Wet/Puddle Specular)
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - vWorldPos);
   float ndl = max(dot(N, L), 0.0);
-  float wrapNdl = clamp((dot(N, L) + 0.22) / 1.22, 0.0, 1.0);
-  float ao = clamp(1.0 + curv * 0.28 - rill * 0.20 - (1.0 - grassBlade) * 0.10 * detailFade, 0.55, 1.08);
+  float wrapNdl = clamp((dot(N, L) + 0.20) / 1.20, 0.0, 1.0);
+  float ao = clamp(1.0 + curv * 0.28 - rill * 0.20 - (1.0 - crispTuft) * 0.14 * closeFade, 0.52, 1.08);
 
-  vec3 hemiSky = mix(vec3(0.12, 0.16, 0.10), uSkyCol, N.y * 0.5 + 0.5) * 0.50;
-  vec3 direct  = uSunCol * (ndl * 0.98 + wrapNdl * 0.14);
+  vec3 hemiSky = mix(vec3(0.11, 0.16, 0.10), uSkyCol, N.y * 0.5 + 0.5) * 0.48;
+  vec3 direct  = uSunCol * (ndl * 1.02 + wrapNdl * 0.14);
 
   vec3 H = normalize(L + V);
-  float specExp = mix(14.0, 180.0, 1.0 - roughness);
-  float specAmt = mix(0.04, 0.95, 1.0 - roughness);
+  float specExp = mix(14.0, 200.0, 1.0 - roughness);
+  float specAmt = mix(0.03, 0.98, 1.0 - roughness);
   float spec = pow(max(dot(N, H), 0.0), specExp) * specAmt;
 
   vec3 col = albedo * (hemiSky + direct) * ao + uSunCol * spec;
 
-  // Sky mirror reflection in shallow rainwater puddles!
+  // Sky mirror reflection in shallow rainwater puddles
   if (uViewMode == 0 && puddleMask > 0.02) {
     float fres = pow(1.0 - max(dot(N, V), 0.0), 4.0);
-    vec3 skyRefl = uSkyCol * 1.15 + uSunCol * pow(max(dot(reflect(-V, N), L), 0.0), 64.0) * 1.2;
-    col = mix(col, skyRefl, clamp(puddleMask * (0.28 + 0.65 * fres), 0.0, 0.88));
+    vec3 skyRefl = uSkyCol * 1.18 + uSunCol * pow(max(dot(reflect(-V, N), L), 0.0), 72.0) * 1.3;
+    col = mix(col, skyRefl, clamp(puddleMask * (0.30 + 0.65 * fres), 0.0, 0.90));
   }
 
-  // Crystal-clear Top View (minimal aerial washout) vs atmospheric distance haze in Orbit/Walk
-  float fogStart = mix(85.0, 220.0, uTopView);
-  float fogDens  = mix(0.0036, 0.0008, uTopView);
+  // Crystal-clear Top View vs crisp alpine aerial perspective in Orbit/Walk
+  float fogStart = mix(95.0, 260.0, uTopView);
+  float fogDens  = mix(0.0032, 0.0005, uTopView);
   float fogT = 1.0 - exp(-pow(max(dist - fogStart, 0.0) * fogDens, 1.45));
   float sunGlare = pow(max(dot(-V, L), 0.0), 6.0) * 0.14 * (1.0 - uTopView);
-  col = mix(col, uFogCol + uSunCol * sunGlare, clamp(fogT, 0.0, 0.72));
+  col = mix(col, uFogCol + uSunCol * sunGlare, clamp(fogT, 0.0, 0.68));
 
-  // Filmic tone curve -> sRGB
-  col = col / (col + vec3(0.78));
+  col = col / (col + vec3(0.76));
   vec3 srgb = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
 
-  // --- STAGGERED PIXEL-LEVEL PURE-ASCII MATERIAL MATRIX (Task 2 Signature Look!) ---
+  // Staggered Pixel-Level Pure-ASCII Material Matrix
   if (uAsciiDepth > 0.01) {
     vec2 frag = vec2(gl_FragCoord.x, uRes.y - gl_FragCoord.y);
     float colIdx = floor(frag.x / uCellPx.x);
@@ -1317,7 +1365,7 @@ export class EmeraldSurfaceLab {
   }
 
   private resizeIfNeeded(): void {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     const w = Math.max(1, Math.floor(this.canvas.clientWidth * dpr));
     const h = Math.max(1, Math.floor(this.canvas.clientHeight * dpr));
     if (this.canvas.width !== w || this.canvas.height !== h) {

@@ -122,16 +122,16 @@ export function createCrabappleGenome(seed: number, age: CrabappleAgeStage): Cra
     return {
       seed, age,
       ageYears: Math.round(rRange(5, 10)),
-      trunkHeight: rRange(1.7, 2.2),
+      trunkHeight: rRange(1.8, 2.3),
       trunkRadius: rRange(0.08, 0.11),
-      crownBreakFrac: rRange(0.46, 0.56),
+      crownBreakFrac: rRange(0.56, 0.64),
       spreadScale: rRange(0.46, 0.54),
       trunkLeanX: rRange(-0.07, 0.07),
       trunkLeanZ: rRange(-0.07, 0.07),
-      primaryBoughCount: 6,
+      primaryBoughCount: 7,
       upperLeaderCount: 2,
-      droopArchStrength: rRange(0.32, 0.46),
-      foliageFullness: rRange(0.94, 1.06),
+      droopArchStrength: rRange(0.22, 0.34),
+      foliageFullness: rRange(0.96, 1.08),
       lichenDensity: rRange(0.12, 0.24),
       fruitAbundance: rRange(0.40, 0.54),
       windBiasX: Math.cos(windAng) * windStr,
@@ -142,16 +142,16 @@ export function createCrabappleGenome(seed: number, age: CrabappleAgeStage): Cra
     return {
       seed, age,
       ageYears: Math.round(rRange(15, 28)),
-      trunkHeight: rRange(2.3, 2.9),
+      trunkHeight: rRange(2.5, 3.1),
       trunkRadius: rRange(0.16, 0.22),
-      crownBreakFrac: rRange(0.44, 0.54),
+      crownBreakFrac: rRange(0.54, 0.62),
       spreadScale: rRange(0.68, 0.78),
       trunkLeanX: rRange(-0.10, 0.10),
       trunkLeanZ: rRange(-0.10, 0.10),
-      primaryBoughCount: 8,
+      primaryBoughCount: 9,
       upperLeaderCount: 3,
-      droopArchStrength: rRange(0.46, 0.64),
-      foliageFullness: rRange(0.98, 1.10),
+      droopArchStrength: rRange(0.32, 0.46),
+      foliageFullness: rRange(1.00, 1.12),
       lichenDensity: rRange(0.28, 0.48),
       fruitAbundance: rRange(0.54, 0.68),
       windBiasX: Math.cos(windAng) * windStr,
@@ -162,37 +162,37 @@ export function createCrabappleGenome(seed: number, age: CrabappleAgeStage): Cra
     return {
       seed, age,
       ageYears: Math.round(rRange(75, 130)),
-      trunkHeight: rRange(3.2, 4.0),
-      trunkRadius: rRange(0.42, 0.52),
-      crownBreakFrac: rRange(0.38, 0.48),
-      spreadScale: rRange(1.00, 1.14),
-      trunkLeanX: rRange(-0.16, 0.16),
-      trunkLeanZ: rRange(-0.16, 0.16),
-      primaryBoughCount: 11,
+      trunkHeight: rRange(3.4, 4.1),
+      trunkRadius: rRange(0.40, 0.50),
+      crownBreakFrac: rRange(0.52, 0.60),
+      spreadScale: rRange(0.98, 1.12),
+      trunkLeanX: rRange(-0.15, 0.15),
+      trunkLeanZ: rRange(-0.15, 0.15),
+      primaryBoughCount: 12,
       upperLeaderCount: 4,
-      droopArchStrength: rRange(0.68, 0.88),
-      foliageFullness: rRange(1.04, 1.16),
-      lichenDensity: rRange(0.56, 0.82),
+      droopArchStrength: rRange(0.42, 0.58),
+      foliageFullness: rRange(1.06, 1.18),
+      lichenDensity: rRange(0.54, 0.78),
       fruitAbundance: rRange(0.64, 0.80),
       windBiasX: Math.cos(windAng) * windStr * 1.2,
       windBiasZ: Math.sin(windAng) * windStr * 1.2,
     };
   }
-  // Default: 'mature' — Picturesque low-crowned wide-spreading gnarled Wild Crabapple (8877, 8882, 8883.jpg!)
+  // Default: 'mature' — Unified picturesque wide-spreading gnarled Wild Crabapple (8877, 8882, 8883.jpg!)
   return {
     seed, age,
     ageYears: Math.round(rRange(35, 65)),
-    trunkHeight: rRange(2.8, 3.5),
-    trunkRadius: rRange(0.28, 0.36),
-    crownBreakFrac: rRange(0.42, 0.52),
+    trunkHeight: rRange(3.0, 3.6),
+    trunkRadius: rRange(0.27, 0.35),
+    crownBreakFrac: rRange(0.54, 0.62),
     spreadScale: rRange(0.84, 0.96),
-    trunkLeanX: rRange(-0.13, 0.13),
-    trunkLeanZ: rRange(-0.13, 0.13),
-    primaryBoughCount: 9,
+    trunkLeanX: rRange(-0.12, 0.12),
+    trunkLeanZ: rRange(-0.12, 0.12),
+    primaryBoughCount: 10,
     upperLeaderCount: 3,
-    droopArchStrength: rRange(0.56, 0.74),
-    foliageFullness: rRange(1.02, 1.14),
-    lichenDensity: rRange(0.42, 0.66),
+    droopArchStrength: rRange(0.36, 0.52),
+    foliageFullness: rRange(1.04, 1.16),
+    lichenDensity: rRange(0.40, 0.64),
     fruitAbundance: rRange(0.62, 0.76),
     windBiasX: Math.cos(windAng) * windStr,
     windBiasZ: Math.sin(windAng) * windStr,
@@ -275,9 +275,9 @@ export function generatePureAsciiCrabapple(seed: number, age: CrabappleAgeStage)
     if (nodes.length < 2) return;
     branchCount++;
 
-    const stepL = order === 0 ? 0.044 : order === 1 ? 0.052 : order === 2 ? 0.062 : 0.072;
-    const ptSize = order === 0 ? 0.126 : order === 1 ? 0.104 : order === 2 ? 0.064 : 0.038;
-    const stepC = order === 0 ? 0.044 : order === 1 ? 0.052 : 0.062;
+    const stepL = order === 0 ? 0.040 : order === 1 ? 0.048 : order === 2 ? 0.060 : 0.070;
+    const ptSize = order === 0 ? 0.110 : order === 1 ? 0.094 : order === 2 ? 0.060 : 0.036;
+    const stepC = order === 0 ? 0.040 : order === 1 ? 0.048 : 0.060;
     const baseFlex = order === 0 ? 0.01 : order === 1 ? 0.10 : order === 2 ? 0.24 : 0.44;
 
     for (let s = 0; s < nodes.length - 1; s++) {
@@ -366,22 +366,23 @@ export function generatePureAsciiCrabapple(seed: number, age: CrabappleAgeStage)
 
             const n = 0.92 + rng() * 0.14;
             if (isMoss) {
-              localR *= 1.018;
-              r = 0.10 * n; gr = 0.29 * n; bCol = 0.06 * n;
-              glyphId = rng() < 0.5 ? 4 : 5;
-              satinFlag = 0.48;
+              // Flush against bark surface so moss never floats off the trunk silhouette!
+              localR *= 1.004;
+              r = 0.11 * n; gr = 0.28 * n; bCol = 0.07 * n;
+              glyphId = rng() < 0.5 ? 4 : 3;
+              satinFlag = 0.64;
             } else if (isLichen) {
-              localR *= 1.010;
-              r = 0.70 * n; gr = 0.74 * n; bCol = 0.66 * n;
+              localR *= 1.003;
+              r = 0.68 * n; gr = 0.72 * n; bCol = 0.64 * n;
               glyphId = 4;
               satinFlag = 0.84;
             } else {
-              localR *= (0.97 + 0.042 * plateRelief);
-              r = mix(0.14, 0.46, plateRelief) * n;
-              gr = mix(0.11, 0.40, plateRelief) * n;
-              bCol = mix(0.08, 0.33, plateRelief) * n;
+              localR *= (0.975 + 0.036 * plateRelief);
+              r = mix(0.17, 0.48, plateRelief) * n;
+              gr = mix(0.13, 0.42, plateRelief) * n;
+              bCol = mix(0.10, 0.35, plateRelief) * n;
               glyphId = plateRelief < 0.28 ? 7 : (plateRelief < 0.65 ? 1 : 3);
-              satinFlag = mix(0.44, 0.78, plateRelief);
+              satinFlag = mix(0.52, 0.82, plateRelief);
             }
           } else {
             // Gnarled weathered grey-brown crabapple outer twigs & fruiting spurs
@@ -546,19 +547,20 @@ export function generatePureAsciiCrabapple(seed: number, age: CrabappleAgeStage)
       const acz = baseCz + Math.sin(ang) * 0.14;
       const bdx = Math.cos(ang), bdz = Math.sin(ang);
 
-      // 8 spherical surface points per plump wild crabapple -> smooth solid glossy mini-apple!
-      for (let k = 0; k < 8; k++) {
-        const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 8));
+      // 12 spherical surface points with soft upward-biased normals -> smooth glowing waxy mini-apple (zero dark underside blocks!)
+      for (let k = 0; k < 12; k++) {
+        const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 12));
         const theta = k * 2.39996;
-        const nx = Math.sin(phi) * Math.cos(theta);
-        const ny = Math.cos(phi);
-        const nz = Math.sin(phi) * Math.sin(theta);
-        const blush = clamp((nx * bdx + nz * bdz + ny * 0.45) * 0.65 + 0.35, 0, 1);
-        const r = mix(0.56, 0.88, blush * blush);
-        const gr = mix(0.68, 0.10, blush * blush);
+        const sx = Math.sin(phi) * Math.cos(theta);
+        const sy = Math.cos(phi);
+        const sz = Math.sin(phi) * Math.sin(theta);
+        const [nx, ny, nz] = normalize3(sx, sy + 0.38, sz);
+        const blush = clamp((sx * bdx + sz * bdz + sy * 0.45) * 0.65 + 0.35, 0, 1);
+        const r = mix(0.66, 0.90, blush * blush);
+        const gr = mix(0.76, 0.12, blush * blush);
         const bl = mix(0.08, 0.05, blush * blush);
-        pushPt(acx + nx * 0.072, acy + ny * 0.065, acz + nz * 0.072,
-          nx, ny, nz, r, gr, bl, 3, 0, 0.095, clamp(sh.flex + 0.14, 0.2, 1.0), pSeed, clamp(blush, 0.06, 0.95));
+        pushPt(acx + sx * 0.076, acy + sy * 0.068, acz + sz * 0.076,
+          nx, ny, nz, r, gr, bl, 3, 0, 0.102, clamp(sh.flex + 0.14, 0.2, 1.0), pSeed, clamp(blush, 0.06, 0.95));
       }
     }
   };
@@ -650,7 +652,7 @@ export function generatePureAsciiCrabapple(seed: number, age: CrabappleAgeStage)
       [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.30, 0.86), cdz);
 
       cx += cdx * segLen;
-      cy = Math.max(1.25, cy + cdy * segLen);
+      cy = Math.max(g.age === 'sapling' ? 1.25 : 1.95, cy + cdy * segLen);
       cz += cdz * segLen;
       vDist += segLen * 0.85;
 
@@ -716,7 +718,7 @@ export function generatePureAsciiCrabapple(seed: number, age: CrabappleAgeStage)
     const az = azBase + i * 2.39996 + rRange(-0.24, 0.24);
     const isLower = frac < 0.48;
     // Wide-spreading crabapple dome: 20° lower-spreading -> 44° mid -> 64° upper!
-    const pitch = mix(0.35, 1.06, Math.pow(frac, 0.88)) + rRange(-0.08, 0.08);
+    const pitch = mix(0.42, 1.08, Math.pow(frac, 0.86)) + rRange(-0.07, 0.07);
     const domeEnv = 0.78 + 0.30 * Math.sin(Math.pow(clamp(frac, 0.02, 0.98), 0.75) * Math.PI);
     const len = rRange(3.2, 4.1) * g.spreadScale * domeEnv;
     growCrabappleLimb(bx, by, bz, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
@@ -786,7 +788,7 @@ export function generatePureAsciiCrabapple(seed: number, age: CrabappleAgeStage)
       const distR = rRange(0.04, g.age === 'sapling' ? 0.42 : 0.72);
       const tipFwd = sh.isTerminal ? rRange(-0.04, 0.34) : rRange(-0.14, 0.16);
       const ox = sh.x + sh.dx * tipFwd + Math.cos(ang) * distR;
-      const oy = sh.y + sh.dy * tipFwd + rRange(-0.34, 0.40);
+      const oy = sh.y + sh.dy * tipFwd + rRange(-0.46, 0.52);
       const oz = sh.z + sh.dz * tipFwd + Math.sin(ang) * distR;
 
       const outDx = Math.cos(ang) + (ox - bCx) * 0.28;
@@ -1216,7 +1218,7 @@ void main() {
   float appleSpec = (kind > 2.5 && kind < 3.5) ? pow(max(dot(reflect(-L, N), V), 0.0), 22.0) * 0.55 : 0.0;
 
   vec3 leafHemi = mix(vec3(0.036, 0.060, 0.028), uSkyCol * 0.62, N.y * 0.5 + 0.5) * 0.46;
-  vec3 satinHemi = mix(vec3(0.11, 0.11, 0.11), uSkyCol * 0.66 + vec3(0.16), N.y * 0.5 + 0.5) * 0.68;
+  vec3 satinHemi = mix(vec3(0.15, 0.14, 0.13), uSkyCol * 0.66 + vec3(0.18), N.y * 0.5 + 0.5) * 0.72;
   vec3 hemi = mix(leafHemi, satinHemi, (kind < 0.5 || (kind > 1.5 && kind < 2.5)) ? 0.65 : 0.0);
   vec3 direct = uSunCol * (ndl * 1.04 + wrapNdl * 0.22);
   vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.50, 0.66, 0.22) * sss * uSunCol + vec3(1.0, 0.96, 0.90) * appleSpec * uSunCol;

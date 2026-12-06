@@ -161,7 +161,7 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
         const cx = a[0] + dx * tSeg;
         const cy = a[1] + dy * tSeg;
         const cz = a[2] + dz * tSeg;
-        const ringBump = ringedSpur ? (1.0 + 0.14 * Math.sin(tAll * 38.0)) : 1.0;
+        const ringBump = ringedSpur ? (1.0 + 0.055 * Math.sin(tAll * 34.0)) : 1.0;
         const rad = mix(rStart, rEnd, tAll) * ringBump;
         const flex = mix(flexStart, flexEnd, tAll);
         const around = Math.max(10, Math.ceil((2 * Math.PI * rad) / 0.016));
@@ -348,12 +348,25 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
     const [ux, uy, uz] = normalize3(normalDir[0], normalDir[1], normalDir[2]);
     const { u: rx, v: bx } = tangentFrame(ux, uy, uz);
 
-    // Green calyx cup + 5 pointed sepals tucked behind petals
-    pushPt(cx - ux * (radius * 0.16), cy - uy * (radius * 0.16), cz - uz * (radius * 0.16),
-      -ux, -uy, -uz, 0.26, 0.44, 0.14, 2, 0, isMacro ? 0.048 : 0.032, flex, 0.3, 0.76);
+    // Solid filled pale green-cream receptacle cup closing the blossom center completely (ZERO dark ring!)
+    for (let ir = 0; ir <= 4; ir++) {
+      const rr = (ir / 4) * radius * 0.28;
+      const nPts = Math.max(1, Math.round(ir * 7));
+      for (let jp = 0; jp < nPts; jp++) {
+        const a = (jp / nPts) * Math.PI * 2;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const px = cx + (rx[0] * ca + bx[0] * sa) * rr + ux * (radius * 0.03);
+        const py = cy + (rx[1] * ca + bx[1] * sa) * rr + uy * (radius * 0.03);
+        const pz = cz + (rx[2] * ca + bx[2] * sa) * rr + uz * (radius * 0.03);
+        const innerT = ir / 4;
+        pushPt(px, py, pz, ux, uy, uz,
+          mix(0.68, 0.92, innerT), mix(0.76, 0.90, innerT), mix(0.32, 0.74, innerT),
+          2, 0, isMacro ? 0.036 : 0.028, flex, 0.4, 0.86);
+      }
+    }
 
-    // 5 Broad Cupped Rounded Petals: Snow-white inner heart -> delicate rose-pink blush on outer edge/back!
-    const nRad = isMacro ? 12 : 7;
+    // 5 Broad Cupped Rounded Petals: Snow-white inner heart -> vivid rosy-pink wild crabapple blush rim!
+    const nRad = isMacro ? 14 : 9;
     for (let p = 0; p < 5; p++) {
       const pAng = (p / 5) * Math.PI * 2 + 0.18;
       const pc = Math.cos(pAng), ps = Math.sin(pAng);
@@ -366,11 +379,10 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
 
       for (let ir = 1; ir <= nRad; ir++) {
         const rt = ir / nRad;
-        // Broad rounded apple-blossom petal silhouette!
-        const pWidth = Math.pow(Math.sin(Math.pow(rt, 0.68) * Math.PI), 0.68) * radius * 0.44;
-        const nLat = isMacro ? Math.max(1, Math.ceil(pWidth / 0.017)) : Math.max(1, Math.ceil(pWidth / 0.022));
-        const radDist = radius * (0.20 + 0.80 * rt);
-        const cup = Math.pow(rt, 1.25) * radius * 0.24;
+        const pWidth = Math.pow(Math.sin(Math.pow(rt, 0.66) * Math.PI), 0.65) * radius * 0.46;
+        const nLat = isMacro ? Math.max(1, Math.ceil(pWidth / 0.016)) : Math.max(1, Math.ceil(pWidth / 0.019));
+        const radDist = radius * (0.14 + 0.86 * rt);
+        const cup = Math.pow(rt, 1.25) * radius * 0.22;
 
         for (let il = -nLat; il <= nLat; il++) {
           const latFrac = nLat > 0 ? il / nLat : 0;
@@ -378,19 +390,15 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
           const px = cx + pdx * radDist + tdx * latDist + ux * cup;
           const py = cy + pdy * radDist + tdy * latDist + uy * cup;
           const pz = cz + pdz * radDist + tdz * latDist + uz * cup;
-          // Iconic wild crabapple blush: pure snow-white center -> rosy-pink outer petal rim!
-          const pinkEdge = clamp(Math.pow(rt, 1.8) * 0.65 + Math.abs(latFrac) * 0.35, 0, 1);
+          // Distinct rose-pink outer blush over snow-white inner petal (exact 8867, 8868, 8870.jpg!)
+          const pinkEdge = clamp(Math.pow(rt, 1.45) * 0.72 + Math.abs(latFrac) * 0.34, 0, 1);
           const pr = mix(0.98, 0.96, pinkEdge);
-          const pg = mix(0.96, 0.56, pinkEdge * 0.72);
-          const pb = mix(0.94, 0.66, pinkEdge * 0.68);
-          pushPt(px, py, pz, ux, uy, uz, pr, pg, pb, 2, (ir + Math.abs(il)) % 2 === 0 ? 0 : 4, isMacro ? 0.027 : 0.025, flex, 0.4, 0.88);
+          const pg = mix(0.96, 0.36, pinkEdge * 0.86);
+          const pb = mix(0.94, 0.50, pinkEdge * 0.82);
+          pushPt(px, py, pz, ux, uy, uz, pr, pg, pb, 2, (ir + Math.abs(il)) % 2 === 0 ? 0 : 4, isMacro ? 0.028 : 0.026, flex, 0.4, 0.88);
         }
       }
     }
-
-    // Pale green-gold pistil heart + crown of 20 golden-yellow apple stamens!
-    pushPt(cx + ux * (radius * 0.08), cy + uy * (radius * 0.08), cz + uz * (radius * 0.08),
-      ux, uy, uz, 0.64, 0.76, 0.28, 2, 0, isMacro ? 0.042 : 0.030, flex, 0.4, 0.78);
     const nStamens = isMacro ? 20 : 10;
     for (let s = 0; s < nStamens; s++) {
       const a = (s / nStamens) * Math.PI * 2;
@@ -417,20 +425,20 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
     radius: number,
     flex: number
   ) => {
-    const nLat = 8;
+    const nLat = 15;
     for (let i = 0; i <= nLat; i++) {
       const phi = (i / nLat) * Math.PI;
       const sinP = Math.sin(phi), cosP = Math.cos(phi);
-      const around = Math.max(5, Math.round(sinP * 14));
+      const around = Math.max(6, Math.round(sinP * 24));
       for (let j = 0; j < around; j++) {
-        const theta = (j / around) * Math.PI * 2 + i * 0.5;
+        const theta = (j / around) * Math.PI * 2 + i * 0.618;
         const nx = sinP * Math.cos(theta), ny = cosP, nz = sinP * Math.sin(theta);
-        const isBase = i > nLat - 3;
-        const r = isBase ? 0.30 : mix(0.92, 0.96, 1.0 - i / nLat);
-        const g = isBase ? 0.48 : mix(0.24, 0.48, 1.0 - i / nLat);
-        const b = isBase ? 0.16 : mix(0.36, 0.56, 1.0 - i / nLat);
-        pushPt(cx + nx * radius * 0.86, cy + ny * radius * 1.12, cz + nz * radius * 0.86,
-          nx, ny, nz, r, g, b, 2, 0, 0.025, flex, 0.3, 0.86);
+        const isBase = i > nLat - 4;
+        const r = isBase ? 0.28 : mix(0.92, 0.96, 1.0 - i / nLat);
+        const g = isBase ? 0.46 : mix(0.18, 0.44, 1.0 - i / nLat);
+        const b = isBase ? 0.14 : mix(0.30, 0.52, 1.0 - i / nLat);
+        pushPt(cx + nx * radius * 0.88, cy + ny * radius * 1.12, cz + nz * radius * 0.88,
+          nx, ny, nz, r, g, b, 2, 0, 0.029, flex, 0.3, 0.88);
       }
     }
   };
@@ -447,13 +455,13 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
     pSeed: number
   ) => {
     const [bdx, , bdz] = normalize3(blushDirX, 0.0, blushDirZ);
-    const nLat = 15;
+    // High spherical density (24x46) + solid 0.036 cell size -> completely smooth, seamless waxy apple skin!
+    const nLat = 24;
     for (let i = 0; i <= nLat; i++) {
       const phi = (i / nLat) * Math.PI;
       const sinP = Math.sin(phi), cosP = Math.cos(phi);
-      const around = Math.max(6, Math.round(sinP * 26));
-      // Subtle classic apple silhouette: slightly broader shoulders, gentle dimple at top stalk & bottom calyx!
-      const dimple = (i <= 1 || i >= nLat - 1) ? 0.82 : 1.0;
+      const around = Math.max(8, Math.round(sinP * 46));
+      const dimple = (i <= 2 || i >= nLat - 2) ? 0.86 : 1.0;
       const shoulder = 1.0 + 0.07 * Math.sin(phi * 2.0);
 
       for (let j = 0; j < around; j++) {
@@ -464,25 +472,23 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
 
         const isCalyx = (i >= nLat - 1);
         const blushMask = clamp((nx * bdx + nz * bdz + ny * 0.45) * 0.65 + 0.35, 0, 1);
-        const lentDot = rng() < 0.04 ? 0.88 : 1.0;
+        const lentDot = rng() < 0.035 ? 0.88 : 1.0;
 
-        // Base golden-green apple skin with a rich rosy-red sun-blushed cheek (8874.jpg & 8867.jpg!)
-        // variant encodes blushMask (0=yellow-green flank, 1=sun-blushed rosy-red cheek) so season shader shifts cleanly!
         let r: number, g: number, b: number;
         if (isCalyx) {
           r = 0.16; g = 0.14; b = 0.08;
         } else {
-          r = mix(0.56, 0.86, blushMask * blushMask) * lentDot;
-          g = mix(0.66, 0.14, blushMask * blushMask) * lentDot;
-          b = mix(0.10, 0.06, blushMask * blushMask) * lentDot;
+          r = mix(0.56, 0.88, blushMask * blushMask) * lentDot;
+          g = mix(0.68, 0.10, blushMask * blushMask) * lentDot;
+          b = mix(0.08, 0.05, blushMask * blushMask) * lentDot;
         }
 
         pushPt(
           cx + nx * radius * shoulder,
           cy + ny * radius * 0.90 * dimple,
           cz + nz * radius * shoulder,
-          nx, ny, nz, r, g, b, isCalyx ? 0 : 3, isCalyx ? 8 : 0, 0.025, flex, pSeed,
-          isCalyx ? 0.45 : clamp(blushMask, 0.05, 0.95)
+          nx, ny, nz, r, g, b, isCalyx ? 0 : 3, isCalyx ? 8 : 0, 0.036, flex, pSeed,
+          isCalyx ? 0.50 : clamp(blushMask, 0.05, 0.95)
         );
       }
     }
@@ -518,7 +524,27 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
       }
     }
 
-    // 1B. Scaly Flaking Blocky Grey-Brown Wild Crabapple Bark + Moss & Lichen Tufts (8869.jpg!)
+    // Pre-generate organic ruffled moss tufts & round pale crustose lichen patches (NO diagonal stripes!)
+    const mossPads: { y: number; ang: number; radY: number; radA: number }[] = [];
+    for (let m = 0; m < 10; m++) {
+      mossPads.push({
+        y: by0 + 0.25 + rng() * 2.1,
+        ang: 2.0 + rng() * 2.2, // sheltered flank
+        radY: 0.16 + rng() * 0.28,
+        radA: 0.16 + rng() * 0.26,
+      });
+    }
+    const lichenPads: { y: number; ang: number; radY: number; radA: number }[] = [];
+    for (let l = 0; l < 22; l++) {
+      lichenPads.push({
+        y: by0 + 0.30 + rng() * (height - 0.60),
+        ang: rng() * Math.PI * 2,
+        radY: 0.09 + rng() * 0.18,
+        radA: 0.12 + rng() * 0.22,
+      });
+    }
+
+    // 1B. Organic Irregular Scaly Flaking Grey-Brown Wild Crabapple Bark (NO uniform brick grid!)
     for (let iy = 0; iy <= nY; iy++) {
       const yBase = by0 + (iy / nY) * height;
       const ringPhase = iy * 0.6180339887 * Math.PI * 2;
@@ -528,37 +554,57 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
         const y = clamp(yBase + (rng() - 0.5) * stepY * 0.90, by0, by0 + height);
         const ca = Math.cos(ang), sa = Math.sin(ang);
 
-        // Irregular blocky flaking apple-bark plates (vertical + staggered horizontal scale cracks!)
-        const warpV = Math.sin(y * 2.4 + ang * 2.0) * 0.5;
-        const vCrack = Math.abs(Math.sin(ang * 7.5 + warpV));
-        const plateIdx = Math.floor((ang * 7.5 + warpV) / Math.PI);
-        const hCrack = Math.abs(Math.sin(y * 4.8 + plateIdx * 1.7 + Math.sin(ang * 3.0) * 0.4));
-        const plateRelief = clamp(Math.min(vCrack, hCrack * 1.15) / 0.36, 0, 1);
+        // Multi-harmonic organic warping for authentic jagged vertical flaking apple-bark scales (8869.jpg!)
+        const w1 = Math.sin(y * 1.7 + ang * 2.0) * 0.72 + Math.cos(y * 3.1 - ang * 3.0) * 0.42;
+        const vCrack = Math.abs(Math.sin(ang * 6.0 + w1)) * 0.70 + Math.abs(Math.cos(ang * 10.0 - w1 * 1.3)) * 0.30;
+        const plateIdx = Math.floor((ang * 6.0 + w1) / Math.PI);
+        const hCrack = Math.abs(Math.sin(y * 2.8 + plateIdx * 2.3 + Math.sin(ang * 4.0 + y) * 0.75));
+        const plateRelief = clamp(Math.min(vCrack, hCrack * 1.35) / 0.32, 0, 1);
 
-        const isMoss = (ca < -0.25 && y < by0 + 2.4 && Math.sin(y * 3.2 + ang * 5.0) > 0.42);
-        const isLichen = !isMoss && plateRelief > 0.65 && Math.sin(y * 2.8 - ang * 4.0) > 0.72;
+        let isMoss = false;
+        for (let m = 0; m < mossPads.length; m++) {
+          const mp = mossPads[m];
+          const dy = (y - mp.y) / mp.radY;
+          if (Math.abs(dy) > 1.2) continue;
+          let da = Math.abs(ang - mp.ang);
+          if (da > Math.PI) da = Math.PI * 2 - da;
+          const dx = da / mp.radA;
+          if (dx * dx + dy * dy < 0.80 + 0.32 * Math.sin(ang * 11.0 + y * 9.0)) { isMoss = true; break; }
+        }
+
+        let isLichen = false;
+        if (!isMoss && plateRelief > 0.45) {
+          for (let l = 0; l < lichenPads.length; l++) {
+            const lp = lichenPads[l];
+            const dy = (y - lp.y) / lp.radY;
+            if (Math.abs(dy) > 1.2) continue;
+            let da = Math.abs(ang - lp.ang);
+            if (da > Math.PI) da = Math.PI * 2 - da;
+            const dx = da / lp.radA;
+            if (dx * dx + dy * dy < 0.82 + 0.28 * Math.sin(ang * 9.0 - y * 8.0)) { isLichen = true; break; }
+          }
+        }
+
         const n = 0.92 + rng() * 0.14;
-
-        let localR = radius * (0.97 + 0.045 * plateRelief);
-        let r: number, g: number, b: number, glyphId: number, satinFlag = 0.72;
+        let localR = radius * (0.965 + 0.048 * plateRelief);
+        let r: number, g: number, b: number, glyphId: number, satinFlag = 0.74;
 
         if (isMoss) {
           localR = radius * 1.022;
-          r = 0.12 * n; g = 0.34 * n; b = 0.08 * n;
+          r = 0.11 * n; g = 0.31 * n; b = 0.07 * n;
           glyphId = rng() < 0.5 ? 4 : 5;
-          satinFlag = 0.45;
+          satinFlag = 0.48;
         } else if (isLichen) {
           localR = radius * 1.015;
           r = 0.72 * n; g = 0.76 * n; b = 0.68 * n;
           glyphId = 4;
           satinFlag = 0.84;
         } else {
-          // Dark umber-brown fissures -> weathered silvery-grey-brown scaly plates!
           r = mix(0.14, 0.48, plateRelief) * n;
-          g = mix(0.11, 0.43, plateRelief) * n;
-          b = mix(0.08, 0.36, plateRelief) * n;
-          glyphId = plateRelief < 0.30 ? 7 : (plateRelief < 0.65 ? 1 : 3);
-          satinFlag = mix(0.40, 0.78, plateRelief);
+          g = mix(0.11, 0.42, plateRelief) * n;
+          b = mix(0.08, 0.35, plateRelief) * n;
+          glyphId = plateRelief < 0.28 ? 7 : (plateRelief < 0.65 ? 1 : 3);
+          satinFlag = mix(0.42, 0.80, plateRelief);
         }
 
         pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.062, 0.0, 0.5, satinFlag);
@@ -613,7 +659,7 @@ export function generateCrabappleBotany(seed = 20261206): GeneratedCrabappleBota
     emitCrabappleWinterBud(1.08, 0.22, 0.14, -0.82, 0.56, 0.12, 0.24, 0.064, 0.11);
 
     // Sharp wild Malus sylvestris thorn-tipped side spur (distinctive wild crabapple feature!)
-    emitCrabappleTwig([[1.62, 0.82, 0.08], [2.04, 1.06, 0.12], [2.22, 1.16, 0.13]], 0.038, 0.008, 0.09, 0.14, false, false, false);
+    emitCrabappleTwig([[1.62, 0.82, 0.08], [1.94, 1.12, 0.12], [2.10, 1.32, 0.14]], 0.036, 0.007, 0.09, 0.14, false, false, false);
   }
 
   // ===========================================================================
@@ -832,7 +878,7 @@ void main() {
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
-  vSatin = (kind < 0.5 || kind > 1.5) ? clamp(variant, 0.45, 0.90) : 0.48;
+  vSatin = (kind > 2.5) ? 0.88 : ((kind < 0.5 || kind > 1.5) ? clamp(variant, 0.45, 0.90) : 0.48);
 
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
@@ -1103,10 +1149,10 @@ export class CrabappleBotanyLab {
       this.orbitPitch = 0.04;
       this.orbitDist = 3.9;
     } else if (view === 'blossoms') {
-      this.orbitTarget = [3.85, 0.96, 0.16];
-      this.orbitYaw = 0.08;
-      this.orbitPitch = 0.12;
-      this.orbitDist = 2.9;
+      this.orbitTarget = [4.04, 0.98, 0.16];
+      this.orbitYaw = 0.06;
+      this.orbitPitch = 0.10;
+      this.orbitDist = 3.55;
     } else {
       this.orbitTarget = [3.86, -1.20, 0.18];
       this.orbitYaw = 0.10;

@@ -2,14 +2,17 @@
 // 100% Pure 3D ASCII Botanical Component Lab (following PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on specimens: 15-float (60-byte) stride Pure 3D ASCII point cloud,
 //     shared 16-glyph botanical atlas ('@#WM%&H|*+~:INv^'), solid opaque ASCII cells at macro zoom.
-//   - Complete Betula pendula Botanical Specimens for visual approval before building the full tree:
-//       1. Chalky Silvery-White Bark Trunk Section with horizontal dark lenticels, rough dark fissures,
-//          and 3D curling papery bark peels revealing warm golden-cinnamon inner bark.
-//       2. Leafy Arching Warty Twig with doubly-serrated (biserrate) diamond-ovate acuminate leaves,
-//          crisp parallel pinnate veins, pointed reddish-brown buds & slender petioles.
-//       3. Pendulous Paired Male Catkins (checkered golden-yellow pollen florets & dark brown scales).
-//       4. Female Catkin / Ripening Seed Cone (green in Spring/Summer -> warm papery brown in Autumn).
-//       5. Enlarged Double-Winged Samara Seed (butterfly nutlet) & 3-Lobed Cinnamon Bract Scale.
+//   - Complete Betula pendula Botanical Specimens polished to field-guide accuracy:
+//       1. Solid Cut Chalky Silvery-White Bark Log (closed sapwood/heartwood end-grain caps!),
+//          organic horizontal dark lenticels, craggy dark diamond fissures, and raggedly torn
+//          diagonal papery peeling ribbons revealing warm golden-cinnamon inner bark.
+//       2. Leafy Arching Warty Chestnut Twig with pointed reddish-brown axillary buds and
+//          face-forward doubly-serrated (biserrate) diamond-ovate acuminate leaves + pinnate veins.
+//       3. Slender, Elongated Pendulous Male Catkins with fine helical imbricated golden-anther
+//          & dark-brown bract scales (not thick sausages).
+//       4. Cylindrical-Ovoid Female Fruiting Catkin / Seed Cone (fresh green -> papery tan-brown).
+//       5. Enlarged Double-Winged Butterfly Samara Seed (with twin apical stigma horns!) &
+//          smoothly curved 3-Lobed Bird-in-Flight Cinnamon Bract Scale.
 
 export type BirchSpecimenView = 'all' | 'bark' | 'twig' | 'male' | 'cone' | 'seed';
 export type BirchSeasonPreset = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -22,13 +25,6 @@ export interface BirchBotanyState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard:
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind(0=solid bark/twig/bud/scale, 1=leaf, 2=male catkin, 3=female cone, 4=samara wing),
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const BIRCH_ASCII_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -94,15 +90,13 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
 
   // ===========================================================================
   // Helper: Draw a true 3D Betula pendula (Silver Birch) Leaf!
-  //   - Diamond-ovate / triangular-rhombic contour (broad truncate-wedge base,
-  //     widest at t=0.28, long sharp drawn-out acuminate apex tip!)
-  //   - Doubly-serrated (biserrate) margins (major primary saw-teeth + fine sub-teeth)
-  //   - Crisp parallel pinnate lateral veins + pale central midrib + slender petiole
+  //   - Uses explicit face-toward-sun/viewer up vector so every leaf showcases its broad
+  //     doubly-serrated (biserrate) diamond-ovate blade, long sharp acuminate tip, & pinnate veins!
   // ===========================================================================
   const emitBirchLeaf = (
     ox: number, oy: number, oz: number,
     dx: number, dy: number, dz: number,
-    rollRad: number,
+    faceDir: [number, number, number],
     length: number,
     widthRatio: number,
     petioleLen: number,
@@ -110,59 +104,52 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
     pSeed: number
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
-    const baseFrame = tangentFrame(fx, fy, fz);
-    const cr = Math.cos(rollRad);
-    const sr = Math.sin(rollRad);
-    const rx = baseFrame.u[0] * cr + baseFrame.v[0] * sr;
-    const ry = baseFrame.u[1] * cr + baseFrame.v[1] * sr;
-    const rz = baseFrame.u[2] * cr + baseFrame.v[2] * sr;
-    const ux = -baseFrame.u[0] * sr + baseFrame.v[0] * cr;
-    const uy = -baseFrame.u[1] * sr + baseFrame.v[1] * cr;
-    const uz = -baseFrame.u[2] * sr + baseFrame.v[2] * cr;
+    // Construct orthonormal leaf blade frame where `u` is the upper leaf face (facing viewer/sun!)
+    const [rx, ry, rz] = normalize3(...cross3(faceDir[0], faceDir[1], faceDir[2], fx, fy, fz));
+    const [ux, uy, uz] = normalize3(...cross3(fx, fy, fz, rx, ry, rz));
 
-    // 1. Slender fresh green-brown petiole stalk
-    const petSteps = Math.max(6, Math.ceil(petioleLen / 0.022));
+    // 1. Slender arched petiole stalk
+    const petSteps = Math.max(7, Math.ceil(petioleLen / 0.020));
     for (let i = 0; i <= petSteps; i++) {
       const t = i / petSteps;
-      const droop = -Math.sin(t * Math.PI) * petioleLen * 0.08;
+      const droop = -Math.sin(t * Math.PI) * petioleLen * 0.07;
       const px = ox + fx * (t * petioleLen) + ux * droop;
       const py = oy + fy * (t * petioleLen) + uy * droop;
       const pz = oz + fz * (t * petioleLen) + uz * droop;
-      pushPt(px, py, pz, ux, uy, uz, 0.24, 0.38, 0.12, 0, 7, 0.032, flex * 0.4, pSeed, 0.2);
+      pushPt(px, py, pz, ux, uy, uz, 0.24, 0.39, 0.12, 0, 7, 0.030, flex * 0.4, pSeed, 0.2);
     }
 
     const bx = ox + fx * petioleLen;
     const by = oy + fy * petioleLen;
     const bz = oz + fz * petioleLen;
 
-    // Doubly-serrated rhombic-triangular Silver Birch half-width profile!
+    // Crisp doubly-serrated (biserrate) rhombic-ovate Silver Birch half-width profile!
     const halfWidthAt = (t: number): number => {
       if (t <= 0 || t >= 1) return 0;
-      // Broad wedge/truncate base rising quickly to max width at t=0.28, then tapering to long sharp acuminate tip!
       let env: number;
-      if (t < 0.28) {
-        env = Math.pow(t / 0.28, 0.62);
+      if (t < 0.26) {
+        // Broad truncate-wedge base rising rapidly to widest shoulder at t=0.26
+        env = Math.pow(t / 0.26, 0.56);
       } else {
-        const u = (t - 0.28) / 0.72;
-        // Concave-ish taper near apex produces the iconic long pointed acuminate Silver Birch tip!
-        env = Math.pow(1.0 - u, 1.32);
+        // Long, sharp, drawn-out acuminate Silver Birch tip!
+        const u = (t - 0.26) / 0.74;
+        env = Math.pow(1.0 - u, 1.38);
       }
-      // Doubly-serrated (biserrate) sawtooth margin (starts just above the smooth wedge base t > 0.14)
+      // Pronounced forward-pointing doubly-serrated (biserrate) saw-teeth along margins!
       let serrate = 1.0;
-      if (t > 0.14 && t < 0.94) {
-        const majorPhase = (t - 0.14) * 7.5; // ~6 major forward-pointing saw teeth per side
-        const majorSaw = 1.0 - (majorPhase - Math.floor(majorPhase)); // sharp forward-pointing tooth!
-        const minorPhase = (t - 0.14) * 22.5; // smaller secondary serrations between major teeth!
+      if (t > 0.12 && t < 0.92) {
+        const majorPhase = (t - 0.12) * 7.2;
+        const majorSaw = 1.0 - (majorPhase - Math.floor(majorPhase));
+        const minorPhase = (t - 0.12) * 21.6;
         const minorSaw = 1.0 - (minorPhase - Math.floor(minorPhase));
-        const serAmt = Math.sin(clamp((t - 0.14) / 0.80, 0, 1) * Math.PI);
-        serrate = 0.86 + serAmt * (0.19 * Math.pow(majorSaw, 0.85) + 0.065 * minorSaw);
+        const serAmt = Math.sin(clamp((t - 0.12) / 0.80, 0, 1) * Math.PI);
+        serrate = 0.80 + serAmt * (0.28 * Math.pow(majorSaw, 0.75) + 0.095 * minorSaw);
       }
       return length * widthRatio * 0.5 * env * serrate;
     };
 
-    // High-density 2D grid mapped onto gently arched & V-cupped 3D leaf surface
-    const step = 0.022;
-    const nAlong = Math.max(22, Math.ceil(length / step));
+    const step = 0.020;
+    const nAlong = Math.max(26, Math.ceil(length / step));
     const denseLeafGlyphs = [0, 1, 2, 3, 4, 5, 6]; // @ # W M % & H
     const edgeLeafGlyphs = [8, 9, 10, 14, 15];     // * + ~ v ^
 
@@ -172,46 +159,49 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
       if (hw < 0.004) continue;
       const nAcross = Math.max(1, Math.ceil(hw / step));
 
-      // Graceful longitudinal arch + subtle tip droop
-      const archY = Math.sin(t * Math.PI) * length * 0.075 - t * t * length * 0.055;
+      // Natural organic longitudinal arch + subtle tip curl
+      const archY = Math.sin(t * Math.PI) * length * 0.065 - t * t * length * 0.048;
 
       for (let ic = -nAcross; ic <= nAcross; ic++) {
-        const sFrac = ic / Math.max(1, nAcross); // -1..1
-        const lat = sFrac * hw;
+        const sFrac = ic / Math.max(1, nAcross);
         const absS = Math.abs(sFrac);
-        // Subtle V-cup along central midrib
-        const cupY = absS * hw * 0.14 * Math.sin(t * Math.PI);
+        // Subtle organic jitter breaks robotic grid lines while preserving crisp serrated edges!
+        const jScale = absS > 0.85 ? 0.002 : 0.006;
+        const jt = (rng() - 0.5) * jScale;
+        const js = (rng() - 0.5) * jScale;
+        const lat = sFrac * hw + js;
+        const cupY = absS * hw * 0.13 * Math.sin(t * Math.PI);
 
-        const px = bx + fx * (t * length) + rx * lat + ux * (archY + cupY);
-        const py = by + fy * (t * length) + ry * lat + uy * (archY + cupY);
-        const pz = bz + fz * (t * length) + rz * lat + uz * (archY + cupY);
+        const px = bx + fx * (t * length + jt) + rx * lat + ux * (archY + cupY);
+        const py = by + fy * (t * length + jt) + ry * lat + uy * (archY + cupY);
+        const pz = bz + fz * (t * length + jt) + rz * lat + uz * (archY + cupY);
 
         const [nx, ny, nz] = normalize3(
-          ux - rx * sFrac * 0.24 + fx * (t - 0.35) * 0.28,
-          uy - ry * sFrac * 0.24 + fy * (t - 0.35) * 0.28,
-          uz - rz * sFrac * 0.24 + fz * (t - 0.35) * 0.28
+          ux - rx * sFrac * 0.24 + fx * (t - 0.35) * 0.25,
+          uy - ry * sFrac * 0.24 + fy * (t - 0.35) * 0.25,
+          uz - rz * sFrac * 0.24 + fz * (t - 0.35) * 0.25
         );
 
-        // Crisp pinnate venation: central pale midrib + 6 pairs of straight diagonal lateral veins!
+        // Crisp pinnate venation: central pale midrib + 6 pairs of straight diagonal lateral veins running into major teeth!
         const isMidrib = Math.abs(lat) < 0.015 && t < 0.92;
-        const veinCoord = (t - 0.08) * 7.5 - absS * 1.45;
+        const veinCoord = (t - 0.08) * 7.2 - absS * 1.40;
         const veinDist = Math.abs(veinCoord - Math.round(veinCoord));
-        const isLatVein = (t > 0.10 && t < 0.88 && absS > 0.06 && absS < 0.90 && veinDist < 0.095);
+        const isLatVein = (t > 0.09 && t < 0.88 && absS > 0.06 && absS < 0.90 && veinDist < 0.105);
         const isEdge = absS > 0.86;
 
-        // Luminous Silver Birch leaf palette (fresh bright emerald-lime to deep botanical green)
-        const baseShade = 0.72 + 0.34 * t + (rng() - 0.5) * 0.10;
-        let lr = 0.12 * baseShade;
+        // Luminous Betula pendula foliage palette (deep forest green at base -> vibrant bright emerald toward tip)
+        const baseShade = 0.68 + 0.38 * t + (rng() - 0.5) * 0.10;
+        let lr = 0.11 * baseShade;
         let lg = 0.44 * baseShade;
-        let lb = 0.055 * baseShade;
+        let lb = 0.052 * baseShade;
 
         if (isMidrib || isLatVein) {
-          const vBoost = isMidrib ? 1.0 : 0.72;
-          lr = mix(lr, 0.44, vBoost * 0.75);
-          lg = mix(lg, 0.68, vBoost * 0.75);
-          lb = mix(lb, 0.16, vBoost * 0.75);
+          const vBoost = isMidrib ? 1.0 : 0.78;
+          lr = mix(lr, 0.48, vBoost * 0.78);
+          lg = mix(lg, 0.72, vBoost * 0.78);
+          lb = mix(lb, 0.18, vBoost * 0.78);
         } else if (isEdge) {
-          lr *= 0.85; lg *= 0.90; lb *= 0.85;
+          lr *= 0.82; lg *= 0.88; lb *= 0.82;
         }
 
         const glyphId = isMidrib
@@ -220,14 +210,14 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
             ? edgeLeafGlyphs[(ia + Math.abs(ic)) % edgeLeafGlyphs.length]
             : denseLeafGlyphs[Math.floor(rng() * denseLeafGlyphs.length)];
 
-        const ptSize = isMidrib ? 0.032 : (isEdge ? 0.030 : 0.036);
+        const ptSize = isMidrib ? 0.032 : (isEdge ? 0.028 : 0.035);
         pushPt(px, py, pz, nx, ny, nz, lr, lg, lb, 1, glyphId, ptSize, flex, pSeed, clamp(absS * 0.5 + t * 0.5, 0, 1));
       }
     }
   };
 
   // ===========================================================================
-  // Helper: Draw a Slender Warty Chestnut-Brown Silver Birch Twig
+  // Helper: Draw a Slender Warty Chestnut-Brown Silver Birch Twig + Pointed Axillary Buds
   // ===========================================================================
   const emitWartyTwig = (
     pts: [number, number, number][],
@@ -242,7 +232,7 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
       if (len < 0.005) continue;
       const [nx0, ny0, nz0] = [dx / len, dy / len, dz / len];
       const { u, v } = tangentFrame(nx0, ny0, nz0);
-      const steps = Math.max(4, Math.ceil(len / 0.024));
+      const steps = Math.max(4, Math.ceil(len / 0.022));
 
       for (let k = 0; k <= steps; k++) {
         const tSeg = k / steps;
@@ -252,34 +242,64 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
         const cz = a[2] + dz * tSeg;
         const rad = mix(rStart, rEnd, tAll);
         const flex = mix(flexStart, flexEnd, tAll);
-        const around = Math.max(6, Math.ceil((2 * Math.PI * rad) / 0.022));
+        const around = Math.max(6, Math.ceil((2 * Math.PI * rad) / 0.020));
 
         for (let j = 0; j < around; j++) {
-          const ang = (j / around) * Math.PI * 2 + (k & 1) * (Math.PI / around);
+          const ang = (j / around) * Math.PI * 2 + (k & 1) * (Math.PI / around) + (rng() - 0.5) * 0.14;
           const ca = Math.cos(ang), sa = Math.sin(ang);
           const nx = u[0] * ca + v[0] * sa;
           const ny = u[1] * ca + v[1] * sa;
           const nz = u[2] * ca + v[2] * sa;
 
-          // Tiny pale resinous warts (verrucae) hallmark of Betula pendula twigs!
           const isWart = rng() < 0.055;
           const wR = isWart ? rad * 1.24 : rad;
           const px = cx + nx * wR;
           const py = cy + ny * wR;
           const pz = cz + nz * wR;
 
-          const tr = isWart ? 0.62 : 0.24 * (0.88 + rng() * 0.24);
-          const tg = isWart ? 0.56 : 0.125 * (0.88 + rng() * 0.24);
-          const tb = isWart ? 0.44 : 0.082 * (0.88 + rng() * 0.24);
-          const glyphId = isWart ? 8 : (k % 2 === 0 ? 1 : 7); // '*' wart, '#' / '|' woody twig
-          pushPt(px, py, pz, nx, ny, nz, tr, tg, tb, 0, glyphId, Math.max(0.030, rad * 1.5), flex, 0.5, 0.1);
+          const tr = isWart ? 0.64 : 0.24 * (0.88 + rng() * 0.24);
+          const tg = isWart ? 0.58 : 0.125 * (0.88 + rng() * 0.24);
+          const tb = isWart ? 0.45 : 0.082 * (0.88 + rng() * 0.24);
+          const glyphId = isWart ? 8 : (k % 2 === 0 ? 1 : 7);
+          pushPt(px, py, pz, nx, ny, nz, tr, tg, tb, 0, glyphId, Math.max(0.028, rad * 1.48), flex, 0.5, 0.1);
         }
       }
     }
   };
 
+  // Pointed ovoid reddish-brown axillary bud (Betula pendula winter/spring twig bud)
+  const emitAxillaryBud = (
+    ox: number, oy: number, oz: number,
+    dx: number, dy: number, dz: number,
+    flex: number
+  ) => {
+    const [fx, fy, fz] = normalize3(dx, dy, dz);
+    const { u, v } = tangentFrame(fx, fy, fz);
+    for (let i = 0; i <= 5; i++) {
+      const t = i / 5;
+      const rad = 0.032 * Math.sin(clamp(t, 0.05, 0.98) * Math.PI) * (1.0 - t * 0.35);
+      for (let j = 0; j < 6; j++) {
+        const ang = (j / 6) * Math.PI * 2;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const nx = u[0] * ca + v[0] * sa;
+        const ny = u[1] * ca + v[1] * sa;
+        const nz = u[2] * ca + v[2] * sa;
+        pushPt(
+          ox + fx * (t * 0.13) + nx * rad,
+          oy + fy * (t * 0.13) + ny * rad,
+          oz + fz * (t * 0.13) + nz * rad,
+          nx, ny, nz,
+          mix(0.32, 0.46, t), mix(0.16, 0.24, t), mix(0.08, 0.11, t),
+          0, t > 0.7 ? 15 : 0, 0.028, flex, 0.5, 0.2
+        );
+      }
+    }
+  };
+
   // ===========================================================================
-  // Helper: Draw a Pendulous Cylindrical Male Birch Catkin (Checkered Gold & Dark-Brown Scales!)
+  // Helper: Draw a SLENDER, ELONGATED Pendulous Male Birch Catkin
+  //   - Fine crisp helical imbricated golden-yellow pollen florets & dark brown bract scale tips
+  //     (exact proportions of 8716.jpg & 8720.jpg — NOT thick sausage blobs!)
   // ===========================================================================
   const emitMaleCatkin = (
     ox: number, oy: number, oz: number,
@@ -287,43 +307,44 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
     curveX: number, curveZ: number,
     flex: number, pSeed: number
   ) => {
-    const steps = Math.max(24, Math.ceil(length / 0.022));
+    const steps = Math.max(38, Math.ceil(length / 0.020));
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const cx = ox + Math.sin(t * Math.PI * 0.85) * curveX;
       const cy = oy - t * length;
       const cz = oz + Math.sin(t * Math.PI * 0.85) * curveZ;
-      // Taper gently at base and rounded blunt tip
-      const rEnv = Math.sin(Math.pow(clamp(t, 0.02, 0.99), 0.78) * Math.PI);
-      const rad = radius * (0.45 + 0.65 * Math.pow(rEnv, 0.45));
-      const around = Math.max(8, Math.ceil((2 * Math.PI * rad) / 0.022));
+      const rEnv = Math.sin(Math.pow(clamp(t, 0.02, 0.99), 0.80) * Math.PI);
+      const rad = radius * (0.42 + 0.62 * Math.pow(rEnv, 0.36));
+      const around = Math.max(9, Math.ceil((2 * Math.PI * rad) / 0.019));
 
       for (let j = 0; j < around; j++) {
-        const ang = (j / around) * Math.PI * 2 + i * 0.52; // helical spiral phyllotaxis of catkin scales!
+        const ang = (j / around) * Math.PI * 2 + i * 0.72;
         const ca = Math.cos(ang), sa = Math.sin(ang);
-        const px = cx + ca * rad;
-        const py = cy;
-        const pz = cz + sa * rad;
+        // Fine helical diamond scale-and-anther pattern (high-frequency overlapping bracts!)
+        const scaleWave = Math.sin(t * 78.0 + ang * 4.0) * Math.cos(t * 39.0 - ang * 3.0);
+        const isDarkTip = scaleWave > 0.32;
+        const bumpR = rad * (isDarkTip ? 1.07 : 0.96);
+        const px = cx + ca * bumpR;
+        const py = cy + (rng() - 0.5) * 0.004;
+        const pz = cz + sa * bumpR;
 
-        // Signature checkered golden-yellow pollen florets vs dark brown bract scale tips (8716.jpg & 8717.jpg!)
-        const checker = Math.sin(t * 42.0 + ang * 3.0) * Math.cos(t * 21.0 - ang * 2.0);
-        const isDarkScale = checker > 0.28;
         let cr: number, cg: number, cb: number, glyphId: number;
-        if (isDarkScale) {
-          cr = 0.22; cg = 0.13; cb = 0.05;
-          glyphId = 15; // '^' overlapping dark bract tip
+        if (isDarkTip) {
+          cr = 0.24; cg = 0.14; cb = 0.05;
+          glyphId = 15; // '^' tiny dark-brown bract scale tip
         } else {
-          const glow = 0.85 + rng() * 0.28;
-          cr = 0.78 * glow; cg = 0.68 * glow; cb = 0.16 * glow;
-          glyphId = rng() < 0.5 ? 0 : 8; // '@' / '*' golden pollen anthers
+          const glow = 0.84 + rng() * 0.28;
+          cr = 0.80 * glow; cg = 0.70 * glow; cb = 0.16 * glow;
+          glyphId = rng() < 0.55 ? 8 : 0; // '*' / '@' fine golden pollen florets
         }
-        pushPt(px, py, pz, ca, -0.15, sa, cr, cg, cb, 2, glyphId, 0.036, flex * (0.35 + 0.65 * t), pSeed, isDarkScale ? 0.15 : 0.85);
+        pushPt(px, py, pz, ca, -0.15, sa, cr, cg, cb, 2, glyphId, 0.030, flex * (0.30 + 0.70 * t), pSeed, isDarkTip ? 0.15 : 0.85);
       }
     }
   };
 
   // ===========================================================================
-  // Helper: Draw a Plump Cylindrical Female Fruiting Catkin / Seed Cone (Green -> Paper Brown!)
+  // Helper: Draw a Slender Cylindrical-Ovoid Female Fruiting Catkin / Seed Cone
+  //   (matching 8716.jpg top, 8717.jpg center, 8720.jpg bottom-center — cylindrical, NOT a round ball!)
   // ===========================================================================
   const emitFemaleCone = (
     ox: number, oy: number, oz: number,
@@ -334,81 +355,106 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
 
-    // Short slender stalk
-    for (let s = 0; s <= 6; s++) {
-      const t = s / 6;
-      pushPt(ox + fx * (t * 0.18), oy + fy * (t * 0.18), oz + fz * (t * 0.18),
-        u[0], u[1], u[2], 0.26, 0.34, 0.12, 0, 7, 0.030, flex * 0.4, pSeed, 0.2);
+    // Slender woody cone stalk
+    for (let s = 0; s <= 7; s++) {
+      const t = s / 7;
+      pushPt(ox + fx * (t * 0.22), oy + fy * (t * 0.22), oz + fz * (t * 0.22),
+        u[0], u[1], u[2], 0.26, 0.34, 0.12, 0, 7, 0.028, flex * 0.4, pSeed, 0.2);
     }
 
-    const sx = ox + fx * 0.18, sy = oy + fy * 0.18, sz = oz + fz * 0.18;
-    const steps = Math.max(22, Math.ceil(length / 0.024));
+    const sx = ox + fx * 0.22, sy = oy + fy * 0.22, sz = oz + fz * 0.22;
+    const steps = Math.max(30, Math.ceil(length / 0.020));
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
       const cx = sx + fx * (t * length);
       const cy = sy + fy * (t * length);
       const cz = sz + fz * (t * length);
-      const rEnv = Math.sin(clamp(t, 0.01, 0.99) * Math.PI);
-      const rad = radius * Math.pow(rEnv, 0.42);
-      const around = Math.max(10, Math.ceil((2 * Math.PI * rad) / 0.024));
+      // Cylindrical-ovoid profile: flat cylindrical sides with gently rounded ends!
+      const endRound = Math.sin(clamp(t, 0.01, 0.99) * Math.PI);
+      const rad = radius * Math.pow(endRound, 0.26);
+      const around = Math.max(10, Math.ceil((2 * Math.PI * rad) / 0.021));
 
       for (let j = 0; j < around; j++) {
-        const ang = (j / around) * Math.PI * 2 + i * 0.65;
+        const ang = (j / around) * Math.PI * 2 + i * 0.78;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
 
-        // Overlapping imbricated scale bumps
-        const scaleBump = (Math.sin(t * 36.0 + ang * 4.0) * 0.5 + 0.5);
-        const localR = rad * (0.90 + 0.20 * scaleBump);
+        // Tightly packed fine overlapping bract scales
+        const scaleBump = (Math.sin(t * 58.0 + ang * 5.0) * 0.5 + 0.5);
+        const localR = rad * (0.91 + 0.18 * scaleBump);
         const px = cx + nx * localR;
         const py = cy + ny * localR;
         const pz = cz + nz * localR;
 
-        // Fresh botanical green in Spring/Summer (shader shifts smoothly to warm tan-brown in Autumn!)
-        const shade = 0.65 + 0.45 * scaleBump;
+        const shade = 0.62 + 0.48 * scaleBump;
         const cr = 0.22 * shade;
         const cg = 0.48 * shade;
         const cb = 0.10 * shade;
-        const glyphId = scaleBump > 0.62 ? 15 : (scaleBump > 0.32 ? 3 : 1); // '^', 'M', '#'
-        pushPt(px, py, pz, nx, ny, nz, cr, cg, cb, 3, glyphId, 0.040, flex * (0.4 + 0.6 * t), pSeed, scaleBump);
+        const glyphId = scaleBump > 0.60 ? 15 : (scaleBump > 0.30 ? 3 : 1);
+        pushPt(px, py, pz, nx, ny, nz, cr, cg, cb, 3, glyphId, 0.034, flex * (0.4 + 0.6 * t), pSeed, scaleBump);
       }
     }
   };
 
   // ===========================================================================
-  // SPECIMEN 1: Chalky Silvery-White Silver Birch Bark Trunk Section + Golden Peeling Curls!
+  // SPECIMEN 1: Solid Cut Chalky Silvery-White Silver Birch Log + Organic Ragged Curling Peels!
   // Positioned at [-3.6, 0.0, 0.0] (matching 8720.jpg left + right!)
   // ===========================================================================
   {
     const bx = -3.6, by0 = -2.05, height = 4.10, radius = 0.72;
-    const stepY = 0.036;
+    const stepY = 0.034;
     const nY = Math.ceil(height / stepY);
     const around = 96;
 
-    // Pre-generate deterministic horizontal dark charcoal lenticel slits across the white bark!
+    // 1A. Closed Top & Bottom Woody Cut End-Grain Caps (eliminates hollow pipe look!)
+    for (const isTop of [true, false]) {
+      const capY = isTop ? (by0 + height) : by0;
+      const capNy = isTop ? 1.0 : -1.0;
+      const ringStep = 0.036;
+      const nRings = Math.ceil(radius / ringStep);
+      for (let ir = 0; ir <= nRings; ir++) {
+        const rr = (ir / nRings) * (radius - 0.01);
+        const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.038));
+        for (let jp = 0; jp < nPts; jp++) {
+          const ang = (jp / nPts) * Math.PI * 2 + ir * 0.3;
+          const ringBand = Math.sin(rr * 38.0 + Math.sin(ang * 3.0) * 0.6) * 0.5 + 0.5;
+          const isHeart = rr < radius * 0.36;
+          const base = isHeart ? 0.62 : 0.78;
+          const shade = base * (0.86 + 0.18 * ringBand);
+          pushPt(
+            bx + Math.cos(ang) * rr, capY, Math.sin(ang) * rr,
+            0.0, capNy, 0.0,
+            shade * 1.02, shade * 0.90, shade * 0.72,
+            0, ringBand > 0.5 ? 4 : 3, 0.056, 0.0, 0.5, 0.0
+          );
+        }
+      }
+    }
+
+    // 1B. Horizontal Dark Charcoal Lenticel Slits across White Papery Bark
     const lenticels: { y: number; ang: number; halfAng: number; halfH: number; dark: number }[] = [];
-    for (let l = 0; l < 115; l++) {
+    for (let l = 0; l < 130; l++) {
       lenticels.push({
         y: by0 + 0.12 + rng() * (height - 0.24),
         ang: rng() * Math.PI * 2,
-        halfAng: 0.08 + rng() * 0.24,
-        halfH: 0.014 + rng() * 0.022,
+        halfAng: 0.07 + rng() * 0.25,
+        halfH: 0.013 + rng() * 0.020,
         dark: 0.10 + rng() * 0.14,
       });
     }
 
     for (let iy = 0; iy <= nY; iy++) {
-      const y = by0 + (iy / nY) * height;
+      const yBase = by0 + (iy / nY) * height;
       const yNorm = iy / nY;
       const stagger = (iy & 1) * (Math.PI / around);
 
       for (let j = 0; j < around; j++) {
-        const ang = (j / around) * Math.PI * 2 + stagger;
+        const ang = (j / around) * Math.PI * 2 + stagger + (rng() - 0.5) * 0.022;
+        const y = clamp(yBase + (rng() - 0.5) * 0.012, by0, by0 + height);
         const ca = Math.cos(ang), sa = Math.sin(ang);
 
-        // Check horizontal dark lenticel slits
         let lenticelHit = 0.0;
         for (let l = 0; l < lenticels.length; l++) {
           const lt = lenticels[l];
@@ -424,14 +470,12 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
           }
         }
 
-        // Rough dark charcoal-brown diamond fissures / knothole scars breaking through lower & side bark
         const scar1 = Math.hypot((y - (by0 + 1.55)) * 1.4, (ang - 0.55) * 0.9);
         const scar2 = Math.hypot((y - (by0 + 0.35)) * 1.1, (ang - 5.95) * 0.8);
         const scar3 = Math.hypot((y - (by0 + 2.85)) * 1.5, (ang - 2.40) * 0.9);
         const fissureNoise = Math.sin(ang * 14.0 + y * 5.0) * 0.12 + Math.cos(ang * 7.0 - y * 8.0) * 0.08;
         const isDarkFissure = (scar1 + fissureNoise < 0.38) || (scar2 + fissureNoise < 0.44) || (scar3 + fissureNoise < 0.34) || (yNorm < 0.14 && Math.sin(ang * 8.0) > 0.1);
 
-        // Subtle horizontal papery band variation on chalky white bark
         const paperBand = 0.94 + Math.sin(y * 16.0 + Math.sin(ang * 3.0) * 1.2) * 0.05;
         let r: number, g: number, b: number, glyphId: number;
         let localR = radius;
@@ -440,190 +484,207 @@ export function generateSilverBirchBotany(seed = 20261206): GeneratedBirchBotany
           const crag = 0.45 + 0.55 * (Math.sin(ang * 24.0 + y * 9.0) * 0.5 + 0.5);
           localR = radius * (0.95 + 0.06 * crag);
           r = 0.16 * crag; g = 0.125 * crag; b = 0.095 * crag;
-          glyphId = crag < 0.65 ? 7 : 1; // '|' / '#' rough craggy dark diamond fissure
+          glyphId = crag < 0.65 ? 7 : 1;
         } else if (lenticelHit > 0.3) {
           localR = radius * 0.992;
-          r = 0.18; g = 0.145; b = 0.115;
-          glyphId = 10; // '~' horizontal dark lenticel slit!
+          r = 0.17; g = 0.14; b = 0.11;
+          glyphId = 10; // '~'
         } else {
-          // Chalky papery silvery-white outer bark with warm cream highlights
           const n = 0.94 + rng() * 0.10;
-          r = 0.88 * paperBand * n;
-          g = 0.85 * paperBand * n;
-          b = 0.80 * paperBand * n;
-          glyphId = rng() < 0.45 ? 3 : (rng() < 0.7 ? 6 : 0); // 'M', 'H', '@' dense papery bark
+          r = 0.89 * paperBand * n;
+          g = 0.86 * paperBand * n;
+          b = 0.81 * paperBand * n;
+          glyphId = rng() < 0.45 ? 3 : (rng() < 0.7 ? 6 : 0);
         }
 
         pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.068, 0.0, 0.5, 0.0);
       }
     }
 
-    // 3D Curling Papery Bark Peels on the right side revealing WARM GOLDEN-CINNAMON INNER BARK (8720.jpg right!)
+    // 1C. Organic Raggedly Torn Papery Bark Peeling Ribbons (NOT uniform square tabs! Matches 8720.jpg right!)
     const peels = [
-      { y0: by0 + 3.05, h: 0.55, startAng: 0.25, curlDir: 1, turns: 1.15 },
-      { y0: by0 + 2.00, h: 0.68, startAng: -0.10, curlDir: 1, turns: 1.35 },
-      { y0: by0 + 0.85, h: 0.62, startAng: 0.35, curlDir: -1, turns: 1.25 },
+      { y0: by0 + 3.25, h: 0.42, startAng:  0.18, tiltY: -0.22, curlDir:  1, turns: 1.05, reach: 0.52 },
+      { y0: by0 + 2.35, h: 0.62, startAng: -0.20, tiltY: -0.35, curlDir:  1, turns: 1.30, reach: 0.66 },
+      { y0: by0 + 1.38, h: 0.34, startAng:  0.34, tiltY:  0.18, curlDir: -1, turns: 0.95, reach: 0.46 },
+      { y0: by0 + 0.68, h: 0.52, startAng: -0.05, tiltY: -0.28, curlDir:  1, turns: 1.20, reach: 0.58 },
     ];
-    for (const peel of peels) {
-      const uSteps = 44;
-      const vSteps = 18;
-      for (let iv = 0; iv <= vSteps; iv++) {
-        const vf = iv / vSteps;
-        const py = peel.y0 + (vf - 0.5) * peel.h;
-        for (let iu = 0; iu <= uSteps; iu++) {
-          const uf = iu / uSteps; // 0 = attached to trunk, 1 = curled outward spiral tip!
-          // Archimedean spiral curl peeling away from the trunk surface
-          const spiralAng = uf * Math.PI * 2 * peel.turns;
-          const curlR = 0.24 * (1.0 - uf * 0.55);
-          const baseAng = peel.startAng + peel.curlDir * 0.12;
-          const anchorX = bx + Math.cos(baseAng) * (radius + 0.02);
-          const anchorZ = Math.sin(baseAng) * (radius + 0.02);
+    for (let pIdx = 0; pIdx < peels.length; pIdx++) {
+      const peel = peels[pIdx];
+      const uSteps = 42;
+      const vSteps = 16;
+      for (let iu = 0; iu <= uSteps; iu++) {
+        const uf = iu / uSteps; // 0 = attached to trunk, 1 = tapered torn curled tip!
+        // Taper & raggedly tear the ribbon edges organically along its peel length!
+        const raggedWidth = peel.h * (1.0 - uf * 0.48) * (0.82 + 0.24 * Math.sin(uf * 11.0 + pIdx * 2.1));
+        const spiralAng = uf * Math.PI * 2 * peel.turns;
+        const curlR = 0.21 * (1.0 - uf * 0.52);
+        const baseAng = peel.startAng;
+        const anchorX = bx + Math.cos(baseAng) * (radius + 0.015);
+        const anchorZ = Math.sin(baseAng) * (radius + 0.015);
 
-          // Curl outward along +X and spiral tightly
-          const px = anchorX + uf * 0.48 + Math.sin(spiralAng) * curlR;
-          const pz = anchorZ + (1.0 - Math.cos(spiralAng)) * curlR * peel.curlDir + vf * 0.08;
-          const [nx, ny, nz] = normalize3(Math.cos(spiralAng), 0.15, Math.sin(spiralAng) * peel.curlDir);
+        for (let iv = 0; iv <= vSteps; iv++) {
+          const vf = iv / vSteps;
+          // Ragged torn edge notch near the tip
+          if (uf > 0.72 && Math.sin(vf * 14.0 + pIdx * 3.7) > (1.1 - uf)) continue;
 
-          // Inner side of peel = warm golden-cinnamon / amber-orange with horizontal brown lenticels!
-          const hasDash = (Math.sin(py * 32.0 + uf * 6.0) > 0.78 && Math.cos(uf * 26.0) > 0.2);
+          const py = peel.y0 + (vf - 0.5) * raggedWidth + uf * peel.tiltY + (rng() - 0.5) * 0.008;
+          const px = anchorX + uf * peel.reach + Math.sin(spiralAng) * curlR + (rng() - 0.5) * 0.006;
+          const pz = anchorZ + (1.0 - Math.cos(spiralAng)) * curlR * peel.curlDir + (vf - 0.5) * 0.14;
+          const [nx, ny, nz] = normalize3(Math.cos(spiralAng), 0.18, Math.sin(spiralAng) * peel.curlDir);
+
+          // Warm golden-cinnamon inner bark with delicate horizontal lenticel dashes
+          const hasDash = (Math.sin(py * 34.0 + uf * 5.0) > 0.78 && Math.cos(uf * 24.0) > 0.15);
           let r: number, g: number, b: number, glyphId: number;
           if (hasDash) {
-            r = 0.26; g = 0.14; b = 0.06;
-            glyphId = 10; // '~' lenticel dash on curling cinnamon bark
+            r = 0.26; g = 0.13; b = 0.05;
+            glyphId = 10;
           } else {
-            const warm = 0.88 + rng() * 0.20;
-            r = mix(0.84, 0.76, uf) * warm;
-            g = mix(0.62, 0.46, uf) * warm;
-            b = mix(0.32, 0.18, uf) * warm;
-            glyphId = rng() < 0.5 ? 4 : 3; // '%' / 'M'
+            const warm = 0.88 + rng() * 0.18;
+            // Creamier near attachment edge, richer golden-cinnamon inside the curl!
+            r = mix(0.86, 0.78, uf) * warm;
+            g = mix(0.66, 0.45, uf) * warm;
+            b = mix(0.36, 0.16, uf) * warm;
+            glyphId = rng() < 0.5 ? 4 : 3;
           }
-          pushPt(px, py, pz, nx, ny, nz, r, g, b, 0, glyphId, 0.052, 0.04 * uf, 0.5, 0.5);
+          pushPt(px, py, pz, nx, ny, nz, r, g, b, 0, glyphId, 0.048, 0.05 * uf, 0.5, 0.5);
         }
       }
     }
   }
 
   // ===========================================================================
-  // SPECIMEN 2: Leafy Arching Silver Birch Twig with Doubly-Serrated Leaves + Catkins!
+  // SPECIMEN 2: Leafy Arching Silver Birch Twig with Face-Forward Doubly-Serrated Leaves!
   // Positioned at center [0.0, 0.25, 0.0] (matching 8716.jpg & 8720.jpg center!)
   // ===========================================================================
   {
     const mainTwig: [number, number, number][] = [
       [-0.85,  1.65, -0.10],
-      [-0.30,  1.15,  0.05],
-      [ 0.15,  0.55,  0.12],
-      [ 0.48, -0.10,  0.08],
-      [ 0.62, -0.80, -0.04],
+      [-0.30,  1.15,  0.04],
+      [ 0.15,  0.55,  0.10],
+      [ 0.48, -0.10,  0.06],
+      [ 0.62, -0.78, -0.04],
     ];
-    emitWartyTwig(mainTwig, 0.055, 0.028, 0.05, 0.35);
+    emitWartyTwig(mainTwig, 0.052, 0.026, 0.05, 0.32);
 
-    // Side leafy shootlet branching upper-left
     const sideTwig: [number, number, number][] = [
-      [-0.30, 1.15, 0.05],
-      [-0.78, 0.65, 0.18],
-      [-1.12, 0.05, 0.22],
+      [-0.30, 1.15, 0.04],
+      [-0.78, 0.65, 0.14],
+      [-1.12, 0.05, 0.18],
     ];
-    emitWartyTwig(sideTwig, 0.036, 0.020, 0.12, 0.38);
+    emitWartyTwig(sideTwig, 0.034, 0.018, 0.12, 0.36);
 
-    // 7 iconic doubly-serrated diamond-ovate acuminate Silver Birch leaves along the twigs!
-    emitBirchLeaf(-0.55, 1.40, -0.02, -0.82,  0.48,  0.22,  0.18, 0.88, 0.72, 0.22, 0.30, 0.20);
-    emitBirchLeaf(-0.18, 1.02,  0.07,  0.86,  0.42,  0.25, -0.16, 0.96, 0.74, 0.24, 0.34, 0.35);
-    emitBirchLeaf( 0.15, 0.55,  0.12,  0.88, -0.22,  0.34, -0.24, 0.92, 0.72, 0.22, 0.40, 0.48);
-    emitBirchLeaf( 0.48,-0.10,  0.08, -0.78, -0.45,  0.38,  0.28, 0.84, 0.70, 0.20, 0.45, 0.62);
-    emitBirchLeaf(-0.78, 0.65,  0.18, -0.88,  0.20,  0.35,  0.22, 0.82, 0.72, 0.20, 0.38, 0.28);
-    emitBirchLeaf(-1.02, 0.22,  0.21, -0.42, -0.85,  0.24,  0.12, 0.78, 0.68, 0.18, 0.46, 0.70);
-    emitBirchLeaf( 0.25, 0.35,  0.10, -0.25,  0.88,  0.32,  0.10, 0.72, 0.70, 0.18, 0.32, 0.42);
+    // Pointed reddish-brown axillary buds nestled at leaf nodes
+    emitAxillaryBud(-0.55, 1.40, -0.02, -0.4,  0.8, 0.3, 0.10);
+    emitAxillaryBud(-0.18, 1.02,  0.06,  0.5,  0.7, 0.3, 0.14);
+    emitAxillaryBud( 0.15, 0.55,  0.10,  0.6,  0.5, 0.3, 0.18);
+    emitAxillaryBud( 0.48,-0.10,  0.06, -0.4,  0.5, 0.5, 0.22);
 
-    // Paired drooping golden-and-brown Male Catkins hanging from the main twig tip!
-    emitMaleCatkin(0.62, -0.80, -0.04, 1.25, 0.085, -0.08,  0.05, 0.65, 0.30);
-    emitMaleCatkin(0.66, -0.82,  0.06, 1.08, 0.080,  0.10,  0.06, 0.68, 0.55);
+    // 7 face-forward doubly-serrated diamond-ovate acuminate Silver Birch leaves!
+    // Each leaf faces primarily forward (+Z) with organic 3D tilt so the saw-teeth & veins shine from Hero view!
+    emitBirchLeaf(-0.55, 1.40, -0.02, -0.82,  0.48,  0.10, [-0.18,  0.22, 0.96], 0.92, 0.74, 0.22, 0.28, 0.20);
+    emitBirchLeaf(-0.18, 1.02,  0.06,  0.86,  0.40,  0.12, [ 0.20,  0.24, 0.95], 1.00, 0.76, 0.24, 0.32, 0.35);
+    emitBirchLeaf( 0.15, 0.55,  0.10,  0.88, -0.24,  0.16, [ 0.24,  0.18, 0.95], 0.96, 0.74, 0.22, 0.38, 0.48);
+    emitBirchLeaf( 0.48,-0.10,  0.06, -0.80, -0.44,  0.18, [-0.22,  0.20, 0.95], 0.88, 0.72, 0.20, 0.42, 0.62);
+    emitBirchLeaf(-0.78, 0.65,  0.14, -0.90,  0.16,  0.16, [-0.18,  0.26, 0.94], 0.86, 0.74, 0.20, 0.36, 0.28);
+    emitBirchLeaf(-1.02, 0.22,  0.17, -0.42, -0.86,  0.14, [-0.24,  0.14, 0.96], 0.82, 0.70, 0.18, 0.44, 0.70);
+    emitBirchLeaf( 0.25, 0.35,  0.09, -0.26,  0.88,  0.18, [ 0.16,  0.22, 0.96], 0.76, 0.72, 0.18, 0.30, 0.42);
 
-    // Young slender green Female Catkin rising cleanly from the upper axil (matching 8716.jpg & 8721.jpg)
-    emitFemaleCone(-0.16, 1.04, 0.08, 0.35, 0.88, 0.24, 0.48, 0.085, 0.32, 0.40);
+    // Paired slender drooping golden-and-brown Male Catkins hanging from the main twig tip!
+    emitMaleCatkin(0.60, -0.78, -0.04, 1.38, 0.056, -0.10,  0.04, 0.62, 0.30);
+    emitMaleCatkin(0.68, -0.80,  0.05, 1.18, 0.052,  0.12,  0.06, 0.66, 0.55);
+
+    // Young slender green Female Catkin rising cleanly from the upper axil
+    emitFemaleCone(-0.16, 1.04, 0.07, 0.32, 0.90, 0.18, 0.48, 0.068, 0.30, 0.40);
   }
 
   // ===========================================================================
-  // SPECIMEN 3: Macro Paired Pendulous Male Catkins Study
-  // Positioned at [3.2, 1.25, 0.15] (matching 8716.jpg bottom-right & 8720.jpg)
+  // SPECIMEN 3: Macro Slender Pendulous Male Catkins Study
+  // Positioned at [3.2, 1.25, 0.15] (matching 8716.jpg & 8720.jpg — slender & gracefully separated!)
   // ===========================================================================
   {
     const twig: [number, number, number][] = [
-      [2.65, 1.85, -0.08],
-      [3.15, 1.55,  0.05],
-      [3.42, 1.38,  0.10],
+      [2.65, 1.92, -0.08],
+      [3.15, 1.62,  0.05],
+      [3.46, 1.44,  0.10],
     ];
-    emitWartyTwig(twig, 0.055, 0.036, 0.08, 0.20);
-    // 3 rich macro male catkins showing exact checkered golden-yellow & dark-brown bract pattern!
-    emitMaleCatkin(3.18, 1.52,  0.05, 1.65, 0.125, -0.14,  0.06, 0.55, 0.22);
-    emitMaleCatkin(3.38, 1.40,  0.12, 1.85, 0.130,  0.04,  0.08, 0.60, 0.48);
-    emitMaleCatkin(3.48, 1.36, -0.04, 1.50, 0.120,  0.16, -0.05, 0.58, 0.72);
+    emitWartyTwig(twig, 0.048, 0.032, 0.08, 0.18);
+    // 3 slender elongated pendulous male catkins with graceful separation & fine checkered golden-brown scales!
+    emitMaleCatkin(3.14, 1.60,  0.05, 1.90, 0.074, -0.20,  0.06, 0.55, 0.22);
+    emitMaleCatkin(3.34, 1.48,  0.12, 2.15, 0.078,  0.02,  0.08, 0.60, 0.48);
+    emitMaleCatkin(3.50, 1.42, -0.04, 1.72, 0.070,  0.22, -0.05, 0.58, 0.72);
   }
 
   // ===========================================================================
-  // SPECIMEN 4: Macro Mature Female Fruiting Catkin / Seed Cone
-  // Positioned at [3.25, -1.35, 0.20] (matching 8716.jpg top, 8717.jpg, 8720.jpg bottom-center)
+  // SPECIMEN 4: Macro Cylindrical-Ovoid Female Fruiting Catkin / Seed Cone
+  // Positioned at [3.25, -1.45, 0.20] (matching 8716.jpg top, 8717.jpg, 8720.jpg bottom-center)
   // ===========================================================================
   {
-    emitWartyTwig([[3.25, -2.05, 0.18], [3.25, -1.55, 0.20]], 0.045, 0.032, 0.04, 0.10);
-    // Small flanking bract leaflet on cone stalk (like 8720.jpg bottom-center!)
-    emitBirchLeaf(3.22, -1.78, 0.20, -0.82, 0.52, 0.20, 0.15, 0.44, 0.66, 0.08, 0.22, 0.35);
-    // Plump erect/slightly tilted fruiting seed conelet
-    emitFemaleCone(3.25, -1.55, 0.20, 0.08, 0.98, 0.10, 1.05, 0.26, 0.20, 0.50);
+    emitWartyTwig([[3.25, -2.18, 0.18], [3.25, -1.68, 0.20]], 0.042, 0.030, 0.04, 0.10);
+    // Small face-forward flanking bract leaflet on cone stalk (like 8720.jpg bottom-center!)
+    emitBirchLeaf(3.22, -1.88, 0.20, -0.82, 0.52, 0.08, [-0.15, 0.20, 0.96], 0.48, 0.68, 0.08, 0.20, 0.35);
+    // True slender cylindrical-ovoid birch fruiting seed cone (NOT a fat ball!)
+    emitFemaleCone(3.25, -1.68, 0.20, 0.06, 0.99, 0.08, 1.18, 0.175, 0.20, 0.50);
   }
 
   // ===========================================================================
-  // SPECIMEN 5: Enlarged Double-Winged Samara Seed + 3-Lobed Bract Scale
-  // Positioned at [-0.15, -2.15, 0.55] (matching 8716.jpg #7 & #8, 8717.jpg #6 & #7)
+  // SPECIMEN 5: Enlarged Double-Winged Butterfly Samara Seed (with Twin Stigma Horns!)
+  //             + Smoothly Curved 3-Lobed Bird-in-Flight Bract Scale
+  // Positioned at [-0.10, -2.18, 0.55] (matching 8716.jpg #7 & #8, 8717.jpg #6 & #7)
   // ===========================================================================
   {
-    // 5A. Double-Winged Butterfly Samara Seed at [-0.65, -2.15, 0.55]
-    const sx = -0.65, sy = -2.15, sz = 0.55;
-    const step = 0.022;
-    for (let dy = -0.34; dy <= 0.34; dy += step) {
-      for (let dx = -0.52; dx <= 0.52; dx += step) {
-        // Central oval golden-brown nutlet
-        const nutD = (dx / 0.115) * (dx / 0.115) + (dy / 0.24) * (dy / 0.24);
-        // Two broad rounded translucent papery wings (left & right lobes forming heart/butterfly disc!)
-        const wL = ((dx + 0.24) / 0.26) * ((dx + 0.24) / 0.26) + ((dy - 0.02) / 0.29) * ((dy - 0.02) / 0.29);
-        const wR = ((dx - 0.24) / 0.26) * ((dx - 0.24) / 0.26) + ((dy - 0.02) / 0.29) * ((dy - 0.02) / 0.29);
-        // Apical notch between the two wings
-        const notch = Math.abs(dx) < 0.06 && dy > 0.16;
+    // 5A. Double-Winged Butterfly Samara Seed at [-0.65, -2.18, 0.55]
+    const sx = -0.65, sy = -2.18, sz = 0.55;
+    const step = 0.019;
+    for (let dy = -0.34; dy <= 0.36; dy += step) {
+      for (let dx = -0.54; dx <= 0.54; dx += step) {
+        const nutD = (dx / 0.11) * (dx / 0.11) + (dy / 0.23) * (dy / 0.23);
+        const wL = ((dx + 0.25) / 0.27) * ((dx + 0.25) / 0.27) + ((dy - 0.02) / 0.29) * ((dy - 0.02) / 0.29);
+        const wR = ((dx - 0.25) / 0.27) * ((dx - 0.25) / 0.27) + ((dy - 0.02) / 0.29) * ((dy - 0.02) / 0.29);
+        const notch = Math.abs(dx) < 0.055 && dy > 0.15;
 
         if (nutD <= 1.0) {
-          const zBulge = Math.sqrt(Math.max(0, 1.0 - nutD)) * 0.065;
+          const zBulge = Math.sqrt(Math.max(0, 1.0 - nutD)) * 0.062;
           for (const sgn of [-1, 1]) {
-            pushPt(sx + dx, sy + dy, sz + sgn * zBulge, dx * 2.0, dy, sgn, 0.48, 0.29, 0.10, 0, 0, 0.036, 0.05, 0.5, 0.8);
+            pushPt(sx + dx, sy + dy, sz + sgn * zBulge, dx * 2.0, dy, sgn, 0.48, 0.29, 0.10, 0, 0, 0.034, 0.05, 0.5, 0.8);
           }
         } else if ((wL <= 1.0 || wR <= 1.0) && !notch) {
           const wingCurl = (dx * dx) * 0.14;
-          const r = 0.80 + (rng() - 0.5) * 0.08;
-          const g = 0.84 + (rng() - 0.5) * 0.08;
-          const b = 0.54 + (rng() - 0.5) * 0.08;
-          const glyph = rng() < 0.5 ? 10 : 4; // '~' / '%' translucent papery wing
-          pushPt(sx + dx, sy + dy, sz + wingCurl, 0, 0.1, 1.0, r, g, b, 4, glyph, 0.034, 0.08, 0.5, 0.4);
+          const r = 0.82 + (rng() - 0.5) * 0.08;
+          const g = 0.85 + (rng() - 0.5) * 0.08;
+          const b = 0.56 + (rng() - 0.5) * 0.08;
+          const glyph = rng() < 0.5 ? 10 : 4;
+          pushPt(sx + dx + (rng() - 0.5) * 0.005, sy + dy + (rng() - 0.5) * 0.005, sz + wingCurl, 0, 0.1, 1.0, r, g, b, 4, glyph, 0.032, 0.08, 0.5, 0.4);
         }
       }
     }
+    // Twin tiny curved apical stigma horns emerging from the top of the nutlet (8716.jpg #7 & 8721.jpg f!)
+    for (const side of [-1, 1]) {
+      for (let i = 0; i <= 5; i++) {
+        const t = i / 5;
+        const hx = sx + side * (0.015 + t * t * 0.065);
+        const hy = sy + 0.21 + t * 0.11;
+        pushPt(hx, hy, sz + 0.01, side * 0.4, 0.6, 0.7, 0.42, 0.16, 0.10, 0, 7, 0.022, 0.06, 0.5, 0.9);
+      }
+    }
 
-    // 5B. Iconic 3-Lobed Bird-in-Flight Fruiting Bract Scale at [0.55, -2.15, 0.55]
-    const bx = 0.55, by = -2.15, bz = 0.55;
+    // 5B. Smoothly Curved 3-Lobed Bird-in-Flight Fruiting Bract Scale at [0.55, -2.18, 0.55]
+    const bx = 0.55, by = -2.18, bz = 0.55;
     for (let dy = -0.38; dy <= 0.34; dy += step) {
-      for (let dx = -0.44; dx <= 0.44; dx += step) {
-        // Tapered woody base stem (dy < 0)
-        const inStem = (dy >= -0.36 && dy <= 0.08) && Math.abs(dx) <= mix(0.035, 0.13, (dy + 0.36) / 0.44);
-        // Pointed central upright lobe
-        const inCenter = (dy >= 0.0 && dy <= 0.32) && Math.abs(dx) <= 0.10 * (1.0 - dy / 0.34);
-        // Two broader outward-sweeping lateral wing lobes (bird-in-flight shape of Betula pendula!)
-        const wingY = -0.02 - Math.abs(dx) * 0.25;
-        const inWing = (Math.abs(dx) >= 0.08 && Math.abs(dx) <= 0.42) && Math.abs(dy - wingY) <= 0.125 * Math.sin(((Math.abs(dx) - 0.08) / 0.34) * Math.PI);
+      for (let dx = -0.45; dx <= 0.45; dx += step) {
+        const inStem = (dy >= -0.36 && dy <= 0.08) && Math.abs(dx) <= mix(0.032, 0.125, (dy + 0.36) / 0.44);
+        const inCenter = (dy >= 0.0 && dy <= 0.31) && Math.abs(dx) <= 0.095 * Math.pow(Math.max(0, 1.0 - dy / 0.32), 0.72);
+        const ax = Math.abs(dx);
+        const wingY = 0.02 - ax * 0.30;
+        const wingHalfH = (ax >= 0.07 && ax <= 0.43) ? 0.135 * Math.sin(((ax - 0.07) / 0.36) * Math.PI) : 0.0;
+        const inWing = wingHalfH > 0.005 && Math.abs(dy - wingY) <= wingHalfH;
 
         if (inStem || inCenter || inWing) {
-          const ridge = 1.0 - Math.min(1.0, Math.abs(dx) * 1.4);
-          const r = mix(0.46, 0.68, ridge) * (0.90 + rng() * 0.18);
+          const ridge = 1.0 - Math.min(1.0, ax * 1.45);
+          const r = mix(0.48, 0.70, ridge) * (0.90 + rng() * 0.18);
           const g = mix(0.24, 0.40, ridge) * (0.90 + rng() * 0.18);
           const b = mix(0.08, 0.14, ridge) * (0.90 + rng() * 0.18);
-          const glyph = inCenter ? 15 : (inStem ? 7 : 3); // '^' / '|' / 'M'
-          pushPt(bx + dx, by + dy, bz + ridge * 0.035, 0, 0.15, 1.0, r, g, b, 0, glyph, 0.036, 0.04, 0.5, 0.6);
+          const glyph = inCenter ? 15 : (inStem ? 7 : 3);
+          pushPt(bx + dx, by + dy, bz + ridge * 0.035, 0, 0.15, 1.0, r, g, b, 0, glyph, 0.034, 0.04, 0.5, 0.6);
         }
       }
     }
@@ -654,7 +715,6 @@ precision highp float;
 in vec2 vUv;
 out vec4 outColor;
 void main() {
-  // Clean dark-first botanical studio backdrop (#05060B -> subtle slate center vignette)
   vec2 c = vUv - 0.5;
   float rad = length(c * vec2(1.1, 1.0));
   vec3 centerCol = vec3(0.075, 0.090, 0.125);
@@ -670,14 +730,14 @@ precision highp float;
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec4 aAttr; // x=kind, y=glyphId, z=size, w=flex
-layout(location = 4) in vec2 aLife; // x=phenoSeed, y=variant
+layout(location = 3) in vec4 aAttr;
+layout(location = 4) in vec2 aLife;
 
 uniform mat4 uViewProj;
 uniform vec3 uCamPos;
 uniform float uProjScale;
 uniform float uTime;
-uniform float uSeason; // 0.14 Spring, 0.38 Summer, 0.66 Autumn, 0.92 Winter
+uniform float uSeason;
 uniform vec3 uSunDir;
 
 out vec3 vColor;
@@ -696,7 +756,6 @@ void main() {
   vec3 pos = aPos;
   vec3 albedo = aColor;
 
-  // Gentle living breeze sway on hanging catkins & leaves
   if (flex > 0.001) {
     float ph = pos.x * 1.4 + pos.y * 1.1 + pos.z * 0.9;
     float gust = sin(uTime * 1.9 + ph) * 0.65 + sin(uTime * 3.4 - ph * 1.6) * 0.35;
@@ -704,9 +763,6 @@ void main() {
     pos.z += gust * 0.018 * flex;
   }
 
-  // Seasonal color evolution on Silver Birch botanical organs:
-  //   - Leaves (kind=1): Spring fresh bright chartreuse-lime -> Summer emerald -> Autumn luminous GOLDEN-YELLOW!
-  //   - Female Cone (kind=3): Spring/Summer fresh botanical green -> Autumn papery tan-brown!
   if (kind > 0.5 && kind < 1.5) {
     float springT = 1.0 - smoothstep(0.14, 0.32, uSeason);
     float autT = smoothstep(0.46, 0.68, uSeason);
@@ -742,7 +798,6 @@ void main() {
 }
 `;
 
-// 100% Pure 3D ASCII Fragment Shader — Solid Opaque Macro Cells (zero see-through holes on bark/catkins/leaves!)
 const SPECIMEN_FS = `#version 300 es
 precision highp float;
 
@@ -766,13 +821,10 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind > 3.5) {
-      // Translucent papery samara seed wings: delicate ASCII cutouts
       if (ink < 0.32) discard;
       vec3 col = mix(vColor * 0.85, min(vColor * 1.15 + vec3(0.02), vec3(1.0)), smoothstep(0.32, 0.72, ink));
       outColor = vec4(col, 1.0);
     } else {
-      // Solid botanical specimens (white bark, curling cinnamon peels, birch leaves, catkins, cones, scales):
-      // Opaque dark-recessed cell backing + crisp bright ASCII strokes -> zero see-through holes at macro zoom!
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.42) discard;
       vec3 bgCell = vColor * 0.42;
@@ -993,27 +1045,27 @@ export class SilverBirchBotanyLab {
       this.orbitPitch = 0.04;
       this.orbitDist = 9.4;
     } else if (view === 'bark') {
-      this.orbitTarget = [-3.40, 0.0, 0.05];
+      this.orbitTarget = [-3.35, 0.0, 0.05];
       this.orbitYaw = 0.24;
       this.orbitPitch = 0.05;
       this.orbitDist = 4.6;
     } else if (view === 'twig') {
       this.orbitTarget = [-0.08, 0.28, 0.08];
-      this.orbitYaw = 0.08;
-      this.orbitPitch = 0.06;
+      this.orbitYaw = 0.06;
+      this.orbitPitch = 0.05;
       this.orbitDist = 4.2;
     } else if (view === 'male') {
-      this.orbitTarget = [3.26, 0.65, 0.06];
-      this.orbitYaw = 0.14;
+      this.orbitTarget = [3.30, 0.65, 0.06];
+      this.orbitYaw = 0.12;
       this.orbitPitch = 0.02;
-      this.orbitDist = 2.9;
+      this.orbitDist = 3.1;
     } else if (view === 'cone') {
-      this.orbitTarget = [3.22, -1.05, 0.20];
-      this.orbitYaw = 0.18;
+      this.orbitTarget = [3.22, -1.12, 0.20];
+      this.orbitYaw = 0.16;
       this.orbitPitch = 0.04;
-      this.orbitDist = 2.5;
+      this.orbitDist = 2.6;
     } else {
-      this.orbitTarget = [-0.05, -2.15, 0.55];
+      this.orbitTarget = [-0.05, -2.18, 0.55];
       this.orbitYaw = 0.04;
       this.orbitPitch = 0.04;
       this.orbitDist = 2.4;
@@ -1144,7 +1196,6 @@ export class SilverBirchBotanyLab {
     gl.clearColor(0.02, 0.024, 0.043, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // 1. Clean Dark Botanical Studio Backdrop
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(false);
     gl.disable(gl.BLEND);
@@ -1152,7 +1203,6 @@ export class SilverBirchBotanyLab {
     gl.bindVertexArray(this.bgVao);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // 2. 100% Pure 3D ASCII Silver Birch Botanical Specimens
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);

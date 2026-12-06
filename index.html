@@ -4,45 +4,52 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Emerald Meadow Vertical Stratification & 3D Ore Vein Engine (Task 3)</title>
+  <title>PIXELASCIILL Workshop — Living English Oak (Quercus robur) Botanical Engine</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Emerald Meadow Complete Vertical Stratification and 3D Ore Vein Cutaway Engine"></canvas>
+  <canvas id="skyCanvas" aria-label="Living English Oak Ultra-Dense Pure-ASCII 3D Botanical Engine"></canvas>
 
-  <nav id="chipBar" aria-label="Vertical Stratification Controls">
-    <span id="statusChip" class="chip chip-status">42.0m · SCHIST &amp; SLATE · 60</span>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip active" data-preset="cutaway" type="button">Cutaway</button>
-    <button class="chip" data-preset="wall" type="button">Full Wall</button>
-    <button class="chip" data-preset="mantle" type="button">Deep Mantle</button>
-    <button class="chip" data-preset="top" type="button">Top View</button>
+  <nav id="chipBar" aria-label="English Oak Botanical Controls">
+    <span id="statusChip" class="chip chip-status">OAK · MATURE · SUMMER · 143K · 60</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button id="sliceZMinus" class="chip" type="button">Slice Z-</button>
-    <button id="sliceZPlus" class="chip" type="button">Slice Z+</button>
-    <button id="sliceXMinus" class="chip" type="button">Slice X-</button>
-    <button id="sliceXPlus" class="chip" type="button">Slice X+</button>
+    <button id="dnaBtn" class="chip" type="button">New DNA</button>
+    <button class="chip" data-age="sapling" type="button">Sapling</button>
+    <button class="chip" data-age="young" type="button">Young</button>
+    <button class="chip active" data-age="mature" type="button">Mature</button>
+    <button class="chip" data-age="ancient" type="button">Ancient</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button id="digModeBtn" class="chip" type="button">Dig Brush</button>
-    <button id="demoShaftBtn" class="chip" type="button">Deep Shaft</button>
-    <button id="resetDigsBtn" class="chip" type="button">Reset Digs</button>
+    <button id="cycleBtn" class="chip" type="button">Auto Cycle</button>
+    <button class="chip" data-season="0.14" type="button">Spring</button>
+    <button class="chip active" data-season="0.38" type="button">Summer</button>
+    <button class="chip" data-season="0.66" type="button">Autumn</button>
+    <button class="chip" data-season="0.92" type="button">Winter</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button id="oreGlowBtn" class="chip active" type="button">Ore Glow</button>
-    <button id="rulerBtn" class="chip active" type="button">Depth Ruler</button>
-    <button id="seedBtn" class="chip" type="button">New Seed</button>
+    <button class="chip" data-weather="clear" type="button">Clear</button>
+    <button class="chip active" data-weather="breeze" type="button">Breeze</button>
+    <button class="chip" data-weather="storm" type="button">Storm</button>
+    <button class="chip" data-weather="rain" type="button">Rain</button>
+    <button class="chip" data-weather="snow" type="button">Snow</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip active" data-ascii="pixel" type="button">Pixel HD</button>
-    <button class="chip" data-ascii="cinema" type="button">Cinema</button>
-    <button class="chip" data-ascii="raw" type="button">Raw PBR</button>
+    <button class="chip" data-time="dawn" type="button">Dawn</button>
+    <button class="chip active" data-time="noon" type="button">Noon</button>
+    <button class="chip" data-time="golden" type="button">Golden</button>
+    <button class="chip" data-time="night" type="button">Night</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip active" data-cam="hero" type="button">Hero</button>
+    <button class="chip" data-cam="under" type="button">Under Crown</button>
+    <button class="chip" data-cam="bark" type="button">Bark Close</button>
+    <button class="chip" data-cam="top" type="button">Canopy Top</button>
+    <button id="bareBtn" class="chip" type="button">Skeleton</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

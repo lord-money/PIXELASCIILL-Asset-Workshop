@@ -1,81 +1,95 @@
 import {
-  EmeraldStrataLab,
-  type AsciiStrataMode,
-  type StrataPreset,
-} from './emeraldStrataLab';
+  EnglishOakLab,
+  type OakAgeStage,
+  type OakCamPreset,
+  type OakTimePreset,
+  type OakWeather,
+} from './englishOakLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
 if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
-const presetBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-preset]'));
-const asciiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-ascii]'));
-const sliceZMinus = document.querySelector<HTMLButtonElement>('#sliceZMinus');
-const sliceZPlus = document.querySelector<HTMLButtonElement>('#sliceZPlus');
-const sliceXMinus = document.querySelector<HTMLButtonElement>('#sliceXMinus');
-const sliceXPlus = document.querySelector<HTMLButtonElement>('#sliceXPlus');
-const digModeBtn = document.querySelector<HTMLButtonElement>('#digModeBtn');
-const demoShaftBtn = document.querySelector<HTMLButtonElement>('#demoShaftBtn');
-const resetDigsBtn = document.querySelector<HTMLButtonElement>('#resetDigsBtn');
-const oreGlowBtn = document.querySelector<HTMLButtonElement>('#oreGlowBtn');
-const rulerBtn = document.querySelector<HTMLButtonElement>('#rulerBtn');
-const seedBtn = document.querySelector<HTMLButtonElement>('#seedBtn');
+const dnaBtn = document.querySelector<HTMLButtonElement>('#dnaBtn');
+const ageBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-age]'));
+const cycleBtn = document.querySelector<HTMLButtonElement>('#cycleBtn');
+const seasonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-season]'));
+const weatherBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-weather]'));
+const timeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-time]'));
+const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cam]'));
+const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
-const lab = new EmeraldStrataLab(canvas, (s) => {
+function seasonName(phase: number): string {
+  if (phase < 0.25) return 'SPRING';
+  if (phase < 0.55) return 'SUMMER';
+  if (phase < 0.80) return 'AUTUMN';
+  return 'WINTER';
+}
+
+const lab = new EnglishOakLab(canvas, (s) => {
   if (statusChip) {
-    const digTag = s.digMode ? 'DIG ON · ' : '';
-    statusChip.textContent = `${digTag}${s.inspectDepth.toFixed(1)}m · ${s.inspectLabel} · ${s.fps}`;
+    const kPts = Math.round(s.pointCount / 1000);
+    statusChip.textContent = `OAK · ${s.age.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${kPts}K · ${s.fps}`;
   }
 });
 
-presetBtns.forEach((btn) => {
+dnaBtn?.addEventListener('click', () => {
+  lab.shuffleDNA();
+});
+
+ageBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const preset = (btn.dataset.preset as StrataPreset) || 'cutaway';
-    lab.setPreset(preset);
-    presetBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    const age = (btn.dataset.age as OakAgeStage) || 'mature';
+    lab.setAge(age);
+    ageBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
-asciiBtns.forEach((btn) => {
+cycleBtn?.addEventListener('click', () => {
+  lab.toggleAutoCycle();
+  cycleBtn.classList.toggle('active', lab.state.autoCycle);
+  if (lab.state.autoCycle) {
+    seasonBtns.forEach((b) => b.classList.remove('active'));
+  }
+});
+
+seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as AsciiStrataMode) || 'pixel';
-    lab.setAsciiMode(mode);
-    asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    const phase = parseFloat(btn.dataset.season || '0.38');
+    lab.setSeason(phase);
+    cycleBtn?.classList.remove('active');
+    seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
-sliceZMinus?.addEventListener('click', () => lab.stepSliceZ(-10));
-sliceZPlus?.addEventListener('click', () => lab.stepSliceZ(10));
-sliceXMinus?.addEventListener('click', () => lab.stepSliceX(-10));
-sliceXPlus?.addEventListener('click', () => lab.stepSliceX(10));
-
-digModeBtn?.addEventListener('click', () => {
-  lab.toggleDigMode();
-  digModeBtn.classList.toggle('active', lab.state.digMode);
+weatherBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const w = (btn.dataset.weather as OakWeather) || 'breeze';
+    lab.setWeather(w);
+    weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
 });
 
-demoShaftBtn?.addEventListener('click', () => {
-  lab.excavateDemoShaft();
+timeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const t = (btn.dataset.time as OakTimePreset) || 'noon';
+    lab.setTimePreset(t);
+    timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
 });
 
-resetDigsBtn?.addEventListener('click', () => {
-  lab.resetDigs();
+camBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const c = (btn.dataset.cam as OakCamPreset) || 'hero';
+    lab.setCamPreset(c);
+    camBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
 });
 
-oreGlowBtn?.addEventListener('click', () => {
-  lab.toggleOreGlow();
-  oreGlowBtn.classList.toggle('active', lab.state.oreGlow);
+bareBtn?.addEventListener('click', () => {
+  lab.toggleBareSkeleton();
+  bareBtn.classList.toggle('active', lab.state.bareSkeleton);
 });
 
-rulerBtn?.addEventListener('click', () => {
-  lab.toggleDepthRuler();
-  rulerBtn.classList.toggle('active', lab.state.depthRuler);
-});
-
-seedBtn?.addEventListener('click', () => {
-  lab.shuffleSeed();
-});
-
-lab.setPreset('cutaway');
 lab.start();

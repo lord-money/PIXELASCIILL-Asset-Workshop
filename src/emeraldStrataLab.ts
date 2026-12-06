@@ -396,6 +396,12 @@ float fbm3Fast(vec3 p) {
   return valNoise3(p) * 0.62 + valNoise3(p * 2.07 + vec3(7.3, -5.1, 11.7)) * 0.38;
 }
 
+// Sharp angular fracture crack helper (creates real rock joints & cleavage planes!)
+float rockJoint(vec3 p) {
+  float n = valNoise3(p);
+  return 1.0 - smoothstep(0.0, 0.085, abs(n - 0.5));
+}
+
 struct StrataShading {
   vec3 albedo;
   vec3 emissive;
@@ -406,176 +412,207 @@ struct StrataShading {
 
 StrataShading evaluateStrataMaterial(vec3 wp, float surfH, float seed, float oreGlow) {
   StrataShading outS;
-  outS.albedo = vec3(0.25);
+  outS.albedo = vec3(0.22);
   outS.emissive = vec3(0.0);
-  outS.roughness = 0.85;
+  outS.roughness = 0.86;
   outS.bump = 0.5;
   outS.glyphBias = 0.5;
 
   float depth = max(surfH - wp.y, 0.0);
   vec3 sOff = vec3(seed * 1.31, seed * 0.77, -seed * 1.13);
 
-  float wSoil = (valNoise3(vec3(wp.x * 0.045, 0.5, wp.z * 0.045) + sOff * 0.1) - 0.5) * 1.1;
+  // Multi-scale geological rock grain, fracture cracks & crystal sparkle
+  float coarse = valNoise3(wp * 0.38 + sOff * 0.07);
+  float fine   = valNoise3(wp * 1.95);
+  float micro  = valNoise3(wp * 6.4);
+  float grit   = valNoise3(wp * 14.5);
+  float grain  = coarse * 0.30 + fine * 0.38 + micro * 0.22 + grit * 0.10;
+
+  // Natural undulating horizon boundaries
+  float wSoil = (valNoise3(vec3(wp.x * 0.045, 0.5, wp.z * 0.045) + sOff * 0.1) - 0.5) * 1.15;
   float wRock = (fbm3Fast(wp * vec3(0.028, 0.022, 0.028) + sOff * 0.15) - 0.5) * 3.8;
-  float dipY = wp.y + wp.x * 0.085 - wp.z * 0.060 + wRock * 1.4;
+  float dipY  = wp.y + wp.x * 0.085 - wp.z * 0.060 + wRock * 1.4;
 
-  float fine = valNoise3(wp * 1.85);
-  float micro = valNoise3(wp * 5.6);
-  float grain = fine * 0.6 + micro * 0.4;
-
-  // Valley bottoms have deeper fertile A-Horizon topsoil; hilltops are thinner!
-  float valleyBonus = (1.0 - smoothstep(1.5, 11.0, surfH)) * 1.15;
+  // Valley bottoms accumulate deeper fertile A-Horizon topsoil; hilltops are thinner
+  float valleyBonus  = (1.0 - smoothstep(1.5, 11.0, surfH)) * 1.15;
   float topsoilBot   = clamp(1.75 + valleyBonus + wSoil * 0.65, 0.85, 3.2);
   float clayBot      = topsoilBot + 3.5 + wSoil * 0.9;
-  float saproliteBot = 12.0 + wRock * 0.7;
-  float sedBot       = 32.0 + wRock * 1.3;
-  float schistBot    = 58.0 + wRock * 1.7;
-  float bedrockTop   = 85.0 + (valNoise3(vec3(wp.x * 0.08, 1.0, wp.z * 0.08) + sOff * 0.2) - 0.5) * 2.4;
+  float saproliteBot = 12.0 + wRock * 0.7 + (fine - 0.5) * 0.9;
+  float sedBot       = 32.0 + wRock * 1.3 + (coarse - 0.5) * 1.4;
+  float schistBot    = 58.0 + wRock * 1.7 + (coarse - 0.5) * 1.8;
+  float bedrockTop   = 85.0 + (valNoise3(vec3(wp.x * 0.08, 1.0, wp.z * 0.08) + sOff * 0.2) - 0.5) * 2.8 + (fine - 0.5) * 0.9;
 
-  // Hydrothermal milky-white Quartz fracture sheets (30 - 68 m)
-  float qWarp = fbm3Fast(wp * 0.055 + sOff * 0.23) * 2.6;
-  float qPlane = sin((wp.x * 0.075 + wp.y * 0.048 + wp.z * 0.062) + qWarp);
+  // --- JAGGED FRACTURE-DISPLACED HYDROTHERMAL QUARTZ VEINS (Zero smooth ribbon noodles!) ---
+  // High-frequency rock-fracture displacement breaks smooth sine sheets into jagged, pinching-and-swelling veins!
+  float qMacroWarp = fbm3Fast(wp * 0.055 + sOff * 0.23) * 2.6;
+  float qJagWarp   = (valNoise3(wp * 0.32 + sOff * 0.11) - 0.5) * 1.25 + (fine - 0.5) * 0.55;
+  float qPinch     = valNoise3(wp * 0.14 + vec3(11.3, -4.7, 8.2) + sOff * 0.17);
+  float qPlane     = sin((wp.x * 0.075 + wp.y * 0.048 + wp.z * 0.062) + qMacroWarp + qJagWarp);
   float quartzVein = 1.0 - abs(qPlane);
-  bool inQuartz = (depth > 29.0 && depth < 68.0 && quartzVein > 0.915);
+  // Veins pinch & swell organically (can narrow to hairline cracks or bulge into crystal pods!)
+  float qThresh    = mix(0.965, 0.885, smoothstep(0.28, 0.82, qPinch));
+  bool inQuartz    = (depth > 29.0 && depth < 68.0 && quartzVein > qThresh);
 
   if (depth >= bedrockTop) {
-    // 8. R HORIZON: Unbreakable Basal Bedrock (fractured obsidian-charcoal planetary crust)
-    float frac = valNoise3(wp * 0.65 + sOff * 0.1);
-    float crack = smoothstep(0.09, 0.015, abs(frac - 0.5));
-    outS.albedo = mix(vec3(0.055, 0.058, 0.072), vec3(0.14, 0.15, 0.19), grain) * (1.0 - crack * 0.55);
-    // Faint volcanic purple-amber tectonic pressure trace in deepest fractures
-    outS.emissive = vec3(0.18, 0.08, 0.28) * crack * (0.20 + 0.55 * oreGlow);
-    outS.roughness = 0.42;
-    outS.bump = grain * 0.7 - crack * 0.8;
-    outS.glyphBias = 0.95;
+    // 8. R HORIZON: Unbreakable Basal Bedrock (ultra-dense fractured obsidian-charcoal crust — ZERO purple spots!)
+    float plateA = rockJoint(wp * 0.42 + sOff * 0.10);
+    float plateB = rockJoint(wp * 0.95 + vec3(4.2, -7.1, 2.8));
+    float crack  = clamp(plateA * 0.85 + plateB * 0.45, 0.0, 1.0);
+    vec3 obsDark = vec3(0.022, 0.025, 0.032);
+    vec3 obsEdge = vec3(0.085, 0.095, 0.118);
+    outS.albedo    = mix(obsDark, obsEdge, smoothstep(0.25, 0.85, grain)) * (1.0 - crack * 0.72);
+    outS.emissive  = vec3(0.0);
+    outS.roughness = mix(0.28, 0.75, crack);
+    outS.bump      = grain * 0.9 - crack * 1.35;
+    outS.glyphBias = 0.96;
     return outS;
   }
 
   if (depth < 0.35) {
-    // 1. O HORIZON: Living Turf & Root Thatch
-    outS.albedo = mix(vec3(0.06, 0.27, 0.09), vec3(0.14, 0.10, 0.06), smoothstep(0.06, 0.32, depth));
-    outS.albedo *= 0.85 + 0.30 * grain;
+    // 1. O HORIZON: Living Turf & Dark Organic Humus Thatch
+    outS.albedo    = mix(vec3(0.045, 0.24, 0.075), vec3(0.11, 0.075, 0.042), smoothstep(0.06, 0.32, depth));
+    outS.albedo   *= 0.78 + 0.42 * grain;
     outS.roughness = 0.92;
-    outS.bump = grain;
+    outS.bump      = grain * 1.1;
     outS.glyphBias = 0.25;
     return outS;
   }
 
   if (depth < topsoilBot) {
-    // 2. A HORIZON: Deep Rich Loamy Topsoil with fine pale root tendrils
-    float rootLine = smoothstep(0.08, 0.01, abs(valNoise3(wp * 1.45) - 0.5)) * smoothstep(topsoilBot, 0.4, depth);
-    outS.albedo = mix(vec3(0.15, 0.095, 0.055), vec3(0.24, 0.155, 0.092), grain);
-    outS.albedo = mix(outS.albedo, vec3(0.46, 0.38, 0.24), rootLine * 0.55);
+    // 2. A HORIZON: Deep Chocolate-Brown Loamy Topsoil + Pale Root Tendrils + Dark Humus Clods
+    float rootLine = smoothstep(0.06, 0.008, abs(valNoise3(wp * 1.65) - 0.5)) * smoothstep(topsoilBot, 0.35, depth);
+    outS.albedo    = mix(vec3(0.095, 0.058, 0.032), vec3(0.20, 0.125, 0.072), grain);
+    outS.albedo    = mix(outS.albedo, vec3(0.42, 0.34, 0.20), rootLine * 0.52);
     outS.roughness = 0.90;
-    outS.bump = grain * 0.85;
+    outS.bump      = grain * 1.05;
     outS.glyphBias = 0.40;
     return outS;
   }
 
   if (depth < clayBot) {
-    // 3. B HORIZON: Compacted Mineral Subsoil (reddish-ochre clay + grey-blue clay pockets + gravel)
+    // 3. B HORIZON: Compacted Mineral Subsoil (rich ochre-terracotta clay + grey-blue clay lenses + river gravel)
     float clayPocket = valNoise3(wp * 0.22 + sOff * 0.11);
-    vec3 ochreClay = vec3(0.44, 0.25, 0.14);
-    vec3 blueClay  = vec3(0.32, 0.36, 0.40);
-    outS.albedo = mix(ochreClay, blueClay, smoothstep(0.56, 0.78, clayPocket)) * (0.84 + 0.30 * grain);
-    // Scattered river gravel pebbles
-    float grav = smoothstep(0.76, 0.90, valNoise3(wp * 1.9));
-    outS.albedo = mix(outS.albedo, vec3(0.52, 0.50, 0.46), grav * 0.55);
+    vec3 ochreClay = vec3(0.36, 0.19, 0.095);
+    vec3 blueClay  = vec3(0.24, 0.28, 0.32);
+    outS.albedo    = mix(ochreClay, blueClay, smoothstep(0.56, 0.78, clayPocket)) * (0.76 + 0.44 * grain);
+    float grav     = smoothstep(0.75, 0.89, valNoise3(wp * 2.1));
+    outS.albedo    = mix(outS.albedo, vec3(0.42, 0.40, 0.36), grav * 0.62);
     outS.roughness = 0.80;
-    outS.bump = grain * 0.7 + grav * 0.4;
+    outS.bump      = grain * 0.85 + grav * 0.55;
     outS.glyphBias = 0.52;
     return outS;
   }
 
   if (depth < saproliteBot) {
-    // 4. C HORIZON: Weathered Regolith / Saprolite + flint nodules + shallow Coal seams
-    float coalSheet = 1.0 - abs(sin(dipY * 0.42 + valNoise3(wp * 0.08 + sOff * 0.12) * 1.9));
-    if (depth > 8.0 && coalSheet > 0.945 && valNoise3(wp * vec3(0.09, 0.14, 0.09) + sOff * 0.14) > 0.42) {
-      outS.albedo = vec3(0.045, 0.048, 0.055) * (0.7 + 0.6 * micro);
-      outS.emissive = vec3(0.28, 0.22, 0.14) * oreGlow * 0.65;
-      outS.roughness = 0.36;
-      outS.bump = micro;
+    // 4. C HORIZON: Fractured Weathered Regolith / Saprolite + Flint Nodules + Jagged Shallow Coal Seams
+    float coalJag   = (fine - 0.5) * 0.75 + (micro - 0.5) * 0.35;
+    float coalSheet = 1.0 - abs(sin(dipY * 0.42 + valNoise3(wp * 0.09 + sOff * 0.12) * 1.9 + coalJag));
+    if (depth > 8.0 && coalSheet > 0.935 && valNoise3(wp * vec3(0.11, 0.16, 0.11) + sOff * 0.14) > 0.44) {
+      float sheen = smoothstep(0.55, 0.95, micro);
+      outS.albedo    = mix(vec3(0.018, 0.020, 0.024), vec3(0.09, 0.095, 0.11), sheen);
+      outS.emissive  = vec3(0.14, 0.11, 0.08) * oreGlow * sheen * 0.45;
+      outS.roughness = mix(0.45, 0.18, sheen);
+      outS.bump      = micro * 1.1;
       outS.glyphBias = 0.92;
       return outS;
     }
-    float rubble = valNoise3(wp * 0.95);
-    float flint  = smoothstep(0.82, 0.94, valNoise3(wp * 1.7 + vec3(4.1)));
-    outS.albedo = mix(vec3(0.38, 0.34, 0.27), vec3(0.54, 0.51, 0.45), rubble) * (0.82 + 0.34 * grain);
-    outS.albedo = mix(outS.albedo, vec3(0.18, 0.20, 0.24), flint * 0.72);
+    float rubble = valNoise3(wp * 1.05);
+    float crack  = rockJoint(wp * 0.85);
+    float flint  = smoothstep(0.81, 0.93, valNoise3(wp * 1.8 + vec3(4.1)));
+    outS.albedo    = mix(vec3(0.28, 0.24, 0.19), vec3(0.46, 0.42, 0.36), rubble) * (0.76 + 0.44 * grain) * (1.0 - crack * 0.48);
+    outS.albedo    = mix(outS.albedo, vec3(0.11, 0.13, 0.16), flint * 0.78);
     outS.roughness = 0.86;
-    outS.bump = rubble * 0.6 + grain * 0.4;
+    outS.bump      = rubble * 0.75 + grain * 0.5 - crack * 0.75;
     outS.glyphBias = 0.66;
     return outS;
   }
 
   if (depth < sedBot) {
-    // 5. UPPER SEDIMENTARY STRATA (12 - 32 m): Dipping Limestone & Dark Black Shale + Karst Caves + Coal/Copper/Iron
+    // 5. UPPER SEDIMENTARY STRATA (12 - 32 m): Rugged Limestone & Black Shale + Jagged Karst Caverns + Coal/Copper/Iron
     float bedWave = sin(dipY * 0.36 + fbm3Fast(wp * vec3(0.04, 0.05, 0.04) + sOff * 0.17) * 2.2);
-    bool isShale = (bedWave < -0.15);
+    bool isShale  = (bedWave < -0.15);
 
-    // Natural Karst Cave pockets inside Limestone!
+    // Jagged, rock-chipped Karst Cave caverns dissolved inside Limestone beds (ZERO smooth black ink blots!)
     if (!isShale && depth > 14.5 && depth < 30.0) {
-      float c1 = fbm3Fast(wp * vec3(0.048, 0.078, 0.048) + sOff * 0.19);
-      float c2 = fbm3Fast(wp * vec3(0.048, 0.078, 0.048) + vec3(19.3, -8.7, 5.4) + sOff * 0.21);
+      vec3 cPos = wp + vec3((fine - 0.5) * 1.6, (coarse - 0.5) * 1.1, (fine - 0.5) * 1.6);
+      float c1 = fbm3Fast(cPos * vec3(0.048, 0.078, 0.048) + sOff * 0.19);
+      float c2 = fbm3Fast(cPos * vec3(0.048, 0.078, 0.048) + vec3(19.3, -8.7, 5.4) + sOff * 0.21);
       float tube = 1.0 - (abs(c1 - 0.5) + abs(c2 - 0.5));
-      if (tube > 0.87) {
-        float rim = smoothstep(0.87, 0.93, tube);
-        // Dark recessed hollow cavern interior with subtle damp limestone rim
-        outS.albedo = mix(vec3(0.08, 0.09, 0.11), vec3(0.012, 0.016, 0.024), rim);
-        outS.roughness = 0.95;
-        outS.bump = 0.0;
-        outS.glyphBias = 0.05;
+      if (tube > 0.865) {
+        float rim = smoothstep(0.865, 0.935, tube);
+        // Shadowed rocky cavern interior with rough damp limestone ceiling/walls visible in dim relief
+        float wallTex = valNoise3(wp * 0.85) * 0.55 + micro * 0.45;
+        vec3 rimRock  = vec3(0.16, 0.155, 0.145) * (0.65 + 0.6 * wallTex);
+        vec3 deepVoid = vec3(0.018, 0.022, 0.030) * (0.5 + 0.8 * wallTex);
+        outS.albedo    = mix(rimRock, deepVoid, rim);
+        outS.roughness = 0.92;
+        outS.bump      = (1.0 - rim) * wallTex * 1.2;
+        outS.glyphBias = 0.08;
         return outS;
       }
     }
 
-    // Coal seams along dark black shale beds
+    // Irregular Coal seams embedded along dark Black Shale beds
     if (isShale && depth < 28.0) {
-      float coalBand = 1.0 - abs(bedWave + 0.58);
-      if (coalBand > 0.90 && valNoise3(wp * vec3(0.085, 0.12, 0.085) + sOff * 0.14) > 0.46) {
-        outS.albedo = vec3(0.042, 0.046, 0.052) * (0.7 + 0.6 * micro);
-        outS.emissive = vec3(0.32, 0.26, 0.18) * oreGlow * 0.65;
-        outS.roughness = 0.34;
-        outS.bump = micro;
+      float coalBand = 1.0 - abs(bedWave + 0.58 + (fine - 0.5) * 0.22);
+      if (coalBand > 0.89 && valNoise3(wp * vec3(0.10, 0.14, 0.10) + sOff * 0.14) > 0.46) {
+        float sheen = smoothstep(0.55, 0.95, micro);
+        outS.albedo    = mix(vec3(0.018, 0.020, 0.024), vec3(0.09, 0.095, 0.11), sheen);
+        outS.emissive  = vec3(0.14, 0.11, 0.08) * oreGlow * sheen * 0.45;
+        outS.roughness = mix(0.45, 0.18, sheen);
+        outS.bump      = micro * 1.1;
         outS.glyphBias = 0.92;
         return outS;
       }
     }
 
-    // Copper fracture veins (oxidized verdigris teal rim + burnished copper-orange core!)
-    float cuSheet = 1.0 - abs(sin(wp.x * 0.11 - wp.y * 0.08 + wp.z * 0.09 + qWarp * 1.1));
-    if (depth > 14.0 && cuSheet > 0.935 && valNoise3(wp * 0.11 + sOff * 0.25) > 0.43) {
-      float core = smoothstep(0.935, 0.975, cuSheet);
-      outS.albedo = mix(vec3(0.16, 0.56, 0.48), vec3(0.88, 0.44, 0.20), core) * (0.85 + 0.30 * micro);
-      outS.emissive = mix(vec3(0.08, 0.32, 0.26), vec3(0.55, 0.24, 0.08), core) * (0.12 + 0.95 * oreGlow);
-      outS.roughness = 0.26;
-      outS.bump = 0.8 + micro * 0.3;
-      outS.glyphBias = 0.88;
-      return outS;
+    // Disseminated Copper fracture veins (jagged chalcopyrite orange-bronze flecks + malachite teal halo!)
+    float cuJag   = (valNoise3(wp * 0.36 + vec3(3.1)) - 0.5) * 1.4 + (fine - 0.5) * 0.5;
+    float cuSheet = 1.0 - abs(sin(wp.x * 0.11 - wp.y * 0.08 + wp.z * 0.09 + qMacroWarp * 1.1 + cuJag));
+    if (depth > 14.0 && cuSheet > 0.92 && valNoise3(wp * 0.14 + sOff * 0.25) > 0.46) {
+      float nugget = smoothstep(0.42, 0.78, valNoise3(wp * 1.45 + sOff * 0.09) * 0.65 + micro * 0.35);
+      if (nugget > 0.18) {
+        vec3 malachite = vec3(0.10, 0.42, 0.34);
+        vec3 copperMet = vec3(0.84, 0.38, 0.14);
+        outS.albedo    = mix(malachite, copperMet, smoothstep(0.32, 0.82, nugget)) * (0.75 + 0.45 * grit);
+        outS.emissive  = mix(vec3(0.04, 0.22, 0.18), vec3(0.46, 0.20, 0.06), nugget) * oreGlow * nugget * 0.85;
+        outS.roughness = mix(0.55, 0.18, nugget);
+        outS.bump      = 0.8 + nugget * 0.5;
+        outS.glyphBias = 0.88;
+        return outS;
+      }
     }
 
-    // Shallow Iron ore bands (hematite rust-red + metallic magnetite)
-    float feSheet = 1.0 - abs(sin(dipY * 0.52 + wp.x * 0.05 + qWarp * 0.8));
-    if (depth > 18.0 && feSheet > 0.94 && valNoise3(wp * 0.10 + sOff * 0.27) > 0.47) {
-      outS.albedo = mix(vec3(0.46, 0.22, 0.15), vec3(0.68, 0.54, 0.46), micro);
-      outS.emissive = vec3(0.48, 0.22, 0.12) * (0.08 + 0.85 * oreGlow);
-      outS.roughness = 0.34;
-      outS.bump = 0.75;
-      outS.glyphBias = 0.85;
-      return outS;
+    // Jagged Hematite/Magnetite Iron ore clusters (18 - 32 m)
+    float feJag   = (valNoise3(wp * 0.34 - vec3(5.2)) - 0.5) * 1.3 + (fine - 0.5) * 0.45;
+    float feSheet = 1.0 - abs(sin(dipY * 0.52 + wp.x * 0.05 + qMacroWarp * 0.8 + feJag));
+    if (depth > 18.0 && feSheet > 0.925 && valNoise3(wp * 0.13 + sOff * 0.27) > 0.46) {
+      float oreClump = smoothstep(0.38, 0.76, valNoise3(wp * 1.55) * 0.6 + micro * 0.4);
+      if (oreClump > 0.15) {
+        outS.albedo    = mix(vec3(0.34, 0.15, 0.09), vec3(0.62, 0.46, 0.38), oreClump) * (0.75 + 0.45 * grit);
+        outS.emissive  = vec3(0.40, 0.18, 0.09) * oreGlow * oreClump * 0.72;
+        outS.roughness = mix(0.60, 0.24, oreClump);
+        outS.bump      = 0.8 + oreClump * 0.45;
+        outS.glyphBias = 0.85;
+        return outS;
+      }
     }
 
-    // Sedimentary Bedding Texture (fine horizontal lamina lines!)
-    float lamina = sin(dipY * 3.8 + fine * 1.8) * 0.5 + 0.5;
+    // Rugged Sedimentary Rock Bedding + Vertical Block Joints!
+    float lamina   = sin(dipY * 3.8 + fine * 2.1) * 0.5 + 0.5;
+    float bedCrack = 1.0 - smoothstep(0.0, 0.12, abs(fract(dipY * 0.38 + coarse * 0.25) - 0.5));
+    float vertJoint = rockJoint(vec3(wp.x * 0.36, floor(dipY * 0.38) * 1.7, wp.z * 0.36));
+    float jointAO  = 1.0 - clamp(bedCrack * 0.45 + vertJoint * 0.42, 0.0, 0.65);
+
     if (isShale) {
-      outS.albedo = mix(vec3(0.13, 0.145, 0.175), vec3(0.24, 0.26, 0.30), lamina * 0.65 + grain * 0.35);
-      outS.roughness = 0.72;
-      outS.bump = lamina * 0.6 + grain * 0.4;
+      outS.albedo    = mix(vec3(0.075, 0.085, 0.105), vec3(0.18, 0.195, 0.23), lamina * 0.55 + grain * 0.45) * jointAO;
+      outS.roughness = 0.76;
+      outS.bump      = lamina * 0.65 + grain * 0.55 - (1.0 - jointAO) * 1.1;
       outS.glyphBias = 0.72;
     } else {
-      outS.albedo = mix(vec3(0.46, 0.45, 0.40), vec3(0.66, 0.64, 0.57), lamina * 0.55 + grain * 0.45);
-      outS.roughness = 0.78;
-      outS.bump = lamina * 0.5 + grain * 0.5;
+      outS.albedo    = mix(vec3(0.34, 0.33, 0.29), vec3(0.56, 0.54, 0.48), lamina * 0.45 + grain * 0.55) * jointAO;
+      outS.roughness = 0.80;
+      outS.bump      = lamina * 0.55 + grain * 0.60 - (1.0 - jointAO) * 1.15;
       outS.glyphBias = 0.68;
     }
     return outS;
@@ -585,122 +622,151 @@ StrataShading evaluateStrataMaterial(vec3 wp, float surfH, float seed, float ore
     // 6. METAMORPHIC SCHIST & HYDROTHERMAL ZONE (32 - 58 m)
     float crBand = sin(dipY * 0.44 + fbm3Fast(wp * 0.06 + sOff * 0.29) * 3.0);
 
-    // EMERALD CRYSTAL POCKETS (forming where hydrothermal quartz cuts dark Cr/V-bearing schist!)
-    if (quartzVein > 0.885 && quartzVein < 0.96 && crBand < -0.12 && depth > 35.0) {
-      float emNode = valNoise3(wp * 0.16 + sOff * 0.33);
-      if (emNode > 0.55) {
-        float facet = smoothstep(0.42, 0.92, micro);
-        outS.albedo = mix(vec3(0.04, 0.68, 0.32), vec3(0.24, 1.00, 0.56), facet);
-        outS.emissive = vec3(0.06, 0.85, 0.38) * (0.28 + 1.15 * oreGlow) * (0.5 + 0.5 * facet);
-        outS.roughness = 0.12;
-        outS.bump = 0.95;
+    // EMERALD CRYSTAL POCKETS: Disseminated faceted emerald prisms where hydrothermal quartz cuts dark Cr/V schist!
+    if (quartzVein > qThresh - 0.045 && quartzVein < qThresh + 0.045 && crBand < -0.10 && depth > 35.0) {
+      float emCluster = valNoise3(wp * 0.22 + sOff * 0.33);
+      float emCrystal = valNoise3(wp * 2.4 + sOff * 0.19) * 0.6 + grit * 0.4;
+      if (emCluster > 0.52 && emCrystal > 0.58) {
+        float facet = smoothstep(0.58, 0.90, emCrystal);
+        outS.albedo    = mix(vec3(0.02, 0.46, 0.20), vec3(0.18, 0.96, 0.48), facet);
+        outS.emissive  = vec3(0.04, 0.78, 0.34) * (0.14 + 0.95 * oreGlow) * facet;
+        outS.roughness = 0.10;
+        outS.bump      = 1.15 * facet;
         outS.glyphBias = 0.96;
         return outS;
       }
     }
 
-    // HYDROTHERMAL QUARTZ VEINS + GOLD NUGGETS LOCKED INSIDE!
+    // JAGGED HYDROTHERMAL QUARTZ FRACTURE VEINS + DISSEMINATED GOLD NUGGETS!
     if (inQuartz) {
-      float auNode = valNoise3(wp * 0.17 + sOff * 0.31);
-      if (depth > 34.0 && auNode > 0.58) {
-        outS.albedo = mix(vec3(0.92, 0.68, 0.12), vec3(1.00, 0.90, 0.36), micro);
-        outS.emissive = vec3(0.95, 0.70, 0.12) * (0.22 + 1.10 * oreGlow);
-        outS.roughness = 0.14;
-        outS.bump = 0.9;
+      float auCluster = valNoise3(wp * 0.24 + sOff * 0.31);
+      float auFleck   = valNoise3(wp * 2.6 + vec3(9.1, -3.4, 6.2)) * 0.6 + grit * 0.4;
+      if (depth > 34.0 && auCluster > 0.50 && auFleck > 0.56) {
+        float nugget = smoothstep(0.56, 0.88, auFleck);
+        outS.albedo    = mix(vec3(0.82, 0.56, 0.08), vec3(1.00, 0.88, 0.30), nugget);
+        outS.emissive  = vec3(0.90, 0.64, 0.10) * (0.10 + 0.95 * oreGlow) * nugget;
+        outS.roughness = 0.12;
+        outS.bump      = 1.1 * nugget;
         outS.glyphBias = 0.95;
         return outS;
       }
-      // Bright milky-white crystalline Quartz fracture vein
-      outS.albedo = mix(vec3(0.76, 0.80, 0.86), vec3(0.96, 0.97, 1.00), grain);
-      outS.emissive = vec3(0.20, 0.24, 0.30) * (0.05 + 0.25 * oreGlow);
-      outS.roughness = 0.24;
-      outS.bump = 0.85;
+      // Fractured milky-white crystalline Quartz with dark hairline mineral cracks
+      float qCrack = rockJoint(wp * 1.45);
+      outS.albedo    = mix(vec3(0.58, 0.62, 0.68), vec3(0.90, 0.92, 0.96), grain) * (1.0 - qCrack * 0.38);
+      outS.emissive  = vec3(0.08, 0.10, 0.14) * oreGlow * 0.35;
+      outS.roughness = 0.26;
+      outS.bump      = 0.9 - qCrack * 0.7;
       outS.glyphBias = 0.82;
       return outS;
     }
 
-    // Rich metamorphic Iron bands
-    float feRich = 1.0 - abs(sin(dipY * 0.48 - wp.z * 0.07 + qWarp));
-    if (depth < 54.0 && feRich > 0.935 && valNoise3(wp * 0.10 + sOff * 0.27) > 0.44) {
-      outS.albedo = mix(vec3(0.42, 0.20, 0.14), vec3(0.70, 0.56, 0.48), micro);
-      outS.emissive = vec3(0.48, 0.22, 0.12) * (0.08 + 0.85 * oreGlow);
-      outS.roughness = 0.32;
-      outS.bump = 0.78;
-      outS.glyphBias = 0.86;
-      return outS;
+    // Rich metamorphic Iron ore lenses
+    float feJag  = (valNoise3(wp * 0.34 - vec3(5.2)) - 0.5) * 1.3 + (fine - 0.5) * 0.45;
+    float feRich = 1.0 - abs(sin(dipY * 0.48 - wp.z * 0.07 + qMacroWarp + feJag));
+    if (depth < 54.0 && feRich > 0.925 && valNoise3(wp * 0.13 + sOff * 0.27) > 0.45) {
+      float oreClump = smoothstep(0.40, 0.78, valNoise3(wp * 1.55) * 0.6 + micro * 0.4);
+      if (oreClump > 0.16) {
+        outS.albedo    = mix(vec3(0.32, 0.14, 0.09), vec3(0.64, 0.48, 0.40), oreClump) * (0.75 + 0.45 * grit);
+        outS.emissive  = vec3(0.40, 0.18, 0.09) * oreGlow * oreClump * 0.72;
+        outS.roughness = mix(0.58, 0.24, oreClump);
+        outS.bump      = 0.85 + oreClump * 0.45;
+        outS.glyphBias = 0.86;
+        return outS;
+      }
     }
 
-    // Banded Slate & Mica-Schist (wavy metamorphic foliation + subtle silvery mica glint!)
-    float fol = sin(dipY * 2.6 + fbm3Fast(wp * 0.12) * 4.5) * 0.5 + 0.5;
-    outS.albedo = mix(vec3(0.14, 0.16, 0.21), vec3(0.30, 0.33, 0.40), fol * 0.65 + grain * 0.35);
-    outS.roughness = mix(0.68, 0.38, smoothstep(0.72, 0.95, micro));
-    outS.bump = fol * 0.55 + grain * 0.45;
+    // Rugged Foliated Slate & Mica-Schist (deep contrast wavy bands + tectonic shear fractures + silvery mica specks!)
+    float fol    = sin(dipY * 2.6 + fbm3Fast(wp * 0.12) * 4.5 + fine * 1.2) * 0.5 + 0.5;
+    float shear  = rockJoint(wp * 0.55 + vec3(0.0, dipY * 0.18, 0.0));
+    float mica   = smoothstep(0.82, 0.96, grit);
+    outS.albedo    = mix(vec3(0.075, 0.090, 0.125), vec3(0.22, 0.245, 0.305), fol * 0.58 + grain * 0.42) * (1.0 - shear * 0.52);
+    outS.albedo   += vec3(0.18, 0.20, 0.24) * mica * 0.45;
+    outS.roughness = mix(0.74, 0.22, mica);
+    outS.bump      = fol * 0.65 + grain * 0.55 - shear * 1.05;
     outS.glyphBias = 0.78;
     return outS;
   }
 
-  // 7. DEEP IGNEOUS & ULTRAMAFIC MANTLE (58 - 85 m): Basalt/Granite + Gold Lodes + Rare Emeralds + DIAMOND PIPES!
-  float pipeWarpX = (valNoise3(wp * vec3(0.04, 0.05, 0.04) + sOff * 0.37) - 0.5) * 6.0;
-  float pipeWarpZ = (valNoise3(wp * vec3(0.04, 0.05, 0.04) + vec3(13.0, 0.0, -9.0) + sOff * 0.39) - 0.5) * 6.0;
-  vec2 pCell = fract(vec2(wp.x + pipeWarpX, wp.z + pipeWarpZ) * 0.042) - 0.5;
+  // 7. DEEP IGNEOUS & ULTRAMAFIC MANTLE (58 - 85 m): Basalt/Granite + Gold Lodes + Emerald Geodes + VOLCANIC DIAMOND PIPES!
+  // Organic, jagged, tapering volcanic Kimberlite breccia funnel (ZERO rectangular flat pillars!)
+  float pipeWarpX = (fbm3Fast(wp * vec3(0.045, 0.055, 0.045) + sOff * 0.37) - 0.5) * 9.5 + (fine - 0.5) * 1.8;
+  float pipeWarpZ = (fbm3Fast(wp * vec3(0.045, 0.055, 0.045) + vec3(13.0, 0.0, -9.0) + sOff * 0.39) - 0.5) * 9.5 + (micro - 0.5) * 1.6;
+  vec2 pCell = fract(vec2(wp.x + pipeWarpX, wp.z + pipeWarpZ) * 0.036) - 0.5;
+  // Funnel tapers narrower near Bedrock (85m) and flares organically upward toward 60m!
+  float funnelWidth = mix(0.115, 0.062, smoothstep(60.0, 85.0, depth)) * (0.72 + 0.56 * coarse);
   float pipeR = length(pCell);
-  if (depth > 62.0 && pipeR < 0.13) {
-    float diaSpark = valNoise3(wp * 0.24 + sOff * 0.43);
-    if (diaSpark > 0.60) {
-      float facet = smoothstep(0.38, 0.92, micro);
-      outS.albedo = mix(vec3(0.42, 0.88, 1.00), vec3(0.95, 0.99, 1.00), facet);
-      outS.emissive = vec3(0.35, 0.86, 1.00) * (0.35 + 1.35 * oreGlow) * (0.55 + 0.45 * facet);
-      outS.roughness = 0.06;
-      outS.bump = 0.98;
+  if (depth > 60.5 && pipeR < funnelWidth) {
+    // Tiny, razor-sharp sparkling faceted Diamond micro-crystals embedded in dark kimberlite breccia!
+    float diaSeed   = valNoise3(wp * 0.30 + sOff * 0.43);
+    float diaCrystal = valNoise3(wp * 3.6 + sOff * 0.21) * 0.55 + grit * 0.45;
+    if (depth > 63.0 && diaSeed > 0.42 && diaCrystal > 0.72) {
+      float facet = smoothstep(0.72, 0.94, diaCrystal);
+      outS.albedo    = mix(vec3(0.45, 0.90, 1.00), vec3(0.98, 1.00, 1.00), facet);
+      outS.emissive  = vec3(0.32, 0.84, 1.00) * (0.20 + 1.25 * oreGlow) * facet;
+      outS.roughness = 0.04;
+      outS.bump      = 1.25 * facet;
       outS.glyphBias = 0.98;
       return outS;
     }
-    // Kimberlite / ultramafic volcanic pipe matrix (distinct dark blue-green host rock!)
-    outS.albedo = mix(vec3(0.08, 0.13, 0.15), vec3(0.16, 0.24, 0.27), grain);
-    outS.emissive = vec3(0.05, 0.18, 0.25) * oreGlow * 0.55;
-    outS.roughness = 0.54;
-    outS.bump = grain;
+    // Dark brecciated ultramafic Kimberlite volcanic rock (angular clasts, subtle deep teal-charcoal tone)
+    float clast = valNoise3(wp * 1.35 + vec3(2.4));
+    float kCrack = rockJoint(wp * 0.75);
+    outS.albedo    = mix(vec3(0.045, 0.072, 0.088), vec3(0.13, 0.18, 0.21), clast * 0.6 + grain * 0.4) * (1.0 - kCrack * 0.50);
+    outS.emissive  = vec3(0.02, 0.08, 0.12) * oreGlow * 0.35;
+    outS.roughness = 0.58;
+    outS.bump      = clast * 0.8 + grain * 0.4 - kCrack * 0.85;
     outS.glyphBias = 0.88;
     return outS;
   }
 
   // Rare deep Emerald geodes (58 - 74 m)
-  if (depth < 74.0 && quartzVein > 0.905 && valNoise3(wp * 0.18 + sOff * 0.35) > 0.66) {
-    outS.albedo = mix(vec3(0.04, 0.72, 0.36), vec3(0.28, 1.00, 0.60), micro);
-    outS.emissive = vec3(0.08, 0.90, 0.42) * (0.30 + 1.15 * oreGlow);
-    outS.roughness = 0.12;
-    outS.bump = 0.95;
-    outS.glyphBias = 0.96;
-    return outS;
+  if (depth < 74.0 && quartzVein > qThresh - 0.02 && valNoise3(wp * 0.22 + sOff * 0.35) > 0.60) {
+    float emFleck = valNoise3(wp * 2.5) * 0.6 + grit * 0.4;
+    if (emFleck > 0.56) {
+      float facet = smoothstep(0.56, 0.88, emFleck);
+      outS.albedo    = mix(vec3(0.03, 0.52, 0.24), vec3(0.22, 0.98, 0.52), facet);
+      outS.emissive  = vec3(0.06, 0.82, 0.38) * (0.16 + 1.00 * oreGlow) * facet;
+      outS.roughness = 0.10;
+      outS.bump      = 1.15 * facet;
+      outS.glyphBias = 0.96;
+      return outS;
+    }
   }
 
-  // Deep Gold lodes in basalt fractures (58 - 79 m)
-  float auDeep = 1.0 - abs(sin(wp.x * 0.095 + wp.y * 0.065 - wp.z * 0.085 + qWarp * 1.2));
-  if (depth < 79.0 && auDeep > 0.94 && valNoise3(wp * 0.15 + sOff * 0.31) > 0.55) {
-    outS.albedo = mix(vec3(0.92, 0.68, 0.12), vec3(1.00, 0.90, 0.36), micro);
-    outS.emissive = vec3(0.95, 0.70, 0.12) * (0.24 + 1.10 * oreGlow);
-    outS.roughness = 0.14;
-    outS.bump = 0.9;
-    outS.glyphBias = 0.95;
-    return outS;
+  // Deep Gold lodes disseminated in basalt fractures (58 - 79 m)
+  float auJag  = (valNoise3(wp * 0.35 + vec3(7.1)) - 0.5) * 1.35 + (fine - 0.5) * 0.45;
+  float auDeep = 1.0 - abs(sin(wp.x * 0.095 + wp.y * 0.065 - wp.z * 0.085 + qMacroWarp * 1.2 + auJag));
+  if (depth < 79.0 && auDeep > 0.925 && valNoise3(wp * 0.18 + sOff * 0.31) > 0.52) {
+    float auFleck = valNoise3(wp * 2.5) * 0.6 + grit * 0.4;
+    if (auFleck > 0.54) {
+      float nugget = smoothstep(0.54, 0.86, auFleck);
+      outS.albedo    = mix(vec3(0.84, 0.58, 0.08), vec3(1.00, 0.88, 0.32), nugget);
+      outS.emissive  = vec3(0.92, 0.66, 0.10) * (0.12 + 0.98 * oreGlow) * nugget;
+      outS.roughness = 0.12;
+      outS.bump      = 1.1 * nugget;
+      outS.glyphBias = 0.95;
+      return outS;
+    }
   }
 
   if (inQuartz) {
-    outS.albedo = mix(vec3(0.76, 0.80, 0.86), vec3(0.96, 0.97, 1.00), grain);
-    outS.roughness = 0.24;
-    outS.bump = 0.85;
+    float qCrack = rockJoint(wp * 1.45);
+    outS.albedo    = mix(vec3(0.58, 0.62, 0.68), vec3(0.90, 0.92, 0.96), grain) * (1.0 - qCrack * 0.38);
+    outS.roughness = 0.26;
+    outS.bump      = 0.9 - qCrack * 0.7;
     outS.glyphBias = 0.82;
     return outS;
   }
 
-  // Dense near-black Basalt & speckled Granite intrusions
+  // Dense, rugged dark Basalt & speckled Granite intrusions with angular cooling fractures!
   float graniteIntrusion = smoothstep(0.54, 0.78, fbm3Fast(wp * 0.055 + sOff * 0.41));
-  vec3 basaltCol  = mix(vec3(0.085, 0.090, 0.115), vec3(0.16, 0.17, 0.21), grain);
-  vec3 graniteCol = mix(vec3(0.22, 0.20, 0.22), vec3(0.38, 0.33, 0.34), micro);
-  outS.albedo = mix(basaltCol, graniteCol, graniteIntrusion * 0.72);
-  outS.roughness = 0.62;
-  outS.bump = grain;
-  outS.glyphBias = 0.86;
+  float basaltCrack      = rockJoint(wp * 0.52 + sOff * 0.13);
+  vec3 basaltCol  = mix(vec3(0.048, 0.052, 0.068), vec3(0.125, 0.135, 0.168), grain);
+  vec3 graniteCol = mix(vec3(0.15, 0.135, 0.15), vec3(0.32, 0.27, 0.28), micro * 0.6 + grit * 0.4);
+  outS.albedo     = mix(basaltCol, graniteCol, graniteIntrusion * 0.72) * (1.0 - basaltCrack * 0.52);
+  outS.roughness  = 0.64;
+  outS.bump       = grain * 0.9 - basaltCrack * 1.15;
+  outS.glyphBias  = 0.86;
   return outS;
 }
 `;
@@ -928,44 +994,45 @@ void main() {
   float depth = max(vSurfH - vWorldPos.y, 0.0);
   vec3 N = normalize(vNormal);
 
-  // Check if this cutaway wall point was carved by a Test Dig sphere (recesses cavity cleanly!)
+  // Check if this cutaway wall point was carved by a Test Dig sphere (jagged rock-chipped shaft walls!)
   float carveShadow = 1.0;
   vec3 evalPos = vWorldPos;
+  float chipNoise = (valNoise3(vWorldPos * 0.55) - 0.5) * 1.45 + (valNoise3(vWorldPos * 1.8) - 0.5) * 0.55;
   for (int i = 0; i < 24; ++i) {
     if (i >= uDigCount) break;
     vec4 dg = uDigs[i];
     vec3 delta = vWorldPos - dg.xyz;
+    float rEff = max(dg.w + chipNoise * 0.85, 1.5);
     float d2 = dot(delta, delta);
-    float r2 = dg.w * dg.w;
+    float r2 = rEff * rEff;
     if (d2 < r2 && depth < 84.5) {
       float innerDepth = sqrt(max(r2 - d2, 0.0));
-      // Push sample position into the carved hemisphere so you see real 3D tunnel rock inside!
-      evalPos = vWorldPos - N * innerDepth * 0.85;
-      N = normalize(mix(N, normalize(evalPos - dg.xyz), 0.72));
-      carveShadow = min(carveShadow, mix(0.42, 0.88, d2 / r2));
+      evalPos = vWorldPos - N * innerDepth * 0.88;
+      N = normalize(mix(N, normalize(evalPos - dg.xyz), 0.78));
+      carveShadow = min(carveShadow, mix(0.28, 0.86, d2 / r2));
     }
   }
 
   StrataShading st = evaluateStrataMaterial(evalPos, vSurfH, uSeed, uOreGlow);
 
-  // Subtle geological tactile micro-normal perturbation on rock faces
+  // High-contrast geological tactile micro-relief normal perturbation on fractured rock faces
   vec3 bGrad = vec3(dFdx(st.bump), dFdy(st.bump), 0.0);
-  vec3 litN = normalize(N - clamp(bGrad * 1.4, vec3(-0.32), vec3(0.32)));
+  vec3 litN = normalize(N - clamp(bGrad * 2.6, vec3(-0.48), vec3(0.48)));
 
-  // Balanced dual-key geological cross-section lighting (sun + soft front fill so all 8 deep layers read clearly!)
+  // Crisp, high-contrast studio-geology lighting (deep shadow crevices, never washed-out pastel!)
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - vWorldPos);
   float ndl = max(dot(litN, L), 0.0);
-  float frontFill = max(dot(litN, V), 0.0) * 0.42 + 0.34;
+  float frontFill = max(dot(litN, V), 0.0) * 0.34 + 0.16;
 
   vec3 H = normalize(L + V);
   vec3 Hv = normalize(V + normalize(vec3(0.2, 0.6, 0.4)));
-  float specExp = mix(14.0, 220.0, 1.0 - st.roughness);
-  float specAmt = mix(0.03, 1.15, 1.0 - st.roughness);
-  float spec = (pow(max(dot(litN, H), 0.0), specExp) + pow(max(dot(litN, Hv), 0.0), specExp) * 0.45) * specAmt;
+  float specExp = mix(16.0, 240.0, 1.0 - st.roughness);
+  float specAmt = mix(0.03, 1.35, 1.0 - st.roughness);
+  float spec = (pow(max(dot(litN, H), 0.0), specExp) + pow(max(dot(litN, Hv), 0.0), specExp) * 0.50) * specAmt;
 
-  vec3 col = st.albedo * (uSkyCol * 0.32 + vec3(frontFill) * 0.68 + uSunCol * ndl * 0.58) * carveShadow
-           + (uSunCol * 0.7 + vec3(0.45)) * spec * carveShadow
+  vec3 col = st.albedo * (uSkyCol * 0.22 + vec3(frontFill) * 0.62 + uSunCol * ndl * 0.74) * carveShadow
+           + (uSunCol * 0.80 + vec3(0.45)) * spec * carveShadow
            + st.emissive;
 
   // Optional crisp geological horizon depth ruler ticks (12m, 32m, 58m, 85m)

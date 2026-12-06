@@ -183,13 +183,13 @@ export function createOakGenome(seed: number, age: OakAgeStage): OakGenome {
   };
 }
 
-// 13 floats (52 bytes) per 3D ASCII point — 100% Pure 3D ASCII Point Cloud (Zero Polygons on Tree!):
-//   loc0: aPos      (vec3) -> x, y, z
-//   loc1: aNormal   (vec3) -> nx, ny, nz (for directional lighting, moss/snow & crown AO)
-//   loc2: aColor    (vec3) -> r, g, b base color
-//   loc3: aAttr     (vec4) -> x=kind(0=bark, 1=leaf, 2=acorn, 3=catkin), y=glyphId(0..15), z=size(m), w=flex(0..1)
-//   loc4: aLife     (vec2) -> x=phenoSeed(0..1), y=variant(0..1)
-export const OAK_ASCII_STRIDE = 13;
+// 15 floats (60 bytes) per 3D ASCII point — 100% Pure 3D ASCII Point Cloud (Zero Polygons on Tree!):
+//   loc0: aPos      (vec3) -> x, y, z                   (bytes  0..11)
+//   loc1: aNormal   (vec3) -> nx, ny, nz                (bytes 12..23)
+//   loc2: aColor    (vec3) -> r, g, b base color        (bytes 24..35)
+//   loc3: aAttr     (vec4) -> x=kind, y=glyph, z=size, w=flex (bytes 36..51)
+//   loc4: aLife     (vec2) -> x=phenoSeed, y=variant    (bytes 52..59)
+export const OAK_ASCII_STRIDE = 15;
 
 // 16 botanical ASCII glyphs matching trees/hyperTree.ts:
 //   0:'@'  1:'#'  2:'W'  3:'M'  4:'%'  5:'&'  6:'H'  7:'|'
@@ -321,7 +321,14 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
             glyphId = relief < 0.5 ? 10 : 9;  // '~' / '+' on horizontal boughs
           }
 
-          pushPt(px, py, pz, nx, ny, nz, br, bg, bb, 0, glyphId, ptSize, clamp(flex, 0, 1), rng(), rng());
+          // Subtle damp velvet moss strictly at the lowest root-collar base (y < 0.85m)
+          let mr = br, mg = bg, mb = bb;
+          if (order === 0 && py < 0.85 && rng() < g.mossAmount * (1.0 - py / 0.85) * 0.55) {
+            const mv = 0.78 + rng() * 0.34;
+            mr = 0.08 * mv; mg = 0.22 * mv; mb = 0.05 * mv;
+            glyphId = rng() < 0.5 ? 4 : 5; // '%' / '&'
+          }
+          pushPt(px, py, pz, nx, ny, nz, mr, mg, mb, 0, glyphId, ptSize, clamp(flex, 0, 1), rng(), rng());
         }
       }
     }
@@ -517,10 +524,10 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
   // Just like hyperTree.ts: hundreds of thousands of compact overlapping 3D ASCII characters
   // forming rounded, billowing English Oak crown lobes with deep interior shadow & sunlit tips!
   const targetLeaves = Math.round(
-    (g.age === 'sapling' ? 72000 : g.age === 'young' ? 145000 : g.age === 'ancient' ? 245000 : 205000) *
+    (g.age === 'sapling' ? 62000 : g.age === 'young' ? 125000 : g.age === 'ancient' ? 195000 : 165000) *
     g.foliageFullness
   );
-  const ptsPerShoot = Math.max(120, Math.min(420, Math.round(targetLeaves / sCount)));
+  const ptsPerShoot = Math.max(100, Math.min(340, Math.round(targetLeaves / sCount)));
   const denseGlyphs = [0, 1, 2, 3, 4, 5, 6]; // @ # W M % & H
   const tipGlyphs = [5, 8, 9, 10, 14, 15];    // & * + ~ v ^
 
@@ -572,11 +579,11 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
       const heightShade = clamp((py - g.crownBreakY) / (maxY - g.crownBreakY + 0.5), 0, 1);
       const lightMix = clamp(0.14 + 0.46 * crownNorm + 0.22 * radFrac + 0.20 * heightShade, 0.12, 1.0);
 
-      // Rich English Oak emerald-olive botanical color ramp
+      // Photographic English Oak botanical foliage ramp (deep interior shadow -> rich mid-emerald -> sunlit olive tips)
       const hueJitter = rng();
-      const baseR = mix(0.042, 0.26, lightMix) * (0.86 + hueJitter * 0.28);
-      const baseG = mix(0.165, 0.52, lightMix) * (0.88 + hueJitter * 0.24);
-      const baseB = mix(0.032, 0.105, lightMix) * (0.84 + hueJitter * 0.28);
+      const baseR = mix(0.035, 0.32, lightMix * lightMix * 0.5 + lightMix * 0.5) * (0.86 + hueJitter * 0.28);
+      const baseG = mix(0.125, 0.58, lightMix) * (0.88 + hueJitter * 0.24);
+      const baseB = mix(0.025, 0.105, lightMix) * (0.84 + hueJitter * 0.28);
 
       const isOuterTip = radFrac > 0.82 && rng() < 0.45;
       const glyphId = isOuterTip

@@ -455,8 +455,8 @@ export function generateLivingEnglishOak(seed: number, age: OakAgeStage): Genera
         growLimb(cx, cy, cz, bdx, bdy, bdz, childL, childR, 3, fCur, tier, rCur * 0.45);
       }
 
-      // Record outer woody shoot buds along Order 3 twigs (leaves, catkins & acorns grow directly out of these buds!)
-      if (order === maxOrder && s >= 2) {
+      // Record woody shoot buds along outer Order 2 limbs & all Order 3 twigs for a lush, continuous billowing oak dome!
+      if ((order === maxOrder && s >= 1) || (order === maxOrder - 1 && s >= 3)) {
         shoots.push({ x: cx, y: cy, z: cz, dx: cdx, dy: cdy, dz: cdz, flex: fCur, radius: rCur });
       }
     }
@@ -532,11 +532,12 @@ export function generateLivingEnglishOak(seed: number, age: OakAgeStage): Genera
   // Around each outer woody shoot, we spawn 4-6 clean sub-shoot rosettes spaced apart in 3D space.
   // Each rosette uses Golden-Angle (137.508°) phyllotaxis so leaves radiate cleanly outward from the bud
   // with their own physical volume & space — ZERO flat planes cutting straight through each other!
+  // Hyper-dense English Oak crown: ~36,000-46,000 individual 3D curved leaves (1 fast hardware-instanced draw call!)
   const targetLeaves = Math.round(
-    (g.age === 'sapling' ? 4200 : g.age === 'young' ? 10500 : g.age === 'ancient' ? 15800 : 13800) *
+    (g.age === 'sapling' ? 11000 : g.age === 'young' ? 26000 : g.age === 'ancient' ? 44000 : 36500) *
     g.foliageFullness
   );
-  const rosettesPerShoot = Math.max(4, Math.min(14, Math.round(targetLeaves / (sCount * 6.5))));
+  const rosettesPerShoot = Math.max(6, Math.min(20, Math.round(targetLeaves / (sCount * 8.5))));
   const goldenAngle = 2.39996323; // 137.508 degrees — nature's exact phyllotaxis divergence angle!
 
   const leafBuf: number[] = [];
@@ -551,57 +552,55 @@ export function generateLivingEnglishOak(seed: number, age: OakAgeStage): Genera
       // Distribute distinct foliage rosette buds in a clean non-overlapping dome around the twig tip
       const budAng = r * goldenAngle + rng() * 0.45;
       const budElevation = (r / Math.max(1, rosettesPerShoot)) * 1.1 - 0.35 + (rng() - 0.5) * 0.35;
-      const budRadius = (g.age === 'sapling' ? 0.55 : 0.92) * (0.28 + 0.72 * Math.sqrt((r + 0.5) / rosettesPerShoot));
+      const budRadius = (g.age === 'sapling' ? 0.82 : 1.52) * (0.20 + 0.80 * Math.sqrt((r + 0.4) / rosettesPerShoot));
 
-      const rx = sh.x + (frame.u[0] * Math.cos(budAng) + frame.v[0] * Math.sin(budAng)) * budRadius * 1.25 + sh.dx * budElevation * 0.85;
-      const ry = sh.y + (frame.u[1] * Math.cos(budAng) + frame.v[1] * Math.sin(budAng)) * budRadius * 0.82 + sh.dy * budElevation * 0.85 + 0.25;
-      const rz = sh.z + (frame.u[2] * Math.cos(budAng) + frame.v[2] * Math.sin(budAng)) * budRadius * 1.25 + sh.dz * budElevation * 0.85;
-      if (ry + 0.6 > maxY) maxY = ry + 0.6;
+      const rx = sh.x + (frame.u[0] * Math.cos(budAng) + frame.v[0] * Math.sin(budAng)) * budRadius * 1.28 + sh.dx * budElevation * 1.15;
+      const ry = sh.y + (frame.u[1] * Math.cos(budAng) + frame.v[1] * Math.sin(budAng)) * budRadius * 0.86 + sh.dy * budElevation * 1.15 + 0.28;
+      const rz = sh.z + (frame.u[2] * Math.cos(budAng) + frame.v[2] * Math.sin(budAng)) * budRadius * 1.28 + sh.dz * budElevation * 1.15;
+      if (ry + 0.7 > maxY) maxY = ry + 0.7;
 
       // Outward phototropic vector pointing away from crown center toward open sky
       const [outX, outY, outZ] = normalize3(
         (rx - crownCx) / maxCrownDist,
-        (ry - crownCy) / maxCrownDist + 0.28,
+        (ry - crownCy) / maxCrownDist + 0.30,
         (rz - crownCz) / maxCrownDist
       );
       const rFrame = tangentFrame(outX, outY, outZ);
 
+      // Deep volumetric spherical canopy self-shadowing (rich dark interior cavities + bright sunlit outer billows!)
       const crownNorm = clamp(
-        Math.hypot(rx - crownCx, (ry - crownCy) * 1.12, rz - crownCz) / (maxCrownDist + 1.1),
+        Math.hypot(rx - crownCx, (ry - crownCy) * 1.12, rz - crownCz) / (maxCrownDist + 1.45),
         0, 1
       );
+      const lobeOuter = clamp(budRadius / (g.age === 'sapling' ? 0.82 : 1.52), 0, 1);
       const heightShade = clamp((ry - g.crownBreakY) / (maxY - g.crownBreakY + 0.5), 0, 1);
-      const budAo = clamp(0.18 + 0.52 * crownNorm + 0.28 * heightShade, 0.16, 1.0);
+      const budAo = clamp(0.14 + 0.44 * crownNorm + 0.22 * lobeOuter + 0.22 * heightShade, 0.14, 1.0);
       const budFlex = clamp(sh.flex * rRange(0.88, 1.12), 0.28, 1.0);
 
-      // 1. Spawn 6-7 individual curved 3D English Oak leaves radiating cleanly from this rosette bud!
-      const leavesInRosette = 6 + (rng() < 0.45 ? 1 : 0);
+      // 1. Spawn 8-9 individual curved 3D English Oak leaves radiating cleanly from this rosette bud!
+      const leavesInRosette = 8 + (rng() < 0.50 ? 1 : 0);
       const startPhase = rng() * Math.PI * 2;
 
       for (let k = 0; k < leavesInRosette; k++) {
-        // Golden-angle spiral spacing ensures adjacent leaves sit at distinct angles & heights -> zero straight cuts!
         const phi = startPhase + k * goldenAngle;
         const tierFrac = k / leavesInRosette;
-        // Slight vertical stagger along the short twiglet
-        const stemOffset = (tierFrac - 0.5) * 0.16;
-        const radialOffset = 0.04 + tierFrac * 0.08;
+        const stemOffset = (tierFrac - 0.5) * 0.22;
+        const radialOffset = 0.05 + tierFrac * 0.12;
 
         const sx = rx + outX * stemOffset + (rFrame.u[0] * Math.cos(phi) + rFrame.v[0] * Math.sin(phi)) * radialOffset;
         const sy = ry + outY * stemOffset + (rFrame.u[1] * Math.cos(phi) + rFrame.v[1] * Math.sin(phi)) * radialOffset;
         const sz = rz + outZ * stemOffset + (rFrame.u[2] * Math.cos(phi) + rFrame.v[2] * Math.sin(phi)) * radialOffset;
 
-        // Phototropic leaf orientation: fans outward around the bud & angles gently toward sky light!
-        const spreadTilt = mix(0.82, 0.38, tierFrac);
+        const spreadTilt = mix(0.86, 0.36, tierFrac);
         const [ldx, ldy, ldz] = normalize3(
           outX * (1.0 - spreadTilt * 0.55) + (rFrame.u[0] * Math.cos(phi) + rFrame.v[0] * Math.sin(phi)) * spreadTilt,
-          outY * (1.0 - spreadTilt * 0.55) + (rFrame.u[1] * Math.cos(phi) + rFrame.v[1] * Math.sin(phi)) * spreadTilt - 0.12,
+          outY * (1.0 - spreadTilt * 0.55) + (rFrame.u[1] * Math.cos(phi) + rFrame.v[1] * Math.sin(phi)) * spreadTilt - 0.10,
           outZ * (1.0 - spreadTilt * 0.55) + (rFrame.u[2] * Math.cos(phi) + rFrame.v[2] * Math.sin(phi)) * spreadTilt
         );
 
-        // Varied natural leaf length (0.34m - 0.62m readable in 3D space) & subtle organic roll
-        const leafScale = (g.age === 'sapling' ? 0.34 : 0.48) * rRange(0.76, 1.28);
-        const leafRoll = (rng() - 0.5) * 0.62;
-        const leafAo = clamp(budAo * (0.82 + 0.24 * tierFrac), 0.16, 1.0);
+        const leafScale = (g.age === 'sapling' ? 0.38 : 0.54) * rRange(0.76, 1.28);
+        const leafRoll = (rng() - 0.5) * 0.65;
+        const leafAo = clamp(budAo * (0.76 + 0.30 * tierFrac), 0.14, 1.0);
         const phenoSeed = clamp(budAo * 0.45 + rng() * 0.55, 0.0, 1.0);
         const variant = rng();
 
@@ -946,12 +945,15 @@ void main() {
   vec2 shCenter = -L.xz / max(L.y, 0.30) * (uCrownRadius * 0.42);
   vec2 shRel = vWorldPos.xz - shCenter;
   float shDist = length(shRel);
-  float outlineWarp = (noise2(shRel * 0.35 + vec2(4.2, -1.9)) - 0.5) * uCrownRadius * 0.35;
-  float shadowFootprint = 1.0 - smoothstep(uCrownRadius * 0.45, uCrownRadius * 1.22 + outlineWarp, shDist);
-  float sunFlecks = smoothstep(0.56, 0.78, noise2(shRel * 1.25 + vec2(7.1, 3.3)));
-  float canopyDensity = mix(1.0, 0.28, win);
-  float dappleShadow = 1.0 - shadowFootprint * (1.0 - sunFlecks * 0.52) * 0.74 * canopyDensity;
-  float contactAo = 1.0 - (1.0 - smoothstep(0.6, uCrownRadius * 0.75, r)) * 0.42;
+  // Multi-octave organic canopy penumbra + fine soft leaf-dappled sun flecks (zero blocky patches!)
+  float outlineWarp = (noise2(shRel * 0.26 + vec2(4.2, -1.9)) * 0.65 + noise2(shRel * 0.68 - vec2(2.1, 5.4)) * 0.35 - 0.5) * uCrownRadius * 0.40;
+  float shadowFootprint = 1.0 - smoothstep(uCrownRadius * 0.32, uCrownRadius * 1.28 + outlineWarp, shDist);
+  vec2 rotRel = vec2(shRel.x * 0.8 - shRel.y * 0.6, shRel.x * 0.6 + shRel.y * 0.8);
+  float fleckNoise = noise2(shRel * 1.15 + vec2(7.1, 3.3)) * 0.55 + noise2(rotRel * 2.85 - vec2(3.4, 8.2)) * 0.45;
+  float sunFlecks = smoothstep(0.56, 0.82, fleckNoise);
+  float canopyDensity = mix(1.0, 0.26, win);
+  float dappleShadow = 1.0 - shadowFootprint * (1.0 - sunFlecks * 0.44) * 0.70 * canopyDensity;
+  float contactAo = 1.0 - (1.0 - smoothstep(0.6, uCrownRadius * 0.80, r)) * 0.44;
 
   vec3 lit = col * (uSkyCol * 0.42 * contactAo + uSunCol * max(L.y, 0.0) * 0.96 * dappleShadow);
   float edgeFade = smoothstep(22.0, 37.5, r);
@@ -1231,7 +1233,7 @@ void main() {
   vWorldPos = worldPos;
   vNormal = worldN;
   vUv = aUv;
-  vAo = mix(ao, 0.62, onGround);
+  vAo = mix(ao, 0.90, onGround);
   vPheno = pSeed;
   vVariant = variant;
   vGrow = grow;
@@ -1299,9 +1301,9 @@ void main() {
   vec3 baseTint   = mix(deepSummer, sunlitOak, sunTone);
 
   // Upper leaf surface (rich deep oak green) vs Underside (authentic pale blue-green glaucous Quercus robur!)
-  vec3 upperCol = tex.rgb * baseTint * 3.8;
+  vec3 upperCol = tex.rgb * baseTint * 3.85;
   vec3 underCol = mix(upperCol, vec3(0.22, 0.38, 0.28) * (0.65 + 0.50 * tex.g), 0.62);
-  vec3 albedo = gl_FrontFacing ? upperCol : underCol;
+  vec3 albedo = (gl_FrontFacing || vOnGround > 0.5) ? upperCol : underCol;
 
   // Spring biological color transition: emerging tender bronze-pink shoots -> bright fresh lime -> mature emerald!
   float shootFlush = (1.0 - smoothstep(0.05, 0.45, vGrow));
@@ -1309,22 +1311,23 @@ void main() {
   albedo = mix(albedo, vec3(0.42, 0.34, 0.12) * (0.7 + 0.5 * tex.g), shootFlush * 0.80);
   albedo = mix(albedo, vec3(0.28, 0.52, 0.10) * (0.7 + 0.5 * tex.g), youngLime * 0.72);
 
-  // Patchy multi-tone Autumn senescence (clumps shift at different speeds: green -> golden -> russet -> dry oak brown!)
+  // Patchy multi-tone Autumn senescence (clumps shift at different speeds: green -> golden -> russet -> warm oak litter!)
   float clumpPatch = noise2(vWorldPos.xz * 0.30 + vec2(vWorldPos.y * 0.20, 2.7));
   float autStart = 0.45 + clumpPatch * 0.16 + (1.0 - vPheno) * 0.08;
   float autProg  = smoothstep(autStart, autStart + 0.16, uSeason);
   vec3 oliveCol  = vec3(0.24, 0.32, 0.08);
-  vec3 goldCol   = vec3(0.68, 0.45, 0.09);
-  vec3 russetCol = vec3(0.46, 0.20, 0.06);
-  vec3 dryCol    = vec3(0.28, 0.16, 0.07);
+  vec3 goldCol   = vec3(0.72, 0.48, 0.10);
+  vec3 russetCol = vec3(0.50, 0.23, 0.07);
+  vec3 dryCol    = mix(vec3(0.36, 0.21, 0.09), vec3(0.54, 0.33, 0.12), vVariant);
   vec3 autCol = mix(oliveCol, goldCol, smoothstep(0.06, 0.48, autProg));
   autCol = mix(autCol, russetCol, smoothstep(0.44, 0.86, autProg + (1.0 - clumpPatch) * 0.24));
-  autCol = mix(autCol, dryCol, clamp(smoothstep(0.72, 0.88, uSeason) + vOnGround * 0.45, 0.0, 1.0));
-  albedo = mix(albedo, autCol * (0.65 + 0.55 * tex.g), clamp(autProg + vOnGround * 0.85, 0.0, 1.0) * 0.92);
+  autCol = mix(autCol, dryCol, clamp(smoothstep(0.72, 0.88, uSeason) + vOnGround * 0.55, 0.0, 1.0));
+  albedo = mix(albedo, autCol * (0.72 + 0.48 * tex.g), clamp(autProg + vOnGround * 0.90, 0.0, 1.0) * 0.94);
 
-  // Rain wetness + Snow dusting on upper canopy shelves
+  // Rain wetness + Snow dusting on upper canopy shelves & fallen leaves
   albedo *= mix(1.0, 0.76, uWet * 0.45);
-  vec3 N = normalize(gl_FrontFacing ? vNormal : -vNormal);
+  // Fallen leaves resting on ground ALWAYS use upward +Y normal (fixes dark/black backface litter bug!)
+  vec3 N = (vOnGround > 0.5) ? vec3(0.0, 1.0, 0.0) : normalize(gl_FrontFacing ? vNormal : -vNormal);
   float snowCoat = uSnow * smoothstep(0.26, 0.74, N.y) * (0.65 + 0.35 * tex.g);
   albedo = mix(albedo, vec3(0.88, 0.93, 0.98), snowCoat * 0.86);
 

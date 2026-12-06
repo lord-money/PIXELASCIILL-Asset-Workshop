@@ -493,12 +493,12 @@ export function generateEnglishOakGeometry(seed: number, age: OakAgeStage): Gene
 
   for (let i = 0; i < g.primaryBoughCount; i++) {
     const az = azBase + (i / g.primaryBoughCount) * Math.PI * 2 + rRange(-0.32, 0.32);
-    // Varied pitch (24° to 52°) & varied length creates big irregular organic crown bumps (NO pancake!)
-    const pitch = rRange(0.42, 0.90);
+    // Varied pitch (18° to 44°) & varied length creates a wide, lumpy English Oak dome (wider than tall, NO pancake!)
+    const pitch = rRange(0.32, 0.76);
     const dx = Math.cos(az) * Math.cos(pitch);
     const dy = Math.sin(pitch);
     const dz = Math.sin(az) * Math.cos(pitch);
-    const len = rRange(4.4, 6.2) * g.spreadScale;
+    const len = rRange(5.4, 7.2) * g.spreadScale;
     // 2.5x-3x thicker muscular main limbs!
     const rad = crownTopR * rRange(0.56, 0.72);
     const limbStartY = crownY - (i % 2 === 0 ? rRange(0.05, 0.42) : 0.0);
@@ -511,7 +511,7 @@ export function generateEnglishOakGeometry(seed: number, age: OakAgeStage): Gene
     const dx = Math.cos(az) * Math.cos(pitch);
     const dy = Math.sin(pitch);
     const dz = Math.sin(az) * Math.cos(pitch);
-    const len = rRange(5.0, 6.4) * g.heightScale;
+    const len = rRange(4.4, 5.6) * g.heightScale;
     const rad = crownTopR * rRange(0.54, 0.68);
     growLimb(tx + dx * crownTopR * 0.08, crownY + 0.10, tz + dz * crownTopR * 0.08, dx, dy, dz, len, rad, 1, 0.04, true, crownTopR * 0.55, rng());
   }
@@ -541,7 +541,7 @@ export function generateEnglishOakGeometry(seed: number, age: OakAgeStage): Gene
     (g.age === 'sapling' ? 1600 : g.age === 'young' ? 4200 : g.age === 'ancient' ? 6800 : 5800) *
     g.foliageFullness
   );
-  const quadsPerAnchor = Math.max(12, Math.min(48, Math.round(targetQuads / aCount)));
+  const quadsPerAnchor = Math.max(18, Math.min(72, Math.round(targetQuads / aCount)));
 
   const lVerts: number[] = [];
   const lIdx: number[] = [];

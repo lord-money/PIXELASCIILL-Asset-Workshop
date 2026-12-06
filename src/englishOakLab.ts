@@ -248,7 +248,7 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
     branchCount++;
 
     const stepL = order === 0 ? 0.082 : order === 1 ? 0.095 : order === 2 ? 0.115 : 0.145;
-    const ptSize = order === 0 ? 0.155 : order === 1 ? 0.142 : order === 2 ? 0.125 : 0.105;
+    const ptSize = order === 0 ? 0.185 : order === 1 ? 0.168 : order === 2 ? 0.148 : 0.125;
     const baseFlex = order === 0 ? 0.01 : order === 1 ? 0.14 : order === 2 ? 0.28 : 0.42;
 
     for (let s = 0; s < nodes.length - 1; s++) {
@@ -302,12 +302,12 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
           const py = cy + ny * localR;
           const pz = cz + nz * localR;
 
-          // Authentic Quercus robur grey-brown bark palette (deep near-black crevices -> weathered ash-brown ridges)
-          const shade = 0.38 + 0.62 * relief;
-          const nVar = 0.88 + rng() * 0.24;
-          const br = 0.23 * shade * nVar;
-          const bg = 0.195 * shade * nVar;
-          const bb = 0.165 * shade * nVar;
+          // Authentic Quercus robur grey-brown bark palette (matte earthy grey-brown, zero neon/rainbow!)
+          const shade = 0.36 + 0.64 * relief;
+          const nVar = 0.90 + rng() * 0.20;
+          const br = 0.22 * shade * nVar;
+          const bg = 0.18 * shade * nVar;
+          const bb = 0.145 * shade * nVar;
 
           // Choose crisp ASCII character matching bark fissure depth & limb angle
           let glyphId = 1; // '#'
@@ -584,7 +584,7 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
         : denseGlyphs[Math.floor(rng() * denseGlyphs.length)];
 
       // Compact ASCII point size so glyphs weave into dense, velvety foliage without cartoon blobs!
-      const ptSize = (g.age === 'sapling' ? 0.145 : 0.185) * rRange(0.82, 1.24);
+      const ptSize = (g.age === 'sapling' ? 0.185 : 0.245) * rRange(0.85, 1.25);
       const flex = clamp(sh.flex * (0.80 + 0.30 * radFrac), 0.25, 1.0);
       pushPt(px, py, pz, nx, ny, nz, baseR, baseG, baseB, 1, glyphId, ptSize, flex, clamp(lightMix * 0.55 + rng() * 0.45, 0, 1), rng());
     }
@@ -597,8 +597,8 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
         const ay = lcy - lobeRy * rRange(0.45, 0.88);
         const az = lcz + rRange(-0.45, 0.45);
         // Stalk point + nut point
-        pushPt(ax, ay + 0.12, az, 0, 1, 0, 0.24, 0.26, 0.10, 2, 7, 0.10, clamp(sh.flex + 0.1, 0.2, 1.0), rng(), rng());
-        pushPt(ax, ay, az, 0, -1, 0, 0.26, 0.34, 0.11, 2, 0, 0.145, clamp(sh.flex + 0.15, 0.2, 1.0), rng(), rng());
+        pushPt(ax, ay + 0.12, az, 0, 1, 0, 0.24, 0.22, 0.15, 2, 7, 0.11, clamp(sh.flex + 0.1, 0.2, 1.0), rng(), rng());
+        pushPt(ax, ay, az, 0, -1, 0, 0.34, 0.24, 0.11, 2, 0, 0.15, clamp(sh.flex + 0.15, 0.2, 1.0), rng(), rng());
       }
     }
 
@@ -607,7 +607,7 @@ export function generatePureAsciiEnglishOak(seed: number, age: OakAgeStage): Gen
       const cx = lcx + rRange(-0.40, 0.40);
       const cy = lcy - lobeRy * rRange(0.35, 0.78);
       const cz = lcz + rRange(-0.40, 0.40);
-      pushPt(cx, cy, cz, 0, -1, 0, 0.52, 0.54, 0.18, 3, 14, 0.125, clamp(sh.flex + 0.2, 0.3, 1.0), rng(), rng());
+      pushPt(cx, cy, cz, 0, -1, 0, 0.56, 0.54, 0.22, 3, 14, 0.13, clamp(sh.flex + 0.2, 0.3, 1.0), rng(), rng());
     }
   }
 
@@ -999,7 +999,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.45);
-  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, 34.0);
+  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 2.2, 38.0);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
 
@@ -1011,9 +1011,9 @@ void main() {
 }
 `;
 
-// 100% Pure 3D ASCII Fragment Shader (exact hyperTree.ts glyph rendering + anti-shimmer distance LOD!)
+// 100% Pure 3D ASCII Fragment Shader — Dense, Compact, High-Contrast ASCII Characters!
 const PURE_OAK_FS = `#version 300 es
-precision mediump float;
+precision highp float;
 
 uniform sampler2D uAtlas;
 uniform float uGlyphCount;
@@ -1028,17 +1028,19 @@ out vec4 outColor;
 void main() {
   if (vDiscard > 0.5 || vPointSize < 1.0) discard;
 
-  if (vPointSize >= 3.2) {
+  if (vPointSize >= 2.8) {
     float g = clamp(floor(vGlyphId + 0.5), 0.0, uGlyphCount - 1.0);
-    float u = (g + clamp(gl_PointCoord.x, 0.01, 0.99)) / uGlyphCount;
-    float v = clamp(gl_PointCoord.y, 0.01, 0.99);
-    if (texture(uAtlas, vec2(u, v)).r < 0.45) discard;
+    float u = (g + clamp(gl_PointCoord.x, 0.02, 0.98)) / uGlyphCount;
+    float v = clamp(gl_PointCoord.y, 0.02, 0.98);
+    float ink = texture(uAtlas, vec2(u, v)).r;
+    if (ink < 0.38) discard;
+    vec3 col = mix(vColor * 0.88, min(vColor * 1.15 + vec3(0.02), vec3(1.0)), smoothstep(0.38, 0.78, ink));
+    outColor = vec4(col, 1.0);
   } else {
     vec2 c = gl_PointCoord - 0.5;
-    if (dot(c, c) > 0.30) discard;
+    if (dot(c, c) > 0.32) discard;
+    outColor = vec4(vColor, 1.0);
   }
-
-  outColor = vec4(vColor, 1.0);
 }
 `;
 

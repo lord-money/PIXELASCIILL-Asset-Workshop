@@ -124,18 +124,18 @@ export function createBeechGenome(seed: number, age: BeechAgeStage): BeechGenome
     return {
       seed, age,
       ageYears: Math.round(rRange(7, 14)),
-      trunkHeight: rRange(4.8, 5.8),
-      trunkRadius: rRange(0.13, 0.18),
-      crownBreakFrac: rRange(0.28, 0.36),
-      spreadScale: rRange(0.46, 0.56),
+      trunkHeight: rRange(4.8, 5.6),
+      trunkRadius: rRange(0.13, 0.17),
+      crownBreakFrac: rRange(0.32, 0.38),
+      spreadScale: rRange(0.46, 0.54),
       trunkLeanX: rRange(-0.04, 0.04),
       trunkLeanZ: rRange(-0.04, 0.04),
-      primaryBoughCount: 6,
-      upperLeaderCount: 2,
-      lowerDroopStrength: rRange(0.35, 0.50),
-      foliageFullness: rRange(0.94, 1.06),
-      lichenDensity: rRange(0.12, 0.25),
-      marcescentFrac: 0.36, // Young beeches famously retain lots of dry copper leaves all winter!
+      primaryBoughCount: 7,
+      upperLeaderCount: 3,
+      lowerDroopStrength: rRange(0.16, 0.24),
+      foliageFullness: rRange(0.96, 1.08),
+      lichenDensity: rRange(0.12, 0.24),
+      marcescentFrac: 0.34,
       windBiasX: Math.cos(windAng) * windStr,
       windBiasZ: Math.sin(windAng) * windStr,
     };
@@ -144,18 +144,18 @@ export function createBeechGenome(seed: number, age: BeechAgeStage): BeechGenome
     return {
       seed, age,
       ageYears: Math.round(rRange(30, 55)),
-      trunkHeight: rRange(7.4, 8.8),
-      trunkRadius: rRange(0.32, 0.42),
-      crownBreakFrac: rRange(0.28, 0.36),
-      spreadScale: rRange(0.72, 0.84),
+      trunkHeight: rRange(7.4, 8.6),
+      trunkRadius: rRange(0.30, 0.38),
+      crownBreakFrac: rRange(0.32, 0.38),
+      spreadScale: rRange(0.72, 0.82),
       trunkLeanX: rRange(-0.04, 0.04),
       trunkLeanZ: rRange(-0.04, 0.04),
-      primaryBoughCount: 7,
+      primaryBoughCount: 9,
       upperLeaderCount: 3,
-      lowerDroopStrength: rRange(0.50, 0.68),
-      foliageFullness: rRange(0.98, 1.10),
-      lichenDensity: rRange(0.35, 0.55),
-      marcescentFrac: 0.22,
+      lowerDroopStrength: rRange(0.22, 0.32),
+      foliageFullness: rRange(1.00, 1.12),
+      lichenDensity: rRange(0.30, 0.48),
+      marcescentFrac: 0.20,
       windBiasX: Math.cos(windAng) * windStr,
       windBiasZ: Math.sin(windAng) * windStr,
     };
@@ -164,37 +164,37 @@ export function createBeechGenome(seed: number, age: BeechAgeStage): BeechGenome
     return {
       seed, age,
       ageYears: Math.round(rRange(180, 280)),
-      trunkHeight: rRange(10.6, 12.2),
-      trunkRadius: rRange(0.78, 0.96),
-      crownBreakFrac: rRange(0.24, 0.32),
-      spreadScale: rRange(1.06, 1.20),
+      trunkHeight: rRange(10.6, 12.0),
+      trunkRadius: rRange(0.72, 0.88),
+      crownBreakFrac: rRange(0.28, 0.35),
+      spreadScale: rRange(1.04, 1.16),
       trunkLeanX: rRange(-0.07, 0.07),
       trunkLeanZ: rRange(-0.07, 0.07),
-      primaryBoughCount: 9,
+      primaryBoughCount: 12,
       upperLeaderCount: 4,
-      lowerDroopStrength: rRange(0.78, 0.98),
-      foliageFullness: rRange(1.04, 1.18),
-      lichenDensity: rRange(0.68, 0.92),
+      lowerDroopStrength: rRange(0.32, 0.46),
+      foliageFullness: rRange(1.06, 1.18),
+      lichenDensity: rRange(0.55, 0.78),
       marcescentFrac: 0.12,
       windBiasX: Math.cos(windAng) * windStr * 1.1,
       windBiasZ: Math.sin(windAng) * windStr * 1.1,
     };
   }
-  // Default: 'mature' — Regal towering cathedral-dome Fagus sylvatica (matching 8825-8827.jpg!)
+  // Default: 'mature' — Unified monumental broad-ovate cathedral-dome Fagus sylvatica (8826-8827.jpg!)
   return {
     seed, age,
     ageYears: Math.round(rRange(90, 145)),
-    trunkHeight: rRange(9.2, 10.6),
-    trunkRadius: rRange(0.52, 0.66),
-    crownBreakFrac: rRange(0.26, 0.34),
-    spreadScale: rRange(0.90, 1.04),
+    trunkHeight: rRange(9.2, 10.4),
+    trunkRadius: rRange(0.50, 0.62),
+    crownBreakFrac: rRange(0.30, 0.36),
+    spreadScale: rRange(0.88, 1.00),
     trunkLeanX: rRange(-0.05, 0.05),
     trunkLeanZ: rRange(-0.05, 0.05),
-    primaryBoughCount: 8,
-    upperLeaderCount: 3,
-    lowerDroopStrength: rRange(0.64, 0.84),
-    foliageFullness: rRange(1.02, 1.14),
-    lichenDensity: rRange(0.50, 0.76),
+    primaryBoughCount: 11,
+    upperLeaderCount: 4,
+    lowerDroopStrength: rRange(0.26, 0.38),
+    foliageFullness: rRange(1.04, 1.16),
+    lichenDensity: rRange(0.42, 0.64),
     marcescentFrac: 0.14,
     windBiasX: Math.cos(windAng) * windStr,
     windBiasZ: Math.sin(windAng) * windStr,
@@ -359,17 +359,18 @@ export function generatePureAsciiEuropeanBeech(seed: number, age: BeechAgeStage)
               glyphId = 10; // '~' horizontal elephant-skin crease
               satinFlag = 0.40;
             } else if (inLichen) {
-              localR *= 1.005;
-              r = 0.86 * n; gr = 0.88 * n; bCol = 0.80 * n;
-              glyphId = rng() < 0.5 ? 0 : 4;
-              satinFlag = 0.90;
+              localR *= 1.003;
+              // Soft weathered sage-cream crustose lichen blending organically into smooth grey beech bark
+              r = 0.72 * n; gr = 0.75 * n; bCol = 0.68 * n;
+              glyphId = rng() < 0.5 ? 4 : 3;
+              satinFlag = 0.84;
             } else {
-              // Iconic smooth satin silvery-grey beech elephant-skin bark!
-              const smoothBand = 0.95 + 0.05 * Math.sin(vCoord * 4.2 + ang * 2.0);
-              r = mix(0.56, 0.44, flankMoss) * smoothBand * n;
-              gr = mix(0.56, 0.52, flankMoss) * smoothBand * n;
-              bCol = mix(0.54, 0.39, flankMoss) * smoothBand * n;
-              glyphId = rng() < 0.5 ? 3 : 6; // 'M' / 'H' smooth satin
+              // Iconic smooth satin silvery-grey beech elephant-skin bark (warm organic pewter-grey!)
+              const smoothBand = 0.95 + 0.05 * Math.sin(vCoord * 3.8 + ang * 2.0);
+              r = mix(0.50, 0.40, flankMoss) * smoothBand * n;
+              gr = mix(0.50, 0.47, flankMoss) * smoothBand * n;
+              bCol = mix(0.47, 0.35, flankMoss) * smoothBand * n;
+              glyphId = rng() < 0.5 ? 3 : 6;
               satinFlag = 0.80;
             }
           } else {
@@ -393,11 +394,11 @@ export function generatePureAsciiEuropeanBeech(seed: number, age: BeechAgeStage)
   // 2. EXACT APPROVED BOTANICAL ORGANS (europeanBeechBotanyLab.ts)
   // ===========================================================================
 
-  // 2A. Signature Flat Horizontal Beech Fan-Spray (Plagiotropic tier of 5 broad wavy-margined elliptic leaves!)
-  //     This layered horizontal fan architecture is what gives Fagus sylvatica its cathedral-canopy depth (8832.jpg)!
+  // 2A. Volumetric 3D Sculpted Beech Leaf Spray (5 broad wavy-margined elliptic leaves arching organically!)
+  //     Preserves graceful beech spray rhythm WITHOUT flat horizontal pancake stripes!
   const emitHorizontalBeechFan = (
     ox: number, oy: number, oz: number,
-    outDx: number, outDz: number,
+    outDx: number, outDy: number, outDz: number,
     cloudNx: number, cloudNy: number, cloudNz: number,
     fanLen: number,
     flex: number,
@@ -405,24 +406,30 @@ export function generatePureAsciiEuropeanBeech(seed: number, age: BeechAgeStage)
     pSeed: number,
     variant: number
   ) => {
-    const [fx, fy, fz] = normalize3(outDx, rRange(-0.16, 0.12), outDz);
-    // Horizontal cross axis so the fan lies flat like a real plagiotropic beech spray!
-    const [rx, ry, rz] = normalize3(-fz, 0.0, fx);
-    const [ux, uy, uz] = normalize3(...cross3(fx, fy, fz, rx, ry, rz));
+    const [fx, fy, fz] = normalize3(outDx, outDy + rRange(-0.24, 0.34), outDz);
+    const frame = tangentFrame(fx, fy, fz);
+    // Roll spray naturally (+/- 32°) so canopies billow in 3D instead of stacking like flat blinds!
+    const roll = rRange(-0.56, 0.56);
+    const cr = Math.cos(roll), sr = Math.sin(roll);
+    const rx = frame.u[0] * cr + frame.v[0] * sr;
+    const ry = frame.u[1] * cr + frame.v[1] * sr;
+    const rz = frame.u[2] * cr + frame.v[2] * sr;
+    const ux = -frame.u[0] * sr + frame.v[0] * cr;
+    const uy = -frame.u[1] * sr + frame.v[1] * cr;
+    const uz = -frame.u[2] * sr + frame.v[2] * cr;
 
     const [lnx, lny, lnz] = normalize3(
-      ux * 0.34 + cloudNx * 0.66,
-      uy * 0.34 + cloudNy * 0.66,
-      uz * 0.34 + cloudNz * 0.66
+      ux * 0.32 + cloudNx * 0.68,
+      uy * 0.32 + cloudNy * 0.68,
+      uz * 0.32 + cloudNz * 0.68
     );
 
     const hueVar = rng();
-    const isUnderside = lny < -0.20;
-    const isSunTip = lightMix > 0.64 && hueVar > 0.46;
+    const isUnderside = lny < -0.24;
+    const isSunTip = lightMix > 0.68 && hueVar > 0.50;
     const denseGlyphs = [0, 1, 2, 3, 4, 5, 6];
     const edgeGlyphs = [8, 9, 10, 14, 15];
 
-    // 5 alternating broad elliptic-ovate beech leaves fanning flat along the horizontal twiglet (2 left, 2 right, 1 tip!)
     const offsets: [number, number, number][] = [
       [0.24, -1.0, 0.56],
       [0.44,  1.0, 0.62],
@@ -437,40 +444,39 @@ export function generatePureAsciiEuropeanBeech(seed: number, age: BeechAgeStage)
       const ay = oy + fy * (alongF * fanLen);
       const az = oz + fz * (alongF * fanLen);
       const [ldx, ldy, ldz] = normalize3(
-        fx * (side === 0 ? 1.0 : 0.48) + rx * (side * 0.86),
-        fy * 0.5 + rRange(-0.14, 0.10),
-        fz * (side === 0 ? 1.0 : 0.48) + rz * (side * 0.86)
+        fx * (side === 0 ? 1.0 : 0.50) + rx * (side * 0.84),
+        fy * 0.65 + ry * (side * 0.50) + rRange(-0.18, 0.18),
+        fz * (side === 0 ? 1.0 : 0.50) + rz * (side * 0.84)
       );
       const leafLen = fanLen * lScale;
 
-      // 3 sculpted ASCII glyphs forming each broad elliptic-ovate beech leaf (base -> broad wavy belly -> pointed tip)
       for (let m = 0; m < 3; m++) {
         const tm = (m + 0.45) / 3.0;
         const px = ax + ldx * (tm * leafLen);
-        const py = ay + ldy * (tm * leafLen) + Math.sin(tm * Math.PI) * 0.03;
+        const py = ay + ldy * (tm * leafLen) + Math.sin(tm * Math.PI) * 0.04;
         const pz = az + ldz * (tm * leafLen);
 
-        // Rich 4-tone glossy cathedral European Beech emerald palette (deep shaded interior -> rich emerald -> bright sunlit tips!)
-        const shadeT = clamp(Math.pow(lightMix, 1.28) * (0.72 + 0.28 * alongF + 0.12 * tm), 0, 1);
+        // Cohesive lush cathedral European Beech emerald palette (deep forest-green shadow bays -> rich emerald -> warm sunlit tips!)
+        const shadeT = clamp(Math.pow(lightMix, 1.15) * (0.76 + 0.24 * alongF + 0.10 * tm), 0, 1);
         let lr: number, lg: number, lb: number;
         if (isUnderside) {
-          lr = mix(0.028, 0.13, shadeT) * (0.88 + hueVar * 0.24);
-          lg = mix(0.095, 0.26, shadeT) * (0.88 + hueVar * 0.24);
-          lb = mix(0.036, 0.10, shadeT) * (0.88 + hueVar * 0.24);
+          lr = mix(0.032, 0.135, shadeT) * (0.88 + hueVar * 0.24);
+          lg = mix(0.110, 0.275, shadeT) * (0.88 + hueVar * 0.24);
+          lb = mix(0.036, 0.095, shadeT) * (0.88 + hueVar * 0.24);
         } else if (isSunTip) {
-          lr = mix(0.068, 0.26, shadeT) * (0.88 + hueVar * 0.24);
-          lg = mix(0.180, 0.44, shadeT) * (0.88 + hueVar * 0.24);
-          lb = mix(0.020, 0.068, shadeT) * (0.86 + hueVar * 0.26);
+          lr = mix(0.062, 0.215, shadeT) * (0.88 + hueVar * 0.24);
+          lg = mix(0.175, 0.405, shadeT) * (0.88 + hueVar * 0.24);
+          lb = mix(0.022, 0.066, shadeT) * (0.86 + hueVar * 0.26);
         } else {
-          lr = mix(0.010, 0.120, shadeT * shadeT * 0.45 + shadeT * 0.55) * (0.84 + hueVar * 0.28);
-          lg = mix(0.048, 0.320, shadeT) * (0.86 + hueVar * 0.24);
-          lb = mix(0.009, 0.048, shadeT) * (0.84 + hueVar * 0.26);
+          lr = mix(0.020, 0.125, shadeT * shadeT * 0.40 + shadeT * 0.60) * (0.86 + hueVar * 0.26);
+          lg = mix(0.088, 0.335, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.016, 0.056, shadeT) * (0.86 + hueVar * 0.24);
         }
 
         const glyphId = (m === 2)
           ? edgeGlyphs[Math.floor(rng() * edgeGlyphs.length)]
           : denseGlyphs[Math.floor(rng() * denseGlyphs.length)];
-        const ptSize = (m === 1 ? 0.178 : 0.146) * rRange(0.84, 1.20);
+        const ptSize = (m === 1 ? 0.180 : 0.148) * rRange(0.84, 1.20);
         pushPt(px, py, pz, lnx, lny, lnz, lr, lg, lb, 1, glyphId, ptSize, flex, pSeed, variant);
       }
     }
@@ -593,19 +599,18 @@ export function generatePureAsciiEuropeanBeech(seed: number, age: BeechAgeStage)
 
     for (let s = 1; s <= segs; s++) {
       const t = s / segs;
-      // Authentic Fagus sylvatica limb flow:
-      // - Lower boughs sweep sinuously far outward, dipping slightly in the middle before leveling out (8825.jpg!)
-      // - Upper cathedral boughs rise gracefully and arch outward into a monumental broad-ovate dome (8826-8827.jpg!)
+      // Graceful sinuous Fagus sylvatica cathedral arches (organic S-curve, never straight skewers!):
+      const sinCurve = Math.sin(t * Math.PI * 1.4 + boughId * 1.3) * 0.14;
       if (isLowerSweeping) {
-        const dip = (t < 0.65 ? -0.10 * g.lowerDroopStrength : 0.04);
-        cdy += dip + (rng() - 0.5) * 0.08;
+        // Gentle graceful arch outward & slightly upward at the tips so lower boughs weave seamlessly into mid-crown!
+        const arch = (t < 0.55 ? -0.04 * g.lowerDroopStrength : 0.05);
+        cdy += arch + (rng() - 0.5) * 0.08;
       } else {
-        cdy += (t < 0.45 ? 0.05 : -0.07) + (rng() - 0.5) * 0.08;
+        cdy += (t < 0.45 ? 0.06 : -0.08) + (rng() - 0.5) * 0.09;
       }
-      // Subtle sinuous lateral meander on mature beech limbs (8825.jpg & 8830.jpg!)
-      cdx += (rng() - 0.5) * 0.16 + g.windBiasX * 0.04;
-      cdz += (rng() - 0.5) * 0.16 + g.windBiasZ * 0.04;
-      [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.26, 0.86), cdz);
+      cdx += sinCurve * (order === 1 ? 0.7 : 1.0) + (rng() - 0.5) * 0.18 + g.windBiasX * 0.04;
+      cdz += Math.cos(t * Math.PI * 1.3 + boughId) * 0.12 + (rng() - 0.5) * 0.18 + g.windBiasZ * 0.04;
+      [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.14, 0.88), cdz);
 
       cx += cdx * segLen;
       cy = Math.max(1.8, cy + cdy * segLen);
@@ -664,7 +669,7 @@ export function generatePureAsciiEuropeanBeech(seed: number, age: BeechAgeStage)
   let nextBoughId = 0;
   for (let i = 0; i < g.primaryBoughCount; i++) {
     const frac = i / Math.max(1, g.primaryBoughCount - 1);
-    const hFrac = mix(g.crownBreakFrac, 0.88, frac);
+    const hFrac = mix(g.crownBreakFrac, 0.90, frac);
     const nPos = hFrac * trunkSteps;
     const n0 = Math.min(trunkSteps - 1, Math.floor(nPos));
     const nf = nPos - n0;
@@ -674,12 +679,14 @@ export function generatePureAsciiEuropeanBeech(seed: number, age: BeechAgeStage)
     const bR = mix(trunkNodes[n0].r, trunkNodes[n0 + 1].r, nf);
 
     const az = azBase + i * 2.39996 + rRange(-0.22, 0.22);
-    const isLower = frac < 0.48;
-    // Lower boughs sweep wide & gently low (12°-34°); upper boughs ascend cleanly into the broad-ovate dome (42°-66°)!
-    const pitch = isLower ? rRange(0.20, 0.58) : rRange(0.72, 1.12);
-    const len = rRange(5.0, 6.4) * g.spreadScale * mix(1.08, 0.72, frac);
+    const isLower = frac < 0.34;
+    // Smooth continuous cathedral-dome pitch progression (24° lower -> 45° mid -> 64° upper) — ZERO gap between tiers!
+    const pitch = mix(0.42, 1.08, Math.pow(frac, 0.88)) + rRange(-0.08, 0.08);
+    // Broad-ovate dome envelope: fullest reach in lower-mid crown (frac ~ 0.30..0.55), tapering gracefully to rounded top!
+    const domeEnv = 0.74 + 0.34 * Math.sin(Math.pow(clamp(frac, 0.02, 0.98), 0.78) * Math.PI);
+    const len = rRange(5.2, 6.4) * g.spreadScale * domeEnv;
     growBeechLimb(bx, by, bz, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
-      len, Math.max(0.055, bR * rRange(0.50, 0.66)), 1, 0.05, isLower, bR * 0.72, nextBoughId++);
+      len, Math.max(0.055, bR * rRange(0.48, 0.62)), 1, 0.05, isLower, bR * 0.72, nextBoughId++);
   }
 
   // Towering cathedral crown leaders + central apex spire closing the rounded-ovate top dome (8826-8827.jpg!)
@@ -741,34 +748,35 @@ export function generatePureAsciiEuropeanBeech(seed: number, age: BeechAgeStage)
 
     for (let f = 0; f < fansPerShoot; f++) {
       const ang = f * goldenAng + rng() * 0.55;
-      const distR = rRange(0.05, g.age === 'sapling' ? 0.62 : 1.04);
-      const tipFwd = sh.isTerminal ? rRange(-0.08, 0.36) : rRange(-0.18, 0.18);
-      // Flatten vertical scatter (0.45x) to produce Fagus sylvatica's signature horizontal leafy tiers!
+      const distR = rRange(0.05, g.age === 'sapling' ? 0.64 : 1.06);
+      const tipFwd = sh.isTerminal ? rRange(-0.08, 0.38) : rRange(-0.18, 0.20);
+      // Full billowing 3D cloud scatter around each bough shoot (NO flat horizontal pancake stripes!)
       const ox = sh.x + sh.dx * tipFwd + Math.cos(ang) * distR;
-      const oy = sh.y + sh.dy * tipFwd + rRange(-0.24, 0.28);
+      const oy = sh.y + sh.dy * tipFwd + rRange(-0.56, 0.64);
       const oz = sh.z + sh.dz * tipFwd + Math.sin(ang) * distR;
 
       const outDx = Math.cos(ang) + (ox - bCx) * 0.28;
+      const outDy = (oy - bCy) * 0.22;
       const outDz = Math.sin(ang) + (oz - bCz) * 0.28;
 
       const [cNx, cNy, cNz] = normalize3(
-        (ox - crownCx) / (maxCrownDist + 0.1) * 0.55 + (ox - bCx) * 0.45,
-        (oy - crownCy) / (maxCrownDist + 0.1) * 0.45 + (oy - bCy) * 0.55 + 0.26,
-        (oz - crownCz) / (maxCrownDist + 0.1) * 0.55 + (oz - bCz) * 0.45
+        (ox - crownCx) / (maxCrownDist + 0.1) * 0.52 + (ox - bCx) * 0.48,
+        (oy - crownCy) / (maxCrownDist + 0.1) * 0.42 + (oy - bCy) * 0.58 + 0.24,
+        (oz - crownCz) / (maxCrownDist + 0.1) * 0.52 + (oz - bCz) * 0.48
       );
       const crownNorm = clamp(Math.hypot(ox - crownCx, (oy - crownCy) * 0.85, oz - crownCz) / (maxCrownDist + 0.45), 0, 1);
-      const localOuter = clamp(Math.hypot(ox - bCx, oy - bCy, oz - bCz) / 2.2, 0, 1);
+      const localOuter = clamp(Math.hypot(ox - bCx, oy - bCy, oz - bCz) / 2.4, 0, 1);
       const heightShade = clamp((oy - g.trunkHeight * g.crownBreakFrac) / (maxY - g.trunkHeight * g.crownBreakFrac + 0.5), 0, 1);
-      const lightMix = clamp(0.04 + 0.40 * crownNorm + 0.24 * localOuter + 0.32 * heightShade, 0.03, 1.0);
-      const fanLen = (g.age === 'sapling' ? 0.54 : 0.76) * rRange(0.78, 1.26);
+      // Balanced lush cathedral lighting (no dark black bottom vs neon-yellow top!)
+      const lightMix = clamp(0.14 + 0.38 * crownNorm + 0.24 * localOuter + 0.22 * heightShade, 0.10, 0.96);
+      const fanLen = (g.age === 'sapling' ? 0.54 : 0.78) * rRange(0.78, 1.26);
 
-      // Encode marcescence into high phenoSeed (> 1 - g.marcescentFrac) on lower/inner twigs so dry copper beech leaves cling in Winter!
       const isMarcescentZone = heightShade < 0.58 && rng() < g.marcescentFrac;
       const pSeed = isMarcescentZone
         ? clamp(0.92 + rng() * 0.08, 0.92, 1.0)
         : clamp(lightMix * 0.44 + rng() * 0.46, 0.0, 0.91);
 
-      emitHorizontalBeechFan(ox, oy, oz, outDx, outDz, cNx, cNy, cNz, fanLen, sh.flex, lightMix, pSeed, rng());
+      emitHorizontalBeechFan(ox, oy, oz, outDx, outDy, outDz, cNx, cNy, cNz, fanLen, sh.flex, lightMix, pSeed, rng());
     }
 
     // A. Long Pointed Cigar-Shaped Copper-Brown Winter Buds at shoot tips!

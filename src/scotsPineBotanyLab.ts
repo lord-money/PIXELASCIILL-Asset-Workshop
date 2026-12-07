@@ -189,13 +189,13 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
       pushPt(sx, sy, sz, u[0], u[1], u[2], 0.64, 0.54, 0.40, 0, 3, 0.022, flex * 0.4, pSeed, 0.78);
     }
 
-    // Two slender, slightly twisted, diverging glaucous blue-green needles!
+    // Two continuous, solid, slightly twisted glaucous blue-green needles (tight 0.011m spacing -> zero beaded gaps!)
     const spreadAng = 0.085 + rng() * 0.055;
     const twistDir = rng() < 0.5 ? 1 : -1;
-    const steps = Math.max(14, Math.ceil(length / 0.024));
+    const steps = Math.max(28, Math.ceil(length / 0.011));
 
     for (const side of [-1, 1]) {
-      for (let i = 2; i <= steps; i++) {
+      for (let i = 3; i <= steps; i++) {
         const t = i / steps;
         const spread = side * Math.pow(t, 1.08) * length * spreadAng;
         const twist = Math.sin(t * Math.PI * 1.4) * 0.024 * twistDir * side;
@@ -210,10 +210,10 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
         // Iconic glaucous blue-green Scots Pine needle color (cool teal-sage highlight + deeper pine green!)
         const isGlaucous = (i % 3 === 0);
         const tipBright = 0.78 + 0.28 * t;
-        const r = (isGlaucous ? 0.16 : 0.08) * tipBright;
+        const r = (isGlaucous ? 0.15 : 0.07) * tipBright;
         const g = (isGlaucous ? 0.42 : 0.34) * tipBright;
-        const b = (isGlaucous ? 0.34 : 0.18) * tipBright;
-        const ptSize = mix(0.022, 0.015, t);
+        const b = (isGlaucous ? 0.33 : 0.17) * tipBright;
+        const ptSize = mix(0.027, 0.018, t);
         const glyphId = (i === steps) ? 15 : (i % 2 === 0 ? 7 : 12);
         pushPt(px, py, pz, nx, ny, nz, r, g, b, 1, glyphId, ptSize, flex * (0.4 + 0.6 * t), pSeed, t);
       }
@@ -281,27 +281,45 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
-    const steps = isMacro ? 34 : 16;
+
+    // Solid golden-ochre inner core on macro pollen cone so ZERO dark background holes show through!
+    if (isMacro) {
+      for (let i = 0; i <= 32; i++) {
+        const t = i / 32;
+        const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.52);
+        const rCore = maxRad * 0.78 * env;
+        for (let j = 0; j < 18; j++) {
+          const ang = (j / 18) * Math.PI * 2 + i * 0.618;
+          const nx = u[0] * Math.cos(ang) + v[0] * Math.sin(ang);
+          const ny = u[1] * Math.cos(ang) + v[1] * Math.sin(ang);
+          const nz = u[2] * Math.cos(ang) + v[2] * Math.sin(ang);
+          pushPt(ox + fx * (t * length) + nx * rCore, oy + fy * (t * length) + ny * rCore, oz + fz * (t * length) + nz * rCore,
+            nx, ny, nz, 0.68, 0.48, 0.08, 2, 3, 0.038, flex, 0.35, 0.82);
+        }
+      }
+    }
+
+    const steps = isMacro ? 48 : 20;
     for (let i = 0; i <= steps; i++) {
       const tBase = i / steps;
-      const around = isMacro ? 18 : 10;
+      const around = isMacro ? 24 : 12;
       for (let j = 0; j < around; j++) {
         const t = clamp(tBase + ((rng() - 0.5) * 0.85) / steps, 0.0, 1.0);
         const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.52);
         const rad = maxRad * env;
-        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.18;
+        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.16;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
 
-        // Checkered bright sulfur-yellow pollen sacs with warm golden-ochre scale seams!
+        // Plump checkered sulfur-yellow pollen sacs with warm golden-ochre scale seams!
         const sac = 0.5 + 0.5 * Math.sin(t * 28.0 + ang * 4.0) * Math.cos(t * 22.0 - ang * 3.0);
         const r = mix(0.76, 0.98, sac);
         const g = mix(0.56, 0.88, sac);
         const b = mix(0.08, 0.16, sac);
         pushPt(ox + fx * (t * length) + nx * rad, oy + fy * (t * length) + ny * rad, oz + fz * (t * length) + nz * rad,
-          nx, ny, nz, r, g, b, 2, sac > 0.55 ? 0 : 4, isMacro ? 0.030 : 0.023, flex, 0.35, 0.88);
+          nx, ny, nz, r, g, b, 2, sac > 0.55 ? 0 : 4, isMacro ? 0.036 : 0.026, flex, 0.35, 0.88);
       }
     }
   };
@@ -322,13 +340,13 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
     const isOpen = mode === 'openMacro';
     const isGreen = mode === 'green';
 
-    // 1. Solid dark inner core axis
-    const coreSteps = isOpen ? 30 : 20;
+    // 1. Dense solid dark inner core axis (zero hollow dark voids!)
+    const coreSteps = isOpen ? 36 : 26;
     for (let i = 0; i <= coreSteps; i++) {
       const t = i / coreSteps;
       const env = Math.pow(Math.sin(Math.pow(clamp(t, 0.03, 0.97), 0.78) * Math.PI), 0.56);
-      const rad = maxRad * (isOpen ? 0.58 : 0.80) * env;
-      const around = isOpen ? 20 : 14;
+      const rad = maxRad * (isOpen ? 0.66 : 0.86) * env;
+      const around = isOpen ? 24 : 18;
       for (let j = 0; j < around; j++) {
         const ang = (j / around) * Math.PI * 2 + i * 0.618;
         const nx = u[0] * Math.cos(ang) + v[0] * Math.sin(ang);
@@ -336,17 +354,17 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
         const nz = u[2] * Math.cos(ang) + v[2] * Math.sin(ang);
         pushPt(cx + fx * (t * length) + nx * rad, cy + fy * (t * length) + ny * rad, cz + fz * (t * length) + nz * rad,
           nx, ny, nz,
-          isGreen ? 0.14 : 0.18,
-          isGreen ? 0.28 : 0.10,
+          isGreen ? 0.14 : 0.20,
+          isGreen ? 0.29 : 0.11,
           isGreen ? 0.08 : 0.06,
-          3, 7, isOpen ? 0.036 : 0.027, flex, 0.5, 0.46);
+          3, 7, isOpen ? 0.040 : 0.032, flex, 0.5, 0.48);
       }
     }
 
-    // 2. Solid 3D connected diamond-faceted woody cone scales in Fibonacci spiral!
-    const nScales = isOpen ? 56 : (isGreen ? 32 : 42);
+    // 2. Solid 3D tightly-sculpted diamond-faceted woody cone scales in Fibonacci spiral!
+    const nScales = isOpen ? 68 : (isGreen ? 40 : 54);
     for (let s = 0; s < nScales; s++) {
-      const t = 0.06 + (s / nScales) * 0.88;
+      const t = 0.05 + (s / nScales) * 0.90;
       const env = Math.pow(Math.sin(Math.pow(t, 0.78) * Math.PI), 0.56);
       const ang = s * 2.39996;
       const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -357,21 +375,21 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
       const tanY = -u[1] * sa + v[1] * ca;
       const tanZ = -u[2] * sa + v[2] * ca;
 
-      const rInner = maxRad * (isOpen ? 0.48 : 0.72) * env;
-      const rOuter = maxRad * (isOpen ? (1.16 + 0.14 * env) : 1.02) * env;
+      const rInner = maxRad * (isOpen ? 0.56 : 0.78) * env;
+      const rOuter = maxRad * (isOpen ? (1.14 + 0.12 * env) : 1.02) * env;
       const [snx, sny, snz] = normalize3(outX * 0.82 + fx * 0.57, outY * 0.82 + fy * 0.57, outZ * 0.82 + fz * 0.57);
 
-      const radSteps = isOpen ? 5 : 2;
+      const radSteps = isOpen ? 6 : 3;
       for (let rd = 1; rd <= radSteps; rd++) {
         const rf = rd / radSteps;
         const rCur = mix(rInner, rOuter, rf);
-        const axialTilt = rf * length * (isOpen ? 0.11 : 0.04);
+        const axialTilt = rf * length * (isOpen ? 0.10 : 0.035);
         const scX = cx + fx * (t * length + axialTilt) + outX * rCur;
         const scY = cy + fy * (t * length + axialTilt) + outY * rCur;
         const scZ = cz + fz * (t * length + axialTilt) + outZ * rCur;
 
-        const halfSpan = (rd === radSteps) ? (isOpen ? 2 : 1) : 1;
-        const spanW = (isOpen ? 0.088 : 0.042) * (0.45 + 0.55 * rf) * Math.max(0.55, env);
+        const halfSpan = (rd >= radSteps - 1) ? (isOpen ? 2 : 1) : 1;
+        const spanW = (isOpen ? 0.084 : 0.048) * (0.48 + 0.52 * rf) * Math.max(0.55, env);
         for (let k = -halfSpan; k <= halfSpan; k++) {
           const lat = (k / Math.max(1, halfSpan)) * spanW;
           const isUmbo = (rd === radSteps && k === 0);
@@ -381,18 +399,16 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
             g = isUmbo ? 0.56 : mix(0.36, 0.54, rf);
             b = isUmbo ? 0.22 : mix(0.10, 0.16, rf);
           } else if (isOpen) {
-            // Deep reddish-chestnut inner scale -> warm tan-brown diamond apophysis -> pale grey-tan raised umbo (8981.jpg!)
-            r = isUmbo ? 0.66 : mix(0.30, 0.54, rf);
-            g = isUmbo ? 0.54 : mix(0.16, 0.36, rf);
-            b = isUmbo ? 0.40 : mix(0.09, 0.22, rf);
+            r = isUmbo ? 0.68 : mix(0.28, 0.54, rf);
+            g = isUmbo ? 0.56 : mix(0.14, 0.36, rf);
+            b = isUmbo ? 0.40 : mix(0.08, 0.22, rf);
           } else {
-            // Closed greyish-tan / ochre-brown diamond-faceted cone (8974, 8975, 8981.jpg!)
-            r = isUmbo ? 0.68 : mix(0.36, 0.56, rf);
-            g = isUmbo ? 0.58 : mix(0.28, 0.44, rf);
-            b = isUmbo ? 0.42 : mix(0.18, 0.28, rf);
+            r = isUmbo ? 0.70 : mix(0.36, 0.56, rf);
+            g = isUmbo ? 0.60 : mix(0.28, 0.44, rf);
+            b = isUmbo ? 0.44 : mix(0.18, 0.28, rf);
           }
           pushPt(scX + tanX * lat, scY + tanY * lat, scZ + tanZ * lat,
-            snx, sny, snz, r, g, b, 3, isUmbo ? 0 : 3, isOpen ? 0.034 : 0.026, flex, 0.5, mix(0.52, 0.86, rf));
+            snx, sny, snz, r, g, b, 3, isUmbo ? 0 : 3, isOpen ? 0.036 : 0.028, flex, 0.5, mix(0.54, 0.86, rf));
         }
       }
     }
@@ -455,27 +471,29 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
         const hCrack = Math.abs(Math.sin(y * 2.4 + pIdx * 1.9 + Math.sin(ang * 3.0 + y) * 0.6));
         const plateRelief = clamp(Math.min(vCrack, hCrack * 1.30) / 0.32, 0, 1);
 
-        // Papery orange-salmon peel flakes on upper half
-        const flake = 0.5 + 0.5 * Math.sin(y * 6.5 + ang * 4.0 + Math.sin(y * 3.0) * 0.8);
+        // Irregular papery peeling orange-rust flakes on upper half
+        const flakeRaw = Math.sin(y * 5.8 + ang * 3.0 + Math.sin(y * 2.4 - ang * 2.0) * 0.9) * 0.5 + 0.5;
+        const flakeEdge = Math.abs(Math.sin(y * 10.5 + Math.sin(ang * 4.0) * 1.1));
+        const flake = clamp(flakeRaw * 0.72 + flakeEdge * 0.28, 0, 1);
 
-        const n = 0.92 + rng() * 0.14;
-        const localR = radius * (0.955 + mix(0.062 * plateRelief, 0.032 * flake, orangeT));
+        const n = 0.90 + rng() * 0.16;
+        const localR = radius * (0.945 + mix(0.082 * plateRelief, 0.036 * flake, orangeT));
 
-        // Lower dark charcoal-reddish-brown plated bark
-        const lowR = mix(0.08, 0.36, plateRelief);
-        const lowG = mix(0.06, 0.27, plateRelief);
-        const lowB = mix(0.05, 0.22, plateRelief);
+        // Lower deeply fissured dark charcoal-brown plated bark
+        const lowR = mix(0.055, 0.34, plateRelief);
+        const lowG = mix(0.045, 0.25, plateRelief);
+        const lowB = mix(0.040, 0.19, plateRelief);
 
-        // Upper iconic Scots Pine foxy-orange / terracotta-salmon papery bark!
-        const hiR = mix(0.54, 0.86, flake);
-        const hiG = mix(0.24, 0.44, flake);
-        const hiB = mix(0.11, 0.20, flake);
+        // Upper iconic Scots Pine glowing FOXY-ORANGE / rusty terracotta papery bark!
+        const hiR = mix(0.46, 0.92, flake);
+        const hiG = mix(0.16, 0.37, flake);
+        const hiB = mix(0.06, 0.14, flake);
 
         const r = mix(lowR, hiR, orangeT) * n;
         const g = mix(lowG, hiG, orangeT) * n;
         const b = mix(lowB, hiB, orangeT) * n;
-        const glyphId = (orangeT < 0.5 && plateRelief < 0.32) ? 7 : (flake > 0.6 ? 4 : 3);
-        const satinFlag = mix(mix(0.36, 0.68, plateRelief), mix(0.64, 0.84, flake), orangeT);
+        const glyphId = (orangeT < 0.5 && plateRelief < 0.34) ? 7 : (flake < 0.32 ? 1 : (flake > 0.66 ? 4 : 3));
+        const satinFlag = mix(mix(0.32, 0.66, plateRelief), mix(0.56, 0.82, flake), orangeT);
 
         pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.062, 0.0, 0.5, satinFlag);
       }
@@ -498,7 +516,7 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
     emitPineBudOrCandle(-0.48, 1.42, 0.02, 0.04, 0.99, 0.04, 0.34, 0.068, 0.16, false);
 
     // 48 Spiraled 3D Fascicles of Paired Blue-Green Needles (dense iconic Scots Pine bottlebrush!)
-    const nFascicles = 48;
+    const nFascicles = 72;
     for (let f = 0; f < nFascicles; f++) {
       const t = 0.08 + (f / nFascicles) * 0.88;
       const sx = mix(-0.66, -0.49, t);
@@ -543,17 +561,34 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
     emitPineBudOrCandle(1.54, 0.10, 0.10, -0.62, 0.72, -0.32, 0.44, 0.072, 0.10, false);
     emitPineBudOrCandle(1.54, 0.10, 0.10,  0.60, 0.74,  0.32, 0.44, 0.072, 0.10, false);
 
-    // Pair of tiny erect ruby-crimson female pine conelets perched right atop the central candle tip (8974, 8979 c!)
+    // Pair of solid, densely sculpted ruby-crimson female pine conelets mounted on short woody stalks atop the candle!
     for (const side of [-1, 1]) {
-      const fx = 1.57 + side * 0.12;
-      const fy = 1.56;
+      const sx = 1.57 + side * 0.03;
+      const sy = 1.49;
+      const sz = 0.14;
+      const fx = 1.57 + side * 0.11;
+      const fy = 1.60;
       const fz = 0.15;
-      for (let k = 0; k < 22; k++) {
-        const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 22));
-        const th = k * 2.39996;
-        pushPt(fx + Math.sin(phi) * Math.cos(th) * 0.072, fy + Math.cos(phi) * 0.095, fz + Math.sin(phi) * Math.sin(th) * 0.072,
-          Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th),
-          0.74, 0.14, 0.24, 2, 0, 0.026, 0.18, 0.3, 0.86);
+      // Short woody stalk connecting conelet cleanly to candle tip
+      for (let st = 0; st <= 5; st++) {
+        const t = st / 5;
+        pushPt(mix(sx, fx, t), mix(sy, fy - 0.08, t), mix(sz, fz, t),
+          side * 0.5, 0.5, 0.7, 0.52, 0.34, 0.22, 0, 3, 0.024, 0.17, 0.5, 0.80);
+      }
+      // Solid 3D ovoid ruby-crimson mini-cone (14 axial rings x 12 radial pts -> zero floating pink dots!)
+      for (let ir = 0; ir <= 14; ir++) {
+        const t = ir / 14;
+        const env = Math.pow(Math.sin(clamp(t, 0.04, 0.96) * Math.PI), 0.56);
+        const rad = 0.076 * env;
+        const py = fy - 0.09 + t * 0.18;
+        for (let j = 0; j < 12; j++) {
+          const ang = (j / 12) * Math.PI * 2 + ir * 0.618;
+          const nx = Math.cos(ang), nz = Math.sin(ang);
+          const scaleTip = ((ir + j) % 2 === 0);
+          pushPt(fx + nx * rad, py, fz + nz * rad, nx, (t - 0.5) * 0.6, nz,
+            scaleTip ? 0.78 : 0.54, scaleTip ? 0.16 : 0.09, scaleTip ? 0.26 : 0.18,
+            2, scaleTip ? 0 : 3, 0.026, 0.18, 0.3, 0.86);
+        }
       }
     }
   }

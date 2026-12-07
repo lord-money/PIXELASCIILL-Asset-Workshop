@@ -4,33 +4,58 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — River Aspen (Populus tremula) Pure 3D ASCII Botanical Study</title>
+  <title>PIXELASCIILL Workshop — Living River Aspen (Populus tremula) Pure 3D ASCII Engine</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="River Aspen Pure 3D ASCII Botanical Specimen Lab"></canvas>
+  <canvas id="skyCanvas" aria-label="Living River Aspen Pure 3D ASCII Botanical Engine"></canvas>
 
-  <nav id="chipBar" aria-label="River Aspen Botanical Specimen Controls">
-    <span id="statusChip" class="chip chip-status">ASPEN BOTANY · ALL · AUTUMN · 60 FPS</span>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip active" data-view="all" type="button">All Specimens</button>
-    <button class="chip" data-view="bark" type="button">Bark Log</button>
-    <button class="chip" data-view="leaf" type="button">Quaking Leaves</button>
-    <button class="chip" data-view="buds" type="button">Winter Buds</button>
-    <button class="chip" data-view="catkins" type="button">Spring Catkins</button>
-    <button class="chip" data-view="seeds" type="button">Seed Capsules</button>
+  <nav id="chipBar" aria-label="River Aspen Botanical Controls">
+    <span id="statusChip" class="chip chip-status">ASPEN · MATURE · AUTUMN · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip" data-season="spring" type="button">Spring</button>
-    <button class="chip" data-season="summer" type="button">Summer</button>
-    <button class="chip active" data-season="autumn" type="button">Autumn</button>
-    <button class="chip" data-season="winter" type="button">Winter</button>
+    <button id="dnaBtn" class="chip" type="button">New DNA</button>
+    <button class="chip" data-age="sapling" type="button">Sapling</button>
+    <button class="chip" data-age="young" type="button">Young</button>
+    <button class="chip active" data-age="mature" type="button">Mature</button>
+    <button class="chip" data-age="ancient" type="button">Ancient</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button id="spinBtn" class="chip" type="button">Auto Orbit</button>
+    <button class="chip" data-ascii="ultra" type="button">Ultra ASCII</button>
+    <button class="chip active" data-ascii="pixel" type="button">Pixel HD</button>
+    <button class="chip" data-ascii="cinema" type="button">Cinema</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button id="cycleBtn" class="chip" type="button">Auto Cycle</button>
+    <button class="chip" data-season="0.10" type="button">Spring</button>
+    <button class="chip" data-season="0.40" type="button">Summer</button>
+    <button class="chip active" data-season="0.62" type="button">Autumn</button>
+    <button class="chip" data-season="0.90" type="button">Winter</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-weather="clear" type="button">Clear</button>
+    <button class="chip active" data-weather="breeze" type="button">Breeze</button>
+    <button class="chip" data-weather="storm" type="button">Storm</button>
+    <button class="chip" data-weather="rain" type="button">Rain</button>
+    <button class="chip" data-weather="snow" type="button">Snow</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-time="dawn" type="button">Dawn</button>
+    <button class="chip active" data-time="noon" type="button">Noon</button>
+    <button class="chip" data-time="golden" type="button">Golden</button>
+    <button class="chip" data-time="night" type="button">Night</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip active" data-cam="hero" type="button">Hero</button>
+    <button class="chip" data-cam="under" type="button">Under Crown</button>
+    <button class="chip" data-cam="bark" type="button">Bark Close</button>
+    <button class="chip" data-cam="top" type="button">Canopy Top</button>
+    <button id="bareBtn" class="chip" type="button">Skeleton</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

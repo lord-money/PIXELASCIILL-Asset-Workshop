@@ -1,9 +1,11 @@
 import {
   DeadwoodTimberLab,
+  VARIANT_LABELS,
   type DeadwoodAsciiMode,
   type DeadwoodAssetView,
   type DeadwoodCamPreset,
   type DeadwoodTimePreset,
+  type DeadwoodVariantIdx,
   type DeadwoodWeather,
 } from './deadwoodTimberLab';
 import './workshop.css';
@@ -14,6 +16,7 @@ if (!canvas) throw new Error('Missing #skyCanvas');
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
 const dnaBtn = document.querySelector<HTMLButtonElement>('#dnaBtn');
 const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-view]'));
+const varBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-variant]'));
 const asciiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-ascii]'));
 const cycleBtn = document.querySelector<HTMLButtonElement>('#cycleBtn');
 const seasonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-season]'));
@@ -28,19 +31,42 @@ function seasonName(phase: number): string {
   return 'WINTER';
 }
 
+function syncVariantChips(view: DeadwoodAssetView, activeVar: DeadwoodVariantIdx): void {
+  const labels = VARIANT_LABELS[view];
+  varBtns.forEach((btn, idx) => {
+    btn.textContent = labels[idx] || `Variant ${idx + 1}`;
+    btn.classList.toggle('active', idx === activeVar);
+  });
+}
+
 const lab = new DeadwoodTimberLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `DEADWOOD · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    const vName = VARIANT_LABELS[s.view][s.variant].toUpperCase();
+    statusChip.textContent = `DEADWOOD · ${vName} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
-dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
+syncVariantChips(lab.state.view, lab.state.variant);
+
+dnaBtn?.addEventListener('click', () => {
+  lab.shuffleDNA();
+  syncVariantChips(lab.state.view, lab.state.variant);
+});
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
     const v = (btn.dataset.view as DeadwoodAssetView) || 'all';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    syncVariantChips(v, lab.state.variant);
+  });
+});
+
+varBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const idx = (parseInt(btn.dataset.variant || '0', 10) & 3) as DeadwoodVariantIdx;
+    lab.setVariant(idx);
+    syncVariantChips(lab.state.view, idx);
   });
 });
 

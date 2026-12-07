@@ -1,31 +1,33 @@
-// PIXELASCIILL Asset Workshop — Shrubs, Thickets & Woody Understory #1:
+// PIXELASCIILL Asset Workshop — Shrubs, Thickets & Woody Understory #1 (v2 Ultra-Hyper-Realistic):
 // Hawthorn (Crataegus monogyna) & Blackthorn (Prunus spinosa) Bushes
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Hedgerow Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on shrubs/stems/thorns/foliage/blossoms/berries/outcrops:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
 //     ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells on gnarled woody stems, sharp thorns,
-//     crimson haws, dusty blue-black sloes & mossy outcrop rocks, and crisp ASCII cutouts on
-//     deeply-lobed dark hedgerow leaves & foaming tiny white spring blossoms!
+//     crimson haws, dusty blue-black sloes & layered granite crags, pillowy creamy-white foaming
+//     blossom corymb clusters, and lush deeply-shadowed dark-emerald hedgerow foliage!
 //   - Real Botanical Dual-Species Phenology (matching reference photos 9073-9082.jpg):
 //       * Blackthorn (Prunus spinosa):
-//           - Early Spring (0.04..0.19): BLOSSOMS BEFORE LEAVES! Foaming pure snow-white starry
-//             blossoms bursting straight out of near-black jagged thorny twigs (9074, 9076, 9078.jpg)!
+//           - Early Spring (0.04..0.19): BLOSSOMS BEFORE LEAVES! Snow-white starry blossom drifts
+//             hugging tightly along jagged near-black thorny twigs (9074, 9076, 9078.jpg).
 //           - Late Spring/Summer (0.22..0.58): Dense dark matte-green thorny thicket.
-//           - Autumn (0.60..0.84): Golden-ochre/russet foliage + clusters of dusty blue-black sloes!
+//           - Autumn (0.60..0.84): Golden-ochre/russet foliage + clusters of dusty blue-black sloes.
 //           - Winter (0.86..0.04): Impenetrable tangled jet-black thorny lattice + frosted sloes.
 //       * Hawthorn (Crataegus monogyna — "May Blossom"):
-//           - Early Spring (0.08..0.18): Fresh bright emerald lobed leaves flush FIRST.
-//           - May Bloom (0.14..0.33): Thousands of creamy-white 5-petal corymb clusters with tiny
-//             rosy-pink anthers foaming over arching multi-stemmed dark-green mounds (9073, 9075, 9080, 9081.jpg)!
-//           - Summer (0.34..0.58): Dense, deeply-lobed glossy dark-green hedgerow dome.
-//           - Autumn (0.60..0.86): Fiery amber-bronze-crimson leaves + glossy scarlet-red haws!
+//           - Early Spring (0.08..0.18): Fresh emerald lobed leaves flush FIRST.
+//           - May Bloom (0.14..0.33): Plump foaming creamy-white corymb bouquets with rosy-pink
+//             stamen eyes billowing over arching dark-green hedgerow domes (9073, 9075, 9080, 9081.jpg).
+//           - Summer (0.34..0.58): Dense, deeply-lobed glossy dark-green hedgerow mound.
+//           - Autumn (0.60..0.86): Fiery amber-bronze-crimson leaves + glossy scarlet-red haws.
 //           - Winter (0.88..0.08): Gnarled grey-brown thorny skeleton + persistent winter haws & snow.
-//   - 4 Radically Distinct Structural Forms (+ All 4 Meadow Showcase):
-//       1. Hawthorn Mound: Classic gnarled multi-stemmed billowing hedgerow mound with wild arching leaders.
-//       2. Blackthorn Thicket: Wild spiky jet-black tangled bramble-hedge bursting with early snow-white bloom.
-//       3. Outcrop Bush: Wind-sculpted twin-clump hilltop Hawthorn gripping mossy granite crag boulders (9082.jpg).
-//       4. Hedgerow Bank: Elongated country-lane mixed Hawthorn & Blackthorn hedge on a grassy verge bank
-//          with tiny cow-parsley white umbels & golden meadow buttercups (9073, 9075, 9079.jpg).
+//   - 4 Radically Distinct Structural Forms (+ Cleanly Spaced All 4 Meadow Showcase):
+//       1. Hedgerow Bank: Elongated country-lane mixed Hawthorn & Blackthorn hedge on a lush grassy
+//          verge bank with lacy white cow-parsley umbels & golden meadow buttercups (9073, 9075, 9079.jpg).
+//       2. Hawthorn Mound: Billowing multi-stemmed English Hawthorn dome with gnarled lower woody stems
+//          peeking beneath a cascading dark-emerald & creamy-white blossom skirt (9073, 9081.jpg).
+//       3. Blackthorn Thicket: Wild spiky jet-black tangled bramble-hedge bursting with early snow-white bloom.
+//       4. Outcrop Bush: Wind-sculpted twin-clump hilltop Hawthorn gripping jagged layered silver-grey
+//          granite crag slabs & mossy crevices (9082.jpg).
 
 export type ThornBushView = 'all' | 'hawthorn' | 'blackthorn' | 'outcrop' | 'hedgerow';
 export type ThornWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -53,11 +55,11 @@ export interface ThornBushLabState {
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = gnarled bark / thorny twigs / outcrop rock / dry base stalks
-//                          1 = Hawthorn deeply-lobed leaves (flushes early, turns fiery amber/crimson in Autumn)
-//                          2 = Blackthorn dark serrated leaves (flushes AFTER bloom, turns ochre/russet in Autumn)
-//                          3 = Hawthorn creamy-white May-blossom corymbs (peak 0.16..0.32) + verge cow-parsley
-//                          4 = Blackthorn pure snow-white early-spring blossoms (peak 0.04..0.18, before leaves!)
+//                          0 = gnarled bark / thorny twigs / granite crag rock / verge turf
+//                          1 = Hawthorn deeply-lobed leaves (flushes early, fiery amber/crimson in Autumn)
+//                          2 = Blackthorn dark matte leaves (flushes AFTER bloom, ochre/russet in Autumn)
+//                          3 = Hawthorn creamy-white May-blossom corymbs (0.14..0.33) + verge cow-parsley
+//                          4 = Blackthorn pure snow-white early-spring blossoms (0.04..0.19, before leaves!)
 //                          5 = Hawthorn glossy crimson haws (Autumn/Winter)
 //                          6 = Blackthorn dusty glaucous blue-black sloes (Autumn/Winter)
 //                          glyphId(0..15), size(m), flex(0..1)
@@ -153,8 +155,8 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
   const buf: number[] = [];
   let branchCount = 0;
 
-  // High density on solo specimens; balanced ~0.72 density when all 4 are showcased together (~280k pts!)
-  const dens = view === 'all' ? 0.68 : 1.0;
+  // Smart density scaling so solo views are ultra-rich (~150k-230k pts) and All 4 Meadow runs locked 60 FPS (~340k pts)!
+  const dens = view === 'all' ? 0.36 : (view === 'hedgerow' ? 0.70 : 1.0);
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -179,13 +181,14 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
     isOuter: boolean;
     isLeader: boolean;
     clumpCx: number; clumpCy: number; clumpCz: number;
-    clumpRad: number;
+    clumpRadX: number; clumpRadY: number; clumpRadZ: number;
   }
 
   const anchors: ShootAnchor[] = [];
 
   // ===========================================================================
-  // 1. Gnarled Thorny Woody Spine + Protruding 3D Spines (Hawthorn & Blackthorn!)
+  // 1. Sleek Gnarled Woody Stems + Fine Tapered Twigs + Sharp 3D Thorns
+  //    (No thick black broom-clubs poking through foliage!)
   // ===========================================================================
   const emitThornyWoodSpine = (
     nodes: SpineNode[],
@@ -195,9 +198,10 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
     if (nodes.length < 2) return;
     branchCount++;
 
-    const stepL = (order === 0 ? 0.026 : order === 1 ? 0.032 : 0.038) / Math.sqrt(dens);
-    const ptSize = order === 0 ? 0.056 : order === 1 ? 0.042 : 0.028;
-    const stepC = (order === 0 ? 0.028 : order === 1 ? 0.034 : 0.040) / Math.sqrt(dens);
+    const invDens = 1.0 / Math.sqrt(Math.max(0.35, dens));
+    const stepL = (order === 0 ? 0.028 : order === 1 ? 0.038 : 0.048) * invDens;
+    const ptSize = order === 0 ? 0.044 : order === 1 ? 0.030 : 0.019;
+    const stepC = (order === 0 ? 0.030 : order === 1 ? 0.040 : 0.052) * invDens;
     const baseFlex = order === 0 ? 0.02 : order === 1 ? 0.14 : 0.34;
 
     for (let s = 0; s < nodes.length - 1; s++) {
@@ -218,8 +222,8 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
         const flex = mix(a.flex, b.flex, t) + baseFlex;
         const vCoord = mix(a.v, b.v, t);
 
-        const circ = 2 * Math.PI * Math.max(rad, 0.008);
-        const around = Math.max(order >= 2 ? 4 : 7, Math.min(24, Math.ceil(circ / stepC)));
+        const circ = 2 * Math.PI * Math.max(rad, 0.007);
+        const around = Math.max(order >= 2 ? 3 : 6, Math.min(18, Math.ceil(circ / stepC)));
         const ringPhase = (s * 17 + k) * 0.6180339887 * Math.PI * 2;
 
         for (let j = 0; j < around; j++) {
@@ -234,16 +238,16 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
           const n = 0.86 + rng() * 0.22;
           let r: number, g: number, bCol: number;
           if (isBlackthorn) {
-            // Iconic near-black / purplish-charcoal Blackthorn bark (Prunus spinosa — 9074, 9076.jpg!)
-            r = mix(0.032, 0.145, fBark) * n;
-            g = mix(0.028, 0.125, fBark) * n;
-            bCol = mix(0.035, 0.132, fBark) * n;
+            // Purplish-charcoal / near-black Blackthorn bark (Prunus spinosa — 9074, 9076.jpg!)
+            r = mix(0.036, 0.145, fBark) * n;
+            g = mix(0.030, 0.122, fBark) * n;
+            bCol = mix(0.038, 0.132, fBark) * n;
           } else {
-            // Gnarled olive-brown / mossy grey-umber Hawthorn hedgerow stems (9073.jpg bottom-left!)
-            const mossTint = (order === 0 && ny > 0.25 && cy < 1.1) ? 0.35 : 0.0;
-            r = mix(mix(0.075, 0.28, fBark), 0.16, mossTint) * n;
-            g = mix(mix(0.060, 0.23, fBark), 0.26, mossTint) * n;
-            bCol = mix(mix(0.042, 0.16, fBark), 0.08, mossTint) * n;
+            // Warm gnarled olive-grey / mossy umber Hawthorn hedgerow stems (9073.jpg bottom-left!)
+            const mossTint = (order === 0 && ny > 0.20 && cy < 1.0) ? 0.42 : 0.0;
+            r = mix(mix(0.075, 0.28, fBark), 0.14, mossTint) * n;
+            g = mix(mix(0.060, 0.23, fBark), 0.27, mossTint) * n;
+            bCol = mix(mix(0.042, 0.16, fBark), 0.06, mossTint) * n;
           }
 
           pushPt(cx + dx * axJ + nx * rad, cy + dy * axJ + ny * rad, cz + dz * axJ + nz * rad,
@@ -251,8 +255,8 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
         }
       }
 
-      // Iconic Sharp 3D Lateral Thorns jutting out at ~68° from woody stems & twigs (9074, 9076.jpg!)
-      const thornChance = isBlackthorn ? (order === 2 ? 0.55 : 0.38) : (order === 2 ? 0.32 : 0.22);
+      // Sharp 3D Lateral Thorns jutting out at ~68° from stems & twigs (9074, 9076.jpg!)
+      const thornChance = (isBlackthorn ? (order === 2 ? 0.50 : 0.36) : (order === 2 ? 0.28 : 0.20)) * Math.sqrt(dens);
       if (order >= 1 && rng() < thornChance) {
         const thAng = rng() * Math.PI * 2;
         const ca = Math.cos(thAng), sa = Math.sin(thAng);
@@ -261,26 +265,26 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
           dy * 0.32 + (u[1] * ca + v[1] * sa) * 0.94,
           dz * 0.32 + (u[2] * ca + v[2] * sa) * 0.94
         );
-        const thornLen = isBlackthorn ? rRange(0.08, 0.16) : rRange(0.06, 0.12);
+        const thornLen = isBlackthorn ? rRange(0.07, 0.14) : rRange(0.05, 0.10);
         const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5, mz = (a.z + b.z) * 0.5;
         const thFlex = clamp((a.flex + b.flex) * 0.5 + baseFlex, 0, 1);
-        for (let tp = 1; tp <= 4; tp++) {
-          const tf = tp / 4;
+        for (let tp = 1; tp <= 3; tp++) {
+          const tf = tp / 3;
           const tr = isBlackthorn ? 0.08 : 0.22;
           const tg = isBlackthorn ? 0.07 : 0.15;
           const tb = isBlackthorn ? 0.08 : 0.10;
           pushPt(mx + tdx * (tf * thornLen), my + tdy * (tf * thornLen), mz + tdz * (tf * thornLen),
-            tdx, Math.max(0.2, tdy), tdz, tr, tg, tb, 0, tp === 4 ? 15 : 7, mix(0.024, 0.012, tf), thFlex, rng(), 0.72);
+            tdx, Math.max(0.2, tdy), tdz, tr, tg, tb, 0, tp === 3 ? 15 : 7, mix(0.019, 0.010, tf), thFlex, rng(), 0.72);
         }
       }
     }
   };
 
   // ===========================================================================
-  // 2. Botanical Foliage, Tiny White Blossom Corymbs & Autumn Berries
+  // 2. Lush Billowing Hedgerow Foliage Cushion + Foaming Blossom Bouquets + Berries
   // ===========================================================================
 
-  // 2A. Dense Hedgerow Leaf Cluster (deeply-lobed glossy Hawthorn OR dark matte Blackthorn!)
+  // 2A. Dense Layered Hedgerow Leaf Cushion (rich deep shadowed interior -> glossy dark emerald exterior!)
   const emitShrubLeafCluster = (
     ox: number, oy: number, oz: number,
     cloudNx: number, cloudNy: number, cloudNz: number,
@@ -292,93 +296,109 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
     const leafGlyphs = [0, 1, 2, 3, 4, 5, 8, 9];
     const tipGlyphs = [8, 9, 12, 14, 15];
 
-    // 4 overlapping leafy shoots radiating softly from the twig node (8 dense points per cluster!)
+    // Deep shadowed heart leaf backing at cluster center -> eliminates see-through stick-broom look!
+    {
+      const coreShade = clamp(Math.pow(lightMix, 1.85) * 0.55, 0, 1);
+      const cr = (isBlackthorn ? mix(0.004, 0.042, coreShade) : mix(0.005, 0.055, coreShade)) * (0.86 + hueVar * 0.22);
+      const cg = (isBlackthorn ? mix(0.018, 0.115, coreShade) : mix(0.022, 0.145, coreShade)) * (0.88 + hueVar * 0.22);
+      const cb = (isBlackthorn ? mix(0.006, 0.042, coreShade) : mix(0.004, 0.026, coreShade)) * (0.86 + hueVar * 0.22);
+      pushPt(ox, oy, oz, cloudNx, Math.max(0.22, cloudNy), cloudNz,
+        cr, cg, cb, leafKind, 0, 0.132 * rRange(0.88, 1.14), flex, pSeed, variant);
+    }
+
+    // 4 overlapping leafy shoots radiating softly from the twig node
     for (let sp = 0; sp < 4; sp++) {
       const ang = sp * 1.5708 + rng() * 0.85;
-      const pitch = rRange(-0.22, 0.78);
+      const pitch = rRange(-0.26, 0.72);
       const [sdx, sdy, sdz] = normalize3(Math.cos(ang) * Math.cos(pitch), Math.sin(pitch), Math.sin(ang) * Math.cos(pitch));
       const [lnx, lny, lnz] = normalize3(
-        sdx * 0.42 + cloudNx * 0.36 + (rng() - 0.5) * 0.26,
-        Math.max(0.22, sdy * 0.36 + cloudNy * 0.40 + 0.34),
-        sdz * 0.42 + cloudNz * 0.36 + (rng() - 0.5) * 0.26
+        sdx * 0.38 + cloudNx * 0.40 + (rng() - 0.5) * 0.24,
+        Math.max(0.20, sdy * 0.34 + cloudNy * 0.42 + 0.32),
+        sdz * 0.38 + cloudNz * 0.40 + (rng() - 0.5) * 0.24
       );
 
       for (let m = 0; m < 2; m++) {
         const tm = (m + 0.42) / 2.0;
         const px = ox + sdx * (tm * clusterRad);
-        const py = oy + sdy * (tm * clusterRad * 0.80);
+        const py = oy + sdy * (tm * clusterRad * 0.78);
         const pz = oz + sdz * (tm * clusterRad);
 
-        // Deep shadowed hedgerow interior -> vibrant glossy emerald outer leaves (9073, 9075, 9079.jpg!)
-        const shadeT = clamp(Math.pow(lightMix, 1.55) * (0.64 + 0.36 * tm), 0, 1);
+        // Rich velvety dark hedgerow emerald contrast (NO milky pastel lime!)
+        const shadeT = clamp(Math.pow(lightMix, 1.68) * (0.58 + 0.42 * tm), 0, 1);
         let lr: number, lg: number, lb: number;
         if (isBlackthorn) {
-          // Slightly darker, cooler matte blue-olive Blackthorn hedgerow green
-          lr = mix(0.010, 0.088, shadeT) * (0.86 + hueVar * 0.24);
-          lg = mix(0.036, 0.225, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.014, 0.082, shadeT) * (0.86 + hueVar * 0.24);
+          lr = mix(0.005, 0.068, shadeT) * (0.86 + hueVar * 0.24);
+          lg = mix(0.020, 0.175, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.008, 0.060, shadeT) * (0.86 + hueVar * 0.24);
         } else {
-          // Lush glossy dark-emerald to fresh May-green Hawthorn foliage
-          lr = mix(0.012, 0.115, shadeT) * (0.86 + hueVar * 0.24);
-          lg = mix(0.044, 0.285, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.010, 0.052, shadeT) * (0.86 + hueVar * 0.24);
+          lr = mix(0.006, 0.088, shadeT) * (0.86 + hueVar * 0.24);
+          lg = mix(0.024, 0.225, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.005, 0.036, shadeT) * (0.86 + hueVar * 0.24);
         }
 
         const glyphId = m === 1
           ? tipGlyphs[Math.floor(rng() * tipGlyphs.length)]
           : leafGlyphs[Math.floor(rng() * leafGlyphs.length)];
-        const ptSize = (m === 0 ? 0.098 : 0.080) * rRange(0.84, 1.18);
+        const ptSize = (m === 0 ? 0.118 : 0.095) * rRange(0.85, 1.18);
         pushPt(px, py, pz, lnx, lny, lnz, lr, lg, lb, leafKind, glyphId, ptSize, flex, pSeed, variant);
       }
     }
   };
 
-  // 2B. Foaming Tiny White Spring Blossoms (Hawthorn creamy-white corymbs OR Blackthorn snowy-white starry spray!)
-  const emitBlossomCorymb = (
+  // 2B. PLUMP FOAMING CREAMY-WHITE BLOSSOM BOUQUET / CORYMB DOME (9073, 9075, 9079, 9080, 9081.jpg!)
+  //     (Tight sculptural floral pom-poms instead of scattered confetti!)
+  const emitBlossomBouquet = (
     ox: number, oy: number, oz: number,
     cloudNx: number, cloudNy: number, cloudNz: number,
     corymbRad: number, flex: number, lightMix: number,
     isBlackthorn: boolean, pSeed: number
   ) => {
     const blKind = isBlackthorn ? 4 : 3;
-    // Tight dome of 5-7 tiny starry white petals + subtle warm pink/golden anther center (9073, 9076, 9079, 9081.jpg!)
-    const nFlorets = isBlackthorn ? 6 : 7;
-    const petalGlyphs = [8, 9, 14, 15, 4];
-    for (let k = 0; k < nFlorets; k++) {
-      const ang = k * 2.39996 + rng() * 0.45;
-      const rFrac = Math.sqrt((k + 0.5) / nFlorets);
-      const dist = rFrac * corymbRad;
-      const domeLift = (1.0 - rFrac * rFrac) * corymbRad * 0.52;
-      const px = ox + Math.cos(ang) * dist + cloudNx * domeLift;
-      const py = oy + Math.sin(ang * 0.7) * dist * 0.45 + cloudNy * domeLift + 0.02;
-      const pz = oz + Math.sin(ang) * dist + cloudNz * domeLift;
+    const { u, v } = tangentFrame(cloudNx, cloudNy, cloudNz);
+    const nFlorets = isBlackthorn ? 7 : 10;
+    const petalGlyphs = [8, 9, 14, 4, 0];
 
-      const isAntherCenter = (!isBlackthorn && k === 0 && rng() < 0.70);
-      const isWarmBud = (k === nFlorets - 1 && rng() < 0.25);
-      const shade = mix(0.68, 1.04, clamp(lightMix * 0.7 + (1.0 - rFrac * 0.35) * 0.35, 0, 1));
+    for (let k = 0; k < nFlorets; k++) {
+      const ang = k * 2.39996 + rng() * 0.42;
+      const rFrac = k === 0 ? 0.0 : Math.sqrt((k + 0.35) / nFlorets);
+      const dist = rFrac * corymbRad;
+      const domeLift = (1.0 - rFrac * rFrac) * corymbRad * 0.62;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+
+      const px = ox + (u[0] * ca + v[0] * sa) * dist + cloudNx * domeLift;
+      const py = oy + (u[1] * ca + v[1] * sa) * dist + cloudNy * domeLift;
+      const pz = oz + (u[2] * ca + v[2] * sa) * dist + cloudNz * domeLift;
+
+      // Soft 3D self-shading across each floral pom-pom: cooler shadowed lower rim -> bright sunlit creamy dome!
+      const localRelief = clamp(0.62 + (1.0 - rFrac * 0.45) * 0.42, 0.55, 1.05);
+      const shade = mix(0.64, 1.04, clamp(lightMix * 0.65 + localRelief * 0.35, 0, 1));
+      const isStamenEye = (!isBlackthorn && k <= 2 && rng() < 0.52);
+
       let r: number, g: number, b: number;
-      if (isAntherCenter) {
-        // Signature Hawthorn rosy-pink / warm golden stamen eye (9073, 9079.jpg!)
-        r = 0.86 * shade; g = 0.62 * shade; b = 0.58 * shade;
+      if (isStamenEye) {
+        // Hawthorn warm rosy-pink / golden-amber anther eye
+        r = 0.88 * shade; g = 0.64 * shade; b = 0.58 * shade;
       } else if (isBlackthorn) {
-        // Pure crisp snow-white Blackthorn stars (9074, 9076, 9078.jpg!)
-        r = 0.96 * shade; g = 0.97 * shade; b = 0.95 * shade;
-      } else if (isWarmBud) {
-        // Creamy pale-blush Hawthorn buds
-        r = 0.94 * shade; g = 0.88 * shade; b = 0.78 * shade;
+        // Crisp snow-white starry Blackthorn petals (9074, 9076, 9078.jpg!)
+        r = 0.96 * shade; g = 0.97 * shade; b = 0.96 * shade;
       } else {
-        // Warm ivory-cream Hawthorn May-blossom foam (9073, 9075, 9080, 9081.jpg!)
+        // Warm ivory-cream foaming Hawthorn May-blossom (9073, 9075, 9080, 9081.jpg!)
         r = 0.96 * shade; g = 0.94 * shade; b = 0.84 * shade;
       }
 
-      const [bnx, bny, bnz] = normalize3(cloudNx + Math.cos(ang) * 0.25, Math.max(0.32, cloudNy + 0.35), cloudNz + Math.sin(ang) * 0.25);
+      const [bnx, bny, bnz] = normalize3(
+        cloudNx * 0.72 + (u[0] * ca + v[0] * sa) * 0.28,
+        Math.max(0.28, cloudNy * 0.72 + (u[1] * ca + v[1] * sa) * 0.28 + 0.24),
+        cloudNz * 0.72 + (u[2] * ca + v[2] * sa) * 0.28
+      );
+      const ptSize = isStamenEye ? 0.048 : (k < 4 ? rRange(0.078, 0.102) : rRange(0.062, 0.084));
       pushPt(px, py, pz, bnx, bny, bnz, r, g, b,
-        blKind, isAntherCenter ? 0 : petalGlyphs[k % petalGlyphs.length],
-        (isAntherCenter ? 0.044 : rRange(0.056, 0.082)), flex, pSeed, rng());
+        blKind, isStamenEye ? 0 : petalGlyphs[k % petalGlyphs.length],
+        ptSize, flex, pSeed, rng());
     }
   };
 
-  // 2C. Autumn/Winter Hedgerow Berries (Glossy Crimson Hawthorn Haws OR Dusty Blue-Black Blackthorn Sloes!)
+  // 2C. Autumn/Winter Hedgerow Berries (Glossy Crimson Haws OR Dusty Blue-Black Sloes!)
   const emitHedgerowBerries = (
     ox: number, oy: number, oz: number,
     flex: number, isBlackthorn: boolean
@@ -392,90 +412,125 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
       const by = oy - 0.03 - b * 0.018;
       const bz = oz + Math.sin(a) * dist;
       if (isBlackthorn) {
-        // Dusty glaucous indigo-blue / plum-black sloe berry with silvery wax bloom!
         pushPt(bx, by, bz, Math.cos(a) * 0.5, 0.65, Math.sin(a) * 0.5,
-          0.14, 0.16, 0.34, 6, 0, 0.054, flex, pSeed, 0.84);
+          0.14, 0.16, 0.34, 6, 0, 0.052, flex, pSeed, 0.84);
       } else {
-        // Glossy deep scarlet-crimson Hawthorn haw berry!
         pushPt(bx, by, bz, Math.cos(a) * 0.5, 0.65, Math.sin(a) * 0.5,
-          0.74, 0.065, 0.055, 5, 0, 0.048, flex, pSeed, 0.86);
+          0.74, 0.065, 0.055, 5, 0, 0.046, flex, pSeed, 0.86);
       }
     }
   };
 
   // ===========================================================================
-  // 3. Environmental Verge Details: Mossy Granite Crag Rocks, Dry Base Grass, Cow Parsley
+  // 3. CRAGGY LAYERED GRANITE OUTCROP SLABS (9082.jpg — ZERO dark grey pills!)
+  //    & LUSH GRASSY VERGE WITH COW-PARSLEY (ZERO floating brown squares!)
   // ===========================================================================
-  const emitOutcropRock = (cx: number, cy: number, cz: number, rx: number, ry: number, rz: number, mossAmt: number) => {
-    const nPts = Math.round(980 * dens * Math.max(0.55, (rx * ry + ry * rz + rx * rz) / 1.1));
-    for (let i = 0; i < nPts; i++) {
-      const yf = 1.0 - 2.0 * ((i + 0.5) / nPts);
-      const rRing = Math.sqrt(Math.max(0, 1.0 - yf * yf));
-      const th = i * 2.39996323;
-      const sx = Math.cos(th) * rRing, sy = yf, sz = Math.sin(th) * rRing;
-      const nRock = fbm3(cx + sx * 1.8, cy + sy * 1.8, cz + sz * 1.8);
-      const disp = 0.76 + 0.44 * nRock;
-      const px = cx + sx * rx * disp;
-      const py = cy + sy * ry * disp;
-      const pz = cz + sz * rz * disp;
-      if (py < -0.04) continue;
-      const [nx, ny, nz] = normalize3(sx / rx, sy / ry, sz / rz);
-      const shade = 0.66 + 0.44 * nRock + (rng() - 0.5) * 0.10;
-      const isMoss = mossAmt > 0.05 && ny > 0.40 && fbm3(px * 1.9, py * 1.9, pz * 1.9) > (0.58 - mossAmt * 0.34);
-      if (isMoss) {
-        pushPt(px, py + 0.015, pz, nx, Math.max(0.4, ny), nz, 0.09 * shade, 0.30 * shade, 0.04 * shade, 1, 3, 0.068, 0.0, rng(), 0.65);
-      } else {
-        pushPt(px, py, pz, nx, ny, nz, 0.28 * shade, 0.29 * shade, 0.28 * shade, 0, nRock < 0.42 ? 1 : 4, 0.072, 0.0, rng(), 0.76);
-      }
-    }
-  };
-
-  // Dry golden-brown upland meadow grass stalks & hedgerow verge wildflowers (9073, 9075, 9078, 9082.jpg!)
-  const emitVergeSkirt = (cx: number, cz: number, radX: number, radZ: number, yaw: number, withWildflowers: boolean) => {
+  const emitGraniteCragSlab = (
+    cx: number, cy: number, cz: number,
+    halfW: number, height: number, halfD: number,
+    tiltX: number, yaw: number
+  ) => {
     const cY = Math.cos(yaw), sY = Math.sin(yaw);
-    const nTufts = Math.round((withWildflowers ? 55 : 36) * dens);
-    for (let i = 0; i < nTufts; i++) {
-      const a = (i / nTufts) * Math.PI * 2 + rRange(-0.2, 0.2);
-      const rf = rRange(0.68, 1.18);
-      const lx = Math.cos(a) * radX * rf;
-      const lz = Math.sin(a) * radZ * rf;
-      const wx = cx + lx * cY - lz * sY;
-      const wz = cz + lx * sY + lz * cY;
-      const h = rRange(0.26, 0.62);
-      const leanX = rRange(-0.14, 0.14), leanZ = rRange(-0.14, 0.14);
-      const isDry = !withWildflowers || rng() < 0.45;
+    const nPts = Math.round(2400 * dens * Math.max(0.55, (halfW * height) / 1.4));
+    for (let i = 0; i < nPts; i++) {
+      // Stratified fractured angular granite slab (sharp weathered facets + mossy crevices, 9082.jpg!)
+      const u = (rng() * 2.0 - 1.0);
+      const v = rng(); // 0..1 height
+      const wSide = (rng() < 0.5) ? 1.0 : -1.0;
+      const isTopFace = i < nPts * 0.34;
+      const isSideEnd = !isTopFace && i < nPts * 0.52;
 
-      // 4-point swaying meadow grass blade / dry bramble stalk
-      for (let k = 1; k <= 4; k++) {
-        const t = k / 4;
-        const r = isDry ? mix(0.22, 0.42, t) : mix(0.05, 0.14, t);
-        const g = isDry ? mix(0.18, 0.34, t) : mix(0.18, 0.38, t);
-        const b = isDry ? mix(0.08, 0.16, t) : mix(0.03, 0.07, t);
-        pushPt(wx + leanX * t * t, t * h, wz + leanZ * t * t, 0, 0.9, 0.2,
-          r, g, b, isDry ? 0 : 1, 7, 0.036, t * 0.45, rng(), 0.55);
+      let lx: number, ly: number, lz: number, lnx: number, lny: number, lnz: number;
+      if (isTopFace) {
+        lx = u * halfW;
+        lz = (rng() * 2.0 - 1.0) * halfD;
+        const ridge = 1.0 - Math.abs(u) * 0.25;
+        ly = height * ridge + (fbm3(lx * 1.4, 0.5, lz * 1.4) - 0.5) * 0.32;
+        lnx = -u * 0.2; lny = 0.95; lnz = 0.1;
+      } else if (isSideEnd) {
+        const endSign = (i % 2 === 0) ? 1 : -1;
+        lx = endSign * halfW * (0.85 + 0.15 * (1.0 - v));
+        ly = v * height * 0.82;
+        lz = (rng() * 2.0 - 1.0) * halfD;
+        lnx = endSign * 0.92; lny = 0.22; lnz = 0.0;
+      } else {
+        lx = u * halfW;
+        ly = v * height * (1.0 - Math.abs(u) * 0.22);
+        // Angular stepped cleavage planes
+        const step = Math.floor(v * 5.0) * 0.05;
+        lz = wSide * (halfD * (1.0 - v * 0.22) + step);
+        lnx = 0.0; lny = 0.24; lnz = wSide * 0.94;
       }
 
-      // Cow-parsley (Anthriscus sylvestris) lacy white umbels & golden buttercups along hedgerow verge (9073, 9075, 9079.jpg!)
-      if (withWildflowers && rng() < 0.34) {
+      // Apply geological bedding tilt (like Dartmoor/Highland tilted granite tors in 9082.jpg!)
+      const tiltLx = lx + ly * tiltX;
+      const cragNoise = fbm3(cx + tiltLx * 1.8, cy + ly * 1.8, cz + lz * 1.8);
+      const disp = (cragNoise - 0.5) * 0.24;
+      const wx = cx + (tiltLx + disp) * cY - (lz + disp) * sY;
+      const wy = cy + ly - 0.06;
+      const wz = cz + (tiltLx + disp) * sY + (lz + disp) * cY;
+      if (wy < -0.04) continue;
+
+      const [wnx, wny, wnz] = normalize3(lnx * cY - lnz * sY, lny, lnx * sY + lnz * cY);
+      const fissure = Math.abs(Math.sin(ly * 9.0 + tiltLx * 3.5 + cragNoise * 3.0));
+      const isCrevice = fissure < 0.18;
+      const isMossLedge = wny > 0.55 && fbm3(wx * 1.5, wy * 1.5, wz * 1.5) > 0.48;
+      const n = 0.84 + rng() * 0.24;
+
+      if (isMossLedge) {
+        // Cushioned upland green moss & lichen gripping the granite ledges (9082.jpg!)
+        pushPt(wx, wy + 0.02, wz, wnx, Math.max(0.5, wny), wnz,
+          0.08 * n, 0.28 * n, 0.035 * n, 1, 3, 0.064, 0.0, rng(), 0.64);
+      } else {
+        // Pale weathered silver-grey granite with dark vertical fracture shadows!
+        const rockLum = isCrevice ? 0.14 : mix(0.32, 0.56, clamp(cragNoise * 0.7 + wny * 0.35, 0, 1));
+        pushPt(wx, wy, wz, wnx, wny, wnz,
+          rockLum * 0.98 * n, rockLum * 0.99 * n, rockLum * 0.96 * n,
+          0, isCrevice ? 7 : 4, 0.068, 0.0, rng(), isCrevice ? 0.42 : 0.76);
+      }
+    }
+  };
+
+  // Delicate lush meadow grass fringe, lacy white cow-parsley umbels & golden buttercups (ZERO floating brown squares!)
+  const emitLushVergeSkirt = (cx: number, cz: number, radX: number, radZ: number, withWildflowers: boolean) => {
+    const nTufts = Math.round((withWildflowers ? 85 : 52) * dens);
+    for (let i = 0; i < nTufts; i++) {
+      const a = (i / nTufts) * Math.PI * 2 + rRange(-0.22, 0.22);
+      const rf = rRange(0.76, 1.18);
+      const wx = cx + Math.cos(a) * radX * rf;
+      const wz = cz + Math.sin(a) * radZ * rf;
+      const h = rRange(0.24, 0.58);
+      const leanX = rRange(-0.14, 0.14), leanZ = rRange(-0.14, 0.14);
+
+      // Fine slender vibrant green meadow grass blades (kind = 1 crisp cutout, never chunky brown squares!)
+      for (let k = 1; k <= 5; k++) {
+        const t = k / 5;
+        const sh = mix(0.55, 1.15, t);
+        pushPt(wx + leanX * t * t, t * h, wz + leanZ * t * t, 0, 0.92, 0.25,
+          0.035 * sh, 0.24 * sh, 0.032 * sh, 1, 7, 0.028, t * 0.45, rng(), 0.55);
+      }
+
+      // Cow-parsley lacy white umbels & golden meadow buttercups (9073, 9075, 9079.jpg!)
+      if (withWildflowers && rng() < 0.36) {
         const isButtercup = rng() < 0.32;
         const tipX = wx + leanX, tipY = h + 0.08, tipZ = wz + leanZ;
         const nU = isButtercup ? 2 : 5;
         for (let u = 0; u < nU; u++) {
           const ua = u * 2.39996;
-          const ur = isButtercup ? 0.02 : rRange(0.03, 0.10);
-          pushPt(tipX + Math.cos(ua) * ur, tipY + (rng() - 0.5) * 0.03, tipZ + Math.sin(ua) * ur,
+          const ur = isButtercup ? 0.018 : rRange(0.025, 0.095);
+          pushPt(tipX + Math.cos(ua) * ur, tipY + (rng() - 0.5) * 0.025, tipZ + Math.sin(ua) * ur,
             0, 1, 0,
-            isButtercup ? 0.96 : 0.94,
-            isButtercup ? 0.80 : 0.95,
-            isButtercup ? 0.10 : 0.86,
-            3, 9, isButtercup ? 0.044 : 0.046, 0.50, rng(), 0.82);
+            isButtercup ? 0.96 : 0.95,
+            isButtercup ? 0.80 : 0.96,
+            isButtercup ? 0.08 : 0.88,
+            3, 9, isButtercup ? 0.042 : 0.044, 0.50, rng(), 0.82);
         }
       }
     }
   };
 
   // ===========================================================================
-  // 4. CORE MULTI-STEMMED THORNY SHRUB BUILDER (Hawthorn OR Blackthorn!)
+  // 4. BILLOWING ARCHING MULTI-STEMMED HEDGEROW CLUMP BUILDER (v2)
   // ===========================================================================
   const buildThornShrubClump = (
     ox: number, oz: number,
@@ -484,15 +539,15 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
     windLeanX: number, windLeanZ: number,
     stemCount: number
   ) => {
-    const clumpCy = height * 0.54;
-    const clumpRad = Math.max(radX, radZ, height * 0.65);
+    const clumpCy = height * 0.48;
+    const clumpRadY = height * 0.54;
 
     const growShrubLimb = (
       sx: number, sy: number, sz: number,
       dx: number, dy: number, dz: number,
       length: number, radius: number,
       order: number, flexStart: number,
-      isLeader: boolean
+      isLeader: boolean, isSkirt: boolean
     ) => {
       const segs = order === 0 ? 5 : (order === 1 ? 4 : 3);
       const segLen = length / segs;
@@ -505,58 +560,59 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
 
       for (let s = 1; s <= segs; s++) {
         const t = s / segs;
-        // Blackthorn is wildly jagged/zigzag; Hawthorn arches gracefully outward like billowing hedgerow domes!
-        const zig = isBlackthorn ? 0.36 : 0.22;
-        cdx += (rng() - 0.5) * zig + windLeanX * 0.12;
-        cdz += (rng() - 0.5) * zig + windLeanZ * 0.12;
+        const zig = isBlackthorn ? 0.30 : 0.18;
+        cdx += (rng() - 0.5) * zig + windLeanX * 0.14;
+        cdz += (rng() - 0.5) * zig + windLeanZ * 0.14;
+
+        // KEY REALISM FIX: Branches arch gracefully OUTWARD & OVER into billowing hedgerow domes (9073, 9075, 9080, 9081.jpg!)
+        // instead of sticking straight up like stiff broomsticks!
         if (order === 0) {
-          cdy += (isLeader ? 0.18 : (t > 0.6 ? -0.10 : 0.06)) + (rng() - 0.5) * 0.18;
+          cdy += (isLeader ? 0.06 : (isSkirt ? -0.22 : (t > 0.45 ? -0.24 : 0.04))) + (rng() - 0.5) * 0.14;
         } else if (order === 1) {
-          cdy += (isLeader ? 0.22 : (t > 0.5 ? -0.18 : 0.04)) + (rng() - 0.5) * 0.24;
+          cdy += (isLeader ? 0.04 : -0.28) + (rng() - 0.5) * 0.18;
         } else {
-          cdy += (isLeader ? 0.12 : -0.14) + (rng() - 0.5) * 0.28;
+          cdy += (isLeader ? -0.05 : -0.22) + (rng() - 0.5) * 0.22;
         }
-        [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.55, 0.92), cdz);
+        [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.62, 0.85), cdz);
 
         cx += cdx * segLen;
-        cy = Math.max(0.18, cy + cdy * segLen);
+        cy = Math.max(0.14, cy + cdy * segLen);
         cz += cdz * segLen;
         vDist += segLen;
 
-        const rCur = Math.max(order === 2 ? 0.008 : 0.015, radius * Math.pow(1.0 - t * 0.68, 1.25));
+        // Fine sleek taper so outer twig tips tuck cleanly inside foliage & blossoms!
+        const rCur = Math.max(order === 2 ? 0.006 : 0.011, radius * Math.pow(1.0 - t * 0.72, 1.30));
         const fCur = mix(flexStart, flexEnd, t);
         nodes.push({ x: cx, y: cy, z: cz, r: rCur, flex: fCur, v: vDist });
 
-        // Dense tangled interior & outer branching (true impenetrable hedgerow lattice!)
         if (order < 2 && s >= 2) {
-          const nForks = (order === 0 && s === segs) ? 3 : (rng() < 0.72 ? 2 : 1);
+          const nForks = (order === 0 && s === segs) ? 3 : (rng() < 0.68 ? 2 : 1);
           for (let f = 0; f < nForks; f++) {
-            const sideAng = (f - (nForks - 1) * 0.5) * 1.15 + rRange(-0.45, 0.45);
+            const sideAng = (f - (nForks - 1) * 0.5) * 1.10 + rRange(-0.42, 0.42);
             const ca = Math.cos(sideAng), sa = Math.sin(sideAng);
             const fdx = cdx * ca - cdz * sa;
             const fdz = cdx * sa + cdz * ca;
-            const fdy = clamp(cdy * 0.55 + rRange(-0.18, 0.52), -0.35, 0.88);
+            const fdy = clamp(cdy * 0.45 + (isSkirt ? rRange(-0.28, 0.12) : rRange(-0.18, 0.34)), -0.45, 0.78);
             const [udx, udy, udz] = normalize3(fdx, fdy, fdz);
-            const childLeader = isLeader && f === 0 && rng() < 0.55;
+            const childLeader = isLeader && f === 0 && rng() < 0.45;
             growShrubLimb(cx, cy, cz, udx, udy, udz,
-              length * rRange(0.46, 0.68) * (childLeader ? 1.22 : 1.0),
-              Math.max(0.010, rCur * rRange(0.50, 0.68)),
-              order + 1, fCur, childLeader);
+              length * rRange(0.46, 0.66) * (childLeader ? 1.15 : 1.0),
+              Math.max(0.008, rCur * rRange(0.48, 0.64)),
+              order + 1, fCur, childLeader, isSkirt);
           }
         }
 
-        // Record outer foliage & blossom anchors along orders 1 & 2
-        if ((order === 2 && s >= 1) || (order === 1 && s >= 3)) {
-          const distFromC = Math.hypot((cx - ox) / Math.max(0.6, radX), (cy - clumpCy) / Math.max(0.5, height * 0.55), (cz - oz) / Math.max(0.6, radZ));
+        if ((order === 2 && s >= 1) || (order === 1 && s >= 2)) {
+          const dNorm = Math.hypot((cx - ox) / Math.max(0.6, radX), (cy - clumpCy) / Math.max(0.5, clumpRadY), (cz - oz) / Math.max(0.6, radZ));
           anchors.push({
             x: cx, y: cy, z: cz,
             dx: cdx, dy: cdy, dz: cdz,
             flex: fCur,
             isBlackthorn,
-            isOuter: distFromC > 0.52 || s === segs,
+            isOuter: dNorm > 0.54 || s === segs,
             isLeader,
             clumpCx: ox, clumpCy, clumpCz: oz,
-            clumpRad,
+            clumpRadX: radX, clumpRadY, clumpRadZ: radZ,
           });
         }
       }
@@ -564,127 +620,127 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
       emitThornyWoodSpine(nodes, order, isBlackthorn);
     };
 
-    // Multi-stemmed gnarled basal trunks erupting from the root crown (9073.jpg bottom-left!)
     const azBase = rng() * Math.PI * 2;
+    const clumpRad = Math.max(radX, radZ);
     for (let i = 0; i < stemCount; i++) {
       const f = i / Math.max(1, stemCount);
-      const az = azBase + f * Math.PI * 2 + rRange(-0.32, 0.32);
-      const isWildLeader = (i % 4 === 0);
+      const az = azBase + f * Math.PI * 2 + rRange(-0.30, 0.30);
+      // Only 1 in 6 stems is an arching wild upper shoot (9080.jpg); most roll outward into a full billowing dome!
+      const isWildLeader = (i % 6 === 0);
       const isLowSkirt = (i % 3 === 1);
-      const rootR = rRange(0.08, 0.42);
+      const rootR = rRange(0.06, 0.36);
       const sx = ox + Math.cos(az) * radX * rootR;
       const sz = oz + Math.sin(az) * radZ * rootR;
 
-      // Pitch: low arching hedgerow skirt boughs (~22-38°), mid dome (~42-62°), wild poking spire shoots (~65-80°)!
-      const pitch = isWildLeader ? rRange(0.95, 1.32) : (isLowSkirt ? rRange(0.32, 0.62) : rRange(0.58, 0.95));
+      const pitch = isWildLeader ? rRange(0.85, 1.15) : (isLowSkirt ? rRange(0.24, 0.50) : rRange(0.48, 0.80));
       const [dx, dy, dz] = normalize3(
-        Math.cos(az) * Math.cos(pitch) * (radX / clumpRad) + windLeanX * 0.35,
+        Math.cos(az) * Math.cos(pitch) * (radX / clumpRad) + windLeanX * 0.38,
         Math.sin(pitch),
-        Math.sin(az) * Math.cos(pitch) * (radZ / clumpRad) + windLeanZ * 0.35
+        Math.sin(az) * Math.cos(pitch) * (radZ / clumpRad) + windLeanZ * 0.38
       );
-      const stemLen = (isWildLeader ? height * rRange(0.92, 1.15) : (isLowSkirt ? clumpRad * rRange(0.75, 0.96) : height * rRange(0.68, 0.88)));
-      const stemRad = isBlackthorn ? rRange(0.036, 0.062) : rRange(0.052, 0.088);
-      growShrubLimb(sx, -0.05, sz, dx, dy, dz, stemLen, stemRad, 0, 0.02, isWildLeader);
+      const stemLen = isWildLeader ? height * rRange(0.86, 1.05) : (isLowSkirt ? clumpRad * rRange(0.74, 0.94) : height * rRange(0.64, 0.82));
+      const stemRad = isBlackthorn ? rRange(0.032, 0.052) : rRange(0.044, 0.072);
+      growShrubLimb(sx, -0.05, sz, dx, dy, dz, stemLen, stemRad, 0, 0.02, isWildLeader, isLowSkirt);
     }
   };
 
   // ===========================================================================
-  // 5. ASSEMBLE THE 4 DISTINCT STRUCTURAL VARIANTS (+ ALL 4 MEADOW SHOWCASE!)
+  // 5. ASSEMBLE THE 4 DISTINCT STRUCTURAL FORMS (+ CLEANLY SPACED ALL 4 MEADOW!)
   // ===========================================================================
-  let centerX = 0, centerY = 1.45, centerZ = 0, radius = 3.2;
-  let blossomTarget: [number, number, number] = [0.6, 1.55, 0.85];
-  let thornTarget: [number, number, number] = [-0.45, 0.85, 0.65];
+  let centerX = 0, centerY = 1.25, centerZ = 0, radius = 3.1;
+  let blossomTarget: [number, number, number] = [0.65, 1.40, 0.95];
+  let thornTarget: [number, number, number] = [-0.45, 0.65, 0.72];
 
   const buildHawthornMound = (cx: number, cz: number) => {
-    // Broad billowing multi-stemmed English Hawthorn hedgerow mound (9073, 9081.jpg!)
-    buildThornShrubClump(cx, cz, 1.65, 1.45, 2.35, false, 0.04, 0.02, 12);
-    buildThornShrubClump(cx - 0.72, cz + 0.25, 1.10, 1.05, 1.80, false, -0.06, 0.04, 7);
-    buildThornShrubClump(cx + 0.78, cz - 0.18, 1.15, 1.02, 1.92, false, 0.08, -0.04, 7);
-    emitVergeSkirt(cx, cz, 2.35, 1.85, 0.0, true);
+    buildThornShrubClump(cx, cz, 1.75, 1.55, 2.20, false, 0.04, 0.02, 11);
+    buildThornShrubClump(cx - 0.78, cz + 0.25, 1.18, 1.08, 1.72, false, -0.06, 0.04, 7);
+    buildThornShrubClump(cx + 0.82, cz - 0.20, 1.20, 1.05, 1.82, false, 0.08, -0.04, 7);
+    emitLushVergeSkirt(cx, cz, 2.35, 1.85, true);
   };
 
   const buildBlackthornThicket = (cx: number, cz: number) => {
-    // Wild jagged jet-black thorny Blackthorn thicket (9074, 9076, 9078.jpg!)
-    buildThornShrubClump(cx, cz, 1.55, 1.38, 2.55, true, 0.08, -0.05, 13);
-    buildThornShrubClump(cx + 0.68, cz + 0.22, 1.15, 1.05, 2.05, true, 0.12, 0.05, 8);
-    buildThornShrubClump(cx - 0.65, cz - 0.24, 1.08, 0.98, 1.88, true, -0.10, -0.06, 7);
-    emitVergeSkirt(cx, cz, 2.25, 1.75, 0.2, false);
+    buildThornShrubClump(cx, cz, 1.65, 1.48, 2.35, true, 0.08, -0.05, 12);
+    buildThornShrubClump(cx + 0.72, cz + 0.22, 1.18, 1.08, 1.92, true, 0.12, 0.05, 7);
+    buildThornShrubClump(cx - 0.68, cz - 0.22, 1.12, 1.02, 1.80, true, -0.10, -0.06, 7);
+    emitLushVergeSkirt(cx, cz, 2.25, 1.75, false);
   };
 
   const buildOutcropBush = (cx: number, cz: number) => {
-    // Wind-sculpted twin-clump Hawthorn gripping mossy granite crag boulders (9082.jpg!)
-    emitOutcropRock(cx - 0.25, 0.36, cz - 0.65, 1.35, 0.76, 0.95, 0.68);
-    emitOutcropRock(cx + 1.05, 0.28, cz - 0.42, 0.92, 0.56, 0.78, 0.62);
-    emitOutcropRock(cx - 1.25, 0.20, cz - 0.25, 0.68, 0.42, 0.62, 0.58);
-    buildThornShrubClump(cx - 0.92, cz + 0.32, 1.28, 1.12, 2.15, false, 0.26, 0.08, 10);
-    buildThornShrubClump(cx + 0.85, cz + 0.28, 1.22, 1.05, 1.98, false, 0.24, 0.10, 10);
-    buildThornShrubClump(cx + 0.02, cz + 0.48, 0.85, 0.80, 1.52, true, 0.22, 0.06, 6);
-    emitVergeSkirt(cx, cz + 0.15, 2.45, 1.65, 0.0, false);
+    // Jagged layered silver-grey granite crag tors (9082.jpg!)
+    emitGraniteCragSlab(cx - 0.15, 0.0, cz - 0.75, 1.35, 1.28, 0.68,  0.28, 0.18);
+    emitGraniteCragSlab(cx + 1.05, 0.0, cz - 0.45, 0.95, 0.92, 0.56,  0.34, -0.25);
+    emitGraniteCragSlab(cx - 1.28, 0.0, cz - 0.35, 0.82, 0.72, 0.48,  0.22, 0.42);
+    // Wind-sculpted twin Hawthorn clumps leaning gracefully across the rocky moorland!
+    buildThornShrubClump(cx - 0.96, cz + 0.42, 1.32, 1.15, 2.02, false, 0.28, 0.08, 9);
+    buildThornShrubClump(cx + 0.88, cz + 0.38, 1.28, 1.10, 1.88, false, 0.26, 0.10, 9);
+    buildThornShrubClump(cx + 0.04, cz + 0.55, 0.88, 0.82, 1.45, true, 0.24, 0.06, 6);
+    emitLushVergeSkirt(cx, cz + 0.20, 2.50, 1.65, false);
   };
 
   const buildHedgerowBank = (cx: number, cz: number) => {
-    // Elongated country-lane mixed Hawthorn & Blackthorn hedgerow bank (9073, 9075, 9077, 9080.jpg!)
-    // Subtle mossy grass hedge-bank ridge along the center
-    const nBank = Math.round(1600 * dens);
+    // Smooth mossy emerald verge bank tucked cleanly beneath the hedge skirt (ZERO floating brown tiles!)
+    const nBank = Math.round(1800 * dens);
     for (let i = 0; i < nBank; i++) {
       const xf = (rng() * 2.0 - 1.0);
       const zf = (rng() * 2.0 - 1.0);
-      const rSq = xf * xf * 0.85 + zf * zf;
+      const rSq = xf * xf * 0.88 + zf * zf;
       if (rSq > 1.0) continue;
-      const lx = cx + xf * 3.55;
-      const lz = cz + zf * 1.35;
-      const ly = Math.pow(1.0 - rSq, 0.72) * 0.44 * (0.8 + 0.4 * fbm3(lx, 0.3, lz));
-      const isMoss = fbm3(lx * 1.4, 0.4, lz * 1.4) > 0.44;
+      const lx = cx + xf * 3.45;
+      const lz = cz + zf * 1.28;
+      const n3 = fbm3(lx * 1.2, 0.3, lz * 1.2);
+      const ly = Math.pow(1.0 - rSq, 0.78) * 0.38 * (0.82 + 0.36 * n3);
+      // Lush dark grassy moss turf blending seamlessly with the meadow ground
+      const sh = 0.72 + 0.38 * n3;
       pushPt(lx, ly, lz, 0, 0.95, zf * 0.3,
-        isMoss ? 0.08 : 0.16, isMoss ? 0.28 : 0.11, isMoss ? 0.03 : 0.06,
-        isMoss ? 1 : 0, 3, 0.085, 0, rng(), 0.55);
+        0.045 * sh, 0.21 * sh, 0.028 * sh,
+        1, 3, 0.068, 0, rng(), 0.62);
     }
-    // 5 Interlocking alternating Hawthorn & Blackthorn mounds forming a continuous living hedge!
-    buildThornShrubClump(cx - 2.25, cz, 1.25, 1.05, 2.10, false, 0.04, 0.04, 8);
-    buildThornShrubClump(cx - 1.10, cz + 0.08, 1.22, 1.02, 2.28, true, -0.03, 0.05, 8);
-    buildThornShrubClump(cx + 0.05, cz - 0.05, 1.32, 1.08, 2.38, false, 0.02, -0.04, 9);
-    buildThornShrubClump(cx + 1.22, cz + 0.06, 1.22, 1.02, 2.20, false, 0.05, 0.03, 8);
-    buildThornShrubClump(cx + 2.30, cz - 0.04, 1.18, 0.98, 1.98, true, 0.06, 0.04, 8);
-    emitVergeSkirt(cx, cz, 3.75, 1.55, 0.0, true);
+    // 5 Dense interlocking alternating Hawthorn & Blackthorn mounds forming a continuous living country hedgerow!
+    buildThornShrubClump(cx - 2.25, cz, 1.32, 1.12, 1.98, false, 0.04, 0.04, 8);
+    buildThornShrubClump(cx - 1.10, cz + 0.08, 1.28, 1.08, 2.12, true, -0.03, 0.05, 8);
+    buildThornShrubClump(cx + 0.05, cz - 0.05, 1.38, 1.14, 2.22, false, 0.02, -0.04, 8);
+    buildThornShrubClump(cx + 1.22, cz + 0.06, 1.28, 1.08, 2.08, false, 0.05, 0.03, 8);
+    buildThornShrubClump(cx + 2.30, cz - 0.04, 1.22, 1.04, 1.88, true, 0.06, 0.04, 8);
+    emitLushVergeSkirt(cx, cz, 3.70, 1.50, true);
   };
 
   if (view === 'hawthorn') {
     buildHawthornMound(0, 0);
-    centerX = 0; centerY = 1.32; centerZ = 0; radius = 2.85;
-    blossomTarget = [0.75, 1.55, 1.05];
-    thornTarget = [-0.55, 0.72, 0.78];
+    centerX = 0; centerY = 1.22; centerZ = 0; radius = 2.85;
+    blossomTarget = [0.75, 1.42, 1.05];
+    thornTarget = [-0.55, 0.62, 0.78];
   } else if (view === 'blackthorn') {
     buildBlackthornThicket(0, 0);
-    centerX = 0; centerY = 1.42; centerZ = 0; radius = 2.95;
-    blossomTarget = [0.65, 1.65, 0.95];
-    thornTarget = [-0.50, 0.88, 0.75];
+    centerX = 0; centerY = 1.32; centerZ = 0; radius = 2.95;
+    blossomTarget = [0.65, 1.52, 0.95];
+    thornTarget = [-0.50, 0.78, 0.75];
   } else if (view === 'outcrop') {
     buildOutcropBush(0, 0);
-    centerX = 0; centerY = 1.22; centerZ = 0; radius = 3.25;
-    blossomTarget = [-0.85, 1.48, 0.95];
-    thornTarget = [0.15, 0.68, 0.55];
+    centerX = 0; centerY = 1.15; centerZ = 0; radius = 3.25;
+    blossomTarget = [-0.85, 1.38, 0.98];
+    thornTarget = [0.15, 0.62, 0.55];
   } else if (view === 'hedgerow') {
     buildHedgerowBank(0, 0);
-    centerX = 0; centerY = 1.32; centerZ = 0; radius = 4.35;
-    blossomTarget = [0.45, 1.58, 0.92];
-    thornTarget = [-1.45, 0.82, 0.78];
+    centerX = 0; centerY = 1.22; centerZ = 0; radius = 4.30;
+    blossomTarget = [0.45, 1.42, 0.96];
+    thornTarget = [-1.45, 0.68, 0.82];
   } else {
-    // All 4 Meadow Showcase!
-    buildHawthornMound(-3.35, 1.55);
-    buildBlackthornThicket(3.35, 1.55);
-    buildOutcropBush(-3.10, -2.65);
-    buildHedgerowBank(1.55, -3.15);
-    centerX = 0.0; centerY = 1.35; centerZ = -0.65; radius = 6.2;
-    blossomTarget = [-2.55, 1.55, 2.45];
-    thornTarget = [2.95, 0.95, 2.35];
+    // Cleanly separated All 4 Meadow Showcase (zero colliding/merged blobs & locked 60 FPS!)
+    buildHawthornMound(-4.40, 2.25);
+    buildBlackthornThicket(4.40, 2.25);
+    buildOutcropBush(-4.20, -3.35);
+    buildHedgerowBank(2.35, -3.65);
+    centerX = 0.0; centerY = 1.25; centerZ = -0.65; radius = 7.4;
+    blossomTarget = [-3.65, 1.42, 3.20];
+    thornTarget = [3.95, 0.85, 3.05];
   }
 
   // ===========================================================================
-  // 6. POPULATE DENSE HEDGEROW FOLIAGE, FOAMING SPRING BLOSSOMS & AUTUMN BERRIES
+  // 6. POPULATE DENSE BILLOWING FOLIAGE, PLUMP BLOSSOM BOUQUETS & BERRIES
   // ===========================================================================
   const aCount = Math.max(1, anchors.length);
-  const targetFoliagePts = Math.round((view === 'all' ? 165000 : (view === 'hedgerow' ? 132000 : 96000)));
-  const clustersPerAnchor = clamp(Math.round(targetFoliagePts / (aCount * 8)), 2, 10);
+  const targetFoliagePts = view === 'all' ? 210000 : (view === 'hedgerow' ? 148000 : 112000);
+  const clustersPerAnchor = clamp(Math.round(targetFoliagePts / (aCount * 9)), 2, 10);
   const golden = 2.39996323;
 
   for (let i = 0; i < anchors.length; i++) {
@@ -692,37 +748,41 @@ export function generateHawthornBlackthorn(seed: number, view: ThornBushView): G
 
     for (let f = 0; f < clustersPerAnchor; f++) {
       const ang = f * golden + rng() * 0.65;
-      const distR = rRange(0.04, sh.isLeader ? 0.24 : 0.36);
-      const liftY = (rng() - 0.35) * (sh.isLeader ? 0.24 : 0.34);
+      const distR = rRange(0.04, sh.isLeader ? 0.24 : 0.42);
+      const liftY = (rng() - 0.42) * (sh.isLeader ? 0.24 : 0.36);
       const ox = sh.x + Math.cos(ang) * distR;
-      const oy = Math.max(0.22, sh.y + liftY);
+      const oy = Math.max(0.16, sh.y + liftY);
       const oz = sh.z + Math.sin(ang) * distR;
 
       const [cNx, cNy, cNz] = normalize3(
-        (ox - sh.clumpCx) / (sh.clumpRad + 0.1),
-        (oy - sh.clumpCy) / (sh.clumpRad + 0.1) + 0.42,
-        (oz - sh.clumpCz) / (sh.clumpRad + 0.1)
+        (ox - sh.clumpCx) / Math.max(0.5, sh.clumpRadX),
+        (oy - sh.clumpCy) / Math.max(0.5, sh.clumpRadY) + 0.36,
+        (oz - sh.clumpCz) / Math.max(0.5, sh.clumpRadZ)
       );
-      const crownDist = clamp(Math.hypot(ox - sh.clumpCx, (oy - sh.clumpCy) * 0.85, oz - sh.clumpCz) / (sh.clumpRad + 0.25), 0, 1);
-      const heightShade = clamp(oy / 2.6, 0, 1);
-      const lightMix = clamp(0.14 + 0.46 * crownDist + 0.40 * heightShade, 0.10, 0.98);
-      const pSeed = clamp(lightMix * 0.45 + rng() * 0.55, 0, 1);
-      const leafRad = rRange(0.16, 0.26);
+      const crownDist = clamp(
+        Math.hypot((ox - sh.clumpCx) / Math.max(0.6, sh.clumpRadX),
+                   (oy - sh.clumpCy) / Math.max(0.6, sh.clumpRadY),
+                   (oz - sh.clumpCz) / Math.max(0.6, sh.clumpRadZ)),
+        0, 1.15
+      );
+      const heightShade = clamp(oy / 2.4, 0, 1);
+      const lightMix = clamp(0.10 + 0.48 * clamp(crownDist, 0, 1) + 0.42 * heightShade, 0.08, 0.98);
+      const pSeed = clamp(lightMix * 0.42 + rng() * 0.58, 0, 1);
+      const leafRad = rRange(0.20, 0.32);
 
       emitShrubLeafCluster(ox, oy, oz, cNx, cNy, cNz, leafRad, sh.flex, lightMix, sh.isBlackthorn, pSeed, rng());
 
-      // Profuse Foaming Tiny White Blossoms carpeting the sunlit exterior shoots (9073-9082.jpg!)
-      const bloomProb = sh.isOuter ? (sh.isBlackthorn ? 0.42 : 0.46) : 0.12;
-      if (f < 2 && lightMix > 0.38 && rng() < bloomProb) {
-        const blRad = sh.isBlackthorn ? rRange(0.09, 0.15) : rRange(0.11, 0.19);
-        emitBlossomCorymb(
-          ox + cNx * 0.05, oy + cNy * 0.05, oz + cNz * 0.05,
+      // Plump Foaming White Blossom Bouquets billowing over the outer sunlit hedge crown (9073-9082.jpg!)
+      const bloomProb = sh.isOuter ? (sh.isBlackthorn ? 0.46 : 0.50) : 0.08;
+      if (f < 2 && lightMix > 0.34 && rng() < bloomProb) {
+        const blRad = sh.isBlackthorn ? rRange(0.11, 0.17) : rRange(0.14, 0.22);
+        emitBlossomBouquet(
+          ox + cNx * 0.08, oy + cNy * 0.08, oz + cNz * 0.08,
           cNx, cNy, cNz, blRad, sh.flex, lightMix, sh.isBlackthorn, pSeed
         );
       }
     }
 
-    // Glossy Scarlet Haws (Hawthorn) & Dusty Blue-Black Sloes (Blackthorn) on outer twigs!
     if (sh.isOuter && rng() < 0.36) {
       emitHedgerowBerries(sh.x, sh.y, sh.z, sh.flex, sh.isBlackthorn);
     }
@@ -924,7 +984,7 @@ void main() {
   float aut = smoothstep(0.54, 0.74, uSeason) * (1.0 - smoothstep(0.86, 0.96, uSeason));
   float win = clamp(smoothstep(0.80, 0.93, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
-  vec3 emeraldTurf = mix(vec3(0.06, 0.27, 0.05), vec3(0.20, 0.42, 0.08), n1 * 0.6 + fibers * 0.4);
+  vec3 emeraldTurf = mix(vec3(0.055, 0.25, 0.045), vec3(0.18, 0.39, 0.07), n1 * 0.6 + fibers * 0.4);
   vec3 autumnTurf  = mix(vec3(0.24, 0.18, 0.06), vec3(0.42, 0.27, 0.07), n2 * 0.6 + fibers * 0.4);
   vec3 winterTurf  = mix(vec3(0.16, 0.17, 0.10), vec3(0.26, 0.22, 0.14), n1);
 
@@ -936,9 +996,9 @@ void main() {
 
   vec3 L = normalize(uSunDir);
   float dapple = 0.74 + 0.26 * smoothstep(0.35, 0.75, noise2(vWorldPos.xz * 0.55 + vec2(3.1, -2.4)));
-  float contactAo = 1.0 - (1.0 - smoothstep(1.0, 6.2, r)) * 0.34;
+  float contactAo = 1.0 - (1.0 - smoothstep(1.0, 6.2, r)) * 0.38;
 
-  vec3 lit = col * (uSkyCol * 0.44 * contactAo + uSunCol * max(L.y, 0.0) * 0.94 * dapple);
+  vec3 lit = col * (uSkyCol * 0.42 * contactAo + uSunCol * max(L.y, 0.0) * 0.94 * dapple);
   float edgeFade = smoothstep(18.0, 31.5, r);
   lit = mix(lit, uHorizonCol, edgeFade);
 
@@ -949,7 +1009,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Dual-Species Hawthorn & Blackthorn Shader ---
+// --- 100% Pure 3D ASCII Dual-Species Hawthorn & Blackthorn Shader (v2 Rich Contrast & Plump Blossoms) ---
 const PURE_THORN_VS = `#version 300 es
 precision highp float;
 
@@ -988,7 +1048,7 @@ void main() {
   float variant = aLife.y;
 
   vDiscard = 0.0;
-  vSatin = (kind < 0.5 || kind > 4.5) ? clamp(variant, 0.40, 0.86) : 0.48;
+  vSatin = (kind < 0.5 || kind > 4.5) ? clamp(variant, 0.38, 0.84) : 0.52;
   float sizeScale = 1.0;
   vec3 albedo = aColor;
   vec3 pos = aPos;
@@ -1000,7 +1060,7 @@ void main() {
     }
 
     if (kind > 5.5) {
-      // kind=6: Blackthorn Dusty Glaucous Blue-Black Sloes (ripen late Summer -> persist into early Winter!)
+      // kind=6: Blackthorn Dusty Glaucous Blue-Black Sloes
       float grow = smoothstep(0.46 + pSeed * 0.05, 0.58 + pSeed * 0.05, uSeason);
       float drop = 1.0 - smoothstep(0.92 + pSeed * 0.04, 0.99, uSeason);
       sizeScale = grow * drop;
@@ -1008,7 +1068,7 @@ void main() {
       albedo = mix(vec3(0.24, 0.40, 0.16), aColor, ripe);
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind > 4.5) {
-      // kind=5: Hawthorn Glossy Scarlet-Crimson Haws (Autumn -> mid-Winter!)
+      // kind=5: Hawthorn Glossy Scarlet-Crimson Haws
       float grow = smoothstep(0.48 + pSeed * 0.05, 0.60 + pSeed * 0.05, uSeason);
       float drop = 1.0 - smoothstep(0.94 + pSeed * 0.04, 0.995, uSeason);
       sizeScale = grow * drop;
@@ -1028,25 +1088,25 @@ void main() {
       sizeScale = bloom * fade;
       if (sizeScale < 0.06) vDiscard = 1.0;
     } else if (kind > 1.5) {
-      // kind=2: Blackthorn Leaves (flushes AFTER bloom ~0.16..0.24, drops in late Autumn ~0.78..0.88)
+      // kind=2: Blackthorn Leaves (flushes AFTER bloom ~0.16..0.24, drops late Autumn)
       float flush = smoothstep(0.15 + pSeed * 0.04, 0.24 + pSeed * 0.04, uSeason);
       float fall  = 1.0 - smoothstep(0.75 + pSeed * 0.07, 0.87 + pSeed * 0.06, uSeason);
       sizeScale = flush * fall;
       float youngGreen = smoothstep(0.15, 0.22, uSeason) * (1.0 - smoothstep(0.26, 0.36, uSeason));
       float autColor = smoothstep(0.58 + pSeed * 0.06, 0.72 + pSeed * 0.06, uSeason);
-      albedo = mix(albedo, vec3(0.14, 0.38, 0.10), youngGreen * 0.45);
-      vec3 autCol = mix(vec3(0.54, 0.38, 0.08), vec3(0.42, 0.22, 0.07), variant);
+      albedo = mix(albedo, vec3(0.09, 0.29, 0.06), youngGreen * 0.38);
+      vec3 autCol = mix(vec3(0.50, 0.34, 0.06), vec3(0.38, 0.18, 0.05), variant);
       albedo = mix(albedo, autCol, autColor * 0.86);
       if (sizeScale < 0.06) vDiscard = 1.0;
     } else {
-      // kind=1: Hawthorn Deeply-Lobed Leaves (flushes BEFORE May bloom ~0.07..0.15, fiery crimson-amber in Autumn!)
+      // kind=1: Hawthorn Deeply-Lobed Leaves (flushes BEFORE May bloom ~0.07..0.15, fiery Autumn!)
       float flush = smoothstep(0.07 + pSeed * 0.04, 0.15 + pSeed * 0.04, uSeason);
       float fall  = 1.0 - smoothstep(0.77 + pSeed * 0.07, 0.89 + pSeed * 0.06, uSeason);
       sizeScale = flush * fall;
       float youngGreen = smoothstep(0.07, 0.14, uSeason) * (1.0 - smoothstep(0.22, 0.34, uSeason));
       float autColor = smoothstep(0.56 + pSeed * 0.06, 0.71 + pSeed * 0.06, uSeason);
-      albedo = mix(albedo, vec3(0.18, 0.46, 0.08), youngGreen * 0.48);
-      vec3 autCol = mix(vec3(0.68, 0.36, 0.05), vec3(0.58, 0.12, 0.05), variant);
+      albedo = mix(albedo, vec3(0.11, 0.34, 0.05), youngGreen * 0.36);
+      vec3 autCol = mix(vec3(0.64, 0.32, 0.04), vec3(0.56, 0.10, 0.04), variant);
       albedo = mix(albedo, autCol, autColor * 0.90);
       if (sizeScale < 0.06) vDiscard = 1.0;
     }
@@ -1068,22 +1128,22 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.26, 0.74, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.90);
 
-  // --- 3. SOFT FILTERED HEDGEROW SUNLIGHT + TRANSLUCENT PETAL & LEAF GLOW ---
+  // --- 3. DEEP VELVETY HEDGEROW RELIEF + LUMINOUS FOAMING WHITE BLOSSOMS ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.58) / 1.58, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
   float isFoliage = (kind > 0.5 && kind < 4.5) ? 1.0 : 0.0;
   float isBlossom = (kind > 2.5 && kind < 4.5) ? 1.0 : 0.0;
-  float sss = isFoliage * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.6) * (0.22 + 0.24 * flex) + (1.0 - ndl) * 0.14) * max(L.y + 0.22, 0.0);
+  float sss = isFoliage * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.6) * (0.18 + 0.22 * flex) + (1.0 - ndl) * 0.12) * max(L.y + 0.22, 0.0);
 
-  vec3 leafHemi = mix(vec3(0.014, 0.034, 0.014), uSkyCol * 0.42 + vec3(0.05, 0.08, 0.04), N.y * 0.5 + 0.5) * 0.44;
-  vec3 blossomHemi = mix(vec3(0.18, 0.20, 0.22), uSkyCol * 0.56 + vec3(0.22, 0.22, 0.20), N.y * 0.5 + 0.5) * 0.62;
-  vec3 barkHemi = mix(vec3(0.06, 0.055, 0.05), uSkyCol * 0.40 + vec3(0.08, 0.075, 0.07), N.y * 0.5 + 0.5) * 0.48;
+  vec3 leafHemi = mix(vec3(0.010, 0.028, 0.010), uSkyCol * 0.36 + vec3(0.03, 0.06, 0.02), N.y * 0.5 + 0.5) * 0.38;
+  vec3 blossomHemi = mix(vec3(0.20, 0.22, 0.24), uSkyCol * 0.56 + vec3(0.24, 0.24, 0.22), N.y * 0.5 + 0.5) * 0.64;
+  vec3 barkHemi = mix(vec3(0.055, 0.05, 0.045), uSkyCol * 0.38 + vec3(0.08, 0.075, 0.07), N.y * 0.5 + 0.5) * 0.46;
   vec3 hemi = mix(mix(leafHemi, blossomHemi, isBlossom), barkHemi, (kind < 0.5) ? 0.80 : 0.0);
-  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.78 + wrapNdl * 0.26, isFoliage);
-  vec3 sssTint = mix(vec3(0.28, 0.52, 0.14), vec3(0.60, 0.58, 0.50), isBlossom);
+  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.78 + wrapNdl * 0.24, isFoliage);
+  vec3 sssTint = mix(vec3(0.24, 0.48, 0.12), vec3(0.58, 0.56, 0.48), isBlossom);
   vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol;
 
   lit = lit / (lit + vec3(0.80));
@@ -1094,7 +1154,8 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.35);
-  float maxPx = (kind < 0.5 || kind > 4.5) ? 46.0 : 30.0;
+  // Tighter maxPx cap prevents chunky giant ASCII squares on macro close-ups!
+  float maxPx = (kind < 0.5 || kind > 4.5) ? 32.0 : 26.0;
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 2.0, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1132,7 +1193,7 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind < 0.5 || vKind > 4.5) {
-      // Solid opaque satin-aware cells for bark, sharp thorns, boulders, crimson haws & blue-black sloes!
+      // Solid opaque satin-aware cells for bark, sharp thorns, granite crags, crimson haws & sloes
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.42) discard;
       float bgMult = mix(0.46, 0.82, vSatin);
@@ -1141,14 +1202,19 @@ void main() {
       vec3 fgCell = min(vColor * fgMult + vec3(0.015), vec3(1.0));
       outColor = vec4(mix(bgCell, fgCell, smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind > 2.5) {
-      // Bright foaming tiny white blossoms: crisp petal cutout with luminous ivory center!
-      if (ink < 0.28) discard;
-      vec3 col = mix(vColor * 0.90, min(vColor * 1.12 + vec3(0.02), vec3(1.0)), smoothstep(0.28, 0.72, ink));
-      outColor = vec4(col, 1.0);
+      // Pillowy foaming blossom floret: soft rounded creamy petal backing + crisp bright ASCII petal highlights!
+      vec2 c = gl_PointCoord - 0.5;
+      float r2 = dot(c, c);
+      if (r2 > 0.36 && ink < 0.34) discard;
+      vec3 bgPetal = vColor * 0.78;
+      vec3 fgPetal = min(vColor * 1.14 + vec3(0.02), vec3(1.0));
+      outColor = vec4(mix(bgPetal, fgPetal, smoothstep(0.24, 0.70, ink)), 1.0);
     } else {
-      // Crisp ASCII cutout on Hawthorn & Blackthorn leaves!
-      if (ink < 0.35) discard;
-      vec3 col = mix(vColor * 0.86, min(vColor * 1.16 + vec3(0.016), vec3(1.0)), smoothstep(0.35, 0.75, ink));
+      // Lush dense dark hedgerow leaf: inner core stays opaque to prevent see-through broom look, outer rim uses crisp ASCII cutouts!
+      vec2 c = gl_PointCoord - 0.5;
+      float r2 = dot(c, c);
+      if (r2 > 0.22 && ink < 0.32) discard;
+      vec3 col = mix(vColor * 0.76, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.74, ink));
       outColor = vec4(col, 1.0);
     }
   } else {
@@ -1176,7 +1242,6 @@ void main() {
   vec3 p = aSeed.xyz;
   float ph = aSeed.w;
   if (uMode < 1.5) {
-    // Drifting spring white blossom petals in gentle hedgerow breeze!
     float t = fract(ph + uTime * 0.14);
     p.y = mix(3.4, 0.0, t);
     p.x += sin(uTime * 1.8 + ph * 22.0) * 0.8 + t * (0.9 + uWind * 2.4);
@@ -1367,10 +1432,10 @@ export class HawthornBlackthornLab {
 
   private cloud: GeneratedThornBushCloud;
 
-  private orbitYaw = 0.34;
+  private orbitYaw = 0.56;
   private orbitPitch = 0.16;
   private orbitDist = 8.4;
-  private orbitTarget: [number, number, number] = [0, 1.32, 0];
+  private orbitTarget: [number, number, number] = [0, 1.22, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1384,7 +1449,7 @@ export class HawthornBlackthornLab {
   public state: ThornBushLabState = {
     seed: 20261207,
     view: 'hedgerow',
-    seasonPhase: 0.21, // Start right in iconic May-Blossom Spring!
+    seasonPhase: 0.21,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1500,7 +1565,6 @@ export class HawthornBlackthornLab {
   }
 
   public setView(view: ThornBushView): void {
-    // Auto-select peak bloom season if user switches directly to Blackthorn so they immediately see its iconic early snowy bloom!
     if (view === 'blackthorn' && this.state.seasonPhase > 0.17 && this.state.seasonPhase < 0.28) {
       this.state.seasonPhase = 0.11;
     } else if ((view === 'hawthorn' || view === 'hedgerow' || view === 'outcrop') && this.state.seasonPhase < 0.14) {

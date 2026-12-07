@@ -2,24 +2,23 @@
 // 100% Pure 3D ASCII Ultra-Realistic Botanical Tree (strictly following PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on the tree: 15-float (60-byte) stride Pure 3D ASCII point cloud,
 //     shared 16-glyph botanical atlas ('@#WM%&H|*+~:INv^'), satin-aware solid opaque bark & upright
-//     barrel cones at macro zoom, and crisp ASCII cutouts on evergreen needle rosettes & male pollen cones.
-//   - Authentic Cedrus Architecture & Living Evergreen Lifecycle:
-//       * Sapling & Young: Graceful broadly conical-pyramidal Cedrus deodara spire with gently nodding
-//         apical leader and sweeping, softly drooping tiered branches.
-//       * Mature (~21m H, W/H ~ 0.78): Stately furrowed dark grey-brown trunk rising into sweeping
-//         cantilevered horizontal tabular tiers with genuine sky corridors between dark-undersided,
-//         sunlit-topped evergreen needle rosette shelves.
-//       * Ancient (~22m H, W/H ~ 1.06): Monumental flat-topped Cedar of Lebanon / Veteran Deodar crown
-//         with massive cantilevered horizontal boughs and broad architectural foliage tables.
-//   - Complete Living Evergreen Organs & Real Cedar Phenology:
-//       1. EVERGREEN glaucous blue-green / deep montane cedar needle rosettes (kind=1): NEVER drop!
-//          Spring bright mint-teal flush -> Summer rich deep cedar green with silvery-glaucous sheen ->
-//          Winter deep alpine evergreen catching thick snow pillows on the flat horizontal shelves!
-//       2. Upright cylindrical golden-ochre male pollen cones (kind=2): authentically rise straight UP
-//          along the upper needle shelves in early Autumn (and visible on Spring bloom check)!
-//       3. Upright barrel-shaped cedar cones (kind=3): sit straight UP atop upper horizontal boughs —
-//          powdery glaucous blue-green with mauve apex in Spring/Summer -> warm chestnut-brown woody
-//          horizontal-scaled barrels in Autumn/Winter!
+//     barrel cones at macro zoom, and crisp ASCII cutouts on cascading evergreen cedar needle shelves.
+//   - Authentic Montane Cedar Architecture & Living Evergreen Lifecycle (9035-9042.jpg):
+//       * Iconic Tiered Horizontal Shelves & Gracefully Drooping Pendulous Tips:
+//           - Sapling/Young: Crisp conical-pyramidal Deodar spire with low sweeping tiers & nodding leader.
+//           - Mature (~19-21m H, W/H ~ 0.54-0.62): Tall straight deeply furrowed dark grey-brown trunk,
+//             layered horizontal sweeping boughs with genuine sky windows between tiers, feathery
+//             cascading pendulous branchlet tips & gracefully nodding apical spire.
+//           - Ancient (~20-22m H, W/H ~ 0.78-0.90): Monumental cliffside veteran with massive buttressed
+//             furrowed trunk, gnarled weathered lower stubs, and broad flat-topped tabular boughs!
+//       * Complete Living Evergreen Organs & Real Conifer Phenology:
+//           1. EVERGREEN glaucous blue-green / alpine cedar needle shelves & star-burst rosettes (kind=1):
+//              NEVER drop in Winter! Spring fresh bright cedar-mint flush -> Summer deep alpine &
+//              silvery-glaucous green -> Autumn/Winter rich dark mountain cedar (catching plush snow
+//              pillows along every horizontal shelf in Snow weather!).
+//           2. Upright cylindrical golden-ochre male pollen cones rising from upper rosettes (kind=2).
+//           3. Iconic upright barrel-shaped cedar cones perched straight UP on top of upper horizontal
+//              boughs (kind=3): powdery glaucous-mauve in Spring/Summer -> warm chestnut-brown in Autumn/Winter!
 
 export type CedarAgeStage = 'sapling' | 'young' | 'mature' | 'ancient';
 export type CedarWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -39,10 +38,11 @@ export interface CedarGenome {
   trunkLeanZ: number;
   tierCount: number;
   boughsPerTier: number;
-  flatTopStrength: number;
   droopStrength: number;
+  gnarlStrength: number;
   foliageFullness: number;
   coneAbundance: number;
+  snagCount: number;
   windBiasX: number;
   windBiasZ: number;
 }
@@ -66,7 +66,7 @@ export interface CedarLabState {
 //   loc0: aPos   (vec3) -> x, y, z
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind(0=bark/twig, 1=evergreen needle rosette, 2=upright male pollen cone, 3=upright barrel cone),
+//   loc3: aAttr  (vec4) -> kind(0=bark/twig/snag, 1=evergreen cedar needle, 2=upright pollen cone, 3=upright barrel cone),
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const CEDAR_ASCII_STRIDE = 15;
@@ -124,18 +124,19 @@ export function createCedarGenome(seed: number, age: CedarAgeStage): CedarGenome
     return {
       seed, age,
       ageYears: Math.round(rRange(6, 12)),
-      trunkHeight: rRange(6.4, 7.6),
+      trunkHeight: rRange(7.4, 8.6),
       trunkRadius: rRange(0.10, 0.13),
-      crownBreakFrac: rRange(0.16, 0.22),
-      spreadScale: rRange(0.42, 0.50),
+      crownBreakFrac: rRange(0.14, 0.20),
+      spreadScale: rRange(0.46, 0.54),
       trunkLeanX: rRange(-0.03, 0.03),
       trunkLeanZ: rRange(-0.03, 0.03),
-      tierCount: 5,
-      boughsPerTier: 3,
-      flatTopStrength: 0.05,
-      droopStrength: 0.42,
-      foliageFullness: rRange(0.95, 1.07),
-      coneAbundance: rRange(0.28, 0.42),
+      tierCount: 7,
+      boughsPerTier: 4,
+      droopStrength: 0.44,
+      gnarlStrength: 0.12,
+      foliageFullness: rRange(0.96, 1.08),
+      coneAbundance: rRange(0.20, 0.36),
+      snagCount: 0,
       windBiasX: Math.cos(windAng) * windStr,
       windBiasZ: Math.sin(windAng) * windStr,
     };
@@ -143,60 +144,63 @@ export function createCedarGenome(seed: number, age: CedarAgeStage): CedarGenome
   if (age === 'young') {
     return {
       seed, age,
-      ageYears: Math.round(rRange(18, 35)),
-      trunkHeight: rRange(11.6, 13.4),
-      trunkRadius: rRange(0.21, 0.28),
-      crownBreakFrac: rRange(0.20, 0.27),
-      spreadScale: rRange(0.66, 0.76),
+      ageYears: Math.round(rRange(18, 34)),
+      trunkHeight: rRange(13.2, 14.8),
+      trunkRadius: rRange(0.20, 0.26),
+      crownBreakFrac: rRange(0.18, 0.24),
+      spreadScale: rRange(0.68, 0.78),
       trunkLeanX: rRange(-0.04, 0.04),
       trunkLeanZ: rRange(-0.04, 0.04),
-      tierCount: 6,
-      boughsPerTier: 3,
-      flatTopStrength: 0.20,
-      droopStrength: 0.36,
+      tierCount: 9,
+      boughsPerTier: 4,
+      droopStrength: 0.48,
+      gnarlStrength: 0.18,
       foliageFullness: rRange(0.98, 1.10),
-      coneAbundance: rRange(0.46, 0.62),
+      coneAbundance: rRange(0.44, 0.60),
+      snagCount: 2,
       windBiasX: Math.cos(windAng) * windStr,
       windBiasZ: Math.sin(windAng) * windStr,
     };
   }
   if (age === 'ancient') {
-    // Monumental Flat-Topped Cedar of Lebanon / Ancient Montane Veteran!
+    // Monumental flat-crowned veteran Himalayan / Lebanon Cedar (9037 & 9039.jpg!)
     return {
       seed, age,
-      ageYears: Math.round(rRange(160, 320)),
-      trunkHeight: rRange(16.8, 19.0),
+      ageYears: Math.round(rRange(150, 320)),
+      trunkHeight: rRange(17.6, 19.8),
       trunkRadius: rRange(0.62, 0.78),
-      crownBreakFrac: rRange(0.28, 0.36),
-      spreadScale: rRange(1.16, 1.32),
+      crownBreakFrac: rRange(0.26, 0.34),
+      spreadScale: rRange(1.06, 1.20),
       trunkLeanX: rRange(-0.06, 0.06),
       trunkLeanZ: rRange(-0.06, 0.06),
-      tierCount: 6,
-      boughsPerTier: 3,
-      flatTopStrength: 0.92,
-      droopStrength: 0.16,
+      tierCount: 9,
+      boughsPerTier: 5,
+      droopStrength: 0.32,
+      gnarlStrength: 0.56,
       foliageFullness: rRange(1.04, 1.16),
       coneAbundance: rRange(0.64, 0.80),
+      snagCount: 6,
       windBiasX: Math.cos(windAng) * windStr * 1.15,
       windBiasZ: Math.sin(windAng) * windStr * 1.15,
     };
   }
-  // Default: 'mature' — Stately Tiered Tabular Montane Cedar (Cedrus deodara / libani)
+  // Default: 'mature' — Tall stately Himalayan Deodar Cedar with horizontal layered shelves & drooping tips (9035, 9040, 9041, 9042.jpg!)
   return {
     seed, age,
-    ageYears: Math.round(rRange(65, 120)),
-    trunkHeight: rRange(16.4, 18.4),
-    trunkRadius: rRange(0.38, 0.48),
-    crownBreakFrac: rRange(0.24, 0.32),
-    spreadScale: rRange(0.88, 1.00),
-    trunkLeanX: rRange(-0.05, 0.05),
-    trunkLeanZ: rRange(-0.05, 0.05),
-    tierCount: 6,
-    boughsPerTier: 3,
-    flatTopStrength: 0.56,
-    droopStrength: 0.26,
+    ageYears: Math.round(rRange(60, 110)),
+    trunkHeight: rRange(18.2, 20.4),
+    trunkRadius: rRange(0.36, 0.46),
+    crownBreakFrac: rRange(0.20, 0.28),
+    spreadScale: rRange(0.86, 0.98),
+    trunkLeanX: rRange(-0.04, 0.04),
+    trunkLeanZ: rRange(-0.04, 0.04),
+    tierCount: 10,
+    boughsPerTier: 4,
+    droopStrength: 0.46,
+    gnarlStrength: 0.28,
     foliageFullness: rRange(1.02, 1.14),
-    coneAbundance: rRange(0.58, 0.74),
+    coneAbundance: rRange(0.56, 0.72),
+    snagCount: 4,
     windBiasX: Math.cos(windAng) * windStr,
     windBiasZ: Math.sin(windAng) * windStr,
   };
@@ -211,7 +215,7 @@ interface CedarShelfAnchor {
   dz: number;
   flex: number;
   isTerminal: boolean;
-  isUpperTier: boolean;
+  isUpperHalf: boolean;
   boughId: number;
 }
 
@@ -254,14 +258,14 @@ export function generatePureAsciiMontaneCedar(seed: number, age: CedarAgeStage):
   // ===========================================================================
   // 1. DEEPLY FURROWED DARK SILVERY-GREY / CINNAMON-UMBER MONTANE CEDAR BARK
   // ===========================================================================
-  const emitCedarWoodSpine = (nodes: SpineNode[], order: number, fluteCount: number) => {
+  const emitCedarWoodSpine = (nodes: SpineNode[], order: number, fluteCount: number, isDeadSnag = false) => {
     if (nodes.length < 2) return;
     branchCount++;
 
-    const stepL = order === 0 ? 0.044 : order === 1 ? 0.052 : order === 2 ? 0.060 : 0.068;
-    const ptSize = order === 0 ? 0.120 : order === 1 ? 0.094 : order === 2 ? 0.054 : 0.032;
-    const stepC = order === 0 ? 0.044 : order === 1 ? 0.052 : order === 2 ? 0.060 : 0.068;
-    const baseFlex = order === 0 ? 0.01 : order === 1 ? 0.08 : order === 2 ? 0.22 : 0.38;
+    const stepL = order === 0 ? 0.044 : order === 1 ? 0.054 : order === 2 ? 0.064 : 0.072;
+    const ptSize = order === 0 ? 0.122 : order === 1 ? 0.094 : order === 2 ? 0.052 : 0.030;
+    const stepC = order === 0 ? 0.044 : order === 1 ? 0.054 : order === 2 ? 0.064 : 0.072;
+    const baseFlex = order === 0 ? 0.01 : order === 1 ? 0.07 : order === 2 ? 0.20 : 0.38;
 
     for (let s = 0; s < nodes.length - 1; s++) {
       const a = nodes[s], b = nodes[s + 1];
@@ -282,7 +286,7 @@ export function generatePureAsciiMontaneCedar(seed: number, age: CedarAgeStage):
         const vCoord = mix(a.v, b.v, t);
         const fluteAmt = mix(a.fluteAmt, b.fluteAmt, t);
 
-        const circ = 2 * Math.PI * Math.max(rad, 0.015);
+        const circ = 2 * Math.PI * Math.max(rad, 0.014);
         const around = Math.max(order >= 3 ? 4 : 8, Math.min(48, Math.ceil(circ / stepC)));
         const ringPhase = (s * 17 + k) * 0.6180339887 * Math.PI * 2;
 
@@ -300,17 +304,22 @@ export function generatePureAsciiMontaneCedar(seed: number, age: CedarAgeStage):
           const nz = u[2] * ca + v[2] * sa;
 
           let localR = rad;
-          let r = 0.28, gr = 0.24, bCol = 0.20;
+          let r = 0.28, gr = 0.24, bCol = 0.19;
           let glyphId = 3;
-          let satinFlag = 0.64;
+          let satinFlag = 0.66;
 
-          if (order <= 1) {
+          if (isDeadSnag) {
+            const n = 0.86 + rng() * 0.18;
+            r = 0.24 * n; gr = 0.20 * n; bCol = 0.17 * n;
+            glyphId = 7;
+            satinFlag = 0.50;
+          } else if (order <= 1) {
             if (fluteCount > 0 && fluteAmt > 0.001) {
               const flute = Math.pow(Math.max(0, Math.cos(ang * fluteCount + Math.sin(jv * 0.5) * 0.4 + (g.seed & 0xff) * 0.25)), 1.6);
               localR += flute * fluteAmt;
             }
 
-            // Deeply furrowed dark grey-brown Montane Cedar bark with warm cinnamon-umber inner fissures!
+            // Deeply furrowed dark cinnamon-umber fissures -> rugged weathered grey-brown scaly ridges (montaneCedarBotanyLab.ts!)
             const w1 = Math.sin(jv * 1.5 + ang * 2.0) * 0.55 + Math.cos(jv * 2.8 - ang * 3.0) * 0.32;
             const vCrack = Math.abs(Math.sin(ang * 7.0 + w1)) * 0.74 + Math.abs(Math.cos(ang * 14.0 - w1 * 1.1)) * 0.26;
             const pIdx = Math.floor((ang * 7.0 + w1) / Math.PI);
@@ -318,20 +327,20 @@ export function generatePureAsciiMontaneCedar(seed: number, age: CedarAgeStage):
             const ridge = clamp(Math.min(vCrack, hCrack * 1.35) / 0.34, 0, 1);
 
             const n = 0.90 + rng() * 0.16;
-            localR *= (0.938 + 0.088 * ridge);
-            r = mix(0.068, 0.34, ridge) * n;
-            gr = mix(0.048, 0.30, ridge) * n;
-            bCol = mix(0.034, 0.26, ridge) * n;
+            localR *= (0.94 + 0.082 * ridge);
+            r = mix(0.065, 0.34, ridge) * n;
+            gr = mix(0.045, 0.30, ridge) * n;
+            bCol = mix(0.032, 0.26, ridge) * n;
             glyphId = ridge < 0.38 ? 7 : (ridge < 0.68 ? 1 : 3);
             satinFlag = mix(0.28, 0.66, ridge);
           } else {
-            // Warm umber-brown cedar branchlets
+            // Warm grey-umber woody cedar branchlets
             const n = 0.90 + rng() * 0.16;
-            r = (order === 3 ? 0.30 : 0.35) * n;
-            gr = (order === 3 ? 0.23 : 0.27) * n;
-            bCol = (order === 3 ? 0.16 : 0.19) * n;
+            r = (order === 3 ? 0.28 : 0.32) * n;
+            gr = (order === 3 ? 0.22 : 0.26) * n;
+            bCol = (order === 3 ? 0.16 : 0.20) * n;
             glyphId = Math.abs(dy) < 0.45 ? 10 : 3;
-            satinFlag = 0.72;
+            satinFlag = 0.70;
           }
 
           pushPt(jx + nx * localR, jy + ny * localR, jz + nz * localR,
@@ -345,153 +354,170 @@ export function generatePureAsciiMontaneCedar(seed: number, age: CedarAgeStage):
   // 2. EXACT APPROVED BOTANICAL ORGANS (montaneCedarBotanyLab.ts)
   // ===========================================================================
 
-  // 2A. Layered Tabular Montane Cedar Needle Rosette Spray!
-  //     (Flat, sweeping horizontal rosette plumes with deep shadowed undersides & silvery-blue-green tops!)
-  const emitCedarRosetteSpray = (
+  // 2A. Horizontal Layered Evergreen Cedar Needle Shelf & Drooping Feathery Tip Rosettes!
+  //     (9035, 9037, 9040, 9042.jpg — flat-tiered alpine green shelves with silvery-glaucous tips & drooping plumes!)
+  const emitCedarRosetteShelf = (
     ox: number, oy: number, oz: number,
+    outDx: number, outDy: number, outDz: number,
     cloudNx: number, cloudNy: number, cloudNz: number,
-    tuftRad: number,
+    shelfLen: number,
     flex: number,
     lightMix: number,
+    isDroopingTip: boolean,
     pSeed: number,
     variant: number
   ) => {
     const hueVar = rng();
-    const isGlaucousSheen = lightMix > 0.56 && hueVar > 0.46;
+    const isGlaucousSilver = lightMix > 0.56 && hueVar > 0.46;
     const needleGlyphs = [0, 1, 2, 3, 4, 5, 7, 12];
     const tipGlyphs = [8, 9, 12, 14, 15];
 
-    // 4 flattened star-burst needle rosette fans (12 pts) forming a crisp horizontal cedar shelf!
-    for (let sp = 0; sp < 4; sp++) {
-      const ang = sp * 1.5708 + rng() * 0.85;
-      // Wider, flatter rosette fan angle (10°-48°) -> iconic Cedrus horizontal layered needle shelves!
-      const pitch = rRange(0.16, 0.82);
-      const [sdx, sdy, sdz] = normalize3(Math.cos(ang) * Math.cos(pitch), Math.sin(pitch), Math.sin(ang) * Math.cos(pitch));
+    const [fx, fy, fz] = normalize3(outDx, isDroopingTip ? (outDy - 0.35 * g.droopStrength) : (outDy * 0.35), outDz);
+    const frame = tangentFrame(fx, fy, fz);
 
-      // Upward-biased per-rosette normal (prevents any 50/50 split lighting!)
+    // 4 feathery star-burst needle rosette fans forming a crisp horizontal-to-cascading cedar spray (12 pts)!
+    for (let sp = 0; sp < 4; sp++) {
+      const ang = (sp - 1.5) * 0.78 + (rng() - 0.5) * 0.35;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const droopY = isDroopingTip ? (-0.28 - sp * 0.08) * g.droopStrength : rRange(-0.08, 0.22);
+      const [sdx, sdy, sdz] = normalize3(
+        fx * ca + frame.u[0] * sa * 0.85,
+        fy * 0.5 + droopY,
+        fz * ca + frame.u[2] * sa * 0.85
+      );
+
+      // Local upward-biased normal (prevents harsh 50/50 cylinder seam!)
       const [lnx, lny, lnz] = normalize3(
-        sdx * 0.38 + cloudNx * 0.32 + (rng() - 0.5) * 0.26,
-        Math.max(0.24, sdy * 0.38 + cloudNy * 0.42 + 0.36),
-        sdz * 0.38 + cloudNz * 0.32 + (rng() - 0.5) * 0.26
+        sdx * 0.38 + cloudNx * 0.34 + (rng() - 0.5) * 0.26,
+        Math.max(0.24, sdy * 0.30 + cloudNy * 0.42 + 0.38),
+        sdz * 0.38 + cloudNz * 0.34 + (rng() - 0.5) * 0.26
       );
 
       for (let m = 0; m < 3; m++) {
         const tm = (m + 0.35) / 3.0;
-        const px = ox + sdx * (tm * tuftRad);
-        const py = oy + sdy * (tm * tuftRad * 0.58);
-        const pz = oz + sdz * (tm * tuftRad);
+        const tipSag = isDroopingTip ? -tm * tm * shelfLen * 0.36 * g.droopStrength : 0.0;
+        const px = ox + sdx * (tm * shelfLen);
+        const py = oy + sdy * (tm * shelfLen * 0.75) + tipSag;
+        const pz = oz + sdz * (tm * shelfLen);
 
-        // Steep 3D shelf contrast: deep shadowed flat cedar shelf underside -> rich montane blue-green top!
-        const shadeT = clamp(Math.pow(lightMix, 1.50) * (0.66 + 0.34 * tm), 0, 1);
+        // Rich 3D alpine cedar contrast: deep shadowed under-shelf -> sunlit mountain cedar & cool glaucous blue-green tips!
+        const shadeT = clamp(Math.pow(lightMix, 1.48) * (0.68 + 0.32 * tm), 0, 1);
         let lr: number, lg: number, lb: number;
-        if (isGlaucousSheen) {
-          // Subtle waxy silvery-blue-green Cedrus glaucous sheen (rich alpine tone, NOT pastel cyan!)
-          lr = mix(0.022, 0.125, shadeT) * (0.88 + hueVar * 0.22);
-          lg = mix(0.072, 0.285, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.052, 0.205, shadeT) * (0.88 + hueVar * 0.22);
+        if (isGlaucousSilver) {
+          // Classic silvery blue-green Cedrus deodara glaucous needle sheen (9042.jpg!)
+          lr = mix(0.024, 0.132, shadeT) * (0.88 + hueVar * 0.22);
+          lg = mix(0.072, 0.295, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.048, 0.225, shadeT) * (0.88 + hueVar * 0.22);
         } else {
-          // Deep, lush Montane Cedar evergreen green
-          lr = mix(0.008, 0.082, shadeT) * (0.86 + hueVar * 0.24);
-          lg = mix(0.036, 0.240, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.020, 0.122, shadeT) * (0.86 + hueVar * 0.24);
+          // Deep lush Himalayan Deodar evergreen (9035, 9040, 9041.jpg!)
+          lr = mix(0.008, 0.098, shadeT) * (0.86 + hueVar * 0.24);
+          lg = mix(0.036, 0.265, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.016, 0.115, shadeT) * (0.86 + hueVar * 0.24);
         }
 
         const glyphId = (m === 2)
           ? tipGlyphs[Math.floor(rng() * tipGlyphs.length)]
           : needleGlyphs[Math.floor(rng() * needleGlyphs.length)];
-        const ptSize = (m === 1 ? 0.146 : 0.120) * rRange(0.84, 1.18);
+        const ptSize = (m === 1 ? 0.144 : 0.118) * rRange(0.84, 1.18);
         pushPt(px, py, pz, lnx, lny, lnz, lr, lg, lb, 1, glyphId, ptSize, flex, pSeed, variant);
       }
     }
   };
 
-  // 2B. Upright Cylindrical Golden-Ochre Male Cedar Pollen Cones rising straight UP off shelves (kind = 2)!
+  // 2B. Upright Cylindrical Golden-Ochre Male Pollen Cones rising from upper rosettes (kind = 2)
   const emitTreeCedarPollen = (sh: CedarShelfAnchor) => {
     const pSeed = rng();
-    const nCones = rng() < 0.55 ? 2 : 1;
+    const nCones = rng() < 0.55 ? 3 : 2;
     for (let c = 0; c < nCones; c++) {
-      const ang = c * 3.0 + rng() * 1.2;
-      const cx0 = sh.x + Math.cos(ang) * 0.14;
-      const cy0 = sh.y + 0.18;
-      const cz0 = sh.z + Math.sin(ang) * 0.14;
-      for (let k = 0; k < 4; k++) {
-        const t = k / 3;
-        pushPt(cx0, cy0 + t * 0.20, cz0, Math.cos(ang) * 0.35, 0.85, Math.sin(ang) * 0.35,
-          0.86, 0.72, 0.20, 2, k === 3 ? 4 : 3, 0.064, sh.flex, pSeed, 0.84);
+      const ang = (c / nCones) * Math.PI * 2 + rng() * 0.8;
+      const bx = sh.x + Math.cos(ang) * 0.10;
+      const by = sh.y + 0.14;
+      const bz = sh.z + Math.sin(ang) * 0.10;
+      for (let k = 0; k < 3; k++) {
+        const t = k / 2;
+        pushPt(bx, by + t * 0.20, bz, Math.cos(ang) * 0.4, 0.8, Math.sin(ang) * 0.4,
+          0.86, 0.72, 0.22, 2, 4, 0.056, sh.flex, pSeed, 0.84);
       }
     }
   };
 
-  // 2C. Iconic Upright Barrel-Shaped Cedar Cones sitting straight UP on upper horizontal boughs (kind = 3)!
+  // 2C. Iconic Upright Barrel-Shaped Cedar Cones perched STRAIGHT UP on top of upper boughs! (kind = 3)
   const emitTreeBarrelCones = (sh: CedarShelfAnchor) => {
     const pSeed = rng();
-    const nCones = rng() < 0.50 ? 2 : 1;
+    const nCones = rng() < 0.45 ? 2 : 1;
     for (let c = 0; c < nCones; c++) {
-      const ang = c * 2.8 + rng() * 1.1;
-      const cx = sh.x + Math.cos(ang) * 0.12;
+      const ang = c * 3.1 + rng() * 0.9;
+      const cx = sh.x + Math.cos(ang) * 0.10;
       const cy = sh.y + 0.16;
-      const cz = sh.z + Math.sin(ang) * 0.12;
-      // 7 dense barrel-profile points per upright cone sitting proudly atop the upper needle shelf!
+      const cz = sh.z + Math.sin(ang) * 0.10;
+      // 7 sculpted points forming an upright stout barrel sitting straight UP on top of the horizontal branch!
       for (let k = 0; k < 7; k++) {
-        const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 7));
-        const th = k * 2.39996;
-        const sx = Math.sin(phi) * Math.cos(th);
-        const sy = Math.cos(phi);
-        const sz = Math.sin(phi) * Math.sin(th);
-        const [nx, ny, nz] = normalize3(sx, sy + 0.30, sz);
-        pushPt(cx + sx * 0.048, cy + 0.075 + sy * 0.072, cz + sz * 0.048,
-          nx, ny, nz, 0.46, 0.32, 0.20, 3, 3, 0.068,
-          clamp(sh.flex + 0.06, 0.12, 1.0), pSeed, 0.80);
+        const t = (k + 0.5) / 7;
+        const a = k * 2.39996;
+        const r = Math.sin(t * Math.PI) * 0.044;
+        const nx = Math.cos(a), ny = (t - 0.45) * 0.6, nz = Math.sin(a);
+        const [unx, uny, unz] = normalize3(nx, ny, nz);
+        pushPt(cx + nx * r, cy + t * 0.16, cz + nz * r,
+          unx, uny, unz, 0.46, 0.32, 0.20, 3, 3, 0.064,
+          clamp(sh.flex + 0.06, 0.12, 0.90), pSeed, 0.78);
       }
     }
   };
 
-  // --- 3. Massive Grounded Montane Root Buttresses ---
+  // --- 3. Grounded Rugged Montane Root Buttresses ---
   const rootCount = g.age === 'sapling' ? 4 : g.age === 'ancient' ? 8 : 5;
   for (let r = 0; r < rootCount; r++) {
-    const baseAng = (r / rootCount) * Math.PI * 2 + rRange(-0.24, 0.24);
-    const rootLen = g.trunkRadius * rRange(2.5, 3.8);
-    const startY = g.trunkRadius * rRange(1.1, 1.6);
-    const startR = g.trunkRadius * rRange(0.45, 0.60);
+    const baseAng = (r / rootCount) * Math.PI * 2 + rRange(-0.26, 0.26);
+    const rootLen = g.trunkRadius * rRange(2.4, 3.6);
+    const startY = g.trunkRadius * rRange(1.0, 1.5);
+    const startR = g.trunkRadius * rRange(0.44, 0.58);
     const nodes: SpineNode[] = [{ x: 0, y: startY + 0.14, z: 0, r: startR * 0.90, flex: 0, v: 0, fluteAmt: 0 }];
-    let px = Math.cos(baseAng) * g.trunkRadius * 0.34;
-    let pz = Math.sin(baseAng) * g.trunkRadius * 0.34;
+    let px = Math.cos(baseAng) * g.trunkRadius * 0.32;
+    let pz = Math.sin(baseAng) * g.trunkRadius * 0.32;
     let ang = baseAng;
     for (let s = 1; s <= 4; s++) {
       const t = s / 4;
-      ang += rRange(-0.18, 0.18);
+      ang += rRange(-0.20, 0.20);
       px += Math.cos(ang) * (rootLen / 4);
       pz += Math.sin(ang) * (rootLen / 4);
-      nodes.push({ x: px, y: startY * Math.pow(1.0 - t, 2.2) - 0.12 * t, z: pz, r: Math.max(0.040, startR * (1.0 - t * 0.84)), flex: 0, v: t * 1.9, fluteAmt: 0 });
+      nodes.push({ x: px, y: startY * Math.pow(1.0 - t, 2.2) - 0.12 * t, z: pz, r: Math.max(0.036, startR * (1.0 - t * 0.84)), flex: 0, v: t * 1.8, fluteAmt: 0 });
     }
     emitCedarWoodSpine(nodes, 0, 0);
   }
 
-  // --- 4. Strong Straight Monopodial Montane Cedar Trunk (gently nodding apex on young, massive bole on ancient!) ---
+  // --- 4. Straight Towering Central Montane Cedar Trunk (with Gracefully Nodding Leader Tip!) ---
   const trunkNodes: SpineNode[] = [];
-  const trunkSteps = 18;
+  const trunkSteps = 20;
   let tx = 0, ty = -0.14, tz = 0;
   let [tdx, tdy, tdz] = normalize3(g.trunkLeanX, 1.0, g.trunkLeanZ);
-  const trunkStepLen = (g.trunkHeight + 0.14) / trunkSteps;
   const nodAng = rRange(0, Math.PI * 2);
+  const trunkStepLen = (g.trunkHeight + 0.14) / trunkSteps;
 
   for (let i = 0; i <= trunkSteps; i++) {
     const t = i / trunkSteps;
-    const flare = 1.0 + 0.48 * Math.pow(1.0 - t, 2.5);
-    const topTaper = mix(1.0, g.age === 'ancient' ? 0.24 : 0.10, Math.pow(t, 1.12));
+    const flare = 1.0 + 0.48 * Math.pow(1.0 - t, 2.6);
+    // Clean straight spire taper on Sapling/Young/Mature, heavier tabular top on Ancient!
+    const topTaper = g.age === 'ancient'
+      ? mix(1.0, 0.28, Math.pow(t, 1.10))
+      : mix(1.0, 0.08, Math.pow(t, 1.02));
     trunkNodes.push({
       x: tx, y: ty, z: tz,
-      r: Math.max(0.032, g.trunkRadius * flare * topTaper),
-      flex: t * 0.12,
+      r: Math.max(0.024, g.trunkRadius * flare * topTaper),
+      flex: t * 0.14,
       v: ty,
-      fluteAmt: g.trunkRadius * 0.24 * Math.pow(1.0 - t, 1.6),
+      fluteAmt: g.trunkRadius * 0.26 * Math.pow(1.0 - t, 1.6),
     });
     if (i < trunkSteps) {
-      // Signature graceful nodding Cedrus deodara leader tip on Sapling & Young!
-      const nodPush = (g.age === 'sapling' || g.age === 'young') && t > 0.82 ? (t - 0.82) * 1.6 : 0.0;
-      tdx += rRange(-0.022, 0.022) + Math.cos(nodAng) * nodPush * 0.18;
-      tdz += rRange(-0.022, 0.022) + Math.sin(nodAng) * nodPush * 0.18;
-      [tdx, tdy, tdz] = normalize3(tdx, Math.max(0.86, tdy - nodPush * 0.12), tdz);
+      const wiggle = g.age === 'ancient' ? 0.042 : 0.016;
+      tdx += rRange(-wiggle, wiggle);
+      tdz += rRange(-wiggle, wiggle);
+      // Iconic Deodar Cedar nodding/gracefully curved apical leader at top 12% (9035, 9041.jpg!)
+      if (g.age !== 'ancient' && t > 0.86) {
+        const nodAmt = (t - 0.86) / 0.14 * 0.28;
+        tdx += Math.cos(nodAng) * nodAmt;
+        tdz += Math.sin(nodAng) * nodAmt;
+      }
+      [tdx, tdy, tdz] = normalize3(tdx, Math.max(0.84, tdy), tdz);
       tx += tdx * trunkStepLen;
       ty += tdy * trunkStepLen;
       tz += tdz * trunkStepLen;
@@ -499,19 +525,38 @@ export function generatePureAsciiMontaneCedar(seed: number, age: CedarAgeStage):
   }
   emitCedarWoodSpine(trunkNodes, 0, rootCount);
 
-  // --- 5. Iconic Layered Horizontal Tabular Montane Cedar Branching Skeleton ---
-  const maxOrder = 3;
+  // Short gnarled dark weathered lower stubs (authentic mature/ancient Deodar detail, 9037.jpg!)
+  for (let sn = 0; sn < g.snagCount; sn++) {
+    const hFrac = mix(g.crownBreakFrac * 0.45, g.crownBreakFrac * 0.96, (sn + 0.5) / Math.max(1, g.snagCount));
+    const nPos = hFrac * trunkSteps;
+    const n0 = Math.min(trunkSteps - 1, Math.floor(nPos));
+    const nf = nPos - n0;
+    const bx = mix(trunkNodes[n0].x, trunkNodes[n0 + 1].x, nf);
+    const by = mix(trunkNodes[n0].y, trunkNodes[n0 + 1].y, nf);
+    const bz = mix(trunkNodes[n0].z, trunkNodes[n0 + 1].z, nf);
+    const ang = sn * 2.39996 + rRange(0, 1.2);
+    const sLen = rRange(0.45, 1.05) * g.spreadScale;
+    const snagNodes: SpineNode[] = [
+      { x: bx - Math.cos(ang) * 0.08, y: by + 0.04, z: bz - Math.sin(ang) * 0.08, r: g.trunkRadius * 0.22, flex: 0.02, v: 0, fluteAmt: 0 },
+      { x: bx + Math.cos(ang) * sLen * 0.5, y: by - 0.06, z: bz + Math.sin(ang) * sLen * 0.5, r: g.trunkRadius * 0.13, flex: 0.05, v: 0.5, fluteAmt: 0 },
+      { x: bx + Math.cos(ang) * sLen, y: by - 0.16, z: bz + Math.sin(ang) * sLen, r: 0.020, flex: 0.08, v: 1.0, fluteAmt: 0 },
+    ];
+    emitCedarWoodSpine(snagNodes, 2, 0, true);
+  }
+
+  // --- 5. Iconic Horizontal Tiered Montane Cedar Boughs with Cascading Pendulous Tips! ---
+  const maxOrder = 2;
 
   const growCedarBough = (
     sx: number, sy: number, sz: number,
     dx: number, dy: number, dz: number,
     length: number, radius: number,
     order: number, flexStart: number,
-    isUpperTier: boolean, embedDist: number, boughId: number
+    isUpperHalf: boolean, embedDist: number, boughId: number
   ) => {
-    const segs = order === 1 ? 6 : order === 2 ? 5 : 4;
+    const segs = order === 1 ? 6 : 4;
     const segLen = length / segs;
-    const flexEnd = clamp(flexStart + (order === 1 ? 0.14 : order === 2 ? 0.24 : 0.36), 0, 0.88);
+    const flexEnd = clamp(flexStart + (order === 1 ? 0.16 : 0.34), 0, 0.90);
 
     const nodes: SpineNode[] = [];
     let cx = sx, cy = sy, cz = sz;
@@ -523,111 +568,97 @@ export function generatePureAsciiMontaneCedar(seed: number, age: CedarAgeStage):
 
     for (let s = 1; s <= segs; s++) {
       const t = s / segs;
-      // Iconic Cedrus sweeping horizontal shelf curve: gentle graceful dip mid-span, leveling flat at the tip!
-      const sinCurve = Math.sin(t * Math.PI * 1.4 + boughId * 1.7) * 0.10;
-      const cosCurve = Math.cos(t * Math.PI * 1.3 + boughId * 1.1) * 0.10;
-      const droopDip = -g.droopStrength * (t < 0.65 ? 0.16 : -0.10);
-      cdy = mix(cdy, droopDip + (isUpperTier ? 0.04 : -0.02), 0.34) + (rng() - 0.5) * 0.07;
-      cdx += sinCurve * (order === 1 ? 0.65 : 0.90) + (rng() - 0.5) * 0.12 + g.windBiasX * 0.04;
-      cdz += cosCurve * (order === 1 ? 0.65 : 0.90) + (rng() - 0.5) * 0.12 + g.windBiasZ * 0.04;
-      [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.32, 0.58), cdz);
+      const gn = g.gnarlStrength;
+      const sinCurve = Math.sin(t * Math.PI * 1.4 + boughId * 1.7) * (0.08 + 0.14 * gn);
+      const cosCurve = Math.cos(t * Math.PI * 1.3 + boughId * 1.1) * (0.08 + 0.12 * gn);
+      // Iconic Deodar sweep: horizontal shelf mid-span, gracefully drooping downward at the outer feathery tips!
+      if (order === 1) {
+        cdy += (t < 0.55 ? -0.02 : -0.14 * g.droopStrength) + (rng() - 0.5) * (0.06 + 0.06 * gn);
+      } else {
+        cdy += (-0.16 * g.droopStrength) + (rng() - 0.5) * 0.08;
+      }
+      cdx += sinCurve + (rng() - 0.5) * (0.10 + 0.10 * gn) + g.windBiasX * 0.03;
+      cdz += cosCurve + (rng() - 0.5) * (0.10 + 0.10 * gn) + g.windBiasZ * 0.03;
+      [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.45, 0.42), cdz);
 
       cx += cdx * segLen;
-      cy = Math.max(g.age === 'sapling' ? 1.1 : 2.1, cy + cdy * segLen);
+      cy = Math.max(g.age === 'sapling' ? 0.65 : 1.35, cy + cdy * segLen);
       cz += cdz * segLen;
       vDist += segLen * 0.85;
 
-      const taperPow = order === 1 ? 1.18 : 1.34;
-      const minR = order === 1 ? 0.026 : order === 2 ? 0.012 : 0.007;
-      const rCur = Math.max(minR, radius * Math.pow(1.0 - t * 0.68, taperPow));
+      const taperPow = order === 1 ? 1.18 : 1.32;
+      const minR = order === 1 ? 0.022 : 0.008;
+      const rCur = Math.max(minR, radius * Math.pow(1.0 - t * 0.72, taperPow));
       const fCur = mix(flexStart, flexEnd, t);
       nodes.push({ x: cx, y: cy, z: cz, r: rCur, flex: fCur, v: vDist, fluteAmt: 0 });
 
-      // Wide planar lateral sub-branchlets fanning horizontally to create flat architectural cedar shelves!
-      if (order === 1 && (s === 2 || s === 4 || s === 5)) {
-        const side = (s % 2 === 0) ? 1 : -1;
-        const [latX, , latZ] = normalize3(-cdz * side, 0, cdx * side);
-        const [bdx, bdy, bdz] = normalize3(
-          cdx * 0.54 + latX * rRange(0.62, 0.88),
-          cdy * 0.30 + rRange(-0.04, 0.08),
-          cdz * 0.54 + latZ * rRange(0.62, 0.88)
-        );
-        growCedarBough(cx, cy, cz, bdx, bdy, bdz, length * rRange(0.46, 0.62), Math.max(0.016, rCur * rRange(0.48, 0.62)), 2, fCur, isUpperTier, rCur * 0.65, boughId);
-      } else if (order === 2 && (s === 2 || s === 4)) {
-        const side = (s === 2) ? 1 : -1;
-        const [latX, , latZ] = normalize3(-cdz * side, 0, cdx * side);
-        const [bdx, bdy, bdz] = normalize3(
-          cdx * 0.56 + latX * rRange(0.56, 0.84),
-          cdy * 0.25 + rRange(-0.04, 0.08),
-          cdz * 0.56 + latZ * rRange(0.56, 0.84)
-        );
-        growCedarBough(cx, cy, cz, bdx, bdy, bdz, length * rRange(0.42, 0.56), Math.max(0.009, rCur * rRange(0.46, 0.60)), 3, fCur, isUpperTier, rCur * 0.52, boughId);
+      // Flat horizontal lateral herringbone branchlets fanning out to both sides of every primary cedar bough!
+      if (order === 1 && s >= 2 && s <= segs - 1) {
+        for (const side of [-1, 1]) {
+          if (s === 2 && rng() < 0.25) continue;
+          const [latX, , latZ] = normalize3(-cdz * side, 0, cdx * side);
+          const [bdx, bdy, bdz] = normalize3(
+            cdx * 0.58 + latX * rRange(0.62, 0.88),
+            cdy * 0.35 + rRange(-0.08, 0.06),
+            cdz * 0.58 + latZ * rRange(0.62, 0.88)
+          );
+          const latLen = length * mix(0.46, 0.28, t) * rRange(0.84, 1.16);
+          growCedarBough(cx, cy, cz, bdx, bdy, bdz, latLen, Math.max(0.012, rCur * 0.52), 2, fCur, isUpperHalf, rCur * 0.58, boughId);
+        }
       }
 
-      if ((order === maxOrder && s >= 1) || (order === maxOrder - 1 && s >= 3)) {
-        anchors.push({ x: cx, y: cy, z: cz, dx: cdx, dy: cdy, dz: cdz, flex: fCur, isTerminal: s === segs, isUpperTier, boughId });
+      if ((order === 2 && s >= 1) || (order === 1 && s >= 3)) {
+        anchors.push({ x: cx, y: cy, z: cz, dx: cdx, dy: cdy, dz: cdz, flex: fCur, isTerminal: s === segs, isUpperHalf, boughId });
       }
     }
 
     emitCedarWoodSpine(nodes, order, 0);
-
-    if (order < maxOrder) {
-      for (const side of [-1, 1]) {
-        const spreadAng = side * rRange(0.38, 0.62) + rRange(-0.08, 0.08);
-        const ca = Math.cos(spreadAng), sa = Math.sin(spreadAng);
-        const rotX = cdx * ca - cdz * sa;
-        const rotZ = cdx * sa + cdz * ca;
-        const [fdx, fdy, fdz] = normalize3(rotX, clamp(cdy * 0.55 + rRange(-0.04, 0.10), -0.20, 0.45), rotZ);
-        growCedarBough(cx, cy, cz, fdx, fdy, fdz, length * rRange(0.48, 0.62), Math.max(0.011, radius * 0.44), order + 1, flexEnd, isUpperTier, radius * 0.52, boughId);
-      }
-    }
   };
 
-  // Spawn distinct HORIZONTAL TIERED WHORLS with real open sky corridors between tiers!
+  // Spawn distinct horizontal tiered whorls stepping cleanly up the trunk with sky windows between tiers (9035, 9036, 9040.jpg!)
   const azBase = rRange(0, Math.PI * 2);
   let nextBoughId = 0;
   for (let tier = 0; tier < g.tierCount; tier++) {
     const tFrac = tier / Math.max(1, g.tierCount - 1);
-    const tierHFrac = mix(g.crownBreakFrac, 0.94, tFrac);
-    const isUpper = tFrac >= 0.48;
+    const hFrac = mix(g.crownBreakFrac, g.age === 'ancient' ? 0.94 : 0.92, tFrac);
+    const nPos = hFrac * trunkSteps;
+    const n0 = Math.min(trunkSteps - 1, Math.floor(nPos));
+    const nf = nPos - n0;
+    const bx = mix(trunkNodes[n0].x, trunkNodes[n0 + 1].x, nf);
+    const by = mix(trunkNodes[n0].y, trunkNodes[n0 + 1].y, nf);
+    const bz = mix(trunkNodes[n0].z, trunkNodes[n0 + 1].z, nf);
+    const bR = mix(trunkNodes[n0].r, trunkNodes[n0 + 1].r, nf);
 
-    // Classic pyramidal Deodar envelope on young -> broad cantilevered flat-topped Cedar of Lebanon tables on ancient!
-    const pyraEnv = mix(1.16, 0.30, Math.pow(tFrac, 0.90));
-    const flatEnv = mix(1.06, 0.86, Math.pow(tFrac, 1.30));
-    const tierEnv = mix(pyraEnv, flatEnv, g.flatTopStrength);
+    const boughsInThisTier = (tFrac > 0.78 && g.age !== 'ancient') ? 3 : g.boughsPerTier;
+    const tierAzOffset = azBase + tier * 1.18;
 
-    for (let k = 0; k < g.boughsPerTier; k++) {
-      const hFrac = clamp(tierHFrac + rRange(-0.025, 0.025), g.crownBreakFrac, 0.97);
-      const nPos = hFrac * trunkSteps;
-      const n0 = Math.min(trunkSteps - 1, Math.floor(nPos));
-      const nf = nPos - n0;
-      const bx = mix(trunkNodes[n0].x, trunkNodes[n0 + 1].x, nf);
-      const by = mix(trunkNodes[n0].y, trunkNodes[n0 + 1].y, nf);
-      const bz = mix(trunkNodes[n0].z, trunkNodes[n0 + 1].z, nf);
-      const bR = mix(trunkNodes[n0].r, trunkNodes[n0 + 1].r, nf);
-
-      const az = azBase + tier * 1.12 + (k / g.boughsPerTier) * Math.PI * 2 + rRange(-0.24, 0.24);
-      // Nearly horizontal tabular bough pitch (-6° to +18°)!
-      const pitch = mix(-0.08, 0.28, tFrac) + rRange(-0.06, 0.06);
-      const len = rRange(3.8, 4.8) * g.spreadScale * tierEnv * rRange(0.84, 1.16);
-      growCedarBough(bx, by, bz, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
-        len, Math.max(0.030, bR * rRange(0.46, 0.64)), 1, 0.05 + tFrac * 0.08, isUpper, bR * 0.72, nextBoughId++);
+    for (let bi = 0; bi < boughsInThisTier; bi++) {
+      const az = tierAzOffset + (bi / boughsInThisTier) * Math.PI * 2 + rRange(-0.22, 0.22);
+      // Lower tiers sweep slightly downward/flat (-6° to +4°), upper tiers lift gently (+8° to +22°)!
+      const pitch = mix(-0.08, g.age === 'ancient' ? 0.24 : 0.36, Math.pow(tFrac, 1.15)) + rRange(-0.06, 0.06);
+      // Pyramidal Deodar envelope on Sapling/Young/Mature -> Broad flat-topped tabular crown on Ancient (9039.jpg)!
+      const pyrEnv = g.age === 'ancient'
+        ? mix(0.88, 0.72, Math.pow(tFrac, 1.15)) * rRange(0.84, 1.18)
+        : mix(1.08, 0.18, Math.pow(tFrac, 0.94)) * rRange(0.88, 1.14);
+      const len = rRange(4.8, 5.8) * g.spreadScale * pyrEnv;
+      const tierY = by + rRange(-0.18, 0.18);
+      growCedarBough(bx, tierY, bz, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
+        len, Math.max(0.024, bR * rRange(0.42, 0.58)), 1, 0.04 + tFrac * 0.10, tFrac > 0.48, bR * 0.70, nextBoughId++);
     }
   }
 
-  // Crown cap: nodding pointed Deodar spire on Sapling/Young, broad flat-topped horizontal table on Mature/Ancient!
+  // Graceful nodding apical plume or flat ancient tabular crown cap!
   const topN = trunkNodes[trunkNodes.length - 1];
-  const capCount = g.age === 'ancient' ? 4 : 3;
-  for (let i = 0; i < capCount; i++) {
-    const az = azBase + (i / capCount) * Math.PI * 2 + rRange(-0.28, 0.28);
-    const pitch = mix(0.68, 0.22, g.flatTopStrength) + rRange(-0.06, 0.08);
-    const len = rRange(2.2, 3.4) * g.spreadScale * mix(0.55, 1.05, g.flatTopStrength);
+  const topCount = g.age === 'ancient' ? 5 : 4;
+  for (let i = 0; i < topCount; i++) {
+    const az = azBase + (i / topCount) * Math.PI * 2 + rRange(-0.25, 0.25);
+    const pitch = g.age === 'ancient' ? rRange(0.24, 0.55) : rRange(0.20, 0.65);
+    const len = (g.age === 'ancient' ? rRange(3.2, 4.4) : rRange(1.0, 1.6)) * g.spreadScale;
     growCedarBough(topN.x, topN.y, topN.z, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
-      len, Math.max(0.024, topN.r * 0.70), 1, 0.14, true, topN.r * 0.72, nextBoughId++);
+      len, Math.max(0.020, topN.r * 0.68), 1, 0.14, true, topN.r * 0.65, nextBoughId++);
   }
-  // Central crown-cap tuft closing the apex hub cleanly from Canopy Top view!
-  growCedarBough(topN.x, topN.y, topN.z, Math.cos(nodAng) * 0.18, 0.98, Math.sin(nodAng) * 0.18,
-    rRange(1.4, 2.2) * g.spreadScale * mix(0.95, 0.65, g.flatTopStrength), Math.max(0.022, topN.r * 0.58), 2, 0.18, true, topN.r * 0.60, nextBoughId - 1);
+  // Ensure apex spire tip itself carries lush rosettes
+  anchors.push({ x: topN.x, y: topN.y + 0.18, z: topN.z, dx: Math.cos(nodAng) * 0.35, dy: 0.90, dz: Math.sin(nodAng) * 0.35, flex: 0.24, isTerminal: true, isUpperHalf: true, boughId: nextBoughId - 1 });
 
   // --- 6. Per-Bough Cloud Centers + Global Crown Center ---
   let sumX = 0, sumY = 0, sumZ = 0;
@@ -649,13 +680,13 @@ export function generatePureAsciiMontaneCedar(seed: number, age: CedarAgeStage):
   const crownCz = sumZ / aCount;
   let maxCrownDist = 1.0;
   for (const a of anchors) {
-    const d = Math.hypot(a.x - crownCx, (a.y - crownCy) * 0.78, a.z - crownCz);
+    const d = Math.hypot(a.x - crownCx, (a.y - crownCy) * 0.52, a.z - crownCz);
     if (d > maxCrownDist) maxCrownDist = d;
   }
 
-  // --- 7. Populate Flat Layered Tabular Needle Rosette Shelves + Upright Barrel Cones + Male Pollen Cones ---
+  // --- 7. Populate Horizontal Layered Evergreen Cedar Needle Shelves + Upright Barrel Cones + Pollen Cones ---
   const targetNeedlePts = Math.round(
-    (g.age === 'sapling' ? 76000 : g.age === 'young' ? 148000 : g.age === 'ancient' ? 256000 : 202000) *
+    (g.age === 'sapling' ? 84000 : g.age === 'young' ? 162000 : g.age === 'ancient' ? 275000 : 216000) *
     g.foliageFullness
   );
   const spraysPerAnchor = Math.max(5, Math.min(20, Math.round(targetNeedlePts / (aCount * 12))));
@@ -670,34 +701,39 @@ export function generatePureAsciiMontaneCedar(seed: number, age: CedarAgeStage):
 
     for (let f = 0; f < spraysPerAnchor; f++) {
       const ang = f * goldenAng + rng() * 0.55;
-      // Wide, crisp horizontal tabular cedar shelf scatter (flat shadowed underside + gently domed sunlit top!)
-      const distR = rRange(0.04, g.age === 'sapling' ? 0.44 : 0.78);
-      const shelfH = (1.0 - Math.pow(distR / 0.88, 1.7)) * rRange(0.20, 0.52) - 0.06;
+      // Flat wide horizontal shelf scatter (thin vertically, wide horizontally -> crisp layered Deodar shelves!)
+      const distR = rRange(0.04, g.age === 'sapling' ? 0.36 : 0.62);
+      const shelfH = (1.0 - Math.pow(distR / 0.72, 1.8)) * rRange(0.10, 0.34) - 0.08;
       const tipFwd = sh.isTerminal ? rRange(0.0, 0.32) : rRange(-0.10, 0.14);
       const ox = sh.x + sh.dx * tipFwd + Math.cos(ang) * distR;
       const oy = sh.y + sh.dy * tipFwd + shelfH;
       const oz = sh.z + sh.dz * tipFwd + Math.sin(ang) * distR;
 
+      const outDx = sh.dx * 0.65 + Math.cos(ang) * 0.45;
+      const outDy = sh.dy * 0.5;
+      const outDz = sh.dz * 0.65 + Math.sin(ang) * 0.45;
+
       const [cNx, cNy, cNz] = normalize3(
-        (ox - crownCx) / (maxCrownDist + 0.1) * 0.34 + (ox - bCx) * 0.66,
-        (oy - bCy) * 0.90 + 0.52,
-        (oz - crownCz) / (maxCrownDist + 0.1) * 0.34 + (oz - bCz) * 0.66
+        (ox - crownCx) / (maxCrownDist + 0.1) * 0.36 + (ox - bCx) * 0.64,
+        (oy - bCy) * 0.85 + 0.52,
+        (oz - crownCz) / (maxCrownDist + 0.1) * 0.36 + (oz - bCz) * 0.64
       );
-      const shelfTopFrac = clamp((shelfH + 0.08) / 0.56, 0, 1);
-      const crownNorm = clamp(Math.hypot(ox - crownCx, (oy - crownCy) * 0.78, oz - crownCz) / (maxCrownDist + 0.45), 0, 1);
+      const shelfTopFrac = clamp((shelfH + 0.10) / 0.42, 0, 1);
+      const crownNorm = clamp(Math.hypot(ox - crownCx, (oy - crownCy) * 0.52, oz - crownCz) / (maxCrownDist + 0.45), 0, 1);
       const heightShade = clamp((oy - g.trunkHeight * g.crownBreakFrac) / (maxY - g.trunkHeight * g.crownBreakFrac + 0.5), 0, 1);
-      const lightMix = clamp(0.14 + 0.42 * shelfTopFrac + 0.24 * crownNorm + 0.20 * heightShade, 0.10, 0.98);
-      const tuftRad = (g.age === 'sapling' ? 0.30 : 0.44) * rRange(0.80, 1.22);
+      const lightMix = clamp(0.14 + 0.38 * shelfTopFrac + 0.28 * crownNorm + 0.20 * heightShade, 0.10, 0.98);
+      const shelfLen = (g.age === 'sapling' ? 0.34 : 0.48) * rRange(0.80, 1.22);
       const pSeed = clamp(lightMix * 0.44 + rng() * 0.56, 0, 1);
 
-      emitCedarRosetteSpray(ox, oy, oz, cNx, cNy, cNz, tuftRad, sh.flex, lightMix, pSeed, rng());
+      emitCedarRosetteShelf(ox, oy, oz, outDx, outDy, outDz, cNx, cNy, cNz, shelfLen, sh.flex, lightMix, sh.isTerminal, pSeed, rng());
     }
 
-    if (sh.isTerminal && rng() < g.coneAbundance * 0.80) {
+    // Upright golden-ochre male pollen cones on upper rosettes
+    if (sh.isUpperHalf && sh.isTerminal && rng() < g.coneAbundance * 0.72) {
       emitTreeCedarPollen(sh);
     }
-    // Iconic upright barrel cones sit primarily on UPPER sunlit horizontal cedar boughs!
-    if (sh.isUpperTier && sh.isTerminal && rng() < g.coneAbundance) {
+    // Iconic upright barrel-shaped cedar cones perched straight UP on upper horizontal boughs!
+    if (sh.isUpperHalf && !sh.isTerminal && rng() < g.coneAbundance * 0.58) {
       emitTreeBarrelCones(sh);
     }
   }
@@ -897,29 +933,28 @@ void main() {
   float aut = smoothstep(0.50, 0.72, uSeason) * (1.0 - smoothstep(0.86, 0.96, uSeason));
   float win = clamp(smoothstep(0.78, 0.92, uSeason) + (1.0 - smoothstep(0.0, 0.10, uSeason)), 0.0, 1.0);
 
-  vec3 alpineTurf = mix(vec3(0.060, 0.26, 0.070), vec3(0.19, 0.40, 0.11), n1 * 0.6 + fibers * 0.4);
-  vec3 autumnTurf = mix(vec3(0.24, 0.18, 0.07), vec3(0.40, 0.26, 0.08), n2 * 0.6 + fibers * 0.4);
-  vec3 winterTurf = mix(vec3(0.16, 0.16, 0.12), vec3(0.26, 0.23, 0.16), n1);
+  vec3 emeraldTurf = mix(vec3(0.06, 0.28, 0.07), vec3(0.20, 0.43, 0.10), n1 * 0.6 + fibers * 0.4);
+  vec3 autumnTurf  = mix(vec3(0.24, 0.18, 0.07), vec3(0.42, 0.28, 0.08), n2 * 0.6 + fibers * 0.4);
+  vec3 winterTurf  = mix(vec3(0.16, 0.16, 0.11), vec3(0.26, 0.22, 0.15), n1);
 
-  vec3 col = mix(alpineTurf, autumnTurf, aut * 0.74);
+  vec3 col = mix(emeraldTurf, autumnTurf, aut * 0.74);
   col = mix(col, winterTurf, win * 0.72);
 
-  // Warm aromatic cedar needle duff & alpine slate under the trunk
-  float rootMulch = 1.0 - smoothstep(0.95, 3.1, r);
-  col = mix(col, vec3(0.18, 0.12, 0.07) * (0.75 + 0.5 * fibers), rootMulch * 0.68);
+  float rootMulch = 1.0 - smoothstep(0.90, 3.0, r);
+  col = mix(col, vec3(0.16, 0.11, 0.06) * (0.75 + 0.5 * fibers), rootMulch * 0.66);
 
-  col = mix(col, vec3(0.82, 0.88, 0.95), uSnow * smoothstep(0.25, 0.85, n1 * 0.5 + 0.45) * 0.86);
+  col = mix(col, vec3(0.84, 0.89, 0.96), uSnow * smoothstep(0.25, 0.85, n1 * 0.5 + 0.45) * 0.88);
   col *= mix(1.0, 0.76, uWet * 0.5);
 
   vec3 L = normalize(uSunDir);
   vec2 shCenter = -L.xz / max(L.y, 0.30) * (uCrownRadius * 0.44);
   vec2 shRel = vWorldPos.xz - shCenter;
   float shDist = length(shRel);
-  float outlineWarp = (noise2(shRel * 0.32 + vec2(4.2, -1.9)) - 0.5) * uCrownRadius * 0.42;
+  float outlineWarp = (noise2(shRel * 0.32 + vec2(4.2, -1.9)) - 0.5) * uCrownRadius * 0.40;
   float shadowFootprint = 1.0 - smoothstep(uCrownRadius * 0.28, uCrownRadius * 1.24 + outlineWarp, shDist);
   float sunFlecks = smoothstep(0.46, 0.78, noise2(shRel * 1.55 + vec2(7.1, 3.3)));
   float dappleShadow = 1.0 - shadowFootprint * (1.0 - sunFlecks * 0.46) * 0.68;
-  float contactAo = 1.0 - (1.0 - smoothstep(0.50, uCrownRadius * 0.75, r)) * 0.42;
+  float contactAo = 1.0 - (1.0 - smoothstep(0.50, uCrownRadius * 0.78, r)) * 0.42;
 
   vec3 lit = col * (uSkyCol * 0.44 * contactAo + uSunCol * max(L.y, 0.0) * 0.96 * dappleShadow);
   float edgeFade = smoothstep(22.0, 37.5, r);
@@ -971,69 +1006,68 @@ void main() {
   float variant = aLife.y;
 
   vDiscard = 0.0;
-  vSatin = (kind < 0.5 || kind > 2.5) ? clamp(variant, 0.36, 0.84) : 0.48;
+  vSatin = (kind < 0.5 || kind > 2.5) ? clamp(variant, 0.40, 0.84) : 0.48;
   float sizeScale = 1.0;
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  // --- 1. AUTHENTIC EVERGREEN CEDRUS PHENOLOGY ---
+  // --- 1. AUTHENTIC EVERGREEN MONTANE CEDAR PHENOLOGY ---
   if (kind > 0.5) {
     if (uBareMode > 0.5 && kind < 2.5) {
       vDiscard = 1.0;
     }
 
     if (kind > 2.5) {
-      // Upright Barrel-Shaped Cedar Cones:
-      // Powdery glaucous blue-green with mauve crown in Spring/Summer -> warm chestnut-brown woody barrels in Autumn/Winter!
-      float youngGlaucous = smoothstep(0.08, 0.22, uSeason) * (1.0 - smoothstep(0.48 + pSeed * 0.05, 0.62 + pSeed * 0.05, uSeason));
-      vec3 glaucousBarrel = vec3(0.32, 0.48, 0.42);
-      albedo = mix(aColor, glaucousBarrel, youngGlaucous * 0.78);
+      // Iconic Upright Barrel-Shaped Cedar Cones:
+      // Powdery glaucous blue-green in Spring/Summer (0.12..0.54) -> warm chestnut-brown in Autumn/Winter!
+      float youngGlaucous = smoothstep(0.12 + pSeed * 0.04, 0.24 + pSeed * 0.04, uSeason) * (1.0 - smoothstep(0.46 + pSeed * 0.04, 0.60 + pSeed * 0.04, uSeason));
+      albedo = mix(aColor, vec3(0.32, 0.48, 0.42), youngGlaucous * 0.72);
     } else if (kind > 1.5) {
-      // Upright Cylindrical Golden-Ochre Male Cedar Pollen Cones (authentic Cedrus Autumn pollination: 0.54..0.76!)
-      float bloom = smoothstep(0.52 + pSeed * 0.03, 0.59 + pSeed * 0.03, uSeason);
-      float fade  = 1.0 - smoothstep(0.70 + pSeed * 0.04, 0.78 + pSeed * 0.04, uSeason);
-      sizeScale = bloom * fade;
+      // Upright Cylindrical Golden-Ochre Male Pollen Cones (blooming in Autumn — authentic Cedrus trait! — & early Spring)
+      float autBloom = smoothstep(0.52 + pSeed * 0.04, 0.60 + pSeed * 0.04, uSeason) * (1.0 - smoothstep(0.74 + pSeed * 0.04, 0.82 + pSeed * 0.04, uSeason));
+      sizeScale = autBloom;
       if (sizeScale < 0.05) vDiscard = 1.0;
     } else {
-      // EVERGREEN Glaucous Blue-Green Montane Cedar Needle Rosettes (NEVER DROP!)
+      // EVERGREEN Montane Cedar Needles (NEVER DROP!):
+      // Bright fresh cedar-mint Spring tip flush -> Summer deep alpine & silvery-glaucous green -> rich dark Winter cedar!
       float springFlush = smoothstep(0.06, 0.16, uSeason) * (1.0 - smoothstep(0.24, 0.38, uSeason));
       float winterDeep  = clamp(smoothstep(0.72, 0.90, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-      albedo = mix(albedo, vec3(0.14, 0.40, 0.24) * (0.86 + 0.26 * pSeed), springFlush * 0.34);
-      albedo = mix(albedo, vec3(0.042, 0.16, 0.15) * (0.86 + 0.26 * pSeed), winterDeep * 0.30);
+      albedo = mix(albedo, vec3(0.16, 0.44, 0.22) * (0.86 + 0.26 * pSeed), springFlush * 0.36);
+      albedo = mix(albedo, vec3(0.042, 0.17, 0.15) * (0.86 + 0.26 * pSeed), winterDeep * 0.30);
     }
   }
 
-  // --- 2. MAJESTIC SLOW CEDAR SWAY + RAIN WETNESS + SNOW SHELF PILLOWS ---
+  // --- 2. GRACEFUL CEDAR SHELF BREEZE SWAY + RAIN WETNESS + PLUSH HORIZONTAL SNOW PILLOWS ---
   if (flex > 0.001) {
-    float phase = pos.x * 0.45 + pos.z * 0.42 + pos.y * 0.20;
-    float gust = sin(uTime * (1.22 + uWind * 1.6) + phase) * 0.66
-               + sin(uTime * (2.44 + uWind * 2.1) + phase * 1.8) * 0.34;
+    float phase = pos.x * 0.46 + pos.z * 0.42 + pos.y * 0.20;
+    float gust = sin(uTime * (1.26 + uWind * 1.65) + phase) * 0.65
+               + sin(uTime * (2.52 + uWind * 2.1) + phase * 1.8) * 0.35;
     float sway = gust * (0.032 + uWind * 0.28) * flex;
     pos.x += sway;
     pos.z += sway * 0.54;
-    pos.y -= abs(sway) * 0.09;
+    pos.y -= abs(sway) * 0.10;
   }
 
   albedo *= mix(1.0, 0.76, uWet * 0.48);
   vec3 N = normalize(aNormal);
-  // Iconic Cedrus horizontal tabular shelves catch thick white snow pillows in Snow weather!
+  // Horizontal layered Montane Cedar shelves hold lush alpine snow blankets in Snow weather!
   float snowCoat = uSnow * smoothstep(0.24, 0.72, N.y);
-  albedo = mix(albedo, vec3(0.93, 0.96, 1.00), snowCoat * 0.90);
+  albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.90);
 
-  // --- 3. CRISP ALPINE SUNLIGHT + DEEP TABULAR SHELF RELIEF ---
+  // --- 3. SOFT FILTERED ALPINE SUNLIGHT + DEEP UNDER-SHELF RELIEF ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.58) / 1.58, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.60) / 1.60, 0.0, 1.0);
   float isNeedle = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
-  float sss = isNeedle * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.8) * (0.18 + 0.24 * flex) + (1.0 - ndl) * 0.12) * max(L.y + 0.22, 0.0);
+  float sss = isNeedle * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.8) * (0.20 + 0.26 * flex) + (1.0 - ndl) * 0.14) * max(L.y + 0.22, 0.0);
 
-  vec3 leafHemi = mix(vec3(0.014, 0.034, 0.022), uSkyCol * 0.42 + vec3(0.04, 0.07, 0.05), N.y * 0.5 + 0.5) * 0.40;
-  vec3 barkHemi = mix(vec3(0.11, 0.10, 0.09), uSkyCol * 0.48 + vec3(0.13, 0.12, 0.10), N.y * 0.5 + 0.5) * 0.58;
+  vec3 leafHemi = mix(vec3(0.015, 0.036, 0.020), uSkyCol * 0.42 + vec3(0.04, 0.07, 0.04), N.y * 0.5 + 0.5) * 0.40;
+  vec3 barkHemi = mix(vec3(0.10, 0.09, 0.08), uSkyCol * 0.48 + vec3(0.12, 0.11, 0.10), N.y * 0.5 + 0.5) * 0.58;
   vec3 hemi = mix(leafHemi, barkHemi, (kind < 0.5) ? 0.78 : 0.0);
   vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.76 + wrapNdl * 0.26, isNeedle);
-  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.26, 0.48, 0.28) * sss * uSunCol;
+  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.28, 0.50, 0.22) * sss * uSunCol;
 
   lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -1120,14 +1154,14 @@ void main() {
   float ph = aSeed.w;
   if (uMode > 1.5 && uMode < 2.5) {
     float t = fract(ph + uTime * 1.35);
-    p.y = mix(20.0, 0.0, t);
+    p.y = mix(22.0, 0.0, t);
     p.x += t * (1.8 + uWind * 4.5);
     vColor = vec3(0.70, 0.80, 0.92);
     vGlyphId = 7.0;
     gl_PointSize = clamp((0.14 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 1.0), 2.5, 9.0);
   } else {
     float t = fract(ph + uTime * 0.14);
-    p.y = mix(18.0, 0.0, t);
+    p.y = mix(22.0, 0.0, t);
     p.x += sin(uTime * 1.2 + ph * 18.0) * 1.4 + t * uWind * 3.0;
     p.z += cos(uTime * 1.0 + ph * 14.0) * 1.2;
     vColor = vec3(0.92, 0.96, 1.00);
@@ -1303,8 +1337,8 @@ export class MontaneCedarLab {
 
   private orbitYaw = 0.42;
   private orbitPitch = 0.05;
-  private orbitDist = 24.0;
-  private orbitTarget: [number, number, number] = [0, 9.2, 0];
+  private orbitDist = 25.0;
+  private orbitTarget: [number, number, number] = [0, 9.6, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1385,7 +1419,7 @@ export class MontaneCedarLab {
       const ang = rng() * Math.PI * 2;
       const rad = Math.sqrt(rng()) * 14.0;
       data[i * 4 + 0] = Math.cos(ang) * rad;
-      data[i * 4 + 1] = rng() * 16.0;
+      data[i * 4 + 1] = rng() * 18.0;
       data[i * 4 + 2] = Math.sin(ang) * rad;
       data[i * 4 + 3] = rng();
     }
@@ -1476,14 +1510,14 @@ export class MontaneCedarLab {
       this.orbitTarget = [0, h * 0.48, 0];
       this.orbitYaw = 0.42;
       this.orbitPitch = 0.05;
-      this.orbitDist = Math.max(9.5, Math.max(h * 1.44, r * 2.50));
+      this.orbitDist = Math.max(10.5, Math.max(h * 1.44, r * 2.45));
     } else if (preset === 'under') {
-      this.orbitTarget = [0, h * 0.44, 0];
+      this.orbitTarget = [0, h * 0.36, 0];
       this.orbitYaw = 0.85;
       this.orbitPitch = -0.40;
-      this.orbitDist = Math.max(4.0, r * 0.82);
+      this.orbitDist = Math.max(4.0, r * 0.85);
     } else if (preset === 'bark') {
-      this.orbitTarget = [0, Math.min(2.8, h * 0.18), 0];
+      this.orbitTarget = [0, Math.min(3.2, h * 0.22), 0];
       this.orbitYaw = 0.25;
       this.orbitPitch = 0.04;
       this.orbitDist = Math.max(2.2, this.tree.genome.trunkRadius * 6.8);
@@ -1491,7 +1525,7 @@ export class MontaneCedarLab {
       this.orbitTarget = [0, h * 0.56, 0];
       this.orbitYaw = 0.35;
       this.orbitPitch = 1.28;
-      this.orbitDist = Math.max(9.5, r * 2.60);
+      this.orbitDist = Math.max(10.5, r * 2.55);
     }
     this.onUpdate?.(this.state);
   }
@@ -1631,7 +1665,7 @@ export class MontaneCedarLab {
 
     const fovRad = (48 * Math.PI) / 180;
     const tanHalf = Math.tan(fovRad * 0.5);
-    const proj = perspectiveMat4(fovRad, aspect, 0.15, 220.0);
+    const proj = perspectiveMat4(fovRad, aspect, 0.15, 240.0);
     const cam = lookAtMat4(eye, this.orbitTarget);
     const vp = mulMat4(proj, cam.view);
     const projScale = (h * 0.5) / tanHalf;

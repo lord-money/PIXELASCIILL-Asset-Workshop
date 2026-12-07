@@ -156,8 +156,8 @@ export function generateDeadwoodTimber(
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
   const buf: number[] = [];
 
-  // Slightly scale density when all 3 are combined so mobile GPU stays buttery 60 FPS while solo views are ultra-HD!
-  const dens = view === 'all' ? 0.72 : 1.0;
+  // Keep high density even in All 3 Clearing (trees run 280k-360k pts smoothly at 60 FPS!)
+  const dens = view === 'all' ? 0.86 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -170,10 +170,10 @@ export function generateDeadwoodTimber(
   };
 
   // ===========================================================================
-  // SHARED HYPER-REALISTIC BOTANICAL & GEOLOGICAL MICRO-GENERATORS
+  // SHARED HYPER-REALISTIC BOTANICAL & GEOLOGICAL MICRO-GENERATORS (v3)
   // ===========================================================================
 
-  // 1. Plush Continuous Velvet Sheet-Moss Blanket Micro-Tuft (multi-depth emerald -> chartreuse velvet!)
+  // 1. Plush Continuous Velvet Sheet-Moss Blanket (deep forest-emerald base -> damp chartreuse velvet tips)
   const emitVelvetMossTuft = (
     x: number, y: number, z: number,
     nx: number, ny: number, nz: number,
@@ -183,33 +183,57 @@ export function generateDeadwoodTimber(
     const tuftPts = isLichen ? 2 : (depth > 0.036 ? 4 : 3);
     for (let k = 0; k < tuftPts; k++) {
       const kf = k / Math.max(1, tuftPts - 1);
-      const lift = (0.25 + kf * 0.85) * depth;
-      const spread = 0.022 * (1.0 - kf * 0.3);
+      const lift = (0.20 + kf * 0.85) * depth;
+      const spread = 0.024 * (1.0 - kf * 0.25);
       const px = x + nx * lift + (rng() - 0.5) * spread;
       const py = y + ny * lift + (rng() - 0.5) * spread * 0.6;
       const pz = z + nz * lift + (rng() - 0.5) * spread;
-      const [mnx, mny, mnz] = normalize3(nx + (rng() - 0.5) * 0.35, Math.max(0.20, ny + 0.35), nz + (rng() - 0.5) * 0.35);
+      const [mnx, mny, mnz] = normalize3(nx + (rng() - 0.5) * 0.32, Math.max(0.22, ny + 0.35), nz + (rng() - 0.5) * 0.32);
 
       let r: number, g: number, b: number;
       if (isLichen) {
-        // Crustose/foliose pale silvery-mint old-growth forest lichen (9058.jpg!)
-        const sh = 0.78 + rng() * 0.28;
-        r = 0.38 * sh; g = 0.50 * sh; b = 0.42 * sh;
+        const sh = 0.76 + rng() * 0.26;
+        r = 0.36 * sh; g = 0.47 * sh; b = 0.40 * sh;
       } else {
-        // Deep shaded forest-emerald moss base -> glowing damp chartreuse-moss tips (9054, 9058, 9060.jpg!)
-        const tipGlow = mix(0.62, 1.24, kf);
+        const tipGlow = mix(0.56, 1.16, kf);
         const hue = clamp(lushness + (rng() - 0.5) * 0.22, 0, 1);
-        r = mix(0.045, 0.24, hue) * tipGlow;
-        g = mix(0.18, 0.50, hue) * tipGlow;
-        b = mix(0.015, 0.055, hue) * tipGlow;
+        r = mix(0.035, 0.20, hue) * tipGlow;
+        g = mix(0.15, 0.44, hue) * tipGlow;
+        b = mix(0.012, 0.048, hue) * tipGlow;
       }
       pushPt(px, py, pz, mnx, mny, mnz, r, g, b,
         1, mossGlyphs[Math.floor(rng() * mossGlyphs.length)],
-        mix(0.048, 0.036, kf) * rRange(0.88, 1.16), 0.02, rng(), clamp(0.42 + kf * 0.44, 0, 1));
+        mix(0.056, 0.042, kf) * rRange(0.88, 1.16), 0.02, rng(), clamp(0.42 + kf * 0.44, 0, 1));
     }
   };
 
-  // 2. Sculpted Multi-Ring Tiered Bracket Polypore Fungus (Ganoderma / Artist's Conk)
+  // 2. Grounding Forest-Floor Duff, Leaf Litter, Bark Chips & Moss Skirt around prop bases!
+  const emitGroundSkirt = (cx: number, cz: number, radX: number, radZ: number, yaw = 0, count = 420) => {
+    const cY = Math.cos(yaw), sY = Math.sin(yaw);
+    const nPts = Math.round(count * dens);
+    for (let i = 0; i < nPts; i++) {
+      const rf = Math.sqrt(rng());
+      const a = rng() * Math.PI * 2;
+      const lx = Math.cos(a) * radX * (0.55 + 0.55 * rf);
+      const lz = Math.sin(a) * radZ * (0.55 + 0.55 * rf);
+      const wx = cx + lx * cY - lz * sY;
+      const wz = cz + lx * sY + lz * cY;
+      const n3 = fbm3(wx * 1.4, 0.2, wz * 1.4);
+      const wy = 0.02 + Math.max(0, 1.0 - rf) * 0.14 * n3;
+      const isMoss = n3 > 0.56;
+      const isWoodChip = !isMoss && rng() < 0.28;
+      if (isMoss) {
+        pushPt(wx, wy, wz, 0, 1, 0, 0.06 + 0.10 * n3, 0.22 + 0.16 * n3, 0.025, 1, 4, 0.072, 0, rng(), 0.62);
+      } else if (isWoodChip) {
+        pushPt(wx, wy + 0.01, wz, 0, 1, 0, 0.34, 0.20, 0.09, 0, 7, 0.054, 0, rng(), 0.58);
+      } else {
+        const sh = 0.72 + 0.42 * n3;
+        pushPt(wx, wy, wz, 0, 1, 0, 0.16 * sh, 0.10 * sh, 0.055 * sh, 0, 3, 0.078, 0, rng(), 0.46);
+      }
+    }
+  };
+
+  // 3. Sculpted Multi-Ring Tiered Bracket Polypore Fungus (Ganoderma / Artist's Conk)
   const emitBracketFungusCluster = (
     ox: number, oy: number, oz: number,
     outX: number, outZ: number,
@@ -239,19 +263,19 @@ export function generateDeadwoodTimber(
           const isRim = rf > 0.84;
           const band = 0.5 + 0.5 * Math.sin(rf * 22.0);
           const n = 0.92 + rng() * 0.14;
-          const r = (isRim ? 0.88 : mix(0.24, 0.54, band)) * n;
-          const g = (isRim ? 0.84 : mix(0.13, 0.32, band)) * n;
-          const b = (isRim ? 0.72 : mix(0.07, 0.17, band)) * n;
-          pushPt(px, domeY, pz, fx * 0.22, 0.96, fz * 0.22, r, g, b, 3, isRim ? 4 : 3, 0.026, 0.01, rng(), 0.84);
+          const r = (isRim ? 0.86 : mix(0.24, 0.52, band)) * n;
+          const g = (isRim ? 0.82 : mix(0.13, 0.30, band)) * n;
+          const b = (isRim ? 0.70 : mix(0.07, 0.16, band)) * n;
+          pushPt(px, domeY, pz, fx * 0.22, 0.96, fz * 0.22, r, g, b, 3, isRim ? 4 : 3, 0.030, 0.01, rng(), 0.84);
           if (ir >= 2 && (ir + ia) % 2 === 0) {
-            pushPt(px, domeY - 0.020, pz, fx * 0.18, -0.96, fz * 0.18, 0.74, 0.68, 0.56, 3, 4, 0.024, 0.01, rng(), 0.78);
+            pushPt(px, domeY - 0.020, pz, fx * 0.18, -0.96, fz * 0.18, 0.74, 0.68, 0.56, 3, 4, 0.026, 0.01, rng(), 0.78);
           }
         }
       }
     }
   };
 
-  // 3. Dense Botanical Woodland Sword Fern Rosette (Polystichum munitum — lush continuous pinnae, ZERO spiderwebs!)
+  // 4. Dense Botanical Woodland Sword Fern Rosette (Polystichum munitum)
   const emitSwordFern = (
     ox: number, oy: number, oz: number,
     scale: number, frondCount: number
@@ -264,7 +288,7 @@ export function generateDeadwoodTimber(
       const frondLen = scale * rRange(0.76, 1.18);
       const archH = frondLen * rRange(0.42, 0.66);
       const pSeed = rng();
-      const nSteps = Math.max(18, Math.round(24 * dens));
+      const nSteps = Math.max(20, Math.round(24 * dens));
 
       for (let s = 1; s <= nSteps; s++) {
         const t = s / nSteps;
@@ -273,24 +297,22 @@ export function generateDeadwoodTimber(
         const cx = ox + ca * dist;
         const cy = oy + yArc;
         const cz = oz + sa * dist;
-        // Midrib rachis
-        pushPt(cx, cy, cz, ca * 0.2, 0.96, sa * 0.2, 0.10, 0.28, 0.05, 2, 7, 0.026, t * 0.42, pSeed, t);
+        pushPt(cx, cy, cz, ca * 0.2, 0.96, sa * 0.2, 0.10, 0.28, 0.05, 2, 7, 0.030, t * 0.42, pSeed, t);
 
-        // Dense overlapping sword-fern pinnae blades (3-5 closely packed points per leaflet!)
-        const halfW = Math.sin(Math.pow(t, 0.72) * Math.PI) * frondLen * 0.185;
+        const halfW = Math.sin(Math.pow(t, 0.72) * Math.PI) * frondLen * 0.19;
         if (halfW > 0.014) {
-          const pinSteps = Math.max(2, Math.min(5, Math.ceil(halfW / 0.032)));
+          const pinSteps = Math.max(2, Math.min(5, Math.ceil(halfW / 0.030)));
           for (const side of [-1, 1]) {
             for (let p = 1; p <= pinSteps; p++) {
               const pf = p / pinSteps;
               const px = cx + rx * (side * halfW * pf) + ca * (pf * 0.030);
               const py = cy + Math.sin(pf * Math.PI) * 0.012 - pf * 0.014;
               const pz = cz + rz * (side * halfW * pf) + sa * (pf * 0.030);
-              const shade = mix(0.60, 1.12, t * 0.65 + pf * 0.35) * (0.90 + rng() * 0.18);
+              const shade = mix(0.58, 1.12, t * 0.65 + pf * 0.35) * (0.90 + rng() * 0.18);
               pushPt(px, py, pz, rx * side * 0.24, 0.94, rz * side * 0.24,
-                0.055 * shade, 0.30 * shade, 0.045 * shade,
+                0.052 * shade, 0.29 * shade, 0.042 * shade,
                 2, p === pinSteps ? 14 : (p === 1 ? 1 : 3),
-                mix(0.036, 0.028, pf), t * 0.52, pSeed, t);
+                mix(0.044, 0.034, pf), t * 0.52, pSeed, t);
             }
           }
         }
@@ -298,13 +320,14 @@ export function generateDeadwoodTimber(
     }
   };
 
-  // 4. Sculpted Organic Mossy River Boulder (multi-octave fBm rock, zero smooth spheres!)
+  // 5. 100% Solid Craggy Mossy River Boulder (high density + solid inner backing -> ZERO see-through gaps!)
   const emitMossyBoulder = (
     cx: number, cy: number, cz: number,
     rx: number, ry: number, rz: number,
     mossAmount: number
   ) => {
-    const nPts = Math.round(420 * dens * Math.max(0.5, (rx + ry + rz) / 1.1));
+    const volScale = Math.max(0.55, (rx * ry + ry * rz + rx * rz) / 0.9);
+    const nPts = Math.round(720 * dens * volScale);
     const golden = 2.39996323;
     for (let i = 0; i < nPts; i++) {
       const yf = 1.0 - 2.0 * ((i + 0.5) / nPts);
@@ -314,27 +337,24 @@ export function generateDeadwoodTimber(
       const sy = yf;
       const sz = Math.sin(th) * rRing;
 
-      // Craggy angular rock planes via 3D fBm
       const nRock = fbm3(cx + sx * 1.9, cy + sy * 1.9, cz + sz * 1.9);
-      const disp = 0.78 + 0.44 * nRock;
+      const disp = 0.78 + 0.42 * nRock;
       const px = cx + sx * rx * disp;
       const py = cy + sy * ry * disp;
       const pz = cz + sz * rz * disp;
       if (py < -0.04) continue;
 
       const [nx, ny, nz] = normalize3(sx / rx, sy / ry, sz / rz);
-      const shade = 0.72 + 0.42 * nRock + (rng() - 0.5) * 0.10;
-      // Damp dark river granite / slate cobble
-      const r = 0.22 * shade, g = 0.23 * shade, b = 0.22 * shade;
-      pushPt(px, py, pz, nx, ny, nz, r, g, b, 0, nRock < 0.42 ? 1 : 4, 0.052, 0.0, rng(), 0.72);
+      const shade = 0.68 + 0.44 * nRock + (rng() - 0.5) * 0.10;
+      pushPt(px, py, pz, nx, ny, nz, 0.21 * shade, 0.22 * shade, 0.21 * shade, 0, nRock < 0.42 ? 1 : 4, 0.068, 0.0, rng(), 0.72);
 
-      if (mossAmount > 0.05 && ny > 0.35 && fbm3(px * 2.2, py * 2.2, pz * 2.2) > (0.58 - mossAmount * 0.32)) {
-        emitVelvetMossTuft(px, py, pz, nx, ny, nz, 0.032, clamp(ny * 0.7 + nRock * 0.3, 0.25, 1.0), false);
+      if (mossAmount > 0.05 && ny > 0.34 && fbm3(px * 2.0, py * 2.0, pz * 2.0) > (0.56 - mossAmount * 0.34)) {
+        emitVelvetMossTuft(px, py, pz, nx, ny, nz, 0.036, clamp(ny * 0.7 + nRock * 0.3, 0.25, 1.0), false);
       }
     }
   };
 
-  // 5. High-Resolution Gnarled Woody Root Spine (with fine bark furrows, jitter, moss cap & tapered tip!)
+  // 6. High-Resolution Gnarled Woody Root Spine (natural earthy bark with selective upper moss only!)
   const emitGnarledRoot = (
     pts: [number, number, number][],
     rStart: number, rEnd: number,
@@ -350,7 +370,7 @@ export function generateDeadwoodTimber(
       const [fx, fy, fz] = [dx / len, dy / len, dz / len];
       const { u, v } = tangentFrame(fx, fy, fz);
       const rMid = mix(rStart, rEnd, (s + 0.5) / (pts.length - 1));
-      const stepL = Math.max(0.016, Math.min(0.030, rMid * 0.55)) / Math.sqrt(dens);
+      const stepL = Math.max(0.018, Math.min(0.032, rMid * 0.55)) / Math.sqrt(dens);
       const steps = Math.max(3, Math.ceil(len / stepL));
 
       for (let k = 0; k <= steps; k++) {
@@ -362,7 +382,7 @@ export function generateDeadwoodTimber(
         const rad = mix(rStart, rEnd, tAll);
         const flex = flexEnd * tAll * tAll;
         const circ = 2 * Math.PI * Math.max(rad, 0.010);
-        const around = Math.max(5, Math.min(28, Math.ceil((circ / 0.026) * Math.sqrt(dens))));
+        const around = Math.max(6, Math.min(30, Math.ceil((circ / 0.025) * Math.sqrt(dens))));
         const ringPhase = (s * 17 + k) * 0.6180339887 * Math.PI * 2;
 
         for (let j = 0; j < around; j++) {
@@ -373,7 +393,7 @@ export function generateDeadwoodTimber(
           const ny = u[1] * ca + v[1] * sa;
           const nz = u[2] * ca + v[2] * sa;
 
-          const fNoise = fbm3((cx + nx * rad) * 3.8, (cy + ny * rad) * 3.8, (cz + nz * rad) * 3.8);
+          const fNoise = fbm3((cx + nx * rad) * 3.6, (cy + ny * rad) * 3.6, (cz + nz * rad) * 3.6);
           const ridge = clamp(Math.abs(Math.sin(ang * 5.0 + tAll * 10.0 + fNoise * 3.0)) * 0.8 + fNoise * 0.3, 0, 1);
           const localR = rad * (0.90 + 0.20 * ridge);
           const px = cx + fx * axJ + nx * localR;
@@ -383,77 +403,82 @@ export function generateDeadwoodTimber(
           const n = 0.86 + rng() * 0.22;
           let r: number, g: number, bCol: number;
           if (woodTone === 'amber') {
-            // Raw fibrous golden-amber splintered heartwood!
             r = mix(0.38, 0.72, ridge) * n;
             g = mix(0.20, 0.44, ridge) * n;
             bCol = mix(0.07, 0.17, ridge) * n;
           } else if (woodTone === 'silver') {
-            // Bleached weathered silvery-tan root wood (9061.jpg!)
-            r = mix(0.22, 0.48, ridge) * n;
-            g = mix(0.19, 0.42, ridge) * n;
-            bCol = mix(0.15, 0.33, ridge) * n;
+            r = mix(0.22, 0.46, ridge) * n;
+            g = mix(0.19, 0.40, ridge) * n;
+            bCol = mix(0.15, 0.32, ridge) * n;
           } else {
-            // Damp earthy cinnamon-umber & dark furrowed bark
-            r = mix(0.09, 0.34, ridge) * n;
-            g = mix(0.065, 0.25, ridge) * n;
-            bCol = mix(0.045, 0.17, ridge) * n;
+            r = mix(0.08, 0.30, ridge) * n;
+            g = mix(0.055, 0.22, ridge) * n;
+            bCol = mix(0.038, 0.15, ridge) * n;
           }
-          const ptSize = Math.max(0.024, Math.min(0.056, rad * 1.05));
+          const ptSize = Math.max(0.028, Math.min(0.064, rad * 1.15));
           pushPt(px, py, pz, nx, ny, nz, r, g, bCol, 0, ridge < 0.34 ? 7 : 3, ptSize, flex, rng(), mix(0.36, 0.70, ridge));
 
-          if (mossiness > 0.05 && ny > 0.32 && fbm3(px * 2.0, py * 2.0, pz * 2.0) > (0.58 - mossiness * 0.34)) {
-            emitVelvetMossTuft(px, py, pz, nx, ny, nz, 0.028, clamp(ny * 0.7 + fNoise * 0.35, 0.25, 1.0), false);
+          // Selective natural moss only on top-facing upward root crests (never wrapping the whole root neon-green!)
+          if (mossiness > 0.05 && ny > 0.48 && fbm3(px * 1.9, py * 1.9, pz * 1.9) > (0.62 - mossiness * 0.30) && rng() < 0.48) {
+            emitVelvetMossTuft(px, py, pz, nx, ny, nz, 0.028, clamp(ny * 0.65 + fNoise * 0.35, 0.25, 0.95), false);
           }
         }
       }
     }
   };
 
-  // 6. Real Miniature Botanical Conifer Nurse Sapling (for Stilt-Root Nurse Log, 9053.jpg!)
+  // 7. LUSH Miniature Botanical Conifer Nurse Sapling (full feathery Western Hemlock / Spruce plume!)
   const emitMiniatureConiferSapling = (
     bx: number, by: number, bz: number,
     height: number
   ) => {
-    // Tapered woody trunk with slight organic lean
-    const leanX = rRange(-0.18, 0.18), leanZ = rRange(-0.18, 0.18);
+    const leanX = rRange(-0.16, 0.16), leanZ = rRange(-0.16, 0.16);
     const trunkPts: [number, number, number][] = [];
-    for (let i = 0; i <= 6; i++) {
-      const t = i / 6;
+    for (let i = 0; i <= 7; i++) {
+      const t = i / 7;
       trunkPts.push([bx + leanX * t + Math.sin(t * 4.0) * 0.04, by + height * t, bz + leanZ * t]);
     }
-    emitGnarledRoot(trunkPts, 0.135, 0.018, 0.45, 0.06, 'bark');
+    emitGnarledRoot(trunkPts, 0.13, 0.016, 0.30, 0.05, 'bark');
 
-    // 14 Spiral Evergreen Whorl Branches with dense lush hemlock/cedar needle sprays!
+    // 22 Lush spiral evergreen whorl boughs with dense overlapping needle sprays (ZERO bare stick-tree!)
     const az0 = rng() * Math.PI * 2;
-    const needleGlyphs = [0, 1, 2, 3, 4, 7, 12];
-    for (let b = 0; b < 14; b++) {
-      const bf = b / 13;
-      const hFrac = mix(0.28, 0.96, bf);
+    const needleGlyphs = [0, 1, 2, 3, 4, 5, 7, 12];
+    for (let b = 0; b < 22; b++) {
+      const bf = b / 21;
+      const hFrac = mix(0.24, 0.98, bf);
       const sx = bx + leanX * hFrac;
       const sy = by + height * hFrac;
       const sz = bz + leanZ * hFrac;
       const az = az0 + b * 2.39996 + rRange(-0.22, 0.22);
-      const bLen = mix(0.92, 0.20, Math.pow(bf, 0.85)) * rRange(0.85, 1.15);
-      const pitch = mix(-0.12, 0.42, bf);
+      const bLen = mix(1.08, 0.22, Math.pow(bf, 0.88)) * rRange(0.84, 1.18);
+      const pitch = mix(-0.10, 0.44, bf);
       const ex = sx + Math.cos(az) * Math.cos(pitch) * bLen;
-      const ey = sy + Math.sin(pitch) * bLen - 0.12 * bLen;
+      const ey = sy + Math.sin(pitch) * bLen - 0.16 * bLen;
       const ez = sz + Math.sin(az) * Math.cos(pitch) * bLen;
       emitGnarledRoot([[sx, sy, sz], [mix(sx, ex, 0.55), mix(sy, ey, 0.45), mix(sz, ez, 0.55)], [ex, ey, ez]],
-        mix(0.028, 0.012, bf), 0.007, 0.12, 0.22, 'bark');
+        mix(0.026, 0.010, bf), 0.006, 0.05, 0.22, 'bark');
 
-      // Lush needle tufts clothing every branchlet
-      const nTufts = Math.max(8, Math.round(22 * (1.1 - bf * 0.65) * dens));
+      // Rich overlapping feathery needle clouds clothing every bough!
+      const nTufts = Math.max(22, Math.round(52 * (1.15 - bf * 0.58) * dens));
       for (let tf = 0; tf < nTufts; tf++) {
-        const tfT = 0.25 + 0.78 * (tf / nTufts);
-        const px = mix(sx, ex, tfT) + (rng() - 0.5) * 0.22;
-        const py = mix(sy, ey, tfT) + rRange(-0.08, 0.12);
-        const pz = mix(sz, ez, tfT) + (rng() - 0.5) * 0.22;
-        const shade = mix(0.55, 1.18, clamp(bf * 0.4 + tfT * 0.45 + rng() * 0.2, 0, 1));
-        pushPt(px, py, pz, Math.cos(az) * 0.3, 0.92, Math.sin(az) * 0.3,
-          0.06 * shade, 0.31 * shade, 0.07 * shade,
+        const tfT = 0.18 + 0.86 * (tf / nTufts);
+        const spread = mix(0.26, 0.10, bf) * (0.4 + 0.6 * tfT);
+        const px = mix(sx, ex, tfT) + (rng() - 0.5) * spread * 2.0;
+        const py = mix(sy, ey, tfT) + rRange(-0.10, 0.12) - tfT * tfT * 0.08;
+        const pz = mix(sz, ez, tfT) + (rng() - 0.5) * spread * 2.0;
+        const light = clamp(0.20 + bf * 0.42 + tfT * 0.36 + rng() * 0.12, 0.15, 1.0);
+        const shade = mix(0.42, 1.24, Math.pow(light, 1.35));
+        pushPt(px, py, pz, Math.cos(az) * 0.32, 0.90, Math.sin(az) * 0.32,
+          0.038 * shade, 0.27 * shade, 0.055 * shade,
           2, needleGlyphs[Math.floor(rng() * needleGlyphs.length)],
-          0.044 + rng() * 0.018, 0.24 + bf * 0.18, rng(), tfT);
+          rRange(0.072, 0.108), 0.22 + bf * 0.20, rng(), tfT);
       }
+    }
+    // Lush nodding evergreen apical leader tip!
+    for (let k = 0; k < 28; k++) {
+      const kt = k / 27;
+      pushPt(bx + leanX + (rng() - 0.5) * 0.16, by + height + kt * 0.36, bz + leanZ + (rng() - 0.5) * 0.16,
+        0, 0.95, 0.3, 0.06, 0.32, 0.07, 2, 12, 0.082, 0.36, rng(), kt);
     }
   };
 
@@ -463,75 +488,65 @@ export function generateDeadwoodTimber(
   const buildFallenNurseLog = (ox: number, oz: number, yaw: number, style: DeadwoodVariantIdx) => {
     const cYaw = Math.cos(yaw), sYaw = Math.sin(yaw);
     const toW = (lx: number, ly: number, lz: number): [number, number, number] => [
-      ox + lx * cYaw - lz * sYaw,
-      ly,
-      oz + lx * sYaw + lz * cYaw,
+      ox + lx * cYaw - lz * sYaw, ly, oz + lx * sYaw + lz * cYaw
     ];
     const dirW = (lx: number, ly: number, lz: number): [number, number, number] => [
-      lx * cYaw - lz * sYaw,
-      ly,
-      lx * sYaw + lz * cYaw,
+      lx * cYaw - lz * sYaw, ly, lx * sYaw + lz * cYaw
     ];
 
     const logLen = style === 3 ? rRange(6.2, 7.0) : rRange(5.6, 6.6);
     const halfL = logLen * 0.5;
-    const rFront = style === 3 ? rRange(0.76, 0.86) : rRange(0.64, 0.76);
+    const rFront = style === 3 ? rRange(0.76, 0.86) : rRange(0.66, 0.76);
     const rBack = rFront * (style === 1 ? 0.88 : rRange(0.74, 0.84));
     const bendZ = rRange(-0.34, 0.34);
 
-    // Organic crooked trunk spine (never a sterile straight pipe!)
     const logCenterAt = (t: number): [number, number, number, number] => {
       const lx = mix(-halfL, halfL, t);
-      const rad = mix(rFront, rBack, t) * (1.0 + 0.08 * Math.sin(t * 7.5 + 0.6));
-      let ly = rad * (style === 3 ? 0.44 : 0.70);
-      // Style 2 (Shattered Windthrow): rests slightly elevated over a mossy hummock creating a dark under-arch!
-      if (style === 2) {
-        ly += Math.sin(t * Math.PI) * 0.36 + (1.0 - t) * 0.12;
-      } else if (style === 3) {
-        // Style 3 (Humus Mound): melting sunken profile
-        ly -= Math.sin(t * Math.PI) * 0.08;
-      }
+      const rad = mix(rFront, rBack, t) * (1.0 + 0.09 * Math.sin(t * 7.5 + 0.6));
+      let ly = rad * (style === 3 ? 0.44 : 0.68);
+      if (style === 2) ly += Math.sin(t * Math.PI) * 0.34 + (1.0 - t) * 0.10;
+      else if (style === 3) ly -= Math.sin(t * Math.PI) * 0.08;
       const lz = Math.sin(t * Math.PI) * bendZ + Math.sin(t * Math.PI * 2.2) * 0.10;
       return [lx, ly, lz, rad];
     };
 
-    // High-density jittered outer bark shell (ZERO Cartesian grid!)
-    const nAlong = Math.round(210 * dens);
-    const around = Math.round(92 * dens);
+    // Grounding forest-floor duff & moss skirt hugging the fallen log!
+    emitGroundSkirt(ox, oz, halfL * 1.15, rFront * 2.1, yaw, 480);
+
+    // High-density jittered outer bark shell with organic gnarl & lumps (no round stone culvert!)
+    const nAlong = Math.round(215 * dens);
+    const around = Math.round(96 * dens);
     for (let ia = 0; ia <= nAlong; ia++) {
       const tBase = ia / nAlong;
       for (let j = 0; j < around; j++) {
         const t = clamp(tBase + (rng() - 0.5) / nAlong, 0, 1);
         const ang = (j / around) * Math.PI * 2 + ia * 0.6180339887 + (rng() - 0.5) * 0.06;
         const [lx, cy, cz, baseRad] = logCenterAt(t);
-        const ca = Math.cos(ang), sa = Math.sin(ang); // ca = Z, sa = Y
+        const ca = Math.cos(ang), sa = Math.sin(ang);
 
-        // Style 3 (Humus Mound): ancient log fractured into two sunken mossy sections with a narrow mossy gap!
         if (style === 3) {
           const gapEdge = 0.58 + 0.04 * Math.sin(ang * 3.0);
           if (t > gapEdge && t < gapEdge + 0.07) continue;
         }
 
-        // Organic jagged ends (no laser-cut flat cylinders!)
         const farCut = (style === 2 ? 0.84 : 0.90) + 0.09 * Math.sin(ang * 3.0 + 0.7) + 0.06 * Math.cos(ang * 7.0 - 1.2);
         if (t > farCut) continue;
         const frontCut = (style === 0 ? 0.02 : 0.04) + 0.025 * Math.sin(ang * 4.0) + 0.02 * Math.cos(ang * 7.0);
         if (t < frontCut) continue;
 
-        // Style 2 (Shattered Windthrow): dramatic split longitudinal cleft carved along the front lower flank (9055.jpg!)
         if (style === 2 && t > 0.24 && t < 0.68 && sa < 0.15 && sa > -0.65 && ca > 0.35) {
           const cleftW = Math.sin(((t - 0.24) / 0.44) * Math.PI);
           if (Math.abs(sa + 0.25) < 0.26 * cleftW) continue;
         }
 
-        // Cross-section deformation: flattened oval for sunken Humus Mound, knobbly knots & burls for others
-        const f3 = fbm3(lx * 1.4, sa * 2.2, ca * 2.2);
-        const yScale = style === 3 ? 0.76 : (0.94 + 0.14 * f3);
-        const zScale = style === 3 ? 1.18 : (0.94 + 0.14 * f3);
+        const f3 = fbm3(lx * 1.35, sa * 2.1, ca * 2.1);
+        // Stronger organic asymmetry & knobbly wood burls so front silhouette isn't a neat circle!
+        const burl = 1.0 + 0.14 * Math.sin(ang * 3.0 + lx * 1.4) * Math.cos(lx * 1.8) + 0.16 * (f3 - 0.5);
+        const yScale = (style === 3 ? 0.76 : 0.96) * burl;
+        const zScale = (style === 3 ? 1.18 : 1.02) * burl;
         const rawY = cy + sa * baseRad * yScale;
         if (rawY < -0.05) continue;
 
-        // Longitudinal deep bark fissures + coherent large sloughed-off golden heartwood patches (9053.jpg!)
         const w = Math.sin(lx * 2.4 + ang * 2.0) * 0.6 + f3 * 2.4;
         const crack = Math.abs(Math.sin(ang * 9.0 + w)) * 0.70 + Math.abs(Math.cos(lx * 3.6 + ang * 2.0)) * 0.30;
         const ridge = clamp(crack / 0.38, 0, 1);
@@ -542,7 +557,7 @@ export function generateDeadwoodTimber(
           || (style === 0 && peelField > 0.62 && t > 0.18 && t < 0.80);
         const isSplinterEnd = t > farCut - 0.065;
 
-        const radMod = isPeeledWood ? 0.935 : (0.945 + 0.082 * ridge);
+        const radMod = isPeeledWood ? 0.935 : (0.945 + 0.085 * ridge);
         const pyL = cy + sa * baseRad * yScale * radMod;
         const pzL = cz + ca * baseRad * zScale * radMod;
 
@@ -553,7 +568,6 @@ export function generateDeadwoodTimber(
 
         let r: number, g: number, b: number, glyphId: number, satinFlag: number;
         if (isSplinterEnd || isPeeledWood) {
-          // Fibrous golden-ochre / warm amber-rust exposed rotting timber (9053.jpg!)
           const grain = 0.76 + 0.32 * Math.sin(lx * 22.0 + ang * 18.0 + f3 * 4.0);
           r = mix(0.42, 0.72, clamp(grain - 0.55, 0, 1)) * n;
           g = mix(0.25, 0.50, clamp(grain - 0.55, 0, 1)) * n;
@@ -561,36 +575,33 @@ export function generateDeadwoodTimber(
           glyphId = 7;
           satinFlag = 0.68;
         } else {
-          // Deep dark damp weathered bark (charcoal-umber fissures -> smoky dark brown ridges)
-          r = mix(0.042, 0.24, ridge) * n;
-          g = mix(0.034, 0.19, ridge) * n;
-          b = mix(0.028, 0.15, ridge) * n;
+          r = mix(0.040, 0.24, ridge) * n;
+          g = mix(0.032, 0.19, ridge) * n;
+          b = mix(0.026, 0.15, ridge) * n;
           glyphId = ridge < 0.38 ? 7 : (ridge < 0.70 ? 1 : 3);
           satinFlag = mix(0.26, 0.58, ridge);
         }
 
-        pushPt(wx, wy, wz, unx, uny, unz, r, g, b, 0, glyphId, 0.048, 0.0, rng(), satinFlag);
+        pushPt(wx, wy, wz, unx, uny, unz, r, g, b, 0, glyphId, 0.052, 0.0, rng(), satinFlag);
 
-        // Continuous coherent velvety sheet moss blankets (governed by smooth 3D fBm, NOT random speckle noise!)
         const mossField = fbm3(lx * 0.85 - 2.3, sa * 1.4 + 1.1, ca * 1.4);
         const mossThresh = style === 3 ? 0.24 : (style === 0 ? 0.36 : 0.44);
         const slopeNeed = style === 3 ? -0.10 : 0.16;
         if (!isSplinterEnd && sa > slopeNeed && mossField > mossThresh) {
           const lush = clamp((mossField - mossThresh) / (1.0 - mossThresh) * 0.75 + sa * 0.40, 0.2, 1.0);
           const isLichen = (style === 0 && sa < 0.46 && fbm3(lx * 2.2, sa * 2.2, ca * 2.2) > 0.64);
-          if (rng() < (style === 3 ? 0.78 : 0.58)) {
-            emitVelvetMossTuft(wx, wy, wz, unx, uny, unz, style === 3 ? 0.048 : 0.036, lush, isLichen);
+          if (rng() < (style === 3 ? 0.80 : 0.60)) {
+            emitVelvetMossTuft(wx, wy, wz, unx, uny, unz, style === 3 ? 0.048 : 0.038, lush, isLichen);
           }
         }
       }
     }
 
-    // --- Front End Geometry: Deep 3D Hollow Tunnel (Styles 0 & 2) OR Weathered Cut/Rotted Face (Styles 1 & 3) ---
+    // Front End Geometry: Deep 3D Hollow Tunnel (Styles 0 & 2) OR Weathered Cut/Rotted Face (Styles 1 & 3)
     const [lx0, cy0, cz0, r0] = logCenterAt(0.03);
     if (style === 0 || style === 2) {
-      const innerHoleR = (ang: number) => r0 * (0.58 + 0.11 * Math.sin(ang * 3.0 + 0.5) + 0.06 * Math.cos(ang * 5.0 - 0.8));
-      // Thick jagged annular wood wall cross-section (high-res, jittered, zero grid lines!)
-      const nRimAng = Math.round(110 * dens);
+      const innerHoleR = (ang: number) => r0 * (0.56 + 0.12 * Math.sin(ang * 3.0 + 0.5) + 0.07 * Math.cos(ang * 5.0 - 0.8));
+      const nRimAng = Math.round(115 * dens);
       for (let j = 0; j < nRimAng; j++) {
         const ang = (j / nRimAng) * Math.PI * 2 + (rng() - 0.5) * 0.04;
         const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -610,10 +621,9 @@ export function generateDeadwoodTimber(
           const r = (isOuterBark ? 0.13 : isPaleSap ? mix(0.66, 0.84, ringBand) : mix(0.42, 0.60, ringBand)) * n;
           const g = (isOuterBark ? 0.10 : isPaleSap ? mix(0.54, 0.72, ringBand) : mix(0.22, 0.34, ringBand)) * n;
           const b = (isOuterBark ? 0.07 : isPaleSap ? mix(0.34, 0.46, ringBand) : mix(0.10, 0.16, ringBand)) * n;
-          pushPt(wx, wy, wz, wnx, wny, wnz, r, g, b, 0, isOuterBark ? 1 : 4, 0.040, 0.0, rng(), 0.72);
+          pushPt(wx, wy, wz, wnx, wny, wnz, r, g, b, 0, isOuterBark ? 1 : 4, 0.044, 0.0, rng(), 0.72);
         }
       }
-      // Deep dark rotted fibrous cavern tunnel (strongly jittered so NO rings appear at Hollow Close!)
       const caveDepth = 2.35;
       const nD = Math.round(52 * dens);
       const nA = Math.round(64 * dens);
@@ -635,30 +645,26 @@ export function generateDeadwoodTimber(
             (isRotFloor ? 0.40 : 0.22) * depthDark * n,
             (isRotFloor ? 0.18 : 0.10) * depthDark * n,
             (isRotFloor ? 0.07 : 0.05) * depthDark * n,
-            0, 7, 0.054, 0.0, rng(), 0.42);
+            0, 7, 0.058, 0.0, rng(), 0.42);
         }
       }
-      // Solid dark back-wall seal
       for (let ir = 0; ir <= 6; ir++) {
         const rr = (ir / 6) * r0 * 0.36;
         const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.036));
         for (let jp = 0; jp < nPts; jp++) {
           const a = (jp / nPts) * Math.PI * 2;
           const [wx, wy, wz] = toW(lx0 + caveDepth, cy0 + Math.sin(a) * rr, cz0 + Math.cos(a) * rr);
-          pushPt(wx, wy, wz, -1, 0, 0, 0.03, 0.02, 0.012, 0, 0, 0.068, 0.0, 0.5, 0.38);
+          pushPt(wx, wy, wz, -1, 0, 0, 0.03, 0.02, 0.012, 0, 0, 0.072, 0.0, 0.5, 0.38);
         }
       }
-      // Fibrous amber-orange decaying heartwood log chunk resting inside the hollow mouth (9058.jpg!)
       if (style === 0) {
-        const chunkPts: [number, number, number][] = [
+        emitGnarledRoot([
           toW(lx0 + 0.14, cy0 - r0 * 0.24, cz0 - 0.04),
           toW(lx0 + 0.55, cy0 - r0 * 0.28, cz0 + 0.02),
           toW(lx0 + 1.05, cy0 - r0 * 0.26, cz0 - 0.03),
-        ];
-        emitGnarledRoot(chunkPts, 0.22, 0.14, 0.0, 0.0, 'amber');
+        ], 0.22, 0.14, 0.0, 0.0, 'amber');
       }
     } else {
-      // Closed weathered/decaying front wood cap
       for (let ir = 0; ir <= 12; ir++) {
         const rr = (ir / 12) * r0 * 0.96;
         const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.036));
@@ -671,12 +677,12 @@ export function generateDeadwoodTimber(
           const ring = 0.5 + 0.5 * Math.sin(rr * 46.0);
           pushPt(wx, wy, wz, wnx, wny, wnz,
             mix(0.36, 0.62, ring), mix(0.24, 0.42, ring), mix(0.11, 0.20, ring),
-            0, 4, 0.048, 0.0, rng(), 0.68);
+            0, 4, 0.052, 0.0, rng(), 0.68);
         }
       }
     }
 
-    // --- Far End: Fibrous Tapered Heartwood Break (solid core + organic wood-fiber splinters, zero floating sausages!) ---
+    // Far End Break
     const [lxB, cyB, czB, rB] = logCenterAt(style === 2 ? 0.80 : 0.88);
     for (let ir = 0; ir <= 10; ir++) {
       const rr = (ir / 10) * rB * 0.94;
@@ -687,11 +693,10 @@ export function generateDeadwoodTimber(
         if (py < -0.02) continue;
         const [wx, wy, wz] = toW(lxB + (rng() - 0.5) * 0.14, py, czB + Math.cos(a) * rr);
         const [wnx, wny, wnz] = dirW(1, 0.1, 0);
-        pushPt(wx, wy, wz, wnx, wny, wnz, 0.38, 0.22, 0.09, 0, 7, 0.054, 0.0, rng(), 0.58);
+        pushPt(wx, wy, wz, wnx, wny, wnz, 0.38, 0.22, 0.09, 0, 7, 0.058, 0.0, rng(), 0.58);
       }
     }
     if (style === 2 || style === 0) {
-      // Attached overlapping amber wood-fiber ribs tapering cleanly from the broken circumference!
       const nRibs = style === 2 ? 11 : 6;
       for (let rb = 0; rb < nRibs; rb++) {
         const ang = (rb / nRibs) * Math.PI * 2 + rRange(-0.18, 0.18);
@@ -707,18 +712,15 @@ export function generateDeadwoodTimber(
       }
     }
 
-    // --- Style-Specific Living Ecological Features! ---
     if (style === 1) {
-      // STYLE 2: Stilt-Root Nurse Log (9053.jpg!) — Real miniature conifer sapling straddling the log with gripping muscular roots!
-      const hubT = rRange(0.30, 0.48);
+      const hubT = rRange(0.30, 0.46);
       const [hx, hy, hz, hr] = logCenterAt(hubT);
       const [sapX, sapY, sapZ] = toW(hx, hy + hr - 0.05, hz);
-      emitMiniatureConiferSapling(sapX, sapY, sapZ, rRange(2.2, 2.8));
+      emitMiniatureConiferSapling(sapX, sapY, sapZ, rRange(2.4, 3.0));
 
-      // 8 Muscular branching stilt-roots gripping tightly down both sides and snaking horizontally along the log!
       for (let r = 0; r < 8; r++) {
         const side = (r % 2 === 0) ? 1 : -1;
-        const isRunner = r >= 6; // 2 long lateral runner roots hugging horizontally along the log flank (9053.jpg!)
+        const isRunner = r >= 6;
         const pts: [number, number, number][] = [];
         if (isRunner) {
           for (let st = 0; st <= 8; st++) {
@@ -730,7 +732,7 @@ export function generateDeadwoodTimber(
             const lz = rz + Math.cos(ang) * (rr + 0.045);
             pts.push(toW(rx, ly, lz));
           }
-          emitGnarledRoot(pts, 0.085, 0.024, 0.35);
+          emitGnarledRoot(pts, 0.085, 0.024, 0.30);
         } else {
           const driftX = (r - 2.5) * 0.30 + rRange(-0.10, 0.10);
           for (let st = 0; st <= 6; st++) {
@@ -742,22 +744,20 @@ export function generateDeadwoodTimber(
             const rzL = hz + Math.cos(wrapAng) * rr * (sf > 0.72 ? 1.18 : 1.0);
             pts.push(toW(rxL, ryL, rzL));
           }
-          emitGnarledRoot(pts, 0.095, 0.028, 0.42);
+          emitGnarledRoot(pts, 0.095, 0.028, 0.35);
         }
       }
     }
 
     if (style === 2) {
-      // STYLE 3: Shattered Windthrow Log — Broken weathered stub arm jutting up like 9055.jpg!
       const [sx, sy, sz, sr] = logCenterAt(0.18);
       emitGnarledRoot([
         toW(sx, sy + sr * 0.4, sz + sr * 0.5),
         toW(sx - 0.18, sy + sr + 0.45, sz + sr * 0.7),
         toW(sx - 0.42, sy + sr + 1.08, sz + sr * 0.55),
-      ], 0.19, 0.055, 0.35, 0.0, 'silver');
+      ], 0.19, 0.055, 0.25, 0.0, 'silver');
     }
 
-    // Tiered Bracket Polypore Fungi along shaded flanks
     const fungiCount = style === 0 ? 5 : (style === 3 ? 6 : 3);
     for (let bf = 0; bf < fungiCount; bf++) {
       const bt = rRange(0.14, 0.80);
@@ -768,7 +768,6 @@ export function generateDeadwoodTimber(
       emitBracketFungusCluster(wx, wy, wz, dxW, dzW, rRange(0.16, 0.26), 3);
     }
 
-    // Dense Lush Woodland Sword Ferns framing the damp flanks (and sprouting straight off the crest on Humus Mound!)
     const fernCount = style === 3 ? 9 : 6;
     for (let fn = 0; fn < fernCount; fn++) {
       const ft = rRange(0.10, 0.86);
@@ -786,97 +785,122 @@ export function generateDeadwoodTimber(
   // ARCHETYPE 2: HOLLOW STUMPS — 4 RADICALLY DISTINCT ECOLOGICAL FORMS
   // ===========================================================================
   const buildHollowStump = (ox: number, oz: number, yaw: number, style: DeadwoodVariantIdx) => {
-    // STYLE 4: Walk-Through Root Arch Stump (9061.jpg!) — Sculptural fused tunnel of giant roots over empty forest floor!
+    emitGroundSkirt(ox, oz, 2.35, 2.35, yaw, 420);
+
+    // STYLE 4: Walk-Through Root Tunnel Arch (9061.jpg!) — Massive dark gnarled wood-wall shoulders & mossy root bridge!
     if (style === 3) {
-      const archH = rRange(1.75, 2.15);
-      const archSpan = rRange(2.4, 2.9);
+      const archH = rRange(1.75, 2.10);
+      const archSpan = rRange(2.5, 3.0);
       const cY = Math.cos(yaw), sY = Math.sin(yaw);
       const toW = (lx: number, ly: number, lz: number): [number, number, number] => [
         ox + lx * cY - lz * sY, ly, oz + lx * sY + lz * cY
       ];
 
-      // Heavy gnarled fused crown bridge arching overhead
-      for (let b = 0; b < 5; b++) {
-        const zOff = (b - 2) * 0.28 + rRange(-0.08, 0.08);
-        const hOff = rRange(-0.14, 0.22);
+      // Two solid gnarled woody-earthen root piers anchoring the left and right sides of the tunnel (NO spider/lobster legs!)
+      for (const side of [-1, 1]) {
+        const pierX = side * archSpan * 0.48;
+        const nPier = Math.round(2800 * dens);
+        for (let i = 0; i < nPier; i++) {
+          const tY = rng();
+          const ang = rng() * Math.PI * 2;
+          const n3 = fbm3(pierX + Math.cos(ang) * 1.4, tY * 2.2, Math.sin(ang) * 1.4);
+          const rCur = mix(0.95, 0.56, Math.pow(tY, 0.75)) * (0.78 + 0.42 * n3);
+          const lx = pierX + Math.cos(ang) * rCur * 0.85 - side * tY * 0.35;
+          const ly = tY * archH * 0.96;
+          const lz = Math.sin(ang) * rCur * 1.15;
+          const [wx, wy, wz] = toW(lx, ly, lz);
+          const [wnx, wny, wnz] = normalize3(Math.cos(ang), 0.25 * (1.0 - tY), Math.sin(ang));
+          const ridge = clamp(Math.abs(Math.sin(ang * 8.0 + n3 * 3.0)) / 0.45, 0, 1);
+          const n = 0.85 + rng() * 0.22;
+          // Weathered silvery-tan & dark umber twisted root wood (matching 9061.jpg!)
+          pushPt(wx, wy, wz, wnx, wny, wnz,
+            mix(0.08, 0.38, ridge) * n, mix(0.065, 0.32, ridge) * n, mix(0.048, 0.24, ridge) * n,
+            0, ridge < 0.35 ? 7 : 3, 0.062, 0.0, rng(), mix(0.32, 0.68, ridge));
+          if (n3 > 0.56 && wny > 0.15 && rng() < 0.28) {
+            emitVelvetMossTuft(wx, wy, wz, wnx, 0.65, wnz, 0.034, clamp(n3, 0.3, 0.95), false);
+          }
+        }
+      }
+
+      // Massive gnarled fused overhead root-lintel bridge spanning cleanly between the two piers!
+      for (let b = 0; b < 6; b++) {
+        const zOff = (b - 2.5) * 0.28 + rRange(-0.08, 0.08);
+        const hOff = rRange(-0.10, 0.26);
         const pts: [number, number, number][] = [];
         for (let st = 0; st <= 8; st++) {
           const sf = st / 8;
           const lx = mix(-archSpan * 0.56, archSpan * 0.56, sf);
-          const ly = Math.sin(sf * Math.PI) * (archH + hOff) - 0.06;
-          const lz = zOff + Math.sin(sf * Math.PI * 2.0 + b) * 0.18;
+          const ly = mix(archH * 0.65, archH * 0.65, sf) + Math.sin(sf * Math.PI) * (archH * 0.46 + hOff);
+          const lz = zOff + Math.sin(sf * Math.PI * 2.0 + b) * 0.16;
           pts.push(toW(lx, ly, lz));
         }
-        emitGnarledRoot(pts, 0.24, 0.22, 0.62, 0.0, b % 2 === 0 ? 'silver' : 'bark');
+        emitGnarledRoot(pts, 0.26, 0.24, 0.40, 0.0, b % 2 === 0 ? 'silver' : 'bark');
       }
 
-      // 14 Buttressing gnarled leg roots gripping down into both earthen shoulders + jagged broken crown stubs!
-      for (let leg = 0; leg < 14; leg++) {
+      // Sculpted organic buttressing roots flowing asymmetrically off the piers into the ground
+      for (let leg = 0; leg < 9; leg++) {
         const side = (leg % 2 === 0) ? 1 : -1;
-        const startX = side * rRange(0.25, archSpan * 0.42);
-        const startY = archH * rRange(0.55, 0.98);
-        const startZ = rRange(-0.65, 0.65);
-        const endX = side * rRange(archSpan * 0.42, archSpan * 0.92);
+        const startX = side * rRange(0.45, archSpan * 0.55);
+        const startY = archH * rRange(0.45, 0.88);
+        const startZ = rRange(-0.72, 0.72);
+        const endX = side * rRange(archSpan * 0.65, archSpan * 1.15);
         const endZ = startZ + rRange(-0.85, 0.85);
         emitGnarledRoot([
           toW(startX, startY, startZ),
-          toW(mix(startX, endX, 0.45), startY * 0.60, mix(startZ, endZ, 0.45) + rRange(-0.18, 0.18)),
-          toW(mix(startX, endX, 0.78), startY * 0.22, mix(startZ, endZ, 0.78)),
+          toW(mix(startX, endX, 0.45), startY * 0.55, mix(startZ, endZ, 0.45) + rRange(-0.20, 0.20)),
+          toW(mix(startX, endX, 0.78), startY * 0.20, mix(startZ, endZ, 0.78)),
           toW(endX, -0.05, endZ),
-        ], rRange(0.14, 0.26), rRange(0.04, 0.08), 0.55, 0.0, leg % 3 === 0 ? 'silver' : 'bark');
+        ], rRange(0.11, 0.20), rRange(0.032, 0.065), 0.34, 0.0, leg % 3 === 0 ? 'silver' : 'bark');
       }
 
-      // Broken weathered trunk crown stub perched atop the root arch
+      // Snapped upper stump crown perched off-center atop the arch bridge
       emitGnarledRoot([
-        toW(-0.18, archH * 0.86, 0.0),
-        toW(-0.08, archH + 0.55, -0.06),
-        toW(0.05, archH + 1.05, -0.10),
-      ], 0.44, 0.22, 0.68, 0.0, 'bark');
+        toW(-0.22, archH * 0.92, 0.0),
+        toW(-0.12, archH + 0.55, -0.06),
+        toW(0.04, archH + 1.02, -0.10),
+      ], 0.42, 0.22, 0.45, 0.0, 'bark');
 
-      // Framing woodland ferns around the tunnel portal (9061.jpg!)
-      const fernPts: [number, number, number][] = [
-        toW(-1.1, 0.04, 1.05), toW(1.15, 0.04, 0.95),
+      for (const [fx, fy, fz] of [
+        toW(-1.15, 0.04, 1.05), toW(1.20, 0.04, 0.95),
         toW(-1.35, 0.04, -0.95), toW(1.30, 0.04, -0.90),
-        toW(-0.15, archH + 0.22, 0.20),
-      ];
-      for (const [fx, fy, fz] of fernPts) emitSwordFern(fx, fy, fz, rRange(0.62, 0.95), 8);
+        toW(-0.15, archH + 0.25, 0.22),
+      ] as [number, number, number][]) {
+        emitSwordFern(fx, fy, fz, rRange(0.64, 0.96), 8);
+      }
       return;
     }
 
     // STYLES 0 (Cathedral Arch), 1 (Lightning-Shattered Spire), 2 (Crater Bowl Moss Stump)
-    const baseH = style === 2 ? rRange(1.25, 1.55) : (style === 1 ? rRange(2.4, 2.9) : rRange(2.3, 2.8));
-    const topR = style === 2 ? rRange(0.92, 1.08) : rRange(0.68, 0.82);
+    const baseH = style === 2 ? rRange(1.25, 1.55) : (style === 1 ? rRange(2.3, 2.8) : rRange(2.3, 2.8));
+    const topR = style === 2 ? rRange(0.92, 1.08) : rRange(0.72, 0.86);
     const buttressCount = style === 2 ? 7 : 6;
     const archAng = yaw + 0.35;
 
-    // Asymmetric jagged rim profile — dramatically torn low on one side for Lightning Spire, flat weathered rim for Crater Bowl!
     const rimHeightAt = (ang: number): number => {
       const n1 = Math.sin(ang * 2.0 + yaw);
       const n2 = Math.cos(ang * 5.0 - 0.7);
       const n3 = Math.sin(ang * 9.0 + 1.5);
       if (style === 1) {
-        // Lightning-Shattered Spire: one side sheared down to 0.7m, opposite side towering 3.5m in jagged splinters (9054.jpg!)
-        const tear = 0.5 + 0.5 * Math.cos(ang - (archAng + Math.PI));
-        return 0.65 + Math.pow(tear, 0.75) * (baseH * 1.15) + 0.36 * n2 + 0.22 * n3;
+        // Lightning-Shattered Spire: deeply split ragged half-cylinder walls at DIFFERENT heights (9054.jpg — NOT a traffic cone!)
+        const twinSpires = 0.55 + 0.45 * Math.cos((ang - (archAng + Math.PI)) * 2.0) * 0.65 + 0.45 * Math.cos(ang - (archAng + Math.PI));
+        return 0.55 + clamp(twinSpires, 0, 1.2) * (baseH * 1.10) + 0.42 * n2 + 0.26 * n3;
       }
       if (style === 2) {
-        // Crater Bowl: squat irregular weathered rim
-        return baseH + 0.22 * n1 + 0.14 * n2 + 0.09 * n3;
+        return baseH + 0.24 * n1 + 0.15 * n2 + 0.10 * n3;
       }
-      // Cathedral Arch: tall irregular ragged old-growth break (9062.jpg!)
-      return baseH + 0.45 * n1 + 0.32 * n2 + 0.18 * n3;
+      return baseH + 0.46 * n1 + 0.34 * n2 + 0.20 * n3;
     };
 
     const stumpRadiusAt = (yFrac: number, ang: number): number => {
-      const asym = 1.0 + 0.14 * Math.sin(ang * 2.0 + 0.9) + 0.09 * Math.cos(ang * 3.0 - 0.4);
-      const flare = 1.0 + (style === 2 ? 0.78 : 1.05) * Math.pow(1.0 - yFrac, 2.2);
+      const asym = 1.0 + 0.16 * Math.sin(ang * 2.0 + 0.9) + 0.11 * Math.cos(ang * 3.0 - 0.4);
+      // Keep upper stump broad & cylindrical on Lightning Spire (no traffic-cone point!)
+      const flare = 1.0 + (style === 2 ? 0.74 : 0.95) * Math.pow(1.0 - yFrac, 2.5);
       const flute = Math.pow(0.5 + 0.5 * Math.cos(ang * buttressCount + Math.sin(yFrac * 2.4) * 0.45), 1.65);
-      return topR * asym * flare * (0.80 + 0.38 * flute * Math.pow(1.0 - yFrac, 0.62));
+      return topR * asym * flare * (0.80 + 0.36 * flute * Math.pow(1.0 - yFrac, 0.65));
     };
 
-    // Cathedral Arch has 2 opposing see-through buttress portals (9057.jpg!); Lightning Spire has a broad torn front opening!
     const inPortalOpening = (y: number, ang: number): boolean => {
-      if (style === 2) return false; // Crater Bowl is closed around its rim!
+      if (style === 2) return false;
       const checkArch = (centerAng: number, maxH: number, widthRad: number): boolean => {
         let da = Math.abs(ang - centerAng);
         while (da > Math.PI) da = Math.abs(da - Math.PI * 2);
@@ -887,13 +911,12 @@ export function generateDeadwoodTimber(
       if (style === 0) {
         return checkArch(archAng, baseH * 0.72, 0.48) || checkArch(archAng + 2.35, baseH * 0.56, 0.38);
       }
-      return checkArch(archAng, baseH * 0.64, 0.62);
+      return checkArch(archAng, baseH * 0.78, 0.68);
     };
 
-    // High-density jittered hollow stump shell (outer furrowed bark + thick broken fibrous rim + dark inner hollow!)
-    const maxHScan = style === 1 ? baseH * 1.45 : baseH + 0.95;
-    const nY = Math.round(135 * dens);
-    const around = Math.round(124 * dens);
+    const maxHScan = style === 1 ? baseH * 1.42 : baseH + 0.95;
+    const nY = Math.round(138 * dens);
+    const around = Math.round(128 * dens);
     for (let iy = 0; iy <= nY; iy++) {
       const yBase = (iy / nY) * maxHScan;
       for (let j = 0; j < around; j++) {
@@ -905,23 +928,21 @@ export function generateDeadwoodTimber(
 
         const yFrac = clamp(y / maxHScan, 0, 1);
         const rOut = stumpRadiusAt(yFrac, ang);
-        const wallThick = mix(0.32, 0.15, yFrac);
-        const rIn = Math.max(0.28, rOut - wallThick);
+        const wallThick = mix(0.32, 0.16, yFrac);
+        const rIn = Math.max(0.30, rOut - wallThick);
         const ca = Math.cos(ang), sa = Math.sin(ang);
 
         const f3 = fbm3(ca * 2.2, y * 1.6, sa * 2.2);
         const crack = Math.abs(Math.sin(ang * 10.0 + f3 * 3.2)) * 0.72 + Math.abs(Math.cos(y * 3.0 + ang * 2.0)) * 0.28;
         const ridge = clamp(crack / 0.36, 0, 1);
-        const isSplinterZone = (style === 1 && y > rimH - 0.85) || (y > rimH - 0.36);
+        const isSplinterZone = (style === 1 && y > rimH - 0.95) || (y > rimH - 0.36);
         const n = 0.86 + rng() * 0.22;
 
-        // Outer shell point
         const localROut = rOut * (0.945 + 0.085 * ridge);
         const wx = ox + ca * localROut;
         const wz = oz + sa * localROut;
         let r: number, g: number, b: number, glyphId: number, satinFlag: number;
         if (isSplinterZone && (style === 1 || ridge > 0.35)) {
-          // Fibrous glowing amber-cinnamon & honey-ochre shattered heartwood (9054, 9062.jpg!)
           const fiber = 0.78 + 0.32 * Math.sin(ang * 24.0 + f3 * 3.0);
           r = mix(0.42, 0.74, clamp(fiber - 0.6, 0, 1)) * n;
           g = mix(0.21, 0.44, clamp(fiber - 0.6, 0, 1)) * n;
@@ -929,39 +950,35 @@ export function generateDeadwoodTimber(
           glyphId = 7;
           satinFlag = 0.66;
         } else {
-          // Rugged dark charcoal-umber & weathered grey-brown furrowed bark
           r = mix(0.045, 0.25, ridge) * n;
           g = mix(0.036, 0.20, ridge) * n;
           b = mix(0.028, 0.16, ridge) * n;
           glyphId = ridge < 0.38 ? 7 : (ridge < 0.70 ? 1 : 3);
           satinFlag = mix(0.26, 0.60, ridge);
         }
-        pushPt(wx, y, wz, ca, 0.18 * (1.0 - yFrac), sa, r, g, b, 0, glyphId, 0.052, 0.0, rng(), satinFlag);
+        pushPt(wx, y, wz, ca, 0.18 * (1.0 - yFrac), sa, r, g, b, 0, glyphId, 0.056, 0.0, rng(), satinFlag);
 
-        // Coherent continuous velvet sheet-moss cascades draping down shaded flutes (9054, 9060.jpg!)
         const mossField = fbm3(wx * 0.95, y * 0.85, wz * 0.95);
-        const mossThresh = style === 2 ? 0.30 : 0.42;
-        if (!isSplinterZone && mossField > mossThresh && rng() < (style === 2 ? 0.58 : 0.38)) {
+        const mossThresh = style === 2 ? 0.30 : 0.44;
+        if (!isSplinterZone && mossField > mossThresh && rng() < (style === 2 ? 0.56 : 0.36)) {
           emitVelvetMossTuft(wx, y, wz, ca, 0.32, sa, 0.038, clamp((mossField - mossThresh) * 1.4 + (1.0 - yFrac) * 0.35, 0.25, 1.0), rng() < 0.10);
         }
 
-        // Inner dark fibrous rotted hollow cavity wall
         if (j % 2 === 0) {
           const iwx = ox + ca * rIn;
           const iwz = oz + sa * rIn;
           const darkInside = mix(0.14, 0.76, smoothstep(0.12, 0.94, y / Math.max(0.5, rimH)));
           pushPt(iwx, y, iwz, -ca, 0.10, -sa,
             0.34 * darkInside * n, 0.17 * darkInside * n, 0.07 * darkInside * n,
-            0, 7, 0.056, 0.0, rng(), 0.44);
+            0, 7, 0.060, 0.0, rng(), 0.44);
         }
 
-        // Jagged fibrous broken rim top connecting outer bark to inner hollow!
         if (y > rimH - 0.055) {
           for (let rk = 1; rk <= 4; rk++) {
             const rr = mix(rIn, localROut, rk / 5);
             const rwx = ox + ca * rr, rwz = oz + sa * rr;
             pushPt(rwx, y + 0.02, rwz, ca * 0.2, 0.96, sa * 0.2,
-              0.52 * n, 0.32 * n, 0.13 * n, 0, 7, 0.048, 0.0, rng(), 0.68);
+              0.52 * n, 0.32 * n, 0.13 * n, 0, 7, 0.052, 0.0, rng(), 0.68);
             if (style === 2 && rng() < 0.45) {
               emitVelvetMossTuft(rwx, y + 0.03, rwz, 0, 1, 0, 0.036, 0.75, false);
             }
@@ -970,7 +987,6 @@ export function generateDeadwoodTimber(
       }
     }
 
-    // Hollow floor / Crater Bowl mossy humus basin
     const floorY = style === 2 ? baseH * 0.52 : 0.04;
     for (let ir = 0; ir <= 14; ir++) {
       const rf = ir / 14;
@@ -980,62 +996,62 @@ export function generateDeadwoodTimber(
         const a = (jp / nPts) * Math.PI * 2 + ir * 0.5;
         const py = floorY + (style === 2 ? rf * rf * 0.34 : (1.0 - rf * rf) * 0.16) + (rng() - 0.5) * 0.03;
         const fx = ox + Math.cos(a) * rr, fz = oz + Math.sin(a) * rr;
-        pushPt(fx, py, fz, 0, 1, 0, 0.14, 0.08, 0.04, 0, 3, 0.058, 0.0, rng(), 0.44);
+        pushPt(fx, py, fz, 0, 1, 0, 0.14, 0.08, 0.04, 0, 3, 0.062, 0.0, rng(), 0.44);
         if (style === 2 && rng() < 0.55) {
           emitVelvetMossTuft(fx, py, fz, 0, 1, 0, 0.036, 0.55 + rng() * 0.4, false);
         }
       }
     }
 
-    // Tall jagged amber heartwood splinter spires on Lightning Spire & Cathedral Stump (9054.jpg!)
+    // Uneven vertical splintered amber heartwood spires (spaced around rim — NOT meeting at one cone tip!)
     if (style === 1 || style === 0) {
-      const nSpires = style === 1 ? 7 : 4;
+      const nSpires = style === 1 ? 6 : 4;
       for (let sp = 0; sp < nSpires; sp++) {
-        const ang = (style === 1 ? (archAng + Math.PI + (sp - 3) * 0.38) : (sp * 1.57 + yaw + 0.5));
+        const ang = (style === 1 ? (archAng + Math.PI + (sp - 2.5) * 0.52) : (sp * 1.57 + yaw + 0.5));
         const rh = rimHeightAt(ang);
         const rr = stumpRadiusAt(clamp(rh / maxHScan, 0, 1), ang) - 0.08;
-        const spireH = style === 1 ? rRange(0.55, 1.25) : rRange(0.30, 0.65);
+        const spireH = style === 1 ? rRange(0.45, 1.15) : rRange(0.26, 0.55);
         emitGnarledRoot([
-          [ox + Math.cos(ang) * rr, rh - 0.18, oz + Math.sin(ang) * rr],
-          [ox + Math.cos(ang) * (rr - 0.04), rh + spireH * 0.52, oz + Math.sin(ang) * (rr - 0.04)],
-          [ox + Math.cos(ang) * (rr - 0.08), rh + spireH, oz + Math.sin(ang) * (rr - 0.08)],
-        ], 0.12, 0.018, 0.06, 0.0, 'amber');
+          [ox + Math.cos(ang) * rr, rh - 0.22, oz + Math.sin(ang) * rr],
+          [ox + Math.cos(ang) * (rr + rRange(-0.04, 0.04)), rh + spireH * 0.52, oz + Math.sin(ang) * (rr + rRange(-0.04, 0.04))],
+          [ox + Math.cos(ang) * (rr + rRange(-0.06, 0.06)), rh + spireH, oz + Math.sin(ang) * (rr + rRange(-0.06, 0.06))],
+        ], 0.11, 0.018, 0.04, 0.0, 'amber');
       }
     }
 
-    // Fallen splintered wood slab beside Lightning Spire (9054.jpg!)
     if (style === 1) {
       const slabAng = archAng - 0.55;
       emitGnarledRoot([
         [ox + Math.cos(slabAng) * 1.15, 0.18, oz + Math.sin(slabAng) * 1.15],
         [ox + Math.cos(slabAng) * 1.95, 0.12, oz + Math.sin(slabAng) * 1.95],
         [ox + Math.cos(slabAng) * 2.65, 0.05, oz + Math.sin(slabAng) * 2.65],
-      ], 0.22, 0.06, 0.32, 0.0, 'amber');
+      ], 0.22, 0.06, 0.22, 0.0, 'amber');
     }
 
-    // Sprawling gnarled fluted buttress root legs + bracket fungi + lush woodland ferns!
+    // Irregular curving crooked buttress roots (NO symmetric straight green starfish legs!)
     for (let b = 0; b < buttressCount; b++) {
-      const bAng = (b / buttressCount) * Math.PI * 2 + rRange(-0.22, 0.22);
+      const bAng = (b / buttressCount) * Math.PI * 2 + rRange(-0.34, 0.34);
       if (inPortalOpening(0.3, bAng)) continue;
-      const ca = Math.cos(bAng), sa = Math.sin(bAng);
-      const rLen = rRange(1.4, 2.3);
-      emitGnarledRoot([
-        [ox + ca * topR * 0.85, 0.82, oz + sa * topR * 0.85],
-        [ox + ca * (topR + rLen * 0.42), 0.36, oz + sa * (topR + rLen * 0.42)],
-        [ox + ca * (topR + rLen * 0.78), 0.09, oz + sa * (topR + rLen * 0.78)],
-        [ox + ca * (topR + rLen), -0.05, oz + sa * (topR + rLen)],
-      ], 0.24, 0.042, 0.58);
+      const rLen = rRange(0.95, 2.25);
+      const curve1 = bAng + rRange(-0.35, 0.35);
+      const curve2 = curve1 + rRange(-0.30, 0.30);
+      const p0: [number, number, number] = [ox + Math.cos(bAng) * topR * 0.82, rRange(0.55, 0.92), oz + Math.sin(bAng) * topR * 0.82];
+      const p1: [number, number, number] = [ox + Math.cos(curve1) * (topR + rLen * 0.42), rRange(0.22, 0.42), oz + Math.sin(curve1) * (topR + rLen * 0.42)];
+      const p2: [number, number, number] = [ox + Math.cos(curve2) * (topR + rLen * 0.78), 0.07, oz + Math.sin(curve2) * (topR + rLen * 0.78)];
+      const p3: [number, number, number] = [ox + Math.cos(curve2) * (topR + rLen), -0.05, oz + Math.sin(curve2) * (topR + rLen)];
+      emitGnarledRoot([p0, p1, p2, p3], rRange(0.16, 0.25), 0.036, 0.34);
     }
+
     for (let bf = 0; bf < 4; bf++) {
       const ang = archAng + Math.PI * 0.55 + bf * 0.92;
       const by = rRange(0.45, Math.min(1.35, baseH * 0.75));
       const rr = stumpRadiusAt(by / maxHScan, ang);
       emitBracketFungusCluster(ox + Math.cos(ang) * rr, by, oz + Math.sin(ang) * rr, Math.cos(ang), Math.sin(ang), rRange(0.15, 0.24), 3);
     }
+
     const nFerns = style === 2 ? 9 : 6;
     for (let fn = 0; fn < nFerns; fn++) {
       if (style === 2 && fn < 4) {
-        // Ferns sprouting straight out of the Crater Bowl mossy basin (9060.jpg!)
         const a = fn * 1.57 + 0.3;
         emitSwordFern(ox + Math.cos(a) * 0.36, floorY + 0.14, oz + Math.sin(a) * 0.36, rRange(0.55, 0.82), 7);
       } else {
@@ -1047,7 +1063,7 @@ export function generateDeadwoodTimber(
   };
 
   // ===========================================================================
-  // ARCHETYPE 3: EXPOSED CUT-BANK ROOTS — 4 RADICALLY DISTINCT GEOMORPHOLOGICAL FORMS
+  // ARCHETYPE 3: EXPOSED CUT-BANK ROOTS — 100% SOLID VOLUMETRIC EARTH BLUFFS (ZERO DOT GRIDS!)
   // ===========================================================================
   const buildCutBankRoots = (ox: number, oz: number, yaw: number, style: DeadwoodVariantIdx) => {
     const cYaw = Math.cos(yaw), sYaw = Math.sin(yaw);
@@ -1058,60 +1074,94 @@ export function generateDeadwoodTimber(
       lx * cYaw - lz * sYaw, ly, lx * sYaw + lz * cYaw
     ];
 
-    // Helper: Emit an organically contoured, ZERO-GRID 3D earthen bank dome/bluff that melts smoothly to y=0 on ALL sides!
-    const emitEarthenBluff = (
+    emitGroundSkirt(ox, oz, 3.0, 2.4, yaw, 420);
+
+    // 100% SOLID, ZERO-DOT-GRID, ZERO-SEAM 3D ERODED EARTHEN BLUFF!
+    // Uses gentle convex-to-concave natural slope + dense stratified contour sampling on steep front face
+    // so there are ZERO stretched polka-dot gaps from front, back, sides, or top!
+    const emitSolidEarthenBluff = (
       cxL: number, czL: number,
       radX: number, radZ: number, height: number,
       undercutFront: number
     ) => {
-      const nPts = Math.round(6200 * dens * Math.max(0.55, (radX * radZ) / 4.5));
-      const golden = 2.39996323;
-      for (let i = 0; i < nPts; i++) {
-        // Fibonacci disc + hemisphere mapping -> ZERO Cartesian rows or straight rectangular edges!
-        const rf = Math.sqrt((i + 0.5) / nPts);
-        const th = i * golden;
-        const dx = Math.cos(th) * rf; // -1..1
-        const dz = Math.sin(th) * rf; // -1..1
+      // Pass 1: Gentle mossy sloping mound top & back/sides (smooth cosine-squared hill — NEVER vertical cliff at rim!)
+      const nTop = Math.round(7800 * dens * Math.max(0.55, (radX * radZ) / 4.2));
+      for (let i = 0; i < nTop; i++) {
+        // Jittered concentric area-weighted sampling
+        const u = Math.sqrt((i + rng()) / nTop);
+        const th = i * 2.39996323 + (rng() - 0.5) * 0.06;
+        const dx = Math.cos(th) * u;
+        const dz = Math.sin(th) * u;
+
+        // Leave front eroded cliff sector (dz > 0.30) to dedicated high-res vertical cliff pass!
+        if (undercutFront > 0.01 && dz > 0.34) continue;
 
         const lx = cxL + dx * radX;
-        const lzRaw = czL + dz * radZ;
-        const nE = fbm3(lx * 0.95, 0.5, lzRaw * 0.95);
-        // Smooth dome profile tapering naturally to ground at rf = 1.0!
-        const dome = Math.pow(Math.max(0, 1.0 - rf * rf), 0.52);
-        let ly = dome * height * (0.82 + 0.36 * nE);
-        let lz = lzRaw;
-
-        // Carve natural C-shaped undercut stream erosion into the front face (dz > 0.25)!
-        let isUndercut = false;
-        if (undercutFront > 0.01 && dz > 0.20) {
-          const frontMask = smoothstep(0.20, 0.85, dz) * Math.max(0, 1.0 - dx * dx * 1.1);
-          const yN = clamp(ly / Math.max(0.3, height), 0, 1);
-          // Overhang forward near top (yN ~ 0.82), deeply recessed dark soil pocket mid-lower face (yN ~ 0.35)!
-          const carve = -Math.sin(yN * Math.PI) * undercutFront * frontMask + Math.pow(yN, 2.2) * (undercutFront * 0.52) * frontMask;
-          lz += carve;
-          isUndercut = carve < -0.18;
-        }
+        const lz = czL + dz * radZ;
+        const nE = fbm3(lx * 0.90, 0.4, lz * 0.90);
+        // Smooth bell-curve hill: 1 at top, smoothly tapering with finite slope to 0 at perimeter (ZERO vertical stretching!)
+        const bell = Math.pow(Math.cos(u * Math.PI * 0.5), 1.35);
+        const ly = bell * height * (0.84 + 0.32 * nE);
         if (ly < -0.04) continue;
 
         const [wx, wy, wz] = toW(lx, ly, lz);
-        const [wnx, wny, wnz] = dirW(dx * 0.55, isUndercut ? -0.15 : mix(0.92, 0.28, rf), dz * 0.65);
+        const [wnx, wny, wnz] = dirW(dx * 0.65, mix(0.95, 0.38, u), dz * 0.65);
         const [unx, uny, unz] = normalize3(wnx, wny, wnz);
-        const strata = 0.5 + 0.5 * Math.sin(ly * 11.0 + nE * 4.5);
-        const darkPocket = isUndercut ? 0.42 : 1.0;
-        const n = 0.85 + rng() * 0.22;
-        const r = mix(0.09, 0.24, strata) * darkPocket * n;
-        const g = mix(0.065, 0.17, strata) * darkPocket * n;
-        const b = mix(0.042, 0.11, strata) * darkPocket * n;
-        pushPt(wx, wy, wz, unx, uny, unz, r, g, b, 0, strata > 0.5 ? 3 : 1, 0.062, 0.0, rng(), 0.48);
+        const n = 0.84 + rng() * 0.22;
+        const r = mix(0.09, 0.22, nE) * n;
+        const g = mix(0.065, 0.15, nE) * n;
+        const b = mix(0.042, 0.095, nE) * n;
+        pushPt(wx, wy, wz, unx, uny, unz, r, g, b, 0, nE > 0.5 ? 3 : 1, 0.092, 0.0, rng(), 0.48);
 
-        // Thick mossy woodland turf blanket across upper shoulders & overhanging lip!
-        if (!isUndercut && uny > 0.48 && fbm3(wx * 1.1, wy * 1.1, wz * 1.1) > 0.34 && rng() < 0.52) {
-          emitVelvetMossTuft(wx, wy, wz, unx, uny, unz, 0.040, clamp(uny * 0.65 + nE * 0.45, 0.28, 1.0), false);
+        if (uny > 0.42 && fbm3(wx * 1.1, wy * 1.1, wz * 1.1) > 0.30 && rng() < 0.62) {
+          emitVelvetMossTuft(wx, wy, wz, unx, uny, unz, 0.042, clamp(uny * 0.65 + nE * 0.45, 0.28, 1.0), false);
+        }
+      }
+
+      // Pass 2: High-density 100% solid carved front undercut cliff face (sampled directly in (along-cliff, height) space!)
+      if (undercutFront > 0.01) {
+        const nCliffPts = Math.round(7200 * dens * Math.max(0.55, radX / 2.2));
+        for (let i = 0; i < nCliffPts; i++) {
+          const xf = (i + rng()) / nCliffPts; // 0..1 across front face width
+          const dx = (xf * 2.0 - 1.0) * 0.94;
+          const yf = rng(); // 0..1 vertically from stream floor to overhanging lip!
+          const maxDz = Math.sqrt(Math.max(0.02, 1.0 - dx * dx));
+          const lipU = Math.hypot(dx, Math.min(0.34, maxDz));
+          const lipBell = Math.pow(Math.cos(clamp(lipU, 0, 1) * Math.PI * 0.5), 1.35);
+          const lx = cxL + dx * radX;
+          const baseZ = czL + Math.min(0.34, maxDz) * radZ;
+          const nE = fbm3(lx * 0.90, 0.4, baseZ * 0.90);
+          const localTopH = lipBell * height * (0.84 + 0.32 * nE);
+          if (localTopH < 0.06) continue;
+
+          const ly = yf * localTopH;
+          const edgeMask = Math.max(0, 1.0 - dx * dx);
+          // Deep recessed dark soil undercut mid-cliff, bulging mossy overhang lip at top!
+          const overhangZ = -Math.sin(yf * Math.PI) * undercutFront * edgeMask + Math.pow(yf, 2.0) * (undercutFront * 0.48) * edgeMask;
+          const clodNoise = (fbm3(lx * 2.4, ly * 2.4, 1.7) - 0.5) * 0.24;
+          const lz = baseZ + overhangZ + clodNoise;
+
+          const [wx, wy, wz] = toW(lx, ly, lz);
+          const isDarkPocket = overhangZ < -0.15;
+          const [wnx, wny, wnz] = dirW(dx * 0.25, yf > 0.85 ? 0.55 : -0.18, 0.92);
+          const [unx, uny, unz] = normalize3(wnx, wny, wnz);
+          const strata = 0.5 + 0.5 * Math.sin(ly * 11.0 + nE * 4.5);
+          const pocketDark = isDarkPocket ? mix(0.28, 0.65, yf) : 1.0;
+          const n = 0.84 + rng() * 0.22;
+          pushPt(wx, wy, wz, unx, uny, unz,
+            mix(0.09, 0.24, strata) * pocketDark * n,
+            mix(0.065, 0.16, strata) * pocketDark * n,
+            mix(0.042, 0.10, strata) * pocketDark * n,
+            0, strata > 0.5 ? 3 : 1, 0.094, 0.0, rng(), 0.48);
+
+          if (yf > 0.82 && rng() < 0.55) {
+            emitVelvetMossTuft(wx, wy, wz, unx, 0.85, unz, 0.040, 0.55 + rng() * 0.4, false);
+          }
         }
       }
     };
 
-    // Helper: Recursive Organic Branching Root Cascade (thick primary -> twisting secondary -> fine dangling tendrils!)
+    // Recursive Organic Branching Root Cascade (thick sinuous primaries -> crooked forks -> fine tendrils)
     const emitBranchingRootTree = (
       sx: number, sy: number, sz: number,
       dirX: number, dirY: number, dirZ: number,
@@ -1127,7 +1177,6 @@ export function generateDeadwoodTimber(
 
       for (let s = 1; s <= segs; s++) {
         const t = s / segs;
-        // Organic crooked root wandering + gravity pull downward!
         cdx += (rng() - 0.5) * 0.48;
         cdy += (order === 0 ? -0.22 : -0.30) + (rng() - 0.5) * 0.26;
         cdz += (rng() - 0.5) * 0.42;
@@ -1137,7 +1186,6 @@ export function generateDeadwoodTimber(
         cz += cdz * segLen;
         pts.push(toW(cx, cy, cz));
 
-        // Organic secondary & tertiary root forks!
         if (order < 2 && s >= 2 && s <= segs - 1 && rng() < (order === 0 ? 0.72 : 0.48)) {
           const forkSide = rng() < 0.5 ? 1 : -1;
           emitBranchingRootTree(
@@ -1147,7 +1195,7 @@ export function generateDeadwoodTimber(
             cdz * 0.5 + rRange(-0.45, 0.45),
             length * rRange(0.42, 0.64),
             Math.max(0.016, mix(radStart, radStart * 0.32, t) * 0.68),
-            order + 1, moss * 0.6, flexAmt + 0.10
+            order + 1, moss * 0.55, flexAmt + 0.10
           );
         }
       }
@@ -1155,56 +1203,55 @@ export function generateDeadwoodTimber(
     };
 
     if (style === 1) {
-      // STYLE 2: UPROOTED WINDTHROW ROOT PLATE (dramatic vertical upturned root-wad disc wall, 9054 & 9059.jpg!)
-      const wadR = rRange(1.55, 1.85);
-      const wadCY = wadR * 0.88;
-      // Solid vertical upturned earthen root-wad wall (Fibonacci disc -> ZERO grid lines!)
-      const nWad = Math.round(5200 * dens);
+      // STYLE 2: SOLID VOLUMETRIC UPROOTED WINDTHROW ROOT-WAD WALL (ZERO dotted dandelion halo!)
+      const wadR = rRange(1.48, 1.75);
+      const wadCY = wadR * 0.86;
+      // Pass 1: Solid thick 3D soil-and-root clod slab (both faces + interior fill + thick organic perimeter rim!)
+      const nWad = Math.round(9600 * dens);
       for (let i = 0; i < nWad; i++) {
-        const rf = Math.sqrt((i + 0.5) / nWad);
-        const th = i * 2.39996323;
+        const isRim = i < nWad * 0.28;
+        const rf = isRim ? mix(0.84, 1.0, rng()) : Math.sqrt(rng()) * 0.94;
+        const th = i * 2.39996323 + (rng() - 0.5) * 0.08;
         const dx = Math.cos(th) * rf;
         const dy = Math.sin(th) * rf;
         const nE = fbm3(dx * 2.2, dy * 2.2, 1.3);
-        const radMod = 0.82 + 0.32 * nE;
-        const lx = dx * wadR * 1.15 * radMod;
+        const radMod = 0.82 + 0.30 * nE;
+        const lx = dx * wadR * 1.12 * radMod;
         const ly = wadCY + dy * wadR * radMod;
         if (ly < -0.04) continue;
-        // Thick bumpy soil & clod disc (~0.65m thick)
-        const thick = (1.0 - rf * rf * 0.75) * 0.55;
-        const sideSign = (i % 2 === 0) ? 1 : -1;
-        const lz = sideSign * thick * (0.65 + 0.55 * nE);
-        const [wx, wy, wz] = toW(lx, ly, lz);
-        const [wnx, wny, wnz] = dirW(dx * 0.25, dy * 0.25, sideSign * 0.92);
-        const n = 0.84 + rng() * 0.22;
-        pushPt(wx, wy, wz, wnx, wny, wnz,
-          mix(0.10, 0.26, nE) * n, mix(0.075, 0.19, nE) * n, mix(0.048, 0.12, nE) * n,
-          0, nE > 0.5 ? 3 : 1, 0.056, 0.0, rng(), 0.48);
-        if (sideSign < 0 && rng() < 0.38) {
-          emitVelvetMossTuft(wx, wy, wz, wnx, wny, wnz, 0.036, 0.45 + nE * 0.45, false);
+
+        const halfThick = (1.0 - rf * rf * 0.55) * 0.44;
+        const zOff = isRim ? (rng() * 2.0 - 1.0) * halfThick : ((i % 2 === 0 ? 1 : -1) * halfThick * (0.72 + 0.42 * nE));
+        const [wx, wy, wz] = toW(lx, ly, zOff);
+        const [wnx, wny, wnz] = isRim
+          ? dirW(dx, dy, (rng() - 0.5) * 0.4)
+          : dirW(dx * 0.22, dy * 0.22, zOff >= 0 ? 0.94 : -0.94);
+        const [unx, uny, unz] = normalize3(wnx, wny, wnz);
+        const n = 0.82 + rng() * 0.24;
+        pushPt(wx, wy, wz, unx, uny, unz,
+          mix(0.09, 0.24, nE) * n, mix(0.065, 0.17, nE) * n, mix(0.042, 0.105, nE) * n,
+          0, nE > 0.5 ? 3 : 1, 0.088, 0.0, rng(), 0.48);
+        if (!isRim && zOff < 0 && rng() < 0.48) {
+          emitVelvetMossTuft(wx, wy, wz, unx, uny, unz, 0.038, 0.45 + nE * 0.45, false);
         }
       }
-      // Snapped trunk stub falling backward out of the rear of the upturned root plate!
+      // Fallen trunk stub extending cleanly out the back of the upturned root plate
       emitGnarledRoot([
-        toW(0, wadCY * 0.65, 0.05),
-        toW(0.15, wadCY * 0.52, -0.95),
-        toW(0.28, wadCY * 0.35, -1.95),
-      ], 0.44, 0.34, 0.45, 0.0, 'bark');
+        toW(0, wadCY * 0.62, 0.0),
+        toW(0.16, wadCY * 0.48, -0.95),
+        toW(0.28, wadCY * 0.30, -2.05),
+      ], 0.46, 0.36, 0.38, 0.0, 'bark');
 
-      // Embedded clinging stones inside the vertical root-wad soil wall
       for (let st = 0; st < 5; st++) {
         const a = st * 1.25 + 0.4;
-        const [bx, by, bz] = toW(Math.cos(a) * wadR * 0.55, wadCY + Math.sin(a) * wadR * 0.45, 0.24);
-        emitMossyBoulder(bx, Math.max(0.16, by), bz, rRange(0.16, 0.28), rRange(0.14, 0.24), rRange(0.14, 0.22), 0.25);
+        const [bx, by, bz] = toW(Math.cos(a) * wadR * 0.50, wadCY + Math.sin(a) * wadR * 0.42, 0.26);
+        emitMossyBoulder(bx, Math.max(0.18, by), bz, rRange(0.18, 0.28), rRange(0.16, 0.24), rRange(0.16, 0.22), 0.25);
       }
-
-      // 15 Explosive sunburst gnarled torn roots radiating outward from the vertical root-wad face!
-      for (let r = 0; r < 15; r++) {
-        const a = (r / 15) * Math.PI * 2 + rRange(-0.18, 0.18);
-        const sx = Math.cos(a) * 0.28;
-        const sy = wadCY + Math.sin(a) * 0.28;
-        emitBranchingRootTree(sx, sy, 0.26, Math.cos(a) * 0.82, Math.sin(a) * 0.72, rRange(0.25, 0.75),
-          rRange(1.4, 2.2), rRange(0.10, 0.16), 0, 0.24, 0.10);
+      for (let r = 0; r < 14; r++) {
+        const a = (r / 14) * Math.PI * 2 + rRange(-0.18, 0.18);
+        emitBranchingRootTree(Math.cos(a) * 0.26, wadCY + Math.sin(a) * 0.26, 0.30,
+          Math.cos(a) * 0.82, Math.sin(a) * 0.72, rRange(0.22, 0.70),
+          rRange(1.35, 2.1), rRange(0.095, 0.15), 0, 0.22, 0.10);
       }
       emitSwordFern(...toW(-1.35, 0.04, 0.85), 0.85, 8);
       emitSwordFern(...toW(1.40, 0.04, 0.78), 0.88, 9);
@@ -1212,19 +1259,14 @@ export function generateDeadwoodTimber(
     }
 
     if (style === 2) {
-      // STYLE 3: BOULDER-GRIPPING BANK ROOTS — Massive mossy granite river boulders strangled by muscular roots!
-      emitEarthenBluff(0, -0.55, 2.6, 1.85, 1.85, 0.35);
-      const b1 = toW(-0.65, 0.55, 0.62);
-      const b2 = toW( 0.82, 0.48, 0.55);
-      const b3 = toW( 0.08, 0.26, 1.12);
-      emitMossyBoulder(b1[0], b1[1], b1[2], 0.82, 0.64, 0.74, 0.68);
-      emitMossyBoulder(b2[0], b2[1], b2[2], 0.74, 0.58, 0.68, 0.62);
-      emitMossyBoulder(b3[0], b3[1], b3[2], 0.52, 0.36, 0.46, 0.55);
+      // STYLE 3: BOULDER-GRIPPING BANK ROOTS
+      emitSolidEarthenBluff(0, -0.65, 2.6, 1.9, 1.85, 0.35);
+      emitMossyBoulder(...toW(-0.65, 0.55, 0.62), 0.84, 0.64, 0.74, 0.68);
+      emitMossyBoulder(...toW( 0.82, 0.48, 0.55), 0.76, 0.58, 0.68, 0.62);
+      emitMossyBoulder(...toW( 0.08, 0.26, 1.12), 0.54, 0.36, 0.46, 0.55);
 
-      // Solid closed weathered moss-capped tree base perched above the boulders
-      emitGnarledRoot([toW(-0.08, 1.48, -0.10), toW(-0.12, 2.05, -0.18), toW(-0.05, 2.48, -0.22)], 0.36, 0.26, 0.62, 0.0, 'bark');
+      emitGnarledRoot([toW(-0.08, 1.48, -0.10), toW(-0.12, 2.05, -0.18), toW(-0.05, 2.48, -0.22)], 0.36, 0.26, 0.42, 0.0, 'bark');
 
-      // 11 Thick muscular roots wrapping tightly over the boulder contours and plunging into damp crevices!
       for (let r = 0; r < 11; r++) {
         const ang = mix(-1.25, 1.25, r / 10) + rRange(-0.10, 0.10);
         const pts: [number, number, number][] = [];
@@ -1233,14 +1275,13 @@ export function generateDeadwoodTimber(
           const dist = sf * 2.15;
           const lx = -0.08 + Math.sin(ang) * dist + Math.sin(sf * 6.0 + r) * 0.10;
           const lz = -0.08 + Math.cos(ang) * dist;
-          // Ride right over the boulder domes!
           const d1 = Math.hypot((lx + 0.65) / 0.88, (lz - 0.62) / 0.80);
           const d2 = Math.hypot((lx - 0.82) / 0.80, (lz - 0.55) / 0.74);
           const rockBump = Math.max(d1 < 1.0 ? Math.sqrt(1.0 - d1 * d1) * 0.68 : 0, d2 < 1.0 ? Math.sqrt(1.0 - d2 * d2) * 0.62 : 0);
           const ly = Math.max(-0.04, mix(1.62, 0.02, Math.pow(sf, 1.15)) + rockBump * 0.55);
           pts.push(toW(lx, ly, lz));
         }
-        emitGnarledRoot(pts, rRange(0.11, 0.17), 0.032, 0.58, 0.0, r % 3 === 0 ? 'silver' : 'bark');
+        emitGnarledRoot(pts, rRange(0.11, 0.17), 0.032, 0.42, 0.0, r % 3 === 0 ? 'silver' : 'bark');
       }
       emitSwordFern(...toW(-1.45, 0.05, 0.95), 0.88, 9);
       emitSwordFern(...toW(1.48, 0.05, 0.90), 0.84, 8);
@@ -1249,18 +1290,16 @@ export function generateDeadwoodTimber(
     }
 
     if (style === 3) {
-      // STYLE 4: TWIN-CLEFT RAVINE ROOT BRIDGE (9059.jpg center V-gap!)
-      emitEarthenBluff(-1.85, -0.25, 1.65, 1.75, 2.25, 0.45);
-      emitEarthenBluff( 1.85, -0.25, 1.65, 1.75, 2.35, 0.45);
-      // Mossy boulders in the narrow dark stream-carved gully floor
+      // STYLE 4: TWIN-CLEFT RAVINE ROOT BRIDGE (two 100% solid eroded gully bluffs!)
+      emitSolidEarthenBluff(-1.90, -0.30, 1.75, 1.85, 2.25, 0.55);
+      emitSolidEarthenBluff( 1.90, -0.30, 1.75, 1.85, 2.35, 0.55);
       emitMossyBoulder(...toW(-0.22, 0.22, 0.55), 0.44, 0.32, 0.38, 0.52);
       emitMossyBoulder(...toW( 0.45, 0.18, -0.15), 0.38, 0.26, 0.34, 0.48);
 
-      // Intertwined aerial roots bridging & crisscrossing across the dark V-cleft ravine!
       for (let br = 0; br < 9; br++) {
         const yH = rRange(0.55, 1.95);
-        const zOff = rRange(-0.65, 0.75);
-        const sag = rRange(0.16, 0.48);
+        const zOff = rRange(-0.55, 0.65);
+        const sag = rRange(0.16, 0.46);
         const pts: [number, number, number][] = [];
         for (let st = 0; st <= 6; st++) {
           const sf = st / 6;
@@ -1269,13 +1308,12 @@ export function generateDeadwoodTimber(
           const lz = zOff + Math.sin(sf * Math.PI * 1.5 + br) * 0.24;
           pts.push(toW(lx, ly, lz));
         }
-        emitGnarledRoot(pts, rRange(0.06, 0.12), rRange(0.04, 0.09), 0.44, 0.08, br % 2 === 0 ? 'silver' : 'bark');
+        emitGnarledRoot(pts, rRange(0.06, 0.12), rRange(0.04, 0.09), 0.34, 0.08, br % 2 === 0 ? 'silver' : 'bark');
       }
-      // Trailing root cascades draping down both opposing ravine walls
       for (let r = 0; r < 10; r++) {
         const side = (r % 2 === 0) ? -1 : 1;
-        emitBranchingRootTree(side * rRange(0.85, 1.55), rRange(1.35, 2.05), rRange(-0.45, 0.75),
-          -side * 0.48, -0.82, rRange(0.15, 0.55), rRange(1.2, 1.85), rRange(0.07, 0.12), 0, 0.42, 0.16);
+        emitBranchingRootTree(side * rRange(0.85, 1.55), rRange(1.35, 2.05), rRange(-0.45, 0.65),
+          -side * 0.48, -0.82, rRange(0.15, 0.55), rRange(1.2, 1.85), rRange(0.07, 0.12), 0, 0.34, 0.16);
       }
       emitSwordFern(...toW(-1.15, 0.05, 1.05), 0.84, 8);
       emitSwordFern(...toW( 1.18, 0.05, 1.02), 0.88, 9);
@@ -1284,45 +1322,41 @@ export function generateDeadwoodTimber(
       return;
     }
 
-    // STYLE 1 (Default): UNDERCUT STREAM-BEND CURTAIN — Solid 3D Eroded Earth Bluff + Hierarchical Root Curtains!
-    emitEarthenBluff(0, -0.35, 2.65, 1.85, 2.25, 0.82);
+    // STYLE 1 (Default): UNDERCUT STREAM-BEND CURTAIN — 100% Solid Eroded Earth Bluff + Hierarchical Root Curtains!
+    emitSolidEarthenBluff(0, -0.35, 2.75, 1.95, 2.25, 0.85);
 
-    // Embedded wet river cobbles along the eroded stream-bank toe & hollow floor
     for (let st = 0; st < 5; st++) {
       const [bx, by, bz] = toW(rRange(-1.6, 1.6), rRange(0.12, 0.34), rRange(0.35, 1.05));
       emitMossyBoulder(bx, by, bz, rRange(0.22, 0.38), rRange(0.16, 0.28), rRange(0.20, 0.34), 0.42);
     }
 
-    // Solid weathered moss-draped tree base crowning the undercut bank (closed, NOT a hollow chimney!)
+    // Solid weathered moss-draped tree base crowning the undercut bank
     const stubBase = toW(-0.22, 1.95, -0.15);
     const stubTop = toW(-0.14, 2.95, -0.25);
-    emitGnarledRoot([stubBase, toW(-0.20, 2.45, -0.20), stubTop], 0.34, 0.22, 0.58, 0.0, 'bark');
-    // Cap stub top cleanly with dark splintered wood
+    emitGnarledRoot([stubBase, toW(-0.20, 2.45, -0.20), stubTop], 0.34, 0.22, 0.42, 0.0, 'bark');
     for (let ir = 0; ir <= 5; ir++) {
       const rr = (ir / 5) * 0.21;
       for (let j = 0; j < 10; j++) {
         const a = (j / 10) * Math.PI * 2;
         pushPt(stubTop[0] + Math.cos(a) * rr, stubTop[1] + (rng() - 0.5) * 0.05, stubTop[2] + Math.sin(a) * rr,
-          0, 1, 0, 0.34, 0.22, 0.12, 0, 7, 0.042, 0, rng(), 0.62);
+          0, 1, 0, 0.34, 0.22, 0.12, 0, 7, 0.044, 0, rng(), 0.62);
       }
     }
 
-    // 10 Organic Hierarchical Branching Root Curtains (thick sinuous primaries forking into twisted secondaries & dangling tendrils!)
-    for (let r = 0; r < 10; r++) {
-      const startX = mix(-1.75, 1.75, r / 9) + rRange(-0.16, 0.16);
-      const edgeF = Math.sqrt(Math.max(0.12, 1.0 - (startX / 2.65) * (startX / 2.65)));
-      const startY = 2.12 * Math.pow(edgeF, 0.55) - rRange(0.05, 0.26);
-      const startZ = 0.72 * edgeF + rRange(0.05, 0.25);
+    for (let r = 0; r < 11; r++) {
+      const startX = mix(-1.80, 1.80, r / 10) + rRange(-0.16, 0.16);
+      const edgeF = Math.sqrt(Math.max(0.14, 1.0 - (startX / 2.75) * (startX / 2.75)));
+      const startY = 2.08 * Math.pow(edgeF, 0.72) - rRange(0.05, 0.24);
+      const startZ = 0.65 * edgeF + rRange(0.05, 0.25);
       emitBranchingRootTree(
         startX, startY, startZ,
         rRange(-0.36, 0.36), -0.82, rRange(0.32, 0.72),
         rRange(1.75, 2.45) * edgeF,
-        rRange(0.085, 0.15),
-        0, 0.44, 0.18
+        rRange(0.085, 0.145),
+        0, 0.36, 0.18
       );
     }
 
-    // Lush Woodland Sword Ferns framing the bank crevices & mossy top lip
     for (const [fx, fy, fz, fs] of [
       [-1.55, 0.05, 1.15, 0.86],
       [ 1.48, 0.05, 1.12, 0.90],
@@ -1356,7 +1390,6 @@ export function generateDeadwoodTimber(
     hollowTarget = [0.0, 1.10, 0.45];
     hollowYaw = 0.06;
   } else {
-    // Cohesive 3-piece Deadwood & Timber Forest Clearing Showcase (cycles all 4 sets!)
     buildFallenNurseLog(-2.65, 1.05, 0.26, variant);
     buildHollowStump(3.35, 0.65, -0.42, variant);
     buildCutBankRoots(0.25, -3.35, 0.06, variant);

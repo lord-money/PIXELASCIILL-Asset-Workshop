@@ -363,13 +363,13 @@ export function generatePureAsciiRiverAspen(seed: number, age: AspenAgeStage): G
               glyphId = 10;
               satinFlag = 0.68;
             } else {
-              // Chalky bone-white / pale greenish-cream aspen bark (8963, 8966, 8968.jpg!)
+              // Luminous chalky bone-white / warm creamy-ivory aspen bark (8963, 8966, 8968.jpg!)
               const greenWash = 0.5 + 0.5 * Math.sin(jv * 0.9 + ang * 2.0);
-              r = mix(0.76, 0.88, greenWash) * n;
-              gr = mix(0.81, 0.89, greenWash) * n;
-              bCol = mix(0.69, 0.80, greenWash) * n;
+              r = mix(0.84, 0.94, greenWash) * n;
+              gr = mix(0.87, 0.94, greenWash) * n;
+              bCol = mix(0.78, 0.87, greenWash) * n;
               glyphId = rng() < 0.5 ? 4 : 3;
-              satinFlag = 0.88;
+              satinFlag = 0.90;
             }
           } else if (order === 1) {
             // Pale greenish-grey / silvery-white primary boughs with subtle dark branch collars
@@ -380,9 +380,9 @@ export function generatePureAsciiRiverAspen(seed: number, age: AspenAgeStage): G
               glyphId = 1;
               satinFlag = 0.48;
             } else {
-              r = 0.72 * n; gr = 0.75 * n; bCol = 0.65 * n;
+              r = 0.80 * n; gr = 0.82 * n; bCol = 0.73 * n;
               glyphId = 4;
-              satinFlag = 0.84;
+              satinFlag = 0.86;
             }
           } else {
             // Slender olive-tan / warm brownish-grey outer twigs
@@ -435,8 +435,8 @@ export function generatePureAsciiRiverAspen(seed: number, age: AspenAgeStage): G
     );
 
     const hueVar = rng();
-    const isSilveryBack = rng() < 0.22;
-    const isSunTip = lightMix > 0.62 && hueVar > 0.44;
+    const isSilveryBack = (lightMix < 0.65) && (rng() < 0.11);
+    const isSunTip = lightMix > 0.60 && hueVar > 0.42;
     const denseGlyphs = [0, 1, 2, 3, 4, 5, 6];
     const edgeGlyphs = [8, 9, 10, 14, 15];
 
@@ -465,22 +465,23 @@ export function generatePureAsciiRiverAspen(seed: number, age: AspenAgeStage): G
         const py = ay + ldy * (tm * leafLen) + Math.sin(tm * Math.PI) * 0.03;
         const pz = az + ldz * (tm * leafLen);
 
-        const shadeT = clamp(Math.pow(lightMix, 1.24) * (0.76 + 0.24 * alongF + 0.10 * tm), 0, 1);
+        // Steep 3D contrast curve: rich shadowed interior emerald -> luminous sunlit outer aspen coins!
+        const shadeT = clamp(Math.pow(lightMix, 1.44) * (0.72 + 0.28 * alongF + 0.10 * tm), 0, 1);
         let lr: number, lg: number, lb: number;
         if (isSilveryBack) {
-          // Pale silvery-mint shimmering undersides catching breeze!
-          lr = mix(0.14, 0.38, shadeT) * (0.88 + hueVar * 0.22);
-          lg = mix(0.24, 0.52, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.14, 0.34, shadeT) * (0.88 + hueVar * 0.22);
+          // Subtle silvery-sage underside flash (not chalky white!)
+          lr = mix(0.075, 0.23, shadeT) * (0.88 + hueVar * 0.22);
+          lg = mix(0.145, 0.36, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.068, 0.20, shadeT) * (0.88 + hueVar * 0.22);
         } else if (isSunTip) {
-          lr = mix(0.065, 0.24, shadeT) * (0.88 + hueVar * 0.22);
-          lg = mix(0.190, 0.47, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.032, 0.095, shadeT) * (0.86 + hueVar * 0.24);
+          lr = mix(0.048, 0.19, shadeT) * (0.88 + hueVar * 0.22);
+          lg = mix(0.135, 0.41, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.018, 0.065, shadeT) * (0.86 + hueVar * 0.24);
         } else {
-          // Luminous emerald-green River Aspen upper blade
-          lr = mix(0.028, 0.145, shadeT) * (0.86 + hueVar * 0.24);
-          lg = mix(0.115, 0.395, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.025, 0.085, shadeT) * (0.86 + hueVar * 0.24);
+          // Deep crisp emerald-green River Aspen canopy with shadowed interior pockets!
+          lr = mix(0.012, 0.105, shadeT) * (0.86 + hueVar * 0.24);
+          lg = mix(0.060, 0.335, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.014, 0.058, shadeT) * (0.86 + hueVar * 0.24);
         }
 
         const glyphId = (m === 2)
@@ -679,9 +680,9 @@ export function generatePureAsciiRiverAspen(seed: number, age: AspenAgeStage): G
 
     const az = azBase + i * 2.39996 + rRange(-0.24, 0.24);
     const pitch = mix(0.48, 1.18, Math.pow(frac, 0.90)) + rRange(-0.08, 0.08);
-    // Narrow-ovate columnar aspen plume envelope: widest near mid-crown (frac ~ 0.35), tapering smoothly at base & apex!
-    const plumeEnv = 0.52 + 0.56 * Math.sin(Math.pow(clamp(frac, 0.05, 0.96), 0.78) * Math.PI);
-    const len = rRange(2.3, 3.1) * g.spreadScale * plumeEnv;
+    // Graceful tapered spire-ovate aspen plume: organic tier length variation, tapering cleanly to top!
+    const plumeEnv = (0.34 + 0.74 * Math.sin(Math.pow(clamp(frac, 0.04, 0.96), 0.72) * Math.PI)) * (1.08 - 0.30 * frac);
+    const len = rRange(2.1, 3.2) * g.spreadScale * plumeEnv * rRange(0.84, 1.18);
     growAspenLimb(bx, by, bz, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
       len, Math.max(0.022, bR * rRange(0.42, 0.58)), 1, 0.08 + frac * 0.12, bR * 0.72, nextBoughId++);
   }
@@ -721,11 +722,12 @@ export function generatePureAsciiRiverAspen(seed: number, age: AspenAgeStage): G
   }
 
   // --- 7. Populate Shimmering Quaking Leaf Sprays + Spring Catkins + Cotton Down + Winter Buds ---
+  // Slightly airier, tighter-clustered foliage around twigs -> genuine sky windows & gleaming white upper trunk!
   const targetLeafPts = Math.round(
-    (g.age === 'sapling' ? 70000 : g.age === 'young' ? 142000 : g.age === 'ancient' ? 245000 : 194000) *
+    (g.age === 'sapling' ? 62000 : g.age === 'young' ? 124000 : g.age === 'ancient' ? 212000 : 168000) *
     g.foliageFullness
   );
-  const spraysPerShoot = Math.max(6, Math.min(22, Math.round(targetLeafPts / (sCount * 12))));
+  const spraysPerShoot = Math.max(5, Math.min(18, Math.round(targetLeafPts / (sCount * 12))));
   const goldenAng = 2.39996323;
 
   for (let i = 0; i < shoots.length; i++) {
@@ -737,7 +739,7 @@ export function generatePureAsciiRiverAspen(seed: number, age: AspenAgeStage): G
 
     for (let f = 0; f < spraysPerShoot; f++) {
       const ang = f * goldenAng + rng() * 0.55;
-      const distR = rRange(0.04, g.age === 'sapling' ? 0.36 : 0.62);
+      const distR = rRange(0.03, g.age === 'sapling' ? 0.30 : 0.48);
       const tipFwd = sh.isTerminal ? rRange(-0.04, 0.34) : rRange(-0.14, 0.16);
       const ox = sh.x + sh.dx * tipFwd + Math.cos(ang) * distR;
       const oy = sh.y + sh.dy * tipFwd + rRange(-0.34, 0.40);
@@ -1059,10 +1061,10 @@ void main() {
       sizeScale = clamp(winterVis, 0.0, 1.0);
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind > 2.5) {
-      // Wispy Silvery-White Aspen Cotton Seed Down drifting in late Spring (0.18..0.38)
-      float emerge = smoothstep(0.18 + pSeed * 0.05, 0.24 + pSeed * 0.05, uSeason);
-      float driftT = max(0.0, uSeason - (0.25 + pSeed * 0.05));
-      float fade   = 1.0 - smoothstep(0.32 + pSeed * 0.05, 0.39 + pSeed * 0.05, uSeason);
+      // Wispy Silvery-White Aspen Cotton Seed Down drifting in late Spring (0.16..0.34 — clears before Summer!)
+      float emerge = smoothstep(0.16 + pSeed * 0.04, 0.21 + pSeed * 0.04, uSeason);
+      float driftT = max(0.0, uSeason - (0.22 + pSeed * 0.04));
+      float fade   = 1.0 - smoothstep(0.28 + pSeed * 0.04, 0.34 + pSeed * 0.04, uSeason);
       sizeScale = emerge * fade;
       if (sizeScale < 0.05) vDiscard = 1.0;
       pos.x += driftT * (14.0 + uWind * 18.0) + sin(uTime * 1.5 + pSeed * 18.0) * driftT * 5.0;
@@ -1119,14 +1121,18 @@ void main() {
       float clumpPatch = fract(sin(floor(pos.x * 0.58) * 127.1 + floor(pos.z * 0.58) * 311.7 + floor(pos.y * 0.58) * 74.7) * 43758.5453);
       float autStart = 0.44 + clumpPatch * 0.12 + (1.0 - pSeed) * 0.08;
       float autProg = smoothstep(autStart, autStart + 0.14, uSeason);
-      vec3 lemonGold  = vec3(0.98, 0.86, 0.05);
-      vec3 aspenGold  = vec3(1.00, 0.72, 0.03);
-      vec3 warmAmber  = vec3(0.92, 0.44, 0.03);
+      // Rich 3D Autumn Gold: deep honey-amber interior shadows -> incandescent lemon-gold sunlit outer tips!
+      float depthFactor = clamp(aColor.g * 2.8, 0.28, 1.05);
+      vec3 honeyShade = vec3(0.68, 0.34, 0.02);
+      vec3 aspenGold  = vec3(1.00, 0.74, 0.03);
+      vec3 lemonSun   = vec3(1.00, 0.88, 0.06);
+      vec3 warmAmber  = vec3(0.90, 0.42, 0.02);
       vec3 dryRusset  = vec3(0.46, 0.28, 0.10);
-      vec3 autCol = mix(lemonGold, aspenGold, smoothstep(0.12, 0.58, autProg + clumpPatch * 0.20));
-      autCol = mix(autCol, warmAmber, smoothstep(0.55, 0.90, autProg + (1.0 - clumpPatch) * 0.22));
+      vec3 autCol = mix(honeyShade, aspenGold, smoothstep(0.32, 0.78, depthFactor));
+      autCol = mix(autCol, lemonSun, smoothstep(0.74, 1.02, depthFactor) * (1.0 - clumpPatch * 0.45));
+      autCol = mix(autCol, warmAmber, smoothstep(0.55, 0.90, autProg + (1.0 - clumpPatch) * 0.25));
       autCol = mix(autCol, dryRusset, clamp(smoothstep(0.78, 0.92, uSeason) + onGround * 0.52, 0.0, 1.0));
-      albedo = mix(albedo, autCol * (0.88 + 0.22 * pSeed), clamp(autProg + onGround * 0.94, 0.0, 1.0) * 0.96);
+      albedo = mix(albedo, autCol * (0.82 + 0.28 * pSeed), clamp(autProg + onGround * 0.94, 0.0, 1.0) * 0.96);
     }
   }
 
@@ -1159,11 +1165,11 @@ void main() {
   float isLeaf = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
   float sss = isLeaf * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.5) * (0.30 + 0.38 * flex) + (1.0 - ndl) * 0.18) * max(L.y + 0.22, 0.0);
 
-  vec3 leafHemi = mix(vec3(0.050, 0.088, 0.034), uSkyCol * 0.64 + vec3(0.08, 0.10, 0.04), N.y * 0.5 + 0.5) * 0.56;
-  vec3 barkHemi = mix(vec3(0.18, 0.18, 0.17), uSkyCol * 0.66 + vec3(0.22), N.y * 0.5 + 0.5) * 0.74;
-  vec3 hemi = mix(leafHemi, barkHemi, (kind < 0.5) ? 0.82 : 0.0);
-  vec3 direct = uSunCol * mix(ndl * 0.94 + wrapNdl * 0.22, ndl * 0.64 + wrapNdl * 0.38, isLeaf);
-  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.56, 0.66, 0.14) * sss * uSunCol;
+  vec3 leafHemi = mix(vec3(0.024, 0.052, 0.018), uSkyCol * 0.56 + vec3(0.04, 0.06, 0.02), N.y * 0.5 + 0.5) * 0.46;
+  vec3 barkHemi = mix(vec3(0.22, 0.22, 0.21), uSkyCol * 0.68 + vec3(0.26), N.y * 0.5 + 0.5) * 0.78;
+  vec3 hemi = mix(leafHemi, barkHemi, (kind < 0.5) ? 0.84 : 0.0);
+  vec3 direct = uSunCol * mix(ndl * 0.94 + wrapNdl * 0.22, ndl * 0.72 + wrapNdl * 0.30, isLeaf);
+  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.50, 0.62, 0.14) * sss * uSunCol;
 
   lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));

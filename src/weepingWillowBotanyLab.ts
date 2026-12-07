@@ -358,19 +358,20 @@ export function generateWillowBotany(seed = 20261207): GeneratedWillowBotany {
     emitWillowLeaf(ox, oy, oz, fx * 0.7 + u[0] * 0.7, fy * 0.7 + u[1] * 0.7, fz * 0.7 + u[2] * 0.7, [0, 0.2, 0.98], length * 0.45, 0.28, 0.2, flex, 0.2, false);
     emitWillowLeaf(ox, oy, oz, fx * 0.7 - u[0] * 0.7, fy * 0.7 - u[1] * 0.7, fz * 0.7 - u[2] * 0.7, [0, 0.2, 0.98], length * 0.45, 0.28, -0.2, flex, 0.25, false);
 
-    // Fuzzy silvery-cream cylindrical axis + bristling golden-yellow stamen anthers!
-    const steps = isMacro ? 30 : 18;
+    // Dense, plush, solid fuzzy silvery-greenish catkin core + radiating golden-yellow stamen filaments & anthers!
+    const steps = isMacro ? 44 : 28;
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      const env = Math.pow(Math.sin(clamp(t, 0.04, 0.96) * Math.PI), 0.38);
-      const rCore = radius * 0.62 * env;
-      const rAnther = radius * 1.15 * env;
+      const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.36);
+      const rCore = radius * 0.64 * env;
+      const rMid  = radius * 0.88 * env;
+      const rAnther = radius * 1.12 * env;
       const curveOffset = Math.sin(t * Math.PI) * length * 0.06;
       const cx = ox + fx * (t * length) + v[0] * curveOffset;
       const cy = oy + fy * (t * length) + v[1] * curveOffset;
       const cz = oz + fz * (t * length) + v[2] * curveOffset;
 
-      const around = isMacro ? 14 : 9;
+      const around = isMacro ? 20 : 14;
       for (let j = 0; j < around; j++) {
         const ang = (j / around) * Math.PI * 2 + i * 0.618;
         const ca = Math.cos(ang), sa = Math.sin(ang);
@@ -378,14 +379,21 @@ export function generateWillowBotany(seed = 20261207): GeneratedWillowBotany {
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
 
-        // Soft silvery-greenish fuzzy inner scale
+        // Solid plush silvery-olive fuzzy inner catkin core (zero dark see-through holes!)
+        const isDarkBract = ((i + j) % 3 === 0);
         pushPt(cx + nx * rCore, cy + ny * rCore, cz + nz * rCore,
-          nx, ny, nz, 0.66, 0.70, 0.56, 2, 4, isMacro ? 0.032 : 0.024, flex, 0.3, 0.80);
+          nx, ny, nz,
+          isDarkBract ? 0.42 : 0.72,
+          isDarkBract ? 0.48 : 0.74,
+          isDarkBract ? 0.28 : 0.56,
+          2, isDarkBract ? 3 : 4, isMacro ? 0.038 : 0.030, flex, 0.3, 0.86);
 
-        // Protruding bright golden-yellow willow pollen anther!
+        // Delicate pale-gold stamen filament + bright golden-yellow pollen anther tip!
         if ((i + j) % 2 === 0) {
+          pushPt(cx + nx * rMid, cy + ny * rMid, cz + nz * rMid,
+            nx, ny, nz, 0.86, 0.86, 0.54, 2, 7, isMacro ? 0.022 : 0.017, flex, 0.32, 0.82);
           pushPt(cx + nx * rAnther, cy + ny * rAnther, cz + nz * rAnther,
-            nx, ny, nz, 0.96, 0.88, 0.18, 2, 8, isMacro ? 0.028 : 0.021, flex, 0.35, 0.88);
+            nx, ny, nz, 0.98, 0.86, 0.12, 2, 0, isMacro ? 0.028 : 0.022, flex, 0.35, 0.90);
         }
       }
     }
@@ -403,40 +411,59 @@ export function generateWillowBotany(seed = 20261207): GeneratedWillowBotany {
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
-    emitSolidStem(ox, oy, oz, ox + fx * length, oy + fy * length, oz + fz * length, 0.012, 0.40, 0.48, 0.22, 0, flex * 0.5, flex, 0.5);
+    emitSolidStem(ox, oy, oz, ox + fx * length, oy + fy * length, oz + fz * length, 0.016, 0.40, 0.48, 0.20, 0, flex * 0.5, flex, 0.5);
 
-    const nCapsules = 24;
+    // 32 plump, densely sculpted 3D teardrop willow capsules packed tightly along the fruiting spike!
+    const nCapsules = 32;
     for (let i = 0; i < nCapsules; i++) {
-      const t = 0.08 + (i / nCapsules) * 0.88;
+      const t = 0.06 + (i / nCapsules) * 0.90;
       const ang = i * 2.39996;
       const ca = Math.cos(ang), sa = Math.sin(ang);
-      const dirX = (u[0] * ca + v[0] * sa) * 0.78 + fx * 0.62;
-      const dirY = (u[1] * ca + v[1] * sa) * 0.78 + fy * 0.62;
-      const dirZ = (u[2] * ca + v[2] * sa) * 0.78 + fz * 0.62;
+      const dirX = (u[0] * ca + v[0] * sa) * 0.72 + fx * 0.68;
+      const dirY = (u[1] * ca + v[1] * sa) * 0.72 + fy * 0.68;
+      const dirZ = (u[2] * ca + v[2] * sa) * 0.72 + fz * 0.68;
       const [cdx, cdy, cdz] = normalize3(dirX, dirY, dirZ);
+      const { u: cu, v: cv } = tangentFrame(cdx, cdy, cdz);
 
       const bx = ox + fx * (t * length);
       const by = oy + fy * (t * length);
       const bz = oz + fz * (t * length);
+      const capLen = radius * 1.15;
 
-      // Pointed greenish-tan 2-valved willow capsule (3 points tapering outward)
-      for (let s = 1; s <= 3; s++) {
-        const d = s * radius * 0.36;
-        pushPt(bx + cdx * d, by + cdy * d, bz + cdz * d,
-          cdx, cdy, cdz, mix(0.46, 0.56, s / 3), mix(0.54, 0.44, s / 3), mix(0.24, 0.20, s / 3),
-          0, s === 3 ? 15 : 3, 0.025, flex, 0.5, 0.76);
+      // Solid 3D teardrop capsule body (5 axial rings x 5 radial points)
+      for (let s = 1; s <= 5; s++) {
+        const st = s / 5;
+        const cRad = Math.sin(Math.pow(st, 0.75) * Math.PI) * 0.036;
+        const px = bx + cdx * (st * capLen);
+        const py = by + cdy * (st * capLen);
+        const pz = bz + cdz * (st * capLen);
+        for (let j = 0; j < 5; j++) {
+          const a = (j / 5) * Math.PI * 2 + s;
+          const rnx = cu[0] * Math.cos(a) + cv[0] * Math.sin(a);
+          const rny = cu[1] * Math.cos(a) + cv[1] * Math.sin(a);
+          const rnz = cu[2] * Math.cos(a) + cv[2] * Math.sin(a);
+          pushPt(px + rnx * cRad, py + rny * cRad, pz + rnz * cRad,
+            rnx, rny, rnz,
+            mix(0.42, 0.56, st), mix(0.54, 0.44, st), mix(0.20, 0.16, st),
+            0, s === 5 ? 15 : 3, 0.025, flex, 0.5, 0.80);
+        }
       }
 
-      // Silky silvery-white cottony willow pappus fluff puffing out of mature split capsules!
-      if (i % 2 === 0) {
-        const tipX = bx + cdx * (radius * 1.15);
-        const tipY = by + cdy * (radius * 1.15);
-        const tipZ = bz + cdz * (radius * 1.15);
-        for (let f = 0; f < 4; f++) {
-          const fa = f * 1.57 + rng();
-          const fR = 0.03 + rng() * 0.055;
-          pushPt(tipX + Math.cos(fa) * fR, tipY + (rng() - 0.3) * 0.06, tipZ + Math.sin(fa) * fR,
-            cdx, cdy + 0.3, cdz, 0.94, 0.95, 0.97, 3, 8, 0.028, flex + 0.12, 0.6, 0.88);
+      // Soft billowing cottony willow fluff nested organically right inside the split capsule mouth!
+      if (i % 3 === 0) {
+        const tipX = bx + cdx * (capLen * 0.96);
+        const tipY = by + cdy * (capLen * 0.96);
+        const tipZ = bz + cdz * (capLen * 0.96);
+        for (let f = 0; f < 9; f++) {
+          const phi = Math.acos(1.0 - 2.0 * ((f + 0.5) / 9));
+          const th = f * 2.39996;
+          const fR = 0.045 * (0.5 + 0.5 * rng());
+          pushPt(
+            tipX + Math.sin(phi) * Math.cos(th) * fR,
+            tipY + Math.cos(phi) * fR,
+            tipZ + Math.sin(phi) * Math.sin(th) * fR,
+            cdx, cdy + 0.3, cdz, 0.95, 0.96, 0.98, 3, 8, 0.024, flex + 0.08, 0.6, 0.88
+          );
         }
       }
     }
@@ -472,18 +499,18 @@ export function generateWillowBotany(seed = 20261207): GeneratedWillowBotany {
       }
     }
 
-    // Pre-generate sheltered riverside moss pads on lower willow bark
+    // Pre-generate sheltered riverside moss pads on lower willow bark (visible around lower trunk!)
     const mossPads: { y: number; ang: number; radY: number; radA: number }[] = [];
-    for (let m = 0; m < 10; m++) {
+    for (let m = 0; m < 12; m++) {
       mossPads.push({
-        y: by0 + 0.25 + rng() * 1.9,
-        ang: 2.1 + rng() * 2.0,
-        radY: 0.16 + rng() * 0.26,
-        radA: 0.16 + rng() * 0.24,
+        y: by0 + 0.20 + rng() * 1.85,
+        ang: (m < 5 ? 0.5 : 2.1) + rng() * 1.8,
+        radY: 0.14 + rng() * 0.24,
+        radA: 0.14 + rng() * 0.22,
       });
     }
 
-    // 1B. Deeply Furrowed Interlaced Diamond-Ridged Grey-Brown Willow Bark!
+    // 1B. Deeply Furrowed Craggy Interlaced Diamond-Ridged Grey-Brown Willow Bark!
     for (let iy = 0; iy <= nY; iy++) {
       const yBase = by0 + (iy / nY) * height;
       const ringPhase = iy * 0.6180339887 * Math.PI * 2;
@@ -493,11 +520,12 @@ export function generateWillowBotany(seed = 20261207): GeneratedWillowBotany {
         const y = clamp(yBase + (rng() - 0.5) * stepY * 0.90, by0, by0 + height);
         const ca = Math.cos(ang), sa = Math.sin(ang);
 
-        // Interlaced braided diamond-furrow ridges (signature mature Salix babylonica bark!)
-        const d1 = Math.sin(ang * 7.0 + y * 1.65 + Math.sin(y * 2.1) * 0.45);
-        const d2 = Math.sin(ang * 7.0 - y * 1.55 + Math.cos(y * 1.9) * 0.45);
-        const ridgeRaw = Math.max(d1, d2) * 0.5 + 0.5;
-        const ridge = Math.pow(clamp(ridgeRaw, 0, 1), 1.45);
+        // Deep craggy braided diamond ridges + secondary fine vertical bark cracks (rugged wood, NOT smooth satin metal!)
+        const d1 = Math.abs(Math.sin(ang * 5.5 + y * 1.15 + Math.sin(y * 1.9) * 0.42));
+        const d2 = Math.abs(Math.sin(ang * 5.5 - y * 1.05 + Math.cos(y * 1.7) * 0.42));
+        const fineCrack = Math.abs(Math.sin(ang * 17.0 + Math.sin(y * 2.8) * 0.8));
+        const ridgeRaw = Math.max(d1, d2) * 0.82 + fineCrack * 0.18;
+        const ridge = clamp((ridgeRaw - 0.22) / 0.70, 0, 1);
 
         let isMoss = false;
         for (let m = 0; m < mossPads.length; m++) {
@@ -507,25 +535,25 @@ export function generateWillowBotany(seed = 20261207): GeneratedWillowBotany {
           let da = Math.abs(ang - mp.ang);
           if (da > Math.PI) da = Math.PI * 2 - da;
           const dx = da / mp.radA;
-          if (dx * dx + dy * dy < 0.80 + 0.30 * Math.sin(ang * 10.0 + y * 8.0)) { isMoss = true; break; }
+          if (dx * dx + dy * dy < 0.78 + 0.30 * Math.sin(ang * 10.0 + y * 8.0)) { isMoss = true; break; }
         }
 
-        const n = 0.92 + rng() * 0.14;
-        let localR = radius * (0.945 + 0.075 * ridge);
-        let r: number, g: number, b: number, glyphId: number, satinFlag = 0.72;
+        const n = 0.90 + rng() * 0.18;
+        let localR = radius * (0.935 + 0.085 * ridge);
+        let r: number, g: number, b: number, glyphId: number, satinFlag = 0.65;
 
         if (isMoss) {
-          localR = radius * 1.008;
-          r = 0.10 * n; g = 0.30 * n; b = 0.06 * n;
+          localR = radius * 1.006;
+          r = 0.10 * n; g = 0.29 * n; b = 0.06 * n;
           glyphId = rng() < 0.5 ? 4 : 3;
-          satinFlag = 0.60;
+          satinFlag = 0.58;
         } else {
-          // Deep dark chocolate-umber fissures -> rugged weathered ash-grey-brown willow ridges!
-          r = mix(0.13, 0.46, ridge) * n;
-          g = mix(0.10, 0.41, ridge) * n;
-          b = mix(0.08, 0.34, ridge) * n;
-          glyphId = ridge < 0.30 ? 7 : (ridge < 0.65 ? 1 : 3);
-          satinFlag = mix(0.46, 0.80, ridge);
+          // Deep dark chocolate-umber fissures -> rugged weathered warm grey-brown willow ridges!
+          r = mix(0.085, 0.42, ridge) * n;
+          g = mix(0.065, 0.35, ridge) * n;
+          b = mix(0.050, 0.26, ridge) * n;
+          glyphId = ridge < 0.34 ? 7 : (ridge < 0.68 ? 1 : 3);
+          satinFlag = mix(0.36, 0.72, ridge);
         }
 
         pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.062, 0.0, 0.5, satinFlag);
@@ -546,26 +574,26 @@ export function generateWillowBotany(seed = 20261207): GeneratedWillowBotany {
       [-0.56, -0.58,  0.06],
       [-0.64, -1.48,  0.04],
     ];
-    emitWillowShoot(whipPts, 0.036, 0.015, 0.04, 0.45, false, false, false);
+    emitWillowShoot(whipPts, 0.036, 0.015, 0.04, 0.45, false, true, false);
 
-    // 11 Alternating Long Narrow Curving Willow Leaves cascading down the golden-olive whip!
-    const leafSpecs: { p: [number, number, number]; dir: [number, number, number]; len: number; curve: number; back: boolean; ps: number }[] = [
-      { p: [-0.76,  1.52, 0.02], dir: [-0.88, -0.45, 0.12], len: 1.05, curve: -0.9, back: false, ps: 0.12 },
-      { p: [-0.62,  1.18, 0.05], dir: [ 0.72, -0.68, 0.12], len: 1.12, curve:  0.8, back: true,  ps: 0.20 },
-      { p: [-0.56,  0.84, 0.07], dir: [-0.70, -0.70, 0.14], len: 1.18, curve: -0.8, back: false, ps: 0.28 },
-      { p: [-0.53,  0.48, 0.08], dir: [ 0.62, -0.78, 0.14], len: 1.16, curve:  0.7, back: false, ps: 0.36 },
-      { p: [-0.52,  0.14, 0.08], dir: [-0.64, -0.76, 0.12], len: 1.18, curve: -0.7, back: true,  ps: 0.44 },
-      { p: [-0.54, -0.18, 0.07], dir: [ 0.58, -0.80, 0.12], len: 1.12, curve:  0.8, back: false, ps: 0.52 },
-      { p: [-0.56, -0.50, 0.06], dir: [-0.58, -0.80, 0.12], len: 1.08, curve: -0.7, back: false, ps: 0.60 },
-      { p: [-0.59, -0.82, 0.05], dir: [ 0.50, -0.86, 0.10], len: 1.00, curve:  0.7, back: true,  ps: 0.68 },
-      { p: [-0.61, -1.12, 0.05], dir: [-0.46, -0.88, 0.10], len: 0.94, curve: -0.6, back: false, ps: 0.76 },
-      { p: [-0.63, -1.36, 0.04], dir: [ 0.36, -0.92, 0.08], len: 0.86, curve:  0.5, back: false, ps: 0.84 },
-      { p: [-0.64, -1.48, 0.04], dir: [-0.14, -0.98, 0.06], len: 0.82, curve: -0.4, back: false, ps: 0.92 },
+    // 11 Long Narrow Curving Willow Leaves in true 3D helical spiral phyllotaxis around the weeping whip!
+    const leafSpecs: { p: [number, number, number]; dir: [number, number, number]; face: [number, number, number]; len: number; curve: number; back: boolean; ps: number }[] = [
+      { p: [-0.76,  1.52, 0.02], dir: [-0.82, -0.44,  0.36], face: [ 0.25, 0.20, 0.95], len: 1.06, curve: -0.9, back: false, ps: 0.12 },
+      { p: [-0.62,  1.18, 0.05], dir: [ 0.64, -0.64, -0.42], face: [-0.35, 0.16, 0.92], len: 1.14, curve:  0.8, back: true,  ps: 0.20 },
+      { p: [-0.56,  0.84, 0.07], dir: [-0.62, -0.68, -0.38], face: [ 0.35, 0.14, 0.92], len: 1.18, curve: -0.8, back: false, ps: 0.28 },
+      { p: [-0.53,  0.48, 0.08], dir: [ 0.56, -0.74,  0.38], face: [-0.30, 0.14, 0.94], len: 1.16, curve:  0.7, back: false, ps: 0.36 },
+      { p: [-0.52,  0.14, 0.08], dir: [-0.58, -0.74,  0.34], face: [ 0.32, 0.12, 0.94], len: 1.18, curve: -0.7, back: true,  ps: 0.44 },
+      { p: [-0.54, -0.18, 0.07], dir: [ 0.52, -0.76, -0.38], face: [-0.34, 0.12, 0.93], len: 1.12, curve:  0.8, back: false, ps: 0.52 },
+      { p: [-0.56, -0.50, 0.06], dir: [-0.54, -0.78, -0.32], face: [ 0.28, 0.12, 0.95], len: 1.08, curve: -0.7, back: false, ps: 0.60 },
+      { p: [-0.59, -0.82, 0.05], dir: [ 0.46, -0.82,  0.34], face: [-0.28, 0.12, 0.95], len: 1.00, curve:  0.7, back: true,  ps: 0.68 },
+      { p: [-0.61, -1.12, 0.05], dir: [-0.44, -0.84,  0.30], face: [ 0.24, 0.12, 0.96], len: 0.94, curve: -0.6, back: false, ps: 0.76 },
+      { p: [-0.63, -1.36, 0.04], dir: [ 0.34, -0.88, -0.26], face: [-0.22, 0.10, 0.97], len: 0.86, curve:  0.5, back: false, ps: 0.84 },
+      { p: [-0.64, -1.48, 0.04], dir: [-0.14, -0.96,  0.18], face: [ 0.10, 0.10, 0.99], len: 0.82, curve: -0.4, back: false, ps: 0.92 },
     ];
     for (let li = 0; li < leafSpecs.length; li++) {
       const ls = leafSpecs[li];
       emitWillowLeaf(ls.p[0], ls.p[1], ls.p[2], ls.dir[0], ls.dir[1], ls.dir[2],
-        [0.0, 0.12, 0.99], ls.len, 0.135, ls.curve, 0.16 + li * 0.03, ls.ps, ls.back);
+        ls.face, ls.len, 0.135, ls.curve, 0.16 + li * 0.03, ls.ps, ls.back);
     }
   }
 
@@ -633,31 +661,58 @@ export function generateWillowBotany(seed = 20261207): GeneratedWillowBotany {
     emitWillowSeedCatkin(sx, sy + 0.16, sz, 0.48, -0.84, 0.24, 0.96, 0.15, 0.24);
     emitWillowSeedCatkin(sx - 0.14, sy + 0.26, sz, -0.36, -0.90, 0.24, 0.84, 0.14, 0.28);
 
-    // Enlarged Macro Open 2-Valved Willow Seed Capsule releasing a Silky White Plume (8901.jpg top-left!)
-    const mx = 4.60, my = -1.48, mz = 0.24;
-    emitSolidStem(mx, my - 0.24, mz, mx, my, mz, 0.014, 0.42, 0.46, 0.20, 0, 0.06, 0.10, 0.5);
-    // Two recurved greenish-tan capsule valves opening like a tiny tulip cup
+    // Enlarged Macro Open 2-Valved Willow Seed Capsule (true 3D curved boat valves + wispy curving cotton plume!)
+    const mx = 4.62, my = -1.48, mz = 0.24;
+    emitSolidStem(mx, my - 0.26, mz, mx, my + 0.02, mz, 0.015, 0.42, 0.46, 0.20, 0, 0.06, 0.10, 0.5);
+    // Two deeply sculpted 3D recurved boat-shaped valves (solid from front AND side!)
     for (const side of [-1, 1]) {
-      for (let i = 0; i <= 10; i++) {
-        const t = i / 10;
-        const vx = mx + side * (0.04 + Math.pow(t, 1.4) * 0.24);
-        const vy = my + t * 0.36;
-        const w = Math.sin(t * Math.PI) * 0.09;
-        for (let k = -2; k <= 2; k++) {
-          pushPt(vx, vy, mz + (k / 2) * w, side * 0.6, 0.4, 0.7,
-            mix(0.46, 0.58, t), mix(0.52, 0.44, t), mix(0.20, 0.18, t), 0, 3, 0.028, 0.10, 0.5, 0.80);
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16;
+        const flareX = 0.03 + Math.pow(t, 1.35) * 0.26;
+        const vy = my + t * 0.40 - Math.pow(t, 3.0) * 0.06;
+        const halfAng = Math.sin(clamp(t, 0.05, 0.96) * Math.PI) * 1.05;
+        const nArc = 9;
+        for (let k = -nArc; k <= nArc; k++) {
+          const af = k / nArc;
+          const phi = af * halfAng;
+          const boatR = 0.12 * Math.sin(clamp(t, 0.08, 0.95) * Math.PI) + 0.02;
+          const vx = mx + side * (flareX + (Math.cos(phi) - 1.0) * boatR * 0.55);
+          const vz = mz + Math.sin(phi) * boatR;
+          const [nx, ny, nz] = normalize3(side * Math.cos(phi), 0.25, Math.sin(phi));
+          pushPt(vx, vy, vz, nx, ny, nz,
+            mix(0.44, 0.60, t), mix(0.52, 0.44, t), mix(0.20, 0.16, t), 0, 3, 0.026, 0.10, 0.5, 0.84);
         }
       }
     }
-    // Tiny dark brown willow seed + radiating halo of silky white cottony hairs floating upward!
-    pushPt(mx, my + 0.18, mz + 0.02, 0, 0.2, 0.98, 0.32, 0.18, 0.08, 0, 0, 0.044, 0.12, 0.5, 0.76);
-    for (let h = 0; h < 22; h++) {
-      const a = (h / 22) * Math.PI * 2;
-      const spread = 0.08 + (h % 3) * 0.11;
-      const hx = mx + Math.cos(a) * spread;
-      const hy = my + 0.28 + Math.abs(Math.sin(a * 1.5)) * 0.38;
-      const hz = mz + Math.sin(a) * spread * 0.55;
-      emitSolidStem(mx, my + 0.20, mz + 0.01, hx, hy, hz, 0.008, 0.94, 0.95, 0.98, 3, 0.14, 0.32, 0.6);
+    // Glossy dark chestnut willow seed nestled inside the open cup + graceful wispy curving cottony filaments!
+    for (let si = 0; si < 12; si++) {
+      const phi = Math.acos(1.0 - 2.0 * ((si + 0.5) / 12));
+      const th = si * 2.39996;
+      pushPt(mx + Math.sin(phi) * Math.cos(th) * 0.045, my + 0.18 + Math.cos(phi) * 0.068, mz + Math.sin(phi) * Math.sin(th) * 0.045,
+        Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th),
+        0.28, 0.14, 0.06, 0, 0, 0.026, 0.12, 0.5, 0.82);
+    }
+    // Soft billowing cottony core halo + 18 gracefully arching wispy silk strands (zero rigid straight sticks!)
+    for (let f = 0; f < 36; f++) {
+      const phi = Math.acos(1.0 - 2.0 * ((f + 0.5) / 36));
+      const th = f * 2.39996;
+      const rad = 0.06 + rng() * 0.11;
+      pushPt(mx + Math.sin(phi) * Math.cos(th) * rad, my + 0.30 + Math.cos(phi) * rad * 0.85, mz + Math.sin(phi) * Math.sin(th) * rad,
+        Math.sin(phi) * Math.cos(th), Math.cos(phi) + 0.3, Math.sin(phi) * Math.sin(th),
+        0.95, 0.96, 0.98, 3, 8, 0.025, 0.18, 0.6, 0.90);
+    }
+    for (let h = 0; h < 18; h++) {
+      const a = (h / 18) * Math.PI * 2 + rng() * 0.2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const strandLen = 0.24 + (h % 3) * 0.09;
+      for (let st = 1; st <= 9; st++) {
+        const ft = st / 9;
+        const archOut = Math.pow(ft, 1.35) * strandLen * 0.82;
+        const liftY = ft * strandLen * 0.95 - Math.pow(ft, 2.4) * 0.08;
+        const wave = Math.sin(ft * 5.0 + h) * 0.018;
+        pushPt(mx + ca * archOut + wave, my + 0.24 + liftY, mz + sa * archOut * 0.85,
+          ca, 0.5, sa, 0.96, 0.97, 0.99, 3, st % 2 === 0 ? 10 : 8, mix(0.018, 0.013, ft), 0.16 + ft * 0.16, 0.6, 0.88);
+      }
     }
   }
 
@@ -1031,10 +1086,10 @@ export class WillowBotanyLab {
       this.orbitPitch = 0.04;
       this.orbitDist = 3.8;
     } else if (view === 'catkins') {
-      this.orbitTarget = [3.95, 1.02, 0.16];
-      this.orbitYaw = 0.08;
-      this.orbitPitch = 0.08;
-      this.orbitDist = 3.4;
+      this.orbitTarget = [4.04, 1.02, 0.16];
+      this.orbitYaw = 0.06;
+      this.orbitPitch = 0.06;
+      this.orbitDist = 3.95;
     } else {
       this.orbitTarget = [3.90, -1.24, 0.20];
       this.orbitYaw = 0.08;

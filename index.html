@@ -4,28 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Deadwood &amp; Timber (12 Variants) Pure 3D ASCII Lab</title>
+  <title>PIXELASCIILL Workshop — Hawthorn &amp; Blackthorn Bushes Pure 3D ASCII Lab</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Deadwood &amp; Timber Pure 3D ASCII Ecosystem Lab"></canvas>
+  <canvas id="skyCanvas" aria-label="Hawthorn &amp; Blackthorn Bushes Pure 3D ASCII Botanical Lab"></canvas>
 
-  <nav id="chipBar" aria-label="Deadwood &amp; Timber Controls">
-    <span id="statusChip" class="chip chip-status">DEADWOOD · ALL · SET I · SUMMER · 60 FPS</span>
+  <nav id="chipBar" aria-label="Hawthorn &amp; Blackthorn Controls">
+    <span id="statusChip" class="chip chip-status">HEDGEROW · MAY BLOOM · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="dnaBtn" class="chip" type="button">New DNA</button>
-    <button class="chip active" data-view="all" type="button">All 3 Clearing</button>
-    <button class="chip" data-view="log" type="button">Nurse Log</button>
-    <button class="chip" data-view="stump" type="button">Hollow Stump</button>
-    <button class="chip" data-view="roots" type="button">Cut-Bank Roots</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip active" data-variant="0" type="button">Set I · Classic</button>
-    <button class="chip" data-variant="1" type="button">Set II · Veteran</button>
-    <button class="chip" data-variant="2" type="button">Set III · Storm</button>
-    <button class="chip" data-variant="3" type="button">Set IV · Ancient</button>
+    <button class="chip" data-view="hawthorn" type="button">Hawthorn Mound</button>
+    <button class="chip" data-view="blackthorn" type="button">Blackthorn Thicket</button>
+    <button class="chip" data-view="outcrop" type="button">Outcrop Bush</button>
+    <button class="chip active" data-view="hedgerow" type="button">Hedgerow Bank</button>
+    <button class="chip" data-view="all" type="button">All 4 Meadow</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -36,10 +30,11 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="cycleBtn" class="chip" type="button">Auto Cycle</button>
-    <button class="chip" data-season="0.16" type="button">Spring</button>
-    <button class="chip active" data-season="0.38" type="button">Summer</button>
-    <button class="chip" data-season="0.64" type="button">Autumn</button>
-    <button class="chip" data-season="0.90" type="button">Winter</button>
+    <button class="chip" data-season="0.11" type="button">Early Spring</button>
+    <button class="chip active" data-season="0.21" type="button">May Bloom</button>
+    <button class="chip" data-season="0.44" type="button">Summer</button>
+    <button class="chip" data-season="0.70" type="button">Autumn</button>
+    <button class="chip" data-season="0.93" type="button">Winter</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -59,9 +54,10 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip active" data-cam="hero" type="button">Hero</button>
-    <button class="chip" data-cam="hollow" type="button">Hollow Close</button>
-    <button class="chip" data-cam="moss" type="button">Moss &amp; Bark</button>
+    <button class="chip" data-cam="blossom" type="button">Blossom Close</button>
+    <button class="chip" data-cam="thorns" type="button">Thorns &amp; Wood</button>
     <button class="chip" data-cam="top" type="button">Top Down</button>
+    <button id="bareBtn" class="chip" type="button">Skeleton</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

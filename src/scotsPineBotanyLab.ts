@@ -3,22 +3,20 @@
 //   - Zero polygon meshes on specimens: 15-float (60-byte) stride Pure 3D ASCII point cloud,
 //     shared 16-glyph botanical atlas ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells at macro zoom.
 //   - Complete Pinus sylvestris Botanical Specimens for visual approval before building the full tree:
-//       1. Iconic Two-Tone Scots Pine Bark Log: thick deeply-fissured dark greyish-brown blocky lower
-//          plates transitioning organically upward into flaking, papery glowing foxy orange-red /
-//          terracotta upper bark, full axial micro-jitter (zero scanlines) & creamy-amber resinous
-//          pine end-grain caps with concentric growth rings.
-//       2. Evergreen Needle Fascicle Shoot: cinnamon-brown scaly shoot densely clothed in 3D spiral
-//          paired (2-needle) fascicles wrapped in papery basal sheaths — stiff, slightly twisted
-//          glaucous blue-green needles (evergreen across all 4 seasons with crisp winter blue-teal tone).
-//       3. Winter Whorled Resinous Bud Shoot: pale-scaled pine twig crowned by Pinus sylvestris's
-//          signature whorled cluster of plump pointed reddish-brown winter buds glazed with silvery-white
-//          resin droplets (central terminal bud ringed by 5 lateral whorl buds).
-//       4. Spring Flowering Candle Shoot: elongating pale-green spring candle collared at its base by
-//          a dense cluster of ovoid sulfur-yellow male pollen cones, topped by tiny erect crimson-pink
-//          female conelets, plus an enlarged macro pollen cone (axial micro-jitter -> zero disc rings).
-//       5. Woody Scots Pine Cone Cluster & Winged Seed: pair of stalked ovoid-conical woody pine cones
-//          with Fibonacci-spiraled diamond-tipped scales, plus an enlarged 100% solid 3D macro open
-//          Scots Pine cone (connected woody wedge-scales, zero floating halos) & papery winged pine seed!
+//       1. Iconic Two-Tone Scots Pine Bark Log: deeply fissured dark greyish-brown plated lower bark
+//          transitioning into flaky, papery, glowing foxy-orange / terracotta-salmon upper bark,
+//          full axial micro-jitter (zero scanlines), and closed honey-cream/amber-heartwood caps.
+//       2. Glaucous Blue-Green Needle Shoot: scaly orange-brown branchlet bristling with 3D spiraled
+//          fascicles of paired, slightly twisted blue-green needles emerging from papery basal sheaths
+//          (evergreen across all 4 seasons with subtle Winter deepening & Spring bright tip flush).
+//       3. Winter Buds & Spring Candles: scaly pine shoot crowned with a whorl of pointed resinous
+//          reddish-brown winter buds + elongating pale silvery-tan Spring candle shoots tipped with
+//          tiny erect ruby-pink female conelets.
+//       4. Golden-Yellow Spring Male Pollen Cones: dense cluster of ovoid sulfur-yellow pollen cones
+//          packed around the base of an elongating candle framed by paired needles + enlarged macro cone.
+//       5. Scots Pine Cones & Winged Seed: paired green 1st-year immature cones, closed diamond-faceted
+//          tan-brown cone, enlarged macro wide-open flared woody pine cone (solid 3D connected scales,
+//          zero floating halos), and a dark oval pine seed with its papery amber-tan wing!
 
 export type PineSpecimenView = 'all' | 'bark' | 'needles' | 'buds' | 'pollen' | 'cones';
 export type PineSeasonPreset = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -35,7 +33,7 @@ export interface PineBotanyState {
 //   loc0: aPos   (vec3) -> x, y, z
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind(0=bark/twig/bud/seed, 1=pine needle, 2=pollen/female conelet, 3=woody pine cone),
+//   loc3: aAttr  (vec4) -> kind(0=bark/twig/bud/seed, 1=pine needle, 2=pollen cone/female flower, 3=pine cone),
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const PINE_ASCII_STRIDE = 15;
@@ -102,47 +100,12 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
   };
 
   // ===========================================================================
-  // Helper: Solid Continuous Woody Stalk / Needle Segment
+  // Helper: Scaly Orange-Brown Scots Pine Twig (with raised spiral needle-base scales!)
   // ===========================================================================
-  const emitSolidStem = (
-    ax: number, ay: number, az: number,
-    bx: number, by: number, bz: number,
-    radius: number,
-    r: number, g: number, b: number,
-    kind: number, flexStart: number, flexEnd: number, pSeed: number
-  ) => {
-    const dx = bx - ax, dy = by - ay, dz = bz - az;
-    const len = Math.hypot(dx, dy, dz);
-    if (len < 0.004) return;
-    const steps = Math.max(4, Math.ceil(len / 0.012));
-    const [fx, fy, fz] = [dx / len, dy / len, dz / len];
-    const { u, v } = tangentFrame(fx, fy, fz);
-    for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const cx = ax + dx * t, cy = ay + dy * t, cz = az + dz * t;
-      const flex = mix(flexStart, flexEnd, t);
-      if (radius < 0.014) {
-        pushPt(cx, cy, cz, u[0], u[1], u[2], r, g, b, kind, 7, Math.max(0.018, radius * 2.1), flex, pSeed, 0.80);
-      } else {
-        for (let j = 0; j < 5; j++) {
-          const ang = (j / 5) * Math.PI * 2 + i * 0.618;
-          const nx = u[0] * Math.cos(ang) + v[0] * Math.sin(ang);
-          const ny = u[1] * Math.cos(ang) + v[1] * Math.sin(ang);
-          const nz = u[2] * Math.cos(ang) + v[2] * Math.sin(ang);
-          pushPt(cx + nx * radius, cy + ny * radius, cz + nz * radius, nx, ny, nz, r, g, b, kind, 3, Math.max(0.022, radius * 1.4), flex, pSeed, 0.80);
-        }
-      }
-    }
-  };
-
-  // ===========================================================================
-  // Helper: Scaly Cinnamon-Tan / Greenish-Tan Scots Pine Shoot (closed creamy cap!)
-  // ===========================================================================
-  const emitPineShoot = (
+  const emitPineTwig = (
     pts: [number, number, number][],
     rStart: number, rEnd: number,
     flexStart: number, flexEnd: number,
-    isSpringCandle = false,
     capBottom = true,
     capTop = false
   ) => {
@@ -168,30 +131,21 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
         const ringPhase = (s * 17 + k) * 0.6180339887 * Math.PI * 2;
 
         for (let j = 0; j < around; j++) {
-          const ang = (j / around) * Math.PI * 2 + ringPhase + (rng() - 0.5) * 0.10;
+          const ang = (j / around) * Math.PI * 2 + ringPhase + (rng() - 0.5) * 0.12;
           const ca = Math.cos(ang), sa = Math.sin(ang);
           const nx = u[0] * ca + v[0] * sa;
           const ny = u[1] * ca + v[1] * sa;
           const nz = u[2] * ca + v[2] * sa;
 
-          // Diamond scale-scar texture along pine twigs
-          const scaleBump = 0.5 + 0.5 * Math.sin(tAll * 34.0 + ang * 4.0) * Math.cos(tAll * 22.0 - ang * 3.0);
+          // Rough scaly diamond-cushion pine shoot bark (warm foxy orange-brown, 8974, 8979.jpg!)
+          const scaleBump = 0.5 + 0.5 * Math.sin(tAll * 46.0 + ang * 4.0) * Math.cos(tAll * 32.0 - ang * 3.0);
+          const localR = rad * (0.94 + 0.14 * scaleBump);
           const n = 0.90 + rng() * 0.16;
-          let tr: number, tg: number, tb: number;
-          if (isSpringCandle) {
-            // Pale greenish-cream / silvery-tan elongating spring candle
-            tr = mix(0.56, 0.72, scaleBump) * n;
-            tg = mix(0.64, 0.74, scaleBump) * n;
-            tb = mix(0.36, 0.44, scaleBump) * n;
-          } else {
-            // Warm cinnamon-ochre / greyish-tan scaly Scots Pine shoot
-            tr = mix(0.42, 0.62, scaleBump) * n;
-            tg = mix(0.28, 0.42, scaleBump) * n;
-            tb = mix(0.18, 0.26, scaleBump) * n;
-          }
-          const localR = rad * (0.96 + 0.08 * scaleBump);
-          const glyphId = twigGlyphs[Math.floor(rng() * twigGlyphs.length)];
-          pushPt(cx + nx * localR, cy + ny * localR, cz + nz * localR, nx, ny, nz, tr, tg, tb, 0, glyphId, Math.max(0.022, rad * 1.22), flex, 0.5, 0.80);
+          const tr = mix(0.36, 0.62, scaleBump) * n;
+          const tg = mix(0.20, 0.36, scaleBump) * n;
+          const tb = mix(0.10, 0.17, scaleBump) * n;
+          const glyphId = scaleBump < 0.35 ? 7 : twigGlyphs[Math.floor(rng() * twigGlyphs.length)];
+          pushPt(cx + nx * localR, cy + ny * localR, cz + nz * localR, nx, ny, nz, tr, tg, tb, 0, glyphId, Math.max(0.023, rad * 1.18), flex, 0.5, 0.78);
         }
       }
     }
@@ -202,9 +156,9 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
         const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.018));
         for (let jp = 0; jp < nPts; jp++) {
           const ang = (jp / nPts) * Math.PI * 2;
-          const shade = rr < rCap * 0.35 ? 0.92 : 0.82;
+          const shade = rr < rCap * 0.35 ? 0.86 : 0.94;
           pushPt(p[0] + Math.cos(ang) * rr, p[1], p[2] + Math.sin(ang) * rr,
-            0, dirY, 0, shade * 0.98, shade * 0.86, shade * 0.60, 0, 0, 0.025, flex, 0.5, 0.82);
+            0, dirY, 0, shade * 0.96, shade * 0.80, shade * 0.54, 0, 0, 0.026, flex, 0.5, 0.82);
         }
       }
     };
@@ -213,11 +167,10 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
   };
 
   // ===========================================================================
-  // Helper: Paired (2-Needle) Twisted Glaucous Blue-Green Scots Pine Fascicle!
-  //   (Every Pinus sylvestris needle bundle has a tiny papery basal sheath + 2 stiff
-  //    slightly diverging, gently twisting blue-green needles!)
+  // Helper: Paired Slightly-Twisted Glaucous Blue-Green Scots Pine Needle Fascicle!
+  //   (matching 8974, 8975, 8978, 8981.jpg — 2 needles per papery basal sheath!)
   // ===========================================================================
-  const emitNeedleFascicle = (
+  const emitNeedlePair = (
     ox: number, oy: number, oz: number,
     dx: number, dy: number, dz: number,
     length: number,
@@ -227,97 +180,97 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
 
-    // Tiny papery greyish-brown basal fascicle sheath (0..12% of length)
-    const sheathLen = length * 0.13;
-    const sx = ox + fx * sheathLen;
-    const sy = oy + fy * sheathLen;
-    const sz = oz + fz * sheathLen;
-    emitSolidStem(ox, oy, oz, sx, sy, sz, 0.012, 0.56, 0.46, 0.34, 0, flex * 0.4, flex * 0.5, pSeed);
+    // Tiny pale grey-tan papery basal fascicle sheath wrapping the needle pair base!
+    for (let sh = 0; sh <= 3; sh++) {
+      const st = sh / 3;
+      const sx = ox + fx * (st * 0.075);
+      const sy = oy + fy * (st * 0.075);
+      const sz = oz + fz * (st * 0.075);
+      pushPt(sx, sy, sz, u[0], u[1], u[2], 0.64, 0.54, 0.40, 0, 3, 0.022, flex * 0.4, pSeed, 0.78);
+    }
 
-    // 2 stiff slightly diverging, gently twisted blue-green Scots Pine needles!
-    const spreadAng = rng() * Math.PI * 2;
-    const [spX, spY, spZ] = [
-      u[0] * Math.cos(spreadAng) + v[0] * Math.sin(spreadAng),
-      u[1] * Math.cos(spreadAng) + v[1] * Math.sin(spreadAng),
-      u[2] * Math.cos(spreadAng) + v[2] * Math.sin(spreadAng),
-    ];
-    const [twX, twY, twZ] = [
-      -u[0] * Math.sin(spreadAng) + v[0] * Math.cos(spreadAng),
-      -u[1] * Math.sin(spreadAng) + v[1] * Math.cos(spreadAng),
-      -u[2] * Math.sin(spreadAng) + v[2] * Math.cos(spreadAng),
-    ];
+    // Two slender, slightly twisted, diverging glaucous blue-green needles!
+    const spreadAng = 0.085 + rng() * 0.055;
+    const twistDir = rng() < 0.5 ? 1 : -1;
+    const steps = Math.max(14, Math.ceil(length / 0.024));
 
-    const steps = Math.max(14, Math.ceil((length - sheathLen) / 0.022));
     for (const side of [-1, 1]) {
-      const nLen = (length - sheathLen) * (0.94 + rng() * 0.12);
-      for (let i = 0; i <= steps; i++) {
+      for (let i = 2; i <= steps; i++) {
         const t = i / steps;
-        // Subtle V-divergence + gentle spiral twist characteristic of Pinus sylvestris needles
-        const div = side * (0.012 + t * 0.085);
-        const twist = Math.sin(t * Math.PI * 1.4) * 0.022 * side;
-        const px = sx + fx * (t * nLen) + spX * div + twX * twist;
-        const py = sy + fy * (t * nLen) + spY * div + twY * twist;
-        const pz = sz + fz * (t * nLen) + spZ * div + twZ * twist;
+        const spread = side * Math.pow(t, 1.08) * length * spreadAng;
+        const twist = Math.sin(t * Math.PI * 1.4) * 0.024 * twistDir * side;
+        const curve = Math.sin(t * Math.PI) * 0.032;
 
-        const [nx, ny, nz] = normalize3(
-          spX * side * 0.45 + twX * 0.35 + fx * 0.20,
-          spY * side * 0.45 + twY * 0.35 + fy * 0.20 + 0.35,
-          spZ * side * 0.45 + twZ * 0.35 + fz * 0.20
-        );
+        const px = ox + fx * (t * length) + u[0] * (spread + curve) + v[0] * twist;
+        const py = oy + fy * (t * length) + u[1] * (spread + curve) + v[1] * twist;
+        const pz = oz + fz * (t * length) + u[2] * (spread + curve) + v[2] * twist;
 
-        // Signature glaucous blue-green Scots Pine needle color (silvery stomatal lines on inner face!)
-        const isStomatalGlint = (i % 3 === 0);
-        const shade = 0.72 + 0.32 * t + (rng() - 0.5) * 0.06;
-        const r = (isStomatalGlint ? 0.16 : 0.075) * shade;
-        const g = (isStomatalGlint ? 0.42 : 0.310) * shade;
-        const b = (isStomatalGlint ? 0.34 : 0.195) * shade;
+        const [nx, ny, nz] = normalize3(u[0] * side * 0.4 + v[0] * 0.4 + fx * 0.3, u[1] * side * 0.4 + v[1] * 0.4 + 0.55, u[2] * side * 0.4 + v[2] * 0.4 + fz * 0.3);
+
+        // Iconic glaucous blue-green Scots Pine needle color (cool teal-sage highlight + deeper pine green!)
+        const isGlaucous = (i % 3 === 0);
+        const tipBright = 0.78 + 0.28 * t;
+        const r = (isGlaucous ? 0.16 : 0.08) * tipBright;
+        const g = (isGlaucous ? 0.42 : 0.34) * tipBright;
+        const b = (isGlaucous ? 0.34 : 0.18) * tipBright;
+        const ptSize = mix(0.022, 0.015, t);
         const glyphId = (i === steps) ? 15 : (i % 2 === 0 ? 7 : 12);
-        const ptSize = mix(0.024, 0.015, Math.pow(t, 1.4));
-        pushPt(px, py, pz, nx, ny, nz, r, g, b, 1, glyphId, ptSize, mix(flex * 0.5, flex, t), pSeed, clamp(t, 0, 1));
+        pushPt(px, py, pz, nx, ny, nz, r, g, b, 1, glyphId, ptSize, flex * (0.4 + 0.6 * t), pSeed, t);
       }
     }
   };
 
   // ===========================================================================
-  // Helper: Resinous Pointed Ovoid-Conical Reddish-Brown Scots Pine Winter Bud!
-  //   (coated in pale silvery-white waxy resin streaks — zero concentric rings!)
+  // Helper: Resinous Pointed Scots Pine Winter Bud / Silvery-Tan Spring Candle Shoot
   // ===========================================================================
-  const emitPineWinterBud = (
+  const emitPineBudOrCandle = (
     ox: number, oy: number, oz: number,
     dx: number, dy: number, dz: number,
     length: number, maxRad: number,
-    flex: number
+    flex: number,
+    isCandle = false
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
-    const steps = Math.max(22, Math.ceil(length / 0.010));
+    const steps = Math.max(24, Math.ceil(length / 0.010));
     for (let i = 0; i <= steps; i++) {
       const tBase = i / steps;
       const around = Math.max(10, Math.ceil((2 * Math.PI * maxRad) / 0.012));
       for (let j = 0; j < around; j++) {
         const t = clamp(tBase + ((rng() - 0.5) * 0.85) / steps, 0.0, 1.0);
-        const env = t < 0.30 ? Math.pow(t / 0.30, 0.48) : Math.pow(Math.max(0.01, 1.0 - (t - 0.30) / 0.70), 1.15);
+        const env = isCandle
+          ? Math.pow(Math.sin(clamp(t, 0.02, 0.98) * Math.PI), 0.36)
+          : (t < 0.28 ? Math.pow(t / 0.28, 0.50) : Math.pow(Math.max(0.01, 1.0 - (t - 0.28) / 0.72), 1.15));
         const rad = maxRad * env;
-        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.14;
+        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.16;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
 
-        // Resinous pale silvery-white waxy glaze frosting the reddish-brown scales!
-        const resinWave = Math.sin(t * 14.0 + ang * 3.0) * Math.cos(t * 9.0 - ang * 2.0);
-        const isResin = (t > 0.25 && resinWave > 0.42);
-        const r = isResin ? 0.82 : mix(0.54, 0.38, t);
-        const g = isResin ? 0.78 : mix(0.24, 0.15, t);
-        const b = isResin ? 0.70 : mix(0.12, 0.08, t);
+        const scaleDiag = 0.86 + 0.22 * Math.sin(t * 22.0 + ang * 3.0);
+        let r: number, g: number, b: number;
+        if (isCandle) {
+          // Pale silvery-cream / papery tan elongating spring pine candle (8974, 8978.jpg!)
+          const isBract = scaleDiag < 0.92;
+          r = (isBract ? 0.62 : 0.82) * scaleDiag;
+          g = (isBract ? 0.44 : 0.76) * scaleDiag;
+          b = (isBract ? 0.28 : 0.62) * scaleDiag;
+        } else {
+          // Pointed reddish-chestnut resinous winter pine bud with frosty white resin flecks!
+          const isResin = rng() < 0.12 && t > 0.35;
+          r = isResin ? 0.84 : mix(0.56, 0.42, t) * scaleDiag;
+          g = isResin ? 0.80 : mix(0.24, 0.16, t) * scaleDiag;
+          b = isResin ? 0.74 : mix(0.11, 0.08, t) * scaleDiag;
+        }
         pushPt(ox + fx * (t * length) + nx * rad, oy + fy * (t * length) + ny * rad, oz + fz * (t * length) + nz * rad,
-          nx, ny, nz, r, g, b, 0, isResin ? 4 : 3, 0.022, flex, 0.5, isResin ? 0.90 : 0.82);
+          nx, ny, nz, r, g, b, 0, isCandle ? 4 : 3, 0.022, flex + t * 0.08, 0.5, 0.84);
       }
     }
   };
 
   // ===========================================================================
-  // Helper: Ovoid Sulfur-Yellow Scots Pine Male Pollen Cone (axial micro-jitter!)
+  // Helper: Sulfur-Yellow Ovoid Scots Pine Male Pollen Cone (8974, 8975, 8978, 8979.jpg!)
   // ===========================================================================
   const emitPollenCone = (
     ox: number, oy: number, oz: number,
@@ -328,70 +281,73 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
-    const steps = isMacro ? 44 : 20;
-    const around = isMacro ? 20 : 12;
-
+    const steps = isMacro ? 34 : 16;
     for (let i = 0; i <= steps; i++) {
       const tBase = i / steps;
+      const around = isMacro ? 18 : 10;
       for (let j = 0; j < around; j++) {
         const t = clamp(tBase + ((rng() - 0.5) * 0.85) / steps, 0.0, 1.0);
         const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.52);
         const rad = maxRad * env;
-        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.16;
+        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.18;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
 
-        const scalePattern = Math.sin(t * 28.0 + ang * 4.0) * Math.cos(t * 20.0 - ang * 3.0);
-        const isCrevice = scalePattern < -0.35;
-        const r = isCrevice ? 0.74 : 0.96;
-        const g = isCrevice ? 0.58 : 0.88;
-        const b = isCrevice ? 0.14 : 0.24;
+        // Checkered bright sulfur-yellow pollen sacs with warm golden-ochre scale seams!
+        const sac = 0.5 + 0.5 * Math.sin(t * 28.0 + ang * 4.0) * Math.cos(t * 22.0 - ang * 3.0);
+        const r = mix(0.76, 0.98, sac);
+        const g = mix(0.56, 0.88, sac);
+        const b = mix(0.08, 0.16, sac);
         pushPt(ox + fx * (t * length) + nx * rad, oy + fy * (t * length) + ny * rad, oz + fz * (t * length) + nz * rad,
-          nx, ny, nz, r, g, b, 2, isCrevice ? 3 : 4, isMacro ? 0.030 : 0.023, flex, 0.3, 0.88);
+          nx, ny, nz, r, g, b, 2, sac > 0.55 ? 0 : 4, isMacro ? 0.030 : 0.023, flex, 0.35, 0.88);
       }
     }
   };
 
   // ===========================================================================
-  // Helper: 100% Solid 3D Woody Ovoid-Conical Scots Pine Cone (Connected Wedge-Scales!)
-  //   (Fibonacci-spiraled diamond-tipped woody scales with raised pale-tan umbo — ZERO floating halos!)
+  // Helper: Solid 3D Sculpted Scots Pine Cone (Green 1st-Year, Closed Tan, OR Wide-Open Flared Macro!)
+  //   (Solid core + 3D connected diamond-faceted woody scales -> ZERO floating halos!)
   // ===========================================================================
   const emitScotsPineCone = (
     cx: number, cy: number, cz: number,
     dx: number, dy: number, dz: number,
     length: number, maxRad: number,
     flex: number,
-    isOpen = true,
-    isMacro = false
+    mode: 'green' | 'closed' | 'openMacro'
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
+    const isOpen = mode === 'openMacro';
+    const isGreen = mode === 'green';
 
-    // 1. Solid dark-umber ovoid-conical woody core (100% opaque from every angle)
-    const coreSteps = isMacro ? 34 : 20;
+    // 1. Solid dark inner core axis
+    const coreSteps = isOpen ? 30 : 20;
     for (let i = 0; i <= coreSteps; i++) {
       const t = i / coreSteps;
-      // Classic asymmetric ovoid-conical pine cone silhouette (widest at t ~ 0.34, tapering to conical tip!)
-      const env = Math.pow(Math.sin(Math.pow(clamp(t, 0.02, 0.98), 0.76) * Math.PI), 0.56);
-      const rad = maxRad * (isOpen ? 0.70 : 0.84) * env;
-      const around = isMacro ? 22 : 14;
+      const env = Math.pow(Math.sin(Math.pow(clamp(t, 0.03, 0.97), 0.78) * Math.PI), 0.56);
+      const rad = maxRad * (isOpen ? 0.58 : 0.80) * env;
+      const around = isOpen ? 20 : 14;
       for (let j = 0; j < around; j++) {
         const ang = (j / around) * Math.PI * 2 + i * 0.618;
         const nx = u[0] * Math.cos(ang) + v[0] * Math.sin(ang);
         const ny = u[1] * Math.cos(ang) + v[1] * Math.sin(ang);
         const nz = u[2] * Math.cos(ang) + v[2] * Math.sin(ang);
         pushPt(cx + fx * (t * length) + nx * rad, cy + fy * (t * length) + ny * rad, cz + fz * (t * length) + nz * rad,
-          nx, ny, nz, 0.17, 0.11, 0.08, 3, 7, isMacro ? 0.036 : 0.028, flex, 0.5, 0.48);
+          nx, ny, nz,
+          isGreen ? 0.14 : 0.18,
+          isGreen ? 0.28 : 0.10,
+          isGreen ? 0.08 : 0.06,
+          3, 7, isOpen ? 0.036 : 0.027, flex, 0.5, 0.46);
       }
     }
 
-    // 2. Solid 3D connected woody wedge-scales radiating smoothly FROM core OUT to diamond apophysis + raised umbo!
-    const nScales = isMacro ? 64 : 36;
+    // 2. Solid 3D connected diamond-faceted woody cone scales in Fibonacci spiral!
+    const nScales = isOpen ? 56 : (isGreen ? 32 : 42);
     for (let s = 0; s < nScales; s++) {
-      const t = 0.05 + (s / nScales) * 0.90;
-      const env = Math.pow(Math.sin(Math.pow(t, 0.76) * Math.PI), 0.56);
+      const t = 0.06 + (s / nScales) * 0.88;
+      const env = Math.pow(Math.sin(Math.pow(t, 0.78) * Math.PI), 0.56);
       const ang = s * 2.39996;
       const ca = Math.cos(ang), sa = Math.sin(ang);
       const outX = u[0] * ca + v[0] * sa;
@@ -401,32 +357,42 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
       const tanY = -u[1] * sa + v[1] * ca;
       const tanZ = -u[2] * sa + v[2] * ca;
 
-      const rInner = maxRad * 0.64 * env;
-      const rOuter = maxRad * (isOpen ? 1.06 : 0.94) * env;
-      const [snx, sny, snz] = normalize3(outX * 0.84 + fx * 0.54, outY * 0.84 + fy * 0.54, outZ * 0.84 + fz * 0.54);
+      const rInner = maxRad * (isOpen ? 0.48 : 0.72) * env;
+      const rOuter = maxRad * (isOpen ? (1.16 + 0.14 * env) : 1.02) * env;
+      const [snx, sny, snz] = normalize3(outX * 0.82 + fx * 0.57, outY * 0.82 + fy * 0.57, outZ * 0.82 + fz * 0.57);
 
-      const radSteps = isMacro ? 3 : 2;
+      const radSteps = isOpen ? 5 : 2;
       for (let rd = 1; rd <= radSteps; rd++) {
         const rf = rd / radSteps;
         const rCur = mix(rInner, rOuter, rf);
-        const axialTilt = rf * length * (isOpen ? 0.055 : 0.075);
+        const axialTilt = rf * length * (isOpen ? 0.11 : 0.04);
         const scX = cx + fx * (t * length + axialTilt) + outX * rCur;
         const scY = cy + fy * (t * length + axialTilt) + outY * rCur;
         const scZ = cz + fz * (t * length + axialTilt) + outZ * rCur;
 
-        const halfSpan = (rd === radSteps) ? (isMacro ? 2 : 1) : 1;
-        const spanW = (isMacro ? 0.068 : 0.042) * (0.45 + 0.55 * rf) * Math.max(0.50, env);
+        const halfSpan = (rd === radSteps) ? (isOpen ? 2 : 1) : 1;
+        const spanW = (isOpen ? 0.088 : 0.042) * (0.45 + 0.55 * rf) * Math.max(0.55, env);
         for (let k = -halfSpan; k <= halfSpan; k++) {
           const lat = (k / Math.max(1, halfSpan)) * spanW;
           const isUmbo = (rd === radSteps && k === 0);
-          const shade = mix(0.64, 1.08, rf) * (Math.abs(k) === halfSpan ? 0.84 : 1.04);
-          // Warm greyish-umber woody scales with pale grey-tan raised central umbo!
-          const cr = (isUmbo ? 0.56 : 0.38) * shade;
-          const cg = (isUmbo ? 0.44 : 0.28) * shade;
-          const cb = (isUmbo ? 0.34 : 0.20) * shade;
+          let r: number, g: number, b: number;
+          if (isGreen) {
+            r = isUmbo ? 0.48 : mix(0.18, 0.34, rf);
+            g = isUmbo ? 0.56 : mix(0.36, 0.54, rf);
+            b = isUmbo ? 0.22 : mix(0.10, 0.16, rf);
+          } else if (isOpen) {
+            // Deep reddish-chestnut inner scale -> warm tan-brown diamond apophysis -> pale grey-tan raised umbo (8981.jpg!)
+            r = isUmbo ? 0.66 : mix(0.30, 0.54, rf);
+            g = isUmbo ? 0.54 : mix(0.16, 0.36, rf);
+            b = isUmbo ? 0.40 : mix(0.09, 0.22, rf);
+          } else {
+            // Closed greyish-tan / ochre-brown diamond-faceted cone (8974, 8975, 8981.jpg!)
+            r = isUmbo ? 0.68 : mix(0.36, 0.56, rf);
+            g = isUmbo ? 0.58 : mix(0.28, 0.44, rf);
+            b = isUmbo ? 0.42 : mix(0.18, 0.28, rf);
+          }
           pushPt(scX + tanX * lat, scY + tanY * lat, scZ + tanZ * lat,
-            snx, sny, snz, cr, cg, cb, 3, isUmbo ? 4 : (rd === radSteps ? 3 : 1),
-            isMacro ? 0.033 : 0.026, flex, 0.5, mix(0.54, 0.86, rf));
+            snx, sny, snz, r, g, b, 3, isUmbo ? 0 : 3, isOpen ? 0.034 : 0.026, flex, 0.5, mix(0.52, 0.86, rf));
         }
       }
     }
@@ -434,9 +400,9 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
 
   // ===========================================================================
   // SPECIMEN 1: Iconic Two-Tone Scots Pine Bark Log!
-  //   - Lower half: Thick deeply-fissured dark greyish-brown blocky bark plates
-  //   - Upper half: Flaky papery glowing FOXY ORANGE-RED / TERRACOTTA upper bark!
-  // Positioned at [-3.65, 0.0, 0.0] (full axial micro-jitter -> zero scanlines!)
+  //   - Lower half: Deeply fissured dark greyish-brown scaly plates
+  //   - Upper half: Flaky, papery, glowing FOXY-ORANGE / TERRACOTTA-SALMON bark!
+  // Positioned at [-3.65, 0.0, 0.0]
   // ===========================================================================
   {
     const bx = -3.65, by0 = -2.05, height = 4.10, radius = 0.72;
@@ -444,7 +410,7 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
     const nY = Math.ceil(height / stepY);
     const around = 104;
 
-    // 1A. Closed Resinous Creamy-Amber Pine Wood End-Grain Caps with Heartwood Rings
+    // 1A. Closed Warm Honey-Cream Sapwood & Resinous Amber-Red Heartwood End-Grain Caps
     for (const isTop of [true, false]) {
       const capY = isTop ? (by0 + height) : by0;
       const capNy = isTop ? 1.0 : -1.0;
@@ -454,20 +420,20 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
         const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.034));
         for (let jp = 0; jp < nPts; jp++) {
           const ang = (jp / nPts) * Math.PI * 2 + ir * 0.3;
-          const ringBand = Math.sin(rr * 42.0 + Math.sin(ang * 3.0) * 0.4) * 0.5 + 0.5;
-          const isHeart = rr < radius * 0.48;
-          const shade = (isHeart ? 0.74 : 0.90) * (0.88 + 0.16 * ringBand);
+          const ringBand = Math.sin(rr * 38.0 + Math.sin(ang * 3.0) * 0.4) * 0.5 + 0.5;
+          const isHeart = rr < radius * 0.52;
+          const shade = (0.80 + 0.16 * ringBand);
           pushPt(bx + Math.cos(ang) * rr, capY, Math.sin(ang) * rr,
             0.0, capNy, 0.0,
-            shade * (isHeart ? 0.98 : 1.00),
-            shade * (isHeart ? 0.64 : 0.84),
-            shade * (isHeart ? 0.36 : 0.56),
+            shade * (isHeart ? 0.86 : 0.96),
+            shade * (isHeart ? 0.54 : 0.82),
+            shade * (isHeart ? 0.32 : 0.56),
             0, ringBand > 0.5 ? 4 : 3, 0.052, 0.0, 0.5, 0.82);
         }
       }
     }
 
-    // 1B. Two-Tone Scots Pine Bark: Deeply Fissured Dark Grey-Brown Base -> Glowing Foxy Orange-Red Upper Plates!
+    // 1B. Two-Tone Scots Pine Bark (Lower Plated Dark Grey-Brown -> Upper Flaky Foxy-Orange!)
     for (let iy = 0; iy <= nY; iy++) {
       const yBase = by0 + (iy / nY) * height;
       const ringPhase = iy * 0.6180339887 * Math.PI * 2;
@@ -477,38 +443,39 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
         const y = clamp(yBase + (rng() - 0.5) * stepY * 0.90, by0, by0 + height);
         const ca = Math.cos(ang), sa = Math.sin(ang);
 
-        // Organic uneven transition line between lower dark plated bark & upper foxy orange-red flaky bark!
-        const transY = by0 + height * (0.46 + 0.09 * Math.sin(ang * 2.0 + 0.5) + 0.05 * Math.cos(ang * 5.0 - 0.8));
-        const upperT = clamp((y - transY) / 0.55, 0, 1);
+        const hFrac = clamp((y - by0) / height, 0, 1);
+        // Organic wavy transition line between lower dark plated bark and upper glowing foxy-orange papery bark!
+        const transWave = 0.44 + 0.10 * Math.sin(ang * 2.0 + 0.8) + 0.06 * Math.cos(ang * 5.0 - 0.4);
+        const orangeT = clamp((hFrac - (transWave - 0.14)) / 0.28, 0, 1);
 
-        // Deep blocky lower fissures + thinner irregular flaky papery scales on upper orange bark
-        const w1 = Math.sin(y * 1.7 + ang * 2.0) * 0.65 + Math.cos(y * 3.1 - ang * 3.0) * 0.38;
-        const vCrack = Math.abs(Math.sin(ang * 5.5 + w1)) * 0.72 + Math.abs(Math.cos(ang * 11.0 - w1 * 1.2)) * 0.28;
-        const pIdx = Math.floor((ang * 5.5 + w1) / Math.PI);
-        const hCrack = Math.abs(Math.sin(y * 2.8 + pIdx * 2.2 + Math.sin(ang * 4.0 + y) * 0.65));
-        const plateRelief = clamp(Math.min(vCrack, hCrack * 1.30) / 0.34, 0, 1);
+        // Large irregular puzzle-plate fissures below, peeling papery flakes above
+        const w1 = Math.sin(y * 1.6 + ang * 2.0) * 0.65 + Math.cos(y * 2.9 - ang * 3.0) * 0.35;
+        const vCrack = Math.abs(Math.sin(ang * 5.2 + w1)) * 0.72 + Math.abs(Math.cos(ang * 10.0 - w1)) * 0.28;
+        const pIdx = Math.floor((ang * 5.2 + w1) / Math.PI);
+        const hCrack = Math.abs(Math.sin(y * 2.4 + pIdx * 1.9 + Math.sin(ang * 3.0 + y) * 0.6));
+        const plateRelief = clamp(Math.min(vCrack, hCrack * 1.30) / 0.32, 0, 1);
 
-        // Thin papery flaking scales on upper orange trunk
-        const flake = clamp(Math.sin(y * 6.5 + ang * 7.0 + Math.sin(y * 3.0) * 1.2) * 0.5 + 0.5, 0, 1);
+        // Papery orange-salmon peel flakes on upper half
+        const flake = 0.5 + 0.5 * Math.sin(y * 6.5 + ang * 4.0 + Math.sin(y * 3.0) * 0.8);
 
-        const n = 0.90 + rng() * 0.16;
-        let localR = radius * (0.945 + 0.070 * mix(plateRelief, 0.55 + 0.35 * flake, upperT));
+        const n = 0.92 + rng() * 0.14;
+        const localR = radius * (0.955 + mix(0.062 * plateRelief, 0.032 * flake, orangeT));
 
-        // Lower dark grey-brown / warm umber plates
+        // Lower dark charcoal-reddish-brown plated bark
         const lowR = mix(0.08, 0.36, plateRelief);
         const lowG = mix(0.06, 0.27, plateRelief);
         const lowB = mix(0.05, 0.22, plateRelief);
 
-        // Upper iconic glowing FOXY ORANGE-RED / TERRACOTTA flaky Scots Pine bark!
-        const hiR = mix(0.42, 0.86, 0.35 + 0.65 * flake);
-        const hiG = mix(0.18, 0.42, 0.35 + 0.65 * flake);
-        const hiB = mix(0.09, 0.18, 0.35 + 0.65 * flake);
+        // Upper iconic Scots Pine foxy-orange / terracotta-salmon papery bark!
+        const hiR = mix(0.54, 0.86, flake);
+        const hiG = mix(0.24, 0.44, flake);
+        const hiB = mix(0.11, 0.20, flake);
 
-        const r = mix(lowR, hiR, upperT) * n;
-        const g = mix(lowG, hiG, upperT) * n;
-        const b = mix(lowB, hiB, upperT) * n;
-        const glyphId = (upperT < 0.5 && plateRelief < 0.34) ? 7 : (flake > 0.62 ? 4 : 3);
-        const satinFlag = mix(mix(0.36, 0.70, plateRelief), mix(0.62, 0.84, flake), upperT);
+        const r = mix(lowR, hiR, orangeT) * n;
+        const g = mix(lowG, hiG, orangeT) * n;
+        const b = mix(lowB, hiB, orangeT) * n;
+        const glyphId = (orangeT < 0.5 && plateRelief < 0.32) ? 7 : (flake > 0.6 ? 4 : 3);
+        const satinFlag = mix(mix(0.36, 0.68, plateRelief), mix(0.64, 0.84, flake), orangeT);
 
         pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.062, 0.0, 0.5, satinFlag);
       }
@@ -516,157 +483,153 @@ export function generateScotsPineBotany(seed = 20261207): GeneratedPineBotany {
   }
 
   // ===========================================================================
-  // SPECIMEN 2: Evergreen Twisted Blue-Green Paired-Needle Fascicle Shoot!
-  // Positioned at center-left [-0.55, 0.12, 0.0]
+  // SPECIMEN 2: Glaucous Blue-Green Scots Pine Needle Shoot (3D Bottlebrush Fascicles!)
+  // Positioned at center-left [-0.55, 0.12, 0.0] (matching 8975, 8977, 8978.jpg!)
   // ===========================================================================
   {
-    const shootPts: [number, number, number][] = [
-      [-0.78, -1.62, -0.04],
-      [-0.64, -0.80,  0.02],
-      [-0.56,  0.05,  0.05],
-      [-0.48,  0.88,  0.03],
-      [-0.44,  1.42,  0.00],
+    const twigPts: [number, number, number][] = [
+      [-0.68, -1.62, -0.04],
+      [-0.60, -0.82,  0.02],
+      [-0.54,  0.00,  0.05],
+      [-0.50,  0.80,  0.04],
+      [-0.48,  1.42,  0.02],
     ];
-    emitPineShoot(shootPts, 0.052, 0.034, 0.03, 0.20, false, true, false);
-    // Resinous terminal bud at apex of needle shoot
-    emitPineWinterBud(-0.44, 1.42, 0.00, 0.08, 0.99, 0.04, 0.32, 0.068, 0.20);
+    emitPineTwig(twigPts, 0.064, 0.042, 0.02, 0.16, true, false);
+    emitPineBudOrCandle(-0.48, 1.42, 0.02, 0.04, 0.99, 0.04, 0.34, 0.068, 0.16, false);
 
-    // 48 densely spiraled 2-needle glaucous blue-green fascicles clothing the upper 75% of the shoot!
+    // 48 Spiraled 3D Fascicles of Paired Blue-Green Needles (dense iconic Scots Pine bottlebrush!)
     const nFascicles = 48;
-    for (let i = 0; i < nFascicles; i++) {
-      const f = i / (nFascicles - 1);
-      const segPos = 0.22 + f * 0.76; // bare scaly base -> plush evergreen bottlebrush top!
-      const idx = Math.min(shootPts.length - 2, Math.floor(segPos * (shootPts.length - 1)));
-      const lt = segPos * (shootPts.length - 1) - idx;
-      const sx = mix(shootPts[idx][0], shootPts[idx + 1][0], lt);
-      const sy = mix(shootPts[idx][1], shootPts[idx + 1][1], lt);
-      const sz = mix(shootPts[idx][2], shootPts[idx + 1][2], lt);
-
-      const az = i * 2.39996;
-      // Needles sweep outward & upward at 32°-58° along the shoot
-      const upPitch = mix(0.42, 0.92, f) + (rng() - 0.5) * 0.14;
-      const ndx = Math.cos(az) * Math.cos(upPitch);
-      const ndy = Math.sin(upPitch);
-      const ndz = Math.sin(az) * Math.cos(upPitch);
-      const nLen = mix(0.76, 0.62, f) * (0.90 + rng() * 0.20);
-      emitNeedleFascicle(sx + Math.cos(az) * 0.035, sy, sz + Math.sin(az) * 0.035,
-        ndx, ndy, ndz, nLen, 0.14 + f * 0.18, (i % 13) / 13);
+    for (let f = 0; f < nFascicles; f++) {
+      const t = 0.08 + (f / nFascicles) * 0.88;
+      const sx = mix(-0.66, -0.49, t);
+      const sy = mix(-1.46,  1.34, t);
+      const sz = mix(-0.02,  0.03, Math.sin(t * Math.PI));
+      const ang = f * 2.39996;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      // Needles sweep upward at ~42-55° around the full 360° circumference!
+      const pitch = mix(0.68, 1.02, t) + (rng() - 0.5) * 0.14;
+      const dx = ca * Math.cos(pitch);
+      const dy = Math.sin(pitch);
+      const dz = sa * Math.cos(pitch);
+      emitNeedlePair(sx + ca * 0.045, sy, sz + sa * 0.045, dx, dy, dz, 0.72 + rng() * 0.16, 0.10 + t * 0.14, rng());
     }
   }
 
   // ===========================================================================
-  // SPECIMEN 3: Winter Whorled Resinous Bud Shoot!
-  // Positioned at [1.55, 0.12, 0.10] (central dominant leader bud + 5 whorled lateral buds!)
+  // SPECIMEN 3: Winter Buds, Elongating Spring Candles & Tiny Ruby-Pink Female Conelets!
+  // Positioned at [1.55, 0.12, 0.10] (matching 8974 top-left, 8975 bottom-left, 8979 center-left!)
   // ===========================================================================
   {
     const budTwigPts: [number, number, number][] = [
-      [1.50, -1.68, 0.05],
-      [1.54, -0.78, 0.08],
-      [1.52,  0.12, 0.10],
-      [1.55,  0.96, 0.08],
+      [1.52, -1.68, 0.06],
+      [1.54, -0.78, 0.09],
+      [1.54,  0.14, 0.10],
     ];
-    emitPineShoot(budTwigPts, 0.068, 0.056, 0.02, 0.14, false, true, false);
+    emitPineTwig(budTwigPts, 0.066, 0.052, 0.02, 0.10, true, false);
 
-    // Central dominant resinous terminal bud!
-    emitPineWinterBud(1.55, 0.96, 0.08, 0.02, 1.00, 0.04, 0.62, 0.125, 0.15);
-
-    // 5 smaller resinous lateral buds arranged in Pinus sylvestris's classic star-whorl around the apex!
-    for (let w = 0; w < 5; w++) {
-      const ang = (w / 5) * Math.PI * 2 + 0.3;
+    // Lower collar of blue-green needle pairs framing the bud & candle whorl
+    for (let f = 0; f < 16; f++) {
+      const t = f / 16;
+      const ang = f * 2.39996;
       const ca = Math.cos(ang), sa = Math.sin(ang);
-      emitPineWinterBud(1.55 + ca * 0.065, 0.88, 0.08 + sa * 0.065,
-        ca * 0.68, 0.72, sa * 0.68, 0.42, 0.092, 0.14);
+      emitNeedlePair(1.53 + ca * 0.055, mix(-1.35, -0.15, t), 0.08 + sa * 0.055,
+        ca * 0.80, 0.58, sa * 0.80, 0.62, 0.12, rng());
     }
 
-    // Sparse lower paired needles left near the base of the winter shoot for botanical scale!
-    for (let n = 0; n < 10; n++) {
-      const ang = n * 2.39996;
-      const py = -1.15 + n * 0.16;
-      emitNeedleFascicle(1.52 + Math.cos(ang) * 0.055, py, 0.08 + Math.sin(ang) * 0.055,
-        Math.cos(ang) * 0.82, 0.56, Math.sin(ang) * 0.82, 0.54, 0.08, n / 10);
-    }
-  }
+    // Tall central silvery-tan Spring candle shoot + 2 flanking candles + 2 resinous reddish-brown winter buds!
+    emitPineBudOrCandle(1.54, 0.14, 0.10,  0.02, 1.00,  0.04, 1.38, 0.082, 0.14, true);
+    emitPineBudOrCandle(1.54, 0.12, 0.10, -0.46, 0.88,  0.12, 0.92, 0.068, 0.14, true);
+    emitPineBudOrCandle(1.54, 0.12, 0.10,  0.46, 0.88, -0.10, 0.88, 0.066, 0.14, true);
+    emitPineBudOrCandle(1.54, 0.10, 0.10, -0.62, 0.72, -0.32, 0.44, 0.072, 0.10, false);
+    emitPineBudOrCandle(1.54, 0.10, 0.10,  0.60, 0.74,  0.32, 0.44, 0.072, 0.10, false);
 
-  // ===========================================================================
-  // SPECIMEN 4: Spring Flowering Candle Shoot (Clustered Sulfur-Yellow Male Pollen Cones
-  //             + Tiny Erect Crimson-Pink Female Conelets + Enlarged Macro Pollen Cone!)
-  // Positioned at [3.55, 1.05, 0.12]
-  // ===========================================================================
-  {
-    const fx = 3.36, fy = 0.25, fz = 0.12;
-    // Woody base twig -> elongating pale-green spring candle rising straight upward!
-    emitPineShoot([[fx, fy - 0.10, fz], [fx, fy + 0.55, fz]], 0.052, 0.044, 0.03, 0.08, false, true, false);
-    emitPineShoot([[fx, fy + 0.55, fz], [fx + 0.02, fy + 1.48, fz]], 0.044, 0.028, 0.08, 0.18, true, false, true);
-
-    // Dense collar of 14 ovoid sulfur-yellow male pollen cones clustered around the base of the spring candle!
-    for (let p = 0; p < 14; p++) {
-      const ang = p * 2.39996;
-      const ca = Math.cos(ang), sa = Math.sin(ang);
-      const py = fy + 0.42 + (p / 14) * 0.44;
-      emitPollenCone(fx + ca * 0.045, py, fz + sa * 0.045,
-        ca * 0.84, 0.54, sa * 0.84, 0.28, 0.086, 0.12, false);
-    }
-
-    // 2 tiny erect crimson-pink / ruby-magenta 1st-year female conelets perched right at the candle tip!
+    // Pair of tiny erect ruby-crimson female pine conelets perched right atop the central candle tip (8974, 8979 c!)
     for (const side of [-1, 1]) {
-      const fcx = fx + 0.02 + side * 0.075;
-      const fcy = fy + 1.50;
-      const fcz = fz + side * 0.03;
-      emitSolidStem(fx + 0.02, fy + 1.46, fz, fcx, fcy, fcz, 0.012, 0.46, 0.54, 0.28, 0, 0.16, 0.18, 0.5);
+      const fx = 1.57 + side * 0.12;
+      const fy = 1.56;
+      const fz = 0.15;
       for (let k = 0; k < 22; k++) {
         const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 22));
         const th = k * 2.39996;
-        pushPt(fcx + Math.sin(phi) * Math.cos(th) * 0.072, fcy + 0.08 + Math.cos(phi) * 0.105, fcz + Math.sin(phi) * Math.sin(th) * 0.072,
+        pushPt(fx + Math.sin(phi) * Math.cos(th) * 0.072, fy + Math.cos(phi) * 0.095, fz + Math.sin(phi) * Math.sin(th) * 0.072,
           Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th),
-          0.76, 0.14, 0.28, 2, 0, 0.025, 0.18, 0.3, 0.86);
+          0.74, 0.14, 0.24, 2, 0, 0.026, 0.18, 0.3, 0.86);
       }
     }
-
-    // Enlarged Macro Single Sulfur-Yellow Scots Pine Male Pollen Cone standing upright beside the shoot!
-    emitSolidStem(4.40, 0.44, 0.20, 4.40, 0.64, 0.20, 0.018, 0.46, 0.34, 0.20, 0, 0.06, 0.10, 0.5);
-    emitPollenCone(4.40, 0.62, 0.20, 0.04, 0.99, 0.06, 0.96, 0.26, 0.12, true);
   }
 
   // ===========================================================================
-  // SPECIMEN 5: Woody Scots Pine Cone Cluster (Closed + Open)
-  //             + Enlarged Solid 3D Macro Open Pine Cone & Papery Winged Pine Seed!
-  // Positioned at [3.55, -1.18, 0.18]
+  // SPECIMEN 4: Sulfur-Yellow Spring Male Pollen Cone Cluster + Macro Pollen Cone!
+  // Positioned at [3.55, 1.05, 0.12] (matching 8974, 8975, 8978, 8979.jpg!)
   // ===========================================================================
   {
-    const cx0 = 3.32, cy0 = -0.78, cz0 = 0.18;
-    emitPineShoot([[cx0 - 0.52, cy0 + 0.22, cz0 - 0.04], [cx0 + 0.22, cy0 - 0.06, cz0 + 0.02]], 0.056, 0.040, 0.04, 0.12, false, true, true);
+    const px0 = 3.44, py0 = 0.38, pz0 = 0.12;
+    emitPineTwig([[px0, py0 - 0.48, pz0], [px0, py0 + 0.16, pz0]], 0.056, 0.044, 0.04, 0.10, true, false);
+    // Elongating pale-tan candle rising out the top of the golden pollen-cone cluster!
+    emitPineBudOrCandle(px0, py0 + 0.16, pz0, 0.03, 1.00, 0.04, 1.18, 0.058, 0.14, true);
 
-    // Pair of stalked hanging Scots Pine cones (left: mature open woody cone, right: tighter closed cone)
-    emitSolidStem(cx0 - 0.16, cy0 + 0.06, cz0, cx0 - 0.26, cy0 - 0.14, cz0 + 0.10, 0.018, 0.38, 0.26, 0.18, 0, 0.08, 0.12, 0.5);
-    emitScotsPineCone(cx0 - 0.26, cy0 - 0.14, cz0 + 0.10, -0.22, -0.95, 0.20, 0.72, 0.27, 0.14, true, false);
-
-    emitSolidStem(cx0 + 0.10, cy0 - 0.02, cz0 + 0.02, cx0 + 0.24, cy0 - 0.18, cz0 - 0.06, 0.018, 0.38, 0.26, 0.18, 0, 0.08, 0.12, 0.5);
-    emitScotsPineCone(cx0 + 0.24, cy0 - 0.18, cz0 - 0.06, 0.24, -0.95, -0.14, 0.66, 0.22, 0.14, false, false);
-
-    // Enlarged Solid 3D Macro Open Scots Pine Cone standing beside the pair!
-    const mx = 4.38, my = -1.64, mz = 0.24;
-    emitSolidStem(mx, my - 0.22, mz, mx, my + 0.02, mz, 0.022, 0.38, 0.26, 0.18, 0, 0.06, 0.08, 0.5);
-    emitScotsPineCone(mx, my, mz, 0.03, 0.99, 0.06, 0.96, 0.36, 0.10, true, true);
-
-    // Classic Asymmetrical Papery Winged Scots Pine Seed floating right above the macro cone!
-    const sx0 = 4.38, sy0 = -0.46, sz0 = 0.28;
-    // Dark brown mottled seed nutlet at bottom
-    for (let k = 0; k < 12; k++) {
-      const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 12));
-      const th = k * 2.39996;
-      pushPt(sx0 + Math.sin(phi) * Math.cos(th) * 0.048, sy0 - 0.14 + Math.cos(phi) * 0.068, sz0 + Math.sin(phi) * Math.sin(th) * 0.036,
-        Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th),
-        0.24, 0.14, 0.08, 0, 0, 0.025, 0.10, 0.5, 0.80);
+    // Framing collar of paired blue-green needles beneath the pollen cones
+    for (let f = 0; f < 10; f++) {
+      const ang = (f / 10) * Math.PI * 2;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      emitNeedlePair(px0 + ca * 0.05, py0 - 0.14, pz0 + sa * 0.05, ca * 0.88, 0.46, sa * 0.88, 0.56, 0.12, rng());
     }
-    // Delicate translucent tan asymmetrical papery wing extending upward
-    for (let ia = 0; ia <= 14; ia++) {
-      const t = ia / 14;
-      const w = Math.sin(Math.pow(t, 0.72) * Math.PI) * 0.11;
+
+    // 22 Ovoid Sulfur-Yellow Male Pollen Cones packed tightly in a 3D spiral around the candle base!
+    for (let c = 0; c < 22; c++) {
+      const t = c / 22;
+      const ang = c * 2.39996;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const cy = py0 + 0.12 + t * 0.74;
+      emitPollenCone(px0 + ca * 0.05, cy, pz0 + sa * 0.05, ca * 0.72, 0.68, sa * 0.72, 0.24, 0.075, 0.12 + t * 0.08, false);
+    }
+
+    // Enlarged Macro Single Sulfur-Yellow Pollen Cone standing beside the cluster!
+    emitPollenCone(4.42, 0.62, 0.22, 0.05, 0.99, 0.06, 0.92, 0.25, 0.12, true);
+  }
+
+  // ===========================================================================
+  // SPECIMEN 5: Scots Pine Cones (Green 1st-Year Pair + Closed Tan Cone +
+  //             Macro Wide-Open Flared Woody Cone + Winged Pine Samara Seed!)
+  // Positioned at [3.55, -1.16, 0.18] (matching 8974, 8975, 8979, 8981.jpg!)
+  // ===========================================================================
+  {
+    const cx0 = 3.34, cy0 = -0.78, cz0 = 0.18;
+    emitPineTwig([[cx0 - 0.44, cy0 + 0.18, cz0 - 0.04], [cx0 + 0.18, cy0 - 0.06, cz0 + 0.02]], 0.056, 0.042, 0.04, 0.10, true, true);
+
+    // Pair of plump green 1st-year immature Scots Pine cones
+    emitScotsPineCone(cx0 - 0.26, cy0 + 0.06, cz0 + 0.10, -0.35, -0.92,  0.18, 0.44, 0.19, 0.14, 'green');
+    emitScotsPineCone(cx0 - 0.02, cy0 + 0.02, cz0 - 0.14, -0.12, -0.94, -0.28, 0.42, 0.18, 0.14, 'green');
+
+    // Closed diamond-faceted tan-brown 2nd-year cone hanging right beside them
+    emitScotsPineCone(cx0 + 0.16, cy0 - 0.06, cz0 + 0.16,  0.22, -0.94,  0.22, 0.74, 0.26, 0.16, 'closed');
+
+    // Enlarged Macro Wide-Open Flared Woody Brown Scots Pine Cone (solid 3D connected scales, 8981.jpg!)
+    const mx = 4.38, my = -1.60, mz = 0.24;
+    emitScotsPineCone(mx, my, mz, 0.04, 0.99, 0.08, 0.92, 0.36, 0.10, 'openMacro');
+
+    // Winged Scots Pine Seed (dark oval seed tucked inside a translucent papery amber-tan wing, 8974 & 8979 g!)
+    const sx0 = 4.38, sy0 = -0.44, sz0 = 0.28;
+    // Oval dark brown pine seed nut
+    for (let k = 0; k < 14; k++) {
+      const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 14));
+      const th = k * 2.39996;
+      pushPt(sx0 + Math.sin(phi) * Math.cos(th) * 0.048, sy0 - 0.12 + Math.cos(phi) * 0.072, sz0 + Math.sin(phi) * Math.sin(th) * 0.036,
+        Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th),
+        0.24, 0.14, 0.08, 0, 0, 0.024, 0.10, 0.5, 0.82);
+    }
+    // Delicate papery amber-tan asymmetric pine seed wing!
+    for (let ia = 0; ia <= 16; ia++) {
+      const t = ia / 16;
+      const w = Math.sin(Math.pow(t, 0.70) * Math.PI) * 0.12;
       for (let ic = -3; ic <= 3; ic++) {
         const s = ic / 3;
-        const asym = (s > 0 ? 1.25 : 0.70);
-        pushPt(sx0 + s * w * asym + t * 0.04, sy0 - 0.08 + t * 0.34, sz0, 0, 0.1, 0.99,
-          mix(0.68, 0.82, t), mix(0.50, 0.68, t), mix(0.30, 0.44, t), 0, 4, 0.021, 0.12, 0.5, 0.86);
+        const wx = sx0 + s * w + Math.sin(t * Math.PI) * 0.04;
+        const wy = sy0 - 0.06 + t * 0.38;
+        const isVein = Math.abs(s) > 0.72 || ic === 0;
+        pushPt(wx, wy, sz0, 0, 0.1, 0.99,
+          isVein ? 0.76 : 0.88, isVein ? 0.56 : 0.76, isVein ? 0.28 : 0.46,
+          0, isVein ? 7 : 4, 0.021, 0.12, 0.5, 0.86);
       }
     }
   }
@@ -740,20 +703,19 @@ void main() {
 
   if (flex > 0.001) {
     float ph = pos.x * 1.4 + pos.y * 1.1 + pos.z * 0.9;
-    float gust = sin(uTime * 1.7 + ph) * 0.65 + sin(uTime * 3.1 - ph * 1.6) * 0.35;
+    float gust = sin(uTime * 1.7 + ph) * 0.65 + sin(uTime * 3.0 - ph * 1.5) * 0.35;
     pos.x += gust * 0.018 * flex;
     pos.z += gust * 0.011 * flex;
   }
 
-  // Authentic Evergreen Pinus sylvestris Seasonal Shifts:
-  //   - Pine Needles (kind=1): NEVER drop or turn yellow! Spring fresh bright sage-green tips ->
-  //                            Summer glaucous blue-green -> Autumn deep rich pine green ->
-  //                            Winter crisp frosty blue-teal evergreen!
+  // Authentic Evergreen Pinus sylvestris Seasonal Nuance:
+  //   - Evergreen Needles (kind=1): NEVER drop! Spring fresh bright teal-green flush ->
+  //                                 Summer classic glaucous blue-green -> Autumn/Winter rich deep blue-pine!
   if (kind > 0.5 && kind < 1.5) {
     float springT = 1.0 - smoothstep(0.14, 0.32, uSeason);
-    float winT = smoothstep(0.76, 0.92, uSeason);
-    albedo = mix(albedo, vec3(0.18, 0.48, 0.22) * (0.86 + 0.24 * variant), springT * 0.45);
-    albedo = mix(albedo, vec3(0.08, 0.28, 0.24) * (0.88 + 0.24 * pSeed), winT * 0.42);
+    float winT = smoothstep(0.68, 0.90, uSeason);
+    albedo = mix(albedo, vec3(0.20, 0.52, 0.24) * (0.86 + 0.24 * variant), springT * 0.45);
+    albedo = mix(albedo, vec3(0.08, 0.26, 0.20) * (0.86 + 0.24 * pSeed), winT * 0.42);
   }
 
   vec3 N = normalize(aNormal);
@@ -768,7 +730,7 @@ void main() {
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
-  vSatin = (kind < 0.5 || kind > 1.5) ? clamp(variant, 0.42, 0.90) : 0.54;
+  vSatin = (kind < 0.5 || kind > 1.5) ? clamp(variant, 0.42, 0.88) : 0.52;
 
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
@@ -1029,25 +991,25 @@ export class ScotsPineBotanyLab {
       this.orbitPitch = 0.05;
       this.orbitDist = 4.5;
     } else if (view === 'needles') {
-      this.orbitTarget = [-0.56, 0.12, 0.03];
-      this.orbitYaw = 0.08;
-      this.orbitPitch = 0.05;
-      this.orbitDist = 4.4;
-    } else if (view === 'buds') {
-      this.orbitTarget = [1.54, 0.25, 0.09];
-      this.orbitYaw = 0.12;
-      this.orbitPitch = 0.08;
-      this.orbitDist = 3.8;
-    } else if (view === 'pollen') {
-      this.orbitTarget = [3.86, 0.98, 0.16];
+      this.orbitTarget = [-0.55, 0.12, 0.04];
       this.orbitYaw = 0.06;
       this.orbitPitch = 0.06;
-      this.orbitDist = 4.1;
-    } else {
-      this.orbitTarget = [3.82, -1.16, 0.20];
-      this.orbitYaw = 0.08;
+      this.orbitDist = 4.3;
+    } else if (view === 'buds') {
+      this.orbitTarget = [1.54, 0.12, 0.10];
+      this.orbitYaw = 0.12;
       this.orbitPitch = 0.06;
       this.orbitDist = 4.0;
+    } else if (view === 'pollen') {
+      this.orbitTarget = [3.88, 0.92, 0.16];
+      this.orbitYaw = 0.06;
+      this.orbitPitch = 0.06;
+      this.orbitDist = 3.9;
+    } else {
+      this.orbitTarget = [3.84, -1.12, 0.20];
+      this.orbitYaw = 0.08;
+      this.orbitPitch = 0.06;
+      this.orbitDist = 3.9;
     }
     this.onUpdate?.(this.state);
   }

@@ -15,7 +15,7 @@ const spinBtn = document.querySelector<HTMLButtonElement>('#spinBtn');
 
 const lab = new ScotsPineBotanyLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `SCOTS PINE BOTANY · ${s.view.toUpperCase()} · ${s.season.toUpperCase()} · ${s.fps} FPS`;
+    statusChip.textContent = `PINE BOTANY · ${s.view.toUpperCase()} · ${s.season.toUpperCase()} · ${s.fps} FPS`;
   }
 });
 

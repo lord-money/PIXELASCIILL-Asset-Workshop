@@ -139,9 +139,9 @@ export function generateMontaneCedarBotany(seed = 20261207): GeneratedCedarBotan
 
           const rough = 0.5 + 0.5 * Math.sin(tAll * 38.0 + ang * 4.0);
           const n = 0.90 + rng() * 0.16;
-          const tr = mix(0.28, 0.44, rough) * n;
-          const tg = mix(0.24, 0.36, rough) * n;
-          const tb = mix(0.19, 0.28, rough) * n;
+          const tr = mix(0.24, 0.40, rough) * n;
+          const tg = mix(0.18, 0.30, rough) * n;
+          const tb = mix(0.12, 0.21, rough) * n;
           const glyphId = rough < 0.35 ? 7 : twigGlyphs[Math.floor(rng() * twigGlyphs.length)];
           pushPt(cx + nx * rad, cy + ny * rad, cz + nz * rad, nx, ny, nz, tr, tg, tb, 0, glyphId, Math.max(0.022, rad * 1.18), flex, 0.5, 0.78);
         }
@@ -253,7 +253,7 @@ export function generateMontaneCedarBotany(seed = 20261207): GeneratedCedarBotan
     // Solid golden-umber inner core
     for (let i = 0; i <= 24; i++) {
       const t = i / 24;
-      const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.38);
+      const env = Math.pow(Math.sin(Math.pow(clamp(t, 0.02, 0.99), 0.86) * Math.PI), 0.54);
       const rCore = maxRad * 0.72 * env;
       const bend = Math.sin(t * Math.PI) * length * 0.08;
       const cx = ox + fx * (t * length) + u[0] * bend;
@@ -276,7 +276,7 @@ export function generateMontaneCedarBotany(seed = 20261207): GeneratedCedarBotan
       const around = 16;
       for (let j = 0; j < around; j++) {
         const t = clamp(tBase + ((rng() - 0.5) * 0.85) / steps, 0.0, 1.0);
-        const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.38);
+        const env = Math.pow(Math.sin(Math.pow(clamp(t, 0.02, 0.99), 0.86) * Math.PI), 0.54);
         const rad = maxRad * env;
         const bend = Math.sin(t * Math.PI) * length * 0.08;
         const cx = ox + fx * (t * length) + u[0] * bend;
@@ -324,73 +324,101 @@ export function generateMontaneCedarBotany(seed = 20261207): GeneratedCedarBotan
       }
     }
 
-    // Solid barrel surface with tightly layered horizontal overlapping scale lips + flat-dimpled top (9026.jpg!)
-    const nRows = isMacro ? 58 : 38;
-    const around = isMacro ? 46 : 30;
-    const nScaleBands = isMacro ? 17 : 13;
+    // Smooth stout barrel profile: full rounded belly tapering cleanly to the top shoulder rim (no bottle-cap!)
+    const barrelProfile = (t: number): number => {
+      // Smooth super-ellipsoid barrel curve reaching ~0.38*maxRad right at t=1.0 so the dimpled top blends flush!
+      const u = clamp(t, 0.0, 1.0);
+      if (u < 0.06) return mix(0.24, 0.58, u / 0.06);
+      const shaped = Math.pow(Math.sin(Math.pow(clamp(u * 0.90 + 0.05, 0.05, 0.95), 0.92) * Math.PI), 0.46);
+      return shaped;
+    };
+
+    // 1. Dense solid dark inner core so ZERO background holes ever show through!
+    const coreRows = isMacro ? 44 : 30;
+    const coreAround = isMacro ? 34 : 24;
+    for (let ir = 0; ir <= coreRows; ir++) {
+      const t = ir / coreRows;
+      const rCore = maxRad * barrelProfile(t) * 0.90;
+      const py = cy + t * height;
+      for (let j = 0; j < coreAround; j++) {
+        const a = (j / coreAround) * Math.PI * 2 + ir * 0.618;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        pushPt(cx + ca * rCore, py, cz + sa * rCore, ca, (t - 0.5) * 0.4, sa,
+          isYoung ? 0.18 : 0.16,
+          isYoung ? 0.30 : 0.11,
+          isYoung ? 0.26 : 0.07,
+          3, 7, isMacro ? 0.044 : 0.036, flex, 0.5, 0.48);
+      }
+    }
+
+    // 2. High-density sculpted outer barrel with crisp wide horizontal overlapping scale bands (9026, 9030, 9033.jpg!)
+    const nRows = isMacro ? 78 : 54;
+    const around = isMacro ? 64 : 44;
+    const nScaleBands = isMacro ? 16 : 12;
 
     for (let ir = 0; ir <= nRows; ir++) {
-      const tBase = ir / nRows;
+      const t = ir / nRows;
+      const env = barrelProfile(t);
+      const py = cy + t * height;
+
       for (let j = 0; j < around; j++) {
-        const t = clamp(tBase + ((rng() - 0.5) * 0.70) / nRows, 0.0, 1.0);
-        // Classic stout cedar barrel profile: rounded full belly + subtly flattened crown apex!
-        const barrelEnv = Math.pow(Math.sin(Math.pow(clamp(t, 0.02, 0.99), 0.88) * Math.PI), 0.40);
-        const ang = (j / around) * Math.PI * 2 + ir * 0.618 + (rng() - 0.5) * 0.08;
+        const ang = (j / around) * Math.PI * 2 + (ir % 2) * (Math.PI / around) + (rng() - 0.5) * 0.03;
         const ca = Math.cos(ang), sa = Math.sin(ang);
 
-        // Wide overlapping horizontal crescent-shaped cedar cone scales (NOT diamond pine scales!)
-        const bandCoord = t * nScaleBands + 0.25 * Math.sin(ang * 5.0 + Math.floor(t * nScaleBands) * 1.7);
+        // Clean wide horizontal overlapping crescent cedar scale rows (subtle scalloped wave, zero noisy speckles!)
+        const rowIdx = Math.floor(t * nScaleBands);
+        const wave = 0.18 * Math.sin(ang * 5.0 + rowIdx * 2.1);
+        const bandCoord = t * nScaleBands + wave;
         const bandFrac = bandCoord - Math.floor(bandCoord);
-        const isSeam = bandFrac < 0.20;
-        const isLip  = bandFrac > 0.72;
-        const scaleRidge = isSeam ? 0.955 : (isLip ? 1.028 : 1.00);
+        const isSeam = bandFrac < 0.24;
+        const isLip  = bandFrac > 0.74;
+        const scaleRidge = isSeam ? 0.96 : (isLip ? 1.025 : 1.00);
 
-        const rad = maxRad * barrelEnv * scaleRidge;
-        const py = cy + t * height;
-        const [nx, ny, nz] = normalize3(ca, (t - 0.48) * 0.55 + (isSeam ? -0.3 : 0.15), sa);
-        const n = 0.92 + rng() * 0.14;
+        const rad = maxRad * env * scaleRidge;
+        const [nx, ny, nz] = normalize3(ca, (t - 0.48) * 0.52 + (isSeam ? -0.35 : 0.15), sa);
+        const n = 0.94 + rng() * 0.10;
 
         let r: number, g: number, b: number;
         if (isYoung) {
           // Powdery glaucous blue-green immature barrel cone with rosy-mauve purple crown apex (9029.jpg!)
-          const mauveTop = clamp((t - 0.66) / 0.34, 0, 1);
-          const baseR = mix(0.32, 0.52, mauveTop);
-          const baseG = mix(0.50, 0.38, mauveTop);
-          const baseB = mix(0.42, 0.44, mauveTop);
-          const sShade = isSeam ? 0.58 : (isLip ? 1.10 : 0.96);
+          const mauveTop = clamp((t - 0.64) / 0.36, 0, 1);
+          const baseR = mix(0.28, 0.50, mauveTop);
+          const baseG = mix(0.48, 0.34, mauveTop);
+          const baseB = mix(0.40, 0.42, mauveTop);
+          const sShade = isSeam ? 0.46 : (isLip ? 1.12 : 0.96);
           r = baseR * sShade * n;
           g = baseG * sShade * n;
           b = baseB * sShade * n;
         } else {
-          // Mature warm chestnut-cinnamon / weathered grey-umber cedar barrel cone (9026, 9030, 9033.jpg!)
-          const sShade = isSeam ? 0.36 : (isLip ? 1.12 : 0.92);
-          r = (isMacro ? 0.52 : 0.50) * sShade * n;
-          g = (isMacro ? 0.36 : 0.37) * sShade * n;
-          b = (isMacro ? 0.22 : 0.25) * sShade * n;
+          // Mature warm chestnut-cinnamon / rich brown cedar barrel cone with dark horizontal scale crevices!
+          const sShade = isSeam ? 0.28 : (isLip ? 1.14 : 0.92);
+          r = (isMacro ? 0.54 : 0.50) * sShade * n;
+          g = (isMacro ? 0.36 : 0.35) * sShade * n;
+          b = (isMacro ? 0.20 : 0.21) * sShade * n;
         }
 
         const glyphId = isSeam ? 7 : (isLip ? 4 : 3);
-        const ptSize = isMacro ? 0.036 : 0.029;
-        pushPt(cx + ca * rad, py, cz + sa * rad, nx, ny, nz, r, g, b, 3, glyphId, ptSize, flex, 0.5, isSeam ? 0.46 : 0.84);
+        const ptSize = isMacro ? 0.038 : 0.031;
+        pushPt(cx + ca * rad, py, cz + sa * rad, nx, ny, nz, r, g, b, 3, glyphId, ptSize, flex, 0.5, isSeam ? 0.44 : 0.84);
       }
     }
 
-    // Closed flat-dimpled top cap (signature depressed center of Cedrus barrel cones, 9026.jpg!)
-    const topR = maxRad * 0.46;
-    for (let ir = 0; ir <= 6; ir++) {
-      const rf = ir / 6;
+    // 3. Flush-blended subtle concave top cap (matches exact rim radius at t=1.0 -> zero protruding jar lid!)
+    const topR = maxRad * barrelProfile(1.0);
+    for (let ir = 0; ir <= 7; ir++) {
+      const rf = ir / 7;
       const rr = rf * topR;
-      const dimpleY = cy + height - (1.0 - rf * rf) * (isMacro ? 0.045 : 0.025);
-      const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.022));
+      const dimpleY = cy + height - (1.0 - rf * rf) * (isMacro ? 0.042 : 0.024);
+      const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.020));
       for (let jp = 0; jp < nPts; jp++) {
         const a = (jp / nPts) * Math.PI * 2;
-        const shade = 0.68 + 0.28 * rf;
+        const shade = 0.62 + 0.34 * rf;
         pushPt(cx + Math.cos(a) * rr, dimpleY, cz + Math.sin(a) * rr,
-          0, 1, 0,
-          (isYoung ? 0.50 : 0.44) * shade,
-          (isYoung ? 0.36 : 0.30) * shade,
-          (isYoung ? 0.42 : 0.19) * shade,
-          3, 3, isMacro ? 0.034 : 0.026, flex, 0.5, 0.80);
+          Math.cos(a) * rf * 0.3, 0.95, Math.sin(a) * rf * 0.3,
+          (isYoung ? 0.48 : 0.42) * shade,
+          (isYoung ? 0.32 : 0.28) * shade,
+          (isYoung ? 0.40 : 0.16) * shade,
+          3, 3, isMacro ? 0.036 : 0.028, flex, 0.5, 0.80);
       }
     }
   };
@@ -447,13 +475,13 @@ export function generateMontaneCedarBotany(seed = 20261207): GeneratedCedarBotan
         const ridge = clamp(Math.min(vCrack, hCrack * 1.35) / 0.34, 0, 1);
 
         const n = 0.90 + rng() * 0.16;
-        const localR = radius * (0.945 + 0.075 * ridge);
-        // Deep dark cinnamon-umber fissures -> rugged weathered silvery-grey-brown scaly ridges!
-        const r = mix(0.11, 0.38, ridge) * n;
-        const g = mix(0.08, 0.35, ridge) * n;
-        const b = mix(0.06, 0.32, ridge) * n;
-        const glyphId = ridge < 0.34 ? 7 : (ridge < 0.66 ? 1 : 3);
-        const satinFlag = mix(0.32, 0.70, ridge);
+        const localR = radius * (0.935 + 0.092 * ridge);
+        // Deep dark cinnamon-umber furrows -> rugged weathered dark charcoal-grey-brown cedar ridges!
+        const r = mix(0.065, 0.34, ridge) * n;
+        const g = mix(0.045, 0.30, ridge) * n;
+        const b = mix(0.032, 0.26, ridge) * n;
+        const glyphId = ridge < 0.38 ? 7 : (ridge < 0.68 ? 1 : 3);
+        const satinFlag = mix(0.28, 0.66, ridge);
 
         pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.062, 0.0, 0.5, satinFlag);
       }
@@ -577,25 +605,28 @@ export function generateMontaneCedarBotany(seed = 20261207): GeneratedCedarBotan
 
     // Broad Triangular Papery-Winged Cedar Seed right above the detached scale (exact 9033 #6!)
     const wx0 = 4.38, wy0 = -0.84, wz0 = 0.26;
-    // Triangular dark mahogany seed kernel at bottom
-    for (let k = 0; k < 14; k++) {
-      const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 14));
-      const th = k * 2.39996;
-      pushPt(wx0 + Math.sin(phi) * Math.cos(th) * 0.044, wy0 - 0.10 + Math.cos(phi) * 0.070, wz0 + Math.sin(phi) * Math.sin(th) * 0.030,
-        Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th),
-        0.34, 0.18, 0.09, 0, 0, 0.024, 0.08, 0.5, 0.82);
+    // Plump solid triangular dark mahogany seed kernel at bottom (zero sparse gaps!)
+    for (let ia = 0; ia <= 10; ia++) {
+      const t = ia / 10;
+      const rK = Math.sin(Math.pow(clamp(t, 0.04, 0.96), 0.75) * Math.PI) * 0.056;
+      for (let j = 0; j < 10; j++) {
+        const a = (j / 10) * Math.PI * 2 + ia * 0.6;
+        pushPt(wx0 + Math.cos(a) * rK, wy0 - 0.16 + t * 0.15, wz0 + Math.sin(a) * rK * 0.65,
+          Math.cos(a), 0.1, Math.sin(a), 0.34, 0.18, 0.09, 0, 3, 0.026, 0.08, 0.5, 0.84);
+      }
     }
-    // Wide wedge-shaped translucent amber-tan cedar seed wing!
-    for (let ia = 0; ia <= 16; ia++) {
-      const t = ia / 16;
-      const halfW = mix(0.035, 0.16, Math.pow(t, 0.72));
-      for (let ic = -4; ic <= 4; ic++) {
-        const sf = ic / 4;
-        const isVein = Math.abs(sf) > 0.72 || ic === 0;
-        pushPt(wx0 + sf * halfW + t * 0.03, wy0 - 0.04 + t * 0.36, wz0,
-          0, 0.1, 0.99,
-          isVein ? 0.72 : 0.84, isVein ? 0.50 : 0.68, isVein ? 0.24 : 0.38,
-          0, isVein ? 7 : 4, 0.021, 0.10, 0.5, 0.86);
+    // Wide, 100% solid continuous wedge-shaped amber-tan cedar seed wing (dynamic width density!)
+    for (let ia = 0; ia <= 24; ia++) {
+      const t = ia / 24;
+      const halfW = mix(0.040, 0.19, Math.pow(t, 0.68)) * (t > 0.90 ? (1.0 - (t - 0.90) * 1.2) : 1.0);
+      const nAcross = Math.max(3, Math.ceil(halfW / 0.014));
+      for (let ic = -nAcross; ic <= nAcross; ic++) {
+        const sf = ic / Math.max(1, nAcross);
+        const isVein = Math.abs(sf) > 0.82 || Math.abs(sf) < 0.06;
+        pushPt(wx0 + sf * halfW + t * 0.035, wy0 - 0.03 + t * 0.38, wz0,
+          sf * 0.15, 0.12, 0.98,
+          isVein ? 0.68 : 0.84, isVein ? 0.46 : 0.66, isVein ? 0.22 : 0.36,
+          0, isVein ? 7 : 4, 0.025, 0.10, 0.5, 0.86);
       }
     }
   }

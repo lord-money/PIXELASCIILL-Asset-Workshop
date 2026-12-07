@@ -1,33 +1,30 @@
 // PIXELASCIILL Asset Workshop — Shrubs, Thickets & Woody Understory #2:
 // Wild Bramble / Blackberry Thickets (Rubus fruticosus)
-// 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Thicket Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - Zero polygon meshes on canes/prickles/leaves/blossoms/blackberries/fallen logs/mounds:
+// 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Engine (strictly following PURE_3D_ASCII_BOTANICAL_GUIDE.md):
+//   - Zero polygon meshes on canes, prickles, leaves, blossoms, berries, fallen log, or hill-bank earth:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells on grooved purplish-crimson & green canes,
-//     recurved broad-based rose-crimson prickles with amber tips, glossy multi-drupelet jet-black &
-//     ruby-red aggregate blackberries, and decaying mossy nurse logs; opaque-hearted crisp-edged
-//     ASCII cutouts on shingled 3-to-5 leaflet palmate bramble leaves & blush-white 5-petal flowers!
-//   - Authentic Rubus fruticosus Architecture & Semi-Evergreen Lifecycle (9094-9102.jpg):
-//       * Sweeping Parabolic Arching "Hoop Canes": Launches from rootstocks, arcs high overhead,
-//         cascades back down to tip-root into the soil, and weaves over logs & hill shoulders!
-//       * Broad-Based Recurved Crimson Prickles: Angled backward along every grooved cane (9097, 9101.jpg).
-//       * Shingled 3-to-5 Leaflet Palmate Foliage: Deeply shadowed dark forest-green interior ->
-//         sunlit olive-emerald outer leaflets; semi-evergreen through Winter, turning mottled
-//         wine-burgundy, plum-purple, and russet-bronze while retaining ~42% of leaves (9098.jpg)!
-//       * Pale Blush-Pink / White 5-Petal Summer Blossoms (0.20..0.52) overlapping with
-//         Multi-Stage Ripening Aggregate Blackberries (0.38..0.86) — simultaneous green, vibrant
-//         ruby-red, and glossy blue-black drupelet berries hanging on the same panicle (9095, 9101.jpg)!
-//   - 4 Distinct Ecological Forms (+ Cleanly Spaced All 4 Clearing):
-//       1. Hill Shoulder: Billowing cascading bramble bank draping a gentle grassy hill shoulder with
-//          dramatic high-arching purplish hoop-canes & dry upland grass stalks (9094, 9100.jpg).
-//       2. Log Hugger: Mossy decaying fallen woodland log engulfed & strangled by scrambling thorny
-//          bramble canes and hanging fruiting panicles (9098, 9102.jpg).
-//       3. Path Verge: Elongated trailing bramble hedge-wall bordering a damp footpath edge with
-//          cascading blackberry floricanes and overarching whip-canes (9095, 9099.jpg).
-//       4. Scramble Mound: Wide creeping woodland-floor bramble carpet with looping tip-rooting canes
-//          and dense shingled compound foliage (9096, 9098.jpg).
+//     ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells on arching reddish-purple/olive-green thorny
+//     canes, recurved prickles, mossy log wood, hill soil & glossy multi-drupelet blackberries; soft
+//     rounded petal backing on pale blush-white 5-petal bramble blossoms; and opaque-core / crisp-ASCII-rim
+//     cells on palmate serrated bramble foliage with pale felted undersides.
+//   - Authentic Wild Bramble (Rubus fruticosus) Ecology & Phenology:
+//       * Arching Parabolic & Tip-Rooting Canes: Long whipping primocanes arching up and plunging back
+//         to ground level to tip-root, intertwined with weathered dead-brown old floricanes inside the core.
+//       * Simultaneous Summer Fruit & Blossom Cycle:
+//           - Spring (0.08..0.24): Fresh vibrant serrated 3-5 leaflet palmate foliage & young arching shoots.
+//           - Blossom & Early Fruit (0.24..0.52): Terminal panicles of pale blush-pink buds & crinkled
+//             5-petal white/pale-rose blossoms bursting right alongside early green/red berries!
+//           - Peak Blackberry Harvest (0.50..0.82): Signature multi-stage fruiting panicles carrying
+//             unripe pale-green, bright ruby-crimson, and glossy jet-black drupelet blackberries together!
+//           - Autumn / Semi-Evergreen Winter (0.70..0.06): Foliage blazes deep wine-crimson, burgundy &
+//             russet-bronze, with tattered dark purple-olive leaves persisting into mild Winter & catching snow.
+//   - 4 Radically Distinct Structural & Ecological Forms (+ All 4 Meadow Showcase):
+//       1. Bramble Mound: Sprawling layered dome of crisscrossing arching canes & tip-rooting runners.
+//       2. Log-Draper: Wild blackberry canes scrambling tightly over & draping a decaying mossy fallen log.
+//       3. Hill Shoulder: Cascading bramble thicket gripping a solid mossy earthen hill-bank shoulder.
+//       4. Verge Tangle: Elongated footpath-edge blackberry bramble hedge with grassy verge & hanging fruit.
 
-export type BrambleView = 'all' | 'hill' | 'log' | 'path' | 'scramble';
+export type BrambleView = 'all' | 'mound' | 'log' | 'shoulder' | 'verge';
 export type BrambleWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
 export type BrambleTimePreset = 'dawn' | 'noon' | 'golden' | 'night';
 export type BrambleCamPreset = 'hero' | 'berries' | 'canes' | 'top';
@@ -53,10 +50,12 @@ export interface BrambleLabState {
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = grooved purplish/green canes, recurved crimson prickles, mossy log bark, dry stalks
-//                          1 = compound palmate bramble leaves (semi-evergreen: mottled wine-burgundy/plum in Autumn/Winter!)
-//                          2 = delicate 5-petal blush-pink / white summer bramble blossoms (peak 0.22..0.52)
-//                          3 = glossy aggregate blackberry fruit (simultaneous green -> ruby-red -> jet-black ripening 0.36..0.86!)
+//                          0 = arching thorny canes / dead brown canes / prickles / mossy log / bank soil & rocks
+//                          1 = palmate serrated bramble leaves (semi-evergreen, wine-crimson/burgundy in Autumn!)
+//                          2 = pale blush-white 5-petal blackberry blossoms & pink buds (late Spring / Summer)
+//                          3 = unripe green & ruby-crimson ripening blackberries (Summer -> early Autumn)
+//                          4 = glossy jet-black multi-drupelet ripe blackberries (mid-Summer -> late Autumn)
+//                          5 = velvet moss blanket on log & hill shoulder
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const BRAMBLE_ASCII_STRIDE = 15;
@@ -150,8 +149,8 @@ export function generateWildBramble(seed: number, view: BrambleView): GeneratedB
   const buf: number[] = [];
   let caneCount = 0;
 
-  // Balanced point budget: solo views ~175k-235k pts, All 4 Clearing ~490k pts (buttery mobile 60 FPS!)
-  const dens = view === 'all' ? 0.42 : (view === 'path' ? 0.85 : 1.0);
+  // Smart mobile-friendly density scaling (solo ~155k-230k pts; All 4 ~440k pts)
+  const dens = view === 'all' ? 0.42 : (view === 'verge' ? 0.78 : 1.0);
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -168,33 +167,36 @@ export function generateWildBramble(seed: number, view: BrambleView): GeneratedB
     r: number; flex: number; v: number;
   }
 
-  interface BrambleNodeAnchor {
+  interface BrambleAnchor {
     x: number; y: number; z: number;
     dx: number; dy: number; dz: number;
     flex: number;
-    isHoopWhip: boolean;
     isOuter: boolean;
-    moundCx: number; moundCy: number; moundCz: number;
-    moundRx: number; moundRy: number; moundRz: number;
+    isFruitingTip: boolean;
+    isWhipRunner: boolean;
+    clumpCx: number; clumpCy: number; clumpCz: number;
+    clumpRadX: number; clumpRadY: number; clumpRadZ: number;
   }
 
-  const anchors: BrambleNodeAnchor[] = [];
+  const anchors: BrambleAnchor[] = [];
 
   // ===========================================================================
-  // 1. GROOVED ARCHING BRAMBLE CANE + RECURVED CRIMSON-ROSE PRICKLES (9097, 9101.jpg!)
+  // 1. ARCHING RIBBED BRAMBLE CANE + RECURVED SHARP PRICKLES
+  //    (Purplish-burgundy sunlit upper face + olive-green shaded underside;
+  //     or weathered papery dark-brown old dead biennial floricanes!)
   // ===========================================================================
   const emitBrambleCane = (
     nodes: CaneNode[],
-    isFloricane: boolean,
-    isHoopWhip: boolean
+    isDeadCane: boolean,
+    isSecondary: boolean
   ) => {
     if (nodes.length < 2) return;
     caneCount++;
 
-    const invDens = 1.0 / Math.sqrt(Math.max(0.40, dens));
-    const stepL = (isHoopWhip ? 0.026 : 0.032) * invDens;
-    const ptSize = isHoopWhip ? 0.032 : 0.028;
-    const stepC = 0.028 * invDens;
+    const invDens = 1.0 / Math.sqrt(Math.max(0.35, dens));
+    const stepL = (isSecondary ? 0.036 : 0.026) * invDens;
+    const ptSize = isSecondary ? 0.021 : 0.030;
+    const stepC = (isSecondary ? 0.038 : 0.028) * invDens;
 
     for (let s = 0; s < nodes.length - 1; s++) {
       const a = nodes[s], b = nodes[s + 1];
@@ -214,8 +216,8 @@ export function generateWildBramble(seed: number, view: BrambleView): GeneratedB
         const flex = mix(a.flex, b.flex, t);
         const vCoord = mix(a.v, b.v, t);
 
-        const circ = 2 * Math.PI * Math.max(rad, 0.008);
-        const around = Math.max(4, Math.min(12, Math.ceil(circ / stepC)));
+        const circ = 2 * Math.PI * Math.max(rad, 0.007);
+        const around = Math.max(isSecondary ? 4 : 6, Math.min(12, Math.ceil(circ / stepC)));
         const ringPhase = (s * 13 + k) * 0.6180339887 * Math.PI * 2;
 
         for (let j = 0; j < around; j++) {
@@ -226,533 +228,607 @@ export function generateWildBramble(seed: number, view: BrambleView): GeneratedB
           const ny = u[1] * ca + v[1] * sa;
           const nz = u[2] * ca + v[2] * sa;
 
-          // Pentagonal 5-angled grooved bramble stem profile (9097.jpg!)
-          const flute = 0.5 + 0.5 * Math.cos(ang * 5.0 + vCoord * 1.4);
-          const localR = rad * (0.88 + 0.22 * flute);
-          const n = 0.86 + rng() * 0.22;
+          // Pentagonal ribbed Rubus cane cross-section!
+          const rib = 0.88 + 0.24 * Math.abs(Math.cos(ang * 2.5 + vCoord * 0.8));
+          const localR = rad * rib;
+          const n = 0.88 + rng() * 0.20;
 
           let r: number, g: number, bCol: number;
-          if (isFloricane) {
-            // Mature arching purplish-crimson / glaucous wine-brown floricane (9094, 9095, 9097.jpg!)
-            r = mix(0.14, 0.36, flute) * n;
-            g = mix(0.06, 0.16, flute) * n;
-            bCol = mix(0.08, 0.18, flute) * n;
+          if (isDeadCane) {
+            // Weathered dry greyish-umber old biennial dead canes tangled inside thicket
+            r = 0.21 * n; g = 0.16 * n; bCol = 0.11 * n;
           } else {
-            // Young vigorous olive-green primocane flushed with sun-reddened upper ridge!
-            const sunFlush = ny > 0.15 ? 0.52 : 0.12;
-            r = mix(mix(0.08, 0.20, flute), 0.36, sunFlush) * n;
-            g = mix(mix(0.18, 0.34, flute), 0.18, sunFlush) * n;
-            bCol = mix(mix(0.05, 0.11, flute), 0.11, sunFlush) * n;
+            // Signature Rubus cane color: sun-blushed reddish-burgundy/mahogany upper side -> olive-green underside!
+            const sunRed = clamp(ny * 0.6 + 0.45 + 0.15 * Math.sin(vCoord * 2.2), 0, 1);
+            r = mix(0.11, 0.34, sunRed) * n;
+            g = mix(0.24, 0.12, sunRed) * n;
+            bCol = mix(0.06, 0.11, sunRed) * n;
           }
 
           pushPt(cx + dx * axJ + nx * localR, cy + dy * axJ + ny * localR, cz + dz * axJ + nz * localR,
-            nx, ny, nz, r, g, bCol, 0, flute < 0.35 ? 7 : 3, ptSize, clamp(flex, 0, 1), rng(), mix(0.45, 0.78, flute));
+            nx, ny, nz, r, g, bCol, 0, rib > 1.04 ? 7 : 3, ptSize, clamp(flex, 0, 1), rng(), 0.72);
         }
       }
 
-      // Signature Broad-Based Recurved Rose-Crimson Bramble Prickles with Golden-Amber Tips (9097, 9101.jpg!)
-      const nPrickles = (isHoopWhip ? 2 : 1);
-      for (let p = 0; p < nPrickles; p++) {
-        if (rng() > 0.68 * Math.sqrt(dens)) continue;
-        const tP = rng();
-        const px0 = mix(a.x, b.x, tP), py0 = mix(a.y, b.y, tP), pz0 = mix(a.z, b.z, tP);
-        const rad0 = mix(a.r, b.r, tP);
-        const pFlex = mix(a.flex, b.flex, tP);
-        const thAng = rng() * Math.PI * 2;
-        const ca = Math.cos(thAng), sa = Math.sin(thAng);
-        const rx = u[0] * ca + v[0] * sa;
-        const ry = u[1] * ca + v[1] * sa;
-        const rz = u[2] * ca + v[2] * sa;
-
-        // Backward-hooking recurved prickle trajectory (-0.38 along cane direction!)
-        const pLen = rRange(0.036, 0.068);
-        for (let k = 0; k < 3; k++) {
-          const kf = k / 2;
-          const hook = -0.18 - kf * 0.42;
-          const tx = px0 + rx * (rad0 + pLen * kf) + dx * (pLen * kf * hook);
-          const ty = py0 + ry * (rad0 + pLen * kf) + dy * (pLen * kf * hook);
-          const tz = pz0 + rz * (rad0 + pLen * kf) + dz * (pLen * kf * hook);
-          // Broad rose-crimson base -> sharp translucent golden-amber needle tip (9097.jpg!)
-          const pr = mix(0.56, 0.74, kf);
-          const pg = mix(0.11, 0.46, kf * kf);
-          const pb = mix(0.16, 0.14, kf);
-          pushPt(tx, ty, tz, rx, Math.max(0.2, ry), rz, pr, pg, pb, 0, k === 2 ? 15 : 4, mix(0.022, 0.011, kf), pFlex, rng(), 0.80);
+      // Iconic Backward-Hooked Recurved Bramble Prickles along the cane ribs!
+      const prickleChance = (isSecondary ? 0.42 : 0.72) * Math.sqrt(dens);
+      if (rng() < prickleChance) {
+        const pAng = rng() * Math.PI * 2;
+        const ca = Math.cos(pAng), sa = Math.sin(pAng);
+        const outX = u[0] * ca + v[0] * sa;
+        const outY = u[1] * ca + v[1] * sa;
+        const outZ = u[2] * ca + v[2] * sa;
+        // Hook curves backward (-dx) like a real cat's-claw blackberry thorn!
+        const [tdx, tdy, tdz] = normalize3(outX * 0.88 - dx * 0.46, outY * 0.88 - dy * 0.46, outZ * 0.88 - dz * 0.46);
+        const pLen = isSecondary ? rRange(0.032, 0.056) : rRange(0.044, 0.075);
+        const mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5, mz = (a.z + b.z) * 0.5;
+        const pFlex = clamp((a.flex + b.flex) * 0.5, 0, 1);
+        for (let tp = 1; tp <= 3; tp++) {
+          const tf = tp / 3;
+          const pr = isDeadCane ? 0.24 : mix(0.36, 0.52, tf);
+          const pg = isDeadCane ? 0.18 : mix(0.14, 0.34, tf);
+          const pb = isDeadCane ? 0.12 : mix(0.10, 0.16, tf);
+          pushPt(mx + tdx * (tf * pLen), my + tdy * (tf * pLen), mz + tdz * (tf * pLen),
+            tdx, Math.max(0.2, tdy), tdz, pr, pg, pb, 0, tp === 3 ? 15 : 7, mix(0.017, 0.009, tf), pFlex, rng(), 0.78);
         }
       }
     }
   };
 
   // ===========================================================================
-  // 2. COMPOUND PALMATE BRAMBLE LEAVES, BLUSH BLOSSOMS & GLOSSY BLACKBERRIES!
+  // 2. PALMATE SERRATED BRAMBLE LEAVES, 5-PETAL BLUSH BLOSSOMS & MULTI-DRUPELET BERRIES
   // ===========================================================================
 
-  // 2A. Shingled 3-to-5 Leaflet Palmate Serrated Bramble Leaf Fan (9096, 9102.jpg!)
-  const emitPalmateBrambleLeaf = (
+  // 2A. Dense Palmate 3-to-5-Leaflet Bramble Leaf Cluster (rich dark olive-emerald upper + pale silvery underside!)
+  const emitBrambleLeafCluster = (
     ox: number, oy: number, oz: number,
-    outNx: number, outNy: number, outNz: number,
-    leafScale: number, flex: number, lightMix: number,
+    cloudNx: number, cloudNy: number, cloudNz: number,
+    clusterRad: number, flex: number, lightMix: number,
     pSeed: number, variant: number
   ) => {
     const hueVar = rng();
     const leafGlyphs = [0, 1, 2, 3, 4, 5, 8, 9];
     const tipGlyphs = [8, 9, 12, 14, 15];
 
-    // Orient compound leaf fan gently facing outward/upward like a real light-catching shingle!
-    const [fnx, fny, fnz] = normalize3(outNx * 0.65 + (rng() - 0.5) * 0.35, Math.max(0.32, outNy * 0.65 + 0.48), outNz * 0.65 + (rng() - 0.5) * 0.35);
-    const { u, v } = tangentFrame(fnx, fny, fnz);
-    const fanRot = rng() * Math.PI * 2;
-
-    // Deep shadowed heart backing at petiole hub -> dense impenetrable bramble carpet!
+    // Deep shadowed interior heart leaf backing (gives true dense impenetrable thicket depth!)
     {
-      const coreT = clamp(Math.pow(lightMix, 1.85) * 0.52, 0, 1);
-      pushPt(ox, oy, oz, fnx, fny, fnz,
-        mix(0.005, 0.055, coreT), mix(0.020, 0.135, coreT), mix(0.005, 0.032, coreT),
-        1, 0, 0.125 * rRange(0.88, 1.12), flex, pSeed, variant);
+      const coreShade = clamp(Math.pow(lightMix, 1.80) * 0.55, 0, 1);
+      pushPt(ox, oy, oz, cloudNx, Math.max(0.20, cloudNy), cloudNz,
+        mix(0.005, 0.048, coreShade) * (0.86 + hueVar * 0.22),
+        mix(0.020, 0.132, coreShade) * (0.88 + hueVar * 0.22),
+        mix(0.005, 0.032, coreShade) * (0.86 + hueVar * 0.22),
+        1, 0, 0.128 * rRange(0.88, 1.14), flex, pSeed, variant);
     }
 
-    // 3 or 5 radiating oval-pointed palmate leaflets (9102, 9096.jpg — largest terminal leaflet at center!)
-    const nLeaflets = rng() < 0.55 ? 5 : 3;
-    for (let l = 0; l < nLeaflets; l++) {
-      const spread = nLeaflets === 5
-        ? [-1.65, -0.82, 0.0, 0.82, 1.65][l]
-        : [-1.15, 0.0, 1.15][l];
-      const ang = fanRot + spread + (rng() - 0.5) * 0.16;
-      const ca = Math.cos(ang), sa = Math.sin(ang);
-      const ldx = u[0] * ca + v[0] * sa;
-      const ldy = u[1] * ca + v[1] * sa;
-      const ldz = u[2] * ca + v[2] * sa;
-      const isTerminal = (l === Math.floor(nLeaflets / 2));
-      const lLen = leafScale * (isTerminal ? 1.18 : (Math.abs(spread) > 1.3 ? 0.72 : 0.92));
+    // 4 palmate serrated leaflets fanning outward from the petiole node!
+    for (let sp = 0; sp < 4; sp++) {
+      const ang = sp * 1.5708 + rng() * 0.85;
+      const pitch = rRange(-0.32, 0.55);
+      const [sdx, sdy, sdz] = normalize3(Math.cos(ang) * Math.cos(pitch), Math.sin(pitch), Math.sin(ang) * Math.cos(pitch));
+      const [lnx, lny, lnz] = normalize3(
+        sdx * 0.36 + cloudNx * 0.42 + (rng() - 0.5) * 0.24,
+        Math.max(0.16, sdy * 0.34 + cloudNy * 0.42 + 0.30),
+        sdz * 0.36 + cloudNz * 0.42 + (rng() - 0.5) * 0.24
+      );
 
-      // 2 overlapping points per leaflet (broad pleated serrated blade -> pointed tip)
       for (let m = 0; m < 2; m++) {
-        const tm = (m + 0.48) / 2.0;
-        const droop = -tm * tm * lLen * 0.22;
-        const px = ox + ldx * (tm * lLen);
-        const py = oy + ldy * (tm * lLen) + droop;
-        const pz = oz + ldz * (tm * lLen);
+        const tm = (m + 0.42) / 2.0;
+        const px = ox + sdx * (tm * clusterRad);
+        const py = oy + sdy * (tm * clusterRad * 0.72) - tm * tm * 0.03;
+        const pz = oz + sdz * (tm * clusterRad);
 
-        // Rich velvety woodland bramble greens: deep forest interior -> warm sunlit olive-emerald serrated blades!
-        const shadeT = clamp(Math.pow(lightMix, 1.60) * (0.60 + 0.40 * tm), 0, 1);
-        const lr = mix(0.008, 0.105, shadeT) * (0.86 + hueVar * 0.24);
-        const lg = mix(0.028, 0.248, shadeT) * (0.88 + hueVar * 0.22);
-        const lb = mix(0.008, 0.056, shadeT) * (0.86 + hueVar * 0.24);
+        // Occasional upturned leaflet reveals Rubus's signature pale grey-green felted underside!
+        const isUndersideFlash = (m === 1 && sdy < -0.18 && rng() < 0.22);
+        const shadeT = clamp(Math.pow(lightMix, 1.62) * (0.58 + 0.42 * tm), 0, 1);
+        let lr: number, lg: number, lb: number;
+        if (isUndersideFlash) {
+          lr = mix(0.14, 0.30, shadeT);
+          lg = mix(0.22, 0.40, shadeT);
+          lb = mix(0.14, 0.28, shadeT);
+        } else {
+          // Deep lush blackberry-thicket forest green (slightly warm olive-emerald highlight!)
+          lr = mix(0.008, 0.095, shadeT) * (0.86 + hueVar * 0.24);
+          lg = mix(0.026, 0.225, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.006, 0.044, shadeT) * (0.86 + hueVar * 0.24);
+        }
 
         const glyphId = m === 1
           ? tipGlyphs[Math.floor(rng() * tipGlyphs.length)]
           : leafGlyphs[Math.floor(rng() * leafGlyphs.length)];
-        const ptSize = (m === 0 ? 0.114 : 0.088) * (isTerminal ? 1.08 : 0.92);
-        pushPt(px, py, pz, fnx, fny, fnz, lr, lg, lb, 1, glyphId, ptSize, flex, pSeed, variant);
+        const ptSize = (m === 0 ? 0.114 : 0.092) * rRange(0.84, 1.18);
+        pushPt(px, py, pz, lnx, lny, lnz, lr, lg, lb, 1, glyphId, ptSize, flex, pSeed, variant);
       }
     }
   };
 
-  // 2B. Delicate 5-Petal Blush-Pink / White Wild Bramble Flower Panicle (9102.jpg!)
+  // 2B. Airy 5-Petal White-to-Blush-Pink Blackberry Blossom Spray (kind = 2)
   const emitBrambleBlossomPanicle = (
     ox: number, oy: number, oz: number,
-    outNx: number, outNy: number, outNz: number,
+    cloudNx: number, cloudNy: number, cloudNz: number,
     flex: number, lightMix: number, pSeed: number
   ) => {
     const nFlowers = rng() < 0.55 ? 4 : 3;
-    const { u, v } = tangentFrame(outNx, outNy, outNz);
+    const petalGlyphs = [8, 9, 14, 4];
     for (let fl = 0; fl < nFlowers; fl++) {
-      const fa = fl * 2.39996 + rng() * 0.5;
-      const fr = 0.05 + fl * 0.045;
-      const fx = ox + (u[0] * Math.cos(fa) + v[0] * Math.sin(fa)) * fr + outNx * (0.05 + fl * 0.02);
-      const fy = oy + (u[1] * Math.cos(fa) + v[1] * Math.sin(fa)) * fr + outNy * (0.05 + fl * 0.02) + 0.02;
-      const fz = oz + (u[2] * Math.cos(fa) + v[2] * Math.sin(fa)) * fr + outNz * (0.05 + fl * 0.02);
-      const isPinkFlush = rng() < 0.62;
-      const sh = mix(0.74, 1.04, lightMix);
+      const fa = fl * 2.39996 + rng() * 0.6;
+      const fDist = rRange(0.04, 0.15);
+      const fx = ox + cloudNx * 0.09 + Math.cos(fa) * fDist;
+      const fy = oy + cloudNy * 0.09 + rRange(0.02, 0.14);
+      const fz = oz + cloudNz * 0.09 + Math.sin(fa) * fDist;
+      const { u, v } = tangentFrame(cloudNx, Math.max(0.35, cloudNy), cloudNz);
+      const isPinkBlush = rng() < 0.45;
+      const shade = mix(0.72, 1.04, lightMix);
 
-      // Golden-green stamen eye center
-      pushPt(fx, fy + 0.008, fz, outNx, Math.max(0.4, outNy), outNz,
-        0.78 * sh, 0.72 * sh, 0.42 * sh, 2, 0, 0.036, flex, pSeed, rng());
+      // Fuzzy pale-yellow/cream central stamen boss
+      pushPt(fx, fy, fz, cloudNx, Math.max(0.4, cloudNy), cloudNz,
+        0.92 * shade, 0.86 * shade, 0.52 * shade, 2, 0, 0.038, flex, pSeed, rng());
 
-      // 5 crinkled pale blush-pink / crisp white petals around the eye!
+      // 5 Crinkled Rounded Petals radiating cleanly around the stamen boss!
       for (let p = 0; p < 5; p++) {
         const pa = (p / 5) * Math.PI * 2 + fa;
-        const pDist = 0.034;
-        const px = fx + (u[0] * Math.cos(pa) + v[0] * Math.sin(pa)) * pDist;
-        const py = fy + (u[1] * Math.cos(pa) + v[1] * Math.sin(pa)) * pDist;
-        const pz = fz + (u[2] * Math.cos(pa) + v[2] * Math.sin(pa)) * pDist;
-        const pr = (isPinkFlush ? 0.97 : 0.96) * sh;
-        const pg = (isPinkFlush ? 0.85 : 0.95) * sh;
-        const pb = (isPinkFlush ? 0.90 : 0.94) * sh;
-        pushPt(px, py, pz, outNx, Math.max(0.35, outNy), outNz,
-          pr, pg, pb, 2, (p % 2 === 0) ? 8 : 9, 0.056, flex, pSeed, rng());
+        const ca = Math.cos(pa), sa = Math.sin(pa);
+        const pRad = 0.046;
+        const px = fx + (u[0] * ca + v[0] * sa) * pRad;
+        const py = fy + (u[1] * ca + v[1] * sa) * pRad;
+        const pz = fz + (u[2] * ca + v[2] * sa) * pRad;
+        const r = (isPinkBlush ? 0.96 : 0.98) * shade;
+        const g = (isPinkBlush ? 0.82 : 0.95) * shade;
+        const b = (isPinkBlush ? 0.88 : 0.94) * shade;
+        pushPt(px, py, pz, cloudNx, Math.max(0.35, cloudNy), cloudNz,
+          r, g, b, 2, petalGlyphs[p % 4], rRange(0.052, 0.068), flex, pSeed, rng());
       }
     }
   };
 
-  // 2C. Multi-Stage Ripening Aggregate Blackberry Cluster (9101, 9095, 9094.jpg!)
-  //     Simultaneous green, ruby-crimson, and glossy jet-black drupelet berries hanging on the same cluster!
-  const emitBlackberryCluster = (
+  // 2C. Simultaneous Multi-Stage Blackberry Fruiting Panicle!
+  //     Signature real-nature detail: unripe green, ruby-crimson red & glossy jet-black drupelet berries
+  //     hanging together on the SAME panicle!
+  const emitBlackberryPanicle = (
     ox: number, oy: number, oz: number,
     outNx: number, outNy: number, outNz: number,
     flex: number
   ) => {
-    const nBerries = rng() < 0.60 ? 4 : 3;
-    const { u, v } = tangentFrame(outNx, outNy, outNz);
+    const nBerries = rng() < 0.5 ? 5 : 4;
     for (let b = 0; b < nBerries; b++) {
-      // Staggered ripening offset so every single cluster mixes black, ruby-red & unripe berries simultaneously!
-      const ripenSeed = clamp(b * 0.24 + rng() * 0.22, 0.02, 0.98);
-      const ba = b * 2.39996 + rng() * 0.5;
-      const br = 0.045 + b * 0.032;
-      const bx = ox + (u[0] * Math.cos(ba) + v[0] * Math.sin(ba)) * br + outNx * 0.06;
-      const by = oy - 0.02 - b * 0.032;
-      const bz = oz + (u[2] * Math.cos(ba) + v[2] * Math.sin(ba)) * br + outNz * 0.06;
+      const a = b * 2.39996 + rng() * 0.5;
+      const spread = rRange(0.04, 0.14);
+      const bx = ox + outNx * 0.08 + Math.cos(a) * spread;
+      const by = oy + outNy * 0.04 - 0.03 - b * 0.026;
+      const bz = oz + outNz * 0.08 + Math.sin(a) * spread;
+      const pSeed = rng();
 
-      // Sculpt each blackberry as a bumpy glossy aggregate of 6 drupelets (9101.jpg!)
-      const bRad = rRange(0.032, 0.046);
+      // ~55% Glossy Jet-Black Ripe Blackberries (kind=4), ~32% Ruby-Crimson Ripening (kind=3), ~13% Pale Green Unripe (kind=3)
+      const stageRoll = rng();
+      const isRipeBlack = stageRoll < 0.55;
+      const isRedStage = !isRipeBlack && stageRoll < 0.87;
+      const bKind = isRipeBlack ? 4 : 3;
+
+      // Sculpt each blackberry from 6 tightly packed glossy drupelets (bumpy oval cluster, NOT a single flat dot!)
       for (let d = 0; d < 6; d++) {
         const phi = Math.acos(1.0 - 2.0 * ((d + 0.5) / 6));
-        const th = d * 2.39996;
+        const th = d * 2.39996 + b;
         const sx = Math.sin(phi) * Math.cos(th);
-        const sy = Math.cos(phi) * 1.18;
+        const sy = Math.cos(phi) * 1.25;
         const sz = Math.sin(phi) * Math.sin(th);
-        const [dnx, dny, dnz] = normalize3(sx, sy + 0.25, sz);
-        // Base color encodes glossy jet-black plum with subtle indigo specular sheen; shader shifts via ripenSeed!
-        pushPt(bx + sx * bRad, by + sy * bRad, bz + sz * bRad,
-          dnx, dny, dnz, 0.045, 0.038, 0.082,
-          3, 0, 0.034, clamp(flex + 0.06, 0.10, 0.95), ripenSeed, 0.88);
+        const [dnx, dny, dnz] = normalize3(sx, sy + 0.35, sz);
+
+        let r: number, g: number, bCol: number;
+        if (isRipeBlack) {
+          // Glossy deep obsidian-violet / jet-black drupelets with cool specular sheen!
+          const spec = dny > 0.55 ? 1.55 : 0.85;
+          r = 0.075 * spec; g = 0.048 * spec; bCol = 0.115 * spec;
+        } else if (isRedStage) {
+          // Juicy ruby-crimson / garnet half-ripe blackberry!
+          const sh = 0.82 + 0.32 * dny;
+          r = 0.68 * sh; g = 0.065 * sh; bCol = 0.095 * sh;
+        } else {
+          // Unripe pale lime-green / pinkish-tipped berry
+          r = 0.34; g = 0.46; bCol = 0.16;
+        }
+
+        pushPt(bx + sx * 0.022, by + sy * 0.026, bz + sz * 0.022,
+          dnx, dny, dnz, r, g, bCol, bKind, 0, 0.036,
+          clamp(flex + 0.08, 0.12, 0.95), pSeed, isRipeBlack ? 0.90 : 0.82);
       }
     }
   };
 
   // ===========================================================================
-  // 3. ENVIRONMENTAL CONTEXT: GRASSY HILL SHOULDER, MOSSY FALLEN LOG & VERGE GRASS
+  // 3. ARCHING PARABOLIC BRAMBLE THICKET GENERATOR (with terrain-height hugging!)
   // ===========================================================================
-  const emitGrassyMound = (cx: number, cz: number, radX: number, radZ: number, height: number) => {
-    const nPts = Math.round(3200 * dens * Math.max(0.55, (radX * radZ) / 6.0));
-    for (let i = 0; i < nPts; i++) {
-      const u = Math.sqrt((i + rng()) / nPts);
-      const th = i * 2.39996323 + (rng() - 0.5) * 0.08;
-      const dx = Math.cos(th) * u;
-      const dz = Math.sin(th) * u;
-      const lx = cx + dx * radX;
-      const lz = cz + dz * radZ;
-      const n3 = fbm3(lx * 0.95, 0.3, lz * 0.95);
-      const bell = Math.pow(Math.cos(u * Math.PI * 0.5), 1.45);
-      const ly = bell * height * (0.84 + 0.32 * n3);
-      if (ly < -0.04) continue;
-      const [nx, ny, nz] = normalize3(dx * 0.45, mix(0.96, 0.45, u), dz * 0.45);
-      const sh = 0.72 + 0.36 * n3;
-      const isHumus = n3 < 0.36;
-      pushPt(lx, ly, lz, nx, ny, nz,
-        (isHumus ? 0.14 : 0.045) * sh,
-        (isHumus ? 0.10 : 0.21) * sh,
-        (isHumus ? 0.05 : 0.028) * sh,
-        isHumus ? 0 : 1, 3, 0.084, 0, rng(), 0.56);
+  const buildBramblePatch = (
+    ox: number, oz: number,
+    radX: number, radZ: number,
+    archHeight: number,
+    caneTotal: number,
+    heightFn: (wx: number, wz: number) => number,
+    biasDirX = 0.0, biasDirZ = 0.0
+  ) => {
+    const baseY0 = heightFn(ox, oz);
+    const clumpCy = baseY0 + archHeight * 0.45;
+
+    for (let i = 0; i < caneTotal; i++) {
+      const isDead = (i % 7 === 0);
+      const isWhipRunner = (!isDead && i % 5 === 0); // Wild long sweeping outer tip-rooting primocane!
+      const isLowCreeper = (!isDead && i % 4 === 2);
+
+      // Start scattered inside the thicket crown
+      const startAng = rng() * Math.PI * 2;
+      const startR = Math.sqrt(rng()) * 0.62;
+      const sx = ox + Math.cos(startAng) * radX * startR;
+      const sz = oz + Math.sin(startAng) * radZ * startR;
+      const sy0 = heightFn(sx, sz) - 0.04;
+
+      // Travel direction: radiates outward & crisscrosses tangled across the thicket (or sweeps downhill if biased!)
+      let dirAng = startAng + rRange(-1.15, 1.15);
+      if (Math.hypot(biasDirX, biasDirZ) > 0.1 && rng() < 0.72) {
+        dirAng = Math.atan2(biasDirZ, biasDirX) + rRange(-0.95, 0.95);
+      }
+      const span = (isWhipRunner ? rRange(1.22, 1.58) : (isLowCreeper ? rRange(0.92, 1.25) : rRange(0.75, 1.15)))
+                 * Math.max(radX, radZ);
+      const ex = sx + Math.cos(dirAng) * span;
+      const ez = sz + Math.sin(dirAng) * span;
+      const ey0 = heightFn(ex, ez) - 0.04;
+
+      const peakLift = isWhipRunner
+        ? archHeight * rRange(0.95, 1.28)
+        : (isLowCreeper ? archHeight * rRange(0.32, 0.58) : archHeight * rRange(0.62, 0.96));
+      const wigglePhase = rng() * Math.PI * 2;
+      const wiggleAmp = rRange(0.10, 0.28);
+      const perpX = -Math.sin(dirAng), perpZ = Math.cos(dirAng);
+
+      const segs = isWhipRunner ? 11 : 9;
+      const nodes: CaneNode[] = [];
+      let vDist = 0;
+      let prevX = sx, prevY = sy0, prevZ = sz;
+      const baseRad = isDead ? rRange(0.014, 0.022) : rRange(0.018, 0.028);
+
+      for (let s = 0; s <= segs; s++) {
+        const t = s / segs;
+        const lx = mix(sx, ex, t) + perpX * Math.sin(t * Math.PI * 1.8 + wigglePhase) * wiggleAmp;
+        const lz = mix(sz, ez, t) + perpZ * Math.sin(t * Math.PI * 1.8 + wigglePhase) * wiggleAmp;
+        const groundHere = heightFn(lx, lz);
+        // Asymmetric botanical Rubus arch: rises briskly from base, crowns smoothly around t=0.42, plunges gracefully to tip-root!
+        const archCurve = Math.sin(Math.pow(t, 0.80) * Math.PI);
+        const ly = Math.max(groundHere - 0.02, mix(sy0, ey0, t) + archCurve * peakLift + Math.max(0, groundHere - mix(sy0, ey0, t)) * 0.88);
+        if (s > 0) vDist += Math.hypot(lx - prevX, ly - prevY, lz - prevZ);
+        const rCur = Math.max(0.006, baseRad * (1.0 - t * 0.68));
+        const fCur = clamp(Math.sin(t * Math.PI) * 0.52 + (isWhipRunner ? t * 0.35 : 0.0), 0.02, 0.88);
+        nodes.push({ x: lx, y: ly, z: lz, r: rCur, flex: fCur, v: vDist });
+
+        // Short lateral flowering/fruiting side-shoots sprouting off the arching main cane!
+        if (!isDead && s >= 2 && s <= segs - 1) {
+          const dx = lx - prevX, dy = ly - prevY, dz = lz - prevZ;
+          const [cdx, cdy, cdz] = normalize3(dx, dy, dz);
+          const dNorm = Math.hypot((lx - ox) / Math.max(0.6, radX), (ly - clumpCy) / Math.max(0.5, archHeight * 0.7), (lz - oz) / Math.max(0.6, radZ));
+          const isOuter = (dNorm > 0.56 || archCurve > 0.72 || isWhipRunner);
+
+          anchors.push({
+            x: lx, y: ly, z: lz,
+            dx: cdx, dy: cdy, dz: cdz,
+            flex: fCur,
+            isOuter,
+            isFruitingTip: false,
+            isWhipRunner,
+            clumpCx: ox, clumpCy, clumpCz: oz,
+            clumpRadX: radX, clumpRadY: archHeight * 0.65, clumpRadZ: radZ,
+          });
+
+          // Fork short lateral fruiting/leafy spur off the arch crest & outer flank
+          if (rng() < 0.62) {
+            const side = (s % 2 === 0 ? 1 : -1);
+            const [sdx, sdy, sdz] = normalize3(
+              cdx * 0.35 + perpX * side * rRange(0.55, 0.90),
+              rRange(0.15, 0.75),
+              cdz * 0.35 + perpZ * side * rRange(0.55, 0.90)
+            );
+            const subLen = rRange(0.28, 0.58);
+            const subNodes: CaneNode[] = [];
+            for (let sb = 0; sb <= 3; sb++) {
+              const st = sb / 3;
+              const sx2 = lx + sdx * (st * subLen);
+              const sy2 = ly + sdy * (st * subLen) - st * st * 0.14;
+              const sz2 = lz + sdz * (st * subLen);
+              subNodes.push({ x: sx2, y: sy2, z: sz2, r: mix(rCur * 0.68, 0.005, st), flex: clamp(fCur + st * 0.25, 0, 0.92), v: st * subLen });
+              if (sb >= 2) {
+                anchors.push({
+                  x: sx2, y: sy2, z: sz2,
+                  dx: sdx, dy: sdy, dz: sdz,
+                  flex: clamp(fCur + st * 0.25, 0, 0.92),
+                  isOuter: true,
+                  isFruitingTip: sb === 3,
+                  isWhipRunner: false,
+                  clumpCx: ox, clumpCy, clumpCz: oz,
+                  clumpRadX: radX, clumpRadY: archHeight * 0.65, clumpRadZ: radZ,
+                });
+              }
+            }
+            emitBrambleCane(subNodes, false, true);
+          }
+        }
+        prevX = lx; prevY = ly; prevZ = lz;
+      }
+
+      emitBrambleCane(nodes, isDead, false);
     }
   };
 
-  // Mossy decaying fallen woodland log for the Log Hugger form (9102, 9098.jpg!)
-  const emitFallenHostLog = (cx: number, cz: number, logLen: number, logRad: number, yaw: number) => {
+  // ===========================================================================
+  // 4. SUPPORTING MICRO-HABITAT PROPS (Mossy Fallen Log, Hill Shoulder Bank, Grass Fringe)
+  // ===========================================================================
+  const emitVelvetMoss = (x: number, y: number, z: number, nx: number, ny: number, nz: number, lush: number) => {
+    const mg = [0, 1, 2, 3, 4];
+    for (let k = 0; k < 3; k++) {
+      const kf = k / 2;
+      const lift = (0.2 + kf * 0.8) * 0.036;
+      const glow = mix(0.58, 1.15, kf);
+      pushPt(x + nx * lift + (rng() - 0.5) * 0.02, y + ny * lift, z + nz * lift + (rng() - 0.5) * 0.02,
+        nx, Math.max(0.3, ny + 0.3), nz,
+        mix(0.035, 0.18, lush) * glow, mix(0.16, 0.42, lush) * glow, mix(0.015, 0.045, lush) * glow,
+        5, mg[Math.floor(rng() * 5)], mix(0.052, 0.040, kf), 0.02, rng(), 0.65);
+    }
+  };
+
+  const emitMossyFallenLogProp = (cx: number, cz: number, logLen: number, r0: number, yaw: number) => {
     const cY = Math.cos(yaw), sY = Math.sin(yaw);
     const halfL = logLen * 0.5;
     const nAlong = Math.round(135 * dens);
-    const around = Math.round(62 * dens);
+    const around = Math.round(64 * dens);
     for (let ia = 0; ia <= nAlong; ia++) {
       const tBase = ia / nAlong;
       for (let j = 0; j < around; j++) {
         const t = clamp(tBase + (rng() - 0.5) / nAlong, 0, 1);
-        const ang = (j / around) * Math.PI * 2 + ia * 0.618 + (rng() - 0.5) * 0.05;
-        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const ang = (j / around) * Math.PI * 2 + ia * 0.618 + (rng() - 0.5) * 0.06;
         const lx = mix(-halfL, halfL, t);
-        const rad = logRad * mix(1.06, 0.84, t);
+        const rad = r0 * mix(1.0, 0.78, t);
         const cy = rad * 0.66;
-        const pyL = cy + sa * rad;
-        if (pyL < -0.04) continue;
-        const pzL = ca * rad;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const rawY = cy + sa * rad;
+        if (rawY < -0.04) continue;
         const f3 = fbm3(lx * 1.4, sa * 2.0, ca * 2.0);
-        const crack = Math.abs(Math.sin(ang * 8.0 + f3 * 3.0));
-        const ridge = clamp(crack / 0.36, 0, 1);
+        const crack = Math.abs(Math.sin(ang * 9.0 + f3 * 2.8));
+        const ridge = clamp(crack / 0.38, 0, 1);
+        const pyL = cy + sa * rad * (0.94 + 0.08 * ridge);
+        const pzL = ca * rad * (0.94 + 0.08 * ridge);
         const wx = cx + lx * cY - pzL * sY;
         const wz = cz + lx * sY + pzL * cY;
         const [wnx, wny, wnz] = normalize3(-ca * sY, sa, ca * cY);
         const n = 0.86 + rng() * 0.22;
-        const isMoss = sa > 0.25 && f3 > 0.44;
-        if (isMoss) {
-          pushPt(wx, pyL + 0.02, wz, wnx, Math.max(0.4, wny), wnz,
-            0.07 * n, 0.29 * n, 0.03 * n, 1, 3, 0.062, 0, rng(), 0.66);
-        } else {
-          pushPt(wx, pyL, wz, wnx, wny, wnz,
-            mix(0.05, 0.24, ridge) * n, mix(0.04, 0.19, ridge) * n, mix(0.03, 0.14, ridge) * n,
-            0, ridge < 0.36 ? 7 : 3, 0.056, 0, rng(), mix(0.32, 0.64, ridge));
+        pushPt(wx, pyL, wz, wnx, wny, wnz,
+          mix(0.045, 0.24, ridge) * n, mix(0.036, 0.19, ridge) * n, mix(0.028, 0.14, ridge) * n,
+          0, ridge < 0.36 ? 7 : 3, 0.056, 0.0, rng(), mix(0.28, 0.60, ridge));
+        if (sa > 0.18 && fbm3(lx * 0.9, sa * 1.5, ca * 1.5) > 0.36 && rng() < 0.50) {
+          emitVelvetMoss(wx, pyL, wz, wnx, wny, wnz, clamp(sa * 0.6 + f3 * 0.4, 0.25, 1.0));
         }
       }
     }
-    // Weathered log end-caps
-    for (const endSign of [-1, 1]) {
-      const lx = endSign * halfL;
-      const rEnd = logRad * (endSign < 0 ? 1.04 : 0.84);
-      const cy = rEnd * 0.66;
+    // Closed rotting wood end-caps on both ends of the log
+    for (const endT of [0.0, 1.0]) {
+      const lx = endT < 0.5 ? -halfL : halfL;
+      const rad = r0 * (endT < 0.5 ? 1.0 : 0.78);
+      const cy = rad * 0.66;
+      const dirX = endT < 0.5 ? -1 : 1;
       for (let ir = 0; ir <= 9; ir++) {
-        const rr = (ir / 9) * rEnd;
-        const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.042));
-        for (let jp = 0; jp < nPts; jp++) {
-          const a = (jp / nPts) * Math.PI * 2;
+        const rr = (ir / 9) * rad * 0.94;
+        const nP = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.045));
+        for (let jp = 0; jp < nP; jp++) {
+          const a = (jp / nP) * Math.PI * 2 + ir * 0.4;
           const py = cy + Math.sin(a) * rr;
           if (py < -0.02) continue;
           const pz = Math.cos(a) * rr;
-          pushPt(cx + lx * cY - pz * sY, py, cz + lx * sY + pz * cY,
-            endSign * cY, 0.1, endSign * sY, 0.38, 0.24, 0.11, 0, 4, 0.054, 0, rng(), 0.66);
+          const wx = cx + lx * cY - pz * sY;
+          const wz = cz + lx * sY + pz * cY;
+          const ring = 0.5 + 0.5 * Math.sin(rr * 48.0);
+          pushPt(wx, py, wz, dirX * cY, 0.1, dirX * sY,
+            mix(0.32, 0.58, ring), mix(0.20, 0.38, ring), mix(0.09, 0.18, ring),
+            0, 4, 0.054, 0.0, rng(), 0.66);
         }
       }
     }
   };
 
-  // Dry golden upland grass stalks & tall bramble verge grasses poking naturally through the thicket (9100.jpg!)
-  const emitUplandGrassStalks = (cx: number, cz: number, radX: number, radZ: number, count: number, tallMode: boolean) => {
-    const nStalks = Math.round(count * dens);
-    for (let i = 0; i < nStalks; i++) {
-      const a = rng() * Math.PI * 2;
-      const rf = tallMode ? rRange(0.25, 1.15) : rRange(0.65, 1.18);
+  const emitHillShoulderBank = (cx: number, cz: number, radX: number, radZ: number, height: number) => {
+    const nPts = Math.round(6200 * dens);
+    for (let i = 0; i < nPts; i++) {
+      const u = Math.sqrt((i + rng()) / nPts);
+      const th = i * 2.39996323 + (rng() - 0.5) * 0.06;
+      const dx = Math.cos(th) * u;
+      const dz = Math.sin(th) * u;
+      const lx = cx + dx * radX;
+      const lz = cz + dz * radZ;
+      const nE = fbm3(lx * 0.85, 0.4, lz * 0.85);
+      // Asymmetric sloping hillside shoulder (higher toward -Z, cascading smoothly down toward +Z!)
+      const bell = Math.pow(Math.cos(u * Math.PI * 0.5), 1.32);
+      const tilt = clamp(0.68 - dz * 0.45, 0.25, 1.15);
+      const ly = bell * height * tilt * (0.84 + 0.32 * nE);
+      if (ly < -0.04) continue;
+      const [unx, uny, unz] = normalize3(dx * 0.55, mix(0.94, 0.42, u), dz * 0.60 + 0.22);
+      const n = 0.84 + rng() * 0.22;
+      pushPt(lx, ly, lz, unx, uny, unz,
+        mix(0.09, 0.22, nE) * n, mix(0.065, 0.15, nE) * n, mix(0.042, 0.095, nE) * n,
+        0, nE > 0.5 ? 3 : 1, 0.090, 0.0, rng(), 0.48);
+      if (uny > 0.42 && fbm3(lx * 1.1, ly * 1.1, lz * 1.1) > 0.32 && rng() < 0.60) {
+        emitVelvetMoss(lx, ly, lz, unx, uny, unz, clamp(uny * 0.65 + nE * 0.45, 0.25, 1.0));
+      }
+    }
+  };
+
+  const emitMeadowGrassFringe = (cx: number, cz: number, radX: number, radZ: number) => {
+    const nTufts = Math.round(72 * dens);
+    for (let i = 0; i < nTufts; i++) {
+      const a = (i / nTufts) * Math.PI * 2 + rRange(-0.22, 0.22);
+      const rf = rRange(0.78, 1.18);
       const wx = cx + Math.cos(a) * radX * rf;
       const wz = cz + Math.sin(a) * radZ * rf;
-      const h = tallMode ? rRange(0.85, 1.75) : rRange(0.28, 0.64);
-      const leanX = rRange(-0.22, 0.22), leanZ = rRange(-0.22, 0.22);
-      const isDry = tallMode && rng() < 0.65;
-      for (let k = 1; k <= 6; k++) {
-        const t = k / 6;
-        const r = isDry ? mix(0.28, 0.56, t) : mix(0.04, 0.14, t);
-        const g = isDry ? mix(0.24, 0.46, t) : mix(0.18, 0.36, t);
-        const b = isDry ? mix(0.11, 0.22, t) : mix(0.03, 0.06, t);
-        pushPt(wx + leanX * t * t, t * h, wz + leanZ * t * t,
-          0, 0.9, 0.2, r, g, b, isDry ? 0 : 1, 7, 0.022, t * 0.55, rng(), 0.65);
+      const h = rRange(0.22, 0.54);
+      const leanX = rRange(-0.14, 0.14), leanZ = rRange(-0.14, 0.14);
+      for (let k = 1; k <= 5; k++) {
+        const t = k / 5;
+        const sh = mix(0.52, 1.12, t);
+        pushPt(wx + leanX * t * t, t * h, wz + leanZ * t * t, 0, 0.92, 0.25,
+          0.035 * sh, 0.22 * sh, 0.032 * sh, 1, 7, 0.028, t * 0.45, rng(), 0.55);
       }
     }
   };
 
   // ===========================================================================
-  // 4. ARCHING PARABOLIC BRAMBLE THICKET GENERATOR (TRUE HOOP-CANE ARCHITECTURE!)
+  // 5. ASSEMBLE THE 4 STRUCTURAL FORMS (+ ALL 4 MEADOW SHOWCASE!)
   // ===========================================================================
-  const buildBrambleThicketMound = (
-    ox: number, oz: number,
-    radX: number, radZ: number, peakH: number,
-    caneTotal: number,
-    baseLiftY = 0.0,
-    cascadeDirZ = 0.0 // >0 makes canes cascade dramatically forward down a verge/hillside (9095, 9099.jpg!)
-  ) => {
-    const moundCy = baseLiftY + peakH * 0.45;
-    const moundRy = peakH * 0.58;
+  let centerX = 0, centerY = 0.85, centerZ = 0, radius = 3.2;
+  let berryTarget: [number, number, number] = [0.75, 1.10, 0.95];
+  let caneTarget: [number, number, number] = [-0.65, 0.65, 0.88];
 
-    for (let c = 0; c < caneTotal; c++) {
-      // 1 in 5 canes is a dramatic high-arching purplish "hoop whip" sweeping cleanly above the leaf carpet (9094.jpg!)
-      const isHoopWhip = (c % 5 === 0);
-      const isFloricane = (c % 3 !== 0);
-      const az = (c / caneTotal) * Math.PI * 2 + rRange(-0.34, 0.34);
+  const flatGround = () => 0.0;
 
-      // Start inside the thicket rootstock & launch outward along a graceful parabolic arch to tip-root!
-      const startR = rRange(0.05, 0.42);
-      const sx = ox + Math.cos(az) * radX * startR;
-      const sz = oz + Math.sin(az) * radZ * startR;
-      const spanScale = isHoopWhip ? rRange(0.95, 1.24) : rRange(0.68, 1.04);
-      const endX = ox + Math.cos(az) * radX * spanScale + rRange(-0.28, 0.28);
-      const endZ = oz + Math.sin(az) * radZ * spanScale + cascadeDirZ * rRange(0.25, 0.85) + rRange(-0.28, 0.28);
-
-      const archH = baseLiftY + peakH * (isHoopWhip ? rRange(0.98, 1.30) : rRange(0.52, 0.96));
-      const endY = isHoopWhip ? rRange(0.04, 0.28) : rRange(0.10, 0.45);
-      const sideCurve = rRange(-0.42, 0.42);
-      const segs = isHoopWhip ? 12 : 9;
-
-      const nodes: CaneNode[] = [];
-      let vDist = 0;
-      let prevX = sx, prevY = baseLiftY, prevZ = sz;
-      const baseRad = isHoopWhip ? rRange(0.018, 0.026) : rRange(0.014, 0.022);
-
-      for (let s = 0; s <= segs; s++) {
-        const t = s / segs;
-        // Parabolic bramble cane trajectory: rises steeply out of crown, arches gracefully, dips smoothly back to earth!
-        const bend = Math.sin(t * Math.PI) * sideCurve;
-        const cx = mix(sx, endX, t) - Math.sin(az) * bend;
-        const cz = mix(sz, endZ, t) + Math.cos(az) * bend;
-        const cy = mix(baseLiftY, endY, t) + Math.sin(Math.pow(t, 0.82) * Math.PI) * archH;
-
-        if (s > 0) vDist += Math.hypot(cx - prevX, cy - prevY, cz - prevZ);
-        const rCur = mix(baseRad, 0.008, Math.pow(t, 1.15));
-        const flex = Math.sin(t * Math.PI) * 0.42 + t * 0.26;
-        nodes.push({ x: cx, y: Math.max(0.02, cy), z: cz, r: rCur, flex, v: vDist });
-
-        // Secondary lateral fruiting side-shoots branching off the main arching cane!
-        if (s >= 2 && s <= segs - 1) {
-          const [tdx, tdy, tdz] = normalize3(cx - prevX, cy - prevY, cz - prevZ);
-          if (!isHoopWhip || s >= 3) {
-            anchors.push({
-              x: cx, y: Math.max(0.10, cy), z: cz,
-              dx: tdx, dy: tdy, dz: tdz,
-              flex,
-              isHoopWhip,
-              isOuter: t > 0.22 && t < 0.94,
-              moundCx: ox, moundCy, moundCz: oz,
-              moundRx: radX, moundRy, moundRz: radZ,
-            });
-          }
-
-          // Fork a short arched lateral flowering/fruiting spur shoot!
-          if (rng() < (isHoopWhip ? 0.34 : 0.56)) {
-            const side = rng() < 0.5 ? 1 : -1;
-            const latAz = az + side * rRange(0.65, 1.35);
-            const latLen = rRange(0.32, 0.68);
-            const latNodes: CaneNode[] = [];
-            for (let ls = 0; ls <= 3; ls++) {
-              const lf = ls / 3;
-              const lx = cx + Math.cos(latAz) * (lf * latLen);
-              const ly = Math.max(0.08, cy + Math.sin(lf * Math.PI) * 0.16 - lf * 0.18);
-              const lz = cz + Math.sin(latAz) * (lf * latLen);
-              latNodes.push({ x: lx, y: ly, z: lz, r: mix(rCur * 0.72, 0.006, lf), flex: flex + lf * 0.22, v: lf * latLen });
-              if (ls >= 1) {
-                anchors.push({
-                  x: lx, y: ly, z: lz,
-                  dx: Math.cos(latAz), dy: -0.2, dz: Math.sin(latAz),
-                  flex: flex + lf * 0.22,
-                  isHoopWhip: false,
-                  isOuter: ls >= 2,
-                  moundCx: ox, moundCy, moundCz: oz,
-                  moundRx: radX, moundRy, moundRz: radZ,
-                });
-              }
-            }
-            emitBrambleCane(latNodes, isFloricane, false);
-          }
-        }
-        prevX = cx; prevY = cy; prevZ = cz;
-      }
-
-      emitBrambleCane(nodes, isFloricane, isHoopWhip);
-    }
+  const buildBrambleMound = (cx: number, cz: number) => {
+    buildBramblePatch(cx, cz, 1.85, 1.65, 1.55, Math.round(38 * dens), flatGround);
+    buildBramblePatch(cx - 0.72, cz + 0.28, 1.25, 1.15, 1.12, Math.round(20 * dens), flatGround);
+    buildBramblePatch(cx + 0.78, cz - 0.22, 1.28, 1.12, 1.18, Math.round(20 * dens), flatGround);
+    emitMeadowGrassFringe(cx, cz, 2.55, 2.15);
   };
 
-  // ===========================================================================
-  // 5. ASSEMBLE THE 4 ECOLOGICAL FORMS (+ CLEANLY SPACED ALL 4 CLEARING!)
-  // ===========================================================================
-  let centerX = 0, centerY = 0.95, centerZ = 0, radius = 3.6;
-  let berryTarget: [number, number, number] = [0.85, 1.05, 1.15];
-  let caneTarget: [number, number, number] = [-0.45, 1.35, 0.65];
+  const buildLogDraper = (cx: number, cz: number) => {
+    const logLen = 5.4, r0 = 0.58, yaw = 0.16;
+    const cY = Math.cos(yaw), sY = Math.sin(yaw);
+    emitMossyFallenLogProp(cx, cz, logLen, r0, yaw);
+    const logSurfaceY = (wx: number, wz: number): number => {
+      const dx = wx - cx, dz = wz - cz;
+      const lx = dx * cY + dz * sY;
+      const lz = -dx * sY + dz * cY;
+      if (Math.abs(lx) > logLen * 0.52) return 0.0;
+      const t = clamp((lx / logLen) + 0.5, 0, 1);
+      const rad = r0 * mix(1.0, 0.78, t);
+      if (Math.abs(lz) > rad * 1.15) return 0.0;
+      return rad * 0.66 + Math.sqrt(Math.max(0, rad * rad - lz * lz * 0.72));
+    };
+    buildBramblePatch(cx - 0.55, cz + 0.12, 2.15, 1.45, 1.15, Math.round(42 * dens), logSurfaceY);
+    buildBramblePatch(cx + 0.95, cz - 0.15, 1.55, 1.20, 0.95, Math.round(26 * dens), logSurfaceY);
+    emitMeadowGrassFringe(cx, cz, 3.05, 1.75);
+  };
 
   const buildHillShoulder = (cx: number, cz: number) => {
-    // Rolling grassy hill shoulder draped in billowing cascading blackberry thickets (9094, 9100.jpg!)
-    emitGrassyMound(cx, cz - 0.35, 3.35, 2.45, 0.92);
-    buildBrambleThicketMound(cx, cz - 0.20, 2.35, 1.85, 1.35, 32, 0.45, 0.55);
-    buildBrambleThicketMound(cx - 1.35, cz + 0.35, 1.45, 1.32, 1.08, 18, 0.22, 0.42);
-    buildBrambleThicketMound(cx + 1.40, cz + 0.30, 1.48, 1.28, 1.15, 18, 0.24, 0.48);
-    emitUplandGrassStalks(cx, cz, 2.95, 2.20, 68, true);
+    const radX = 2.65, radZ = 2.05, hMax = 1.68;
+    emitHillShoulderBank(cx, cz, radX, radZ, hMax);
+    const hillSurfaceY = (wx: number, wz: number): number => {
+      const dx = (wx - cx) / radX;
+      const dz = (wz - cz) / radZ;
+      const u = Math.hypot(dx, dz);
+      if (u >= 0.98) return 0.0;
+      const bell = Math.pow(Math.cos(u * Math.PI * 0.5), 1.32);
+      const tilt = clamp(0.68 - dz * 0.45, 0.25, 1.15);
+      return bell * hMax * tilt;
+    };
+    // Bramble canes rooted on the upper shoulder and spilling dramatically downhill toward +Z!
+    buildBramblePatch(cx, cz - 0.35, 1.95, 1.45, 1.18, Math.round(44 * dens), hillSurfaceY, 0.0, 1.0);
+    buildBramblePatch(cx - 0.85, cz + 0.35, 1.25, 1.15, 0.92, Math.round(22 * dens), hillSurfaceY, -0.3, 0.9);
+    buildBramblePatch(cx + 0.85, cz + 0.30, 1.25, 1.15, 0.95, Math.round(22 * dens), hillSurfaceY, 0.3, 0.9);
+    emitMeadowGrassFringe(cx, cz + 0.25, 2.85, 2.15);
   };
 
-  const buildLogHugger = (cx: number, cz: number) => {
-    // Mossy decaying fallen woodland log engulfed by scrambling arching blackberry canes (9098, 9102.jpg!)
-    emitFallenHostLog(cx, cz, 5.2, 0.54, 0.16);
-    buildBrambleThicketMound(cx - 0.85, cz - 0.15, 1.65, 1.42, 1.32, 24, 0.18, 0.35);
-    buildBrambleThicketMound(cx + 0.95, cz + 0.18, 1.58, 1.36, 1.24, 22, 0.16, -0.25);
-    emitUplandGrassStalks(cx, cz, 2.75, 1.65, 44, false);
+  const buildVergeTangle = (cx: number, cz: number) => {
+    // Low mossy verge ridge + 4 interlocking elongated footpath-edge bramble mounds!
+    const nBank = Math.round(1400 * dens);
+    for (let i = 0; i < nBank; i++) {
+      const xf = rng() * 2.0 - 1.0, zf = rng() * 2.0 - 1.0;
+      const rSq = xf * xf * 0.88 + zf * zf;
+      if (rSq > 1.0) continue;
+      const lx = cx + xf * 3.15, lz = cz + zf * 1.15;
+      const ly = Math.pow(1.0 - rSq, 0.78) * 0.30;
+      pushPt(lx, ly, lz, 0, 0.95, zf * 0.3, 0.045, 0.20, 0.028, 5, 3, 0.068, 0, rng(), 0.62);
+    }
+    buildBramblePatch(cx - 1.95, cz, 1.28, 1.05, 1.32, Math.round(24 * dens), flatGround);
+    buildBramblePatch(cx - 0.65, cz + 0.08, 1.35, 1.10, 1.48, Math.round(26 * dens), flatGround);
+    buildBramblePatch(cx + 0.70, cz - 0.06, 1.35, 1.10, 1.42, Math.round(26 * dens), flatGround);
+    buildBramblePatch(cx + 2.00, cz + 0.05, 1.25, 1.02, 1.26, Math.round(22 * dens), flatGround);
+    emitMeadowGrassFringe(cx, cz, 3.45, 1.48);
   };
 
-  const buildPathVerge = (cx: number, cz: number) => {
-    // Elongated country footpath-edge bramble hedge wall with heavy cascading fruiting floricanes (9095, 9099.jpg!)
-    emitGrassyMound(cx, cz - 0.25, 3.85, 1.65, 0.52);
-    buildBrambleThicketMound(cx - 2.15, cz, 1.42, 1.18, 1.35, 18, 0.22, 0.65);
-    buildBrambleThicketMound(cx - 0.72, cz + 0.08, 1.48, 1.22, 1.52, 20, 0.26, 0.72);
-    buildBrambleThicketMound(cx + 0.78, cz - 0.06, 1.46, 1.20, 1.45, 20, 0.25, 0.68);
-    buildBrambleThicketMound(cx + 2.18, cz + 0.04, 1.38, 1.15, 1.28, 18, 0.20, 0.60);
-    emitUplandGrassStalks(cx, cz + 0.15, 3.85, 1.55, 58, false);
-  };
-
-  const buildScrambleMound = (cx: number, cz: number) => {
-    // Low wide creeping woodland-floor bramble carpet with looping hoop canes (9096, 9098.jpg!)
-    buildBrambleThicketMound(cx, cz, 2.55, 2.25, 1.05, 38, 0.04, 0.0);
-    buildBrambleThicketMound(cx - 1.15, cz + 0.65, 1.45, 1.35, 0.85, 16, 0.02, 0.0);
-    buildBrambleThicketMound(cx + 1.10, cz - 0.55, 1.42, 1.32, 0.92, 16, 0.02, 0.0);
-    emitUplandGrassStalks(cx, cz, 2.85, 2.45, 48, false);
-  };
-
-  if (view === 'hill') {
-    buildHillShoulder(0, 0);
-    centerX = 0; centerY = 0.95; centerZ = 0.10; radius = 3.55;
-    berryTarget = [0.75, 1.10, 1.25];
-    caneTarget = [-0.35, 1.45, 0.55];
+  if (view === 'mound') {
+    buildBrambleMound(0, 0);
+    centerX = 0; centerY = 0.82; centerZ = 0; radius = 3.0;
+    berryTarget = [0.75, 1.05, 1.02];
+    caneTarget = [-0.65, 0.65, 0.92];
   } else if (view === 'log') {
-    buildLogHugger(0, 0);
-    centerX = 0; centerY = 0.82; centerZ = 0; radius = 3.25;
-    berryTarget = [-0.45, 1.02, 0.95];
-    caneTarget = [0.55, 1.18, 0.45];
-  } else if (view === 'path') {
-    buildPathVerge(0, 0);
-    centerX = 0; centerY = 0.98; centerZ = 0.20; radius = 4.25;
-    berryTarget = [0.40, 1.15, 1.15];
-    caneTarget = [-1.15, 1.35, 0.72];
-  } else if (view === 'scramble') {
-    buildScrambleMound(0, 0);
-    centerX = 0; centerY = 0.68; centerZ = 0; radius = 3.35;
-    berryTarget = [0.80, 0.78, 1.05];
-    caneTarget = [-0.45, 1.05, 0.45];
+    buildLogDraper(0, 0);
+    centerX = 0; centerY = 0.88; centerZ = 0; radius = 3.4;
+    berryTarget = [0.45, 1.25, 0.78];
+    caneTarget = [-1.45, 0.62, 0.65];
+  } else if (view === 'shoulder') {
+    buildHillShoulder(0, 0);
+    centerX = 0; centerY = 1.08; centerZ = 0.15; radius = 3.4;
+    berryTarget = [0.55, 1.35, 0.85];
+    caneTarget = [-0.75, 0.85, 1.05];
+  } else if (view === 'verge') {
+    buildVergeTangle(0, 0);
+    centerX = 0; centerY = 0.85; centerZ = 0; radius = 4.1;
+    berryTarget = [0.55, 1.08, 0.88];
+    caneTarget = [-1.35, 0.68, 0.78];
   } else {
-    buildHillShoulder(-4.35, 2.35);
-    buildLogHugger(4.25, 2.25);
-    buildPathVerge(2.25, -3.55);
-    buildScrambleMound(-4.25, -3.35);
-    centerX = 0.0; centerY = 0.92; centerZ = -0.55; radius = 7.4;
-    berryTarget = [-3.60, 1.10, 3.60];
-    caneTarget = [4.65, 1.18, 2.75];
+    buildBrambleMound(-4.15, 2.25);
+    buildLogDraper(4.15, 2.15);
+    buildHillShoulder(-3.95, -3.15);
+    buildVergeTangle(2.35, -3.35);
+    centerX = 0.0; centerY = 0.92; centerZ = -0.55; radius = 7.2;
+    berryTarget = [-3.35, 1.05, 3.15];
+    caneTarget = [3.15, 0.85, 2.75];
   }
 
   // ===========================================================================
-  // 6. POPULATE SHINGLED COMPOUND PALMATE LEAVES, BLUSH BLOSSOMS & BLACKBERRIES!
+  // 6. POPULATE DENSE PALMATE FOLIAGE, BLUSH BLOSSOM PANICLES & MULTI-STAGE BERRIES!
   // ===========================================================================
   const aCount = Math.max(1, anchors.length);
-  const targetLeafPts = view === 'all' ? 235000 : (view === 'path' ? 148000 : 126000);
-  // Each palmate leaf emits ~9-11 pts (1 core + 3..5 leaflets * 2 pts)
-  const leavesPerAnchor = clamp(Math.round(targetLeafPts / (aCount * 9.5)), 2, 7);
+  const targetFoliagePts = view === 'all' ? 215000 : (view === 'verge' ? 148000 : 122000);
+  const clustersPerAnchor = clamp(Math.round(targetFoliagePts / (aCount * 9)), 2, 11);
   const golden = 2.39996323;
 
   for (let i = 0; i < anchors.length; i++) {
     const sh = anchors[i];
-    // High bare arching hoop-whip canes carry fewer leaves along their upper span so their thorny purple arches read crisply (9094.jpg!)
-    const nLeaves = sh.isHoopWhip ? Math.max(1, Math.floor(leavesPerAnchor * 0.45)) : leavesPerAnchor;
 
-    for (let f = 0; f < nLeaves; f++) {
-      const ang = f * golden + rng() * 0.7;
-      const distR = rRange(0.03, sh.isHoopWhip ? 0.14 : 0.30);
-      const liftY = (rng() - 0.42) * (sh.isHoopWhip ? 0.14 : 0.24);
+    for (let f = 0; f < clustersPerAnchor; f++) {
+      const ang = f * golden + rng() * 0.65;
+      const distR = rRange(0.03, sh.isWhipRunner ? 0.16 : 0.34);
+      const liftY = (rng() - 0.42) * (sh.isWhipRunner ? 0.16 : 0.28);
       const ox = sh.x + Math.cos(ang) * distR;
       const oy = Math.max(0.10, sh.y + liftY);
       const oz = sh.z + Math.sin(ang) * distR;
 
       const [cNx, cNy, cNz] = normalize3(
-        (ox - sh.moundCx) / Math.max(0.5, sh.moundRx),
-        (oy - sh.moundCy) / Math.max(0.5, sh.moundRy) + 0.45,
-        (oz - sh.moundCz) / Math.max(0.5, sh.moundRz)
+        (ox - sh.clumpCx) / Math.max(0.5, sh.clumpRadX),
+        (oy - sh.clumpCy) / Math.max(0.5, sh.clumpRadY) + 0.38,
+        (oz - sh.clumpCz) / Math.max(0.5, sh.clumpRadZ)
       );
       const crownDist = clamp(
-        Math.hypot((ox - sh.moundCx) / Math.max(0.6, sh.moundRx),
-                   (oy - sh.moundCy) / Math.max(0.5, sh.moundRy),
-                   (oz - sh.moundCz) / Math.max(0.6, sh.moundRz)),
+        Math.hypot((ox - sh.clumpCx) / Math.max(0.6, sh.clumpRadX),
+                   (oy - sh.clumpCy) / Math.max(0.5, sh.clumpRadY),
+                   (oz - sh.clumpCz) / Math.max(0.6, sh.clumpRadZ)),
         0, 1.0
       );
-      const heightShade = clamp(oy / 1.85, 0, 1);
-      const lightMix = clamp(0.12 + 0.46 * crownDist + 0.42 * heightShade, 0.08, 0.98);
-      const pSeed = clamp(lightMix * 0.45 + rng() * 0.55, 0, 1);
+      const heightShade = clamp(oy / 2.0, 0, 1);
+      const lightMix = clamp(0.10 + 0.46 * crownDist + 0.44 * heightShade, 0.08, 0.98);
+      const pSeed = clamp(lightMix * 0.42 + rng() * 0.58, 0, 1);
+      const leafRad = rRange(0.17, 0.28);
 
-      emitPalmateBrambleLeaf(ox, oy, oz, cNx, cNy, cNz, rRange(0.18, 0.28), sh.flex, lightMix, pSeed, rng());
+      emitBrambleLeafCluster(ox, oy, oz, cNx, cNy, cNz, leafRad, sh.flex, lightMix, pSeed, rng());
     }
 
-    // Delicate pale blush-pink / white 5-petal Summer blossom panicles on outer sunlit shoots (9102.jpg!)
-    if (sh.isOuter && !sh.isHoopWhip && rng() < 0.30) {
+    // Airy terminal 5-petal blush-white blackberry blossom panicles!
+    if ((sh.isFruitingTip || sh.isOuter) && rng() < (sh.isFruitingTip ? 0.55 : 0.20)) {
       const [cNx, cNy, cNz] = normalize3(
-        (sh.x - sh.moundCx) / Math.max(0.5, sh.moundRx),
-        (sh.y - sh.moundCy) / Math.max(0.5, sh.moundRy) + 0.55,
-        (sh.z - sh.moundCz) / Math.max(0.5, sh.moundRz)
+        (sh.x - sh.clumpCx) / Math.max(0.5, sh.clumpRadX),
+        (sh.y - sh.clumpCy) / Math.max(0.5, sh.clumpRadY) + 0.55,
+        (sh.z - sh.clumpCz) / Math.max(0.5, sh.clumpRadZ)
       );
-      emitBrambleBlossomPanicle(sh.x, sh.y + 0.05, sh.z, cNx, cNy, cNz, sh.flex, 0.78, rng());
+      emitBrambleBlossomPanicle(sh.x, sh.y, sh.z, cNx, cNy, cNz, sh.flex, 0.78, rng());
     }
 
-    // Glossy multi-stage ripening aggregate blackberry clusters (green + ruby-red + jet-black together, 9095, 9101.jpg!)
-    if (sh.isOuter && rng() < (sh.isHoopWhip ? 0.16 : 0.36)) {
+    // Simultaneous multi-stage blackberry drupelet clusters (green + ruby-red + glossy jet-black!)
+    if ((sh.isFruitingTip || sh.isOuter) && rng() < (sh.isFruitingTip ? 0.62 : 0.24)) {
       const [cNx, cNy, cNz] = normalize3(
-        (sh.x - sh.moundCx) / Math.max(0.5, sh.moundRx),
-        (sh.y - sh.moundCy) / Math.max(0.5, sh.moundRy) + 0.35,
-        (sh.z - sh.moundCz) / Math.max(0.5, sh.moundRz)
+        (sh.x - sh.clumpCx) / Math.max(0.5, sh.clumpRadX),
+        0.25,
+        (sh.z - sh.clumpCz) / Math.max(0.5, sh.clumpRadZ)
       );
-      emitBlackberryCluster(sh.x, sh.y, sh.z, cNx, cNy, cNz, sh.flex);
+      emitBlackberryPanicle(sh.x, sh.y, sh.z, cNx, cNy, cNz, sh.flex);
     }
   }
 
@@ -770,7 +846,7 @@ export function generateWildBramble(seed: number, view: BrambleView): GeneratedB
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Countryside Sky, Damp Woodland Ground & Pure 3D ASCII Bramble!
+// Shaders — Pixel-ASCII Countryside Sky, Meadow Floor & Pure 3D ASCII Wild Bramble!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -953,8 +1029,8 @@ void main() {
   float win = clamp(smoothstep(0.80, 0.93, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
   vec3 emeraldTurf = mix(vec3(0.055, 0.24, 0.045), vec3(0.18, 0.38, 0.07), n1 * 0.6 + fibers * 0.4);
-  vec3 autumnTurf  = mix(vec3(0.24, 0.17, 0.06), vec3(0.40, 0.25, 0.07), n2 * 0.6 + fibers * 0.4);
-  vec3 winterTurf  = mix(vec3(0.15, 0.16, 0.10), vec3(0.24, 0.20, 0.13), n1);
+  vec3 autumnTurf  = mix(vec3(0.24, 0.17, 0.06), vec3(0.42, 0.26, 0.07), n2 * 0.6 + fibers * 0.4);
+  vec3 winterTurf  = mix(vec3(0.16, 0.16, 0.10), vec3(0.26, 0.22, 0.14), n1);
 
   vec3 col = mix(emeraldTurf, autumnTurf, aut * 0.72);
   col = mix(col, winterTurf, win * 0.65);
@@ -977,14 +1053,14 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Wild Bramble (Blackberry Thickets) Shader ---
+// --- 100% Pure 3D ASCII Wild Bramble (Rubus fruticosus) Seasonal Shader ---
 const PURE_BRAMBLE_VS = `#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec4 aAttr; // x=kind(0=cane/prickle/log,1=leaf,2=blossom,3=blackberry), y=glyphId, z=size, w=flex
+layout(location = 3) in vec4 aAttr; // x=kind(0..5), y=glyphId, z=size, w=flex
 layout(location = 4) in vec2 aLife; // x=phenoSeed, y=variant
 
 uniform mat4 uViewProj;
@@ -1016,98 +1092,93 @@ void main() {
   float variant = aLife.y;
 
   vDiscard = 0.0;
-  vSatin = (kind < 0.5 || kind > 2.5) ? clamp(variant, 0.42, 0.88) : 0.52;
+  vSatin = (kind < 0.5 || kind > 2.5) ? clamp(variant, 0.38, 0.92) : 0.52;
   float sizeScale = 1.0;
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  // --- 1. AUTHENTIC RUBUS FRUTICOSUS SEMI-EVERGREEN & MULTI-STAGE BERRY PHENOLOGY ---
-  if (kind > 0.5) {
-    if (uBareMode > 0.5 && kind < 2.5) {
+  // --- 1. AUTHENTIC WILD BRAMBLE (RUBUS FRUTICOSUS) PHENOLOGY ---
+  if (kind > 0.5 && kind < 4.5) {
+    if (uBareMode > 0.5) {
       vDiscard = 1.0;
     }
 
-    if (kind > 2.5) {
-      // kind=3: Multi-stage ripening aggregate blackberries!
-      // Staggered per-berry pSeed creates simultaneous unripe green, vibrant ruby-red & glossy jet-black fruit (9101, 9095.jpg!)
-      float formStart = 0.34 + pSeed * 0.12;
-      float grow = smoothstep(formStart, formStart + 0.07, uSeason);
-      float drop = 1.0 - smoothstep(0.78 + pSeed * 0.08, 0.88 + pSeed * 0.08, uSeason);
+    if (kind > 3.5) {
+      // kind=4: Glossy Jet-Black Ripe Blackberries (mid-Summer -> late Autumn, 0.44..0.86)
+      float ripen = smoothstep(0.42 + pSeed * 0.07, 0.52 + pSeed * 0.07, uSeason);
+      float drop  = 1.0 - smoothstep(0.80 + pSeed * 0.06, 0.90 + pSeed * 0.05, uSeason);
+      sizeScale = ripen * drop;
+      if (sizeScale < 0.08) vDiscard = 1.0;
+    } else if (kind > 2.5) {
+      // kind=3: Unripe Pale-Green & Ruby-Crimson Ripening Blackberries (0.34..0.80)
+      float grow = smoothstep(0.32 + pSeed * 0.06, 0.42 + pSeed * 0.06, uSeason);
+      float drop = 1.0 - smoothstep(0.74 + pSeed * 0.06, 0.84 + pSeed * 0.05, uSeason);
       sizeScale = grow * drop;
-      float redStage   = smoothstep(formStart + 0.04, formStart + 0.12, uSeason);
-      float blackStage = smoothstep(formStart + 0.11, formStart + 0.21, uSeason);
-      vec3 greenBerry = vec3(0.24, 0.42, 0.11);
-      vec3 rubyBerry  = vec3(0.76, 0.09, 0.08);
-      vec3 blackBerry = aColor; // glossy jet-black plum
-      albedo = mix(greenBerry, rubyBerry, redStage);
-      albedo = mix(albedo, blackBerry, blackStage);
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind > 1.5) {
-      // kind=2: Delicate 5-petal blush-pink / white summer bramble flowers (0.20..0.54)
-      float bloom = smoothstep(0.18 + pSeed * 0.06, 0.25 + pSeed * 0.06, uSeason);
-      float fade  = 1.0 - smoothstep(0.45 + pSeed * 0.08, 0.55 + pSeed * 0.08, uSeason);
+      // kind=2: Airy Pale Blush-White 5-Petal Blackberry Blossoms (late Spring -> mid-Summer, 0.22..0.54!)
+      float bloom = smoothstep(0.20 + pSeed * 0.05, 0.28 + pSeed * 0.05, uSeason);
+      float fade  = 1.0 - smoothstep(0.46 + pSeed * 0.06, 0.56 + pSeed * 0.05, uSeason);
       sizeScale = bloom * fade;
       if (sizeScale < 0.06) vDiscard = 1.0;
     } else {
-      // kind=1: SEMI-EVERGREEN compound palmate bramble leaves (9098.jpg!)
-      // ~42% of tough leathery leaves persist right through Winter mottled wine-burgundy, plum & dark olive!
-      float isPersistent = step(0.58, variant);
-      float flush = mix(smoothstep(0.06 + pSeed * 0.05, 0.16 + pSeed * 0.05, uSeason), 1.0, isPersistent);
-      float fall  = mix(1.0 - smoothstep(0.78 + pSeed * 0.08, 0.90 + pSeed * 0.06, uSeason), 0.92, isPersistent);
-      sizeScale = flush * fall;
+      // kind=1: Semi-Evergreen Palmate Bramble Leaves!
+      // Full lush green Spring/Summer -> rich wine-crimson, burgundy & russet in Autumn ->
+      // ~38% tattered dark purple-olive leaves persist right through Winter (authentic wild Rubus!)
+      float winDrop = smoothstep(0.82 + pSeed * 0.06, 0.94, uSeason);
+      float sprFlush = smoothstep(0.06 + pSeed * 0.04, 0.16 + pSeed * 0.04, uSeason);
+      float persistMask = (pSeed > 0.62) ? 1.0 : 0.0;
+      float activeFrac = max(persistMask * 0.86, sprFlush * (1.0 - winDrop));
+      sizeScale = activeFrac;
+      if (sizeScale < 0.08) vDiscard = 1.0;
 
-      float springFresh = smoothstep(0.06, 0.16, uSeason) * (1.0 - smoothstep(0.24, 0.36, uSeason));
-      float autWine = smoothstep(0.56 + pSeed * 0.07, 0.74 + pSeed * 0.07, uSeason);
-      float winHold = clamp(smoothstep(0.80, 0.94, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-
-      albedo = mix(albedo, vec3(0.11, 0.34, 0.06), springFresh * 0.36);
-      // Signature mottled autumn/winter bramble palette: deep burgundy-wine, plum-purple & bronze-ochre (9098.jpg!)
-      vec3 wineCol = mix(vec3(0.36, 0.08, 0.14), vec3(0.52, 0.26, 0.06), fract(pSeed * 3.7));
-      albedo = mix(albedo, wineCol, clamp(autWine * (0.45 + 0.50 * fract(variant * 5.3)), 0.0, 0.88));
-      albedo = mix(albedo, vec3(0.18, 0.09, 0.13), winHold * 0.52);
-
-      if (sizeScale < 0.06) vDiscard = 1.0;
+      float youngSpring = smoothstep(0.08, 0.16, uSeason) * (1.0 - smoothstep(0.24, 0.36, uSeason));
+      float autBlend = smoothstep(0.60 + pSeed * 0.06, 0.76 + pSeed * 0.06, uSeason);
+      float winBlend = clamp(smoothstep(0.82, 0.94, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
+      albedo = mix(albedo, vec3(0.11, 0.32, 0.05), youngSpring * 0.34);
+      // Iconic bramble Autumn wine-crimson, deep burgundy & warm bronze-russet!
+      vec3 wineRed = mix(vec3(0.44, 0.08, 0.08), vec3(0.56, 0.26, 0.05), variant);
+      albedo = mix(albedo, wineRed, autBlend * 0.82);
+      albedo = mix(albedo, vec3(0.18, 0.12, 0.09), winBlend * 0.62);
     }
   }
 
-  // --- 2. SPRINGY WHIP-CANE BREEZE SWAY + RAIN WETNESS + SNOW BLANKET ---
+  // --- 2. WHIPPING ARCHING CANE SWAY + RAIN WETNESS + SNOW PILLOWS ---
   if (flex > 0.001) {
-    float phase = pos.x * 1.2 + pos.z * 1.0 + pos.y * 0.9;
-    float gust = sin(uTime * (1.8 + uWind * 2.5) + phase) * 0.65
-               + sin(uTime * (3.4 + uWind * 3.1) + phase * 1.7) * 0.35;
-    float sway = gust * (0.018 + uWind * 0.16) * flex;
+    float phase = pos.x * 1.1 + pos.z * 0.9 + pos.y * 0.8;
+    float gust = sin(uTime * (1.6 + uWind * 2.2) + phase) * 0.65
+               + sin(uTime * (3.1 + uWind * 2.8) + phase * 1.7) * 0.35;
+    float sway = gust * (0.020 + uWind * 0.16) * flex;
     pos.x += sway;
     pos.z += sway * 0.56;
     pos.y -= abs(sway) * 0.08;
   }
 
-  albedo *= mix(1.0, (kind < 0.5 ? 0.70 : 0.85), uWet * 0.52);
+  albedo *= mix(1.0, (kind < 0.5 ? 0.68 : 0.84), uWet * 0.52);
   vec3 N = normalize(aNormal);
-  float snowCoat = uSnow * smoothstep(0.28, 0.76, N.y);
+  float snowCoat = uSnow * smoothstep(0.26, 0.74, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.90);
 
-  // --- 3. VELVETY BRAMBLE LIGHTING + GLOSSY BLACKBERRY DRUPELET SPECULAR GLINTS! ---
+  // --- 3. RICH WOODLAND LIGHTING + GLOSSY BLACKBERRY DRUPELET SPECULAR ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.50) / 1.50, 0.0, 1.0);
   float isLeaf = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
   float isBlossom = (kind > 1.5 && kind < 2.5) ? 1.0 : 0.0;
-  float isBerry = (kind > 2.5) ? 1.0 : 0.0;
-
+  float isBerry = (kind > 2.5 && kind < 4.5) ? 1.0 : 0.0;
   float sss = (isLeaf + isBlossom) * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.6) * (0.18 + 0.22 * flex) + (1.0 - ndl) * 0.12) * max(L.y + 0.22, 0.0);
-  // Crisp wet specular glint on glossy blackberry drupelets (9101.jpg!)
-  float berrySpec = isBerry * pow(max(dot(N, H), 0.0), 26.0) * 0.95 * (1.0 - snowCoat);
+  float berrySpec = isBerry * pow(max(dot(N, H), 0.0), 28.0) * 0.65;
 
   vec3 leafHemi = mix(vec3(0.010, 0.026, 0.010), uSkyCol * 0.36 + vec3(0.03, 0.06, 0.02), N.y * 0.5 + 0.5) * 0.38;
-  vec3 blHemi   = mix(vec3(0.18, 0.18, 0.20), uSkyCol * 0.54 + vec3(0.22, 0.20, 0.20), N.y * 0.5 + 0.5) * 0.62;
-  vec3 barkHemi = mix(vec3(0.05, 0.045, 0.045), uSkyCol * 0.38 + vec3(0.08, 0.07, 0.07), N.y * 0.5 + 0.5) * 0.48;
-  vec3 hemi = mix(mix(leafHemi, blHemi, isBlossom), barkHemi, (kind < 0.5 || isBerry > 0.5) ? 0.80 : 0.0);
+  vec3 blossomHemi = mix(vec3(0.20, 0.20, 0.22), uSkyCol * 0.56 + vec3(0.24, 0.22, 0.22), N.y * 0.5 + 0.5) * 0.64;
+  vec3 barkHemi = mix(vec3(0.055, 0.05, 0.045), uSkyCol * 0.38 + vec3(0.08, 0.075, 0.07), N.y * 0.5 + 0.5) * 0.46;
+  vec3 hemi = mix(mix(leafHemi, blossomHemi, isBlossom), barkHemi, (kind < 0.5 || kind > 4.5) ? 0.78 : 0.0);
   vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.78 + wrapNdl * 0.24, isLeaf + isBlossom);
-  vec3 sssTint = mix(vec3(0.24, 0.48, 0.12), vec3(0.58, 0.52, 0.54), isBlossom);
-  vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol + vec3(0.95, 0.96, 1.0) * berrySpec * uSunCol;
+  vec3 sssTint = mix(vec3(0.24, 0.48, 0.12), vec3(0.58, 0.52, 0.52), isBlossom);
+  vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol + uSunCol * berrySpec;
 
   lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -1116,8 +1187,8 @@ void main() {
 
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
-  float dist = max(clip.w, 0.30);
-  float maxPx = (kind < 0.5 || kind > 2.5) ? 28.0 : 24.0;
+  float dist = max(clip.w, 0.35);
+  float maxPx = (kind < 0.5 || kind > 4.5) ? 34.0 : 26.0;
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 2.0, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1155,25 +1226,27 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind < 0.5 || vKind > 2.5) {
-      // Solid satin-aware opaque cells on grooved canes, crimson prickles, mossy log & glossy blackberries!
+      // Solid satin-aware cells for canes, prickles, fallen log, hill bank, velvet moss & glossy drupelet berries!
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.42) discard;
       float bgMult = mix(0.46, 0.84, vSatin);
-      float fgMult = mix(1.22, 1.12, vSatin);
+      float fgMult = mix(1.20, 1.12, vSatin);
       vec3 bgCell = vColor * bgMult;
       vec3 fgCell = min(vColor * fgMult + vec3(0.015), vec3(1.0));
       outColor = vec4(mix(bgCell, fgCell, smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind > 1.5) {
-      // Delicate blush-pink / white 5-petal bramble blossom floret
+      // Soft rounded pale blush-white blossom petal backing + crisp bright petal ink
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.36 && ink < 0.34) discard;
-      vec3 bgPetal = vColor * 0.78;
+      float r2 = dot(c, c);
+      if (r2 > 0.36 && ink < 0.34) discard;
+      vec3 bgPetal = vColor * 0.80;
       vec3 fgPetal = min(vColor * 1.14 + vec3(0.02), vec3(1.0));
       outColor = vec4(mix(bgPetal, fgPetal, smoothstep(0.24, 0.70, ink)), 1.0);
     } else {
-      // Dense shingled palmate bramble leaf: opaque center + crisp serrated ASCII rim!
+      // Dense palmate bramble leaf: opaque center + crisp ASCII-cutout serrated rim
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.22 && ink < 0.32) discard;
+      float r2 = dot(c, c);
+      if (r2 > 0.22 && ink < 0.32) discard;
       vec3 col = mix(vColor * 0.76, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.74, ink));
       outColor = vec4(col, 1.0);
     }
@@ -1384,10 +1457,10 @@ export class WildBrambleLab {
 
   private cloud: GeneratedBrambleCloud;
 
-  private orbitYaw = 0.36;
-  private orbitPitch = 0.20;
-  private orbitDist = 7.0;
-  private orbitTarget: [number, number, number] = [0, 0.95, 0.10];
+  private orbitYaw = 0.42;
+  private orbitPitch = 0.18;
+  private orbitDist = 6.4;
+  private orbitTarget: [number, number, number] = [0, 0.88, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1400,8 +1473,8 @@ export class WildBrambleLab {
 
   public state: BrambleLabState = {
     seed: 20261207,
-    view: 'hill',
-    seasonPhase: 0.54, // Start in peak Late Summer (mixed ruby-red & glossy jet-black blackberries + trailing blush blooms!)
+    view: 'log',
+    seasonPhase: 0.50, // Late Summer: simultaneous pale blossoms, ruby-red & glossy jet-black blackberries!
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1462,7 +1535,7 @@ export class WildBrambleLab {
 
   private initParticles(): void {
     const gl = this.gl;
-    const rng = createRng(91244);
+    const rng = createRng(99123);
     const data = new Float32Array(this.partCount * 4);
     for (let i = 0; i < this.partCount; i++) {
       const ang = rng() * Math.PI * 2;
@@ -1557,19 +1630,19 @@ export class WildBrambleLab {
     const r = this.cloud.radius;
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
-      this.orbitYaw = this.state.view === 'path' ? 0.52 : 0.36;
-      this.orbitPitch = 0.20;
-      this.orbitDist = r * 1.92;
+      this.orbitYaw = this.state.view === 'verge' ? 0.56 : 0.36;
+      this.orbitPitch = 0.18;
+      this.orbitDist = r * 1.95;
     } else if (preset === 'berries') {
       this.orbitTarget = [...this.cloud.berryTarget];
-      this.orbitYaw = 0.24;
+      this.orbitYaw = 0.25;
       this.orbitPitch = 0.12;
-      this.orbitDist = 1.85;
+      this.orbitDist = 1.95;
     } else if (preset === 'canes') {
       this.orbitTarget = [...this.cloud.caneTarget];
-      this.orbitYaw = -0.34;
+      this.orbitYaw = -0.35;
       this.orbitPitch = 0.08;
-      this.orbitDist = 1.95;
+      this.orbitDist = 2.05;
     } else {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.25;
@@ -1708,7 +1781,7 @@ export class WildBrambleLab {
     const sy = Math.sin(this.orbitYaw);
     const eye: [number, number, number] = [
       this.orbitTarget[0] + sy * cp * this.orbitDist,
-      Math.max(0.28, this.orbitTarget[1] + sp * this.orbitDist),
+      Math.max(0.30, this.orbitTarget[1] + sp * this.orbitDist),
       this.orbitTarget[2] + cy * cp * this.orbitDist,
     ];
 
@@ -1769,7 +1842,7 @@ export class WildBrambleLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. Meadow Ground Disc
+    // 2. Meadow Floor
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.groundProg);

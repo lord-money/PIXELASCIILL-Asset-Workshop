@@ -24,15 +24,15 @@ const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
   if (phase < 0.24) return 'SPRING';
-  if (phase < 0.44) return 'JUNE BLOOM';
-  if (phase < 0.65) return 'LATE SUMMER';
+  if (phase < 0.42) return 'BLOSSOM';
+  if (phase < 0.64) return 'HARVEST';
   if (phase < 0.86) return 'AUTUMN WINE';
   return 'WINTER';
 }
 
 const lab = new WildBrambleLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `BRAMBLE · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -40,7 +40,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as BrambleView) || 'hill';
+    const v = (btn.dataset.view as BrambleView) || 'log';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -62,7 +62,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.54');
+    const phase = parseFloat(btn.dataset.season || '0.50');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));

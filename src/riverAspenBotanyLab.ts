@@ -1,23 +1,22 @@
-// PIXELASCIILL Asset Workshop — Botanical Specimen Study #7: River Aspen (Populus tremula)
+// PIXELASCIILL Asset Workshop — Botanical Specimen Study #7: River Aspen (Populus tremula / tremuloides)
 // 100% Pure 3D ASCII Botanical Component Lab (following PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on specimens: 15-float (60-byte) stride Pure 3D ASCII point cloud,
 //     shared 16-glyph botanical atlas ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells at macro zoom.
-//   - Complete Populus tremula (River / Quaking Aspen) Botanical Specimens for visual approval:
-//       1. Smooth Pale Greenish-Grey Aspen Bark Log with Iconic Dark Charcoal Diamond Lenticels
-//          ("aspen eyes"), dark rough fissured lower base, subtle pale crustose lichen, full axial
-//          micro-jitter (zero scanlines), and closed pale creamy-white aspen end-grain wood caps.
-//       2. Quaking Aspen Leafy Twig bearing 6 alternating nearly circular (suborbicular) leaves
-//          with coarsely wavy-scalloped (crenate-sinuate) margins, long laterally flattened petioles
-//          causing authentic high-frequency leaf flutter, and 3D spiral phyllotaxis (Spring bronze-green
-//          -> Summer shimmering emerald -> Autumn luminous butter-gold -> Winter dry tan).
-//       3. Glossy Winter Aspen Twig with sharply pointed, appressed conical reddish-brown resinous
-//          winter buds & crescent leaf scars.
-//       4. Flowering Spring Aspen Catkin Shoot with 4 long, pendulous, shaggy silky-silver male
-//          catkins studded with crimson-burgundy anthers (axial micro-jitter -> zero ring banding)
-//          plus a densely sculpted hanging macro male catkin.
-//       5. Fruiting Female Aspen Seed Catkins packed with 3D pear-shaped greenish-tan 2-valved
-//          capsules bursting with cottony white aspen fluff + enlarged true 3D curved boat-valve
-//          open capsule releasing wispy arching silk filaments.
+//   - Complete River Aspen Botanical Specimens for visual approval before building the full tree:
+//       1. Chalky Pale Silvery-Cream / Greenish-White Aspen Bark Log with signature dark charcoal
+//          diamond-shaped "aspen eye" branch scars, dark furrowed basal bark, full axial micro-jitter
+//          (zero scanlines) & closed pale creamy-white aspen end-grain wood caps.
+//       2. Leafy Quaking Aspen Shoot with 6 alternating rounded/orbicular wavy-toothed leaves suspended
+//          on extra-long slender flattened petioles (with subtle quaking flutter & 3D spiral tilt;
+//          Spring bronze-lime -> Summer fresh green -> Autumn glowing golden-yellow -> Winter tan).
+//       3. Winter Aspen Shoot with glossy mahogany-brown sharp conical-pointed overlapping-scale buds
+//          curving slightly inward along the slender olive-brown stem + pale leaf scars.
+//       4. Flowering Spring Aspen Catkin Shoot bearing 3 long, plush, pendulous silvery-fuzzy catkins
+//          studded with crimson-red stamen anthers (axial micro-jitter -> zero stacked-disc rings) +
+//          an enlarged macro hanging aspen catkin.
+//       5. Fruiting Female Aspen Catkin with plump 3D green ovoid-beaked seed capsules bursting with
+//          silky white cottony fluff + an enlarged macro 2-valved recurved green capsule releasing
+//          its dark seed & arching silky white pappus plume!
 
 export type AspenSpecimenView = 'all' | 'bark' | 'leaf' | 'buds' | 'catkins' | 'seeds';
 export type AspenSeasonPreset = 'spring' | 'summer' | 'autumn' | 'winter';
@@ -34,7 +33,7 @@ export interface AspenBotanyState {
 //   loc0: aPos   (vec3) -> x, y, z
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind(0=bark/twig/bud/capsule, 1=quaking aspen leaf, 2=spring catkin, 3=cottony seed down),
+//   loc3: aAttr  (vec4) -> kind(0=bark/twig/bud/capsule, 1=quaking leaf, 2=spring catkin, 3=cotton plume),
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const ASPEN_ASCII_STRIDE = 15;
@@ -101,7 +100,7 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
   };
 
   // ===========================================================================
-  // Helper: Solid Continuous Stem / Flattened Quaking Petiole
+  // Helper: Solid Continuous Stem / Long Quaking Petiole
   // ===========================================================================
   const emitSolidStem = (
     ax: number, ay: number, az: number,
@@ -113,7 +112,7 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
     const dx = bx - ax, dy = by - ay, dz = bz - az;
     const len = Math.hypot(dx, dy, dz);
     if (len < 0.004) return;
-    const steps = Math.max(4, Math.ceil(len / 0.012));
+    const steps = Math.max(5, Math.ceil(len / 0.012));
     const [fx, fy, fz] = [dx / len, dy / len, dz / len];
     const { u, v } = tangentFrame(fx, fy, fz);
     for (let i = 0; i <= steps; i++) {
@@ -121,21 +120,21 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
       const cx = ax + dx * t, cy = ay + dy * t, cz = az + dz * t;
       const flex = mix(flexStart, flexEnd, t);
       if (radius < 0.014) {
-        pushPt(cx, cy, cz, u[0], u[1], u[2], r, g, b, kind, 7, Math.max(0.018, radius * 2.1), flex, pSeed, 0.80);
+        pushPt(cx, cy, cz, u[0], u[1], u[2], r, g, b, kind, 7, Math.max(0.018, radius * 2.1), flex, pSeed, 0.78);
       } else {
         for (let j = 0; j < 5; j++) {
           const ang = (j / 5) * Math.PI * 2 + i * 0.618;
           const nx = u[0] * Math.cos(ang) + v[0] * Math.sin(ang);
           const ny = u[1] * Math.cos(ang) + v[1] * Math.sin(ang);
           const nz = u[2] * Math.cos(ang) + v[2] * Math.sin(ang);
-          pushPt(cx + nx * radius, cy + ny * radius, cz + nz * radius, nx, ny, nz, r, g, b, kind, 3, Math.max(0.022, radius * 1.4), flex, pSeed, 0.80);
+          pushPt(cx + nx * radius, cy + ny * radius, cz + nz * radius, nx, ny, nz, r, g, b, kind, 3, Math.max(0.022, radius * 1.4), flex, pSeed, 0.78);
         }
       }
     }
   };
 
   // ===========================================================================
-  // Helper: Smooth Glossy Olive-Grey-Brown Aspen Twig (closed creamy-white end-cap!)
+  // Helper: Smooth Olive-Brown / Reddish-Tan Aspen Twig (closed pale-cream cap!)
   // ===========================================================================
   const emitAspenTwig = (
     pts: [number, number, number][],
@@ -174,12 +173,12 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
 
           const isLent = rng() < 0.04;
           const n = 0.92 + rng() * 0.14;
-          // Smooth glossy olive-grey-brown Populus tremula twig
-          const tr = isLent ? 0.68 : 0.44 * n;
-          const tg = isLent ? 0.64 : 0.42 * n;
-          const tb = isLent ? 0.52 : 0.32 * n;
+          // Smooth glossy olive-chestnut / warm reddish-tan aspen twig (8952, 8955, 8956.jpg!)
+          const tr = isLent ? 0.78 : 0.46 * n;
+          const tg = isLent ? 0.72 : 0.34 * n;
+          const tb = isLent ? 0.56 : 0.22 * n;
           const glyphId = isLent ? 10 : twigGlyphs[Math.floor(rng() * twigGlyphs.length)];
-          pushPt(cx + nx * rad, cy + ny * rad, cz + nz * rad, nx, ny, nz, tr, tg, tb, 0, glyphId, Math.max(0.022, rad * 1.22), flex, 0.5, 0.82);
+          pushPt(cx + nx * rad, cy + ny * rad, cz + nz * rad, nx, ny, nz, tr, tg, tb, 0, glyphId, Math.max(0.022, rad * 1.22), flex, 0.5, 0.80);
         }
       }
     }
@@ -190,9 +189,9 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
         const nPts = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.018));
         for (let jp = 0; jp < nPts; jp++) {
           const ang = (jp / nPts) * Math.PI * 2;
-          const shade = rr < rCap * 0.35 ? 0.92 : 0.84;
+          const shade = rr < rCap * 0.35 ? 0.90 : 0.80;
           pushPt(p[0] + Math.cos(ang) * rr, p[1], p[2] + Math.sin(ang) * rr,
-            0, dirY, 0, shade * 0.96, shade * 0.94, shade * 0.84, 0, 0, 0.025, flex, 0.5, 0.84);
+            0, dirY, 0, shade * 0.98, shade * 0.94, shade * 0.84, 0, 0, 0.025, flex, 0.5, 0.82);
         }
       }
     };
@@ -201,8 +200,9 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
   };
 
   // ===========================================================================
-  // Helper: Nearly Circular (Suborbicular) Coarsely Scalloped Quaking Aspen Leaf
-  //         with Iconic Long Flattened Petiole (Populus tremula!)
+  // Helper: Rounded Orbicular Wavy-Toothed River Aspen Leaf on Extra-Long Quaking Petiole!
+  //   (matching 8952, 8953, 8954, 8955, 8956.jpg — sub-circular coin-shaped blade,
+  //    coarsely scalloped wavy-dentate teeth, short point, extra-long slender petiole!)
   // ===========================================================================
   const emitAspenLeaf = (
     ox: number, oy: number, oz: number,
@@ -213,31 +213,35 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
     petioleLen: number,
     flex: number,
     pSeed: number,
-    showPaleBack = false
+    showSilveryBack = false
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const [rx, ry, rz] = normalize3(...cross3(faceDir[0], faceDir[1], faceDir[2], fx, fy, fz));
     const [ux, uy, uz] = normalize3(...cross3(fx, fy, fz, rx, ry, rz));
 
-    // Iconic LONG slender flattened petiole (nearly as long as the leaf blade!)
+    // Signature EXTRA-LONG slender gracefully curved quaking-aspen petiole!
+    const midX = ox + fx * (petioleLen * 0.52) + ux * 0.03;
+    const midY = oy + fy * (petioleLen * 0.52) + uy * 0.03;
+    const midZ = oz + fz * (petioleLen * 0.52) + uz * 0.03;
     const bx = ox + fx * petioleLen;
     const by = oy + fy * petioleLen;
     const bz = oz + fz * petioleLen;
-    emitSolidStem(ox, oy, oz, bx, by, bz, 0.009, 0.54, 0.56, 0.24, 1, flex * 0.4, flex * 0.8, pSeed);
+    emitSolidStem(ox, oy, oz, midX, midY, midZ, 0.009, 0.44, 0.54, 0.22, 1, flex * 0.35, flex * 0.60, pSeed);
+    emitSolidStem(midX, midY, midZ, bx, by, bz, 0.009, 0.46, 0.58, 0.24, 1, flex * 0.60, flex * 0.85, pSeed);
 
-    // Suborbicular (nearly round) blade with coarsely wavy-scalloped (crenate-sinuate) teeth!
+    // Sub-circular / orbicular aspen blade with broad slightly flattened base & wavy crenate-dentate teeth!
     const halfWidthAt = (t: number): number => {
       if (t <= 0 || t >= 1) return 0;
-      const env = Math.pow(Math.sin(Math.pow(t, 0.86) * Math.PI), 0.72);
-      let wave = 1.0;
+      // Wide rounded coin-like heart/circle peaking near t = 0.44 with crisp short apex tip
+      const env = Math.pow(Math.sin(Math.pow(t, 0.78) * Math.PI), 0.72);
+      let ser = 1.0;
       if (t > 0.14 && t < 0.94) {
-        // Bold rounded scalloped Populus tremula teeth (~7-8 lobes per side)
-        const ph = (t - 0.14) * 7.5;
+        const ph = (t - 0.14) * 9.5;
         const tooth = 0.5 + 0.5 * Math.sin(ph * Math.PI * 2);
         const mask = Math.sin(clamp((t - 0.14) / 0.80, 0, 1) * Math.PI);
-        wave = 0.86 + mask * 0.18 * tooth;
+        ser = 0.88 + mask * 0.15 * tooth;
       }
-      return length * widthRatio * 0.5 * env * wave;
+      return length * widthRatio * 0.5 * env * ser;
     };
 
     const step = 0.017;
@@ -250,19 +254,19 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
       const hw = halfWidthAt(t);
       if (hw < 0.004) continue;
       const nAcross = Math.max(1, Math.ceil(hw / step));
-      const archY = Math.sin(t * Math.PI) * length * 0.050 - t * t * length * 0.032;
+      const archY = Math.sin(t * Math.PI) * length * 0.052 - t * t * length * 0.036;
 
       for (let ic = -nAcross; ic <= nAcross; ic++) {
         const sFrac = ic / Math.max(1, nAcross);
         const absS = Math.abs(sFrac);
-        const jScale = absS > 0.86 ? 0.002 : 0.004;
+        const jScale = absS > 0.86 ? 0.002 : 0.0035;
         const lat = sFrac * hw + (rng() - 0.5) * jScale;
 
-        // 4-5 palmate-pinnate arcing aspen veins radiating from near the base
-        const veinCoord = (t - 0.04) * 5.2 - Math.pow(absS, 1.15) * 1.45;
+        // Palm-pinnate radiating aspen veins (2 strong basal lateral veins + 4 upper pairs!)
+        const veinCoord = (t - 0.02) * 5.2 - Math.pow(absS, 1.05) * 1.65;
         const veinFrac = veinCoord - Math.round(veinCoord);
-        const isMidrib = Math.abs(lat) < 0.012 && t < 0.93;
-        const isLatVein = (t > 0.08 && t < 0.88 && absS > 0.06 && absS < 0.92 && Math.abs(veinFrac) < 0.090);
+        const isMidrib = Math.abs(lat) < 0.012 && t < 0.94;
+        const isLatVein = (t > 0.06 && t < 0.90 && absS > 0.05 && absS < 0.92 && Math.abs(veinFrac) < 0.095);
         const isEdge = absS > 0.88;
         const cupY = absS * hw * 0.12 * Math.sin(t * Math.PI);
 
@@ -271,32 +275,32 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
         const pz = bz + fz * (t * length + (rng() - 0.5) * jScale) + rz * lat + uz * (archY + cupY);
 
         const [nx, ny, nz] = normalize3(
-          ux - rx * sFrac * 0.20 + fx * (t - 0.45) * 0.18,
-          uy - ry * sFrac * 0.20 + fy * (t - 0.45) * 0.18,
-          uz - rz * sFrac * 0.20 + fz * (t - 0.45) * 0.18
+          ux - rx * sFrac * 0.22 + fx * (t - 0.45) * 0.20,
+          uy - ry * sFrac * 0.22 + fy * (t - 0.45) * 0.20,
+          uz - rz * sFrac * 0.22 + fz * (t - 0.45) * 0.20
         );
 
         const shade = 0.72 + 0.30 * t + (rng() - 0.5) * 0.08;
         let lr: number, lg: number, lb: number;
-        if (showPaleBack) {
-          // Pale matte silvery-sage underside
-          lr = 0.28 * shade;
-          lg = 0.48 * shade;
-          lb = 0.26 * shade;
+        if (showSilveryBack) {
+          // Pale chalky silvery-mint underside (8955, 8956.jpg!)
+          lr = 0.44 * shade;
+          lg = 0.58 * shade;
+          lb = 0.42 * shade;
         } else {
-          // Bright fresh shimmering Populus tremula green
-          lr = 0.10 * shade;
+          // Fresh luminous emerald-green aspen upper face
+          lr = 0.12 * shade;
           lg = 0.42 * shade;
-          lb = 0.08 * shade;
+          lb = 0.10 * shade;
         }
 
         if (isMidrib || isLatVein) {
-          const vb = isMidrib ? 1.0 : 0.72;
-          lr = mix(lr, 0.62, vb * 0.70);
-          lg = mix(lg, 0.72, vb * 0.70);
-          lb = mix(lb, 0.30, vb * 0.70);
+          const vb = isMidrib ? 1.0 : 0.75;
+          lr = mix(lr, 0.58, vb * 0.72);
+          lg = mix(lg, 0.72, vb * 0.72);
+          lb = mix(lb, 0.32, vb * 0.72);
         } else if (isEdge) {
-          lr *= 0.88; lg *= 0.92; lb *= 0.88;
+          lr *= 0.86; lg *= 0.92; lb *= 0.86;
         }
 
         const glyphId = isMidrib
@@ -312,7 +316,7 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
   };
 
   // ===========================================================================
-  // Helper: Glossy Sharply-Pointed Conical Reddish-Brown Aspen Winter Bud!
+  // Helper: Glossy Conical-Pointed Mahogany-Brown Aspen Winter Bud (8953, 8955.jpg!)
   // ===========================================================================
   const emitAspenWinterBud = (
     ox: number, oy: number, oz: number,
@@ -322,24 +326,23 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
-    const steps = Math.max(14, Math.ceil(length / 0.012));
+    const steps = Math.max(14, Math.ceil(length / 0.011));
     for (let i = 0; i <= steps; i++) {
       const t = i / steps;
-      // Sleek sharp conical Populus bud curving slightly inward toward the twig
-      const env = t < 0.22 ? Math.pow(t / 0.22, 0.50) : Math.pow(Math.max(0.01, 1.0 - (t - 0.22) / 0.78), 1.20);
+      // Sleek sharp-pointed conical Populus bud with overlapping resinous scales
+      const env = t < 0.22 ? Math.pow(t / 0.22, 0.48) : Math.pow(Math.max(0.01, 1.0 - (t - 0.22) / 0.78), 1.18);
       const rad = maxRad * env;
-      const around = Math.max(8, Math.ceil((2 * Math.PI * rad) / 0.012));
+      const around = Math.max(8, Math.ceil((2 * Math.PI * rad) / 0.011));
       for (let j = 0; j < around; j++) {
         const ang = (j / around) * Math.PI * 2 + i * 0.618;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
-        // Glossy resinous chestnut-mahogany bud scales
-        const sheen = (j % 3 === 0) ? 1.15 : 0.94;
-        const r = mix(0.52, 0.34, t) * sheen;
-        const g = mix(0.24, 0.14, t) * sheen;
-        const b = mix(0.10, 0.06, t) * sheen;
+        const scaleEdge = ((i % 4 === 0) ? 0.82 : 1.05);
+        const r = mix(0.46, 0.30, t) * scaleEdge;
+        const g = mix(0.20, 0.11, t) * scaleEdge;
+        const b = mix(0.08, 0.05, t) * scaleEdge;
         pushPt(ox + fx * (t * length) + nx * rad, oy + fy * (t * length) + ny * rad, oz + fz * (t * length) + nz * rad,
           nx, ny, nz, r, g, b, 0, 3, 0.022, flex, 0.5, 0.86);
       }
@@ -347,8 +350,8 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
   };
 
   // ===========================================================================
-  // Helper: Shaggy Silky-Silver & Crimson-Anthered Spring Aspen Male Catkin!
-  //   (Full axial micro-jitter -> plush continuous furry catkin with zero ring banding!)
+  // Helper: Plush Pendulous Silvery-Fuzzy & Crimson-Anthered Spring Aspen Catkin!
+  //   (matching 8952, 8953, 8955.jpg — axial micro-jitter -> ZERO stacked-disc rings!)
   // ===========================================================================
   const emitAspenMaleCatkin = (
     ox: number, oy: number, oz: number,
@@ -364,42 +367,43 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
     for (let i = 0; i <= steps; i++) {
       const tBase = i / steps;
       const around = isMacro ? 20 : 14;
-
       for (let j = 0; j < around; j++) {
         const t = clamp(tBase + ((rng() - 0.5) * 0.85) / steps, 0.0, 1.0);
         const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.34);
-        const rCore = radius * 0.72 * env;
-        const rOuter = radius * 1.12 * env;
+        const rCore = radius * 0.66 * env;
+        const rFuzzy = radius * 1.08 * env;
         const curveSway = Math.sin(t * Math.PI) * length * 0.045;
         const cx = ox + fx * (t * length) + u[0] * curveSway;
         const cy = oy + fy * (t * length) + u[1] * curveSway;
         const cz = oz + fz * (t * length) + u[2] * curveSway;
 
-        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.20;
+        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.18;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
 
-        // Plush silvery-grey silky fur core
+        // Inner warm crimson-rose / purplish-red aspen stamens peeking through silky silver fur!
+        const isAnther = Math.sin(t * 36.0 + ang * 3.0) * Math.cos(t * 24.0 - ang * 4.0) > 0.34;
         pushPt(cx + nx * rCore, cy + ny * rCore, cz + nz * rCore,
-          nx, ny, nz, 0.76, 0.77, 0.78, 2, 4, isMacro ? 0.035 : 0.028, flex + t * 0.20, 0.3, 0.86);
+          nx, ny, nz,
+          isAnther ? 0.62 : 0.72,
+          isAnther ? 0.14 : 0.70,
+          isAnther ? 0.18 : 0.66,
+          2, isAnther ? 0 : 4, isMacro ? 0.035 : 0.028, flex + t * 0.22, 0.3, 0.86);
 
-        // Iconic Populus tremula dark crimson-burgundy anthers peeking through shaggy silvery-white hairs!
-        const antherPat = Math.sin(t * 38.0 + ang * 3.0) * Math.cos(t * 26.0 - ang * 4.0);
-        if (antherPat > 0.44) {
-          pushPt(cx + nx * rOuter, cy + ny * rOuter, cz + nz * rOuter,
-            nx, ny, nz, 0.64, 0.14, 0.22, 2, 0, isMacro ? 0.030 : 0.024, flex + t * 0.20, 0.35, 0.84);
-        } else if ((i + j) % 2 === 0) {
-          pushPt(cx + nx * (rOuter * 1.05), cy + ny * (rOuter * 1.05), cz + nz * (rOuter * 1.05),
-            nx, ny, nz, 0.90, 0.91, 0.93, 2, 8, isMacro ? 0.024 : 0.019, flex + t * 0.20, 0.35, 0.90);
+        // Long silky silvery-white hairy bract fringe enveloping the aspen catkin (8953 & 8955.jpg!)
+        if ((i + j) % 2 === 0) {
+          pushPt(cx + nx * rFuzzy, cy + ny * rFuzzy, cz + nz * rFuzzy,
+            nx, ny, nz, 0.88, 0.89, 0.91, 2, 8, isMacro ? 0.028 : 0.022, flex + t * 0.24, 0.35, 0.90);
         }
       }
     }
   };
 
   // ===========================================================================
-  // Helper: Fruiting Aspen Seed Catkin (Dense 3D Pear-Shaped Capsules + Billowing Cotton Down!)
+  // Helper: Fruiting Female Aspen Catkin with Plump 3D Green Beaked Capsules & Cotton Down!
+  //   (matching 8952 center & 8953 right!)
   // ===========================================================================
   const emitAspenSeedCatkin = (
     ox: number, oy: number, oz: number,
@@ -409,7 +413,7 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
-    emitSolidStem(ox, oy, oz, ox + fx * length, oy + fy * length, oz + fz * length, 0.014, 0.42, 0.48, 0.22, 0, flex * 0.5, flex, 0.5);
+    emitSolidStem(ox, oy, oz, ox + fx * length, oy + fy * length, oz + fz * length, 0.015, 0.38, 0.50, 0.20, 0, flex * 0.5, flex, 0.5);
 
     const nCapsules = 30;
     for (let i = 0; i < nCapsules; i++) {
@@ -422,40 +426,53 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
         (u[2] * ca + v[2] * sa) * 0.72 + fz * 0.68
       );
       const { u: cu, v: cv } = tangentFrame(cdx, cdy, cdz);
-      const bx = ox + fx * (t * length), by = oy + fy * (t * length), bz = oz + fz * (t * length);
+      const bx = ox + fx * (t * length);
+      const by = oy + fy * (t * length);
+      const bz = oz + fz * (t * length);
       const capLen = radius * 1.15;
 
+      // Plump 3D pear-shaped green Populus seed capsule
       for (let s = 1; s <= 5; s++) {
         const st = s / 5;
-        const cRad = Math.sin(Math.pow(st, 0.75) * Math.PI) * 0.036;
-        const px = bx + cdx * (st * capLen), py = by + cdy * (st * capLen), pz = bz + cdz * (st * capLen);
+        const cRad = Math.sin(Math.pow(st, 0.72) * Math.PI) * 0.036;
+        const px = bx + cdx * (st * capLen);
+        const py = by + cdy * (st * capLen);
+        const pz = bz + cdz * (st * capLen);
         for (let j = 0; j < 5; j++) {
           const a = (j / 5) * Math.PI * 2 + s;
           const rnx = cu[0] * Math.cos(a) + cv[0] * Math.sin(a);
           const rny = cu[1] * Math.cos(a) + cv[1] * Math.sin(a);
           const rnz = cu[2] * Math.cos(a) + cv[2] * Math.sin(a);
           pushPt(px + rnx * cRad, py + rny * cRad, pz + rnz * cRad,
-            rnx, rny, rnz, mix(0.42, 0.58, st), mix(0.54, 0.44, st), mix(0.20, 0.16, st),
+            rnx, rny, rnz,
+            mix(0.32, 0.46, st), mix(0.54, 0.60, st), mix(0.16, 0.22, st),
             0, s === 5 ? 15 : 3, 0.025, flex, 0.5, 0.80);
         }
       }
 
+      // Soft billowing silky white aspen cotton nested inside mature split capsules!
       if (i % 3 === 0) {
-        const tipX = bx + cdx * (capLen * 0.96), tipY = by + cdy * (capLen * 0.96), tipZ = bz + cdz * (capLen * 0.96);
+        const tipX = bx + cdx * (capLen * 0.96);
+        const tipY = by + cdy * (capLen * 0.96);
+        const tipZ = bz + cdz * (capLen * 0.96);
         for (let f = 0; f < 9; f++) {
           const phi = Math.acos(1.0 - 2.0 * ((f + 0.5) / 9));
           const th = f * 2.39996;
           const fR = 0.045 * (0.5 + 0.5 * rng());
-          pushPt(tipX + Math.sin(phi) * Math.cos(th) * fR, tipY + Math.cos(phi) * fR, tipZ + Math.sin(phi) * Math.sin(th) * fR,
-            cdx, cdy + 0.3, cdz, 0.96, 0.97, 0.99, 3, 8, 0.024, flex + 0.08, 0.6, 0.88);
+          pushPt(
+            tipX + Math.sin(phi) * Math.cos(th) * fR,
+            tipY + Math.cos(phi) * fR,
+            tipZ + Math.sin(phi) * Math.sin(th) * fR,
+            cdx, cdy + 0.3, cdz, 0.95, 0.96, 0.98, 3, 8, 0.024, flex + 0.08, 0.6, 0.88
+          );
         }
       }
     }
   };
 
   // ===========================================================================
-  // SPECIMEN 1: Smooth Pale Greenish-Grey River Aspen Bark Log
-  //             with Iconic Dark Charcoal Diamond Lenticels ("Aspen Eyes")!
+  // SPECIMEN 1: Chalky Silvery-Cream / Greenish-White River Aspen Bark Log
+  //             with Signature Dark Charcoal "Aspen Eyes" & Basal Furrows (8958.jpg!)
   // Positioned at [-3.65, 0.0, 0.0]
   // ===========================================================================
   {
@@ -475,26 +492,26 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
         for (let jp = 0; jp < nPts; jp++) {
           const ang = (jp / nPts) * Math.PI * 2 + ir * 0.3;
           const ringBand = Math.sin(rr * 38.0 + Math.sin(ang * 3.0) * 0.4) * 0.5 + 0.5;
-          const shade = (0.84 + 0.14 * ringBand);
+          const shade = (0.82 + 0.14 * ringBand) * (rr < radius * 0.35 ? 0.94 : 1.0);
           pushPt(bx + Math.cos(ang) * rr, capY, Math.sin(ang) * rr,
-            0.0, capNy, 0.0, shade * 0.96, shade * 0.93, shade * 0.80,
+            0.0, capNy, 0.0, shade * 0.96, shade * 0.92, shade * 0.80,
             0, ringBand > 0.5 ? 4 : 3, 0.052, 0.0, 0.5, 0.84);
         }
       }
     }
 
-    // Pre-generate Iconic Dark Charcoal Diamond Lenticels ("Aspen Eyes") scattered around the pale greenish-grey bark!
-    const diamondEyes: { y: number; ang: number; halfY: number; halfA: number }[] = [];
-    for (let e = 0; e < 38; e++) {
-      diamondEyes.push({
-        y: by0 + 0.70 + rng() * (height - 0.95),
+    // Pre-generate iconic dark charcoal diamond/almond-shaped "aspen eye" branch scars!
+    const eyeScars: { y: number; ang: number; radY: number; radA: number }[] = [];
+    for (let e = 0; e < 18; e++) {
+      eyeScars.push({
+        y: by0 + 0.95 + rng() * (height - 1.25),
         ang: rng() * Math.PI * 2,
-        halfY: 0.045 + rng() * 0.045,
-        halfA: 0.10 + rng() * 0.11,
+        radY: 0.075 + rng() * 0.095,
+        radA: 0.18 + rng() * 0.24,
       });
     }
 
-    // 1B. Smooth Pale Olive-Greenish-Grey Aspen Bark + Dark Fissured Lower Base + Diamond Lenticels!
+    // 1B. Smooth Chalky Greenish-White / Silvery-Cream Aspen Bark + Dark Eyes + Basal Furrows!
     for (let iy = 0; iy <= nY; iy++) {
       const yBase = by0 + (iy / nY) * height;
       const ringPhase = iy * 0.6180339887 * Math.PI * 2;
@@ -504,52 +521,51 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
         const y = clamp(yBase + (rng() - 0.5) * stepY * 0.90, by0, by0 + height);
         const ca = Math.cos(ang), sa = Math.sin(ang);
 
-        // Rough dark-fissured lower base transitioning smoothly into pale greenish-grey satin aspen bark!
-        const baseRoughT = clamp((by0 + 0.85 - y) / 0.85, 0, 1);
-        const baseCrack = Math.abs(Math.sin(ang * 8.0 + Math.sin(y * 3.0) * 0.6));
+        // Dark furrowed corky bark rising from the lower base (classic mature aspen trait, 8958.jpg!)
+        const baseT = clamp(1.0 - (y - by0) / 1.15, 0, 1);
+        const furrow = Math.abs(Math.sin(ang * 9.0 + Math.sin(y * 2.5) * 0.6));
+        const isBaseFurrow = baseT > 0.18 && furrow < baseT * 0.72;
 
-        let eyeStrength = 0.0;
-        for (let e = 0; e < diamondEyes.length; e++) {
-          const de = diamondEyes[e];
-          const dy = Math.abs(y - de.y) / de.halfY;
-          if (dy > 1.2) continue;
-          let da = Math.abs(ang - de.ang);
+        // Dark charcoal almond-shaped "aspen eye" knot scars + fine horizontal grey lenticel dashes
+        let isEyeScar = false;
+        for (let e = 0; e < eyeScars.length; e++) {
+          const es = eyeScars[e];
+          const dy = (y - es.y) / es.radY;
+          if (Math.abs(dy) > 1.2) continue;
+          let da = Math.abs(ang - es.ang);
           if (da > Math.PI) da = Math.PI * 2 - da;
-          const dx = da / de.halfA;
-          // Crisp diamond-shaped lenticel (|dx| + |dy| < 1)!
-          const dVal = dx + dy;
-          if (dVal < 1.0) {
-            eyeStrength = Math.max(eyeStrength, clamp((1.0 - dVal) * 2.2, 0, 1));
-          }
+          const dx = da / es.radA;
+          // Almond/eye silhouette: pointed horizontal corners, curved arch!
+          if (Math.abs(dy) + 0.75 * dx * dx < 0.86) { isEyeScar = true; break; }
         }
+        const isFineLent = !isEyeScar && !isBaseFurrow && Math.abs(Math.sin(y * 14.0 + Math.sin(ang * 4.0) * 0.8)) > 0.965 && Math.sin(ang * 6.0 + y * 3.0) > 0.25;
 
-        const n = 0.94 + rng() * 0.12;
-        const oliveMottle = 0.5 + 0.5 * Math.sin(y * 1.8 + ang * 2.0) * Math.cos(y * 2.7 - ang * 3.0);
-        // Pale greenish-grey / dusty olive-cream Populus tremula bark
-        let r = mix(0.56, 0.68, oliveMottle) * n;
-        let g = mix(0.60, 0.72, oliveMottle) * n;
-        let b = mix(0.50, 0.60, oliveMottle) * n;
+        const n = 0.95 + rng() * 0.10;
         let localR = radius;
-        let glyphId = 4;
-        let satinFlag = 0.84;
+        let r: number, g: number, b: number, glyphId: number, satinFlag = 0.86;
 
-        if (eyeStrength > 0.1) {
-          // Dark charcoal diamond lenticel scar!
-          r = mix(r, 0.10, eyeStrength);
-          g = mix(g, 0.095, eyeStrength);
-          b = mix(b, 0.09, eyeStrength);
-          localR = radius * (1.0 + 0.010 * eyeStrength);
-          glyphId = 3;
-          satinFlag = mix(satinFlag, 0.45, eyeStrength);
-        }
-        if (baseRoughT > 0.01) {
-          const fAmt = baseRoughT * (1.0 - smoothstepLike(0.20, 0.75, baseCrack));
-          r = mix(r, 0.14, fAmt * 0.85);
-          g = mix(g, 0.13, fAmt * 0.85);
-          b = mix(b, 0.12, fAmt * 0.85);
-          localR = radius * (1.0 - 0.025 * fAmt);
-          if (fAmt > 0.4) glyphId = 7;
-          satinFlag = mix(satinFlag, 0.42, fAmt);
+        if (isBaseFurrow) {
+          localR = radius * (0.965 + 0.03 * furrow);
+          r = 0.14 * n; g = 0.13 * n; b = 0.11 * n;
+          glyphId = 7;
+          satinFlag = 0.44;
+        } else if (isEyeScar) {
+          localR = radius * 1.010;
+          r = 0.11 * n; g = 0.10 * n; b = 0.09 * n;
+          glyphId = 1;
+          satinFlag = 0.48;
+        } else if (isFineLent) {
+          r = 0.42 * n; g = 0.44 * n; b = 0.40 * n;
+          glyphId = 10;
+          satinFlag = 0.72;
+        } else {
+          // Chalky smooth greenish-cream / pale silvery-white aspen bark!
+          const greenWash = 0.5 + 0.5 * Math.sin(y * 1.5 + ang * 2.0);
+          r = mix(0.74, 0.84, greenWash) * n;
+          g = mix(0.79, 0.86, greenWash) * n;
+          b = mix(0.70, 0.79, greenWash) * n;
+          glyphId = rng() < 0.5 ? 4 : 3;
+          satinFlag = 0.88;
         }
 
         pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.062, 0.0, 0.5, satinFlag);
@@ -558,9 +574,8 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
   }
 
   // ===========================================================================
-  // SPECIMEN 2: Quaking Aspen Leafy Twig (6 Nearly Circular Scalloped Leaves
-  //             on Long Flattened Petioles with 3D Spiral Phyllotaxis!)
-  // Positioned at center-left [-0.55, 0.18, 0.0]
+  // SPECIMEN 2: Leafy Quaking Aspen Shoot (6 Alternating Orbicular Leaves on Long Petioles!)
+  // Positioned at center-left [-0.55, 0.18, 0.0] (matching 8953, 8955, 8956.jpg!)
   // ===========================================================================
   {
     const twigPts: [number, number, number][] = [
@@ -573,18 +588,18 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
     emitAspenTwig(twigPts, 0.044, 0.024, 0.04, 0.22, true, false);
     emitAspenWinterBud(-0.24, 1.30, 0.02, 0.24, 0.96, 0.08, 0.24, 0.052, 0.22);
 
-    // 6 Alternating Suborbicular Scalloped Aspen Leaves on Long Slender Flattened Petioles!
-    emitAspenLeaf(-0.82, -0.72,  0.02, -0.78,  0.42,  0.30, [-0.24, 0.20, 0.95], 0.76, 1.00, 0.44, 0.36, 0.16, false);
-    emitAspenLeaf(-0.68, -0.34,  0.04,  0.80, -0.14, -0.28, [ 0.26, 0.22, 0.94], 0.80, 1.02, 0.48, 0.40, 0.30, false);
-    emitAspenLeaf(-0.58,  0.00,  0.06, -0.80,  0.36, -0.26, [-0.26, 0.18, 0.95], 0.82, 1.02, 0.48, 0.44, 0.44, true);
-    emitAspenLeaf(-0.46,  0.42,  0.06,  0.78,  0.34,  0.28, [ 0.24, 0.20, 0.95], 0.78, 1.00, 0.44, 0.48, 0.58, false);
-    emitAspenLeaf(-0.34,  0.84,  0.04, -0.60,  0.72,  0.24, [-0.20, 0.18, 0.96], 0.72, 0.98, 0.40, 0.52, 0.72, false);
-    emitAspenLeaf(-0.24,  1.30,  0.02,  0.24,  0.94, -0.16, [ 0.12, 0.16, 0.98], 0.68, 0.96, 0.36, 0.56, 0.84, false);
+    // 6 Rounded Coin-Like Quaking Aspen Leaves suspended on extra-long slender petioles with 3D spiral tilt!
+    emitAspenLeaf(-0.82, -0.72, 0.02, -0.78,  0.42,  0.30, [-0.24, 0.20, 0.95], 0.82, 0.94, 0.44, 0.28, 0.16, false);
+    emitAspenLeaf(-0.68, -0.34, 0.04,  0.80, -0.10, -0.28, [ 0.26, 0.22, 0.94], 0.88, 0.96, 0.48, 0.34, 0.30, false);
+    emitAspenLeaf(-0.58,  0.00, 0.06, -0.80,  0.36, -0.26, [-0.26, 0.18, 0.95], 0.90, 0.96, 0.50, 0.38, 0.44, true);
+    emitAspenLeaf(-0.46,  0.42, 0.06,  0.78,  0.34,  0.28, [ 0.24, 0.20, 0.95], 0.86, 0.94, 0.46, 0.42, 0.58, false);
+    emitAspenLeaf(-0.34,  0.84, 0.04, -0.60,  0.72,  0.24, [-0.20, 0.18, 0.96], 0.80, 0.92, 0.42, 0.46, 0.72, false);
+    emitAspenLeaf(-0.24,  1.30, 0.02,  0.24,  0.94, -0.16, [ 0.12, 0.16, 0.98], 0.76, 0.92, 0.36, 0.50, 0.84, false);
   }
 
   // ===========================================================================
-  // SPECIMEN 3: Glossy Winter Aspen Shoot with Sharply-Pointed Conical Resinous Buds!
-  // Positioned at [1.55, 0.18, 0.10]
+  // SPECIMEN 3: Winter Aspen Twig with Glossy Sharp Conical-Pointed Mahogany Buds!
+  // Positioned at [1.55, 0.18, 0.10] (matching 8952 top-right, 8953 right, 8955!)
   // ===========================================================================
   {
     const budTwigPts: [number, number, number][] = [
@@ -592,71 +607,71 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
       [1.54, -0.86, 0.08],
       [1.50,  0.02, 0.10],
       [1.56,  0.88, 0.08],
-      [1.52,  1.72, 0.06],
+      [1.52,  1.66, 0.06],
     ];
     emitAspenTwig(budTwigPts, 0.052, 0.028, 0.02, 0.16, true, false);
 
-    // Alternating sharply-pointed conical glossy resinous chestnut winter buds hugged close to stem!
+    // Alternating sharp conical-pointed mahogany winter buds hugging slightly inward + larger terminal bud!
     const nodes: [number, number, number, number][] = [
       [1.53, -1.04, 0.08,  1],
-      [1.51, -0.34, 0.09, -1],
-      [1.52,  0.34, 0.10,  1],
+      [1.51, -0.36, 0.09, -1],
+      [1.52,  0.34, 0.09,  1],
       [1.55,  1.02, 0.08, -1],
     ];
     for (let bi = 0; bi < nodes.length; bi++) {
       const [bx, by, bz, side] = nodes[bi];
-      emitAspenWinterBud(bx + side * 0.026, by, bz + 0.01, side * 0.28, 0.95, 0.08, 0.36, 0.066, 0.06 + bi * 0.03);
+      emitAspenWinterBud(bx + side * 0.025, by, bz + 0.01, side * 0.30, 0.94, 0.08, 0.36, 0.068, 0.06 + bi * 0.03);
       for (let sc = -1; sc <= 1; sc++) {
         pushPt(bx + side * 0.042, by - 0.03 + Math.abs(sc) * 0.01, bz + 0.02 + sc * 0.018,
-          side, -0.2, 0.5, 0.76, 0.72, 0.58, 0, 14, 0.023, 0.05, 0.5, 0.78);
+          side, -0.2, 0.5, 0.78, 0.72, 0.58, 0, 14, 0.024, 0.05, 0.5, 0.78);
       }
     }
-    emitAspenWinterBud(1.52, 1.72, 0.06, -0.02, 1.00, 0.05, 0.40, 0.070, 0.16);
+    emitAspenWinterBud(1.52, 1.66, 0.06, -0.02, 1.00, 0.05, 0.42, 0.078, 0.16);
   }
 
   // ===========================================================================
-  // SPECIMEN 4: Flowering Spring Aspen Catkins (4 Pendulous Shaggy Silky-Silver
-  //             & Crimson-Anthered Male Catkins + Enlarged Hanging Macro Catkin!)
-  // Positioned at [3.55, 1.05, 0.12]
+  // SPECIMEN 4: Flowering Spring Aspen Catkin Shoot (3 Plush Silvery-Fuzzy &
+  //             Crimson-Anthered Hanging Catkins + Enlarged Macro Hanging Catkin!)
+  // Positioned at [3.55, 1.05, 0.12] (matching 8952, 8953, 8955.jpg!)
   // ===========================================================================
   {
-    const fx = 3.36, fy = 1.62, fz = 0.12;
-    emitAspenTwig([[fx - 0.42, fy - 0.24, fz - 0.04], [fx - 0.08, fy + 0.06, fz], [fx + 0.34, fy - 0.02, fz + 0.04]], 0.044, 0.028, 0.04, 0.14, true, true);
+    const fx = 3.34, fy = 1.66, fz = 0.12;
+    emitAspenTwig([[fx - 0.44, fy - 0.24, fz - 0.04], [fx - 0.06, fy + 0.06, fz], [fx + 0.34, fy - 0.02, fz + 0.04]], 0.044, 0.028, 0.04, 0.14, true, true);
 
     const catkins: { x: number; y: number; z: number; dx: number; len: number }[] = [
-      { x: fx - 0.06, y: fy + 0.04, z: fz + 0.04, dx: -0.06, len: 1.18 },
+      { x: fx - 0.14, y: fy + 0.02, z: fz + 0.06, dx: -0.06, len: 1.18 },
       { x: fx + 0.10, y: fy + 0.04, z: fz + 0.14, dx:  0.02, len: 1.28 },
-      { x: fx + 0.24, y: fy + 0.01, z: fz - 0.04, dx:  0.06, len: 1.12 },
-      { x: fx + 0.34, y: fy - 0.02, z: fz + 0.06, dx:  0.08, len: 1.04 },
+      { x: fx + 0.32, y: fy - 0.01, z: fz + 0.02, dx:  0.07, len: 1.14 },
     ];
     for (const c of catkins) {
-      emitAspenMaleCatkin(c.x, c.y, c.z, c.dx, -0.99, 0.05, c.len, 0.105, 0.14, false);
+      emitAspenMaleCatkin(c.x, c.y, c.z, c.dx, -0.99, 0.05, c.len, 0.110, 0.14, false);
     }
 
-    // Enlarged Macro Shaggy Silky-Silver & Crimson-Anthered Aspen Catkin
-    emitSolidStem(4.52, 1.72, 0.22, 4.52, 1.56, 0.22, 0.014, 0.44, 0.42, 0.32, 0, 0.08, 0.12, 0.5);
-    emitAspenMaleCatkin(4.52, 1.56, 0.22, 0.03, -0.99, 0.05, 1.32, 0.160, 0.14, true);
+    // Enlarged Macro Single Silvery-Fuzzy Crimson-Anthered Aspen Catkin!
+    emitSolidStem(4.42, 1.74, 0.20, 4.42, 1.56, 0.20, 0.015, 0.44, 0.32, 0.20, 0, 0.08, 0.12, 0.5);
+    emitAspenMaleCatkin(4.42, 1.56, 0.20, 0.03, -0.99, 0.05, 1.30, 0.165, 0.14, true);
   }
 
   // ===========================================================================
-  // SPECIMEN 5: Fruiting Female Aspen Seed Catkins + Macro True 3D Boat-Valve Open Capsule!
-  // Positioned at [3.55, -1.20, 0.18]
+  // SPECIMEN 5: Fruiting Female Aspen Catkin with Plump 3D Green Beaked Capsules
+  //             + Macro Open 2-Valved Recurved Green Capsule & Silky White Cotton Plume!
+  // Positioned at [3.55, -1.18, 0.18] (matching 8952 bottom-right & 8953 bottom-right!)
   // ===========================================================================
   {
-    const sx = 3.36, sy = -1.25, sz = 0.18;
-    emitAspenTwig([[sx - 0.42, sy + 0.45, sz - 0.04], [sx, sy + 0.18, sz]], 0.042, 0.028, 0.04, 0.14, true, true);
+    const sx = 3.36, sy = -1.24, sz = 0.18;
+    emitAspenTwig([[sx - 0.44, sy + 0.48, sz - 0.04], [sx, sy + 0.20, sz]], 0.042, 0.026, 0.04, 0.14, true, true);
 
-    emitAspenSeedCatkin(sx, sy + 0.16, sz, 0.46, -0.86, 0.24, 0.96, 0.15, 0.24);
-    emitAspenSeedCatkin(sx - 0.14, sy + 0.26, sz, -0.34, -0.92, 0.24, 0.84, 0.14, 0.28);
+    emitAspenSeedCatkin(sx, sy + 0.18, sz, 0.42, -0.86, 0.22, 0.96, 0.15, 0.24);
+    emitAspenSeedCatkin(sx - 0.16, sy + 0.28, sz, -0.34, -0.90, 0.22, 0.84, 0.14, 0.28);
 
-    // Enlarged Macro True 3D Boat-Valve Open Aspen Seed Capsule releasing Wispy Cotton Plume!
-    const mx = 4.44, my = -1.48, mz = 0.24;
-    emitSolidStem(mx, my - 0.26, mz, mx, my + 0.02, mz, 0.015, 0.44, 0.48, 0.22, 0, 0.06, 0.10, 0.5);
+    // Enlarged Macro Open 2-Valved Recurved Green Aspen Seed Capsule + Silky White Plume (8952 bottom-right!)
+    const mx = 4.38, my = -1.48, mz = 0.24;
+    emitSolidStem(mx, my - 0.26, mz, mx, my + 0.02, mz, 0.015, 0.36, 0.48, 0.18, 0, 0.06, 0.10, 0.5);
     for (const side of [-1, 1]) {
       for (let i = 0; i <= 16; i++) {
         const t = i / 16;
         const flareX = 0.03 + Math.pow(t, 1.35) * 0.26;
-        const vy = my + t * 0.40 - Math.pow(t, 3.0) * 0.06;
+        const vy = my + t * 0.38 - Math.pow(t, 2.8) * 0.09;
         const halfAng = Math.sin(clamp(t, 0.05, 0.96) * Math.PI) * 1.05;
         const nArc = 9;
         for (let k = -nArc; k <= nArc; k++) {
@@ -667,16 +682,17 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
           const vz = mz + Math.sin(phi) * boatR;
           const [nx, ny, nz] = normalize3(side * Math.cos(phi), 0.25, Math.sin(phi));
           pushPt(vx, vy, vz, nx, ny, nz,
-            mix(0.44, 0.60, t), mix(0.52, 0.44, t), mix(0.20, 0.16, t), 0, 3, 0.026, 0.10, 0.5, 0.84);
+            mix(0.24, 0.44, t), mix(0.46, 0.58, t), mix(0.14, 0.20, t), 0, 3, 0.026, 0.10, 0.5, 0.84);
         }
       }
     }
+    // Glossy dark chestnut aspen seed + billowing silky cotton halo & 18 arching wisps!
     for (let si = 0; si < 12; si++) {
       const phi = Math.acos(1.0 - 2.0 * ((si + 0.5) / 12));
       const th = si * 2.39996;
-      pushPt(mx + Math.sin(phi) * Math.cos(th) * 0.045, my + 0.18 + Math.cos(phi) * 0.068, mz + Math.sin(phi) * Math.sin(th) * 0.045,
+      pushPt(mx + Math.sin(phi) * Math.cos(th) * 0.044, my + 0.18 + Math.cos(phi) * 0.066, mz + Math.sin(phi) * Math.sin(th) * 0.044,
         Math.sin(phi) * Math.cos(th), Math.cos(phi), Math.sin(phi) * Math.sin(th),
-        0.28, 0.14, 0.06, 0, 0, 0.026, 0.12, 0.5, 0.82);
+        0.24, 0.12, 0.06, 0, 0, 0.026, 0.12, 0.5, 0.82);
     }
     for (let f = 0; f < 36; f++) {
       const phi = Math.acos(1.0 - 2.0 * ((f + 0.5) / 36));
@@ -684,7 +700,7 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
       const rad = 0.06 + rng() * 0.11;
       pushPt(mx + Math.sin(phi) * Math.cos(th) * rad, my + 0.30 + Math.cos(phi) * rad * 0.85, mz + Math.sin(phi) * Math.sin(th) * rad,
         Math.sin(phi) * Math.cos(th), Math.cos(phi) + 0.3, Math.sin(phi) * Math.sin(th),
-        0.96, 0.97, 0.99, 3, 8, 0.025, 0.18, 0.6, 0.90);
+        0.95, 0.96, 0.98, 3, 8, 0.025, 0.18, 0.6, 0.90);
     }
     for (let h = 0; h < 18; h++) {
       const a = (h / 18) * Math.PI * 2 + rng() * 0.2;
@@ -705,11 +721,6 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
     data: new Float32Array(buf),
     pointCount: buf.length / ASPEN_ASCII_STRIDE,
   };
-}
-
-function smoothstepLike(e0: number, e1: number, x: number): number {
-  const t = clamp((x - e0) / (e1 - e0), 0, 1);
-  return t * t * (3 - 2 * t);
 }
 
 // ==============================================================================
@@ -773,27 +784,26 @@ void main() {
   vec3 pos = aPos;
   vec3 albedo = aColor;
 
-  // Authentic Populus tremula high-frequency "quaking" leaf flutter on long flattened petioles!
+  // Iconic Quaking Aspen flutter: gentle macro sway + rapid delicate leaf tremble on long petioles!
   if (flex > 0.001) {
-    float ph = pos.x * 1.4 + pos.y * 1.2 + pos.z * 0.9;
-    float gust = sin(uTime * 1.9 + ph) * 0.62 + sin(uTime * 3.4 - ph * 1.5) * 0.38;
-    float quake = (kind > 0.5 && kind < 1.5) ? sin(uTime * 8.5 + pSeed * 25.0 + pos.y * 4.0) * 0.011 * flex : 0.0;
-    pos.x += gust * 0.022 * flex + quake;
-    pos.z += gust * 0.013 * flex + quake * 0.8;
+    float ph = pos.x * 1.4 + pos.y * 1.1 + pos.z * 0.9;
+    float gust = sin(uTime * 1.8 + ph) * 0.65 + sin(uTime * 3.2 - ph * 1.6) * 0.35;
+    float quake = (kind > 0.5 && kind < 1.5) ? sin(uTime * 9.5 + pSeed * 24.0 + pos.y * 5.0) * 0.011 : 0.0;
+    pos.x += (gust * 0.022 + quake) * flex;
+    pos.z += (gust * 0.014 + quake * 0.7) * flex;
   }
 
-  // Authentic Populus tremula Seasonal Shifts:
-  //   - Leaves (kind=1): Spring bronze-flushed fresh green -> Summer bright shimmering emerald ->
-  //                      Autumn LUMINOUS BUTTER-GOLD & AMBER -> Winter dry tan!
+  // Authentic River Aspen Seasonal Shifts:
+  //   - Leaves (kind=1): Spring bronze-flushed lime -> Summer luminous emerald ->
+  //                      Autumn ELECTRIFYING GLOWING GOLDEN-YELLOW & AMBER (8957, 8959.jpg!) -> Winter dry russet!
   if (kind > 0.5 && kind < 1.5) {
     float springT = 1.0 - smoothstep(0.14, 0.32, uSeason);
     float autT = smoothstep(0.46, 0.68, uSeason);
     float winT = smoothstep(0.78, 0.92, uSeason);
-    // Young aspen leaves emerge with a distinctive warm bronze-copper flush before turning bright green!
-    albedo = mix(albedo, vec3(0.46, 0.48, 0.10) * (0.86 + 0.26 * variant), springT * 0.56);
-    vec3 aspenGold = mix(vec3(0.96, 0.82, 0.08), vec3(0.92, 0.58, 0.06), variant);
-    albedo = mix(albedo, aspenGold * (0.86 + 0.26 * pSeed), autT * 0.95);
-    albedo = mix(albedo, vec3(0.46, 0.32, 0.14), winT * 0.65);
+    albedo = mix(albedo, vec3(0.44, 0.62, 0.14) * (0.86 + 0.26 * variant), springT * 0.60);
+    vec3 aspenGold = mix(vec3(0.96, 0.80, 0.06), vec3(0.90, 0.56, 0.05), variant);
+    albedo = mix(albedo, aspenGold * (0.88 + 0.24 * pSeed), autT * 0.96);
+    albedo = mix(albedo, vec3(0.46, 0.30, 0.14), winT * 0.66);
   }
 
   vec3 N = normalize(aNormal);
@@ -808,7 +818,7 @@ void main() {
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
-  vSatin = (kind < 0.5 || kind > 1.5) ? clamp(variant, 0.42, 0.90) : 0.50;
+  vSatin = (kind < 0.5 || kind > 1.5) ? clamp(variant, 0.44, 0.90) : 0.50;
 
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
@@ -1072,19 +1082,19 @@ export class RiverAspenBotanyLab {
       this.orbitTarget = [-0.55, 0.18, 0.04];
       this.orbitYaw = 0.06;
       this.orbitPitch = 0.04;
-      this.orbitDist = 4.4;
+      this.orbitDist = 4.6;
     } else if (view === 'buds') {
       this.orbitTarget = [1.54, 0.16, 0.09];
       this.orbitYaw = 0.12;
       this.orbitPitch = 0.04;
       this.orbitDist = 3.8;
     } else if (view === 'catkins') {
-      this.orbitTarget = [3.88, 1.05, 0.16];
+      this.orbitTarget = [3.86, 1.05, 0.16];
       this.orbitYaw = 0.06;
       this.orbitPitch = 0.06;
-      this.orbitDist = 4.2;
+      this.orbitDist = 4.1;
     } else {
-      this.orbitTarget = [3.84, -1.20, 0.20];
+      this.orbitTarget = [3.84, -1.16, 0.20];
       this.orbitYaw = 0.08;
       this.orbitPitch = 0.06;
       this.orbitDist = 3.9;

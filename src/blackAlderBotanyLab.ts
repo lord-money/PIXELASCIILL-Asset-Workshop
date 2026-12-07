@@ -375,44 +375,46 @@ export function generateBlackAlderBotany(seed = 20261207): GeneratedAlderBotany 
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
-    const steps = isMacro ? 46 : (isWinterTight ? 20 : 32);
+    // High axial density + axial micro-jitter eliminates horizontal stacked-disc ring banding!
+    const steps = isMacro ? 68 : (isWinterTight ? 30 : 52);
+    const stepLen = length / steps;
 
     for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.32);
-      const rCore = radius * 0.72 * env;
-      const rOuter = radius * 1.05 * env;
-      const curveSway = Math.sin(t * Math.PI) * length * 0.04;
-      const cx = ox + fx * (t * length) + u[0] * curveSway;
-      const cy = oy + fy * (t * length) + u[1] * curveSway;
-      const cz = oz + fz * (t * length) + u[2] * curveSway;
-      const around = isMacro ? 20 : (isWinterTight ? 10 : 14);
+      const tBase = i / steps;
+      const around = isMacro ? 20 : (isWinterTight ? 12 : 14);
 
       for (let j = 0; j < around; j++) {
-        const ang = (j / around) * Math.PI * 2 + i * 0.618;
+        const t = clamp(tBase + ((rng() - 0.5) * 0.85) / steps, 0.0, 1.0);
+        const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.34);
+        const rCore = radius * 0.74 * env;
+        const rOuter = radius * 1.04 * env;
+        const curveSway = Math.sin(t * Math.PI) * length * 0.04;
+        const cx = ox + fx * (t * length) + u[0] * curveSway;
+        const cy = oy + fy * (t * length) + u[1] * curveSway;
+        const cz = oz + fz * (t * length) + u[2] * curveSway;
+
+        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.18;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
 
         if (isWinterTight) {
-          // Tight overwintering purplish-brown male catkin rod (8935 top-right!)
-          const r = 0.36 + (i % 2) * 0.06;
-          const g = 0.20 + (i % 2) * 0.04;
-          const b = 0.18 + (i % 2) * 0.03;
+          const n = 0.90 + rng() * 0.16;
           pushPt(cx + nx * rCore, cy + ny * rCore, cz + nz * rCore,
-            nx, ny, nz, r, g, b, 0, 3, 0.025, flex + t * 0.12, 0.5, 0.80);
+            nx, ny, nz, 0.36 * n, 0.19 * n, 0.18 * n, 0, 3, Math.max(0.024, stepLen * 1.15), flex + t * 0.12, 0.5, 0.82);
         } else {
-          // Expanded Spring Alder Catkin: lush yellow-green pollen florets checkered with dark reddish-brown scales!
-          const isScaleSpot = ((i % 3 === 0) && (j % 2 === 0));
+          // Expanded Spring Alder Catkin: plush yellow-green pollen florets checkered with dark ruby-brown bract scales!
+          const scalePattern = Math.sin(t * 42.0 + ang * 3.0) * Math.cos(t * 28.0 - ang * 4.0);
+          const isScaleSpot = scalePattern > 0.52;
           pushPt(cx + nx * rCore, cy + ny * rCore, cz + nz * rCore,
-            nx, ny, nz, 0.76, 0.82, 0.20, 2, 4, isMacro ? 0.034 : 0.027, flex + t * 0.22, 0.3, 0.86);
+            nx, ny, nz, 0.74, 0.82, 0.20, 2, 4, isMacro ? 0.034 : 0.028, flex + t * 0.22, 0.3, 0.86);
           if (isScaleSpot) {
             pushPt(cx + nx * rOuter, cy + ny * rOuter, cz + nz * rOuter,
-              nx, ny, nz, 0.42, 0.14, 0.10, 2, 0, isMacro ? 0.030 : 0.024, flex + t * 0.22, 0.35, 0.82);
+              nx, ny, nz, 0.44, 0.13, 0.10, 2, 0, isMacro ? 0.030 : 0.025, flex + t * 0.22, 0.35, 0.84);
           } else if ((i + j) % 2 === 0) {
             pushPt(cx + nx * rOuter, cy + ny * rOuter, cz + nz * rOuter,
-              nx, ny, nz, 0.90, 0.88, 0.16, 2, 8, isMacro ? 0.026 : 0.021, flex + t * 0.22, 0.35, 0.88);
+              nx, ny, nz, 0.92, 0.88, 0.15, 2, 8, isMacro ? 0.026 : 0.022, flex + t * 0.22, 0.35, 0.88);
           }
         }
       }
@@ -434,28 +436,29 @@ export function generateBlackAlderBotany(seed = 20261207): GeneratedAlderBotany 
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
 
-    // Solid dark woody core cylinder so cone is 100% opaque from every angle
-    const coreSteps = isMacro ? 24 : 14;
+    // 1. Dense solid dark-umber woody ovoid core (zero hollow gaps!)
+    const coreSteps = isMacro ? 30 : 20;
     for (let i = 0; i <= coreSteps; i++) {
       const t = i / coreSteps;
-      const env = Math.pow(Math.sin(clamp(t, 0.04, 0.96) * Math.PI), 0.52);
-      const rad = maxRad * 0.68 * env;
-      const around = isMacro ? 16 : 10;
+      const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.54);
+      const rad = maxRad * 0.78 * env;
+      const around = isMacro ? 22 : 14;
       for (let j = 0; j < around; j++) {
         const ang = (j / around) * Math.PI * 2 + i * 0.618;
         const nx = u[0] * Math.cos(ang) + v[0] * Math.sin(ang);
         const ny = u[1] * Math.cos(ang) + v[1] * Math.sin(ang);
         const nz = u[2] * Math.cos(ang) + v[2] * Math.sin(ang);
         pushPt(cx + fx * (t * length) + nx * rad, cy + fy * (t * length) + ny * rad, cz + fz * (t * length) + nz * rad,
-          nx, ny, nz, 0.16, 0.11, 0.08, 3, 7, isMacro ? 0.036 : 0.026, flex, 0.5, 0.42);
+          nx, ny, nz, 0.15, 0.10, 0.07, 3, 7, isMacro ? 0.036 : 0.028, flex, 0.5, 0.45);
       }
     }
 
-    // Layered woody cone scales flaring outward in a true Fibonacci spiral!
-    const nScales = isMacro ? 44 : 26;
+    // 2. Solid 3D connected woody fan-wedge scales radiating smoothly FROM the core OUT to the thick scale rim!
+    //    (Eliminates floating detached tile halos completely!)
+    const nScales = isMacro ? 58 : 34;
     for (let s = 0; s < nScales; s++) {
-      const t = 0.08 + (s / nScales) * 0.84;
-      const env = Math.pow(Math.sin(t * Math.PI), 0.52);
+      const t = 0.06 + (s / nScales) * 0.88;
+      const env = Math.pow(Math.sin(t * Math.PI), 0.54);
       const ang = s * 2.39996;
       const ca = Math.cos(ang), sa = Math.sin(ang);
       const outX = u[0] * ca + v[0] * sa;
@@ -465,21 +468,30 @@ export function generateBlackAlderBotany(seed = 20261207): GeneratedAlderBotany 
       const tanY = -u[1] * sa + v[1] * ca;
       const tanZ = -u[2] * sa + v[2] * ca;
 
-      const sRad = maxRad * (0.64 + 0.44 * env);
-      const scX = cx + fx * (t * length) + outX * sRad;
-      const scY = cy + fy * (t * length) + outY * sRad;
-      const scZ = cz + fz * (t * length) + outZ * sRad;
-      const [snx, sny, snz] = normalize3(outX * 0.82 + fx * 0.57, outY * 0.82 + fy * 0.57, outZ * 0.82 + fz * 0.57);
+      const rInner = maxRad * 0.68 * env;
+      const rOuter = maxRad * (0.98 + 0.08 * env) * env;
+      const [snx, sny, snz] = normalize3(outX * 0.84 + fx * 0.54, outY * 0.84 + fy * 0.54, outZ * 0.84 + fz * 0.54);
 
-      // Wide fan-shaped woody scale lip (3-5 points across each scale!)
-      const halfSpan = isMacro ? 2 : 1;
-      for (let k = -halfSpan; k <= halfSpan; k++) {
-        const lat = (k / Math.max(1, halfSpan)) * (isMacro ? 0.068 : 0.042);
-        const edgeShade = Math.abs(k) === halfSpan ? 0.82 : 1.08;
-        pushPt(scX + tanX * lat, scY + tanY * lat, scZ + tanZ * lat,
-          snx, sny, snz,
-          0.32 * edgeShade, 0.24 * edgeShade, 0.17 * edgeShade,
-          3, 3, isMacro ? 0.032 : 0.025, flex, 0.5, 0.82);
+      // 3 radial depth steps connecting core -> mid-scale -> thickened flared woody scale lip!
+      const radSteps = isMacro ? 3 : 2;
+      for (let rd = 1; rd <= radSteps; rd++) {
+        const rf = rd / radSteps;
+        const rCur = mix(rInner, rOuter, rf);
+        const axialTilt = rf * length * 0.045;
+        const scX = cx + fx * (t * length + axialTilt) + outX * rCur;
+        const scY = cy + fy * (t * length + axialTilt) + outY * rCur;
+        const scZ = cz + fz * (t * length + axialTilt) + outZ * rCur;
+
+        const halfSpan = (rd === radSteps) ? (isMacro ? 2 : 1) : 1;
+        const spanW = (isMacro ? 0.062 : 0.038) * (0.45 + 0.55 * rf) * Math.max(0.55, env);
+        for (let k = -halfSpan; k <= halfSpan; k++) {
+          const lat = (k / Math.max(1, halfSpan)) * spanW;
+          const shade = mix(0.62, 1.08, rf) * (Math.abs(k) === halfSpan ? 0.86 : 1.04);
+          pushPt(scX + tanX * lat, scY + tanY * lat, scZ + tanZ * lat,
+            snx, sny, snz,
+            0.34 * shade, 0.25 * shade, 0.17 * shade,
+            3, rd === radSteps ? 3 : 1, isMacro ? 0.032 : 0.026, flex, 0.5, mix(0.52, 0.84, rf));
+        }
       }
     }
   };
@@ -515,12 +527,12 @@ export function generateBlackAlderBotany(seed = 20261207): GeneratedAlderBotany 
       }
     }
 
-    // Sheltered riverside moss pads & pale crustose lichen spots on dark alder bark
+    // Sheltered riverside moss pads & pale crustose lichen spots on dark alder bark (visible on front-lower flank too!)
     const mossPads: { y: number; ang: number; radY: number; radA: number }[] = [];
-    for (let m = 0; m < 10; m++) {
+    for (let m = 0; m < 12; m++) {
       mossPads.push({
-        y: by0 + 0.20 + rng() * 1.9,
-        ang: (m < 4 ? 0.6 : 2.1) + rng() * 1.9,
+        y: by0 + 0.18 + rng() * 1.85,
+        ang: (m < 5 ? 0.9 : 2.2) + rng() * 1.6,
         radY: 0.14 + rng() * 0.24,
         radA: 0.14 + rng() * 0.24,
       });
@@ -590,12 +602,12 @@ export function generateBlackAlderBotany(seed = 20261207): GeneratedAlderBotany 
           glyphId = 4;
           satinFlag = 0.80;
         } else {
-          // Very dark blackish-umber fissures -> smoky charcoal-grey-brown alder bark plates!
-          r = mix(0.065, 0.30, plateRelief) * n;
-          g = mix(0.055, 0.27, plateRelief) * n;
-          b = mix(0.050, 0.24, plateRelief) * n;
-          glyphId = plateRelief < 0.32 ? 7 : (plateRelief < 0.66 ? 1 : 3);
-          satinFlag = mix(0.38, 0.72, plateRelief);
+          // Deep blackish-umber fissures -> rugged smoky dark charcoal-brown alder bark plates!
+          r = mix(0.045, 0.27, plateRelief) * n;
+          g = mix(0.038, 0.24, plateRelief) * n;
+          b = mix(0.034, 0.20, plateRelief) * n;
+          glyphId = plateRelief < 0.36 ? 7 : (plateRelief < 0.68 ? 1 : 3);
+          satinFlag = mix(0.32, 0.68, plateRelief);
         }
 
         pushPt(bx + ca * localR, y, sa * localR, ca, 0.0, sa, r, g, b, 0, glyphId, 0.062, 0.0, 0.5, satinFlag);
@@ -618,13 +630,13 @@ export function generateBlackAlderBotany(seed = 20261207): GeneratedAlderBotany 
     emitAlderTwig(twigPts, 0.048, 0.026, 0.04, 0.22, true, false);
     emitStalkedAlderBud(-0.24, 1.30, 0.02, 0.24, 0.96, 0.08, 0.09, 0.20, 0.055, 0.22);
 
-    // 6 Alternating Obovate Emarginate-Tipped Black Alder Leaves (one showing pale underside!)
-    emitAlderLeaf(-0.82, -0.72,  0.02, -0.82,  0.44,  0.14, [-0.14, 0.18, 0.97], 0.90, 0.88, 0.20, 0.24, 0.16, false);
-    emitAlderLeaf(-0.68, -0.34,  0.04,  0.86, -0.14,  0.16, [ 0.14, 0.18, 0.97], 0.96, 0.90, 0.22, 0.28, 0.30, false);
-    emitAlderLeaf(-0.58,  0.00,  0.06, -0.84,  0.38,  0.14, [-0.14, 0.18, 0.97], 1.00, 0.90, 0.22, 0.32, 0.44, true);
-    emitAlderLeaf(-0.46,  0.42,  0.06,  0.84,  0.34,  0.12, [ 0.14, 0.18, 0.97], 0.94, 0.88, 0.20, 0.36, 0.58, false);
-    emitAlderLeaf(-0.34,  0.84,  0.04, -0.64,  0.74,  0.10, [-0.10, 0.16, 0.98], 0.88, 0.86, 0.18, 0.40, 0.72, false);
-    emitAlderLeaf(-0.24,  1.30,  0.02,  0.26,  0.96,  0.08, [ 0.06, 0.16, 0.98], 0.84, 0.84, 0.16, 0.42, 0.84, false);
+    // 6 Alternating Obovate Emarginate-Tipped Black Alder Leaves with natural 3D spiral tilt!
+    emitAlderLeaf(-0.82, -0.72,  0.02, -0.78,  0.42,  0.32, [-0.24, 0.20, 0.95], 0.90, 0.88, 0.20, 0.24, 0.16, false);
+    emitAlderLeaf(-0.68, -0.34,  0.04,  0.80, -0.14, -0.30, [ 0.26, 0.22, 0.94], 0.96, 0.90, 0.22, 0.28, 0.30, false);
+    emitAlderLeaf(-0.58,  0.00,  0.06, -0.80,  0.36, -0.28, [-0.26, 0.18, 0.95], 1.00, 0.90, 0.22, 0.32, 0.44, true);
+    emitAlderLeaf(-0.46,  0.42,  0.06,  0.78,  0.34,  0.30, [ 0.24, 0.20, 0.95], 0.94, 0.88, 0.20, 0.36, 0.58, false);
+    emitAlderLeaf(-0.34,  0.84,  0.04, -0.60,  0.72,  0.26, [-0.20, 0.18, 0.96], 0.88, 0.86, 0.18, 0.40, 0.72, false);
+    emitAlderLeaf(-0.24,  1.30,  0.02,  0.24,  0.94, -0.16, [ 0.12, 0.16, 0.98], 0.84, 0.84, 0.16, 0.42, 0.84, false);
   }
 
   // ===========================================================================
@@ -716,12 +728,12 @@ export function generateBlackAlderBotany(seed = 20261207): GeneratedAlderBotany 
     }
 
     // Enlarged Macro Open Woody Black Alder Cone + Tiny Flat Reddish-Brown Winged Nutlet (8933.jpg!)
-    const mx = 4.64, my = -1.56, mz = 0.24;
+    const mx = 4.38, my = -1.56, mz = 0.24;
     emitSolidStem(mx, my - 0.26, mz, mx, my + 0.02, mz, 0.018, 0.32, 0.22, 0.16, 0, 0.06, 0.10, 0.5);
     emitAlderCone(mx, my, mz, 0.04, 0.99, 0.08, 0.72, 0.27, 0.12, true);
 
     // Tiny flat reddish-mahogany winged alder nutlet right beside the macro cone (8933 O!)
-    const nx0 = 4.64, ny0 = -0.66, nz0 = 0.28;
+    const nx0 = 4.38, ny0 = -0.66, nz0 = 0.28;
     for (let ia = 0; ia <= 10; ia++) {
       const t = ia / 10;
       const w = Math.sin(Math.pow(t, 0.75) * Math.PI) * 0.11;
@@ -1110,15 +1122,15 @@ export class BlackAlderBotanyLab {
       this.orbitPitch = 0.04;
       this.orbitDist = 3.9;
     } else if (view === 'catkins') {
-      this.orbitTarget = [3.98, 1.05, 0.16];
+      this.orbitTarget = [3.92, 1.08, 0.16];
       this.orbitYaw = 0.06;
       this.orbitPitch = 0.06;
-      this.orbitDist = 3.8;
+      this.orbitDist = 4.25;
     } else {
-      this.orbitTarget = [3.92, -1.20, 0.20];
+      this.orbitTarget = [3.84, -1.16, 0.20];
       this.orbitYaw = 0.08;
       this.orbitPitch = 0.06;
-      this.orbitDist = 3.3;
+      this.orbitDist = 3.95;
     }
     this.onUpdate?.(this.state);
   }

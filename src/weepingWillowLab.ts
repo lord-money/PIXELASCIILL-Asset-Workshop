@@ -526,12 +526,12 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
     growWillowLimb(topN.x, topN.y, topN.z, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
       len, Math.max(0.038, topN.r * rRange(0.48, 0.64)), 1, 0.07, false, true, topN.r * 0.72, nextBoughId++);
   }
-  // 3 interlaced central dome leaders closing the willow's towering rounded fountain peak cleanly (8910, 8911, 8914.jpg!)
+  // 3 interlaced central dome leaders creating a gently peaked, rounded willow fountain dome (no flat/boxy top!)
   const cAz0 = rRange(0, Math.PI * 2);
   for (let ci = 0; ci < 3; ci++) {
     const cAz = cAz0 + (ci / 3) * Math.PI * 2 + rRange(-0.30, 0.30);
-    const cPitch = rRange(1.18, 1.38);
-    const len = rRange(3.6, 4.6) * g.spreadScale * (ci === 0 ? 1.08 : 0.94);
+    const cPitch = rRange(1.22, 1.42);
+    const len = rRange(4.1, 5.1) * g.spreadScale * (ci === 0 ? 1.12 : 0.96);
     growWillowLimb(topN.x, topN.y, topN.z, Math.cos(cAz) * Math.cos(cPitch), Math.sin(cPitch), Math.sin(cAz) * Math.cos(cPitch),
       len, Math.max(0.034, topN.r * 0.50), 1, 0.07, false, true, topN.r * 0.72, nextBoughId++);
   }
@@ -582,8 +582,9 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
 
       const [outDx, , outDz] = normalize3(anc.outX + Math.cos(bAng) * 0.42, 0, anc.outZ + Math.sin(bAng) * 0.42);
       const tressArchOut = rRange(0.45, 1.35) * (0.60 + 0.65 * radialFrac);
-      // Tall fountain-arch crest rising OVER the woody branches (eliminates bare spikes poking through top!)
-      const tressArchUp = anc.isCrownTop ? rRange(0.55, 1.38) : rRange(0.28, 0.82);
+      // Rounded dome taper: higher fountain crest near center peak, softer tapered drop at outer shoulders!
+      const shoulderTaper = mix(1.18, 0.56, Math.pow(radialFrac, 1.35));
+      const tressArchUp = (anc.isCrownTop ? rRange(0.58, 1.40) : rRange(0.22, 0.68)) * shoulderTaper;
 
       // Authentic Weeping Willow curtain drape:
       // Outer perimeter curtains cascade nearly to the meadow grass (0.28..1.20m clearance);
@@ -653,10 +654,12 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
             const ly = py - rng() * 0.11;
             const lz = pz + Math.sin(lAng) * lOff;
 
+            // Local per-tress & per-leaf normals with upward sky tilt (eliminates 50/50 vertical cylinder seam!)
+            const foldAng = bundleWavePhase + wi * 2.1 + k * 0.18;
             const [lnx, lny, lnz] = normalize3(
-              tNx * 0.72 + Math.cos(lAng) * 0.28,
-              0.30 - t * 0.24 + (rng() - 0.5) * 0.22,
-              tNz * 0.72 + Math.sin(lAng) * 0.28
+              tNx * 0.26 + Math.cos(lAng) * 0.48 + Math.cos(foldAng) * 0.26,
+              0.52 - t * 0.16 + (rng() - 0.5) * 0.30,
+              tNz * 0.26 + Math.sin(lAng) * 0.48 + Math.sin(foldAng) * 0.26
             );
 
             const isSilveryBack = rng() < 0.20;
@@ -1077,18 +1080,21 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.32, 0.78, N.y);
   albedo = mix(albedo, vec3(0.92, 0.96, 1.00), snowCoat * 0.86);
 
-  // --- 3. LIGHTING + BACKLIT TRANSLUCENT WILLOW CURTAINS ---
+  // --- 3. SOFT FILTERED SUNLIGHT + TRANSLUCENT THROUGH-CANOPY BOUNCE ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
-  float ndl = max(dot(N, L), 0.0);
-  float wrapNdl = clamp((dot(N, L) + 0.38) / 1.38, 0.0, 1.0);
-  float sss = (kind > 0.5 && kind < 1.5) ? pow(clamp(dot(-L, V), 0.0, 1.0), 2.8) * (0.30 + 0.42 * flex) * max(L.y + 0.22, 0.0) : 0.0;
+  float rawNdl = dot(N, L);
+  float ndl = max(rawNdl, 0.0);
+  float wrapNdl = clamp((rawNdl + 0.68) / 1.68, 0.0, 1.0);
+  float isLeaf = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
+  float sss = isLeaf * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.4) * (0.28 + 0.36 * flex) + (1.0 - ndl) * 0.20) * max(L.y + 0.25, 0.0);
 
-  vec3 leafHemi = mix(vec3(0.040, 0.064, 0.026), uSkyCol * 0.62, N.y * 0.5 + 0.5) * 0.48;
+  vec3 leafHemi = mix(vec3(0.085, 0.140, 0.055), uSkyCol * 0.68 + vec3(0.10, 0.14, 0.06), N.y * 0.5 + 0.5) * 0.66;
   vec3 barkHemi = mix(vec3(0.14, 0.13, 0.12), uSkyCol * 0.64 + vec3(0.16), N.y * 0.5 + 0.5) * 0.70;
   vec3 hemi = mix(leafHemi, barkHemi, (kind < 0.5) ? 0.75 : 0.0);
-  vec3 direct = uSunCol * (ndl * 1.04 + wrapNdl * 0.22);
-  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.56, 0.72, 0.16) * sss * uSunCol;
+  // Soften direct contrast on airy willow curtains so sunlight filters naturally across both sides!
+  vec3 direct = uSunCol * mix(ndl * 0.96 + wrapNdl * 0.22, ndl * 0.52 + wrapNdl * 0.44, isLeaf);
+  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.46, 0.62, 0.18) * sss * uSunCol;
 
   lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));

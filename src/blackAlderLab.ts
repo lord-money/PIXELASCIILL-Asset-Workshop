@@ -277,9 +277,9 @@ export function generatePureAsciiBlackAlder(seed: number, age: AlderAgeStage): G
     if (nodes.length < 2) return;
     branchCount++;
 
-    const stepL = order === 0 ? 0.044 : order === 1 ? 0.052 : order === 2 ? 0.062 : 0.072;
-    const ptSize = order === 0 ? 0.118 : order === 1 ? 0.098 : order === 2 ? 0.060 : 0.036;
-    const stepC = order === 0 ? 0.044 : order === 1 ? 0.052 : order === 2 ? 0.062 : 0.072;
+    const stepL = order === 0 ? 0.042 : order === 1 ? 0.050 : order === 2 ? 0.058 : 0.066;
+    const ptSize = order === 0 ? 0.114 : order === 1 ? 0.090 : order === 2 ? 0.050 : 0.028;
+    const stepC = order === 0 ? 0.042 : order === 1 ? 0.050 : order === 2 ? 0.058 : 0.066;
     const baseFlex = order === 0 ? 0.01 : order === 1 ? 0.09 : order === 2 ? 0.24 : 0.44;
 
     for (let s = 0; s < nodes.length - 1; s++) {
@@ -472,21 +472,22 @@ export function generatePureAsciiBlackAlder(seed: number, age: AlderAgeStage): G
         const py = ay + ldy * (tm * leafLen) + Math.sin(tm * Math.PI) * 0.03;
         const pz = az + ldz * (tm * leafLen);
 
-        const shadeT = clamp(Math.pow(lightMix, 1.15) * (0.76 + 0.24 * alongF + 0.10 * tm), 0, 1);
+        // Rich 3D contrast curve: deep shadowed interior emerald -> crisp glossy sunlit outer crowns!
+        const shadeT = clamp(Math.pow(lightMix, 1.38) * (0.72 + 0.28 * alongF + 0.10 * tm), 0, 1);
         let lr: number, lg: number, lb: number;
         if (isLightBack) {
-          lr = mix(0.08, 0.22, shadeT) * (0.88 + hueVar * 0.22);
-          lg = mix(0.16, 0.38, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.04, 0.12, shadeT) * (0.88 + hueVar * 0.22);
+          lr = mix(0.045, 0.165, shadeT) * (0.88 + hueVar * 0.22);
+          lg = mix(0.115, 0.310, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.026, 0.085, shadeT) * (0.88 + hueVar * 0.22);
         } else if (isSunTip) {
-          lr = mix(0.048, 0.18, shadeT) * (0.88 + hueVar * 0.24);
-          lg = mix(0.155, 0.39, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.036, 0.095, shadeT) * (0.86 + hueVar * 0.24);
+          lr = mix(0.030, 0.135, shadeT) * (0.88 + hueVar * 0.24);
+          lg = mix(0.105, 0.335, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.022, 0.068, shadeT) * (0.86 + hueVar * 0.24);
         } else {
-          // Iconic deep glossy forest-emerald Black Alder foliage (8940, 8941, 8947.jpg!)
-          lr = mix(0.016, 0.095, shadeT) * (0.86 + hueVar * 0.24);
-          lg = mix(0.072, 0.305, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.024, 0.088, shadeT) * (0.86 + hueVar * 0.24);
+          // Iconic deep glossy forest-emerald Black Alder foliage (8940, 8941, 8943, 8947.jpg!)
+          lr = mix(0.009, 0.074, shadeT) * (0.86 + hueVar * 0.24);
+          lg = mix(0.044, 0.258, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.014, 0.066, shadeT) * (0.86 + hueVar * 0.24);
         }
 
         const glyphId = (m === 2)
@@ -501,55 +502,55 @@ export function generatePureAsciiBlackAlder(seed: number, age: AlderAgeStage): G
   // 2B. Iconic Stalked Purplish-Brown Winter Buds (kind = 4)
   const emitTreeStalkedBuds = (sh: AlderShootAnchor) => {
     const pSeed = rng();
-    pushPt(sh.x + sh.dx * 0.05, sh.y + sh.dy * 0.05, sh.z + sh.dz * 0.05,
-      sh.dx, sh.dy, sh.dz, 0.44, 0.20, 0.28, 4, 3, 0.076, sh.flex, pSeed, 0.78);
-    pushPt(sh.x + sh.dx * 0.10, sh.y + sh.dy * 0.10, sh.z + sh.dz * 0.10,
-      sh.dx, sh.dy, sh.dz, 0.54, 0.36, 0.46, 4, 4, 0.068, sh.flex, pSeed, 0.82);
+    pushPt(sh.x + sh.dx * 0.04, sh.y + sh.dy * 0.04, sh.z + sh.dz * 0.04,
+      sh.dx, sh.dy, sh.dz, 0.38, 0.17, 0.24, 4, 3, 0.052, sh.flex, pSeed, 0.74);
+    pushPt(sh.x + sh.dx * 0.08, sh.y + sh.dy * 0.08, sh.z + sh.dz * 0.08,
+      sh.dx, sh.dy, sh.dz, 0.46, 0.28, 0.38, 4, 4, 0.046, sh.flex, pSeed, 0.78);
   };
 
-  // 2C. Pendulous Early-Spring Yellow-Green & Red-Scaled Male Catkin Tassels (kind = 2 — Early Spring!)
+  // 2C. Sleek Pendulous Early-Spring Yellow-Green & Russet-Scaled Male Catkin Tassels (kind = 2 — Early Spring!)
   const emitTreeAlderCatkins = (sh: AlderShootAnchor) => {
     const pSeed = rng();
-    const nCatkins = rng() < 0.55 ? 3 : 2;
+    const nCatkins = rng() < 0.50 ? 3 : 2;
     for (let c = 0; c < nCatkins; c++) {
       const ang = (c / nCatkins) * Math.PI * 2 + rng() * 0.7;
-      const cx0 = sh.x + sh.dx * 0.12 + Math.cos(ang) * 0.08;
-      const cy0 = sh.y + sh.dy * 0.10;
-      const cz0 = sh.z + sh.dz * 0.12 + Math.sin(ang) * 0.08;
-      const len = rRange(0.28, 0.44);
-      for (let k = 0; k < 5; k++) {
-        const t = k / 4;
+      const cx0 = sh.x + sh.dx * 0.09 + Math.cos(ang) * 0.06;
+      const cy0 = sh.y + sh.dy * 0.08;
+      const cz0 = sh.z + sh.dz * 0.09 + Math.sin(ang) * 0.06;
+      const len = rRange(0.32, 0.50);
+      for (let k = 0; k < 6; k++) {
+        const t = k / 5;
         const isScale = (k % 2 === 1);
-        pushPt(cx0, cy0 - t * len, cz0, Math.cos(ang) * 0.4, 0.5, Math.sin(ang) * 0.4,
-          isScale ? 0.54 : 0.88, isScale ? 0.20 : 0.84, isScale ? 0.14 : 0.18,
-          2, isScale ? 4 : 8, 0.088, clamp(sh.flex + 0.16 + t * 0.14, 0.2, 1.0), pSeed, 0.84);
+        pushPt(cx0, cy0 - t * len, cz0, Math.cos(ang) * 0.35, 0.55, Math.sin(ang) * 0.35,
+          isScale ? 0.56 : 0.90, isScale ? 0.18 : 0.86, isScale ? 0.12 : 0.16,
+          2, isScale ? 4 : 8, 0.072, clamp(sh.flex + 0.14 + t * 0.14, 0.2, 1.0), pSeed, 0.84);
       }
     }
   };
 
-  // 2D. Persistent Woody Pinecone-Like Black Alder Cone Cluster (kind = 3 — Green Summer -> Dark Charcoal Winter!)
+  // 2D. Delicate Dark Charcoal-Umber Woody Alder Cones (realistic 2-3cm mini-cones, NOT giant pale balls!)
   const emitTreeAlderCones = (sh: AlderShootAnchor) => {
     const pSeed = rng();
-    const baseCx = sh.x + sh.dx * 0.10;
-    const baseCy = sh.y + sh.dy * 0.08 - 0.10;
-    const baseCz = sh.z + sh.dz * 0.10;
-    const nCones = rng() < 0.60 ? 3 : 2;
+    const baseCx = sh.x + sh.dx * 0.07;
+    const baseCy = sh.y + sh.dy * 0.06 - 0.06;
+    const baseCz = sh.z + sh.dz * 0.07;
+    const nCones = rng() < 0.55 ? 3 : 2;
     for (let c = 0; c < nCones; c++) {
       const ang = (c / nCones) * Math.PI * 2 + rng() * 0.8;
-      const cx = baseCx + Math.cos(ang) * 0.10;
-      const cy = baseCy - c * 0.035;
-      const cz = baseCz + Math.sin(ang) * 0.10;
-      // 7 spherical-ovoid woody scale points per alder cone so cones read clearly even on bare winter twigs (8944, 8946.jpg!)
-      for (let k = 0; k < 7; k++) {
-        const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 7));
+      const cx = baseCx + Math.cos(ang) * 0.055;
+      const cy = baseCy - c * 0.026;
+      const cz = baseCz + Math.sin(ang) * 0.055;
+      for (let k = 0; k < 5; k++) {
+        const phi = Math.acos(1.0 - 2.0 * ((k + 0.5) / 5));
         const th = k * 2.39996;
         const sx = Math.sin(phi) * Math.cos(th);
         const sy = Math.cos(phi);
         const sz = Math.sin(phi) * Math.sin(th);
-        const [nx, ny, nz] = normalize3(sx, sy + 0.35, sz);
-        pushPt(cx + sx * 0.052, cy + sy * 0.068, cz + sz * 0.052,
-          nx, ny, nz, 0.28, 0.20, 0.14, 3, 3, 0.084,
-          clamp(sh.flex + 0.12, 0.2, 1.0), pSeed, 0.78);
+        const [nx, ny, nz] = normalize3(sx, sy + 0.25, sz);
+        // Authentic dark charcoal-umber woody alder cone color (matching 8944, 8946.jpg!)
+        pushPt(cx + sx * 0.024, cy + sy * 0.034, cz + sz * 0.024,
+          nx, ny, nz, 0.12, 0.085, 0.065, 3, 3, 0.048,
+          clamp(sh.flex + 0.10, 0.2, 1.0), pSeed, 0.56);
       }
     }
   };
@@ -634,10 +635,9 @@ export function generatePureAsciiBlackAlder(seed: number, age: AlderAgeStage): G
       const sinCurve = Math.sin(t * Math.PI * 1.6 + boughId * 1.7) * (0.14 + 0.18 * gn);
       const cosCurve = Math.cos(t * Math.PI * 1.5 + boughId * 1.1) * (0.12 + 0.16 * gn);
       if (isLowerTier) {
-        // Lower alder tiers reach horizontally outward with a gentle upward lift at the sunlit tips (8940, 8943.jpg!)
-        cdy += (t < 0.55 ? -0.05 : 0.06) + (rng() - 0.5) * (0.08 + 0.08 * gn);
+        cdy += (t < 0.48 ? -0.04 : 0.07) + (rng() - 0.5) * (0.11 + 0.09 * gn);
       } else {
-        cdy += (t < 0.45 ? 0.04 : -0.07) + (rng() - 0.5) * (0.09 + 0.08 * gn);
+        cdy += (t < 0.45 ? 0.05 : -0.06) + (rng() - 0.5) * (0.11 + 0.09 * gn);
       }
       cdx += sinCurve * (order === 1 ? 0.85 : 1.10) + (rng() - 0.5) * (0.16 + 0.16 * gn) + g.windBiasX * 0.04;
       cdz += cosCurve * (order === 1 ? 0.85 : 1.10) + (rng() - 0.5) * (0.16 + 0.16 * gn) + g.windBiasZ * 0.04;
@@ -709,8 +709,8 @@ export function generatePureAsciiBlackAlder(seed: number, age: AlderAgeStage): G
 
     const az = azBase + i * 2.39996 + rRange(-0.24, 0.24);
     const isLower = frac < 0.45;
-    // Lower boughs spread nearly horizontal (14°-28°), upper tiers ascend smoothly (38°-66°) into conical spire!
-    const pitch = mix(0.24, 1.08, Math.pow(frac, 1.05)) + rRange(-0.08, 0.08);
+    // Organic ascending Black Alder boughs (20°-64°), avoiding stiff pine-spoke horizontality (8940, 8943, 8947.jpg!)
+    const pitch = mix(0.36, 1.12, Math.pow(frac, 0.96)) + rRange(-0.09, 0.09);
     // Conical-pyramidal envelope: widest near lower-middle (frac ~ 0.15-0.35), tapering gracefully to the pointed apex!
     const coneEnv = g.age === 'ancient'
       ? (0.72 + 0.34 * Math.sin(Math.pow(clamp(frac, 0.04, 0.96), 0.72) * Math.PI))
@@ -1185,11 +1185,11 @@ void main() {
   float isLeaf = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
   float sss = isLeaf * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.6) * (0.26 + 0.34 * flex) + (1.0 - ndl) * 0.16) * max(L.y + 0.22, 0.0);
 
-  vec3 leafHemi = mix(vec3(0.055, 0.105, 0.042), uSkyCol * 0.66 + vec3(0.08, 0.12, 0.05), N.y * 0.5 + 0.5) * 0.60;
-  vec3 barkHemi = mix(vec3(0.13, 0.12, 0.12), uSkyCol * 0.62 + vec3(0.15), N.y * 0.5 + 0.5) * 0.68;
+  vec3 leafHemi = mix(vec3(0.024, 0.058, 0.022), uSkyCol * 0.58 + vec3(0.04, 0.07, 0.03), N.y * 0.5 + 0.5) * 0.48;
+  vec3 barkHemi = mix(vec3(0.11, 0.10, 0.10), uSkyCol * 0.58 + vec3(0.12), N.y * 0.5 + 0.5) * 0.64;
   vec3 hemi = mix(leafHemi, barkHemi, (kind < 0.5) ? 0.78 : 0.0);
-  vec3 direct = uSunCol * mix(ndl * 0.96 + wrapNdl * 0.22, ndl * 0.64 + wrapNdl * 0.38, isLeaf);
-  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.44, 0.62, 0.18) * sss * uSunCol;
+  vec3 direct = uSunCol * mix(ndl * 0.92 + wrapNdl * 0.20, ndl * 0.70 + wrapNdl * 0.32, isLeaf);
+  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.38, 0.56, 0.14) * sss * uSunCol;
 
   lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));

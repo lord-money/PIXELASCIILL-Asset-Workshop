@@ -1,11 +1,11 @@
 import {
-  HawthornBlackthornLab,
-  type ThornAsciiMode,
-  type ThornBushView,
-  type ThornCamPreset,
-  type ThornTimePreset,
-  type ThornWeather,
-} from './hawthornBlackthornLab';
+  WildBrambleLab,
+  type BrambleAsciiMode,
+  type BrambleCamPreset,
+  type BrambleTimePreset,
+  type BrambleView,
+  type BrambleWeather,
+} from './wildBrambleLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,16 +23,16 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.16) return 'EARLY SPRING';
-  if (phase < 0.34) return 'MAY BLOOM';
-  if (phase < 0.58) return 'SUMMER';
-  if (phase < 0.84) return 'AUTUMN';
+  if (phase < 0.24) return 'SPRING';
+  if (phase < 0.44) return 'JUNE BLOOM';
+  if (phase < 0.65) return 'LATE SUMMER';
+  if (phase < 0.86) return 'AUTUMN WINE';
   return 'WINTER';
 }
 
-const lab = new HawthornBlackthornLab(canvas, (s) => {
+const lab = new WildBrambleLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `BRAMBLE · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -40,7 +40,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as ThornBushView) || 'hedgerow';
+    const v = (btn.dataset.view as BrambleView) || 'hill';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -48,7 +48,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as ThornAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as BrambleAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -62,7 +62,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.21');
+    const phase = parseFloat(btn.dataset.season || '0.54');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -71,7 +71,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as ThornWeather) || 'breeze';
+    const w = (btn.dataset.weather as BrambleWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -79,7 +79,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as ThornTimePreset) || 'noon';
+    const t = (btn.dataset.time as BrambleTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -87,7 +87,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as ThornCamPreset) || 'hero';
+    const c = (btn.dataset.cam as BrambleCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

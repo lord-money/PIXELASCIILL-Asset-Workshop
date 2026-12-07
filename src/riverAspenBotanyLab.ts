@@ -322,29 +322,35 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
     ox: number, oy: number, oz: number,
     dx: number, dy: number, dz: number,
     length: number, maxRad: number,
-    flex: number
+    flex: number,
+    inwardCurveX = 0.0
   ) => {
     const [fx, fy, fz] = normalize3(dx, dy, dz);
     const { u, v } = tangentFrame(fx, fy, fz);
-    const steps = Math.max(14, Math.ceil(length / 0.011));
+    // High-density axial sampling with micro-jitter + subtle inward hug curvature (zero traffic-cone rings!)
+    const steps = Math.max(22, Math.ceil(length / 0.009));
     for (let i = 0; i <= steps; i++) {
-      const t = i / steps;
-      // Sleek sharp-pointed conical Populus bud with overlapping resinous scales
-      const env = t < 0.22 ? Math.pow(t / 0.22, 0.48) : Math.pow(Math.max(0.01, 1.0 - (t - 0.22) / 0.78), 1.18);
-      const rad = maxRad * env;
-      const around = Math.max(8, Math.ceil((2 * Math.PI * rad) / 0.011));
+      const tBase = i / steps;
+      const around = Math.max(9, Math.ceil((2 * Math.PI * maxRad) / 0.012));
       for (let j = 0; j < around; j++) {
-        const ang = (j / around) * Math.PI * 2 + i * 0.618;
+        const t = clamp(tBase + ((rng() - 0.5) * 0.85) / steps, 0.0, 1.0);
+        const env = t < 0.26 ? Math.pow(t / 0.26, 0.52) : Math.pow(Math.max(0.01, 1.0 - (t - 0.26) / 0.74), 1.24);
+        const rad = maxRad * env;
+        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.14;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
-        const scaleEdge = ((i % 4 === 0) ? 0.82 : 1.05);
-        const r = mix(0.46, 0.30, t) * scaleEdge;
-        const g = mix(0.20, 0.11, t) * scaleEdge;
-        const b = mix(0.08, 0.05, t) * scaleEdge;
-        pushPt(ox + fx * (t * length) + nx * rad, oy + fy * (t * length) + ny * rad, oz + fz * (t * length) + nz * rad,
-          nx, ny, nz, r, g, b, 0, 3, 0.022, flex, 0.5, 0.86);
+
+        // Subtle curved claw-like tip hugging slightly back toward the aspen stem (8953 & 8955.jpg!)
+        const bend = inwardCurveX * Math.pow(t, 1.85) * length * 0.26;
+        // Diagonal overlapping bud-scale shading instead of horizontal stripes
+        const scaleDiag = 0.88 + 0.18 * Math.sin(t * 16.0 + ang * 2.0);
+        const r = mix(0.40, 0.22, t) * scaleDiag;
+        const g = mix(0.14, 0.07, t) * scaleDiag;
+        const b = mix(0.06, 0.03, t) * scaleDiag;
+        pushPt(ox + fx * (t * length) + bend + nx * rad, oy + fy * (t * length) + ny * rad, oz + fz * (t * length) + nz * rad,
+          nx, ny, nz, r, g, b, 0, 3, 0.021, flex, 0.5, 0.88);
       }
     }
   };
@@ -369,33 +375,35 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
       const around = isMacro ? 20 : 14;
       for (let j = 0; j < around; j++) {
         const t = clamp(tBase + ((rng() - 0.5) * 0.85) / steps, 0.0, 1.0);
-        const env = Math.pow(Math.sin(clamp(t, 0.03, 0.97) * Math.PI), 0.34);
-        const rCore = radius * 0.66 * env;
-        const rFuzzy = radius * 1.08 * env;
-        const curveSway = Math.sin(t * Math.PI) * length * 0.045;
+        // Graceful organic teardrop-taper (fuller near upper third, tapering softly to a feathery dangling tip!)
+        const env = Math.pow(Math.sin(Math.pow(clamp(t, 0.02, 0.98), 0.84) * Math.PI), 0.44);
+        const rCore = radius * 0.64 * env;
+        const rAnther = radius * 0.94 * env;
+        const rFuzzy = radius * (1.08 + rng() * 0.12) * env;
+        const curveSway = Math.sin(t * Math.PI) * length * 0.065;
         const cx = ox + fx * (t * length) + u[0] * curveSway;
         const cy = oy + fy * (t * length) + u[1] * curveSway;
         const cz = oz + fz * (t * length) + u[2] * curveSway;
 
-        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.18;
+        const ang = (j / around) * Math.PI * 2 + i * 0.618 + (rng() - 0.5) * 0.20;
         const ca = Math.cos(ang), sa = Math.sin(ang);
         const nx = u[0] * ca + v[0] * sa;
         const ny = u[1] * ca + v[1] * sa;
         const nz = u[2] * ca + v[2] * sa;
 
-        // Inner warm crimson-rose / purplish-red aspen stamens peeking through silky silver fur!
-        const isAnther = Math.sin(t * 36.0 + ang * 3.0) * Math.cos(t * 24.0 - ang * 4.0) > 0.34;
+        // Warm smoky-taupe fuzzy core + deep crimson-maroon bract scales & pollen anthers (matching 8952, 8953, 8955.jpg!)
+        const antherWave = Math.sin(t * 38.0 + ang * 3.0) * Math.cos(t * 26.0 - ang * 4.0);
+        const isAnther = antherWave > 0.22;
         pushPt(cx + nx * rCore, cy + ny * rCore, cz + nz * rCore,
-          nx, ny, nz,
-          isAnther ? 0.62 : 0.72,
-          isAnther ? 0.14 : 0.70,
-          isAnther ? 0.18 : 0.66,
-          2, isAnther ? 0 : 4, isMacro ? 0.035 : 0.028, flex + t * 0.22, 0.3, 0.86);
+          nx, ny, nz, 0.56, 0.52, 0.48, 2, 4, isMacro ? 0.034 : 0.027, flex + t * 0.22, 0.3, 0.84);
 
-        // Long silky silvery-white hairy bract fringe enveloping the aspen catkin (8953 & 8955.jpg!)
-        if ((i + j) % 2 === 0) {
+        if (isAnther) {
+          pushPt(cx + nx * rAnther, cy + ny * rAnther, cz + nz * rAnther,
+            nx, ny, nz, 0.58, 0.12, 0.14, 2, 0, isMacro ? 0.030 : 0.024, flex + t * 0.23, 0.33, 0.82);
+        } else if ((i + j) % 2 === 0) {
+          // Soft feathery silvery-grey hairs haloing the catkin
           pushPt(cx + nx * rFuzzy, cy + ny * rFuzzy, cz + nz * rFuzzy,
-            nx, ny, nz, 0.88, 0.89, 0.91, 2, 8, isMacro ? 0.028 : 0.022, flex + t * 0.24, 0.35, 0.90);
+            nx, ny, nz, 0.78, 0.78, 0.80, 2, 8, isMacro ? 0.024 : 0.019, flex + t * 0.25, 0.36, 0.88);
         }
       }
     }
@@ -511,7 +519,7 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
       });
     }
 
-    // 1B. Smooth Chalky Greenish-White / Silvery-Cream Aspen Bark + Dark Eyes + Basal Furrows!
+    // 1B. Smooth Chalky Greenish-Cream / Bone-White Aspen Bark + Crisp Charcoal Eyes + Irregular Corky Base!
     for (let iy = 0; iy <= nY; iy++) {
       const yBase = by0 + (iy / nY) * height;
       const ringPhase = iy * 0.6180339887 * Math.PI * 2;
@@ -521,49 +529,59 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
         const y = clamp(yBase + (rng() - 0.5) * stepY * 0.90, by0, by0 + height);
         const ca = Math.cos(ang), sa = Math.sin(ang);
 
-        // Dark furrowed corky bark rising from the lower base (classic mature aspen trait, 8958.jpg!)
-        const baseT = clamp(1.0 - (y - by0) / 1.15, 0, 1);
-        const furrow = Math.abs(Math.sin(ang * 9.0 + Math.sin(y * 2.5) * 0.6));
-        const isBaseFurrow = baseT > 0.18 && furrow < baseT * 0.72;
+        // Organic uneven corky basal bark (multi-harmonic warped height & diamond cracks — zero regular barcode slits!)
+        const baseEdgeH = 0.82 + 0.34 * Math.sin(ang * 2.0 + 0.7) + 0.22 * Math.cos(ang * 5.0 - 1.1) + 0.12 * Math.sin(ang * 8.0 + 2.3);
+        const baseT = clamp(1.0 - (y - by0) / baseEdgeH, 0, 1);
+        const wB = Math.sin(y * 3.1 + ang * 3.0) * 0.65 + Math.cos(y * 5.2 - ang * 4.0) * 0.40;
+        const cCrack = Math.abs(Math.sin(ang * 6.0 + wB)) * 0.60 + Math.abs(Math.sin(y * 4.5 + ang * 2.0 - wB)) * 0.40;
+        const isBaseRough = baseT > 0.14 && (cCrack < 0.42 + baseT * 0.38);
 
-        // Dark charcoal almond-shaped "aspen eye" knot scars + fine horizontal grey lenticel dashes
-        let isEyeScar = false;
+        // Crisp dark charcoal-black arched "aspen eye" branch scars with subtle horizontal brow & knot center!
+        let eyeStrength = 0.0;
         for (let e = 0; e < eyeScars.length; e++) {
           const es = eyeScars[e];
           const dy = (y - es.y) / es.radY;
-          if (Math.abs(dy) > 1.2) continue;
+          if (Math.abs(dy) > 1.35) continue;
           let da = Math.abs(ang - es.ang);
           if (da > Math.PI) da = Math.PI * 2 - da;
           const dx = da / es.radA;
-          // Almond/eye silhouette: pointed horizontal corners, curved arch!
-          if (Math.abs(dy) + 0.75 * dx * dx < 0.86) { isEyeScar = true; break; }
+          // Curved eyebrow arch + central dark diamond knot
+          const archDy = dy - 0.35 * (1.0 - dx * dx);
+          const distEye = Math.abs(archDy) * 1.15 + 0.68 * dx * dx;
+          if (distEye < 0.82) {
+            eyeStrength = Math.max(eyeStrength, clamp(1.0 - distEye / 0.82, 0.25, 1.0));
+          }
         }
-        const isFineLent = !isEyeScar && !isBaseFurrow && Math.abs(Math.sin(y * 14.0 + Math.sin(ang * 4.0) * 0.8)) > 0.965 && Math.sin(ang * 6.0 + y * 3.0) > 0.25;
+        const isFineLent = eyeStrength < 0.1 && !isBaseRough && Math.abs(Math.sin(y * 15.0 + Math.sin(ang * 4.0) * 0.8)) > 0.968 && Math.sin(ang * 5.0 + y * 2.5) > 0.30;
 
         const n = 0.95 + rng() * 0.10;
         let localR = radius;
         let r: number, g: number, b: number, glyphId: number, satinFlag = 0.86;
 
-        if (isBaseFurrow) {
-          localR = radius * (0.965 + 0.03 * furrow);
-          r = 0.14 * n; g = 0.13 * n; b = 0.11 * n;
-          glyphId = 7;
-          satinFlag = 0.44;
-        } else if (isEyeScar) {
-          localR = radius * 1.010;
-          r = 0.11 * n; g = 0.10 * n; b = 0.09 * n;
-          glyphId = 1;
-          satinFlag = 0.48;
+        if (isBaseRough) {
+          const plate = clamp((cCrack - 0.16) / 0.42, 0, 1);
+          localR = radius * (0.965 + 0.042 * plate);
+          r = mix(0.07, 0.28, plate) * n;
+          g = mix(0.065, 0.26, plate) * n;
+          b = mix(0.06, 0.23, plate) * n;
+          glyphId = plate < 0.35 ? 7 : 1;
+          satinFlag = mix(0.36, 0.62, plate);
+        } else if (eyeStrength > 0.1) {
+          localR = radius * (1.004 + 0.010 * eyeStrength);
+          const dark = mix(0.24, 0.065, eyeStrength);
+          r = dark * n; g = dark * 0.96 * n; b = dark * 0.90 * n;
+          glyphId = eyeStrength > 0.55 ? 0 : 1;
+          satinFlag = 0.42;
         } else if (isFineLent) {
-          r = 0.42 * n; g = 0.44 * n; b = 0.40 * n;
+          r = 0.36 * n; g = 0.38 * n; b = 0.34 * n;
           glyphId = 10;
-          satinFlag = 0.72;
+          satinFlag = 0.68;
         } else {
-          // Chalky smooth greenish-cream / pale silvery-white aspen bark!
-          const greenWash = 0.5 + 0.5 * Math.sin(y * 1.5 + ang * 2.0);
-          r = mix(0.74, 0.84, greenWash) * n;
-          g = mix(0.79, 0.86, greenWash) * n;
-          b = mix(0.70, 0.79, greenWash) * n;
+          // Warm chalky bone-white / pale greenish-cream aspen bark (8958.jpg!)
+          const greenWash = 0.5 + 0.5 * Math.sin(y * 1.4 + ang * 2.0);
+          r = mix(0.76, 0.88, greenWash) * n;
+          g = mix(0.81, 0.89, greenWash) * n;
+          b = mix(0.69, 0.80, greenWash) * n;
           glyphId = rng() < 0.5 ? 4 : 3;
           satinFlag = 0.88;
         }
@@ -620,7 +638,7 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
     ];
     for (let bi = 0; bi < nodes.length; bi++) {
       const [bx, by, bz, side] = nodes[bi];
-      emitAspenWinterBud(bx + side * 0.025, by, bz + 0.01, side * 0.30, 0.94, 0.08, 0.36, 0.068, 0.06 + bi * 0.03);
+      emitAspenWinterBud(bx + side * 0.022, by, bz + 0.01, side * 0.36, 0.92, 0.08, 0.36, 0.066, 0.06 + bi * 0.03, -side);
       for (let sc = -1; sc <= 1; sc++) {
         pushPt(bx + side * 0.042, by - 0.03 + Math.abs(sc) * 0.01, bz + 0.02 + sc * 0.018,
           side, -0.2, 0.5, 0.78, 0.72, 0.58, 0, 14, 0.024, 0.05, 0.5, 0.78);
@@ -702,17 +720,17 @@ export function generateRiverAspenBotany(seed = 20261207): GeneratedAspenBotany 
         Math.sin(phi) * Math.cos(th), Math.cos(phi) + 0.3, Math.sin(phi) * Math.sin(th),
         0.95, 0.96, 0.98, 3, 8, 0.025, 0.18, 0.6, 0.90);
     }
-    for (let h = 0; h < 18; h++) {
-      const a = (h / 18) * Math.PI * 2 + rng() * 0.2;
+    for (let h = 0; h < 26; h++) {
+      const a = (h / 26) * Math.PI * 2 + rng() * 0.18;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const strandLen = 0.24 + (h % 3) * 0.09;
-      for (let st = 1; st <= 9; st++) {
-        const ft = st / 9;
-        const archOut = Math.pow(ft, 1.35) * strandLen * 0.82;
-        const liftY = ft * strandLen * 0.95 - Math.pow(ft, 2.4) * 0.08;
-        const wave = Math.sin(ft * 5.0 + h) * 0.018;
-        pushPt(mx + ca * archOut + wave, my + 0.24 + liftY, mz + sa * archOut * 0.85,
-          ca, 0.5, sa, 0.96, 0.97, 0.99, 3, st % 2 === 0 ? 10 : 8, mix(0.018, 0.013, ft), 0.16 + ft * 0.16, 0.6, 0.88);
+      const strandLen = 0.20 + (h % 3) * 0.075;
+      for (let st = 1; st <= 14; st++) {
+        const ft = st / 14;
+        const archOut = Math.pow(ft, 1.30) * strandLen * 0.78;
+        const liftY = ft * strandLen * 0.92 - Math.pow(ft, 2.4) * 0.07;
+        const wave = Math.sin(ft * 5.0 + h) * 0.015;
+        pushPt(mx + ca * archOut + wave, my + 0.22 + liftY, mz + sa * archOut * 0.82,
+          ca, 0.5, sa, 0.95, 0.96, 0.98, 3, st % 2 === 0 ? 10 : 8, mix(0.021, 0.015, ft), 0.16 + ft * 0.16, 0.6, 0.90);
       }
     }
   }
@@ -801,8 +819,8 @@ void main() {
     float autT = smoothstep(0.46, 0.68, uSeason);
     float winT = smoothstep(0.78, 0.92, uSeason);
     albedo = mix(albedo, vec3(0.44, 0.62, 0.14) * (0.86 + 0.26 * variant), springT * 0.60);
-    vec3 aspenGold = mix(vec3(0.96, 0.80, 0.06), vec3(0.90, 0.56, 0.05), variant);
-    albedo = mix(albedo, aspenGold * (0.88 + 0.24 * pSeed), autT * 0.96);
+    vec3 aspenGold = mix(vec3(1.00, 0.78, 0.04), vec3(0.94, 0.46, 0.03), clamp(pSeed * 0.65 + variant * 0.35, 0.0, 1.0));
+    albedo = mix(albedo, aspenGold * (0.92 + 0.18 * pSeed), autT * 0.98);
     albedo = mix(albedo, vec3(0.46, 0.30, 0.14), winT * 0.66);
   }
 

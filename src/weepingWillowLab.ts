@@ -2,23 +2,23 @@
 // 100% Pure 3D ASCII Ultra-Realistic Botanical Tree (strictly following PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on the tree: 15-float (60-byte) stride Pure 3D ASCII point cloud,
 //     shared 16-glyph botanical atlas ('@#WM%&H|*+~:INv^'), satin-aware solid opaque bark/whips/buds
-//     at macro zoom, and crisp ASCII cutouts on cascading narrow willow leaves, Spring catkins & cotton down.
+//     at macro zoom, and crisp ASCII cutouts on dense cascading willow curtains, catkins & cotton down.
 //   - Authentic Salix babylonica Architecture & Living Nature Lifecycle:
-//       * Iconic Fountain-Dome & Cathedral Interior (Mature ~13-15m H, W/H ~ 1.12-1.26): Sturdy,
-//         slightly leaning, deeply furrowed interlaced diamond-ridged grey-brown trunk (massively
-//         burled on Ancient) forking into heavy, spreading, arched limbs that form a vaulted interior.
-//       * Cascading Golden-Olive Weeping Whip Curtains: Hundreds of supple, fountain-crested golden-olive
-//         pendulous whips draping gracefully down to graze just above the meadow grass, grouped in
-//         natural tresses so sunlight and sky shimmer between vertical curtains.
+//       * Iconic Billowing Fountain-Dome & Vaulted Cathedral Interior (Mature ~11-13m H, W/H ~ 1.18-1.32):
+//         Sturdy, slightly leaning, deeply furrowed interlaced diamond-ridged trunk (massively burled
+//         on Ancient) forking into heavy arched limbs enveloped cleanly beneath a full rounded dome.
+//       * Dense Bundled Cascading Weeping Tresses (ZERO sparse confetti!): Hundreds of continuous
+//         golden-olive pendulous whips grouped into lush vertical waterfall tresses that arch up and
+//         over the upper limbs before draping in bold 3D sunlit/shaded vertical folds down near the grass.
+//       * Continuous Bare Golden Whips in Winter: Tight axial whip spacing (0.14m) with appressed
+//         reddish-amber buds seated directly along the golden cords — zero floating winter specks.
 //       * Complete Living Organs & Real Phenology:
-//           1. Appressed pointed reddish-amber single-scale winter buds along bare golden whips (kind=4).
-//           2. Fuzzy golden-yellow Spring male catkins lining the whips in early Spring (kind=2).
+//           1. Appressed pointed reddish-amber single-scale winter buds (kind=4).
+//           2. Fuzzy golden-yellow Spring male catkins lining the whips (kind=2).
 //           3. Wispy silvery-white cottony willow seed plumes drifting in late Spring (kind=3).
-//           4. Shimmering narrow linear-lanceolate leaves (kind=1) with silvery-glaucous undersides:
-//              Spring chartreuse-lime -> Summer lush olive-emerald -> Autumn luminous golden-yellow
-//              vertical cascades -> late Autumn golden leaf fall!
-//       * True Pendulum Curtain Wind Sway: Flex increases smoothly from 0.14 at each whip's arch crest
-//         to 1.00 at its dangling bottom tip for fluid, silk-like weeping curtains in breeze & storm.
+//           4. Continuous feathery sleeves of narrow linear-lanceolate leaves (kind=1) with
+//              silvery-glaucous shimmer: Spring chartreuse-lime -> Summer lush olive-emerald ->
+//              Autumn luminous golden-yellow vertical cascades -> late Autumn golden leaf fall.
 
 export type WillowAgeStage = 'sapling' | 'young' | 'mature' | 'ancient';
 export type WillowWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -61,13 +61,6 @@ export interface WillowLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind(0=bark/whip, 1=willow leaf, 2=spring catkin, 3=cottony seed down, 4=winter bud),
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const WILLOW_ASCII_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -123,16 +116,16 @@ export function createWillowGenome(seed: number, age: WillowAgeStage): WillowGen
     return {
       seed, age,
       ageYears: Math.round(rRange(4, 9)),
-      trunkHeight: rRange(2.4, 3.0),
+      trunkHeight: rRange(2.2, 2.8),
       trunkRadius: rRange(0.11, 0.15),
       crownBreakFrac: rRange(0.54, 0.62),
       spreadScale: rRange(0.46, 0.54),
       trunkLeanX: rRange(-0.08, 0.08),
       trunkLeanZ: rRange(-0.08, 0.08),
-      primaryBoughCount: 6,
-      upperLeaderCount: 2,
-      curtainDrapeFrac: rRange(0.58, 0.70),
-      foliageFullness: rRange(0.94, 1.06),
+      primaryBoughCount: 7,
+      upperLeaderCount: 3,
+      curtainDrapeFrac: rRange(0.72, 0.84),
+      foliageFullness: rRange(0.96, 1.08),
       burlStrength: 0.04,
       catkinAbundance: rRange(0.35, 0.50),
       windBiasX: Math.cos(windAng) * windStr,
@@ -143,16 +136,16 @@ export function createWillowGenome(seed: number, age: WillowAgeStage): WillowGen
     return {
       seed, age,
       ageYears: Math.round(rRange(14, 26)),
-      trunkHeight: rRange(3.4, 4.2),
+      trunkHeight: rRange(3.2, 3.9),
       trunkRadius: rRange(0.24, 0.32),
       crownBreakFrac: rRange(0.52, 0.60),
       spreadScale: rRange(0.68, 0.78),
       trunkLeanX: rRange(-0.11, 0.11),
       trunkLeanZ: rRange(-0.11, 0.11),
-      primaryBoughCount: 8,
-      upperLeaderCount: 3,
-      curtainDrapeFrac: rRange(0.68, 0.80),
-      foliageFullness: rRange(0.98, 1.10),
+      primaryBoughCount: 9,
+      upperLeaderCount: 4,
+      curtainDrapeFrac: rRange(0.80, 0.90),
+      foliageFullness: rRange(1.00, 1.12),
       burlStrength: 0.08,
       catkinAbundance: rRange(0.50, 0.65),
       windBiasX: Math.cos(windAng) * windStr,
@@ -163,36 +156,36 @@ export function createWillowGenome(seed: number, age: WillowAgeStage): WillowGen
     return {
       seed, age,
       ageYears: Math.round(rRange(70, 120)),
-      trunkHeight: rRange(4.8, 5.8),
+      trunkHeight: rRange(4.4, 5.2),
       trunkRadius: rRange(0.64, 0.80),
-      crownBreakFrac: rRange(0.48, 0.58),
-      spreadScale: rRange(1.00, 1.14),
+      crownBreakFrac: rRange(0.48, 0.56),
+      spreadScale: rRange(0.98, 1.12),
       trunkLeanX: rRange(-0.14, 0.14),
       trunkLeanZ: rRange(-0.14, 0.14),
-      primaryBoughCount: 11,
-      upperLeaderCount: 4,
-      curtainDrapeFrac: rRange(0.76, 0.88),
-      foliageFullness: rRange(1.04, 1.16),
+      primaryBoughCount: 12,
+      upperLeaderCount: 5,
+      curtainDrapeFrac: rRange(0.86, 0.96),
+      foliageFullness: rRange(1.06, 1.18),
       burlStrength: 0.24,
       catkinAbundance: rRange(0.62, 0.76),
       windBiasX: Math.cos(windAng) * windStr * 1.2,
       windBiasZ: Math.sin(windAng) * windStr * 1.2,
     };
   }
-  // Default: 'mature' — Iconic riverside fountain-dome Weeping Willow (8910, 8911, 8914, 8916.jpg!)
+  // Default: 'mature' — Iconic lush billowing fountain-dome Weeping Willow (8910, 8911, 8914, 8916.jpg!)
   return {
     seed, age,
     ageYears: Math.round(rRange(35, 65)),
-    trunkHeight: rRange(4.1, 4.9),
+    trunkHeight: rRange(3.7, 4.4),
     trunkRadius: rRange(0.42, 0.54),
-    crownBreakFrac: rRange(0.50, 0.60),
-    spreadScale: rRange(0.84, 0.96),
+    crownBreakFrac: rRange(0.50, 0.58),
+    spreadScale: rRange(0.82, 0.94),
     trunkLeanX: rRange(-0.12, 0.12),
     trunkLeanZ: rRange(-0.12, 0.12),
-    primaryBoughCount: 9,
-    upperLeaderCount: 3,
-    curtainDrapeFrac: rRange(0.74, 0.86),
-    foliageFullness: rRange(1.02, 1.14),
+    primaryBoughCount: 10,
+    upperLeaderCount: 4,
+    curtainDrapeFrac: rRange(0.84, 0.94),
+    foliageFullness: rRange(1.04, 1.16),
     burlStrength: 0.12,
     catkinAbundance: rRange(0.58, 0.72),
     windBiasX: Math.cos(windAng) * windStr,
@@ -200,7 +193,7 @@ export function createWillowGenome(seed: number, age: WillowAgeStage): WillowGen
   };
 }
 
-interface WhipAnchor {
+interface TressAnchor {
   x: number;
   y: number;
   z: number;
@@ -208,7 +201,8 @@ interface WhipAnchor {
   outZ: number;
   flexBase: number;
   boughId: number;
-  isOuter: boolean;
+  isCrownTop: boolean;
+  isPerimeter: boolean;
 }
 
 export interface GeneratedPureAsciiWillow {
@@ -227,7 +221,7 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
 
   const buf: number[] = [];
-  const whipAnchors: WhipAnchor[] = [];
+  const tressAnchors: TressAnchor[] = [];
   let branchCount = 0;
   let maxY = 2.0;
 
@@ -251,10 +245,10 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
   const mossPads: { y: number; ang: number; radY: number; radA: number }[] = [];
   for (let m = 0; m < 10; m++) {
     mossPads.push({
-      y: 0.18 + rng() * Math.min(2.2, g.trunkHeight * 0.65),
+      y: 0.18 + rng() * Math.min(2.0, g.trunkHeight * 0.62),
       ang: 1.8 + rng() * 2.4,
-      radY: 0.16 + rng() * 0.28,
-      radA: 0.18 + rng() * 0.28,
+      radY: 0.16 + rng() * 0.26,
+      radA: 0.18 + rng() * 0.26,
     });
   }
 
@@ -265,10 +259,10 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
     if (nodes.length < 2) return;
     branchCount++;
 
-    const stepL = order === 0 ? 0.044 : order === 1 ? 0.052 : 0.062;
-    const ptSize = order === 0 ? 0.125 : order === 1 ? 0.105 : 0.066;
-    const stepC = order === 0 ? 0.044 : order === 1 ? 0.052 : 0.062;
-    const baseFlex = order === 0 ? 0.01 : order === 1 ? 0.09 : 0.22;
+    const stepL = order === 0 ? 0.044 : order === 1 ? 0.052 : 0.060;
+    const ptSize = order === 0 ? 0.120 : order === 1 ? 0.098 : 0.058;
+    const stepC = order === 0 ? 0.044 : order === 1 ? 0.052 : 0.060;
+    const baseFlex = order === 0 ? 0.01 : order === 1 ? 0.08 : 0.20;
 
     for (let s = 0; s < nodes.length - 1; s++) {
       const a = nodes[s], b = nodes[s + 1];
@@ -289,8 +283,8 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
         const vCoord = mix(a.v, b.v, t);
         const fluteAmt = mix(a.fluteAmt, b.fluteAmt, t);
 
-        const circ = 2 * Math.PI * Math.max(rad, 0.018);
-        const around = Math.max(order >= 2 ? 6 : 10, Math.min(50, Math.ceil(circ / stepC)));
+        const circ = 2 * Math.PI * Math.max(rad, 0.016);
+        const around = Math.max(order >= 2 ? 6 : 10, Math.min(48, Math.ceil(circ / stepC)));
         const ringPhase = (s * 17 + k) * 0.6180339887 * Math.PI * 2;
 
         for (let j = 0; j < around; j++) {
@@ -316,13 +310,11 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
               const flute = Math.pow(Math.max(0, Math.cos(ang * fluteCount + Math.sin(jv * 0.5) * 0.4 + (g.seed & 0xff) * 0.25)), 1.5);
               localR += flute * fluteAmt;
             }
-            // Gnarled ancient willow burls (matching 8913.jpg!)
             if (order === 0 && g.burlStrength > 0.05) {
               const burl = Math.max(0, Math.sin(jv * 2.2 + ang * 3.0) * Math.cos(jv * 1.4 - ang * 2.0));
               localR += Math.pow(burl, 2.5) * rad * g.burlStrength;
             }
 
-            // Craggy braided diamond-furrow ridges + secondary fine cracks (exact match to weepingWillowBotanyLab.ts!)
             const d1 = Math.abs(Math.sin(ang * 5.5 + jv * 1.15 + Math.sin(jv * 1.9) * 0.42));
             const d2 = Math.abs(Math.sin(ang * 5.5 - jv * 1.05 + Math.cos(jv * 1.7) * 0.42));
             const fineCrack = Math.abs(Math.sin(ang * 17.0 + Math.sin(jv * 2.8) * 0.8));
@@ -344,12 +336,12 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
 
             const n = 0.90 + rng() * 0.18;
             if (isMoss) {
-              localR *= 1.005;
-              r = 0.10 * n; gr = 0.29 * n; bCol = 0.06 * n;
+              localR *= 1.004;
+              r = 0.10 * n; gr = 0.28 * n; bCol = 0.06 * n;
               glyphId = rng() < 0.5 ? 4 : 3;
               satinFlag = 0.58;
             } else {
-              localR *= (0.94 + 0.08 * ridge);
+              localR *= (0.94 + 0.075 * ridge);
               r = mix(0.085, 0.42, ridge) * n;
               gr = mix(0.065, 0.35, ridge) * n;
               bCol = mix(0.050, 0.26, ridge) * n;
@@ -357,9 +349,9 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
               satinFlag = mix(0.38, 0.72, ridge);
             }
           } else {
-            // Order 2 slender brownish-olive arching sub-branches
+            // Order 2 slender olive-brown arching sub-branches (tuck cleanly inside dome!)
             const n = 0.90 + rng() * 0.16;
-            r = 0.38 * n; gr = 0.34 * n; bCol = 0.20 * n;
+            r = 0.36 * n; gr = 0.32 * n; bCol = 0.18 * n;
             glyphId = Math.abs(dy) < 0.45 ? 10 : 3;
             satinFlag = 0.72;
           }
@@ -392,7 +384,7 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
     emitWillowWoodSpine(nodes, 0, 0);
   }
 
-  // --- 3. Sturdy, Slightly Leaning, Deeply Furrowed Willow Trunk (8910, 8911, 8916.jpg!) ---
+  // --- 3. Sturdy, Slightly Leaning, Deeply Furrowed Willow Trunk ---
   const trunkNodes: SpineNode[] = [];
   const trunkSteps = 10;
   let tx = 0, ty = -0.14, tz = 0;
@@ -421,46 +413,47 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
   }
   emitWillowWoodSpine(trunkNodes, 0, rootCount);
 
-  // --- 4. Vaulted Cathedral Umbrella Skeleton (Heavy Ascending Boughs Arching Outward!) ---
+  // --- 4. Vaulted Cathedral Skeleton (Arching Boughs Enveloped Cleanly Inside the Billowing Dome!) ---
   const growWillowLimb = (
     sx: number, sy: number, sz: number,
     dx: number, dy: number, dz: number,
     length: number, radius: number,
     order: number, flexStart: number,
-    isOuterArch: boolean, embedDist: number, boughId: number
+    isOuterArch: boolean, isCrownTop: boolean, embedDist: number, boughId: number
   ) => {
     const segs = order === 1 ? 6 : 5;
     const segLen = length / segs;
-    const flexEnd = clamp(flexStart + (order === 1 ? 0.14 : 0.24), 0, 0.55);
+    const flexEnd = clamp(flexStart + (order === 1 ? 0.12 : 0.22), 0, 0.48);
 
     const nodes: SpineNode[] = [];
     let cx = sx, cy = sy, cz = sz;
     let [cdx, cdy, cdz] = normalize3(dx, dy, dz);
     let vDist = 0;
 
-    nodes.push({ x: cx - cdx * embedDist, y: cy - cdy * embedDist, z: cz - cdz * embedDist, r: radius * 1.16, flex: flexStart, v: -embedDist * 0.5, fluteAmt: 0 });
+    nodes.push({ x: cx - cdx * embedDist, y: cy - cdy * embedDist, z: cz - cdz * embedDist, r: radius * 1.15, flex: flexStart, v: -embedDist * 0.5, fluteAmt: 0 });
     nodes.push({ x: cx, y: cy, z: cz, r: radius, flex: flexStart, v: 0, fluteAmt: 0 });
 
     for (let s = 1; s <= segs; s++) {
       const t = s / segs;
-      // Fountain-arch trajectory: climbs steeply inside the cathedral dome, then arches outward & gently down!
       const sinCurve = Math.sin(t * Math.PI * 1.4 + boughId * 1.6) * 0.14;
       const cosCurve = Math.cos(t * Math.PI * 1.3 + boughId * 1.1) * 0.12;
+      // Graceful arching boughs that curve gently DOWN at outer tips (NEVER poking straight up like bare spikes!)
       if (isOuterArch) {
-        cdy += (t < 0.45 ? 0.06 : -0.20) + (rng() - 0.5) * 0.08;
+        cdy += (t < 0.35 ? 0.04 : -0.26) + (rng() - 0.5) * 0.07;
       } else {
-        cdy += (t < 0.50 ? 0.08 : -0.16) + (rng() - 0.5) * 0.09;
+        cdy += (t < 0.42 ? 0.05 : -0.22) + (rng() - 0.5) * 0.08;
       }
-      cdx += sinCurve + (rng() - 0.5) * 0.16 + g.windBiasX * 0.04;
-      cdz += cosCurve + (rng() - 0.5) * 0.16 + g.windBiasZ * 0.04;
-      [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.32, 0.90), cdz);
+      cdx += sinCurve + (rng() - 0.5) * 0.15 + g.windBiasX * 0.04;
+      cdz += cosCurve + (rng() - 0.5) * 0.15 + g.windBiasZ * 0.04;
+      [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.45, 0.86), cdz);
 
       cx += cdx * segLen;
-      cy = Math.max(g.age === 'sapling' ? 2.2 : 3.2, cy + cdy * segLen);
+      cy = Math.max(g.age === 'sapling' ? 2.4 : 3.4, cy + cdy * segLen);
       cz += cdz * segLen;
       vDist += segLen * 0.85;
 
-      const rCur = Math.max(order === 1 ? 0.036 : 0.015, radius * Math.pow(1.0 - t * 0.64, order === 1 ? 1.15 : 1.30));
+      // Taper Order 2 tips finely so they transition seamlessly into cascading golden weeping whips!
+      const rCur = Math.max(order === 1 ? 0.032 : 0.011, radius * Math.pow(1.0 - t * 0.72, order === 1 ? 1.15 : 1.35));
       const fCur = mix(flexStart, flexEnd, t);
       nodes.push({ x: cx, y: cy, z: cz, r: rCur, flex: fCur, v: vDist, fluteAmt: 0 });
 
@@ -469,19 +462,22 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
         const [latX, , latZ] = normalize3(-cdz * side, 0, cdx * side);
         const [bdx, bdy, bdz] = normalize3(
           cdx * 0.54 + latX * rRange(0.56, 0.82),
-          cdy * 0.52 + rRange(0.06, 0.30),
+          cdy * 0.48 + rRange(0.02, 0.24),
           cdz * 0.54 + latZ * rRange(0.56, 0.82)
         );
-        growWillowLimb(cx, cy, cz, bdx, bdy, bdz, length * rRange(0.48, 0.64), Math.max(0.022, rCur * rRange(0.50, 0.64)), 2, fCur, isOuterArch, rCur * 0.65, boughId);
+        growWillowLimb(cx, cy, cz, bdx, bdy, bdz, length * rRange(0.46, 0.62), Math.max(0.020, rCur * rRange(0.48, 0.62)), 2, fCur, isOuterArch, isCrownTop, rCur * 0.65, boughId);
       }
 
-      // Drop cascading weeping whip curtains from Order 2 limbs (and outer Order 1 tips)!
-      if (order === 2 && s >= 1) {
+      // Anchor lush weeping tresses along ALL upper/outer Order 1 & Order 2 nodes so zero bare wood pokes out!
+      if ((order === 2 && s >= 1) || (order === 1 && s >= 3)) {
         const [ox, , oz] = normalize3(cx, 0, cz);
-        whipAnchors.push({ x: cx, y: cy, z: cz, outX: ox, outZ: oz, flexBase: fCur, boughId, isOuter: s >= 3 });
-      } else if (order === 1 && s >= 4) {
-        const [ox, , oz] = normalize3(cx, 0, cz);
-        whipAnchors.push({ x: cx, y: cy, z: cz, outX: ox, outZ: oz, flexBase: fCur, boughId, isOuter: true });
+        tressAnchors.push({
+          x: cx, y: cy, z: cz,
+          outX: ox, outZ: oz,
+          flexBase: fCur, boughId,
+          isCrownTop: isCrownTop || (order === 2 && s >= 3),
+          isPerimeter: (order === 2 && s >= 3) || (order === 1 && s === segs),
+        });
       }
     }
 
@@ -493,13 +489,13 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
         const ca = Math.cos(spreadAng), sa = Math.sin(spreadAng);
         const rotX = cdx * ca - cdz * sa;
         const rotZ = cdx * sa + cdz * ca;
-        const [fdx, fdy, fdz] = normalize3(rotX, clamp(cdy * 0.64 + rRange(-0.06, 0.22), -0.24, 0.82), rotZ);
-        growWillowLimb(cx, cy, cz, fdx, fdy, fdz, length * rRange(0.52, 0.66), Math.max(0.018, radius * 0.44), 2, flexEnd, isOuterArch, radius * 0.52, boughId);
+        const [fdx, fdy, fdz] = normalize3(rotX, clamp(cdy * 0.58 + rRange(-0.10, 0.18), -0.32, 0.78), rotZ);
+        growWillowLimb(cx, cy, cz, fdx, fdy, fdz, length * rRange(0.50, 0.64), Math.max(0.016, radius * 0.42), 2, flexEnd, isOuterArch, isCrownTop, radius * 0.52, boughId);
       }
     }
   };
 
-  // Spawn vaulted cathedral boughs + upper fountain crown leaders (8910, 8911, 8916.jpg!)
+  // Spawn vaulted cathedral boughs + full central dome crown leaders (ZERO V-cleft!)
   const azBase = rRange(0, Math.PI * 2);
   let nextBoughId = 0;
   for (let i = 0; i < g.primaryBoughCount; i++) {
@@ -513,186 +509,203 @@ export function generatePureAsciiWillow(seed: number, age: WillowAgeStage): Gene
     const bz = mix(trunkNodes[n0].z, trunkNodes[n0 + 1].z, nf);
     const bR = mix(trunkNodes[n0].r, trunkNodes[n0 + 1].r, nf);
 
-    const az = azBase + i * 2.39996 + rRange(-0.22, 0.22);
-    const isOuter = frac < 0.52;
-    const pitch = mix(0.44, 1.06, Math.pow(frac, 0.85)) + rRange(-0.07, 0.07);
+    const az = azBase + i * 2.39996 + rRange(-0.20, 0.20);
+    const isOuter = frac < 0.55;
+    const pitch = mix(0.44, 1.04, Math.pow(frac, 0.85)) + rRange(-0.07, 0.07);
     const domeEnv = 0.80 + 0.28 * Math.sin(Math.pow(clamp(frac, 0.02, 0.98), 0.78) * Math.PI);
-    const len = rRange(3.8, 4.9) * g.spreadScale * domeEnv;
+    const len = rRange(3.4, 4.4) * g.spreadScale * domeEnv;
     growWillowLimb(bx, by, bz, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
-      len, Math.max(0.044, bR * rRange(0.48, 0.64)), 1, 0.05, isOuter, bR * 0.72, nextBoughId++);
+      len, Math.max(0.042, bR * rRange(0.46, 0.62)), 1, 0.05, isOuter, !isOuter, bR * 0.72, nextBoughId++);
   }
 
   const topN = trunkNodes[trunkNodes.length - 1];
   for (let i = 0; i < g.upperLeaderCount; i++) {
-    const az = azBase + (i / g.upperLeaderCount) * Math.PI * 2 + rRange(-0.28, 0.28);
-    const pitch = rRange(0.92, 1.18);
-    const len = rRange(3.9, 5.0) * g.spreadScale * (i === 0 ? 1.10 : 0.96);
+    const az = azBase + (i / g.upperLeaderCount) * Math.PI * 2 + rRange(-0.24, 0.24);
+    const pitch = rRange(0.88, 1.14);
+    const len = rRange(3.5, 4.4) * g.spreadScale * (i === 0 ? 1.08 : 0.96);
     growWillowLimb(topN.x, topN.y, topN.z, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
-      len, Math.max(0.042, topN.r * rRange(0.52, 0.68)), 1, 0.07, false, topN.r * 0.72, nextBoughId++);
+      len, Math.max(0.038, topN.r * rRange(0.48, 0.64)), 1, 0.07, false, true, topN.r * 0.72, nextBoughId++);
   }
-  // Dual interlaced fountain crown apex leaders closing the dome peak cleanly
+  // 3 interlaced central dome leaders closing the willow's towering rounded fountain peak cleanly (8910, 8911, 8914.jpg!)
   const cAz0 = rRange(0, Math.PI * 2);
-  for (let ci = 0; ci < 2; ci++) {
-    const cAz = cAz0 + ci * Math.PI + rRange(-0.4, 0.4);
-    const cPitch = rRange(1.24, 1.40);
-    const len = rRange(4.1, 5.1) * g.spreadScale * (ci === 0 ? 1.06 : 0.94);
+  for (let ci = 0; ci < 3; ci++) {
+    const cAz = cAz0 + (ci / 3) * Math.PI * 2 + rRange(-0.30, 0.30);
+    const cPitch = rRange(1.18, 1.38);
+    const len = rRange(3.6, 4.6) * g.spreadScale * (ci === 0 ? 1.08 : 0.94);
     growWillowLimb(topN.x, topN.y, topN.z, Math.cos(cAz) * Math.cos(cPitch), Math.sin(cPitch), Math.sin(cAz) * Math.cos(cPitch),
-      len, Math.max(0.036, topN.r * 0.56), 1, 0.07, false, topN.r * 0.72, nextBoughId++);
+      len, Math.max(0.034, topN.r * 0.50), 1, 0.07, false, true, topN.r * 0.72, nextBoughId++);
   }
 
   // --- 5. Global Crown Center & Radius ---
   let sumX = 0, sumY = 0, sumZ = 0;
-  for (const a of whipAnchors) {
+  for (const a of tressAnchors) {
     sumX += a.x; sumY += a.y; sumZ += a.z;
   }
-  const aCount = Math.max(1, whipAnchors.length);
+  const aCount = Math.max(1, tressAnchors.length);
   const crownCx = sumX / aCount;
   const crownCy = sumY / aCount;
   const crownCz = sumZ / aCount;
   let maxCrownDist = 1.0;
-  for (const a of whipAnchors) {
+  for (const a of tressAnchors) {
     const d = Math.hypot(a.x - crownCx, (a.y - crownCy) * 0.85, a.z - crownCz);
     if (d > maxCrownDist) maxCrownDist = d;
   }
 
   // ===========================================================================
-  // 6. CASCADING GOLDEN-OLIVE WEEPING WHIP CURTAINS + WILLOW LEAVES + CATKINS + COTTON DOWN!
-  //    (The signature Salix babylonica weeping fountain architecture: 8910, 8911, 8914, 8915, 8916.jpg!)
+  // 6. DENSE BUNDLED CASCADING WEEPING TRESSES (THE REAL SALIX BABYLONICA LOOK!)
+  //    - Continuous golden-olive whip cords at 0.14m spacing (zero floating winter specks!)
+  //    - Tight feathery 3-point leaf sleeves hugging every whip (zero sparse confetti mist!)
+  //    - Grouped into bundled cascading vertical tresses with high arch crests that
+  //      completely drape over the upper branches & cascade in 3D sunlit/shaded waterfalls!
   // ===========================================================================
-  const targetCurtainPts = Math.round(
-    (g.age === 'sapling' ? 92000 : g.age === 'young' ? 168000 : g.age === 'ancient' ? 295000 : 232000) *
+  const targetPts = Math.round(
+    (g.age === 'sapling' ? 115000 : g.age === 'young' ? 195000 : g.age === 'ancient' ? 320000 : 255000) *
     g.foliageFullness
   );
-  // Each weeping whip emits ~80-120 points (golden stem + hanging lanceolate leaves + catkins/buds/cotton)
-  const whipsPerAnchor = Math.max(2, Math.min(7, Math.round(targetCurtainPts / (aCount * 105))));
+  // Each bundled tress emits ~2.5 parallel whips x ~34 nodes x ~3.5 pts ≈ 290 pts
+  const bundlesPerAnchor = clamp(Math.round(targetPts / (aCount * 290)), 1, 4);
   const denseGlyphs = [0, 1, 2, 3, 4, 5, 6];
-  const edgeGlyphs = [8, 9, 10, 14, 15];
+  const edgeGlyphs = [7, 8, 9, 10, 12, 14, 15];
 
-  for (let ai = 0; ai < whipAnchors.length; ai++) {
-    const anc = whipAnchors[ai];
+  for (let ai = 0; ai < tressAnchors.length; ai++) {
+    const anc = tressAnchors[ai];
     const radialDist = Math.hypot(anc.x, anc.z);
-    const radialFrac = clamp(radialDist / (maxCrownDist + 0.5), 0, 1);
+    const radialFrac = clamp(radialDist / (maxCrownDist + 0.3), 0, 1);
 
-    for (let w = 0; w < whipsPerAnchor; w++) {
-      // Cluster whips into natural flowing vertical tresses with slight lateral spread & fountain arch!
-      const wAng = (w / whipsPerAnchor) * Math.PI * 2 + rng() * 0.9;
-      const spreadR = rRange(0.05, g.age === 'sapling' ? 0.36 : 0.62);
-      const sx = anc.x + Math.cos(wAng) * spreadR;
-      const sy = anc.y + rRange(-0.18, 0.24);
-      const sz = anc.z + Math.sin(wAng) * spreadR;
+    for (let bi = 0; bi < bundlesPerAnchor; bi++) {
+      // Position each cascading tress bundle around & ABOVE the branch anchor so it blankets the woody skeleton!
+      const bAng = (bi / bundlesPerAnchor) * Math.PI * 2 + rng() * 1.1;
+      const bRad = rRange(0.05, g.age === 'sapling' ? 0.34 : 0.56);
+      const bx0 = anc.x + Math.cos(bAng) * bRad;
+      const by0 = anc.y + rRange(0.06, 0.44);
+      const bz0 = anc.z + Math.sin(bAng) * bRad;
 
-      // Fountain crest direction: sweeps slightly outward from trunk before cascading straight down!
-      const [outDx, , outDz] = normalize3(anc.outX + Math.cos(wAng) * 0.45, 0, anc.outZ + Math.sin(wAng) * 0.45);
-      const archOut = rRange(0.28, 0.85) * (0.55 + 0.65 * radialFrac);
-      const archUp = rRange(0.14, 0.48);
+      const [outDx, , outDz] = normalize3(anc.outX + Math.cos(bAng) * 0.42, 0, anc.outZ + Math.sin(bAng) * 0.42);
+      const tressArchOut = rRange(0.45, 1.35) * (0.60 + 0.65 * radialFrac);
+      // Tall fountain-arch crest rising OVER the woody branches (eliminates bare spikes poking through top!)
+      const tressArchUp = anc.isCrownTop ? rRange(0.55, 1.38) : rRange(0.28, 0.82);
 
-      // Authentic Weeping Willow curtain lengths:
-      // Outer perimeter curtains drape nearly all the way to the meadow grass (0.30..1.10m clearance);
-      // Inner cathedral curtains hang mid-length so the vaulted trunk interior stays gloriously open (8916.jpg)!
-      const minClearance = radialFrac > 0.58
-        ? rRange(0.32, 1.35)
-        : rRange(2.10, 3.80);
-      const maxAvailDrop = Math.max(1.2, sy - minClearance);
-      const whipLen = clamp(maxAvailDrop * rRange(0.58, 1.00) * g.curtainDrapeFrac, 1.15, 7.6);
+      // Authentic Weeping Willow curtain drape:
+      // Outer perimeter curtains cascade nearly to the meadow grass (0.28..1.20m clearance);
+      // Inner cathedral curtains hang mid-length so the vaulted trunk & heavy boughs peek out!
+      const minClearance = (anc.isPerimeter || radialFrac > 0.56)
+        ? rRange(0.28, 1.25)
+        : rRange(2.20, 4.00);
+      const maxAvailDrop = Math.max(1.4, by0 + tressArchUp * 0.6 - minClearance);
+      const bundleLen = clamp(maxAvailDrop * rRange(0.68, 1.00) * g.curtainDrapeFrac, 1.4, 8.2);
 
-      const nNodes = Math.max(9, Math.min(26, Math.round(whipLen * 3.4)));
-      const tressWavePhase = rng() * Math.PI * 2;
-      const tressHueVar = rng();
-      const tressCatkin = rng() < g.catkinAbundance;
-      const tressCotton = rng() < g.catkinAbundance * 0.55;
+      const bundleWavePhase = rng() * Math.PI * 2;
+      const bundleHueVar = rng();
+      const bundleCatkin = rng() < g.catkinAbundance;
+      const bundleCotton = rng() < g.catkinAbundance * 0.45;
+      // Volumetric light factor for the whole vertical tress fold (creates bold 3D sunlit vs shaded curtain folds!)
+      const tressDepthLight = clamp(0.16 + 0.54 * radialFrac + (anc.isCrownTop ? 0.24 : 0.0) + (rng() - 0.5) * 0.16, 0.12, 0.98);
+      const [tNx, , tNz] = normalize3(bx0 - crownCx, 0, bz0 - crownCz);
 
-      // Compute outer sunlit normal for this weeping tress so curtains have 3D sunlit volume!
-      const [tNx, , tNz] = normalize3(sx - crownCx, 0, sz - crownCz);
+      // 2-3 closely-paired hanging whips per tress bundle -> thick, lush, unmistakable cascading willow ribbons!
+      const whipsInBundle = (anc.isPerimeter || anc.isCrownTop) ? 3 : 2;
+      for (let wi = 0; wi < whipsInBundle; wi++) {
+        const wOffAng = (wi / whipsInBundle) * Math.PI * 2 + bundleWavePhase;
+        const wOffR = wi === 0 ? 0.0 : rRange(0.11, 0.24);
+        const sx = bx0 + Math.cos(wOffAng) * wOffR;
+        const sy = by0 + (rng() - 0.5) * 0.14;
+        const sz = bz0 + Math.sin(wOffAng) * wOffR;
 
-      for (let k = 0; k <= nNodes; k++) {
-        const t = k / nNodes; // 0 = top arch crest, 1 = dangling whip tip!
-        // Smooth fountain-arch curve: rises slightly & moves outward for t < 0.22, then hangs vertically with gentle S-drape!
-        const horizEase = 1.0 - Math.pow(1.0 - Math.min(1.0, t * 2.2), 2.0);
-        const crestBump = Math.sin(Math.min(1.0, t * 3.2) * Math.PI) * archUp;
-        const gentleSwayX = Math.sin(t * 4.2 + tressWavePhase) * 0.08 * t;
-        const gentleSwayZ = Math.cos(t * 3.8 + tressWavePhase) * 0.08 * t;
+        const whipLen = bundleLen * rRange(0.84, 1.06);
+        const archOut = tressArchOut * rRange(0.88, 1.12);
+        const archUp = tressArchUp * rRange(0.86, 1.14);
 
-        const px = sx + outDx * (archOut * horizEase) + gentleSwayX;
-        const py = Math.max(0.24, sy + crestBump - whipLen * Math.pow(t, 1.08));
-        const pz = sz + outDz * (archOut * horizEase) + gentleSwayZ;
+        // Tight 0.145m axial spacing along each whip -> 100% continuous ribbon in Summer AND continuous golden tendril in Winter!
+        const nNodes = Math.max(10, Math.min(44, Math.ceil(whipLen / 0.145)));
 
-        // Pendulum wind flex: low at woody anchor -> 1.0 at dangling bottom tip!
-        const whipFlex = clamp(mix(anc.flexBase + 0.10, 1.0, Math.pow(t, 1.35)), 0.10, 1.0);
+        for (let k = 0; k <= nNodes; k++) {
+          const t = k / nNodes;
+          const horizEase = 1.0 - Math.pow(1.0 - Math.min(1.0, t * 2.4), 2.1);
+          const crestBump = Math.sin(Math.min(1.0, t * 2.8) * Math.PI) * archUp;
+          const gentleSwayX = Math.sin(t * 3.6 + bundleWavePhase) * 0.07 * t;
+          const gentleSwayZ = Math.cos(t * 3.2 + bundleWavePhase) * 0.07 * t;
 
-        // A. Supple Golden-Olive Weeping Whip Stem (kind = 0 — stays visible in Winter skeleton!)
-        if (k % 2 === 0 || k === nNodes) {
-          const sn = 0.90 + rng() * 0.16;
-          pushPt(px, py, pz, tNx, 0.2, tNz,
-            0.46 * sn, 0.44 * sn, 0.15 * sn,
-            0, 7, mix(0.044, 0.026, t), whipFlex, rng(), 0.78);
-        }
+          const px = sx + outDx * (archOut * horizEase) + gentleSwayX;
+          const py = Math.max(0.24, sy + crestBump - whipLen * Math.pow(t, 1.06));
+          const pz = sz + outDz * (archOut * horizEase) + gentleSwayZ;
 
-        // B. Narrow Linear-Lanceolate Weeping Willow Leaves cascading in 3D spiral along the whip (kind = 1)!
-        if (k >= 1) {
-          const lightMix = clamp(0.18 + 0.46 * radialFrac + 0.28 * (1.0 - t * 0.55) + 0.10 * ((py - 1.5) / (maxY + 0.5)), 0.14, 0.96);
+          // Smooth pendulum flex from woody crest (0.10) to dangling bottom tip (1.00)
+          const whipFlex = clamp(mix(anc.flexBase + 0.08, 1.0, Math.pow(t, 1.30)), 0.08, 1.0);
+
+          // A. Continuous Supple Golden-Olive Weeping Whip Cord (kind = 0 — visible in Winter skeleton with ZERO gaps!)
+          if (wi === 0 || k % 2 === 0) {
+            const sn = 0.92 + rng() * 0.14;
+            pushPt(px, py, pz, tNx, 0.25, tNz,
+              0.46 * sn, 0.44 * sn, 0.14 * sn,
+              0, 7, mix(0.056, 0.032, t), whipFlex, rng(), 0.80);
+          }
+
+          // B. Tight, Lush Feathery Sleeve of Narrow Willow Leaves hugging the whip (kind = 1)!
+          const lightMix = clamp(tressDepthLight * (0.72 + 0.28 * (1.0 - t * 0.45)) + 0.08 * ((py - 1.5) / (maxY + 0.5)), 0.10, 0.98);
           const pSeed = clamp(lightMix * 0.42 + t * 0.20 + rng() * 0.38, 0, 1);
 
-          // 2 narrow drooping willow leaves per whip node -> lush, feathery vertical ribbon (8910, 8915.jpg!)
-          for (let side = 0; side < 2; side++) {
-            const lAng = k * 2.39996 + side * Math.PI + tressWavePhase;
-            const lOff = 0.075 + rng() * 0.07;
+          // 2 tightly-hugged overlapping leaves per node (3 on outer sunlit crest) -> solid cascading green waterfall!
+          const leavesAtNode = (t < 0.35 && anc.isCrownTop) ? 3 : 2;
+          for (let li = 0; li < leavesAtNode; li++) {
+            const lAng = k * 2.39996 + li * 2.1 + bundleWavePhase;
+            const lOff = 0.032 + rng() * 0.068;
             const lx = px + Math.cos(lAng) * lOff;
-            const ly = py - rng() * 0.14;
+            const ly = py - rng() * 0.11;
             const lz = pz + Math.sin(lAng) * lOff;
 
             const [lnx, lny, lnz] = normalize3(
-              tNx * 0.65 + Math.cos(lAng) * 0.35,
-              0.28 - t * 0.22 + (rng() - 0.5) * 0.30,
-              tNz * 0.65 + Math.sin(lAng) * 0.35
+              tNx * 0.72 + Math.cos(lAng) * 0.28,
+              0.30 - t * 0.24 + (rng() - 0.5) * 0.22,
+              tNz * 0.72 + Math.sin(lAng) * 0.28
             );
 
-            // 25% of leaves catch light on their pale silvery-glaucous underside (authentic Salix babylonica shimmer!)
-            const isSilveryBack = rng() < 0.24;
-            const isSunTip = lightMix > 0.64 && tressHueVar > 0.44;
-            const shadeT = clamp(Math.pow(lightMix, 1.12) * (0.80 + 0.22 * rng()), 0, 1);
+            const isSilveryBack = rng() < 0.20;
+            const isSunCrest = lightMix > 0.62 && (t < 0.45 || bundleHueVar > 0.45);
+            const shadeT = clamp(Math.pow(lightMix, 1.22) * (0.80 + 0.22 * rng()), 0, 1);
 
             let lr: number, lg: number, lb: number;
             if (isSilveryBack) {
-              lr = mix(0.14, 0.34, shadeT) * (0.88 + tressHueVar * 0.22);
-              lg = mix(0.24, 0.48, shadeT) * (0.88 + tressHueVar * 0.22);
-              lb = mix(0.16, 0.34, shadeT) * (0.88 + tressHueVar * 0.22);
-            } else if (isSunTip) {
-              lr = mix(0.085, 0.26, shadeT) * (0.88 + tressHueVar * 0.22);
-              lg = mix(0.220, 0.48, shadeT) * (0.88 + tressHueVar * 0.22);
-              lb = mix(0.032, 0.095, shadeT) * (0.86 + tressHueVar * 0.24);
+              lr = mix(0.11, 0.32, shadeT) * (0.88 + bundleHueVar * 0.22);
+              lg = mix(0.20, 0.46, shadeT) * (0.88 + bundleHueVar * 0.22);
+              lb = mix(0.13, 0.30, shadeT) * (0.88 + bundleHueVar * 0.22);
+            } else if (isSunCrest) {
+              lr = mix(0.075, 0.24, shadeT) * (0.88 + bundleHueVar * 0.22);
+              lg = mix(0.195, 0.47, shadeT) * (0.88 + bundleHueVar * 0.22);
+              lb = mix(0.024, 0.082, shadeT) * (0.86 + bundleHueVar * 0.24);
             } else {
-              lr = mix(0.030, 0.155, shadeT) * (0.86 + tressHueVar * 0.24);
-              lg = mix(0.115, 0.395, shadeT) * (0.88 + tressHueVar * 0.22);
-              lb = mix(0.025, 0.082, shadeT) * (0.86 + tressHueVar * 0.24);
+              // Deep shadowed emerald-olive interior recesses -> rich 3D volume!
+              lr = mix(0.018, 0.140, shadeT) * (0.86 + bundleHueVar * 0.24);
+              lg = mix(0.078, 0.365, shadeT) * (0.88 + bundleHueVar * 0.22);
+              lb = mix(0.016, 0.068, shadeT) * (0.86 + bundleHueVar * 0.24);
             }
 
-            // Elongated slender ASCII glyphs ('|', 'I', 'v', '^', '#', '%') match narrow hanging willow leaves!
-            const glyphId = (k === nNodes || side === 1)
+            const glyphId = (k === nNodes || li === 1)
               ? edgeGlyphs[Math.floor(rng() * edgeGlyphs.length)]
               : denseGlyphs[Math.floor(rng() * denseGlyphs.length)];
-            const ptSize = mix(0.135, 0.105, t) * rRange(0.84, 1.18);
+            // Generous overlapping ribbon size (0.175 -> 0.130m) so curtains read as lush continuous willow waterfalls!
+            const ptSize = mix(0.175, 0.130, t) * rRange(0.86, 1.16);
             pushPt(lx, ly, lz, lnx, lny, lnz, lr, lg, lb, 1, glyphId, ptSize, whipFlex, pSeed, rng());
           }
-        }
 
-        // C. Fuzzy Golden-Yellow Spring Catkins dotting the weeping whips (kind = 2 — Spring!)
-        if (tressCatkin && k >= 2 && k < nNodes && k % 4 === 0) {
-          const cSeed = rng();
-          for (let cp = 0; cp < 3; cp++) {
-            pushPt(px + (rng() - 0.5) * 0.09, py - cp * 0.045, pz + (rng() - 0.5) * 0.09,
-              tNx, 0.4, tNz, 0.96, 0.88, 0.18, 2, cp === 1 ? 8 : 4, 0.092, whipFlex, cSeed, 0.86);
+          // C. Fuzzy Golden-Yellow Spring Catkins along primary whip (kind = 2 — Spring!)
+          if (wi === 0 && bundleCatkin && k >= 2 && k < nNodes && k % 6 === 0) {
+            const cSeed = rng();
+            for (let cp = 0; cp < 3; cp++) {
+              pushPt(px + (rng() - 0.5) * 0.07, py - cp * 0.04, pz + (rng() - 0.5) * 0.07,
+                tNx, 0.4, tNz, 0.96, 0.88, 0.16, 2, cp === 1 ? 8 : 4, 0.098, whipFlex, cSeed, 0.86);
+            }
           }
-        }
 
-        // D. Wispy Silvery-White Cottony Willow Seed Down (kind = 3 — Late Spring / Early Summer!)
-        if (tressCotton && k >= 3 && k < nNodes && k % 5 === 0) {
-          pushPt(px + (rng() - 0.5) * 0.12, py, pz + (rng() - 0.5) * 0.12,
-            tNx, 0.6, tNz, 0.94, 0.96, 0.98, 3, 8, 0.096, whipFlex, rng(), 0.88);
-        }
+          // D. Wispy Silvery-White Cottony Willow Seed Down (kind = 3 — Late Spring!)
+          if (wi === 0 && bundleCotton && k >= 4 && k < nNodes && k % 8 === 0) {
+            pushPt(px + (rng() - 0.5) * 0.09, py, pz + (rng() - 0.5) * 0.09,
+              tNx, 0.6, tNz, 0.94, 0.96, 0.98, 3, 8, 0.092, whipFlex, rng(), 0.88);
+          }
 
-        // E. Appressed Reddish-Amber Winter Buds along bare golden whips (kind = 4 — Winter!)
-        if (k >= 2 && k % 5 === 0) {
-          pushPt(px, py, pz, tNx, 0.3, tNz, 0.50, 0.24, 0.10, 4, 3, 0.056, whipFlex, rng(), 0.80);
+          // E. Appressed Reddish-Amber Winter Buds seated flush along the continuous golden whip (kind = 4 — Winter!)
+          if (wi === 0 && k >= 2 && k % 6 === 0) {
+            pushPt(px, py, pz, tNx, 0.3, tNz, 0.50, 0.24, 0.10, 4, 3, 0.046, whipFlex, rng(), 0.80);
+          }
         }
       }
     }
@@ -914,8 +927,8 @@ void main() {
   float shadowFootprint = 1.0 - smoothstep(uCrownRadius * 0.30, uCrownRadius * 1.25 + outlineWarp, shDist);
   float sunFlecks = smoothstep(0.46, 0.78, noise2(shRel * 1.55 + vec2(7.1, 3.3)));
   float canopyDensity = mix(1.0, 0.25, win);
-  float dappleShadow = 1.0 - shadowFootprint * (1.0 - sunFlecks * 0.48) * 0.68 * canopyDensity;
-  float contactAo = 1.0 - (1.0 - smoothstep(0.45, uCrownRadius * 0.75, r)) * 0.42;
+  float dappleShadow = 1.0 - shadowFootprint * (1.0 - sunFlecks * 0.48) * 0.70 * canopyDensity;
+  float contactAo = 1.0 - (1.0 - smoothstep(0.45, uCrownRadius * 0.75, r)) * 0.44;
 
   vec3 lit = col * (uSkyCol * 0.44 * contactAo + uSunCol * max(L.y, 0.0) * 0.96 * dappleShadow);
   float edgeFade = smoothstep(22.0, 37.5, r);
@@ -979,12 +992,10 @@ void main() {
     }
 
     if (kind > 3.5) {
-      // Appressed Reddish-Amber Winter Buds along bare golden whips
       float winterVis = smoothstep(0.70, 0.82, uSeason) + (1.0 - smoothstep(0.06, 0.16, uSeason));
       sizeScale = clamp(winterVis, 0.0, 1.0);
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind > 2.5) {
-      // Wispy Silvery-White Cottony Willow Seed Down drifting in late Spring / early Summer (0.18..0.38)
       float emerge = smoothstep(0.18 + pSeed * 0.05, 0.24 + pSeed * 0.05, uSeason);
       float driftT = max(0.0, uSeason - (0.25 + pSeed * 0.05));
       float fade   = 1.0 - smoothstep(0.32 + pSeed * 0.05, 0.39 + pSeed * 0.05, uSeason);
@@ -994,19 +1005,14 @@ void main() {
       pos.y += sin(driftT * 18.0 + pSeed * 12.0) * 0.8 - driftT * 4.0;
       pos.z += cos(uTime * 1.2 + pSeed * 15.0) * driftT * 5.0;
     } else if (kind > 1.5) {
-      // Fuzzy Golden-Yellow Spring Male Catkins (0.03..0.24)
       float bloom = smoothstep(0.03 + pSeed * 0.03, 0.09 + pSeed * 0.03, uSeason);
       float fade  = 1.0 - smoothstep(0.18 + pSeed * 0.04, 0.25 + pSeed * 0.04, uSeason);
       sizeScale = bloom * fade;
       if (sizeScale < 0.05) vDiscard = 1.0;
     } else {
-      // Narrow Linear-Lanceolate Weeping Willow Leaves:
-      // Early Spring chartreuse-lime -> Summer lush olive-emerald with silvery shimmer ->
-      // Late Autumn LUMINOUS GOLDEN-YELLOW cascading curtains (8914.jpg!) -> late golden leaf fall!
       float budStart = 0.03 + pSeed * 0.07;
       float grow = smoothstep(budStart, budStart + 0.13, uSeason);
 
-      // Weeping willows hold their golden leaves late into Autumn!
       float clumpShift = fract(sin(floor(pos.x * 0.65) * 91.7 + floor(pos.z * 0.65) * 213.3) * 43758.5453);
       float detachTime = 0.68 + (1.0 - pSeed) * 0.14 + clumpShift * 0.06;
       float fallElapsed = max(0.0, uSeason - detachTime);
@@ -1041,7 +1047,6 @@ void main() {
       float springTint = 1.0 - smoothstep(0.12, 0.26, uSeason);
       albedo = mix(albedo, vec3(0.40, 0.68, 0.10) * (0.84 + 0.30 * pSeed), springTint * 0.68);
 
-      // Luminous golden-yellow & chartreuse-gold Autumn willow curtains (matching 8914.jpg!)
       float clumpPatch = fract(sin(floor(pos.x * 0.58) * 127.1 + floor(pos.z * 0.58) * 311.7 + floor(pos.y * 0.45) * 74.7) * 43758.5453);
       float autStart = 0.48 + clumpPatch * 0.12 + (1.0 - pSeed) * 0.08;
       float autProg = smoothstep(autStart, autStart + 0.15, uSeason);
@@ -1058,14 +1063,12 @@ void main() {
 
   // --- 2. SILKY PENDULUM CURTAIN WIND SWAY + RAIN WETNESS + SNOW ---
   if (flex > 0.001) {
-    // Traveling wave down the hanging curtains!
     float phase = pos.x * 0.45 + pos.z * 0.40 - pos.y * 0.36;
     float wave = sin(uTime * (1.35 + uWind * 1.8) + phase) * 0.68
                + sin(uTime * (2.60 + uWind * 2.4) + phase * 1.75) * 0.32;
     float sway = (wave * (0.08 + uWind * 0.58) + uWind * uWind * 0.65) * flex;
     pos.x += sway;
     pos.z += sway * 0.48;
-    // Slight pendulum lift when curtains stream out in strong wind!
     pos.y += min(0.65, abs(sway) * 0.16 * flex);
   }
 
@@ -1081,7 +1084,7 @@ void main() {
   float wrapNdl = clamp((dot(N, L) + 0.38) / 1.38, 0.0, 1.0);
   float sss = (kind > 0.5 && kind < 1.5) ? pow(clamp(dot(-L, V), 0.0, 1.0), 2.8) * (0.30 + 0.42 * flex) * max(L.y + 0.22, 0.0) : 0.0;
 
-  vec3 leafHemi = mix(vec3(0.042, 0.068, 0.028), uSkyCol * 0.62, N.y * 0.5 + 0.5) * 0.48;
+  vec3 leafHemi = mix(vec3(0.040, 0.064, 0.026), uSkyCol * 0.62, N.y * 0.5 + 0.5) * 0.48;
   vec3 barkHemi = mix(vec3(0.14, 0.13, 0.12), uSkyCol * 0.64 + vec3(0.16), N.y * 0.5 + 0.5) * 0.70;
   vec3 hemi = mix(leafHemi, barkHemi, (kind < 0.5) ? 0.75 : 0.0);
   vec3 direct = uSunCol * (ndl * 1.04 + wrapNdl * 0.22);
@@ -1096,7 +1099,7 @@ void main() {
   gl_Position = clip;
   float dist = max(clip.w, 0.45);
   float maxPx = (kind < 0.5) ? 58.0 : 34.0;
-  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 2.0, maxPx);
+  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 2.2, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
 
@@ -1132,7 +1135,6 @@ void main() {
     float v = clamp(gl_PointCoord.y, 0.02, 0.98);
     float ink = texture(uAtlas, vec2(u, v)).r;
 
-    // Solid opaque satin ASCII cells for craggy bark/golden whips (0) & winter buds (4)
     if (vKind < 0.5 || vKind > 3.5) {
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.42) discard;
@@ -1143,14 +1145,13 @@ void main() {
       vec3 col = mix(bgCell, fgCell, smoothstep(0.28, 0.72, ink));
       outColor = vec4(col, 1.0);
     } else {
-      // Crisp ASCII glyph cutouts for cascading willow leaves (1), Spring catkins (2) & cottony down (3)
-      if (ink < 0.36) discard;
-      vec3 col = mix(vColor * 0.86, min(vColor * 1.16 + vec3(0.016), vec3(1.0)), smoothstep(0.36, 0.76, ink));
+      if (ink < 0.34) discard;
+      vec3 col = mix(vColor * 0.86, min(vColor * 1.16 + vec3(0.016), vec3(1.0)), smoothstep(0.34, 0.74, ink));
       outColor = vec4(col, 1.0);
     }
   } else {
     vec2 c = gl_PointCoord - 0.5;
-    if (dot(c, c) > 0.32) discard;
+    if (dot(c, c) > 0.34) discard;
     outColor = vec4(vColor, 1.0);
   }
 }
@@ -1358,7 +1359,7 @@ export class WeepingWillowLab {
   private orbitYaw = 0.42;
   private orbitPitch = 0.06;
   private orbitDist = 18.5;
-  private orbitTarget: [number, number, number] = [0, 6.2, 0];
+  private orbitTarget: [number, number, number] = [0, 5.8, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1530,7 +1531,7 @@ export class WeepingWillowLab {
       this.orbitTarget = [0, h * 0.48, 0];
       this.orbitYaw = 0.42;
       this.orbitPitch = 0.06;
-      this.orbitDist = Math.max(9.5, Math.max(h * 1.48, r * 2.55));
+      this.orbitDist = Math.max(9.5, Math.max(h * 1.48, r * 2.65));
     } else if (preset === 'under') {
       this.orbitTarget = [0, this.tree.genome.trunkHeight * 0.85, 0];
       this.orbitYaw = 0.85;
@@ -1545,7 +1546,7 @@ export class WeepingWillowLab {
       this.orbitTarget = [0, h * 0.52, 0];
       this.orbitYaw = 0.35;
       this.orbitPitch = 1.28;
-      this.orbitDist = Math.max(9.5, r * 2.60);
+      this.orbitDist = Math.max(9.5, r * 2.65);
     }
     this.onUpdate?.(this.state);
   }

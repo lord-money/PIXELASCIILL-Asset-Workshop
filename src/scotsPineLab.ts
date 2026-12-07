@@ -91,6 +91,11 @@ function mix(a: number, b: number, t: number): number {
   return a + (b - a) * t;
 }
 
+function smoothstep(e0: number, e1: number, x: number): number {
+  const t = clamp((x - e0) / (e1 - e0), 0, 1);
+  return t * t * (3 - 2 * t);
+}
+
 function normalize3(x: number, y: number, z: number): [number, number, number] {
   const l = Math.hypot(x, y, z) || 1;
   return [x / l, y / l, z / l];
@@ -308,11 +313,11 @@ export function generatePureAsciiScotsPine(seed: number, age: PineAgeStage): Gen
           let satinFlag = 0.72;
 
           if (isDeadSnag) {
-            // Weathered silvery-grey dead lower pine snag (authentic Caledonian detail, 9002 & 9007.jpg!)
-            const n = 0.88 + rng() * 0.18;
-            r = 0.44 * n; gr = 0.42 * n; bCol = 0.38 * n;
+            // Dark weathered umber-grey dead pine snag blending naturally with rugged lower bark (not bright white sticks!)
+            const n = 0.86 + rng() * 0.20;
+            r = 0.26 * n; gr = 0.22 * n; bCol = 0.18 * n;
             glyphId = 7;
-            satinFlag = 0.68;
+            satinFlag = 0.52;
           } else if (order <= 1) {
             if (fluteCount > 0 && fluteAmt > 0.001) {
               const flute = Math.pow(Math.max(0, Math.cos(ang * fluteCount + Math.sin(jv * 0.5) * 0.4 + (g.seed & 0xff) * 0.25)), 1.6);
@@ -339,20 +344,22 @@ export function generatePureAsciiScotsPine(seed: number, age: PineAgeStage): Gen
             const n = 0.90 + rng() * 0.16;
             localR *= (0.948 + mix(0.075 * plateRelief, 0.032 * flake, orangeT));
 
-            const lowR = mix(0.06, 0.34, plateRelief);
-            const lowG = mix(0.05, 0.25, plateRelief);
-            const lowB = mix(0.045, 0.20, plateRelief);
+            // Deeply fissured dark charcoal-brown scaly plates on lower trunk
+            const lowR = mix(0.045, 0.30, plateRelief);
+            const lowG = mix(0.038, 0.23, plateRelief);
+            const lowB = mix(0.034, 0.18, plateRelief);
 
-            // Iconic glowing Scots Pine foxy-orange / terracotta-salmon upper bark (9001, 9003, 9006.jpg!)
-            const hiR = mix(0.46, 0.92, flake);
-            const hiG = mix(0.17, 0.38, flake);
-            const hiB = mix(0.06, 0.15, flake);
+            // Rugged peeling foxy-orange / burnt-sienna upper Scots Pine bark with dark papery peel-shadow seams!
+            const peelShadow = smoothstep(0.24, 0.72, flake);
+            const hiR = mix(0.32, 0.84, peelShadow);
+            const hiG = mix(0.11, 0.32, peelShadow);
+            const hiB = mix(0.04, 0.11, peelShadow);
 
             r = mix(lowR, hiR, orangeT) * n;
             gr = mix(lowG, hiG, orangeT) * n;
             bCol = mix(lowB, hiB, orangeT) * n;
-            glyphId = (orangeT < 0.5 && plateRelief < 0.34) ? 7 : (flake < 0.32 ? 1 : (flake > 0.66 ? 4 : 3));
-            satinFlag = mix(mix(0.32, 0.66, plateRelief), mix(0.56, 0.82, flake), orangeT);
+            glyphId = (orangeT < 0.5 && plateRelief < 0.38) ? 7 : (peelShadow < 0.35 ? 1 : (peelShadow > 0.68 ? 4 : 3));
+            satinFlag = mix(mix(0.30, 0.62, plateRelief), mix(0.44, 0.72, peelShadow), orangeT);
           } else {
             // Scaly foxy orange-brown upper branches & pine shoots
             const n = 0.90 + rng() * 0.16;
@@ -386,7 +393,7 @@ export function generatePureAsciiScotsPine(seed: number, age: PineAgeStage): Gen
     variant: number
   ) => {
     const hueVar = rng();
-    const isGlaucousTip = lightMix > 0.55 && hueVar > 0.42;
+    const isGlaucousTip = lightMix > 0.62 && hueVar > 0.58;
     const needleGlyphs = [0, 1, 2, 3, 4, 5, 7, 12];
     const tipGlyphs = [8, 9, 12, 14, 15];
 
@@ -409,18 +416,19 @@ export function generatePureAsciiScotsPine(seed: number, age: PineAgeStage): Gen
         const py = oy + sdy * (tm * tuftRad * 0.72);
         const pz = oz + sdz * (tm * tuftRad);
 
-        // Rich 3D contrast: deep shadowed flat cloud underside -> cool glaucous blue-green sunlit needle crown!
-        const shadeT = clamp(Math.pow(lightMix, 1.38) * (0.70 + 0.30 * tm), 0, 1);
+        // Deep, rich Highland Scots Pine green (9001, 9002, 9005, 9007.jpg) — NOT pastel seafoam/cyan!
+        // Steep 3D contrast: dark shadowy pine-spruce underside -> rich sunlit forest-pine green with subtle cool glaucous tint!
+        const shadeT = clamp(Math.pow(lightMix, 1.55) * (0.66 + 0.34 * tm), 0, 1);
         let lr: number, lg: number, lb: number;
         if (isGlaucousTip) {
-          lr = mix(0.032, 0.145, shadeT) * (0.88 + hueVar * 0.22);
-          lg = mix(0.115, 0.365, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.085, 0.275, shadeT) * (0.88 + hueVar * 0.22);
+          lr = mix(0.022, 0.130, shadeT) * (0.88 + hueVar * 0.22);
+          lg = mix(0.072, 0.290, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.024, 0.112, shadeT) * (0.88 + hueVar * 0.22);
         } else {
-          // Deep highland Scots Pine evergreen blue-green
-          lr = mix(0.012, 0.088, shadeT) * (0.86 + hueVar * 0.24);
-          lg = mix(0.056, 0.285, shadeT) * (0.88 + hueVar * 0.22);
-          lb = mix(0.036, 0.175, shadeT) * (0.86 + hueVar * 0.24);
+          // Rich deep Highland Scots Pine evergreen (deep shadowed underside -> warm sunlit conifer green!)
+          lr = mix(0.008, 0.095, shadeT) * (0.86 + hueVar * 0.24);
+          lg = mix(0.036, 0.245, shadeT) * (0.88 + hueVar * 0.22);
+          lb = mix(0.012, 0.072, shadeT) * (0.86 + hueVar * 0.24);
         }
 
         const glyphId = (m === 2)
@@ -467,9 +475,9 @@ export function generatePureAsciiScotsPine(seed: number, age: PineAgeStage): Gen
         const sy = Math.cos(phi);
         const sz = Math.sin(phi) * Math.sin(th);
         const [nx, ny, nz] = normalize3(sx, sy + 0.25, sz);
-        pushPt(cx + sx * 0.036, cy + sy * 0.052, cz + sz * 0.036,
-          nx, ny, nz, 0.44, 0.30, 0.18, 3, 3, 0.064,
-          clamp(sh.flex + 0.08, 0.15, 1.0), pSeed, 0.76);
+        pushPt(cx + sx * 0.030, cy + sy * 0.044, cz + sz * 0.030,
+          nx, ny, nz, 0.34, 0.22, 0.13, 3, 3, 0.052,
+          clamp(sh.flex + 0.08, 0.15, 1.0), pSeed, 0.68);
       }
     }
   };
@@ -532,9 +540,9 @@ export function generatePureAsciiScotsPine(seed: number, age: PineAgeStage): Gen
   }
   emitPineWoodSpine(trunkNodes, 0, rootCount);
 
-  // Short weathered dead lower branch snags along the bare lower trunk (authentic Scots Pine trait, 9001, 9002, 9007.jpg!)
+  // Short gnarled weathered dead lower branch stubs (blending naturally into the dark lower trunk!)
   for (let sn = 0; sn < g.snagCount; sn++) {
-    const hFrac = mix(g.crownBreakFrac * 0.56, g.crownBreakFrac * 0.96, (sn + 0.5) / Math.max(1, g.snagCount));
+    const hFrac = mix(g.crownBreakFrac * 0.62, g.crownBreakFrac * 0.96, (sn + 0.5) / Math.max(1, g.snagCount));
     const nPos = hFrac * trunkSteps;
     const n0 = Math.min(trunkSteps - 1, Math.floor(nPos));
     const nf = nPos - n0;
@@ -542,11 +550,12 @@ export function generatePureAsciiScotsPine(seed: number, age: PineAgeStage): Gen
     const by = mix(trunkNodes[n0].y, trunkNodes[n0 + 1].y, nf);
     const bz = mix(trunkNodes[n0].z, trunkNodes[n0 + 1].z, nf);
     const ang = sn * 2.39996 + rRange(0, 1.2);
-    const sLen = rRange(0.75, 1.65) * g.spreadScale;
+    const ang2 = ang + rRange(-0.45, 0.45);
+    const sLen = rRange(0.45, 0.95) * g.spreadScale;
     const snagNodes: SpineNode[] = [
-      { x: bx, y: by, z: bz, r: g.trunkRadius * 0.24, flex: 0.04, v: 0, fluteAmt: 0 },
-      { x: bx + Math.cos(ang) * sLen * 0.55, y: by - 0.12, z: bz + Math.sin(ang) * sLen * 0.55, r: g.trunkRadius * 0.14, flex: 0.08, v: 0.6, fluteAmt: 0 },
-      { x: bx + Math.cos(ang) * sLen, y: by - 0.26, z: bz + Math.sin(ang) * sLen, r: 0.022, flex: 0.12, v: 1.2, fluteAmt: 0 },
+      { x: bx - Math.cos(ang) * 0.08, y: by + 0.04, z: bz - Math.sin(ang) * 0.08, r: g.trunkRadius * 0.22, flex: 0.02, v: 0, fluteAmt: 0 },
+      { x: bx + Math.cos(ang) * sLen * 0.45, y: by - 0.06, z: bz + Math.sin(ang) * sLen * 0.45, r: g.trunkRadius * 0.13, flex: 0.06, v: 0.4, fluteAmt: 0 },
+      { x: bx + Math.cos(ang) * sLen * 0.45 + Math.cos(ang2) * sLen * 0.55, y: by - 0.18 + rRange(-0.08, 0.12), z: bz + Math.sin(ang) * sLen * 0.45 + Math.sin(ang2) * sLen * 0.55, r: 0.018, flex: 0.10, v: 0.9, fluteAmt: 0 },
     ];
     emitPineWoodSpine(snagNodes, 2, 0, true);
   }
@@ -665,15 +674,19 @@ export function generatePureAsciiScotsPine(seed: number, age: PineAgeStage): Gen
       len, Math.max(0.032, bR * rRange(0.46, 0.64)), 1, 0.06 + frac * 0.08, isFlat, bR * 0.72, nextBoughId++);
   }
 
-  // Broad umbrella-dome upper crown boughs closing the iconic Scots Pine flat-domed crown top (9001, 9002, 9005.jpg!)
+  // Broad umbrella-dome upper crown boughs + central apex dome closing the crown hub cleanly (9001, 9002, 9005.jpg!)
   const topN = trunkNodes[trunkNodes.length - 1];
   for (let i = 0; i < g.crownDomeCount; i++) {
     const az = azBase + (i / g.crownDomeCount) * Math.PI * 2 + rRange(-0.28, 0.28);
-    const pitch = rRange(0.62, 1.06);
+    const pitch = rRange(0.66, 1.12);
     const len = rRange(2.4, 3.4) * g.spreadScale * (i === 0 ? 1.08 : 0.92);
     growPineLimb(topN.x, topN.y, topN.z, Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch),
       len, Math.max(0.028, topN.r * 0.68), 1, 0.12, false, topN.r * 0.72, nextBoughId++);
   }
+  // Central crown-cap leader filling the top center umbrella dome (no bald hub from Canopy Top view!)
+  const capAz = rRange(0, Math.PI * 2);
+  growPineLimb(topN.x, topN.y, topN.z, Math.cos(capAz) * 0.22, 0.97, Math.sin(capAz) * 0.22,
+    rRange(1.8, 2.5) * g.spreadScale, Math.max(0.026, topN.r * 0.62), 2, 0.16, false, topN.r * 0.65, nextBoughId - 1);
 
   // --- 6. Per-Bough Cloud Centers + Global Crown Center ---
   let sumX = 0, sumY = 0, sumZ = 0;
@@ -716,9 +729,9 @@ export function generatePureAsciiScotsPine(seed: number, age: PineAgeStage): Gen
 
     for (let f = 0; f < tuftsPerAnchor; f++) {
       const ang = f * goldenAng + rng() * 0.55;
-      // Wide horizontal pancake-cloud scatter sitting ABOVE the branch tips (flat-bottomed bonsai pads!)
-      const distR = rRange(0.05, g.age === 'sapling' ? 0.44 : 0.84);
-      const padH = (1.0 - Math.pow(distR / 0.92, 1.8)) * rRange(0.18, 0.48) - 0.04;
+      // Plump billowing Highland Scots Pine cloud-pads: flat shadowed underside + thick rounded dome top!
+      const distR = rRange(0.04, g.age === 'sapling' ? 0.44 : 0.78);
+      const padH = (1.0 - Math.pow(distR / 0.88, 1.65)) * rRange(0.28, 0.74) - 0.06;
       const tipFwd = sh.isTerminal ? rRange(0.0, 0.34) : rRange(-0.10, 0.16);
       const ox = sh.x + sh.dx * tipFwd + Math.cos(ang) * distR;
       const oy = sh.y + sh.dy * tipFwd + padH;
@@ -1085,11 +1098,11 @@ void main() {
   float isNeedle = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
   float sss = isNeedle * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.8) * (0.20 + 0.26 * flex) + (1.0 - ndl) * 0.14) * max(L.y + 0.22, 0.0);
 
-  vec3 leafHemi = mix(vec3(0.024, 0.056, 0.044), uSkyCol * 0.56 + vec3(0.04, 0.07, 0.06), N.y * 0.5 + 0.5) * 0.48;
-  vec3 barkHemi = mix(vec3(0.14, 0.11, 0.09), uSkyCol * 0.60 + vec3(0.16, 0.13, 0.10), N.y * 0.5 + 0.5) * 0.66;
+  vec3 leafHemi = mix(vec3(0.016, 0.036, 0.016), uSkyCol * 0.40 + vec3(0.04, 0.07, 0.03), N.y * 0.5 + 0.5) * 0.40;
+  vec3 barkHemi = mix(vec3(0.12, 0.09, 0.07), uSkyCol * 0.48 + vec3(0.14, 0.10, 0.08), N.y * 0.5 + 0.5) * 0.58;
   vec3 hemi = mix(leafHemi, barkHemi, (kind < 0.5) ? 0.78 : 0.0);
-  vec3 direct = uSunCol * mix(ndl * 0.94 + wrapNdl * 0.20, ndl * 0.72 + wrapNdl * 0.30, isNeedle);
-  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.30, 0.52, 0.34) * sss * uSunCol;
+  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.76 + wrapNdl * 0.26, isNeedle);
+  vec3 lit = albedo * (hemi + direct) + albedo * vec3(0.28, 0.50, 0.16) * sss * uSunCol;
 
   lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));

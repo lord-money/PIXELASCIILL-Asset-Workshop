@@ -608,7 +608,7 @@ export function generateSheetCarpetMoss(seed: number, view: SheetMossView): Gene
     }
 
     // 2. Thick Billowy Cascading Emerald-Lime Carpet Moss Blanketing the Cut-Bank & Overhanging Lips! (9473, 9479.jpg!)
-    const nMoss = Math.max(2200, Math.round(9200 * dens));
+    const nMoss = Math.max(2800, Math.round(12600 * dens));
     for (let i = 0; i < nMoss; i++) {
       const u = rng() * 2.0 - 1.0;
       const v = Math.pow(rng(), 0.92);
@@ -644,7 +644,7 @@ export function generateSheetCarpetMoss(seed: number, view: SheetMossView): Gene
   // ===========================================================================
   const buildFallenLogPatch = (cx: number, cz: number) => {
     // Iconic mossy fallen woodland log with thick woven emerald blanket, overhanging fringe, bracket fungi & flanking wet stream stones (9472, 9474, 9480.jpg!)
-    emitMossWrappedLog(cx, 0.20, cz, 2.55, 0.32, 0.22, 0.28, 0.14, 0.14, 4800, 9600, 0.62, true, false);
+    emitMossWrappedLog(cx, 0.20, cz, 2.55, 0.32, 0.22, 0.28, 0.14, 0.14, 6800, 15200, 0.62, true, false);
     // Flanking wet stream cobbles anchoring the log ends
     emitMossWrappedBoulder(cx - 0.85, -0.02, cz + 0.52, 0.36, 0.18, 0.28,  0.42, 1200, 1300, 0.32, 0.58, true);
     emitMossWrappedBoulder(cx + 0.72, -0.02, cz - 0.48, 0.32, 0.16, 0.26, -0.52, 1100, 1100, 0.36, 0.64, true);
@@ -666,7 +666,7 @@ export function generateSheetCarpetMoss(seed: number, view: SheetMossView): Gene
 
   const buildRootBridgePatch = (cx: number, cz: number) => {
     // Dramatic arched gnarled mossy root-and-log bridge with rising mossy stub fork spanning wet river cobbles (9474, 9478, 9480.jpg!)
-    emitMossWrappedLog(cx, 0.14, cz, 2.65, 0.34, 0.23, -0.22, 0.38, 0.18, 4600, 9200, 0.58, false, true);
+    emitMossWrappedLog(cx, 0.14, cz, 2.65, 0.34, 0.23, -0.22, 0.38, 0.18, 6600, 14600, 0.58, false, true);
     // Stream cobbles nestled right underneath the mossy root-bridge arch!
     emitMossWrappedBoulder(cx - 0.18, -0.02, cz + 0.12, 0.32, 0.14, 0.26,  0.22, 1100,  900, 0.40, 0.54, false);
     emitMossWrappedBoulder(cx + 0.32, -0.02, cz - 0.14, 0.28, 0.13, 0.22, -0.60,  950,  800, 0.42, 0.60, false);

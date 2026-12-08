@@ -1,11 +1,11 @@
 import {
-  BaseCarpetLab,
-  type BaseCarpetAsciiMode,
-  type BaseCarpetCamPreset,
-  type BaseCarpetTimePreset,
-  type BaseCarpetView,
-  type BaseCarpetWeather,
-} from './baseCarpetLab';
+  MidMeadowLab,
+  type MidMeadowAsciiMode,
+  type MidMeadowCamPreset,
+  type MidMeadowTimePreset,
+  type MidMeadowView,
+  type MidMeadowWeather,
+} from './midMeadowLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,16 +23,16 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.30) return 'SPRING BLOOM';
-  if (phase < 0.50) return 'JUNE MEADOW';
-  if (phase < 0.70) return 'HIGH SUMMER';
-  if (phase < 0.88) return 'AUTUMN TURF';
-  return 'WINTER FROST';
+  if (phase < 0.28) return 'SPRING FLUSH';
+  if (phase < 0.50) return 'JUNE SWELL';
+  if (phase < 0.72) return 'GOLDEN HAY';
+  if (phase < 0.88) return 'AUTUMN STRAW';
+  return 'WINTER THATCH';
 }
 
-const lab = new BaseCarpetLab(canvas, (s) => {
+const lab = new MidMeadowLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `TIER 1 CARPET · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `TIER 2 MID MEADOW · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -40,7 +40,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as BaseCarpetView) || 'mixed';
+    const v = (btn.dataset.view as MidMeadowView) || 'pasture';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -48,7 +48,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as BaseCarpetAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as MidMeadowAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -62,7 +62,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.40');
+    const phase = parseFloat(btn.dataset.season || '0.38');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -71,7 +71,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as BaseCarpetWeather) || 'breeze';
+    const w = (btn.dataset.weather as MidMeadowWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -79,7 +79,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as BaseCarpetTimePreset) || 'noon';
+    const t = (btn.dataset.time as MidMeadowTimePreset) || 'golden';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -87,15 +87,15 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as BaseCarpetCamPreset) || 'hero';
+    const c = (btn.dataset.cam as MidMeadowCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
 bareBtn?.addEventListener('click', () => {
-  lab.toggleBareHumus();
-  bareBtn.classList.toggle('active', lab.state.bareHumus);
+  lab.toggleBareThatch();
+  bareBtn.classList.toggle('active', lab.state.bareThatch);
 });
 
 lab.start();

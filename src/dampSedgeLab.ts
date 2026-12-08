@@ -138,7 +138,7 @@ export function generateTier4DampSedges(seed: number, view: DampSedgeView): Gene
   let stemCount = 0;
 
   // Plush spiky detail solo (~140k-175k pts), buttery mobile 60 FPS in All 4 Marsh (~185k pts)
-  const dens = view === 'all' ? 0.30 : 1.0;
+  const dens = view === 'all' ? 0.28 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -572,43 +572,43 @@ export function generateTier4DampSedges(seed: number, view: DampSedgeView): Gene
   // ===========================================================================
   const buildStreamEdgeCluster = (cx: number, cz: number) => {
     // Iconic wet stream-bank & drainage-rill cluster uniting all 3 Tier 4 species + dark mossy cobbles (9294, 9297.jpg!)
-    emitWetRiverCobble(cx - 0.15, 0.01, cz + 0.82, 0.42, 0.16, 0.34, 0.42, 1600);
-    emitWetRiverCobble(cx + 0.68, 0.01, cz + 0.65, 0.30, 0.13, 0.24, -0.55, 1100);
+    emitWetRiverCobble(cx - 0.15, 0.01, cz + 0.82, 0.42, 0.16, 0.34, 0.42, 4200);
+    emitWetRiverCobble(cx + 0.68, 0.01, cz + 0.65, 0.30, 0.13, 0.24, -0.55, 2800);
     // Left-front: Classic fibrous tan-skirted Tussock Sedge mound
-    emitTussockSedgeClump(cx - 0.78, cz + 0.24, 0.38, 0.22, 0.58, 1250, 48);
+    emitTussockSedgeClump(cx - 0.78, cz + 0.24, 0.38, 0.22, 0.58, 2600, 72);
     // Center-back: Tall stiff dark blue-green Soft Rush clump with lateral chestnut seed clusters
-    emitSoftRushClump(cx + 0.08, cz - 0.52, 0.42, 0.88, 920, 0.14, 0.06);
+    emitSoftRushClump(cx + 0.08, cz - 0.52, 0.42, 0.88, 1750, 0.14, 0.06);
     // Right: Dense spiky Tufted Hairgrass tussock erupting into a shimmering golden-silver panicle cloud
-    emitTuftedHairgrassClump(cx + 0.82, cz + 0.05, 0.40, 0.52, 0.88, 1150, 95);
+    emitTuftedHairgrassClump(cx + 0.82, cz + 0.05, 0.40, 0.52, 0.88, 2250, 145);
     // Secondary small sedge satellite hugging the rocky stream edge
-    emitTussockSedgeClump(cx - 0.22, cz - 0.18, 0.26, 0.15, 0.46, 620, 22);
+    emitTussockSedgeClump(cx - 0.22, cz - 0.18, 0.26, 0.15, 0.46, 1350, 36);
   };
 
   const buildTussockSedgeColony = (cx: number, cz: number) => {
     // Hero wet-hollow Tussock Sedge hummocks with unmistakable pale-tan drooping fibrous skirts (9288, 9294, 9296.jpg!)
-    emitWetRiverCobble(cx + 0.88, 0.01, cz + 0.66, 0.34, 0.14, 0.28, 0.30, 1200);
-    emitTussockSedgeClump(cx - 0.10, cz + 0.06, 0.44, 0.25, 0.62, 1650, 68);
-    emitTussockSedgeClump(cx + 0.76, cz - 0.24, 0.34, 0.20, 0.54, 1050, 42);
-    emitTussockSedgeClump(cx - 0.84, cz - 0.32, 0.36, 0.22, 0.56, 1100, 44);
-    emitTussockSedgeClump(cx + 0.14, cz + 0.78, 0.28, 0.16, 0.44, 720, 26);
+    emitWetRiverCobble(cx + 0.88, 0.01, cz + 0.66, 0.34, 0.14, 0.28, 0.30, 3400);
+    emitTussockSedgeClump(cx - 0.10, cz + 0.06, 0.44, 0.25, 0.62, 4100, 110);
+    emitTussockSedgeClump(cx + 0.76, cz - 0.24, 0.34, 0.20, 0.54, 2600, 68);
+    emitTussockSedgeClump(cx - 0.84, cz - 0.32, 0.36, 0.22, 0.56, 2750, 72);
+    emitTussockSedgeClump(cx + 0.14, cz + 0.78, 0.28, 0.16, 0.44, 1800, 42);
   };
 
   const buildSoftRushStand = (cx: number, cz: number) => {
     // Stiff glossy dark blue-green Soft Rush (Juncus effusus) stand with side-mounted chestnut/cream clusters (9289, 9291, 9295.jpg!)
-    emitWetRiverCobble(cx - 0.82, 0.01, cz + 0.56, 0.36, 0.14, 0.28, -0.40, 1200);
-    emitSoftRushClump(cx - 0.06, cz + 0.04, 0.48, 0.90, 1380, 0.16, 0.05);
-    emitSoftRushClump(cx + 0.74, cz - 0.28, 0.36, 0.82, 820, 0.18, 0.06);
-    emitSoftRushClump(cx - 0.72, cz - 0.22, 0.34, 0.78, 760, 0.14, 0.04);
-    emitSoftRushClump(cx + 0.22, cz + 0.68, 0.26, 0.68, 480, 0.15, 0.05);
+    emitWetRiverCobble(cx - 0.82, 0.01, cz + 0.56, 0.36, 0.14, 0.28, -0.40, 3400);
+    emitSoftRushClump(cx - 0.06, cz + 0.04, 0.48, 0.90, 2450, 0.16, 0.05);
+    emitSoftRushClump(cx + 0.74, cz - 0.28, 0.36, 0.82, 1450, 0.18, 0.06);
+    emitSoftRushClump(cx - 0.72, cz - 0.22, 0.34, 0.78, 1350, 0.14, 0.04);
+    emitSoftRushClump(cx + 0.22, cz + 0.68, 0.26, 0.68, 860, 0.15, 0.05);
   };
 
   const buildTuftedHairgrassStand = (cx: number, cz: number) => {
     // Dense spiky dark blue-green Tufted Hairgrass tussocks with shimmering gossamer golden-silver panicle clouds (9292.jpg!)
-    emitWetRiverCobble(cx - 0.78, 0.01, cz + 0.68, 0.34, 0.14, 0.26, 0.28, 1200);
-    emitTuftedHairgrassClump(cx - 0.05, cz + 0.04, 0.46, 0.54, 0.92, 1650, 145);
-    emitTuftedHairgrassClump(cx + 0.78, cz - 0.22, 0.36, 0.48, 0.84, 1020, 88);
-    emitTuftedHairgrassClump(cx - 0.76, cz - 0.26, 0.38, 0.50, 0.86, 1080, 92);
-    emitTuftedHairgrassClump(cx + 0.18, cz + 0.74, 0.28, 0.42, 0.74, 680, 56);
+    emitWetRiverCobble(cx - 0.78, 0.01, cz + 0.68, 0.34, 0.14, 0.26, 0.28, 3400);
+    emitTuftedHairgrassClump(cx - 0.05, cz + 0.04, 0.46, 0.54, 0.92, 3200, 235);
+    emitTuftedHairgrassClump(cx + 0.78, cz - 0.22, 0.36, 0.48, 0.84, 1950, 145);
+    emitTuftedHairgrassClump(cx - 0.76, cz - 0.26, 0.38, 0.50, 0.86, 2050, 150);
+    emitTuftedHairgrassClump(cx + 0.18, cz + 0.74, 0.28, 0.42, 0.74, 1300, 92);
   };
 
   let centerX = 0, centerY = 0.42, centerZ = 0, radius = 1.85;

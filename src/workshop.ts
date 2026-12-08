@@ -23,15 +23,15 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.32) return 'SPRING CROSIERS';
-  if (phase < 0.60) return 'EMERALD SUMMER';
+  if (phase < 0.28) return 'SPRING CROZIERS';
+  if (phase < 0.58) return 'EMERALD SUMMER';
   if (phase < 0.84) return 'COPPER-GOLD AUTUMN';
-  return 'WINTER BRACKEN';
+  return 'WINTER RUST';
 }
 
 const lab = new BrackenFernLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `BRACKEN FERN · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `BRACKEN · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -42,6 +42,13 @@ viewBtns.forEach((btn) => {
     const v = (btn.dataset.view as BrackenView) || 'blanket';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    if (v === 'copper') {
+      cycleBtn?.classList.remove('active');
+      seasonBtns.forEach((b) => b.classList.toggle('active', b.dataset.season === '0.72'));
+    } else if (v === 'croziers') {
+      cycleBtn?.classList.remove('active');
+      seasonBtns.forEach((b) => b.classList.toggle('active', b.dataset.season === '0.18'));
+    }
   });
 });
 
@@ -61,7 +68,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.46');
+    const phase = parseFloat(btn.dataset.season || '0.44');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));

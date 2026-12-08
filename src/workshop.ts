@@ -1,11 +1,11 @@
 import {
-  FoothillScrubLab,
-  type FoothillScrubAsciiMode,
-  type FoothillScrubCamPreset,
-  type FoothillScrubTimePreset,
-  type FoothillScrubView,
-  type FoothillScrubWeather,
-} from './foothillScrubLab';
+  BaseCarpetLab,
+  type BaseCarpetAsciiMode,
+  type BaseCarpetCamPreset,
+  type BaseCarpetTimePreset,
+  type BaseCarpetView,
+  type BaseCarpetWeather,
+} from './baseCarpetLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,16 +23,16 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.36) return 'SPRING GORSE';
-  if (phase < 0.60) return 'HIGH SUMMER';
-  if (phase < 0.76) return 'PURPLE HEATH';
-  if (phase < 0.90) return 'RUSSET AUTUMN';
-  return 'WINTER CRAG';
+  if (phase < 0.30) return 'SPRING BLOOM';
+  if (phase < 0.50) return 'JUNE MEADOW';
+  if (phase < 0.70) return 'HIGH SUMMER';
+  if (phase < 0.88) return 'AUTUMN TURF';
+  return 'WINTER FROST';
 }
 
-const lab = new FoothillScrubLab(canvas, (s) => {
+const lab = new BaseCarpetLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `FOOTHILL SCRUB · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `TIER 1 CARPET · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -40,7 +40,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as FoothillScrubView) || 'tapestry';
+    const v = (btn.dataset.view as BaseCarpetView) || 'mixed';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -48,7 +48,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as FoothillScrubAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as BaseCarpetAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -62,7 +62,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.52');
+    const phase = parseFloat(btn.dataset.season || '0.40');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -71,7 +71,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as FoothillScrubWeather) || 'breeze';
+    const w = (btn.dataset.weather as BaseCarpetWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -79,7 +79,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as FoothillScrubTimePreset) || 'noon';
+    const t = (btn.dataset.time as BaseCarpetTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -87,15 +87,15 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as FoothillScrubCamPreset) || 'hero';
+    const c = (btn.dataset.cam as BaseCarpetCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
 bareBtn?.addEventListener('click', () => {
-  lab.toggleBareSkeleton();
-  bareBtn.classList.toggle('active', lab.state.bareSkeleton);
+  lab.toggleBareHumus();
+  bareBtn.classList.toggle('active', lab.state.bareHumus);
 });
 
 lab.start();

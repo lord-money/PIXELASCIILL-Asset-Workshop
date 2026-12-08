@@ -132,7 +132,7 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
   let culmCount = 0;
 
   // Plush lush detail solo (~155k-195k pts), smooth mobile 60 FPS in All 4 Pasture (~245k pts)
-  const dens = view === 'all' ? 0.36 : 1.0;
+  const dens = view === 'all' ? 0.32 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -516,7 +516,7 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
     const golden = 2.39996323;
 
     // 1. Flowing Meadow Fescue matrix (dominant fine arched emerald blades & airy purplish-olive panicles)
-    const nFescue = Math.round(1350 * dens);
+    const nFescue = Math.round(2850 * dens);
     for (let i = 0; i < nFescue; i++) {
       const rf = Math.sqrt((i + rng()) / nFescue);
       const a = i * golden + (rng() - 0.5) * 0.52;
@@ -531,7 +531,7 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
     }
 
     // 2. Fragrant Sweet Vernal Grass drifts with gleaming golden-wheat cylindrical spikes (9240, 9245.jpg!)
-    const nVernal = Math.round(540 * dens);
+    const nVernal = Math.round(1150 * dens);
     for (let i = 0; i < nVernal; i++) {
       const rf = Math.sqrt((i + rng()) / nVernal);
       const a = i * golden + (rng() - 0.5) * 0.55;
@@ -546,14 +546,14 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
     }
 
     // 3. Vigorous Cocksfoot fountain tussocks anchoring the rolling pasture swells (9241, 9242, 9243.jpg!)
-    const nCocks = Math.max(4, Math.round(14 * dens));
+    const nCocks = Math.max(6, Math.round(24 * dens));
     for (let i = 0; i < nCocks; i++) {
       const a = (i / nCocks) * Math.PI * 2 + rng() * 0.5;
       const rf = rRange(0.18, 0.72);
       const wx = cx + Math.cos(a) * rad * rf;
       const wz = cz + Math.sin(a) * rad * rf;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitCocksfootTussock(wx, gy, wz, rRange(0.86, 1.12), rRange(0.68, 1.0), Math.round(36 * Math.sqrt(dens)), Math.round(10 * Math.sqrt(dens)));
+      emitCocksfootTussock(wx, gy, wz, rRange(0.86, 1.12), rRange(0.68, 1.0), Math.round(62 * Math.sqrt(dens)), Math.round(16 * Math.sqrt(dens)));
     }
   };
 
@@ -561,7 +561,7 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
     // Dedicated Meadow Fescue stand: fine sweeping emerald blades + abundant airy plum-olive panicles (9238, 9239, 9246.jpg!)
     emitRootThatchBed(cx, cz, rad, 10000);
     const golden = 2.39996323;
-    const nFescue = Math.round(1850 * dens);
+    const nFescue = Math.round(4500 * dens);
     for (let i = 0; i < nFescue; i++) {
       const rf = Math.sqrt((i + rng()) / nFescue);
       const a = i * golden + (rng() - 0.5) * 0.52;
@@ -580,7 +580,7 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
     // Dedicated Sweet Vernal Grass pasture: sunlit golden-wheat cylindrical flower spikes swaying over emerald tufts (9240, 9245.jpg!)
     emitRootThatchBed(cx, cz, rad, 10000);
     const golden = 2.39996323;
-    const nVernal = Math.round(1450 * dens);
+    const nVernal = Math.round(3350 * dens);
     for (let i = 0; i < nVernal; i++) {
       const rf = Math.sqrt((i + rng()) / nVernal);
       const a = i * golden + (rng() - 0.5) * 0.52;
@@ -599,7 +599,7 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
     // Vigorous cascading Cocksfoot tussock cluster with bold crowded one-sided chartreuse/rose-plum panicles (9241, 9242, 9243.jpg!)
     emitRootThatchBed(cx, cz, rad * 0.92, 9500);
     // Hero central tussock + 6 interlocking satellite tussocks forming a lush irregular pasture clump!
-    emitCocksfootTussock(cx, microY(cx, cz, cx, cz, rad), cz, 1.12, 0.96, Math.round(280 * dens), Math.round(68 * dens));
+    emitCocksfootTussock(cx, microY(cx, cz, cx, cz, rad), cz, 1.12, 0.96, Math.round(820 * dens), Math.round(170 * dens));
     const satCount = 7;
     for (let i = 0; i < satCount; i++) {
       const a = (i / satCount) * Math.PI * 2 + rng() * 0.45;
@@ -607,10 +607,10 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
       const sx = cx + Math.cos(a) * dist;
       const sz = cz + Math.sin(a) * dist;
       const gy = microY(sx, sz, cx, cz, rad);
-      emitCocksfootTussock(sx, gy, sz, rRange(0.76, 1.04), rRange(0.72, 1.0), Math.round(150 * dens), Math.round(32 * dens));
+      emitCocksfootTussock(sx, gy, sz, rRange(0.76, 1.04), rRange(0.72, 1.0), Math.round(460 * dens), Math.round(92 * dens));
     }
     // Fine surrounding meadow grass blades softening the tussock skirt naturally into the turf
-    const nEdge = Math.round(520 * dens);
+    const nEdge = Math.round(1450 * dens);
     for (let i = 0; i < nEdge; i++) {
       const a = rng() * Math.PI * 2;
       const rf = rRange(0.55, 0.96);

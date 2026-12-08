@@ -1,34 +1,34 @@
 // PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — Mosses: 2. Sheet / Carpet Moss
-// Sheet / Carpet Moss (Hypnum curvifolium / Thuidium delicatulum — thick emerald blankets wrapping fallen logs,
-// boulder tops, and damp stream cut-banks with creeping interwoven feathery shoots & cascading moss curtains)
+// Sheet / Carpet Moss (Hypnum cupressiforme / Thuidium tamariscinum / Hylocomium — thick emerald woven blankets
+// wrapping fallen logs, boulder tops, gnarled root bridges & damp stream cut-banks)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Bryophyte Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - Zero polygon meshes on logs, bark scars, boulders, cut-bank soil, moss under-mat, creeping shoots,
-//     bracket fungi, fallen leaves & mist dew:
+//   - Zero polygon meshes on weathered logs, wet boulders, stream cobbles, earthen cut-banks, moss mats,
+//     woven feathery shoots, hanging moss curtains, bracket fungi & fallen leaves:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), dual-layer pleurocarpous carpet construction (solid sculpted wood/stone/bank
-//     substrate + deep shadowed forest-emerald felt under-mat + thousands of creeping, curved, downslope-
-//     draping 3-point feathery shoots & hanging flank curtains!), tiny golden-olive shelf bracket fungi
-//     peeking along mossy log flanks, scattered fallen woodland leaves, backlit velvet carpet sheen,
-//     and resilient evergreen bryophyte phenology!
+//     ('@#WM%&H|*+~:INv^'), dual-layer woven carpet construction (solid deep-emerald clinging mat
+//     underlay topped by thousands of overlapping prostrate feathery pleurocarpous micro-fronds &
+//     shaggy overhanging gravity-draped fringe curtains!), luminous backlit lime-emerald crest sheen,
+//     weathered furrowed damp timber, organically faceted stream boulders, tiny golden-tan log bracket
+//     fungi, curled fallen woodland leaves & true evergreen bryophyte phenology!
 //   - Botanical Anatomy (matching reference photos 9472-9480.jpg):
-//       * Pleurocarpous Interwoven Emerald Blankets: Continuous, thick, quilted mats of prostrate
-//         branching Hypnum/Thuidium frondlets that hug & wrap curved logs, boulder tops & damp banks
-//         (distinct from Cushion Moss's isolated dome pincushions!). Shoots sweep downslope and cascade
-//         into shaggy overhanging moss fringes along lower edges and rock lips (9472, 9474, 9475, 9477.jpg).
-//       * Authentic Exposed Substrate Contrast: Dark furrowed weathered oak/alder log bark peeking out
-//         on shaded undersides & bark scars (9472, 9478.jpg), organically faceted wet dark stream boulders
-//         beneath lush chartreuse-emerald boulder blankets (9476, 9477.jpg), and damp dark cut-bank earth
-//         & gnarled roots under cascading bank overhangs (9473, 9479.jpg).
-//       * Micro-Habitat Accents: Tiny yellow-olive shelf bracket fungi (Stereum/Trametes) emerging along
-//         the mossy log flank (9472.jpg), occasional crisp fallen brown woodland leaves resting on the
-//         emerald carpet (9472, 9475.jpg), and subtle mist-kissed dew droplets on sunlit ridges.
+//       * Woven Prostrate Carpet Mat (Hypnum / Thuidium — 9475.jpg): Unlike radial pin-cushion domes,
+//         sheet moss forms thick (2.5–6 cm), billowy, undulating blankets of intricately intertwined,
+//         tangentially sweeping feathery shoots that drape over convex contours and hang in shaggy
+//         emerald fringes below log flanks, boulder lips & cut-bank overhangs (9472, 9474, 9477, 9479.jpg).
+//       * Dramatic Emerald-to-Lime Relief (9473, 9477, 9479.jpg): Deep shaded forest-emerald in valleys,
+//         undersides, and hanging curtains contrasting against luminous chartreuse-emerald ridges where
+//         dappled forest light hits the woven mat.
+//       * Authentic Damp Substrates (9472, 9476, 9478, 9480.jpg): Exposed dark furrowed damp log bark
+//         along shaded undersides & split bark fissures, tiny yellow-tan shelf bracket fungi peeking
+//         out of mossy log edges, organically faceted dark wet river boulders & cobbles, and moist
+//         dark earthen cut-bank pockets.
 //   - 4 Distinct Sheet / Carpet Moss Forms (+ Cleanly Spaced All 4 Blankets Showcase):
-//       1. Fallen Log Wrap (Default): Thick emerald blanket wrapping a gnarled fallen log with exposed bark underside, hanging flank fringes, bracket fungi & fallen leaves (9472, 9478.jpg).
-//       2. Boulder Blanket: Lush chartreuse-to-emerald carpet draping over a broad wet stream boulder & flanking cobbles with overhanging moss curtains (9476, 9477, 9480.jpg).
-//       3. Stream Cut-Bank: Terraced damp stream cut-bank overhang & exposed roots draped in thick billowing emerald moss curtains (9473, 9479.jpg).
-//       4. Mossy Root Arch: Dramatic gnarled moss-wrapped log/root arch spanning a rocky gully with bare wood strips & shaggy hanging curtains (9474, 9478, 9480.jpg).
+//       1. Fallen Log (Default): Curved mossy woodland nurse log wrapped in a thick emerald blanket with shaggy underside fringe, exposed damp bark & tiny shelf bracket fungi (9472, 9474, 9480.jpg).
+//       2. Boulder Top: Broad organically faceted dark stream boulder & flanking river cobbles capped in a plush bright-emerald moss blanket spilling over the lip in shaggy curtains (9476, 9477.jpg).
+//       3. Stream Cut-Bank: Steep tiered damp woodland stream cut-bank blanketed in thick cascading billowy emerald-lime carpet moss with dark shaded clefts & overhanging lips (9473, 9479.jpg).
+//       4. Root Bridge: Gnarled arched mossy root-and-log bridge over wet stream cobbles, thickly swathed in woven dark-to-bright emerald sheet moss with weathered timber streaks (9474, 9478.jpg).
 
-export type SheetMossView = 'all' | 'log' | 'boulder' | 'bank' | 'arch';
+export type SheetMossView = 'all' | 'log' | 'boulder' | 'bank' | 'bridge';
 export type SheetMossWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
 export type SheetMossTimePreset = 'dawn' | 'noon' | 'golden' | 'night';
 export type SheetMossCamPreset = 'hero' | 'macro' | 'low' | 'top';
@@ -54,12 +54,14 @@ export interface SheetMossLabState {
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = substrate: dark weathered log bark/roots (variant < 0.35), wet stream stone
-//                              (0.35..0.68), damp cut-bank earth/humus (>= 0.68)
-//                          1 = solid deep forest-emerald felt under-mat clinging to substrate
-//                          2 = interwoven creeping & cascading feathery carpet shoots (variant: 0=base -> 1=luminous tip!)
-//                          3 = micro-accents: yellow-olive shelf bracket fungi (variant < 0.5) & fallen woodland leaves (>= 0.5)
-//                          4 = glistening mist/dew droplets on sunlit carpet crests
+//                          0 = damp weathered log bark (variant < 0.35), wet faceted stream boulders/cobbles
+//                              (0.35..0.72), dark moist earthen cut-bank soil (>= 0.72)
+//                          1 = solid deep forest-emerald clinging moss mat underlay (prevents see-through gaps!)
+//                          2 = woven prostrate feathery carpet shoots & shaggy hanging overhang curtains
+//                              (variant: 0=shaded crease/underside -> 1=sunlit luminous lime-emerald weave tip!)
+//                          3 = tiny golden-tan log bracket fungi (variant < 0.45), curled russet fallen leaves
+//                              resting on the moss mat (0.45..0.75) & tiny Spring coppery spore capsules (>= 0.75)
+//                          4 = glistening stream-spray micro-droplets resting on mossy lips & ridges
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const SHEET_MOSS_STRIDE = 15;
@@ -135,13 +137,14 @@ export interface GeneratedSheetMossCloud {
 }
 
 export function generateSheetCarpetMoss(seed: number, view: SheetMossView): GeneratedSheetMossCloud {
-  const rng = createRng(seed ^ 0x51a7c3d9);
+  const rng = createRng(seed ^ 0x59e7c31b);
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
   const buf: number[] = [];
   let blanketCount = 0;
 
-  // Plush quilted emerald carpet solo (~70k-96k pts), buttery 60 FPS in All 4 Blankets (~88k pts)
-  const dens = view === 'all' ? 0.28 : 1.0;
+  // Plush woven carpet solo (~72k-98k pts), silky 60 FPS in All 4 Blankets (~95k pts)
+  const dens = view === 'all' ? 0.27 : 1.0;
+  const sqrtDens = Math.sqrt(dens);
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -154,482 +157,549 @@ export function generateSheetCarpetMoss(seed: number, view: SheetMossView): Gene
   };
 
   // ===========================================================================
-  // HELPER: EMIT A SINGLE CREEPING / CASCADING PLEUROCARPOUS CARPET SHOOT (3-pt curved frondlet)
-  //         Follows tangent/downslope of logs, boulders & cut-banks — NOT straight pincushion spikes!
+  // SHARED HELPER: WOVEN FEATHERY PLEUROCARPOUS CARPET SHOOT + HANGING CURTAIN TENDRIL
+  //    (Captures the prostrate woven mat in 9475.jpg & hanging fringe curtains in 9472, 9474, 9477.jpg!)
   // ===========================================================================
-  const emitCreepingShoot = (
-    sx: number, sy: number, sz: number,
+  const emitWovenMossCluster = (
+    px: number, py: number, pz: number,
     nx: number, ny: number, nz: number,
-    tx: number, ty: number, tz: number,
-    shootLen: number, limeWarmth: number, sunElev: number,
-    billow: number, pSeed: number, isHangingCurtain: boolean
+    thickness: number, billow: number,
+    limeWarmth: number, pSeed: number,
+    isCurtainEdge: boolean
   ) => {
-    const hue = rng();
-    // Blend surface tangent + gravity droop for hanging curtains, or curved creeping crawl along the carpet top!
-    const gravityPull = isHangingCurtain ? rRange(0.72, 1.18) : rRange(0.18, 0.42);
-    const lift = isHangingCurtain ? rRange(0.08, 0.22) : rRange(0.30, 0.58);
-    const [dx0, dy0, dz0] = normalize3(
-      tx + nx * lift + (rng() - 0.5) * 0.42,
-      ty + ny * lift - gravityPull + (rng() - 0.5) * 0.22,
-      tz + nz * lift + (rng() - 0.5) * 0.42
+    // 1. Clinging deep forest-emerald woven mat underlay point
+    const matSh = mix(0.24, 0.78, clamp(ny * 0.75 + 0.25, 0, 1)) * mix(0.80, 1.15, billow);
+    pushPt(
+      px + nx * (thickness * 0.38),
+      Math.max(0.004, py + ny * (thickness * 0.38)),
+      pz + nz * (thickness * 0.38),
+      nx, Math.max(0.10, ny), nz,
+      0.015 * matSh, 0.165 * matSh, 0.010 * matSh,
+      1, 0, rRange(0.015, 0.022), 0.0, pSeed, 0.12
     );
 
-    // Quilted emerald color depth: deep forest-emerald creases -> plush jewel-emerald -> sunlit bright-lime crests!
-    const quiltAO = mix(0.32, 1.22, Math.pow(clamp(sunElev, 0.0, 1.0), 0.58)) * mix(0.76, 1.18, billow);
-    const curtainDim = isHangingCurtain ? 0.80 : 1.0;
-
-    for (let k = 0; k < 3; k++) {
-      const kt = k * 0.5;
-      // Gently curl upward at the very tip of creeping frondlets (signature Hypnum/Thuidium look in 9475.jpg!)
-      const curlY = isHangingCurtain ? (-kt * kt * shootLen * 0.35) : (kt * kt * shootLen * 0.22);
-      const px = sx + dx0 * (kt * shootLen);
-      const py = Math.max(0.005, sy + dy0 * (kt * shootLen) + curlY);
-      const pz = sz + dz0 * (kt * shootLen);
-
-      const shootAO = mix(0.28, 1.18, Math.pow(kt, 0.72)) * quiltAO * curtainDim;
-      const tipGlow = kt * kt;
-      const r = mix(0.016, mix(0.20, 0.40, limeWarmth), tipGlow * 0.76 + sunElev * 0.24) * (0.86 + hue * 0.24) * shootAO;
-      const g = mix(0.17,  mix(0.58, 0.70, limeWarmth), kt * 0.72 + sunElev * 0.28) * (0.88 + hue * 0.20) * shootAO;
-      const b = mix(0.010, 0.048, tipGlow * 0.60) * shootAO;
-
-      const ptRad = mix(0.0115, 0.0068, kt) * (isHangingCurtain ? 1.08 : 1.0);
-      // glyphId: 3 ('W') woven mat base, 14 ('v') / 15 ('^') feathery creeping tips
-      const gId = k === 0 ? 3 : (isHangingCurtain ? 14 : 15);
-      const flex = isHangingCurtain ? (kt * 0.32) : (kt * 0.14);
-      pushPt(px, py, pz, nx, Math.max(0.16, ny), nz, r, g, b,
-        2, gId, ptRad, flex, pSeed, clamp(kt * 0.74 + sunElev * 0.26, 0.0, 1.0));
+    // 2. Tangential downhill/sweeping direction for prostrate feathery pleurocarpous shoots (9475.jpg!)
+    //    Project gravity (0, -1, 0) onto the surface tangent plane so woven fronds naturally comb downward over slopes!
+    let tx = -nx * (-ny);
+    let ty = -1.0 - ny * (-ny);
+    let tz = -nz * (-ny);
+    if (Math.hypot(tx, ty, tz) < 0.12) {
+      const randA = rng() * Math.PI * 2;
+      tx = Math.cos(randA); ty = 0.0; tz = Math.sin(randA);
     }
-  };
+    const [downX, downY, downZ] = normalize3(tx, ty, tz);
+    const [sideX, sideY, sideZ] = normalize3(ny * downZ - nz * downY, nz * downX - nx * downZ, nx * downY - ny * downX);
 
-  // ===========================================================================
-  // HELPER: TINY YELLOW-OLIVE SHELF BRACKET FUNGI ON MOSSY LOG FLANK (exact 9472.jpg!)
-  // ===========================================================================
-  const emitBracketFungus = (
-    fx: number, fy: number, fz: number,
-    outX: number, outZ: number, rad: number, pSeed: number
-  ) => {
-    const sideX = -outZ, sideZ = outX;
-    const nRings = 4;
-    for (let r = 0; r < nRings; r++) {
-      const rf = (r + 1) / nRings;
-      const nArc = 5 + r * 2;
-      for (let a = 0; a < nArc; a++) {
-        const af = (a / Math.max(1, nArc - 1)) * Math.PI - Math.PI * 0.5;
-        const dist = rf * rad;
-        const px = fx + (outX * Math.cos(af) + sideX * Math.sin(af)) * dist;
-        const py = fy + Math.sin(rf * Math.PI) * 0.004 - rf * 0.003;
-        const pz = fz + (outZ * Math.cos(af) + sideZ * Math.sin(af)) * dist;
-        // Concentric warm olive-ochre center -> pale cream-yellow rim (exact 9472.jpg!)
-        const isRim = (r === nRings - 1);
-        pushPt(px, py, pz, outX * 0.2, 0.96, outZ * 0.2,
-          isRim ? 0.76 : mix(0.42, 0.64, rf),
-          isRim ? 0.78 : mix(0.44, 0.62, rf),
-          isRim ? 0.34 : mix(0.10, 0.18, rf),
-          3, 3, mix(0.011, 0.008, rf), 0.0, pSeed, 0.25);
+    // Subtle organic weave swirl so adjacent shoots criss-cross like real Hypnum / Thuidium (9475.jpg!)
+    const swirl = (rng() - 0.5) * 1.45;
+    const cs = Math.cos(swirl), ss = Math.sin(swirl);
+    const [shX, shY, shZ] = normalize3(
+      (downX * cs + sideX * ss) * 0.78 + nx * 0.62,
+      (downY * cs + sideY * ss) * 0.78 + ny * 0.62 + 0.16,
+      (downZ * cs + sideZ * ss) * 0.78 + nz * 0.62
+    );
+
+    const sLen = rRange(0.024, 0.044);
+    const hue = rng();
+    const sunElev = smoothstepJS(-0.10, 0.92, ny);
+    const ridgeAO = mix(0.32, 1.24, Math.pow(sunElev, 0.62)) * mix(0.76, 1.20, billow);
+
+    const bx = px + nx * (thickness * 0.68);
+    const by = Math.max(0.005, py + ny * (thickness * 0.68));
+    const bz = pz + nz * (thickness * 0.68);
+
+    // 3-point curved feathery carpet shoot (shaded woven root -> rich emerald body -> bright lime feathery tip)
+    for (let k = 0; k < 3; k++) {
+      const kt = k / 2.0;
+      const archLift = Math.sin(kt * Math.PI) * 0.008;
+      const wx = bx + shX * (kt * sLen) + nx * archLift;
+      const wy = Math.max(0.005, by + shY * (kt * sLen) + ny * archLift);
+      const wz = bz + shZ * (kt * sLen) + nz * archLift;
+
+      const shootAO = mix(0.34, 1.18, Math.pow(kt, 0.72)) * ridgeAO;
+      const tipGlow = kt * kt;
+      const r = mix(0.016, mix(0.18, 0.36, limeWarmth), tipGlow * 0.72 + sunElev * 0.28) * (0.86 + hue * 0.24) * shootAO;
+      const g = mix(0.18,  mix(0.56, 0.68, limeWarmth), kt * 0.66 + sunElev * 0.34) * (0.88 + hue * 0.20) * shootAO;
+      const b = mix(0.010, 0.052, tipGlow * 0.60) * shootAO;
+
+      const ptRad = mix(0.0105, 0.0066, kt);
+      const gId = k === 0 ? 3 : (k === 1 ? 14 : 15);
+      pushPt(wx, wy, wz,
+        nx * 0.55 + shX * 0.45, Math.max(0.15, ny * 0.55 + shY * 0.45), nz * 0.55 + shZ * 0.45,
+        r, g, b, 2, gId, ptRad, kt * 0.14, pSeed, clamp(kt * 0.65 + sunElev * 0.35, 0.0, 1.0));
+    }
+
+    // 3. Shaggy Gravity-Draped Hanging Moss Curtain Fringe along overhangs & log/boulder lips (9472, 9474, 9477, 9479.jpg!)
+    if (isCurtainEdge && rng() < 0.46) {
+      const hangLen = rRange(0.06, 0.16);
+      const hangSegs = 6;
+      const outPush = rRange(0.008, 0.022);
+      for (let h = 0; h < hangSegs; h++) {
+        const ht = h / (hangSegs - 1);
+        const hx = bx + nx * (outPush * (1.0 - ht * 0.55)) + (rng() - 0.5) * 0.008;
+        const hy = Math.max(0.006, by - ht * hangLen);
+        const hz = bz + nz * (outPush * (1.0 - ht * 0.55)) + (rng() - 0.5) * 0.008;
+        const hAO = mix(0.62, 0.96, 1.0 - ht * 0.45) * mix(0.75, 1.12, billow);
+        pushPt(hx, hy, hz, nx * 0.85, 0.22, nz * 0.85,
+          mix(0.024, 0.14, ht) * hAO,
+          mix(0.24,  0.46, ht) * hAO,
+          0.016 * hAO,
+          2, h === hangSegs - 1 ? 14 : 3, mix(0.010, 0.0065, ht),
+          clamp(0.18 + ht * 0.52, 0.15, 0.72), pSeed, mix(0.25, 0.55, ht));
       }
     }
   };
 
-  // ===========================================================================
-  // HELPER: SCATTERED FALLEN WOODLAND LEAF RESTING ON EMERALD CARPET (exact 9472, 9475.jpg!)
-  // ===========================================================================
-  const emitFallenLeaf = (lx: number, ly: number, lz: number, nx: number, ny: number, nz: number, yaw: number, pSeed: number) => {
+  // Tiny golden-tan shelf bracket fungus peeking along damp mossy log flank (exact 9472.jpg!)
+  const emitBracketFungus = (cx: number, cy: number, cz: number, outX: number, outZ: number, rad: number, pSeed: number) => {
+    const [ox, , oz] = normalize3(outX, 0, outZ);
+    const sx = -oz, sz = ox;
+    const pts = Math.max(12, Math.round(28 * sqrtDens));
+    for (let i = 0; i < pts; i++) {
+      const u = Math.sqrt(rng());
+      const a = (rng() - 0.5) * Math.PI * 0.92;
+      const fwd = Math.cos(a) * u * rad;
+      const lat = Math.sin(a) * u * rad * 1.18;
+      const px = cx + ox * fwd + sx * lat;
+      const py = cy + (1.0 - u) * 0.006 + Math.sin(u * Math.PI * 2) * 0.002;
+      const pz = cz + oz * fwd + sz * lat;
+      // Concentric ochre-tan center -> pale creamy-yellow scalloped rim (9472.jpg!)
+      const rim = smoothstepJS(0.65, 1.0, u);
+      pushPt(px, py, pz, ox * 0.25, 0.94, oz * 0.25,
+        mix(0.42, 0.78, rim), mix(0.28, 0.68, rim), mix(0.06, 0.26, rim),
+        3, 3, mix(0.0085, 0.0062, rim), 0.0, pSeed, 0.25);
+    }
+  };
+
+  // Curled fallen woodland leaf resting naturally atop the lush moss carpet (exact 9472, 9475.jpg!)
+  const emitFallenLeafOnMat = (cx: number, cy: number, cz: number, yaw: number, len: number, pSeed: number) => {
     const ca = Math.cos(yaw), sa = Math.sin(yaw);
-    const len = rRange(0.065, 0.110);
-    const wid = len * rRange(0.36, 0.52);
+    const sx = -sa, sz = ca;
     const hue = rng();
     for (let iu = 0; iu < 6; iu++) {
-      const u = (iu / 5.0) * 2.0 - 1.0;
-      const wEnv = Math.cos(u * Math.PI * 0.48);
+      const u = iu / 5.0;
+      const wEnv = Math.sin(u * Math.PI) * (len * 0.30);
       for (let iv = -1; iv <= 1; iv++) {
-        const v = iv * wEnv * 0.75;
-        const px = lx + (ca * (u * len * 0.5) - sa * (v * wid * 0.5));
-        const py = ly + 0.014 + Math.abs(v) * 0.006;
-        const pz = lz + (sa * (u * len * 0.5) + ca * (v * wid * 0.5));
-        pushPt(px, py, pz, nx, Math.max(0.5, ny), nz,
-          mix(0.34, 0.54, hue), mix(0.18, 0.30, hue), mix(0.055, 0.095, hue),
-          3, 3, 0.011, 0.04, pSeed, 0.78);
+        const lat = iv * wEnv * 0.65;
+        const curl = Math.abs(iv) * 0.007 + Math.sin(u * Math.PI) * 0.006;
+        const px = cx + ca * ((u - 0.5) * len) + sx * lat;
+        const py = cy + 0.006 + curl;
+        const pz = cz + sa * ((u - 0.5) * len) + sz * lat;
+        pushPt(px, py, pz, sx * iv * 0.25, 0.96, sz * iv * 0.25,
+          mix(0.32, 0.56, hue), mix(0.15, 0.28, hue), mix(0.04, 0.08, hue),
+          3, 3, 0.0095, 0.04, pSeed, 0.58);
       }
     }
   };
 
+  // Tiny Spring coppery-gold moss sporophyte stalks emerging gently from lush sunlit carpet crests
+  const emitSpringCarpetSpores = (px: number, py: number, pz: number, pSeed: number) => {
+    const h = rRange(0.032, 0.056);
+    const a = rng() * Math.PI * 2;
+    const ca = Math.cos(a), sa = Math.sin(a);
+    for (let k = 0; k < 6; k++) {
+      const t = k / 5.0;
+      const isTip = k === 5;
+      pushPt(px + ca * (t * 0.010), py + t * h, pz + sa * (t * 0.010),
+        ca * 0.25, 0.95, sa * 0.25,
+        isTip ? 0.72 : 0.50, isTip ? 0.42 : 0.22, isTip ? 0.08 : 0.05,
+        3, isTip ? 3 : 7, isTip ? 0.0064 : 0.0030, t * 0.38, pSeed, 0.88);
+    }
+  };
+
   // ===========================================================================
-  // HELPER: ORGANICALLY FACETED WET STREAM BOULDER WITH OPTIONAL THICK EMERALD BLANKET
-  //         (Matching 9476, 9477, 9480.jpg!)
+  // SUBSTRATE 1: ORGANICALLY FACETED WET STREAM BOULDER + OPTIONAL SHEET MOSS BLANKET (9476, 9477, 9480.jpg!)
   // ===========================================================================
-  const emitMossyStreamBoulder = (
+  const emitMossWrappedBoulder = (
     cx: number, cy: number, cz: number,
     rx: number, ry: number, rz: number,
-    yaw: number, stoneBudget: number, mossBudget: number,
-    mossThreshold: number, limeWarmth: number, withCurtains: boolean
+    yaw: number, rockBudget: number, mossBudget: number,
+    mossThresholdNy: number, limeWarmth: number, withCurtains: boolean
   ) => {
     blanketCount++;
     const pSeed = rng();
     const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
     const golden = 2.39996323;
 
-    // 3 natural rock cleavage planes for organic faceted stream boulder shape
+    // 3 natural rock cleavage planes for irregular river-worn granite/basalt boulder shape
     const planes: Array<[number, number, number, number]> = [];
     for (let p = 0; p < 3; p++) {
       const pa = rng() * Math.PI * 2;
-      const [pnx, pny, pnz] = normalize3(Math.cos(pa) * 0.85, rRange(0.28, 0.82), Math.sin(pa) * 0.85);
-      planes.push([pnx, pny, pnz, rRange(0.70, 0.88)]);
+      const [pnx, pny, pnz] = normalize3(Math.cos(pa) * 0.85, rRange(0.28, 0.86), Math.sin(pa) * 0.85);
+      planes.push([pnx, pny, pnz, rRange(0.68, 0.88)]);
     }
 
-    const evalBoulder = (phi: number, theta: number) => {
+    const evalStone = (phi: number, theta: number) => {
       const sx = Math.sin(phi) * Math.cos(theta);
       const sy = Math.cos(phi);
       const sz = Math.sin(phi) * Math.sin(theta);
+
       let rScale = 1.0;
-      for (let p = 0; p < 3; p++) {
+      for (let p = 0; p < planes.length; p++) {
         const [pnx, pny, pnz, pDist] = planes[p];
         const dotP = sx * pnx + sy * pny + sz * pnz;
-        if (dotP > pDist) rScale = Math.min(rScale, mix(1.0, pDist / Math.max(0.15, dotP), 0.70));
+        if (dotP > pDist) rScale = Math.min(rScale, mix(1.0, pDist / Math.max(0.15, dotP), 0.72));
       }
-      const nMacro = fbm3(cx * 1.8 + sx * 2.2, cy * 1.8 + sy * 2.2, cz * 1.8 + sz * 2.2);
-      const nFine  = fbm3(cx * 4.5 + sx * 6.5 + 3.1, cy * 4.5 + sy * 6.5, cz * 4.5 + sz * 6.5 - 2.1);
-      const warp = rScale * (0.84 + 0.28 * nMacro + 0.08 * (nFine - 0.5));
-      const sySlab = sy > 0 ? Math.pow(sy, 0.62) : sy * 0.30;
-      const lx = sx * rx * warp, ly = sySlab * ry * warp, lz = sz * rz * warp;
+
+      const nMacro = fbm3(cx * 1.9 + sx * 2.2, cy * 1.9 + sy * 2.2, cz * 1.9 + sz * 2.2);
+      const nFine  = fbm3(cx * 4.8 + sx * 6.5 + 2.1, cy * 4.8 + sy * 6.5, cz * 4.8 + sz * 6.5 - 1.7);
+      const warp = rScale * (0.86 + 0.24 * nMacro + 0.07 * (nFine - 0.5));
+      const syDome = sy > 0 ? Math.pow(sy, 0.62) : sy * 0.28;
+
+      const lx = sx * rx * warp;
+      const ly = syDome * ry * warp;
+      const lz = sz * rz * warp;
       const wx = cx + lx * cyaw - lz * syaw;
       const wy = cy + ly;
       const wz = cz + lx * syaw + lz * cyaw;
+
       const [nx, ny, nz] = normalize3(
         (sx / Math.max(0.08, rx)) * cyaw - (sz / Math.max(0.08, rz)) * syaw,
-        Math.max(0.10, sySlab / Math.max(0.06, ry)),
+        Math.max(0.06, syDome / Math.max(0.06, ry)),
         (sx / Math.max(0.08, rx)) * syaw + (sz / Math.max(0.08, rz)) * cyaw
       );
       return { wx, wy, wz, nx, ny, nz, nMacro, nFine };
     };
 
-    // 1. Wet dark grey/slate stream boulder surface
-    const nStone = Math.max(360, Math.round(stoneBudget * dens));
-    for (let i = 0; i < nStone; i++) {
-      const u = (i + rng()) / nStone;
-      const phi = Math.acos(clamp(1.0 - u * 1.12, -0.12, 1.0));
+    // 1. Dark wet stream boulder rock shell
+    const nRock = Math.max(320, Math.round(rockBudget * dens));
+    for (let i = 0; i < nRock; i++) {
+      const u = (i + rng()) / nRock;
+      const phi = Math.acos(clamp(1.0 - u * 1.15, -0.15, 1.0));
       const theta = i * golden + (rng() - 0.5) * 0.28;
-      const b = evalBoulder(phi, theta);
-      if (b.wy < -0.02) continue;
-      const st = mix(0.09, 0.26, b.nFine * 0.55 + b.nMacro * 0.45) * mix(0.62, 1.05, clamp(b.wy / Math.max(0.10, ry), 0, 1));
-      pushPt(b.wx, b.wy, b.wz, b.nx, b.ny, b.nz,
-        st * 0.92, st * 0.96, st * 1.00,
-        0, 2, rRange(0.018, 0.028), 0.0, rng(), 0.50);
+      const s = evalStone(phi, theta);
+      if (s.wy < -0.015) continue;
+
+      const st = mix(0.08, 0.24, s.nFine * 0.55 + s.nMacro * 0.45) * mix(0.58, 1.06, clamp(s.wy / Math.max(0.08, ry), 0, 1));
+      const grain = 0.88 + rng() * 0.22;
+      pushPt(s.wx, s.wy, s.wz, s.nx, s.ny, s.nz,
+        st * 0.90 * grain, st * 0.96 * grain, st * 0.96 * grain,
+        0, 2, rRange(0.018, 0.026), 0.0, pSeed, 0.52);
     }
 
-    // 2. Thick Quilted Sheet / Carpet Moss Blanket wrapping boulder top & spilling over wet lips (9476, 9477.jpg!)
-    if (mossBudget > 0) {
-      const nMat = Math.max(220, Math.round(mossBudget * 0.28 * dens));
-      for (let i = 0; i < nMat; i++) {
-        const u = (i + rng()) / nMat;
-        const phi = Math.acos(clamp(1.0 - u * 0.96, 0.04, 1.0));
-        const theta = i * golden + (rng() - 0.5) * 0.28;
-        const b = evalBoulder(phi, theta);
-        const cov = b.ny + (b.nMacro - 0.50) * 0.45;
-        if (cov < mossThreshold) continue;
-        const thick = mix(0.016, 0.048, smoothstepJS(mossThreshold, mossThreshold + 0.35, cov)) * (0.75 + 0.45 * b.nFine);
-        const sh = mix(0.24, 0.65, b.ny * 0.7 + b.nFine * 0.3);
-        pushPt(b.wx + b.nx * thick, b.wy + b.ny * thick, b.wz + b.nz * thick,
-          b.nx, b.ny, b.nz, 0.014 * sh, 0.145 * sh, 0.010 * sh,
-          1, 0, rRange(0.019, 0.028), 0.0, pSeed, 0.12);
-      }
+    // 2. Thick billowy Sheet / Carpet Moss blanket draping over top & shoulders of the boulder! (9476, 9477.jpg!)
+    const nMoss = Math.round(mossBudget * dens);
+    if (nMoss > 0) {
+      for (let i = 0; i < nMoss; i++) {
+        const u = (i + rng()) / nMoss;
+        const phi = Math.acos(clamp(1.0 - u * 0.92, 0.08, 1.0));
+        const theta = i * golden + (rng() - 0.5) * 0.34;
+        const s = evalStone(phi, theta);
+        if (s.wy < 0.01) continue;
 
-      const nShoots = Math.max(480, Math.round(mossBudget * dens));
-      for (let i = 0; i < nShoots; i++) {
-        const u = (i + rng()) / nShoots;
-        const phi = Math.acos(clamp(1.0 - u * 0.98, 0.02, 1.0));
-        const theta = i * golden + (rng() - 0.5) * 0.32;
-        const b = evalBoulder(phi, theta);
-        const cov = b.ny + (b.nMacro - 0.50) * 0.45;
-        if (cov < mossThreshold) continue;
-        const thick = mix(0.018, 0.052, smoothstepJS(mossThreshold, mossThreshold + 0.35, cov)) * (0.75 + 0.45 * b.nFine);
-        const isLip = withCurtains && (cov < mossThreshold + 0.24) && (b.ny < 0.62);
-        // Downslope tangent vector so shoots creep outward & drape smoothly over the boulder lip!
-        const [tx, ty, tz] = normalize3(b.nx, -0.65, b.nz);
-        const sLen = isLip ? rRange(0.055, 0.105) : rRange(0.028, 0.054);
-        emitCreepingShoot(
-          b.wx + b.nx * thick, b.wy + b.ny * thick, b.wz + b.nz * thick,
-          b.nx, b.ny, b.nz, tx, ty, tz,
-          sLen, limeWarmth, clamp(b.ny * 0.85 + 0.15, 0, 1), b.nFine, pSeed, isLip
-        );
-      }
+        const billow = fbm3(s.wx * 3.4 + 4.2, s.wy * 3.4, s.wz * 3.4 - 2.9);
+        const edgeTest = s.ny + (billow - 0.48) * 0.55;
+        if (edgeTest < mossThresholdNy) continue;
 
-      // Scattered fallen leaves & mist dew on boulder blanket
-      const nLeaves = Math.max(2, Math.round(5 * Math.sqrt(dens)));
-      for (let l = 0; l < nLeaves; l++) {
-        const b = evalBoulder(rRange(0.15, 0.65), rng() * Math.PI * 2);
-        if (b.ny > 0.65) emitFallenLeaf(b.wx, b.wy + 0.045, b.wz, b.nx, b.ny, b.nz, rng() * Math.PI * 2, pSeed);
+        const thickness = mix(0.018, 0.058, smoothstepJS(mossThresholdNy, mossThresholdNy + 0.35, edgeTest)) * (0.78 + 0.45 * billow);
+        const isEdge = withCurtains && (edgeTest < mossThresholdNy + 0.18);
+        emitWovenMossCluster(s.wx, s.wy, s.wz, s.nx, s.ny, s.nz, thickness, billow, limeWarmth, pSeed, isEdge);
+
+        if (i % 95 === 0 && s.ny > 0.72) {
+          emitSpringCarpetSpores(s.wx + s.nx * thickness, s.wy + s.ny * thickness, s.wz + s.nz * thickness, pSeed);
+        }
+        if (i % 140 === 0 && s.ny > 0.65) {
+          pushPt(s.wx + s.nx * (thickness + 0.018), s.wy + s.ny * (thickness + 0.018), s.wz + s.nz * (thickness + 0.018),
+            s.nx, s.ny, s.nz, 0.72, 0.94, 0.70, 4, 0, rRange(0.005, 0.008), 0.08, pSeed, rng());
+        }
+      }
+      // Scatter 2-3 curled fallen woodland leaves resting naturally atop the emerald boulder blanket (9477.jpg!)
+      for (let l = 0; l < 3; l++) {
+        const s = evalStone(rRange(0.15, 0.58), rng() * Math.PI * 2);
+        emitFallenLeafOnMat(s.wx + s.nx * 0.042, s.wy + s.ny * 0.042, s.wz + s.nz * 0.042, rng() * Math.PI * 2, rRange(0.065, 0.11), pSeed);
       }
     }
   };
 
   // ===========================================================================
-  // HELPER: FALLEN MOSS-WRAPPED WOODLAND LOG (with bark scars, hanging fringes & bracket fungi! 9472, 9478.jpg!)
+  // SUBSTRATE 2: CURVED WEATHERED FALLEN WOODLAND LOG / ROOT BRIDGE WRAPPED IN SHEET MOSS!
+  //    (Exact 9472, 9474, 9478, 9480.jpg!)
   // ===========================================================================
   const emitMossWrappedLog = (
     cx: number, cy: number, cz: number,
     length: number, radBase: number, radTip: number,
-    yaw: number, archHeight: number,
+    yaw: number, archHeight: number, sCurveAmp: number,
     barkBudget: number, mossBudget: number,
-    limeWarmth: number, withBracketFungi: boolean, exposeBarkPatches: boolean
+    limeWarmth: number, withFungi: boolean, withStubBranch: boolean
   ) => {
     blanketCount++;
     const pSeed = rng();
     const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
-    const golden = 2.39996323;
 
-    const evalLogCenter = (u: number): [number, number, number] => {
-      const lx = (u - 0.5) * length;
-      const bowZ = Math.sin(u * Math.PI) * length * 0.08;
-      const ly = cy + Math.sin(u * Math.PI) * archHeight + (1.0 - u) * 0.05;
-      return [cx + lx * cyaw - bowZ * syaw, ly, cz + lx * syaw + bowZ * cyaw];
-    };
-
-    const evalLogSurface = (u: number, ang: number) => {
-      const [ox, oy, oz] = evalLogCenter(u);
-      const [ox2, oy2, oz2] = evalLogCenter(Math.min(1.0, u + 0.02));
-      const [ax, ay, az] = normalize3(ox2 - ox, oy2 - oy, oz2 - oz);
-      const [sideX, sideY, sideZ] = normalize3(-az, 0.0, ax);
-      const [upX, upY, upZ] = normalize3(ay * sideZ - az * sideY, az * sideX - ax * sideZ, ax * sideY - ay * sideX);
-
-      const rad = mix(radBase, radTip, u);
-      const flute = 1.0 + 0.12 * Math.sin(ang * 5.0 + u * 4.5);
-      const ca = Math.cos(ang), sa = Math.sin(ang);
-      const nx = sideX * ca + upX * sa;
-      const ny = sideY * ca + upY * sa;
-      const nz = sideZ * ca + upZ * sa;
-      const nBark = fbm3((ox + nx * rad) * 3.8, (oy + ny * rad) * 3.8, (oz + nz * rad) * 3.8);
-      const nFine = fbm3((ox + nx * rad) * 8.5 + 4.1, (oy + ny * rad) * 8.5, (oz + nz * rad) * 8.5 - 2.3);
-      const rEff = rad * flute * (0.92 + 0.16 * nBark);
+    const evalSpine = (t: number): { x: number; y: number; z: number; rad: number } => {
+      const lx = (t - 0.5) * length;
+      const lz = Math.sin(t * Math.PI * 1.35) * sCurveAmp;
+      const ly = cy + Math.sin(t * Math.PI) * archHeight + (1.0 - t) * 0.05;
+      const rad = mix(radBase, radTip, t) * (1.0 + 0.10 * Math.sin(t * Math.PI * 3.5));
       return {
-        wx: ox + nx * rEff, wy: oy + ny * rEff, wz: oz + nz * rEff,
-        nx, ny, nz, ax, ay, az, nBark, nFine, rEff,
+        x: cx + lx * cyaw - lz * syaw,
+        y: ly,
+        z: cz + lx * syaw + lz * cyaw,
+        rad,
       };
     };
 
-    // 1. Solid furrowed dark weathered wood log cylinder (completely opaque + exposed underside bark!)
-    const nBarkPts = Math.max(700, Math.round(barkBudget * dens));
+    const evalLogSurface = (t: number, ang: number) => {
+      const sp = evalSpine(t);
+      const spN = evalSpine(Math.min(1.0, t + 0.02));
+      const [tx, ty, tz] = normalize3(spN.x - sp.x, spN.y - sp.y, spN.z - sp.z);
+      const [latX, latY, latZ] = normalize3(-tz, 0, tx);
+      const [upX, upY, upZ] = normalize3(ty * latZ - tz * latY, tz * latX - tx * latZ, tx * latY - ty * latX);
+
+      // Furrowed bark ridges + natural wood flutes
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const furrow = Math.sin(ang * 11.0 + t * 14.0) * 0.055;
+      const nBark = fbm3(sp.x * 3.6 + ca * 2.0, sp.y * 3.6 + sa * 2.0, sp.z * 3.6);
+      const r = sp.rad * (0.92 + 0.14 * nBark + furrow);
+
+      const ox = (latX * ca + upX * sa) * r;
+      const oy = (latY * ca + upY * sa) * r;
+      const oz = (latZ * ca + upZ * sa) * r;
+      const [nx, ny, nz] = normalize3(ox, oy, oz);
+      return { wx: sp.x + ox, wy: sp.y + oy, wz: sp.z + oz, nx, ny, nz, nBark, rad: sp.rad };
+    };
+
+    // 1. Damp Weathered Furrowed Timber Log Shell (exposed naturally on shaded underside, split bark streaks & cut ends!)
+    const nBarkPts = Math.max(800, Math.round(barkBudget * dens));
+    const golden = 2.39996323;
     for (let i = 0; i < nBarkPts; i++) {
-      const u = (i + rng()) / nBarkPts;
-      const ang = i * golden + (rng() - 0.5) * 0.30;
-      const s = evalLogSurface(u, ang);
-      if (s.wy < -0.02) continue;
-      // Furrowed dark wet woodland bark grain (9472, 9478.jpg!)
-      const furrow = Math.sin(ang * 22.0 + s.nBark * 4.0) * 0.5 + 0.5;
-      const bk = mix(0.08, 0.22, s.nFine * 0.55 + furrow * 0.45);
+      const t = (i + rng()) / nBarkPts;
+      const ang = i * golden * 1.7 + (rng() - 0.5) * 0.4;
+      const s = evalLogSurface(t, ang);
+      if (s.wy < -0.015) continue;
+
+      const barkShade = mix(0.08, 0.24, s.nBark) * mix(0.45, 1.05, clamp(s.ny * 0.65 + 0.45, 0, 1));
       pushPt(s.wx, s.wy, s.wz, s.nx, s.ny, s.nz,
-        bk * 1.16, bk * 0.88, bk * 0.58,
-        0, 1, rRange(0.019, 0.028), 0.0, rng(), 0.20);
+        barkShade * 1.18, barkShade * 0.86, barkShade * 0.56,
+        0, 1, rRange(0.018, 0.026), 0.0, pSeed, 0.20);
     }
 
-    // 2. Thick Quilted Emerald Moss Blanket wrapping upper crown & draping down log flanks!
-    const nMatPts = Math.max(450, Math.round(mossBudget * 0.30 * dens));
-    for (let i = 0; i < nMatPts; i++) {
-      const u = (i + rng()) / nMatPts;
-      const ang = i * golden + (rng() - 0.5) * 0.28;
-      const s = evalLogSurface(u, ang);
-      if (s.wy < 0.01) continue;
-      // Natural bark-scar windows along flank if exposeBarkPatches (9478.jpg!)
-      const scarGap = exposeBarkPatches && (s.nBark < 0.34 && s.ny < 0.72);
-      const cov = s.ny + (s.nBark - 0.48) * 0.48;
-      if (cov < -0.14 || scarGap) continue;
-
-      const thick = mix(0.015, 0.056, smoothstepJS(-0.14, 0.65, cov)) * (0.72 + 0.50 * s.nFine);
-      const sh = mix(0.22, 0.64, clamp(s.ny * 0.65 + 0.35, 0, 1) * (0.7 + 0.3 * s.nFine));
-      pushPt(s.wx + s.nx * thick, s.wy + s.ny * thick, s.wz + s.nz * thick,
-        s.nx, s.ny, s.nz, 0.014 * sh, 0.142 * sh, 0.009 * sh,
-        1, 0, rRange(0.020, 0.030), 0.0, pSeed, 0.12);
-    }
-
-    // 3. Thousands of Interwoven Creeping Frondlets + Shaggy Hanging Flank Moss Curtains (9472, 9474, 9475.jpg!)
-    const nShoots = Math.max(950, Math.round(mossBudget * dens));
-    for (let i = 0; i < nShoots; i++) {
-      const u = (i + rng()) / nShoots;
-      const ang = i * golden + (rng() - 0.5) * 0.32;
-      const s = evalLogSurface(u, ang);
-      if (s.wy < 0.015) continue;
-      const scarGap = exposeBarkPatches && (s.nBark < 0.34 && s.ny < 0.72);
-      const cov = s.ny + (s.nBark - 0.48) * 0.48;
-      if (cov < -0.16 || scarGap) continue;
-
-      const thick = mix(0.018, 0.058, smoothstepJS(-0.16, 0.65, cov)) * (0.72 + 0.50 * s.nFine);
-      const isCurtain = (s.ny < 0.30 && s.ny > -0.28);
-      // Tangent creeps along log axis on top, cascades downward along flanks!
-      const [tx, ty, tz] = isCurtain
-        ? normalize3(s.nx * 0.35, -0.92, s.nz * 0.35)
-        : normalize3(s.ax * 0.65 + s.nx * 0.35, s.ay * 0.45 - 0.25, s.az * 0.65 + s.nz * 0.35);
-      const sLen = isCurtain ? rRange(0.068, 0.135) : rRange(0.030, 0.058);
-      emitCreepingShoot(
-        s.wx + s.nx * thick, s.wy + s.ny * thick, s.wz + s.nz * thick,
-        s.nx, s.ny, s.nz, tx, ty, tz,
-        sLen, limeWarmth, clamp(s.ny * 0.75 + 0.25, 0, 1), s.nFine, pSeed, isCurtain
-      );
-    }
-
-    // 4. Tiny Yellow-Olive Bracket Shelf Fungi peeking out along the lower mossy flank (exact 9472.jpg!)
-    if (withBracketFungi) {
-      const nFungi = Math.max(4, Math.round(9 * Math.sqrt(dens)));
-      for (let f = 0; f < nFungi; f++) {
-        const u = mix(0.18, 0.84, f / Math.max(1, nFungi - 1)) + rRange(-0.04, 0.04);
-        const sideAng = (f % 2 === 0 ? 0.12 : Math.PI - 0.12) + rRange(-0.18, 0.18);
-        const s = evalLogSurface(u, sideAng);
-        const [ox, , oz] = normalize3(s.nx, 0.0, s.nz);
-        emitBracketFungus(s.wx + s.nx * 0.025, s.wy, s.wz + s.nz * 0.025, ox, oz, rRange(0.032, 0.058), pSeed);
+    // Splintered hollow-dark wood ends so log never looks cleanly sawed-off!
+    for (const endT of [0.0, 1.0]) {
+      const sp = evalSpine(endT);
+      const endPts = Math.max(45, Math.round(180 * dens));
+      const endDir = endT < 0.5 ? -1.0 : 1.0;
+      for (let i = 0; i < endPts; i++) {
+        const rr = Math.sqrt(rng()) * sp.rad * 0.94;
+        const a = rng() * Math.PI * 2;
+        const wx = sp.x + (-syaw * Math.cos(a)) * rr;
+        const wy = Math.max(0.005, sp.y + Math.sin(a) * rr);
+        const wz = sp.z + (cyaw * Math.cos(a)) * rr;
+        const ring = 0.5 + 0.5 * Math.sin(rr * 55.0);
+        const sh = mix(0.08, 0.22, ring) * (0.65 + 0.35 * (rr / Math.max(0.05, sp.rad)));
+        pushPt(wx, wy, wz, cyaw * endDir, 0.15, syaw * endDir,
+          sh * 1.15, sh * 0.82, sh * 0.48, 0, 2, 0.016, 0.0, pSeed, 0.22);
       }
     }
 
-    // 5. Scattered Fallen Brown Woodland Leaves resting on top of the mossy log carpet (exact 9472, 9475.jpg!)
-    const nLeaves = Math.max(3, Math.round(7 * Math.sqrt(dens)));
-    for (let l = 0; l < nLeaves; l++) {
-      const u = mix(0.14, 0.86, l / Math.max(1, nLeaves - 1)) + rRange(-0.05, 0.05);
-      const topAng = Math.PI * 0.5 + rRange(-0.42, 0.42);
-      const s = evalLogSurface(u, topAng);
-      emitFallenLeaf(s.wx + s.nx * 0.050, s.wy + s.ny * 0.050, s.wz + s.nz * 0.050, s.nx, s.ny, s.nz, rng() * Math.PI * 2, pSeed);
+    // Optional rising mossy side-stub / root fork (exact 9474, 9480.jpg!)
+    if (withStubBranch) {
+      const baseSp = evalSpine(0.68);
+      const stubLen = 0.64;
+      const stubPts = Math.max(300, Math.round(1400 * dens));
+      for (let i = 0; i < stubPts; i++) {
+        const u = (i + rng()) / stubPts;
+        const ang = i * golden * 1.4;
+        const r = mix(baseSp.rad * 0.62, baseSp.rad * 0.34, u);
+        const sx = baseSp.x + cyaw * (u * 0.14) - syaw * (u * 0.18);
+        const sy = baseSp.y + baseSp.rad * 0.45 + u * stubLen;
+        const sz = baseSp.z + syaw * (u * 0.14) + cyaw * (u * 0.18);
+        const ox = Math.cos(ang) * r, oz = Math.sin(ang) * r;
+        const [nx, ny, nz] = normalize3(ox, 0.25, oz);
+        const nM = fbm3((sx + ox) * 4.0, sy * 4.0, (sz + oz) * 4.0);
+        if (nM > 0.36 && u < 0.88) {
+          emitWovenMossCluster(sx + ox, sy, sz + oz, nx, ny, nz, 0.032, nM, limeWarmth, pSeed, false);
+        } else {
+          const bk = mix(0.09, 0.21, nM);
+          pushPt(sx + ox, sy, sz + oz, nx, ny, nz, bk * 1.15, bk * 0.85, bk * 0.54,
+            0, 1, 0.018, 0.0, pSeed, 0.20);
+        }
+      }
     }
 
-    // 6. Subtle Mist/Dew Beads along sunlit mossy ridge
-    const nDew = Math.max(6, Math.round(18 * Math.sqrt(dens)));
-    for (let w = 0; w < nDew; w++) {
-      const s = evalLogSurface(rRange(0.12, 0.88), Math.PI * 0.5 + rRange(-0.55, 0.55));
-      pushPt(s.wx + s.nx * 0.068, s.wy + s.ny * 0.068, s.wz + s.nz * 0.068,
-        s.nx, s.ny, s.nz, 0.74, 0.94, 0.70, 4, 0, rRange(0.0045, 0.0075), 0.05, pSeed, rng());
+    // 2. Thick Lush Sheet / Carpet Moss Blanket wrapping upper 230° of the fallen log + shaggy hanging curtains! (9472, 9474, 9478, 9480.jpg!)
+    const nMoss = Math.max(1200, Math.round(mossBudget * dens));
+    for (let i = 0; i < nMoss; i++) {
+      const t = (i + rng()) / nMoss;
+      // Cover upper crest & sweeping flanks (ang around +PI/2 = top of log, down to -0.18 rad on flanks!)
+      const ang = rRange(-0.28, Math.PI + 0.28);
+      const s = evalLogSurface(t, ang);
+      if (s.wy < 0.012) continue;
+
+      const billow = fbm3(s.wx * 3.1 + 1.9, s.wy * 3.1, s.wz * 3.1 + 5.3);
+      // Leave a few natural exposed weathered timber streaks on lower flanks (exact 9478, 9480.jpg!)
+      const cover = s.ny + (billow - 0.46) * 0.65;
+      if (cover < -0.10) continue;
+
+      const thickness = mix(0.022, 0.068, smoothstepJS(-0.08, 0.65, cover)) * (0.76 + 0.48 * billow);
+      const isFlankEdge = (cover < 0.26);
+      emitWovenMossCluster(s.wx, s.wy, s.wz, s.nx, s.ny, s.nz, thickness, billow, limeWarmth, pSeed, isFlankEdge);
+
+      if (i % 120 === 0 && s.ny > 0.75) {
+        emitSpringCarpetSpores(s.wx + s.nx * thickness, s.wy + s.ny * thickness, s.wz + s.nz * thickness, pSeed);
+      }
+      if (i % 180 === 0 && s.ny > 0.65) {
+        pushPt(s.wx + s.nx * (thickness + 0.018), s.wy + s.ny * (thickness + 0.018), s.wz + s.nz * (thickness + 0.018),
+          s.nx, s.ny, s.nz, 0.72, 0.94, 0.70, 4, 0, rRange(0.005, 0.008), 0.08, pSeed, rng());
+      }
     }
+
+    // 3. Signature Tiny Golden-Tan Shelf Bracket Fungi peeking along the mossy log flank (exact 9472.jpg!)
+    if (withFungi) {
+      const nFungi = 7;
+      for (let f = 0; f < nFungi; f++) {
+        const ft = mix(0.18, 0.84, f / (nFungi - 1)) + rRange(-0.04, 0.04);
+        const sideAng = (f % 2 === 0 ? 0.10 : Math.PI - 0.10) + rRange(-0.18, 0.18);
+        const s = evalLogSurface(ft, sideAng);
+        emitBracketFungus(s.wx + s.nx * 0.024, s.wy, s.wz + s.nz * 0.024, s.nx, s.nz, rRange(0.032, 0.056), pSeed);
+      }
+    }
+
+    // 4. Scattered curled russet fallen leaves resting atop the plush log moss carpet (exact 9472, 9475.jpg!)
+    for (let l = 0; l < 5; l++) {
+      const lt = mix(0.14, 0.86, l / 4.0) + rRange(-0.06, 0.06);
+      const s = evalLogSurface(lt, Math.PI * 0.5 + rRange(-0.45, 0.45));
+      emitFallenLeafOnMat(s.wx + s.nx * 0.048, s.wy + s.ny * 0.048, s.wz + s.nz * 0.048, rng() * Math.PI * 2, rRange(0.07, 0.12), pSeed);
+    }
+  };
+
+  // ===========================================================================
+  // SUBSTRATE 3: DAMP STREAM CUT-BANK TERRACE DRAPED IN CASCADING SHEET MOSS (exact 9473, 9479.jpg!)
+  // ===========================================================================
+  const emitMossDrapedCutBank = (cx: number, cz: number) => {
+    blanketCount++;
+    const pSeed = rng();
+    const width = 2.25;
+    const depth = 1.65;
+    const maxH = 0.92;
+
+    // Parametric steep stream cut-bank profile: back high mossy shelf -> terraced damp cliff overhang -> wet stream edge!
+    const evalBank = (u: number, v: number) => {
+      // u in [-1, 1] along stream bank width, v in [0, 1] from back crest (0) to stream foot (1)
+      const wx = cx + u * (width * 0.5);
+      const wz = cz + (v - 0.46) * depth;
+      const nMacro = fbm3(wx * 1.45 + 2.3, v * 2.5, wz * 1.45 - 1.7);
+      const nRipple = fbm3(wx * 3.8 - 4.1, v * 4.2, wz * 3.8 + 3.2);
+      // Terraced waterfall/rill cut-bank cascade drop with organic protruding ledges
+      const drop = smoothstepJS(0.14, 0.88, v);
+      const ledgeStep = Math.sin(v * Math.PI * 3.0 + nMacro * 2.4) * 0.085 * (1.0 - v * 0.5);
+      const edgeDrop = smoothstepJS(0.75, 1.0, Math.abs(u)) * 0.48;
+      const wy = Math.max(0.0, (1.0 - drop) * maxH * (1.0 - edgeDrop) + ledgeStep + (nMacro - 0.5) * 0.24);
+      // Finite-difference slope normal
+      const eps = 0.04;
+      const drop2 = smoothstepJS(0.14, 0.88, clamp(v + eps, 0, 1));
+      const wy2 = Math.max(0.0, (1.0 - drop2) * maxH * (1.0 - edgeDrop) + ledgeStep + (nMacro - 0.5) * 0.24);
+      const dydz = (wy2 - wy) / (eps * depth);
+      const [nx, ny, nz] = normalize3((nRipple - 0.5) * 0.45, 1.0, -dydz);
+      return { wx, wy, wz, nx, ny, nz, nMacro, nRipple };
+    };
+
+    // 1. Dark moist earthen cut-bank wall & wet rock pockets beneath the moss blanket
+    const nSoil = Math.max(900, Math.round(4200 * dens));
+    for (let i = 0; i < nSoil; i++) {
+      const u = rng() * 2.0 - 1.0;
+      const v = rng();
+      const b = evalBank(u, v);
+      if (b.wy < 0.01) continue;
+      const sh = mix(0.05, 0.16, b.nRipple * 0.6 + b.nMacro * 0.4);
+      pushPt(b.wx, b.wy, b.wz, b.nx, b.ny, b.nz,
+        sh * 1.15, sh * 0.88, sh * 0.62,
+        0, 2, rRange(0.020, 0.028), 0.0, pSeed, 0.85);
+    }
+
+    // 2. Thick Billowy Cascading Emerald-Lime Carpet Moss Blanketing the Cut-Bank & Overhanging Lips! (9473, 9479.jpg!)
+    const nMoss = Math.max(2200, Math.round(9200 * dens));
+    for (let i = 0; i < nMoss; i++) {
+      const u = rng() * 2.0 - 1.0;
+      const v = Math.pow(rng(), 0.92);
+      const b = evalBank(u, v);
+      if (b.wy < 0.03) continue;
+
+      const billow = fbm3(b.wx * 3.0 + 7.1, b.wy * 3.0, b.wz * 3.0 - 3.3);
+      // Leave a natural dark damp soil cleft cutting diagonally down the cut-bank (exact 9473.jpg!)
+      const cleftDist = Math.abs((u - 0.12) + (v - 0.45) * 0.55 + (b.nMacro - 0.5) * 0.25);
+      if (cleftDist < 0.075 && v > 0.25 && v < 0.82) continue;
+
+      const thickness = mix(0.025, 0.075, billow) * clamp(b.wy / 0.25, 0.35, 1.0);
+      const isLip = (b.ny < 0.68 && v > 0.30);
+      emitWovenMossCluster(b.wx, b.wy, b.wz, b.nx, b.ny, b.nz, thickness, billow, 0.72, pSeed, isLip);
+
+      if (i % 130 === 0 && b.ny > 0.70) {
+        emitSpringCarpetSpores(b.wx + b.nx * thickness, b.wy + b.ny * thickness, b.wz + b.nz * thickness, pSeed);
+      }
+      if (i % 150 === 0) {
+        pushPt(b.wx + b.nx * (thickness + 0.020), b.wy + b.ny * (thickness + 0.020), b.wz + b.nz * (thickness + 0.020),
+          b.nx, b.ny, b.nz, 0.74, 0.96, 0.72, 4, 0, rRange(0.005, 0.0085), 0.08, pSeed, rng());
+      }
+    }
+
+    // 3. Wet stream-bed boulders & mossy cobbles nestled at the foot of the cut-bank (9473, 9479.jpg!)
+    emitMossWrappedBoulder(cx - 0.58, -0.02, cz + 0.62, 0.34, 0.17, 0.26,  0.35, 1100, 1200, 0.35, 0.68, true);
+    emitMossWrappedBoulder(cx + 0.52, -0.02, cz + 0.68, 0.30, 0.15, 0.24, -0.45,  950, 1000, 0.38, 0.62, true);
+    emitMossWrappedBoulder(cx + 0.04, -0.02, cz + 0.76, 0.22, 0.10, 0.18,  0.15,  700,  350, 0.52, 0.55, false);
   };
 
   // ===========================================================================
   // 4. ASSEMBLE THE 4 DISTINCT SHEET / CARPET MOSS FORMS!
   // ===========================================================================
-  const buildFallenLogWrapPatch = (cx: number, cz: number) => {
-    // Hero moss-wrapped fallen log with exposed bark underside, hanging curtains, bracket fungi & flanking wet stream stones (9472, 9478.jpg!)
-    emitMossWrappedLog(cx, 0.24, cz, 2.25, 0.28, 0.20, 0.34, 0.09, 4400, 14500, 0.58, true, false);
-    // Flanking wet stream cobbles tucked beneath the mossy log
-    emitMossyStreamBoulder(cx - 0.62, -0.02, cz + 0.42, 0.34, 0.16, 0.26,  0.50, 1400, 1800, 0.45, 0.46, true);
-    emitMossyStreamBoulder(cx + 0.58, -0.02, cz - 0.40, 0.30, 0.14, 0.24, -0.40, 1200, 1400, 0.52, 0.52, false);
+  const buildFallenLogPatch = (cx: number, cz: number) => {
+    // Iconic mossy fallen woodland log with thick woven emerald blanket, overhanging fringe, bracket fungi & flanking wet stream stones (9472, 9474, 9480.jpg!)
+    emitMossWrappedLog(cx, 0.20, cz, 2.55, 0.32, 0.22, 0.28, 0.14, 0.14, 4800, 9600, 0.62, true, false);
+    // Flanking wet stream cobbles anchoring the log ends
+    emitMossWrappedBoulder(cx - 0.85, -0.02, cz + 0.52, 0.36, 0.18, 0.28,  0.42, 1200, 1300, 0.32, 0.58, true);
+    emitMossWrappedBoulder(cx + 0.72, -0.02, cz - 0.48, 0.32, 0.16, 0.26, -0.52, 1100, 1100, 0.36, 0.64, true);
+    emitMossWrappedBoulder(cx + 0.18, -0.02, cz + 0.64, 0.24, 0.11, 0.20,  0.75,  800,  550, 0.44, 0.52, false);
   };
 
-  const buildBoulderBlanketPatch = (cx: number, cz: number) => {
-    // Broad flat-topped wet stream boulder wrapped in thick chartreuse-emerald carpet moss + overhanging curtains (9476, 9477, 9480.jpg!)
-    emitMossyStreamBoulder(cx - 0.06, -0.02, cz - 0.04, 0.84, 0.44, 0.66,  0.28, 3800, 13200, 0.26, 0.72, true);
-    // Flanking mossy wet river cobbles forming a natural stream-edge cluster
-    emitMossyStreamBoulder(cx + 0.78, -0.02, cz + 0.30, 0.42, 0.24, 0.34, -0.52, 1800,  3400, 0.34, 0.55, true);
-    emitMossyStreamBoulder(cx - 0.76, -0.02, cz + 0.38, 0.36, 0.18, 0.28,  0.75, 1400,  2200, 0.44, 0.48, false);
-    emitMossyStreamBoulder(cx + 0.44, -0.02, cz - 0.58, 0.38, 0.22, 0.30,  0.18, 1500,  2600, 0.38, 0.62, true);
+  const buildBoulderTopPatch = (cx: number, cz: number) => {
+    // Broad flat-topped dark stream boulder swathed in a thick plush luminous emerald carpet spilling in curtains over its edge + flanking mossy cobbles (9476, 9477, 9480.jpg!)
+    emitMossWrappedBoulder(cx,        -0.02, cz,        0.84, 0.44, 0.68,  0.34, 4600, 8800, 0.24, 0.74, true);
+    emitMossWrappedBoulder(cx - 0.76, -0.02, cz + 0.36, 0.38, 0.20, 0.32, -0.42, 1400, 1600, 0.32, 0.62, true);
+    emitMossWrappedBoulder(cx + 0.74, -0.02, cz - 0.28, 0.42, 0.22, 0.34,  0.55, 1500, 1800, 0.30, 0.66, true);
+    emitMossWrappedBoulder(cx + 0.28, -0.02, cz + 0.68, 0.26, 0.12, 0.22, -0.18,  900,  650, 0.45, 0.54, false);
   };
 
   const buildStreamCutBankPatch = (cx: number, cz: number) => {
-    // Damp terraced stream cut-bank overhang draped in thick cascading emerald moss curtains (9473, 9479.jpg!)
-    blanketCount++;
-    const pSeed = rng();
-    const golden = 2.39996323;
-
-    // 1. Dark wet terraced cut-bank earth & root-laced overhang backing
-    const bankPts = Math.max(600, Math.round(3600 * dens));
-    for (let i = 0; i < bankPts; i++) {
-      const u = (i + rng()) / bankPts; // along bank width X
-      const v = rng();                 // from back terrace (0) over lip (0.5) down undercut face (1)
-      const lx = (u - 0.5) * 2.10;
-      const n1 = fbm3(cx + lx * 1.8, v * 2.2, cz);
-      const n2 = fbm3(cx + lx * 4.5 + 3.0, v * 4.5, cz - 2.0);
-      let ly: number, lz: number, ny: number, nz: number;
-      if (v < 0.55) {
-        // Sloping upper mossy bank terrace
-        const t = v / 0.55;
-        lz = mix(-0.68, 0.28, t) + (n1 - 0.5) * 0.22;
-        ly = mix(0.68, 0.36, t) + (n1 - 0.5) * 0.14;
-        ny = 0.88; nz = 0.45;
-      } else {
-        // Steep damp undercut stream face plunging toward water
-        const t = (v - 0.55) / 0.45;
-        lz = mix(0.28, 0.14, t) + (n1 - 0.5) * 0.16;
-        ly = mix(0.36, 0.00, t);
-        ny = 0.16; nz = 0.96;
-      }
-      const [nnx, nny, nnz] = normalize3((n2 - 0.5) * 0.3, ny, nz);
-      const earth = mix(0.055, 0.145, n2);
-      pushPt(cx + lx, Math.max(0.0, ly), cz + lz, nnx, nny, nnz,
-        earth * 1.12, earth * 0.84, earth * 0.54,
-        0, 1, rRange(0.022, 0.032), 0.0, rng(), 0.80);
-    }
-
-    // 2. Thick Quilted Emerald Blanket + Shaggy Hanging Curtains spilling over the cut-bank lip!
-    const nMat = Math.max(400, Math.round(3800 * dens));
-    for (let i = 0; i < nMat; i++) {
-      const u = (i + rng()) / nMat;
-      const v = Math.pow(rng(), 0.78);
-      if (v > 0.84) continue;
-      const lx = (u - 0.5) * 2.04;
-      const n1 = fbm3(cx + lx * 1.8, v * 2.2, cz);
-      const n2 = fbm3(cx + lx * 4.5 + 3.0, v * 4.5, cz - 2.0);
-      const ly = v < 0.55 ? mix(0.68, 0.36, v / 0.55) + (n1 - 0.5) * 0.14 : mix(0.36, 0.06, (v - 0.55) / 0.45);
-      const lz = v < 0.55 ? mix(-0.68, 0.28, v / 0.55) + (n1 - 0.5) * 0.22 : mix(0.28, 0.18, (v - 0.55) / 0.45);
-      const ny = v < 0.55 ? 0.88 : 0.25;
-      const nz = v < 0.55 ? 0.45 : 0.94;
-      const sh = mix(0.24, 0.66, ny * 0.65 + n2 * 0.35);
-      pushPt(cx + lx, ly + 0.030, cz + lz + 0.030, 0.0, ny, nz,
-        0.014 * sh, 0.148 * sh, 0.010 * sh,
-        1, 0, rRange(0.022, 0.032), 0.0, pSeed, 0.12);
-    }
-
-    const nShoots = Math.max(1000, Math.round(13500 * dens));
-    for (let i = 0; i < nShoots; i++) {
-      const u = (i + rng()) / nShoots;
-      const v = Math.pow(rng(), 0.76);
-      if (v > 0.86) continue;
-      const lx = (u - 0.5) * 2.06;
-      const n1 = fbm3(cx + lx * 1.8, v * 2.2, cz);
-      const n2 = fbm3(cx + lx * 4.5 + 3.0, v * 4.5, cz - 2.0);
-      const isFace = (v >= 0.50);
-      const ly = !isFace ? mix(0.68, 0.36, v / 0.55) + (n1 - 0.5) * 0.14 : mix(0.38, 0.04, (v - 0.50) / 0.45);
-      const lz = !isFace ? mix(-0.68, 0.28, v / 0.55) + (n1 - 0.5) * 0.22 : mix(0.29, 0.20, (v - 0.50) / 0.45);
-      const [nx, ny, nz] = normalize3((n2 - 0.5) * 0.25, isFace ? 0.22 : 0.88, isFace ? 0.96 : 0.45);
-      const [tx, ty, tz] = isFace ? [0.0, -0.96, 0.28] : [0.0, -0.42, 0.90];
-      const sLen = isFace ? rRange(0.075, 0.155) : rRange(0.034, 0.062);
-      emitCreepingShoot(
-        cx + lx, ly + 0.036, cz + lz + 0.032,
-        nx, ny, nz, tx, ty, tz,
-        sLen, 0.64, clamp(ny * 0.78 + 0.22, 0, 1), n2, pSeed, isFace
-      );
-    }
-
-    // Damp mossy stream rocks resting at the foot of the cut-bank
-    emitMossyStreamBoulder(cx - 0.54, -0.02, cz + 0.56, 0.34, 0.16, 0.26,  0.35, 1300, 2200, 0.36, 0.58, true);
-    emitMossyStreamBoulder(cx + 0.48, -0.02, cz + 0.52, 0.30, 0.15, 0.24, -0.45, 1100, 1800, 0.40, 0.62, true);
+    // Steep damp terraced stream cut-bank blanketed in thick cascading emerald-lime carpet moss (9473, 9479.jpg!)
+    emitMossDrapedCutBank(cx, cz);
   };
 
-  const buildMossyRootArchPatch = (cx: number, cz: number) => {
-    // Dramatic gnarled moss-blanketed root/log arch bridging a rocky stream gully with bare bark strips & hanging curtains (9474, 9478, 9480.jpg!)
-    emitMossWrappedLog(cx, 0.22, cz, 2.35, 0.30, 0.21, -0.26, 0.36, 4600, 13800, 0.54, true, true);
-    // Secondary mossy root buttress branch diverging cleanly off the arch
-    emitMossWrappedLog(cx - 0.38, 0.14, cz + 0.34, 1.10, 0.17, 0.10, 0.88, 0.12, 1600, 3600, 0.62, false, true);
-    // Wet stream boulders nested beneath the arch
-    emitMossyStreamBoulder(cx + 0.12, -0.02, cz + 0.26, 0.32, 0.14, 0.26, 0.42, 1300, 1700, 0.42, 0.50, false);
+  const buildRootBridgePatch = (cx: number, cz: number) => {
+    // Dramatic arched gnarled mossy root-and-log bridge with rising mossy stub fork spanning wet river cobbles (9474, 9478, 9480.jpg!)
+    emitMossWrappedLog(cx, 0.14, cz, 2.65, 0.34, 0.23, -0.22, 0.38, 0.18, 4600, 9200, 0.58, false, true);
+    // Stream cobbles nestled right underneath the mossy root-bridge arch!
+    emitMossWrappedBoulder(cx - 0.18, -0.02, cz + 0.12, 0.32, 0.14, 0.26,  0.22, 1100,  900, 0.40, 0.54, false);
+    emitMossWrappedBoulder(cx + 0.32, -0.02, cz - 0.14, 0.28, 0.13, 0.22, -0.60,  950,  800, 0.42, 0.60, false);
+    emitMossWrappedBoulder(cx - 0.88, -0.02, cz - 0.38, 0.36, 0.18, 0.28,  0.48, 1150, 1250, 0.32, 0.64, true);
+    emitMossWrappedBoulder(cx + 0.84, -0.02, cz + 0.42, 0.30, 0.15, 0.24, -0.30, 1000, 1050, 0.34, 0.62, true);
   };
 
-  let centerX = 0, centerY = 0.34, centerZ = 0, radius = 1.48;
-  let macroTarget: [number, number, number] = [0.06, 0.48, 0.08];
+  let centerX = 0, centerY = 0.34, centerZ = 0, radius = 1.65;
+  let macroTarget: [number, number, number] = [0.06, 0.42, 0.08];
 
   if (view === 'log') {
-    buildFallenLogWrapPatch(0, 0);
-    centerX = 0; centerY = 0.32; centerZ = 0; radius = 1.46;
-    macroTarget = [0.04, 0.48, 0.12];
+    buildFallenLogPatch(0, 0);
+    centerX = 0; centerY = 0.32; centerZ = 0; radius = 1.68;
+    macroTarget = [0.08, 0.44, 0.06];
   } else if (view === 'boulder') {
-    buildBoulderBlanketPatch(0, 0);
-    centerX = 0; centerY = 0.28; centerZ = 0; radius = 1.44;
-    macroTarget = [0.00, 0.42, 0.18];
+    buildBoulderTopPatch(0, 0);
+    centerX = 0; centerY = 0.28; centerZ = 0; radius = 1.48;
+    macroTarget = [0.06, 0.38, 0.10];
   } else if (view === 'bank') {
     buildStreamCutBankPatch(0, 0);
-    centerX = 0; centerY = 0.36; centerZ = 0.06; radius = 1.48;
-    macroTarget = [0.02, 0.42, 0.30];
-  } else if (view === 'arch') {
-    buildMossyRootArchPatch(0, 0);
-    centerX = 0; centerY = 0.42; centerZ = 0.04; radius = 1.56;
-    macroTarget = [0.04, 0.62, 0.10];
+    centerX = 0; centerY = 0.40; centerZ = 0.04; radius = 1.66;
+    macroTarget = [-0.08, 0.48, 0.06];
+  } else if (view === 'bridge') {
+    buildRootBridgePatch(0, 0);
+    centerX = 0; centerY = 0.44; centerZ = 0; radius = 1.76;
+    macroTarget = [0.04, 0.56, 0.04];
   } else {
-    buildFallenLogWrapPatch(-1.95,  1.65);
-    buildBoulderBlanketPatch(1.95,  1.65);
-    buildStreamCutBankPatch(-1.95, -1.65);
-    buildMossyRootArchPatch( 1.95, -1.65);
-    centerX = 0; centerY = 0.36; centerZ = 0; radius = 3.55;
-    macroTarget = [-1.90, 0.48, 1.76];
+    buildFallenLogPatch(    -2.05,  1.65);
+    buildBoulderTopPatch(    2.05,  1.65);
+    buildStreamCutBankPatch(-2.05, -1.65);
+    buildRootBridgePatch(    2.05, -1.65);
+    centerX = 0; centerY = 0.36; centerZ = 0; radius = 3.78;
+    macroTarget = [-1.98, 0.44, 1.70];
   }
 
   return {
@@ -645,7 +715,7 @@ export function generateSheetCarpetMoss(seed: number, view: SheetMossView): Gene
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Shaded Forest Ravine Sky, Damp Stream-Bed Floor & Pure 3D ASCII Sheet Moss!
+// Shaders — Pixel-ASCII Shaded Woodland Stream Sky, Damp Floor & Pure 3D ASCII Sheet / Carpet Moss!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -820,26 +890,26 @@ void main() {
   float r = length(vWorldPos.xz);
   if (r > 29.0) discard;
 
-  float n1 = noise2(vWorldPos.xz * 0.65);
-  float n2 = noise2(vWorldPos.xz * 3.2);
-  float grit = noise2(vWorldPos.xz * 26.0);
+  float n1 = noise2(vWorldPos.xz * 0.58);
+  float n2 = noise2(vWorldPos.xz * 2.9);
+  float grit = noise2(vWorldPos.xz * 24.0);
 
-  // Damp dark stream-bank gravel, wet slate silt & shaded humus
-  vec3 wetGravel = mix(vec3(0.042, 0.040, 0.036), vec3(0.095, 0.088, 0.074), n1 * 0.55 + grit * 0.45);
-  vec3 dampLoam  = mix(vec3(0.032, 0.056, 0.022), vec3(0.068, 0.105, 0.030), n2 * 0.6 + grit * 0.4);
-  vec3 col = mix(wetGravel, dampLoam, smoothstep(0.38, 0.80, n2) * 0.44);
+  // Dark damp stream-bank gravel, wet river silt & shaded moss floor
+  vec3 dampSilt   = mix(vec3(0.036, 0.032, 0.024), vec3(0.082, 0.072, 0.056), n1 * 0.55 + grit * 0.45);
+  vec3 wetStream  = mix(vec3(0.024, 0.058, 0.048), vec3(0.048, 0.092, 0.075), n2 * 0.6 + grit * 0.4);
+  vec3 col = mix(dampSilt, wetStream, smoothstep(0.42, 0.80, n2) * 0.44);
 
   float aut = smoothstep(0.62, 0.82, uSeason) * (1.0 - smoothstep(0.92, 0.98, uSeason));
   float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  col = mix(col, mix(vec3(0.11, 0.072, 0.028), vec3(0.18, 0.11, 0.040), n2), aut * 0.45);
-  col = mix(col, vec3(0.06, 0.068, 0.062), win * 0.42);
+  col = mix(col, mix(vec3(0.11, 0.075, 0.030), vec3(0.18, 0.115, 0.042), n2), aut * 0.42);
+  col = mix(col, vec3(0.06, 0.068, 0.068), win * 0.40);
 
   col = mix(col, vec3(0.86, 0.91, 0.98), uSnow * smoothstep(0.24, 0.82, n1 * 0.5 + 0.45) * 0.85);
   col *= mix(1.0, 0.72, uWet * 0.55);
 
   vec3 L = normalize(uSunDir);
   vec3 lit = col * (uSkyCol * 0.42 + uSunCol * max(L.y, 0.0) * 0.94);
-  float edgeFade = smoothstep(14.0, 28.5, r);
+  float edgeFade = smoothstep(14.5, 28.5, r);
   lit = mix(lit, uHorizonCol, edgeFade);
 
   lit = lit / (lit + vec3(0.85));
@@ -849,7 +919,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Sheet / Carpet Moss Shader (Backlit Feathery Carpet Sheen + Evergreen Phenology!) ---
+// --- 100% Pure 3D ASCII Sheet / Carpet Moss Shader (Lush Woven Emerald Relief + Backlit Rim + Evergreen Phenology!) ---
 const PURE_SHEET_MOSS_VS = `#version 300 es
 precision highp float;
 
@@ -893,41 +963,53 @@ void main() {
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  // --- 1. TRUE EVERGREEN CARPET MOSS PHENOLOGY ---
-  float springFlush = smoothstep(0.06, 0.24, uSeason) * (1.0 - smoothstep(0.42, 0.58, uSeason));
-  float autPhase    = smoothstep(0.60 - pSeed * 0.06, 0.80 - pSeed * 0.04, uSeason);
-  float win         = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
+  // --- 1. TRUE EVERGREEN SHEET MOSS PHENOLOGY ---
+  float springPop = smoothstep(0.06, 0.22, uSeason) * (1.0 - smoothstep(0.42, 0.58, uSeason));
+  float autPhase  = smoothstep(0.60 - pSeed * 0.06, 0.80 - pSeed * 0.04, uSeason);
+  float win       = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
-  if (kind > 3.5) {
+  if (kind > 2.5 && kind < 3.5) {
+    // kind=3: bracket fungi (<0.45), fallen leaves (0.45..0.75), Spring coppery spore stalks (>=0.75)
+    if (variant >= 0.75) {
+      float emerge = smoothstep(0.06 + pSeed * 0.04, 0.16 + pSeed * 0.04, uSeason);
+      float fade   = 1.0 - smoothstep(0.42 + pSeed * 0.06, 0.56 + pSeed * 0.05, uSeason);
+      sizeScale = emerge * fade;
+      if (sizeScale < 0.08 || uBareMode > 0.5) vDiscard = 1.0;
+    } else if (variant >= 0.45) {
+      // Curled fallen woodland leaves turn deeper russet-amber in Autumn
+      albedo = mix(albedo, albedo * vec3(1.18, 0.92, 0.72), autPhase * 0.65);
+    }
+  } else if (kind > 3.5) {
     if (uSnow > 0.35 || uBareMode > 0.5) vDiscard = 1.0;
-    sizeScale = mix(0.84, 1.18, uWet);
+    sizeScale = mix(0.82, 1.18, uWet);
   } else if (kind > 0.5) {
-    if (uBareMode > 0.5 && kind > 1.5 && kind < 3.0) {
+    if (uBareMode > 0.5 && kind > 1.5) {
       vDiscard = 1.0;
     }
     if (kind > 1.5 && kind < 2.5) {
-      albedo = mix(albedo, albedo * vec3(1.14, 1.14, 0.86), springFlush * 0.55 * variant);
-      vec3 autGold = mix(albedo * vec3(1.08, 0.94, 0.68), vec3(0.48, 0.36, 0.05), smoothstep(0.54, 1.0, variant) * 0.58);
-      albedo = mix(albedo, autGold, autPhase * 0.74);
-      vec3 winFrost = mix(albedo * vec3(0.66, 0.82, 0.76), vec3(0.60, 0.76, 0.68), smoothstep(0.66, 1.0, variant) * 0.55);
-      albedo = mix(albedo, winFrost, win * 0.68);
+      // Fresh spring chartreuse-lime weave flush -> warm golden-olive Autumn crests -> frosted deep-emerald Winter velvet!
+      albedo = mix(albedo, albedo * vec3(1.14, 1.14, 0.86), springPop * 0.52 * variant);
+      vec3 autGold = mix(albedo * vec3(1.10, 0.95, 0.70), vec3(0.40, 0.36, 0.05), smoothstep(0.55, 1.0, variant) * 0.55);
+      albedo = mix(albedo, autGold, autPhase * 0.70);
+      vec3 winVelvet = mix(albedo * vec3(0.66, 0.80, 0.76), vec3(0.60, 0.74, 0.68), smoothstep(0.68, 1.0, variant) * 0.52);
+      albedo = mix(albedo, winVelvet, win * 0.70);
     }
   }
 
-  // --- 2. GENTLE HANGING-CURTAIN BREEZE ---
+  // --- 2. GENTLE SHAGGY HANGING-CURTAIN BREEZE SWAY ---
   if (flex > 0.001) {
-    float wave = sin(pos.x * 3.8 + pos.z * 2.8 - uTime * (2.0 + uWind * 3.4));
-    float sway = (0.003 + uWind * 0.030) * flex * wave;
+    float wave = sin(pos.x * 2.8 + pos.z * 2.1 - uTime * (1.8 + uWind * 3.2));
+    float sway = (0.004 + uWind * 0.036) * flex * wave;
     pos.x += sway;
-    pos.z += sway * 0.45;
+    pos.z += sway * 0.42;
   }
 
-  albedo *= mix(1.0, (kind < 0.5 ? 0.68 : 0.86), uWet * 0.55);
+  albedo *= mix(1.0, (kind < 0.5 ? 0.64 : 0.86), uWet * 0.55);
   vec3 N = normalize(aNormal);
   float snowCoat = uSnow * smoothstep(0.36, 0.78, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.86);
 
-  // --- 3. PLUSH BACKLIT VELVET CARPET SHEEN & WET LOG/STONE GLEAM ---
+  // --- 3. VELVETY WOVEN EMERALD BACKLIT SHEEN, WET STREAM BOULDERS & SPRAY DEW ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
@@ -936,22 +1018,22 @@ void main() {
   float wrapNdl = clamp((rawNdl + 0.56) / 1.56, 0.0, 1.0);
 
   float isShoot = (kind > 1.5 && kind < 2.5) ? 1.0 : 0.0;
-  float isWetSub = (kind < 0.5) ? 1.0 : 0.0;
+  float isWetRock = (kind < 0.5 && variant >= 0.35 && variant < 0.72) ? 1.0 : 0.0;
   float isDew   = (kind > 3.5) ? 1.0 : 0.0;
 
-  float velvetRim = pow(1.0 - abs(dot(N, V)), 2.2) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
+  float velvetRim = pow(1.0 - abs(dot(N, V)), 2.1) * (0.42 + 0.58 * max(L.y + 0.25, 0.0));
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.0);
-  float sss = isShoot * (velvetRim * (0.28 + 0.44 * variant) + backLight * 0.24 * variant) * max(L.y + 0.25, 0.0);
+  float sss = isShoot * (velvetRim * (0.28 + 0.42 * variant) + backLight * 0.24 * variant) * max(L.y + 0.25, 0.0);
 
-  float wetSpec = (isWetSub * (0.14 + uWet * 0.28) + isDew * 1.10) * pow(max(dot(N, H), 0.0), isDew > 0.5 ? 28.0 : 14.0) * (1.0 - snowCoat);
+  float wetSpec = (isWetRock * (0.18 + uWet * 0.30) + isDew * 1.15) * pow(max(dot(N, H), 0.0), isDew > 0.5 ? 28.0 : 14.0) * (1.0 - snowCoat);
 
-  vec3 mossHemi = mix(vec3(0.006, 0.022, 0.004), uSkyCol * 0.28 + vec3(0.032, 0.084, 0.015), N.y * 0.5 + 0.5) * 0.34;
-  vec3 subHemi  = mix(vec3(0.030, 0.032, 0.030), uSkyCol * 0.34 + vec3(0.042, 0.046, 0.044), N.y * 0.5 + 0.5) * 0.44;
-  vec3 hemi = mix(mossHemi, subHemi, kind < 0.5 ? 1.0 : 0.0);
+  vec3 mossHemi = mix(vec3(0.005, 0.022, 0.005), uSkyCol * 0.28 + vec3(0.030, 0.084, 0.015), N.y * 0.5 + 0.5) * 0.34;
+  vec3 rockHemi = mix(vec3(0.026, 0.030, 0.028), uSkyCol * 0.32 + vec3(0.038, 0.044, 0.042), N.y * 0.5 + 0.5) * 0.42;
+  vec3 hemi = mix(mossHemi, rockHemi, kind < 0.5 ? 1.0 : 0.0);
   vec3 direct = uSunCol * (ndl * 0.88 + wrapNdl * 0.18);
 
-  vec3 fuzzTint = mix(vec3(0.42, 0.86, 0.14), vec3(0.78, 0.92, 0.48), variant);
-  vec3 lit = albedo * (hemi + direct) + fuzzTint * sss * uSunCol + vec3(0.86, 0.96, 0.88) * wetSpec * uSunCol;
+  vec3 fuzzTint = mix(vec3(0.36, 0.84, 0.12), vec3(0.76, 0.92, 0.46), variant);
+  vec3 lit = albedo * (hemi + direct) + fuzzTint * sss * uSunCol + vec3(0.84, 0.96, 0.88) * wetSpec * uSunCol;
 
   lit = lit / (lit + vec3(0.84));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -961,7 +1043,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.14);
-  float maxPx = (isShoot > 0.5) ? 11.5 : ((kind < 1.5) ? 19.0 : ((kind > 3.5) ? 8.5 : 13.0));
+  float maxPx = (isShoot > 0.5) ? 12.0 : ((kind < 1.5) ? 19.0 : ((kind > 3.5) ? 8.5 : 12.0));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1222,9 +1304,9 @@ export class SheetCarpetMossLab {
 
   private cloud: GeneratedSheetMossCloud;
 
-  private orbitYaw = 0.42;
-  private orbitPitch = 0.38;
-  private orbitDist = 2.4;
+  private orbitYaw = 0.54;
+  private orbitPitch = 0.36;
+  private orbitDist = 2.8;
   private orbitTarget: [number, number, number] = [0, 0.32, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
@@ -1241,7 +1323,7 @@ export class SheetCarpetMossLab {
     view: 'log',
     seasonPhase: 0.44,
     autoCycle: false,
-    weather: 'clear',
+    weather: 'breeze',
     timePreset: 'noon',
     camPreset: 'hero',
     asciiMode: 'pixel',
@@ -1300,7 +1382,7 @@ export class SheetCarpetMossLab {
 
   private initParticles(): void {
     const gl = this.gl;
-    const rng = createRng(99997);
+    const rng = createRng(99993);
     const data = new Float32Array(this.partCount * 4);
     for (let i = 0; i < this.partCount; i++) {
       const ang = rng() * Math.PI * 2;
@@ -1395,24 +1477,24 @@ export class SheetCarpetMossLab {
     const r = this.cloud.radius;
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
-      this.orbitYaw = 0.42;
-      this.orbitPitch = 0.38;
-      this.orbitDist = r * 1.66;
+      this.orbitYaw = 0.54;
+      this.orbitPitch = 0.36;
+      this.orbitDist = r * 1.62;
     } else if (preset === 'macro') {
       this.orbitTarget = [...this.cloud.macroTarget];
-      this.orbitYaw = 0.32;
-      this.orbitPitch = 0.34;
+      this.orbitYaw = 0.40;
+      this.orbitPitch = 0.38;
       this.orbitDist = 0.72;
     } else if (preset === 'low') {
-      this.orbitTarget = [cx, cy + 0.04, cz];
-      this.orbitYaw = 0.18;
+      this.orbitTarget = [cx, cy * 0.84, cz];
+      this.orbitYaw = 0.74;
       this.orbitPitch = 0.14;
       this.orbitDist = r * 1.24;
     } else {
       this.orbitTarget = [cx, cy, cz];
-      this.orbitYaw = 0.25;
+      this.orbitYaw = 0.28;
       this.orbitPitch = 1.38;
-      this.orbitDist = r * 1.76;
+      this.orbitDist = r * 1.72;
     }
     this.onUpdate?.(this.state);
   }
@@ -1440,7 +1522,7 @@ export class SheetCarpetMossLab {
         const pts = Array.from(this.pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (this.lastPinchDist > 1) {
-          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 0.32, 14.0);
+          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 0.34, 14.0);
         }
         this.lastPinchDist = dist;
         return;
@@ -1461,7 +1543,7 @@ export class SheetCarpetMossLab {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 0.32, 14.0);
+        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 0.34, 14.0);
       },
       { passive: false }
     );
@@ -1607,7 +1689,7 @@ export class SheetCarpetMossLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. Damp Stream-Bed Gravel Floor Disc
+    // 2. Damp Stream-Bank Gravel Floor Disc
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.groundProg);

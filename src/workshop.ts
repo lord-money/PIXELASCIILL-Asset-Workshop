@@ -26,7 +26,7 @@ function seasonName(phase: number): string {
   if (phase < 0.30) return 'SPRING FLUSH';
   if (phase < 0.58) return 'EMERALD BLANKET';
   if (phase < 0.84) return 'AUTUMN GOLD';
-  return 'WINTER FROST';
+  return 'WINTER VELVET';
 }
 
 const lab = new SheetCarpetMossLab(canvas, (s) => {
@@ -70,7 +70,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as SheetMossWeather) || 'clear';
+    const w = (btn.dataset.weather as SheetMossWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

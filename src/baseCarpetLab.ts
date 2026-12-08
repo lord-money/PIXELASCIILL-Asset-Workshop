@@ -135,7 +135,7 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
   let tuftCount = 0;
 
   // High detail solo (~185k-235k pts), buttery mobile 60 FPS in All 4 Turf (~430k pts)
-  const dens = view === 'all' ? 0.44 : 1.0;
+  const dens = view === 'all' ? 0.38 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -199,7 +199,7 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
       const bladeH = rRange(0.068, 0.148) * heightScale;
       const arch = bladeH * rRange(0.32, 0.82);
       const isSeedSpike = (b === 0 && heightScale > 0.95 && rng() < 0.05);
-      const segs = 4;
+      const segs = 5;
 
       for (let k = 1; k <= segs; k++) {
         const t = k / segs;
@@ -208,15 +208,15 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
         const pz = bz0 + sa * (t * t * arch);
         const [nx, ny, nz] = normalize3(ca * t * 0.45, 0.90, sa * t * 0.45);
         // Deep dark shadowed humus base -> glossy vibrant emerald ryegrass blade tip (9207, 9213.jpg!)
-        const sh = clamp(Math.pow(sunMix, 1.35) * mix(0.18, 1.12, Math.pow(t, 0.85)), 0.08, 1.18);
-        const r = (isSeedSpike && k >= 3 ? 0.44 : mix(0.015, 0.145, t) * (0.86 + hueShift * 0.26)) * sh;
-        const g = (isSeedSpike && k >= 3 ? 0.46 : mix(0.055, 0.385, t) * (0.88 + hueShift * 0.22)) * sh;
-        const bl = (isSeedSpike && k >= 3 ? 0.10 : mix(0.008, 0.048, t) * (0.86 + hueShift * 0.24)) * sh;
+        const sh = clamp(Math.pow(sunMix, 1.35) * mix(0.16, 1.14, Math.pow(t, 0.85)), 0.08, 1.18);
+        const r = (isSeedSpike && k >= 4 ? 0.46 : mix(0.014, 0.145, t) * (0.86 + hueShift * 0.26)) * sh;
+        const g = (isSeedSpike && k >= 4 ? 0.48 : mix(0.052, 0.390, t) * (0.88 + hueShift * 0.22)) * sh;
+        const bl = (isSeedSpike && k >= 4 ? 0.10 : mix(0.008, 0.048, t) * (0.86 + hueShift * 0.24)) * sh;
 
         // Crisp vertical/slender blade glyphs ('|', 'I', '^', 'v') — ZERO circular blobs!
-        const gId = isSeedSpike && k >= 3 ? 8 : (k === segs ? 15 : (k === 1 ? 7 : 12));
+        const gId = isSeedSpike && k >= 4 ? 8 : (k === segs ? 15 : (k <= 2 ? 7 : 12));
         pushPt(px, py, pz, nx, ny, nz, r, g, bl,
-          1, gId, mix(0.014, 0.009, t), t * t * 0.92, pSeed, isSeedSpike ? 0.92 : hueShift * 0.72);
+          1, gId, mix(0.017, 0.010, t), t * t * 0.92, pSeed, isSeedSpike ? 0.92 : hueShift * 0.72);
       }
     }
   };
@@ -526,11 +526,11 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
   // ===========================================================================
   const buildMixedCarpetPatch = (cx: number, cz: number, rad: number) => {
     // Rich living 0°–24° meadow base carpet: dark humus bed + Perennial Ryegrass + White/Red Clover + Creeping Thyme + Wild Strawberry!
-    emitDarkHumusBed(cx, cz, rad, 9500);
+    emitDarkHumusBed(cx, cz, rad, 24000);
     const golden = 2.39996323;
 
     // 1. Dense Perennial Ryegrass emerald matrix with subtle organic gaps where clover & thyme shine!
-    const nGrass = Math.round(2350 * dens);
+    const nGrass = Math.round(6200 * dens);
     for (let i = 0; i < nGrass; i++) {
       const rf = Math.sqrt((i + rng()) / nGrass);
       const a = i * golden + (rng() - 0.5) * 0.45;
@@ -546,7 +546,7 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
     }
 
     // 2. Lush interlocking White & Red Clover mat woven right through the ryegrass (9207, 9208, 9210.jpg!)
-    const nClover = Math.round(1650 * dens);
+    const nClover = Math.round(4800 * dens);
     for (let i = 0; i < nClover; i++) {
       const rf = Math.sqrt((i + rng()) / nClover);
       const a = i * golden + (rng() - 0.5) * 0.50;
@@ -562,10 +562,10 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
     }
 
     // 3. Aromatic Creeping Thyme cushion spilling over a dark humus pocket on the front-left shoulder (9214.jpg!)
-    emitCreepingThymePatch(cx - rad * 0.44, cz + rad * 0.34, rad * 0.42, rad * 0.36, cx, cz, rad, 0.92);
+    emitCreepingThymePatch(cx - rad * 0.44, cz + rad * 0.34, rad * 0.44, rad * 0.38, cx, cz, rad, 2.85);
 
     // 4. Creeping Wild Strawberry runner colony threading through the front-right turf (9209, 9216.jpg!)
-    const nStraw = Math.round(44 * Math.sqrt(dens));
+    const nStraw = Math.round(110 * dens);
     let prevX = cx + rad * 0.38, prevZ = cz + rad * 0.22;
     for (let i = 0; i < nStraw; i++) {
       const a = (i / nStraw) * Math.PI * 2 + rng() * 0.5;
@@ -583,10 +583,10 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
 
   const buildRyeCloverPatch = (cx: number, cz: number, rad: number) => {
     // Classic Perennial Ryegrass + White & Red Clover tapestry (9207, 9208, 9210, 9211, 9213, 9215.jpg!)
-    emitDarkHumusBed(cx, cz, rad, 8500);
+    emitDarkHumusBed(cx, cz, rad, 22000);
     const golden = 2.39996323;
 
-    const nGrass = Math.round(2850 * dens);
+    const nGrass = Math.round(6800 * dens);
     for (let i = 0; i < nGrass; i++) {
       const rf = Math.sqrt((i + rng()) / nGrass);
       const a = i * golden + (rng() - 0.5) * 0.45;
@@ -598,7 +598,7 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
       emitRyegrassTuft(wx, gy, wz, rng() < 0.60 ? 4 : 3, mix(0.80, 1.15, pNoise), clamp(0.48 + 0.52 * pNoise, 0.3, 1.0));
     }
 
-    const nClover = Math.round(2350 * dens);
+    const nClover = Math.round(6200 * dens);
     for (let i = 0; i < nClover; i++) {
       const rf = Math.sqrt((i + rng()) / nClover);
       const a = i * golden + (rng() - 0.5) * 0.50;
@@ -613,11 +613,11 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
 
   const buildCreepingThymePatch = (cx: number, cz: number, rad: number) => {
     // Aromatic Creeping Thyme mat spilling over rich dark brown humus with fine woody edge runners (exact 9214.jpg!)
-    emitDarkHumusBed(cx, cz, rad * 1.06, 12500);
-    emitCreepingThymePatch(cx - rad * 0.08, cz - rad * 0.06, rad * 0.88, rad * 0.78, cx, cz, rad, 1.85);
-    emitCreepingThymePatch(cx + rad * 0.34, cz + rad * 0.24, rad * 0.56, rad * 0.52, cx, cz, rad, 1.15);
+    emitDarkHumusBed(cx, cz, rad * 1.06, 36000);
+    emitCreepingThymePatch(cx - rad * 0.08, cz - rad * 0.06, rad * 0.88, rad * 0.78, cx, cz, rad, 6.80);
+    emitCreepingThymePatch(cx + rad * 0.34, cz + rad * 0.24, rad * 0.56, rad * 0.52, cx, cz, rad, 4.20);
     // Occasional fine meadow grass blades poking naturally around the dark humus perimeter
-    const nEdgeGrass = Math.round(320 * dens);
+    const nEdgeGrass = Math.round(920 * dens);
     for (let i = 0; i < nEdgeGrass; i++) {
       const a = rng() * Math.PI * 2;
       const rf = rRange(0.76, 1.04);
@@ -630,11 +630,11 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
 
   const buildWildStrawberryPatch = (cx: number, cz: number, rad: number) => {
     // Creeping Wild Strawberry colony with reddish stolons, white 5-petal flowers, ruby berries & short grass (9209, 9216.jpg!)
-    emitDarkHumusBed(cx, cz, rad * 1.02, 11000);
+    emitDarkHumusBed(cx, cz, rad * 1.02, 32000);
     const golden = 2.39996323;
 
     // Short airy Perennial Ryegrass & clover understory
-    const nGrass = Math.round(1350 * dens);
+    const nGrass = Math.round(4400 * dens);
     for (let i = 0; i < nGrass; i++) {
       const rf = Math.sqrt((i + rng()) / nGrass);
       const a = i * golden + (rng() - 0.5) * 0.45;
@@ -643,7 +643,7 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
       const gy = microY(wx, wz, cx, cz, rad);
       emitRyegrassTuft(wx, gy, wz, 3, rRange(0.62, 0.96), rRange(0.50, 0.92));
     }
-    const nClover = Math.round(480 * dens);
+    const nClover = Math.round(1800 * dens);
     for (let i = 0; i < nClover; i++) {
       const rf = Math.sqrt((i + rng()) / nClover);
       const a = i * golden + (rng() - 0.5) * 0.5;
@@ -654,7 +654,7 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
     }
 
     // Lush interconnected Wild Strawberry runner colony (9209, 9216.jpg!)
-    const nPlants = Math.round(145 * dens);
+    const nPlants = Math.round(460 * dens);
     let prevX = cx, prevZ = cz;
     for (let i = 0; i < nPlants; i++) {
       const rf = Math.sqrt((i + rng()) / nPlants);

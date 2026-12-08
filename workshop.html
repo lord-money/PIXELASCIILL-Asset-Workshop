@@ -4,22 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — 4. Wildflowers: Sunlit Pasture Blooms (Oxeye Daisy, Buttercup, Dandelion, Yarrow &amp; Clover) Pure 3D ASCII Lab</title>
+  <title>PIXELASCIILL Workshop — 4. Wildflowers: Tall Delicate Umbels &amp; Spikes (Cow Parsley, Foxglove, Cranesbill, Lupine &amp; Bluebells) Pure 3D ASCII Lab</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Sunlit Pasture Blooms Pure 3D ASCII Botanical Lab"></canvas>
+  <canvas id="skyCanvas" aria-label="Tall Delicate Umbels and Spikes Pure 3D ASCII Botanical Lab"></canvas>
 
-  <nav id="chipBar" aria-label="Sunlit Pasture Blooms Controls">
-    <span id="statusChip" class="chip chip-status">PASTURE BLOOMS · MEADOW · JUNE MEADOW · 60 FPS</span>
+  <nav id="chipBar" aria-label="Tall Delicate Umbels and Spikes Controls">
+    <span id="statusChip" class="chip chip-status">UMBELS &amp; SPIKES · VERGE · JUNE VERGE · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="dnaBtn" class="chip" type="button">New DNA</button>
-    <button class="chip active" data-view="meadow" type="button">Wildflower Meadow</button>
-    <button class="chip" data-view="daisy" type="button">Oxeye &amp; Yarrow</button>
-    <button class="chip" data-view="buttercup" type="button">Buttercup &amp; Dandelion</button>
-    <button class="chip" data-view="clover" type="button">Clover Meadow</button>
-    <button class="chip" data-view="all" type="button">All 4 Blooms</button>
+    <button class="chip active" data-view="verge" type="button">Woodland Verge</button>
+    <button class="chip" data-view="parsley" type="button">Cow Parsley &amp; Cranesbill</button>
+    <button class="chip" data-view="foxglove" type="button">Foxglove Spires</button>
+    <button class="chip" data-view="lupine" type="button">Lupine &amp; Bluebells</button>
+    <button class="chip" data-view="all" type="button">All 4 Spires</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -30,11 +30,10 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="cycleBtn" class="chip" type="button">Auto Cycle</button>
-    <button class="chip" data-season="0.16" type="button">Early Spring</button>
-    <button class="chip" data-season="0.30" type="button">May Puffballs</button>
-    <button class="chip active" data-season="0.46" type="button">June Meadow</button>
-    <button class="chip" data-season="0.68" type="button">Late Summer</button>
-    <button class="chip" data-season="0.86" type="button">Autumn Seed</button>
+    <button class="chip" data-season="0.20" type="button">Bluebell Spring</button>
+    <button class="chip active" data-season="0.42" type="button">June Verge</button>
+    <button class="chip" data-season="0.62" type="button">High Summer</button>
+    <button class="chip" data-season="0.82" type="button">Autumn Umbels</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -54,8 +53,8 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip active" data-cam="hero" type="button">Hero</button>
-    <button class="chip" data-cam="macro" type="button">Bloom Macro</button>
-    <button class="chip" data-cam="eye" type="button">Meadow Eye</button>
+    <button class="chip" data-cam="macro" type="button">Bell &amp; Lace Macro</button>
+    <button class="chip" data-cam="eye" type="button">Footpath Eye</button>
     <button class="chip" data-cam="top" type="button">Top Down</button>
     <button id="bareBtn" class="chip" type="button">Foliage Only</button>
   </nav>

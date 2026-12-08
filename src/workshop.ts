@@ -1,11 +1,11 @@
 import {
-  SunlitPastureBloomsLab,
-  type SunlitBloomAsciiMode,
-  type SunlitBloomCamPreset,
-  type SunlitBloomTimePreset,
-  type SunlitBloomView,
-  type SunlitBloomWeather,
-} from './sunlitPastureBloomsLab';
+  TallUmbelsSpikesLab,
+  type TallUmbelAsciiMode,
+  type TallUmbelCamPreset,
+  type TallUmbelTimePreset,
+  type TallUmbelView,
+  type TallUmbelWeather,
+} from './tallUmbelsSpikesLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,16 +23,15 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.24) return 'EARLY SPRING';
-  if (phase < 0.38) return 'MAY PUFFBALLS';
-  if (phase < 0.60) return 'JUNE MEADOW';
-  if (phase < 0.78) return 'LATE SUMMER';
-  return 'AUTUMN SEED';
+  if (phase < 0.30) return 'BLUEBELL SPRING';
+  if (phase < 0.54) return 'JUNE VERGE';
+  if (phase < 0.74) return 'HIGH SUMMER';
+  return 'AUTUMN UMBELS';
 }
 
-const lab = new SunlitPastureBloomsLab(canvas, (s) => {
+const lab = new TallUmbelsSpikesLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `PASTURE BLOOMS · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `UMBELS & SPIKES · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -40,7 +39,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as SunlitBloomView) || 'meadow';
+    const v = (btn.dataset.view as TallUmbelView) || 'verge';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -48,7 +47,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as SunlitBloomAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as TallUmbelAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -62,7 +61,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.46');
+    const phase = parseFloat(btn.dataset.season || '0.42');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -71,7 +70,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as SunlitBloomWeather) || 'breeze';
+    const w = (btn.dataset.weather as TallUmbelWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -79,7 +78,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as SunlitBloomTimePreset) || 'noon';
+    const t = (btn.dataset.time as TallUmbelTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -87,7 +86,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as SunlitBloomCamPreset) || 'hero';
+    const c = (btn.dataset.cam as TallUmbelCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

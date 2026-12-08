@@ -1,31 +1,29 @@
-// PIXELASCIILL Asset Workshop — 3. Grasses, Sedges & Meadow Turf (4 Vertical Tiers) — Tier 3: Tall Seed-Heads
+// PIXELASCIILL Asset Workshop — 3. Grasses, Sedges & Meadow Turf (4 Vertical Tiers) — Tier 3: Tall Seed-Heads (v2 Ultra-Hyper-Realistic)
 // Timothy Grass (Phleum pratense), Meadow Foxtail (Alopecurus pratensis), Quaking Grass (Briza media / B. maxima)
-// & Feather Oat-Grass (Arrhenatherum elatius / Stipa-like feathery plumes)
+// & Feather Oat-Grass (Arrhenatherum elatius / sweeping silky feather plumes)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on thatch/blades/culms/panicles/spikes/lockets/plumes:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), buried ground-flush root thatch (ZERO floating sod lips), continuous
-//     razor-slender 10-to-14 segment arched emerald blades & tall curved stalks (0.50 – 1.05 m),
-//     and four distinct, botanically sculpted tall seed-head architectures catching raking sunlight!
-//   - Authentic Tier 3 Height (0.50 – 1.05 m) & Distinct Species Kinematics (matching 9255-9264.jpg):
-//       * Timothy Grass (Phleum pratense): Tall slender pale-green/glaucous stems (0.62–1.05 m)
-//         topped with long, crisp, uniform tightly-packed cylindrical "cat's tail" bottle-brush spikes
-//         ripening from fresh sage-green to glowing honey-wheat (9255, 9260.jpg).
-//       * Meadow Foxtail (Alopecurus pratensis): Tall arching stalks (0.55–0.92 m) carrying soft,
-//         silky, tapered fuzzy foxtail plumes bursting with creamy-yellow & warm cinnamon-rust anthers
-//         and radiant silver backlit rim halos (9256, 9261, 9263.jpg).
-//       * Quaking Grass (Briza media & B. maxima): Delicate hair-fine purplish branching panicles
-//         (0.50–0.84 m) suspending puffed heart/shield-shaped purplish-rose & cream (ripening to
-//         translucent champagne-parchment) locket pendants that tremble with a signature high-frequency
-//         breeze quiver! (9257, 9259.jpg).
-//       * Feather Oat-Grass (Arrhenatherum elatius & sweeping silky feather plumes): Tall curving
-//         stalks (0.65–1.05 m) crowned with airy tiered silver-ivory awned spikelet flags and long
-//         sweeping silky silver-gold curving feather plumes cascading in wind waves! (9258, 9262, 9264.jpg).
-//   - 4 Distinct Ecological Hill-Slope Margin Forms (+ Cleanly Spaced All 4 Margin Showcase):
-//       1. Sunlit Margin (Default): Unwalked hillside margin weaving all 4 tall seed-head species together.
-//       2. Timothy & Foxtail: Stately upright Timothy bottle-brushes & velvety backlit cinnamon-gold Foxtail plumes.
-//       3. Quaking Grass: Airy cloud of trembling heart-shaped purplish-cream & golden-parchment lockets.
-//       4. Feather Oat-Grass: Tall silvery awned oat flags & sweeping silky silver-gold feather plumes.
+//     ('@#WM%&H|*+~:INv^'), seamless olive-sheath root crowns (ZERO black-pepper dots!), unbroken
+//     20-to-24 segment curving stalks (ZERO dotted dashed stems!), synchronized seasonal height scaling
+//     across stalks + panicle threads + plumes (ZERO floating mid-air heads in Spring/Winter!), and
+//     botanically calibrated proportions matching photos 9255-9264.jpg!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9255-9264.jpg):
+//       1. Fixed Detached Floating Plumes & Spring Pink Cloud: unified seasonal height scaling (springGrow
+//          * winterMat) across stalks, panicle threads AND seed-heads so plumes stay 100% attached to
+//          stalk tips all year, and gated kind=2 panicle threads by the exact same emerge window!
+//       2. Unbroken 20-24 Segment Curving Stalks & Continuous 24-Segment Silky Feather Plumes: eliminated
+//          dashed/dotted stem gaps and beaded white Feather Oat-Grass arcs — plumes now flow like silky
+//          combed golden-champagne & silver-wheat ribbons (9264.jpg!).
+//       3. Gossamer Airy Quaking Grass (NO pink flower-bush wall!): trimmed stalk count for true airy
+//          elegance, refined smaller puffed heart-shaped lockets (0.008-0.013 m, maxPx<=11px) in authentic
+//          muted claret-olive & translucent golden-parchment tones suspended on hair-fine quivering threads (9257, 9259.jpg!).
+//       4. Crisp Upright Cylindrical Timothy Cat's-Tails & Refined Velvety Foxtail Plumes: tightened
+//          36-point cylindrical sage-to-wheat Timothy spikes (9255, 9260.jpg) and slimmer velvety tapered
+//          Meadow Foxtail plumes with subtle cream/cinnamon anthers & backlit silver rim halos (9256, 9261.jpg) —
+//          eliminating chunky peach blobs!
+//       5. Clean Olive Root Sheaths & Seamless Horizon Blend: replaced dark-pepper humus specks with warm
+//          olive-green basal sheaths tucked into a graduated meadow skirt, and fixed the grey horizon band!
 
 export type TallSeedView = 'all' | 'margin' | 'timothy' | 'quaking' | 'oatgrass';
 export type TallSeedWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -53,13 +51,13 @@ export interface TallSeedLabState {
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = buried fine olive-loam root thatch (maxPx <= 7 px)
-//                          1 = tall slender arched emerald/glaucous basal blades & curved flower stalks (0.50-1.05 m)
-//                          2 = hair-fine purplish-rose Quaking Grass & Oat-Grass branching panicle threads
-//                          3 = Timothy Grass tightly packed cylindrical sage-green -> golden-straw bottle-brush spikes
-//                          4 = Meadow Foxtail velvety tapered fuzzy plumes (yellow & cinnamon-rust anthers + backlit halo)
-//                          5 = Quaking Grass hanging heart-shaped lockets (purplish-cream -> parchment gold + rapid quiver!)
-//                          6 = Feather Oat-Grass silvery-ivory awned spikelet flags & long curving silky feather plumes
+//                          0 = olive-straw lower sheath crown (subtle warm olive-gold base, ZERO black pepper!)
+//                          1 = tall slender arched emerald/glaucous basal blades & unbroken 20-24 seg curved stalks (0.50-1.05 m)
+//                          2 = hair-fine Quaking Grass & Oat-Grass branching panicle threads (emerges with plumes!)
+//                          3 = Timothy Grass tightly packed cylindrical sage-green -> golden-wheat bottle-brush spikes
+//                          4 = Meadow Foxtail velvety tapered fuzzy plumes (silvery-olive core + cream/cinnamon anthers)
+//                          5 = Quaking Grass gossamer hanging heart lockets (muted claret-olive & champagne parchment + rapid quiver!)
+//                          6 = Feather Oat-Grass silvery-ivory awned spikelet flags & continuous 24-seg silky golden-silver feather plumes
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const TALL_SEED_HEADS_STRIDE = 15;
@@ -135,7 +133,7 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
   const buf: number[] = [];
   let stalkCount = 0;
 
-  // Plush silky detail solo (~145k-175k pts), smooth mobile 60 FPS in All 4 Margin (~195k pts)
+  // Plush silky detail solo (~145k-175k pts), smooth mobile 60 FPS in All 4 Margin (~185k pts)
   const dens = view === 'all' ? 0.30 : 1.0;
 
   const pushPt = (
@@ -148,52 +146,53 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
     buf.push(x, y, z, nx, ny, nz, r, g, b, kind, glyphId, size, flex, phenoSeed, variant);
   };
 
-  // Multi-lobed organic windswept hillside drift mask (ZERO neat circular doormat edge!)
+  // Multi-lobed organic hillside drift mask with soft feathered taper (ZERO square/round island lip!)
   const patchEdgeFactor = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const dx = wx - cx, dz = wz - cz;
     const dist = Math.hypot(dx, dz);
     const ang = Math.atan2(dz, dx);
-    const harmonic = 0.18 * Math.sin(ang * 2.0 + cx * 0.7) + 0.13 * Math.cos(ang * 3.0 - cz * 0.8);
-    const nEdge = (fbm3(wx * 0.95 + 3.1, 0.2, wz * 0.95 - 2.7) - 0.5) * 0.44 + harmonic;
+    const harmonic = 0.20 * Math.sin(ang * 2.0 + cx * 0.7) + 0.14 * Math.cos(ang * 3.0 - cz * 0.8);
+    const nEdge = (fbm3(wx * 0.92 + 3.1, 0.2, wz * 0.92 - 2.7) - 0.5) * 0.46 + harmonic;
     const normD = dist / Math.max(0.45, rad * (1.0 + nEdge));
-    return clamp(1.0 - Math.max(0, (normD - 0.45) / 0.58), 0, 1);
+    return clamp(1.0 - Math.max(0, (normD - 0.38) / 0.66), 0, 1);
   };
 
   const microY = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-    const h = Math.max(0, fbm3(wx * 1.05 + 2.1, 0.3, wz * 1.05 - 1.7) - 0.32) * 0.025;
+    const h = Math.max(0, fbm3(wx * 1.05 + 2.1, 0.3, wz * 1.05 - 1.7) - 0.34) * 0.020;
     return h * ef;
   };
 
   // ===========================================================================
-  // 1. BURIED FINE ROOT THATCH & OLIVE-LOAM CROWN (strictly tucked under stems!)
+  // 1. SOFT OLIVE-STRAW BASAL SHEATH CROWN (blends naturally into green turf — ZERO dark pepper dots!)
   // ===========================================================================
-  const emitRootThatchBed = (cx: number, cz: number, rad: number, budget: number) => {
+  const emitRootSheathBed = (cx: number, cz: number, rad: number, budget: number) => {
     const nPts = Math.round(budget * dens);
     const golden = 2.39996323;
     for (let i = 0; i < nPts; i++) {
       const rf = Math.sqrt((i + rng()) / nPts);
       const a = i * golden + (rng() - 0.5) * 0.55;
-      const wx = cx + Math.cos(a) * rad * rf * 0.84;
-      const wz = cz + Math.sin(a) * rad * rf * 0.84;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.82);
-      if (ef <= 0.12 || rng() > ef * 1.1) continue;
+      const wx = cx + Math.cos(a) * rad * rf * 0.82;
+      const wz = cz + Math.sin(a) * rad * rf * 0.82;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.80);
+      if (ef <= 0.14 || rng() > ef * 1.1) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      const n = fbm3(wx * 3.8, 0.5, wz * 3.8);
-      const grain = 0.84 + rng() * 0.24;
-      const isDryThatch = n > 0.52 && rng() < 0.55;
-      const r = (isDryThatch ? 0.17 : mix(0.036, 0.085, n)) * grain;
-      const g = (isDryThatch ? 0.16 : mix(0.042, 0.095, n)) * grain;
-      const b = (isDryThatch ? 0.055 : mix(0.016, 0.036, n)) * grain;
-      pushPt(wx, gy + 0.002 + rng() * 0.004, wz,
-        (rng() - 0.5) * 0.20, 0.98, (rng() - 0.5) * 0.20,
-        r, g, b, 0, isDryThatch ? 10 : 11,
-        rRange(0.010, 0.015), 0.0, rng(), isDryThatch ? 0.58 : 0.28);
+      const n = fbm3(wx * 3.6, 0.5, wz * 3.6);
+      const grain = 0.88 + rng() * 0.20;
+      const isStraw = n > 0.52 && rng() < 0.50;
+      // Warm olive-green & pale straw sheaths matching the meadow floor (never black dots!)
+      const r = (isStraw ? 0.16 : mix(0.055, 0.115, n)) * grain;
+      const g = (isStraw ? 0.19 : mix(0.115, 0.215, n)) * grain;
+      const b = (isStraw ? 0.055 : mix(0.025, 0.048, n)) * grain;
+      pushPt(wx, gy + 0.004 + rng() * 0.008, wz,
+        (rng() - 0.5) * 0.18, 0.98, (rng() - 0.5) * 0.18,
+        r, g, b, 0, isStraw ? 10 : 12,
+        rRange(0.009, 0.013), 0.0, rng(), isStraw ? 0.62 : 0.34);
     }
   };
 
   // ===========================================================================
-  // 2. RAZOR-SLENDER CONTINUOUS ARCHING BASAL MEADOW BLADES (0.28 – 0.56 m skirt)
+  // 2. RAZOR-SLENDER CONTINUOUS ARCHING BASAL MEADOW BLADES (0.16 – 0.50 m graduated skirt)
   // ===========================================================================
   const emitBasalBlade = (
     bx: number, gy: number, bz: number,
@@ -201,8 +200,8 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
     baseWidth: number, isGlaucous: boolean, sunMix: number, pSeed: number, hue: number
   ) => {
     const ca = Math.cos(az), sa = Math.sin(az);
-    const dirX = ca * 0.62 + 0.36;
-    const dirZ = sa * 0.62 + 0.12;
+    const dirX = ca * 0.58 + 0.40;
+    const dirZ = sa * 0.58 + 0.14;
     const dLen = Math.hypot(dirX, dirZ) || 1;
     const lx = dirX / dLen, lz = dirZ / dLen;
     const segs = 10;
@@ -214,149 +213,146 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
       const py = gy + 0.002 + Math.sin(t * Math.PI * 0.63) * bladeH;
       const pz = bz + lz * (bendCurve * archReach);
       const [nx, ny, nz] = normalize3(lx * (0.18 + 0.30 * t), mix(0.76, 0.98, t), lz * (0.18 + 0.30 * t));
-      const sh = clamp(Math.pow(sunMix, 1.15) * mix(0.18, 1.20, Math.pow(t, 0.72)), 0.08, 1.26);
+      const sh = clamp(Math.pow(sunMix, 1.15) * mix(0.24, 1.20, Math.pow(t, 0.72)), 0.12, 1.26);
 
-      const r = mix(0.014, isGlaucous ? 0.155 : 0.195, Math.pow(t, 0.85)) * (0.86 + hue * 0.24) * sh;
-      const g = mix(0.068, isGlaucous ? 0.435 : 0.485, Math.pow(t, 0.78)) * (0.88 + hue * 0.22) * sh;
-      const b = mix(0.010, isGlaucous ? 0.115 : 0.048, Math.pow(t, 0.88)) * (0.86 + hue * 0.24) * sh;
+      const r = mix(0.022, isGlaucous ? 0.155 : 0.205, Math.pow(t, 0.85)) * (0.86 + hue * 0.24) * sh;
+      const g = mix(0.088, isGlaucous ? 0.445 : 0.495, Math.pow(t, 0.78)) * (0.88 + hue * 0.22) * sh;
+      const b = mix(0.014, isGlaucous ? 0.115 : 0.048, Math.pow(t, 0.88)) * (0.86 + hue * 0.24) * sh;
       const gId = (k === segs - 1) ? 15 : (k <= 2 ? 7 : 12);
       pushPt(px, py, pz, nx, ny, nz, r, g, b,
-        1, gId, mix(baseWidth, baseWidth * 0.48, t), Math.pow(t, 1.38) * 0.78, pSeed, hue);
+        1, gId, mix(baseWidth, baseWidth * 0.48, t), Math.pow(t, 1.38) * 0.76, pSeed, hue);
     }
   };
 
   // ===========================================================================
-  // 3. FOUR ICONIC TIER 3 TALL SEED-HEAD SPECIES (0.50 – 1.05 m EXACT SCALE!)
+  // 3. FOUR ICONIC TIER 3 TALL SEED-HEAD SPECIES (0.50 – 1.05 m, UNBROKEN 20-24 SEG STALKS!)
   // ===========================================================================
 
   // 3A. TIMOTHY GRASS (Phleum pratense — 9255, 9260.jpg!)
-  //     Tall, graceful, straight-to-gently-leaning glaucous stems (0.62–1.04 m) with clasp-like upper flag leaf
-  //     and a long, crisp, uniform tightly-packed cylindrical bottle-brush "cat's tail" spike (8–14 cm long)!
+  //     Stately unbroken 22-segment glaucous stalks (0.66–1.05 m) with ascending flag leaves and crisp
+  //     tightly-packed cylindrical sage-green -> honey-wheat bottle-brush "cat's tail" spikes (9–15 cm)!
   const emitTimothyStalk = (wx: number, gy: number, wz: number, heightScale: number, sunMix: number) => {
     stalkCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    const lx = Math.cos(az) * 0.35 + 0.65;
-    const lz = Math.sin(az) * 0.35 + 0.18;
+    const lx = Math.cos(az) * 0.34 + 0.66;
+    const lz = Math.sin(az) * 0.34 + 0.18;
     const ll = Math.hypot(lx, lz) || 1;
     const dirX = lx / ll, dirZ = lz / ll;
 
-    const totalH = rRange(0.62, 1.04) * heightScale;
-    const spikeLen = rRange(0.085, 0.145) * heightScale;
+    const totalH = rRange(0.66, 1.05) * heightScale;
+    const spikeLen = rRange(0.095, 0.150) * heightScale;
     const stalkH = totalH - spikeLen;
-    const bow = stalkH * rRange(0.14, 0.32); // Timothy stands tall and stately with a gentle breeze arc (9255, 9260.jpg!)
+    const bow = stalkH * rRange(0.14, 0.30);
 
-    // 1. Tall slender pale-glaucous stalk (14 continuous segments)
-    const segs = 14;
+    // 1. Unbroken 22-segment glaucous green stalk (tight ~3.2 cm spacing eliminates dashed-stem gaps!)
+    const segs = 22;
     let hx = wx, hy = gy, hz = wz;
     for (let k = 0; k < segs; k++) {
       const t = (k + 0.15) / segs;
       const px = wx + dirX * (Math.pow(t, 1.55) * bow);
       const py = gy + 0.002 + t * stalkH;
       const pz = wz + dirZ * (Math.pow(t, 1.55) * bow);
-      const sh = mix(0.24, 1.10, t) * sunMix;
+      const sh = mix(0.28, 1.12, t) * sunMix;
       pushPt(px, py, pz, dirX * 0.22, 0.95, dirZ * 0.22,
-        mix(0.025, 0.20, t) * sh, mix(0.09, 0.42, t) * sh, mix(0.02, 0.12, t) * sh,
-        1, 7, mix(0.014, 0.009, t), Math.pow(t, 1.35) * 0.88, pSeed, hue);
+        mix(0.032, 0.21, t) * sh, mix(0.11, 0.44, t) * sh, mix(0.025, 0.12, t) * sh,
+        1, 7, mix(0.015, 0.010, t), Math.pow(t, 1.35) * 0.88, pSeed, hue);
       hx = px; hy = py; hz = pz;
 
-      // Signature narrow ascending pale-green flag leaf sheathing halfway up the Timothy stem (9255.jpg!)
-      if (k === 5 || k === 8) {
-        const fAz = az + (k === 5 ? 1.4 : -1.5);
+      // Ascending narrow pale-glaucous flag leaves sheathing along the stem (9255.jpg!)
+      if (k === 7 || k === 12) {
+        const fAz = az + (k === 7 ? 1.45 : -1.55);
         const fdx = Math.cos(fAz), fdz = Math.sin(fAz);
         const fLen = rRange(0.12, 0.22);
-        for (let f = 1; f <= 5; f++) {
-          const ft = f / 5;
+        for (let f = 1; f <= 7; f++) {
+          const ft = f / 7;
           pushPt(px + fdx * (ft * fLen), py + Math.sin(ft * Math.PI * 0.65) * (fLen * 0.48), pz + fdz * (ft * fLen),
             fdx * 0.3, 0.90, fdz * 0.3,
-            0.14 * sh, 0.39 * sh, 0.10 * sh,
-            1, f === 5 ? 15 : 12, mix(0.013, 0.007, ft), Math.pow(t, 1.35) * 0.88 + ft * 0.08, pSeed, hue);
+            0.15 * sh, 0.41 * sh, 0.10 * sh,
+            1, f === 7 ? 15 : 12, mix(0.013, 0.007, ft), Math.pow(t, 1.35) * 0.88 + ft * 0.08, pSeed, hue);
         }
       }
     }
 
-    // 2. Signature Uniform Tightly-Packed Cylindrical Timothy "Cat's Tail" Spike (9255, 9260.jpg!)
-    //    Straight blunt-rounded cylinder (9-12 mm diameter, 8.5-14.5 cm tall) packed with tiny bristling glumes!
-    const spikeRad = rRange(0.0085, 0.0115);
+    // 2. Crisp 36-Point Tightly-Packed Cylindrical Timothy "Cat's Tail" Bottle-Brush Spike (9255, 9260.jpg!)
+    const spikeRad = rRange(0.0072, 0.0096);
     const tangentX = dirX * (bow * 1.55 / Math.max(0.25, stalkH));
     const tangentZ = dirZ * (bow * 1.55 / Math.max(0.25, stalkH));
     const tLen = Math.hypot(tangentX, 1.0, tangentZ) || 1;
     const sdx = tangentX / tLen, sdy = 1.0 / tLen, sdz = tangentZ / tLen;
-    const spikePts = 28;
+    const spikePts = 36;
     const golden = 2.39996323;
     const strawHue = rng();
 
     for (let i = 0; i < spikePts; i++) {
       const tf = i / (spikePts - 1);
-      // Uniform cylinder with cleanly rounded ends (distinct from Meadow Foxtail's tapered spindle!)
-      const cap = (tf < 0.08) ? (0.55 + (tf / 0.08) * 0.45) : (tf > 0.92 ? (0.55 + ((1.0 - tf) / 0.08) * 0.45) : 1.0);
-      const fa = i * golden + rng() * 0.25;
-      const rOut = spikeRad * cap * rRange(0.75, 1.08);
+      const cap = (tf < 0.07) ? (0.55 + (tf / 0.07) * 0.45) : (tf > 0.93 ? (0.55 + ((1.0 - tf) / 0.07) * 0.45) : 1.0);
+      const fa = i * golden + rng() * 0.22;
+      const rOut = spikeRad * cap * rRange(0.68, 1.04);
       const fx = hx + sdx * (tf * spikeLen) + Math.cos(fa) * rOut;
       const fy = hy + sdy * (tf * spikeLen);
       const fz = hz + sdz * (tf * spikeLen) + Math.sin(fa) * rOut;
       const [fnx, fny, fnz] = normalize3(Math.cos(fa) * 0.72, 0.62, Math.sin(fa) * 0.72);
 
-      // Fresh sage-pistachio green with silvery-white glume cilia (9255.jpg), ripening honey-wheat in shader (9260.jpg!)
-      const rim = 0.82 + 0.28 * ((i & 1) ? 1.0 : 0.4);
-      const r = mix(0.28, 0.42, strawHue) * rim;
-      const g = mix(0.52, 0.56, strawHue) * rim;
-      const b = mix(0.22, 0.26, strawHue) * rim;
+      // Authentic fresh pistachio-sage green cylinder with bright silvery-straw cilia (9255.jpg) -> honey-wheat (9260.jpg!)
+      const rim = 0.84 + 0.26 * ((i & 1) ? 1.0 : 0.4);
+      const r = mix(0.26, 0.44, strawHue) * rim;
+      const g = mix(0.54, 0.58, strawHue) * rim;
+      const b = mix(0.20, 0.24, strawHue) * rim;
       pushPt(fx, fy, fz, fnx, fny, fnz, r, g, b,
-        3, (i % 3 === 0) ? 8 : 3, mix(0.013, 0.011, tf) * cap, 0.90 + tf * 0.08, pSeed, strawHue);
+        3, (i % 3 === 0) ? 8 : 3, mix(0.0115, 0.0095, tf) * cap, 0.90 + tf * 0.08, pSeed, strawHue);
     }
   };
 
   // 3B. MEADOW FOXTAIL (Alopecurus pratensis — 9256, 9261, 9263.jpg!)
-  //     Tall gracefully nodding stalks (0.54–0.92 m) carrying soft velvety tapered fuzzy cylindrical plumes
-  //     studded with dangling creamy-yellow & warm cinnamon-orange anthers + luminous silver backlit rim fuzz!
+  //     Unbroken 20-segment gracefully nodding stalks (0.56–0.92 m) carrying slimmer, velvety tapered fuzzy plumes
+  //     with silvery-olive glume core, pale creamy-lemon & warm cinnamon anthers, and backlit rim halos!
   const emitMeadowFoxtailStalk = (wx: number, gy: number, wz: number, heightScale: number, sunMix: number) => {
     stalkCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    const lx = Math.cos(az) * 0.38 + 0.62;
-    const lz = Math.sin(az) * 0.38 + 0.16;
+    const lx = Math.cos(az) * 0.36 + 0.64;
+    const lz = Math.sin(az) * 0.36 + 0.16;
     const ll = Math.hypot(lx, lz) || 1;
     const dirX = lx / ll, dirZ = lz / ll;
 
-    const totalH = rRange(0.54, 0.92) * heightScale;
-    const plumeLen = rRange(0.068, 0.115) * heightScale;
+    const totalH = rRange(0.56, 0.92) * heightScale;
+    const plumeLen = rRange(0.072, 0.118) * heightScale;
     const stalkH = totalH - plumeLen;
-    const bow = stalkH * rRange(0.22, 0.46); // Foxtail nods more gracefully than stiff Timothy (9256, 9261.jpg!)
+    const bow = stalkH * rRange(0.22, 0.44);
 
-    const segs = 13;
+    const segs = 20;
     let hx = wx, hy = gy, hz = wz;
     for (let k = 0; k < segs; k++) {
       const t = (k + 0.15) / segs;
       const px = wx + dirX * (Math.pow(t, 1.52) * bow);
       const py = gy + 0.002 + t * stalkH;
       const pz = wz + dirZ * (Math.pow(t, 1.52) * bow);
-      const sh = mix(0.22, 1.08, t) * sunMix;
+      const sh = mix(0.26, 1.10, t) * sunMix;
       pushPt(px, py, pz, dirX * 0.24, 0.94, dirZ * 0.24,
-        mix(0.02, 0.18, t) * sh, mix(0.085, 0.41, t) * sh, mix(0.012, 0.06, t) * sh,
-        1, 7, mix(0.013, 0.008, t), Math.pow(t, 1.38) * 0.90, pSeed, hue);
+        mix(0.025, 0.19, t) * sh, mix(0.10, 0.43, t) * sh, mix(0.016, 0.06, t) * sh,
+        1, 7, mix(0.014, 0.009, t), Math.pow(t, 1.38) * 0.90, pSeed, hue);
       hx = px; hy = py; hz = pz;
     }
 
-    // Velvety Tapered Meadow Foxtail Plume with Creamy-Yellow & Cinnamon-Rust Anthers + Silvery Fuzz (9256, 9261.jpg!)
-    const plumeRad = rRange(0.012, 0.016);
+    // Slimmer, crisp 36-point velvety tapered Foxtail plume (ZERO chunky peach blobs — exact 9256, 9261.jpg!)
+    const plumeRad = rRange(0.0085, 0.0118);
     const tangentX = dirX * (bow * 1.52 / Math.max(0.22, stalkH));
     const tangentZ = dirZ * (bow * 1.52 / Math.max(0.22, stalkH));
     const tLen = Math.hypot(tangentX, 1.0, tangentZ) || 1;
     const sdx = tangentX / tLen, sdy = 1.0 / tLen, sdz = tangentZ / tLen;
-    const maturity = rng(); // 0 = fresh lime-cream anthers, 1 = mature warm cinnamon-orange/rust anthers (exact 9256.jpg mix!)
+    const maturity = rng();
     const golden = 2.39996323;
-    const pts = 32;
+    const pts = 36;
 
     for (let i = 0; i < pts; i++) {
       const tf = i / (pts - 1);
-      // Softly tapered spindle ends (characteristic silky foxtail silhouette!)
-      const taper = Math.pow(Math.sin(Math.pow(tf, 0.85) * Math.PI), 0.58);
-      const fa = i * golden + rng() * 0.35;
+      const taper = Math.pow(Math.sin(Math.pow(tf, 0.85) * Math.PI), 0.56);
+      const fa = i * golden + rng() * 0.30;
       const isOuterAnther = (i % 3 !== 0);
-      const rOut = plumeRad * (0.28 + 0.82 * taper) * (isOuterAnther ? rRange(0.90, 1.22) : 0.48);
+      const rOut = plumeRad * (0.26 + 0.80 * taper) * (isOuterAnther ? rRange(0.86, 1.14) : 0.44);
       const fx = hx + sdx * (tf * plumeLen) + Math.cos(fa) * rOut;
       const fy = hy + sdy * (tf * plumeLen);
       const fz = hz + sdz * (tf * plumeLen) + Math.sin(fa) * rOut;
@@ -364,46 +360,45 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
 
       let r: number, g: number, b: number, gId: number;
       if (!isOuterAnther) {
-        // Silvery-green velvety inner glume core (creates dark-core backlit rim contrast like 9261.jpg!)
-        r = 0.24; g = 0.36; b = 0.14;
+        // Silvery olive-green velvety inner core -> creates signature dark-core bright-rim foxtail backlight (9261.jpg!)
+        r = 0.22; g = 0.34; b = 0.14;
         gId = 3;
-      } else if (maturity > 0.42 && tf > 0.18) {
-        // Warm cinnamon-orange / rusty terracotta extruded anthers (exact 9256.jpg hero detail!)
-        r = mix(0.76, 0.90, rng());
-        g = mix(0.36, 0.50, rng());
-        b = mix(0.11, 0.18, rng());
+      } else if (maturity > 0.45 && tf > 0.22) {
+        // Warm toasted cinnamon-ochre extruded anthers (9256.jpg!)
+        r = mix(0.70, 0.84, rng());
+        g = mix(0.38, 0.50, rng());
+        b = mix(0.12, 0.19, rng());
         gId = 8;
       } else {
-        // Fresh pale creamy-lemon / silky silver-gold young anthers & fine awns (9256, 9261.jpg!)
-        r = mix(0.84, 0.96, rng());
+        // Silky pale creamy-lemon & silver-wheat young anthers & awns (9256, 9261.jpg!)
+        r = mix(0.80, 0.94, rng());
         g = mix(0.82, 0.92, rng());
-        b = mix(0.40, 0.58, rng());
+        b = mix(0.42, 0.58, rng());
         gId = 15;
       }
       pushPt(fx, fy, fz, fnx, fny, fnz, r, g, b,
-        4, gId, isOuterAnther ? rRange(0.013, 0.017) : 0.012,
+        4, gId, isOuterAnther ? rRange(0.0095, 0.0125) : 0.0095,
         0.92 + tf * 0.07, pSeed, isOuterAnther ? 0.86 : 0.22);
     }
   };
 
-  // 3C. QUAKING GRASS (Briza media & B. maxima — 9257, 9259.jpg!)
-  //     Slender arching stems (0.50–0.85 m) opening into delicate hair-fine reddish-purple zig-zag panicle
-  //     threads suspending puffed heart/shield-shaped trembling lockets that quiver continuously in the breeze!
+  // 3C. GOSSAMER AIRY QUAKING GRASS (Briza media & B. maxima — 9257, 9259.jpg!)
+  //     Delicate hair-fine arching stalks (0.50–0.82 m) suspending dainty heart-shaped lockets in authentic
+  //     muted claret-olive-cream & luminous champagne-parchment (ZERO pink lavender-bush foam!)
   const emitQuakingGrassStalk = (wx: number, gy: number, wz: number, heightScale: number, sunMix: number) => {
     stalkCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    const lx = Math.cos(az) * 0.42 + 0.58;
-    const lz = Math.sin(az) * 0.42 + 0.16;
+    const lx = Math.cos(az) * 0.40 + 0.60;
+    const lz = Math.sin(az) * 0.40 + 0.16;
     const ll = Math.hypot(lx, lz) || 1;
     const dirX = lx / ll, dirZ = lz / ll;
 
-    const stemH = rRange(0.46, 0.78) * heightScale;
-    const bow = stemH * rRange(0.28, 0.56);
-    const segs = 12;
+    const stemH = rRange(0.48, 0.78) * heightScale;
+    const bow = stemH * rRange(0.28, 0.54);
+    const segs = 18;
 
-    // 1. Hair-slender green-to-reddish-purple lower culm
     let basePanX = wx, basePanY = gy, basePanZ = wz;
     for (let k = 0; k < segs; k++) {
       const t = (k + 0.15) / segs;
@@ -411,18 +406,17 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
       const px = wx + dirX * (Math.pow(frac, 1.50) * bow);
       const py = gy + 0.002 + frac * stemH;
       const pz = wz + dirZ * (Math.pow(frac, 1.50) * bow);
-      const sh = mix(0.24, 1.06, t) * sunMix;
-      // Stem blushes delicate wine-rose near the upper panicle (exact 9257.jpg!)
-      const blush = clamp((t - 0.55) / 0.45, 0, 1);
+      const sh = mix(0.28, 1.08, t) * sunMix;
+      const blush = clamp((t - 0.62) / 0.38, 0, 1);
       pushPt(px, py, pz, dirX * 0.2, 0.95, dirZ * 0.2,
-        mix(0.05, 0.36, blush) * sh, mix(0.32, 0.18, blush) * sh, mix(0.06, 0.20, blush) * sh,
+        mix(0.05, 0.28, blush) * sh, mix(0.34, 0.24, blush) * sh, mix(0.06, 0.14, blush) * sh,
         1, 7, mix(0.010, 0.0065, t), Math.pow(frac, 1.38) * 0.90, pSeed, hue);
       basePanX = px; basePanY = py; basePanZ = pz;
     }
 
-    // 2. Open Airy Hair-Thin Branching Panicle + 7-to-10 Trembling Heart-Shaped Locket Pendants (9257, 9259.jpg!)
-    const panH = rRange(0.14, 0.24) * heightScale;
-    const isParchmentMaxima = rng() < 0.38; // 38% luminous champagne-parchment Briza maxima (9259.jpg), 62% purplish-rose & cream Briza media (9257.jpg!)
+    // Gossamer Open Panicle: hair-fine olive-russet threads + 6 dainty quivering heart-shaped lockets!
+    const panH = rRange(0.14, 0.23) * heightScale;
+    const isParchmentMaxima = rng() < 0.52; // 52% warm champagne-parchment (9259.jpg), 48% authentic olive-cream + subtle claret Briza media (9257.jpg!)
     const nNodes = 4;
 
     for (let nd = 0; nd < nNodes; nd++) {
@@ -432,76 +426,71 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
       const azPos = basePanZ + dirZ * (nf * bow * 0.42);
       const nFlex = 0.88 + nf * 0.10;
 
-      // Hair-fine purplish panicle main axis
-      pushPt(ax, ay, azPos, 0.1, 0.96, 0.1, 0.38, 0.16, 0.22, 2, 7, 0.006, nFlex, pSeed, 0.5);
+      // Delicate hair-thin olive-bronze panicle axis (gated by emerge in VS so zero pink cloud in Spring!)
+      pushPt(ax, ay, azPos, 0.1, 0.96, 0.1, 0.28, 0.24, 0.16, 2, 7, 0.005, nFlex, pSeed, 0.5);
 
-      const nArms = (nd < 3) ? 2 : 1;
+      const nArms = (nd < 2) ? 2 : 1;
       for (let arm = 0; arm < nArms; arm++) {
         const armAz = az + nd * 2.1 + arm * 3.0 + rng() * 0.55;
-        const armLen = mix(0.105, 0.036, nf) * heightScale * rRange(0.75, 1.25);
+        const armLen = mix(0.105, 0.038, nf) * heightScale * rRange(0.78, 1.24);
         const adx = Math.cos(armAz) * 0.78 + dirX * 0.34;
         const adz = Math.sin(armAz) * 0.78 + dirZ * 0.34;
 
-        // Delicate arched hair-thin pedicel thread (3 tiny points)
         const tipX = ax + adx * armLen;
-        const tipY = ay + armLen * 0.28 - armLen * 0.42; // arches up then droops gracefully at tip!
+        const tipY = ay + armLen * 0.26 - armLen * 0.40;
         const tipZ = azPos + adz * armLen;
         for (let m = 1; m <= 3; m++) {
           const mt = m / 4;
           const tx = mix(ax, tipX, mt);
-          const ty = mix(ay, tipY, mt) + Math.sin(mt * Math.PI) * 0.022;
+          const ty = mix(ay, tipY, mt) + Math.sin(mt * Math.PI) * 0.020;
           const tz = mix(azPos, tipZ, mt);
-          pushPt(tx, ty, tz, 0.1, 0.95, 0.1, 0.42, 0.18, 0.24, 2, 10, 0.0055, nFlex, pSeed, 0.5);
+          pushPt(tx, ty, tz, 0.1, 0.95, 0.1, 0.30, 0.22, 0.16, 2, 10, 0.0045, nFlex, pSeed, 0.5);
         }
 
-        // Sculpted Puffed Heart-Shaped Hanging Quaking-Grass Locket (5 overlapping scaled points — 9257, 9259.jpg!)
-        const locketSize = isParchmentMaxima ? rRange(0.015, 0.021) : rRange(0.011, 0.015);
-        const lSeed = rng(); // Independent per-locket quiver phase so every heart shimmers individually!
+        // Dainty Sculpted Puffed Heart-Shaped Locket (0.0085-0.0135 m — delicate jewel, NEVER pink blob!)
+        const locketSize = isParchmentMaxima ? rRange(0.0105, 0.0140) : rRange(0.0080, 0.0110);
+        const lSeed = rng();
         const sideX = -adz, sideZ = adx;
         const sl = Math.hypot(sideX, sideZ) || 1;
         const sx = sideX / sl, sz = sideZ / sl;
 
-        // Heart/shield shape: twin rounded upper shoulders, plump mid-belly, pointed hanging tip!
         const lOffsets: Array<[number, number, number]> = [
-          [-0.45, -0.002, 0.92], // left upper heart shoulder
-          [ 0.45, -0.002, 0.92], // right upper heart shoulder
-          [ 0.00, -0.008, 1.05], // plump striated center belly
-          [ 0.00, -0.015, 0.76], // lower tapered locket belly
-          [ 0.00, -0.021, 0.56], // delicate pointed hanging tip
+          [-0.44, -0.001, 0.90],
+          [ 0.44, -0.001, 0.90],
+          [ 0.00, -0.006, 1.02],
+          [ 0.00, -0.012, 0.74],
+          [ 0.00, -0.017, 0.52],
         ];
         for (let p = 0; p < lOffsets.length; p++) {
           const [lat, dy, sc] = lOffsets[p];
           const px = tipX + sx * (lat * locketSize);
-          const py = tipY + dy * (locketSize / 0.015);
+          const py = tipY + dy * (locketSize / 0.012);
           const pz = tipZ + sz * (lat * locketSize);
           const [pnx, pny, pnz] = normalize3(adx * 0.35, 0.82, adz * 0.35);
 
           let r: number, g: number, b: number;
           if (isParchmentMaxima) {
-            // Glowing translucent champagne-gold & warm toasted parchment veined heart (exact 9259.jpg!)
+            // Glowing translucent warm honey-parchment & pale wheat veined heart (exact 9259.jpg!)
             const isVein = (p === 2);
-            r = isVein ? 0.76 : 0.98;
-            g = isVein ? 0.52 : 0.80;
-            b = isVein ? 0.30 : 0.54;
+            r = isVein ? 0.68 : 0.94;
+            g = isVein ? 0.48 : 0.76;
+            b = isVein ? 0.24 : 0.42;
           } else {
-            // Signature Briza media alternating deep purplish-claret & creamy-green scale bands (exact 9257.jpg!)
-            const isCreamBand = (p === 2 || p === 4);
-            r = isCreamBand ? 0.90 : 0.54;
-            g = isCreamBand ? 0.86 : 0.16;
-            b = isCreamBand ? 0.70 : 0.34;
+            // Authentic Briza media: sage-cream lower scales + muted earthy burgundy-plum upper scales (exact 9257.jpg!)
+            const isSageCream = (p >= 2);
+            r = isSageCream ? 0.76 : 0.46;
+            g = isSageCream ? 0.74 : 0.20;
+            b = isSageCream ? 0.48 : 0.24;
           }
           pushPt(px, py, pz, pnx, pny, pnz, r, g, b,
             5, (p === 4 ? 14 : (p === 2 ? 3 : 4)),
-            locketSize * sc * 0.88, clamp(nFlex + 0.04, 0.85, 1.0), lSeed, isParchmentMaxima ? 0.88 : 0.25);
+            locketSize * sc * 0.84, clamp(nFlex + 0.04, 0.85, 1.0), lSeed, isParchmentMaxima ? 0.88 : 0.25);
         }
       }
     }
   };
 
-  // 3D. FEATHER OAT-GRASS (Arrhenatherum elatius + sweeping silky golden-silver feather plumes — 9258, 9262, 9264.jpg!)
-  //     Tall gracefully curved stems (0.65–1.05 m) producing EITHER:
-  //       * Airy tiered Tall Oat-Grass panicles with papery silver-ivory & mauve awned lance-flags (9258, 9262.jpg), OR
-  //       * Dramatic long sweeping silky silver-gold curving feather plumes cascading in wind waves (9264.jpg)!
+  // 3D. FEATHER OAT-GRASS (Arrhenatherum elatius + CONTINUOUS 24-SEG SILKY GOLDEN-SILVER PLUMES — 9258, 9262, 9264.jpg!)
   const emitFeatherOatStalk = (
     wx: number, gy: number, wz: number,
     heightScale: number, sunMix: number, isSilkyFeatherPlume: boolean
@@ -510,7 +499,6 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    // Strong graceful hillside wind-cascade alignment (+X/+Z like 9264.jpg!)
     const flowBias = isSilkyFeatherPlume ? 0.78 : 0.58;
     const lx = Math.cos(az) * (1.0 - flowBias) + flowBias * 0.94;
     const lz = Math.sin(az) * (1.0 - flowBias) + flowBias * 0.34;
@@ -518,8 +506,8 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
     const dirX = lx / ll, dirZ = lz / ll;
 
     const stalkH = (isSilkyFeatherPlume ? rRange(0.56, 0.88) : rRange(0.68, 1.04)) * heightScale;
-    const bow = stalkH * (isSilkyFeatherPlume ? rRange(0.55, 0.92) : rRange(0.28, 0.52));
-    const segs = 13;
+    const bow = stalkH * (isSilkyFeatherPlume ? rRange(0.52, 0.86) : rRange(0.28, 0.50));
+    const segs = 20;
 
     let topX = wx, topY = gy, topZ = wz;
     for (let k = 0; k < segs; k++) {
@@ -528,45 +516,44 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
       const px = wx + dirX * (Math.pow(frac, 1.48) * bow);
       const py = gy + 0.002 + Math.sin(frac * Math.PI * 0.62) * stalkH;
       const pz = wz + dirZ * (Math.pow(frac, 1.48) * bow);
-      const sh = mix(0.22, 1.12, t) * sunMix;
-      const warmStraw = isSilkyFeatherPlume ? 0.55 : 0.20;
+      const sh = mix(0.26, 1.12, t) * sunMix;
+      const warmStraw = isSilkyFeatherPlume ? 0.55 : 0.18;
       pushPt(px, py, pz, dirX * 0.25, 0.94, dirZ * 0.25,
         mix(0.03, mix(0.20, 0.44, warmStraw), t) * sh,
-        mix(0.09, mix(0.42, 0.38, warmStraw), t) * sh,
-        mix(0.015, 0.08, t) * sh,
-        1, 7, mix(0.012, 0.007, t), Math.pow(frac, 1.35) * 0.94, pSeed, hue);
+        mix(0.10, mix(0.43, 0.38, warmStraw), t) * sh,
+        mix(0.015, 0.07, t) * sh,
+        1, 7, mix(0.013, 0.008, t), Math.pow(frac, 1.35) * 0.94, pSeed, hue);
       topX = px; topY = py; topZ = pz;
     }
 
     if (isSilkyFeatherPlume) {
-      // Dramatic sweeping silky silver-gold curving feather plume tail (exact 9264.jpg flowing waves!)
-      const plumeArcLen = rRange(0.26, 0.46) * heightScale;
+      // CONTINUOUS 24-SEGMENT SILKY GOLDEN-CHAMPAGNE & SILVER-WHEAT FEATHER PLUMES (ZERO beaded white dots — 9264.jpg!)
+      const plumeArcLen = rRange(0.24, 0.40) * heightScale;
       const nTails = 2;
       for (let tl = 0; tl < nTails; tl++) {
-        const splay = (tl === 0 ? 0.0 : rRange(-0.35, 0.35));
+        const splay = (tl === 0 ? 0.0 : rRange(-0.28, 0.28));
         const pdx = dirX * Math.cos(splay) - dirZ * Math.sin(splay);
         const pdz = dirX * Math.sin(splay) + dirZ * Math.cos(splay);
-        const pSegs = 14;
+        const pSegs = 24;
         for (let m = 0; m < pSegs; m++) {
           const mt = m / (pSegs - 1);
-          // Graceful cascading whip-arch: lifts slightly then streams horizontally/downward like combed silk!
           const px = topX + pdx * (mt * plumeArcLen);
-          const py = topY + Math.sin(mt * Math.PI * 0.72) * 0.065 - mt * mt * 0.14;
+          const py = topY + Math.sin(mt * Math.PI * 0.72) * 0.055 - mt * mt * 0.125;
           const pz = topZ + pdz * (mt * plumeArcLen);
           const [pnx, pny, pnz] = normalize3(pdx * 0.25, 0.95, pdz * 0.25);
 
-          // Luminous silky champagne-silver & pale golden-ivory feather sheen (9264.jpg!)
-          const sheen = mix(0.76, 1.18, Math.sin(mt * Math.PI * 0.85));
-          const r = mix(0.74, 0.98, mt) * sheen;
-          const g = mix(0.64, 0.92, mt) * sheen;
-          const b = mix(0.32, 0.72, mt) * sheen;
+          // Warm golden-straw root -> silky champagne-silver crest (NOT harsh chalk-white — exact 9264.jpg!)
+          const sheen = mix(0.74, 1.12, Math.sin(mt * Math.PI * 0.85));
+          const r = mix(0.68, 0.92, mt) * sheen;
+          const g = mix(0.56, 0.82, mt) * sheen;
+          const b = mix(0.18, 0.46, mt) * sheen;
           pushPt(px, py, pz, pnx, pny, pnz, r, g, b,
             6, (m >= pSegs - 3) ? 15 : 10,
-            mix(0.013, 0.007, mt), clamp(0.92 + mt * 0.08, 0.90, 1.0), pSeed, 0.88);
+            mix(0.015, 0.009, mt), clamp(0.92 + mt * 0.08, 0.90, 1.0), pSeed, 0.88);
         }
       }
     } else {
-      // Airy Tiered Tall Oat-Grass Panicle with Papery Silver-Ivory & Mauve Awned Flags (exact 9258, 9262.jpg!)
+      // Airy Tiered Tall Oat-Grass Panicle with Papery Olive-Cream & Subtle Mauve Awned Flags (9258, 9262.jpg!)
       const panNodes = 6;
       const mauveTint = rng();
       for (let nd = 0; nd < panNodes; nd++) {
@@ -577,30 +564,29 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
         const nz0 = wz + dirZ * (Math.pow(nFrac, 1.48) * bow);
         const nFlex = Math.pow(nFrac, 1.35) * 0.96;
 
-        pushPt(nx0, ny0, nz0, dirX * 0.2, 0.95, dirZ * 0.2, 0.22, 0.38, 0.10, 2, 7, 0.0065, nFlex, pSeed, 0.2);
+        pushPt(nx0, ny0, nz0, dirX * 0.2, 0.95, dirZ * 0.2, 0.20, 0.38, 0.10, 2, 7, 0.006, nFlex, pSeed, 0.2);
 
         const nFlags = (nd < 4) ? 2 : 1;
         for (let fl = 0; fl < nFlags; fl++) {
           const fa = az + nd * 1.9 + fl * 2.9 + rng() * 0.4;
-          const fReach = mix(0.095, 0.025, nf) * heightScale * rRange(0.75, 1.25);
+          const fReach = mix(0.088, 0.024, nf) * heightScale * rRange(0.75, 1.24);
           const fdx = Math.cos(fa) * 0.55 + dirX * 0.62;
           const fdz = Math.sin(fa) * 0.55 + dirZ * 0.62;
           const fx1 = nx0 + fdx * fReach;
-          const fy1 = ny0 + fReach * rRange(0.18, 0.48);
+          const fy1 = ny0 + fReach * rRange(0.18, 0.46);
           const fz1 = nz0 + fdz * fReach;
 
-          // Elongated papery silver-ivory & pale mauve-rose oat spikelet + fine dark protruding awn (9258, 9262.jpg!)
           for (let sp = 0; sp < 4; sp++) {
             const sf = sp / 3;
-            const sx = mix(nx0, fx1, 0.45 + sf * 0.62);
-            const sy = mix(ny0, fy1, 0.45 + sf * 0.62) + sf * 0.010;
-            const sz = mix(nz0, fz1, 0.45 + sf * 0.62);
+            const sx = mix(nx0, fx1, 0.45 + sf * 0.60);
+            const sy = mix(ny0, fy1, 0.45 + sf * 0.60) + sf * 0.009;
+            const sz = mix(nz0, fz1, 0.45 + sf * 0.60);
             const isAwn = (sp === 3);
-            const r = isAwn ? 0.42 : mix(0.84, 0.96, sf) * mix(1.0, 0.88, mauveTint);
-            const g = isAwn ? 0.34 : mix(0.84, 0.94, sf) * mix(1.0, 0.74, mauveTint);
-            const b = isAwn ? 0.24 : mix(0.68, 0.86, sf) * mix(0.95, 0.92, mauveTint);
+            const r = isAwn ? 0.38 : mix(0.68, 0.88, sf) * mix(1.0, 0.90, mauveTint);
+            const g = isAwn ? 0.32 : mix(0.74, 0.86, sf) * mix(1.0, 0.78, mauveTint);
+            const b = isAwn ? 0.18 : mix(0.42, 0.64, sf) * mix(0.95, 0.92, mauveTint);
             pushPt(sx, sy, sz, fdx * 0.35, 0.90, fdz * 0.35, r, g, b,
-              6, isAwn ? 15 : 14, isAwn ? 0.008 : mix(0.014, 0.010, sf), nFlex, pSeed, 0.32);
+              6, isAwn ? 15 : 14, isAwn ? 0.007 : mix(0.012, 0.008, sf), nFlex, pSeed, 0.32);
           }
         }
       }
@@ -616,88 +602,90 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
     for (let i = 0; i < nBlades; i++) {
       const rf = Math.sqrt((i + rng()) / nBlades);
       const a = i * golden + (rng() - 0.5) * 0.58;
-      const wx = cx + Math.cos(a) * rad * rf * 1.08;
-      const wz = cz + Math.sin(a) * rad * rf * 1.08;
+      const wx = cx + Math.cos(a) * rad * rf * 1.12;
+      const wz = cz + Math.sin(a) * rad * rf * 1.12;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.05 || rng() > ef * 1.25) continue;
+      if (ef <= 0.04 || rng() > ef * 1.25) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const swell = fbm3(wx * 1.3, 0.3, wz * 1.3);
-      const bH = rRange(0.24, 0.48) * mix(0.55, 1.08, ef) * mix(0.85, 1.15, swell);
+      // Soft graduated edge taper (0.14 m at outer margin -> 0.48 m inside!) melts seamlessly into the meadow!
+      const bH = rRange(0.24, 0.48) * mix(0.36, 1.08, ef) * mix(0.84, 1.16, swell);
       emitBasalBlade(wx, gy, wz, rng() * Math.PI * 2, bH, bH * rRange(0.62, 1.18), 0.0145,
         rng() < glaucousRatio, clamp(0.48 + 0.52 * swell, 0.35, 1.0), rng(), rng());
     }
   };
 
   const buildSunlitMarginPatch = (cx: number, cz: number, rad: number) => {
-    // Rich unwalked hill-slope margin weaving ALL 4 Tier 3 tall seed-head species (0.50-1.05 m!)
-    emitRootThatchBed(cx, cz, rad, 5500);
-    emitBasalMeadowSkirt(cx, cz, rad, 16800, 0.35);
+    // Balanced sunlit unwalked margin: 70% emerald basal grass + airy drifts of Timothy, Foxtail, Quaking & Feather Oat!
+    emitRootSheathBed(cx, cz, rad, 3600);
+    emitBasalMeadowSkirt(cx, cz, rad, 17500, 0.36);
     const golden = 2.39996323;
 
-    const nStalks = Math.round(980 * dens);
+    const nStalks = Math.round(540 * dens);
     for (let i = 0; i < nStalks; i++) {
       const rf = Math.sqrt((i + rng()) / nStalks);
       const a = i * golden + (rng() - 0.5) * 0.60;
       const wx = cx + Math.cos(a) * rad * rf * 0.96;
       const wz = cz + Math.sin(a) * rad * rf * 0.96;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.94);
-      if (ef <= 0.12) continue;
+      if (ef <= 0.14) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const swell = fbm3(wx * 1.25 + 2.4, 0.4, wz * 1.25 - 1.9);
       const hScale = mix(0.68, 1.06, ef) * mix(0.88, 1.12, swell);
       const sun = clamp(0.55 + 0.45 * swell, 0.42, 1.0);
 
-      // Organic species drifts across the unwalked hillside margin!
       const speciesNoise = fbm3(wx * 0.95 - 3.1, 0.2, wz * 0.95 + 4.3);
-      if (speciesNoise < 0.34) {
+      if (speciesNoise < 0.38) {
         emitTimothyStalk(wx, gy, wz, hScale, sun);
-      } else if (speciesNoise < 0.52) {
+      } else if (speciesNoise < 0.62) {
         emitMeadowFoxtailStalk(wx, gy, wz, hScale, sun);
-      } else if (speciesNoise < 0.72) {
-        emitQuakingGrassStalk(wx, gy, wz, hScale, sun);
+      } else if (speciesNoise < 0.78) {
+        // Keep Quaking Grass gossamer & airy inside mixed margin!
+        if (rng() < 0.68) emitQuakingGrassStalk(wx, gy, wz, hScale, sun);
+        else emitTimothyStalk(wx, gy, wz, hScale, sun);
       } else {
-        emitFeatherOatStalk(wx, gy, wz, hScale, sun, rng() < 0.55);
+        emitFeatherOatStalk(wx, gy, wz, hScale, sun, rng() < 0.52);
       }
     }
   };
 
   const buildTimothyFoxtailPatch = (cx: number, cz: number, rad: number) => {
-    // Stately stand of upright Timothy bottle-brush spikes & velvety backlit Meadow Foxtail plumes (9255, 9256, 9260, 9261, 9263.jpg!)
-    emitRootThatchBed(cx, cz, rad, 5500);
-    emitBasalMeadowSkirt(cx, cz, rad, 17400, 0.45);
+    // Stately upright Timothy bottle-brush spikes & velvety tapered Meadow Foxtail plumes (9255, 9256, 9260, 9261.jpg!)
+    emitRootSheathBed(cx, cz, rad, 3600);
+    emitBasalMeadowSkirt(cx, cz, rad, 18200, 0.46);
     const golden = 2.39996323;
 
-    const nStalks = Math.round(980 * dens);
+    const nStalks = Math.round(520 * dens);
     for (let i = 0; i < nStalks; i++) {
       const rf = Math.sqrt((i + rng()) / nStalks);
       const a = i * golden + (rng() - 0.5) * 0.60;
       const wx = cx + Math.cos(a) * rad * rf * 0.96;
       const wz = cz + Math.sin(a) * rad * rf * 0.96;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.94);
-      if (ef <= 0.12) continue;
+      if (ef <= 0.14) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const swell = fbm3(wx * 1.2, 0.3, wz * 1.2);
       const hScale = mix(0.68, 1.08, ef) * mix(0.86, 1.12, swell);
       const sun = clamp(0.55 + 0.45 * swell, 0.42, 1.0);
-      if (swell > 0.48) emitTimothyStalk(wx, gy, wz, hScale, sun);
+      if (swell > 0.44) emitTimothyStalk(wx, gy, wz, hScale, sun);
       else emitMeadowFoxtailStalk(wx, gy, wz, hScale, sun);
     }
   };
 
   const buildQuakingGrassPatch = (cx: number, cz: number, rad: number) => {
-    // Shimmering airy cloud of trembling heart-shaped purplish-cream & champagne-parchment Quaking Grass lockets (9257, 9259.jpg!)
-    emitRootThatchBed(cx, cz, rad, 5000);
-    emitBasalMeadowSkirt(cx, cz, rad, 16200, 0.25);
+    // Gossamer airy stand of trembling heart-shaped Quaking Grass lockets above lush green grass (9257, 9259.jpg!)
+    emitRootSheathBed(cx, cz, rad, 3200);
+    emitBasalMeadowSkirt(cx, cz, rad, 19500, 0.25);
     const golden = 2.39996323;
 
-    const nStalks = Math.round(740 * dens);
+    const nStalks = Math.round(330 * dens); // Deliberately airy so every suspended heart locket reads crisply!
     for (let i = 0; i < nStalks; i++) {
       const rf = Math.sqrt((i + rng()) / nStalks);
       const a = i * golden + (rng() - 0.5) * 0.60;
       const wx = cx + Math.cos(a) * rad * rf * 0.96;
       const wz = cz + Math.sin(a) * rad * rf * 0.96;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.94);
-      if (ef <= 0.12) continue;
+      if (ef <= 0.14) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const swell = fbm3(wx * 1.3 - 1.5, 0.4, wz * 1.3 + 2.2);
       emitQuakingGrassStalk(wx, gy, wz, mix(0.68, 1.08, ef) * mix(0.86, 1.12, swell), clamp(0.55 + 0.45 * swell, 0.42, 1.0));
@@ -705,23 +693,23 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
   };
 
   const buildFeatherOatPatch = (cx: number, cz: number, rad: number) => {
-    // Dramatic windswept hill slope of Tall Oat-Grass silver-ivory flags & sweeping silky feather plumes (9258, 9262, 9264.jpg!)
-    emitRootThatchBed(cx, cz, rad, 5500);
-    emitBasalMeadowSkirt(cx, cz, rad, 16800, 0.28);
+    // Windswept hill slope of Tall Oat-Grass olive-cream flags & continuous 24-seg silky golden-silver feather plumes (9258, 9262, 9264.jpg!)
+    emitRootSheathBed(cx, cz, rad, 3600);
+    emitBasalMeadowSkirt(cx, cz, rad, 17800, 0.28);
     const golden = 2.39996323;
 
-    const nStalks = Math.round(920 * dens);
+    const nStalks = Math.round(480 * dens);
     for (let i = 0; i < nStalks; i++) {
       const rf = Math.sqrt((i + rng()) / nStalks);
       const a = i * golden + (rng() - 0.5) * 0.60;
       const wx = cx + Math.cos(a) * rad * rf * 0.96;
       const wz = cz + Math.sin(a) * rad * rf * 0.96;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.94);
-      if (ef <= 0.12) continue;
+      if (ef <= 0.14) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const swell = fbm3(wx * 1.2 + 3.2, 0.3, wz * 1.2 - 2.6);
       emitFeatherOatStalk(wx, gy, wz, mix(0.68, 1.08, ef) * mix(0.86, 1.14, swell),
-        clamp(0.55 + 0.45 * swell, 0.42, 1.0), rng() < 0.56);
+        clamp(0.55 + 0.45 * swell, 0.42, 1.0), rng() < 0.55);
     }
   };
 
@@ -766,7 +754,7 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Hillside Sky, Sunlit Slope Ground & Pure 3D ASCII Tier 3 Tall Seed-Heads!
+// Shaders — Pixel-ASCII Hillside Sky (Seamless Horizon!), Ground & Pure 3D ASCII Tier 3 v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -867,20 +855,21 @@ void main() {
   vec2 ndc = vUv * 2.0 - 1.0;
   vec3 rd = normalize(uCamFwd + uCamRight * (ndc.x * uAspect * uTanHalf) + uCamUp * (ndc.y * uTanHalf));
   float up = clamp(rd.y, 0.0, 1.0);
-  vec3 sky = mix(uHorizonCol, uZenithCol, pow(up, 0.52));
+  vec3 sky = mix(uHorizonCol, uZenithCol, pow(up, 0.48));
 
-  if (rd.y > 0.03) {
+  if (rd.y > 0.02) {
     vec2 cp = rd.xz / (rd.y + 0.18) * 0.85 + vec2(uTime * 0.012, uTime * 0.004);
     float c = noise2(cp) * 0.62 + noise2(cp * 2.3 + vec2(4.1, 7.3)) * 0.38;
-    float cov = smoothstep(mix(0.56, 0.32, uStorm), 0.82, c) * smoothstep(0.03, 0.22, rd.y);
+    float cov = smoothstep(mix(0.56, 0.32, uStorm), 0.82, c) * smoothstep(0.02, 0.20, rd.y);
     vec3 cloudCol = mix(vec3(0.96, 0.97, 1.00), vec3(0.32, 0.36, 0.44), uStorm * 0.8) * (0.25 + 0.75 * max(uSunDir.y + 0.25, 0.15));
     sky = mix(sky, cloudCol, cov * 0.72);
   }
 
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
   sky += uSunCol * (pow(sunDot, 20.0) * 0.34 + pow(sunDot, 240.0) * 1.5) * (1.0 - uStorm * 0.7);
+  // Seamless horizon transition below rd.y = 0 (eliminates the grey horizontal bar!)
   if (rd.y < 0.0) {
-    sky = mix(uHorizonCol * 0.75, vec3(0.06, 0.10, 0.03), clamp(-rd.y * 4.0, 0.0, 1.0));
+    sky = mix(uHorizonCol, vec3(0.08, 0.14, 0.05), clamp(-rd.y * 5.0, 0.0, 1.0));
   }
 
   sky = sky / (sky + vec3(0.85));
@@ -939,37 +928,37 @@ float noise2(vec2 p) {
 
 void main() {
   float r = length(vWorldPos.xz);
-  if (r > 28.0) discard;
+  if (r > 29.0) discard;
 
   float n1 = noise2(vWorldPos.xz * 0.50);
   float n2 = noise2(vWorldPos.xz * 2.6);
   float grit = noise2(vWorldPos.xz * 20.0);
 
-  vec3 hillTurf = mix(vec3(0.055, 0.21, 0.036), vec3(0.165, 0.35, 0.055), n1 * 0.6 + grit * 0.4);
-  vec3 earthPocket = mix(vec3(0.042, 0.036, 0.020), vec3(0.095, 0.078, 0.038), n2 * 0.55 + grit * 0.45);
-  vec3 col = mix(hillTurf, earthPocket, smoothstep(0.48, 0.82, n2) * 0.24);
+  vec3 hillTurf = mix(vec3(0.058, 0.22, 0.038), vec3(0.168, 0.36, 0.056), n1 * 0.6 + grit * 0.4);
+  vec3 earthPocket = mix(vec3(0.048, 0.044, 0.022), vec3(0.10, 0.088, 0.042), n2 * 0.55 + grit * 0.45);
+  vec3 col = mix(hillTurf, earthPocket, smoothstep(0.50, 0.84, n2) * 0.22);
 
   float hay = smoothstep(0.54, 0.74, uSeason) * (1.0 - smoothstep(0.86, 0.96, uSeason));
   float win = clamp(smoothstep(0.82, 0.94, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  col = mix(col, mix(vec3(0.22, 0.18, 0.055), vec3(0.38, 0.30, 0.08), n2), hay * 0.64);
-  col = mix(col, vec3(0.14, 0.13, 0.08), win * 0.55);
+  col = mix(col, mix(vec3(0.22, 0.19, 0.055), vec3(0.38, 0.30, 0.08), n2), hay * 0.62);
+  col = mix(col, vec3(0.15, 0.14, 0.08), win * 0.54);
 
   col = mix(col, vec3(0.86, 0.91, 0.98), uSnow * smoothstep(0.24, 0.82, n1 * 0.5 + 0.45) * 0.85);
   col *= mix(1.0, 0.72, uWet * 0.55);
 
   vec3 L = normalize(uSunDir);
   vec3 lit = col * (uSkyCol * 0.42 + uSunCol * max(L.y, 0.0) * 0.94);
-  float edgeFade = smoothstep(16.0, 27.5, r);
+  float edgeFade = smoothstep(15.0, 28.5, r);
   lit = mix(lit, uHorizonCol, edgeFade);
 
-  lit = lit / (lit + vec3(0.82));
+  lit = lit / (lit + vec3(0.85));
   vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.78, 0.22 + grit * 0.30, uAtlas, uGlyphCount);
   outColor = vec4(srgb, 1.0 - edgeFade);
 }
 `;
 
-// --- 100% Pure 3D ASCII Tier 3: Tall Seed-Heads Shader (Sweeping Plume Arcs + Quaking-Grass Quiver + Backlit Halos!) ---
+// --- 100% Pure 3D ASCII Tier 3: Tall Seed-Heads Shader v2 (Unified Growth + Attached Plumes + Quaking Quiver!) ---
 const PURE_TALL_SEED_VS = `#version 300 es
 precision highp float;
 
@@ -1013,9 +1002,9 @@ void main() {
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  // --- 1. AUTHENTIC TIER 3 TALL SEED-HEAD ANNUAL LIFECYCLE ---
+  // --- 1. UNIFIED TIER 3 TALL SEED-HEAD SEASONAL GROWTH & LIFECYCLE ---
   if (kind > 0.5) {
-    if (uBareMode > 0.5 && kind > 2.5) {
+    if (uBareMode > 0.5 && kind > 1.5) {
       vDiscard = 1.0;
     }
 
@@ -1024,47 +1013,49 @@ void main() {
     float aut = smoothstep(0.70 + pSeed * 0.06, 0.85 + pSeed * 0.06, uSeason);
     float win = clamp(smoothstep(0.84, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
-    if (kind > 2.5) {
-      // Seed-heads & plumes (kind=3 Timothy, kind=4 Foxtail, kind=5 Quaking Grass, kind=6 Feather Oat-Grass):
-      // Foxtail emerges earliest (0.14), Quaking/Oat/Timothy peak June -> Late Summer -> golden parchment autumn!
+    // CRITICAL FIX: Apply the EXACT SAME seasonal height curve to stalks, panicle threads AND seed-heads
+    // so plumes NEVER detach or float in mid-air during Spring or Winter!
+    float springGrow = mix(0.62, 1.0, smoothstep(0.04, 0.24, uSeason));
+    float winterMat  = 1.0 - win * 0.20;
+    pos.y *= springGrow * winterMat;
+
+    if (kind > 1.5) {
+      // Panicle threads (kind=2) AND seed-heads/plumes (kind=3..6) share synchronized emergence!
       float isFoxtail = (kind > 3.5 && kind < 4.5) ? 1.0 : 0.0;
-      float startEmerge = mix(0.22, 0.13, isFoxtail);
-      float emerge = smoothstep(startEmerge + pSeed * 0.05, startEmerge + 0.11 + pSeed * 0.05, uSeason);
+      float startEmerge = mix(0.22, 0.14, isFoxtail);
+      float emerge = smoothstep(startEmerge + pSeed * 0.05, startEmerge + 0.10 + pSeed * 0.05, uSeason);
       float winterPersist = 1.0 - smoothstep(0.86 + pSeed * 0.05, 0.96 + pSeed * 0.03, uSeason) * 0.52;
       sizeScale = emerge * winterPersist;
 
-      if (kind < 3.5) {
-        // Timothy Grass: fresh sage-green -> glowing honey-wheat gold (9260.jpg) -> pale weathered straw
-        albedo = mix(albedo, vec3(0.84, 0.68, 0.28), hay * 0.85);
-        albedo = mix(albedo, vec3(0.54, 0.46, 0.28), win * 0.72);
+      if (kind < 2.5) {
+        // kind=2: Hair-fine panicle branches (now cleanly hidden in early Spring before panicles open!)
+        albedo = mix(albedo, vec3(0.58, 0.46, 0.24), hay * 0.65);
+        albedo = mix(albedo, vec3(0.38, 0.32, 0.20), win * 0.68);
+      } else if (kind < 3.5) {
+        // kind=3: Timothy Grass cylindrical spikes (pistachio-sage -> glowing honey-wheat gold!)
+        albedo = mix(albedo, vec3(0.84, 0.68, 0.26), hay * 0.86);
+        albedo = mix(albedo, vec3(0.52, 0.44, 0.26), win * 0.72);
       } else if (kind < 4.5) {
-        // Meadow Foxtail: fresh cream/cinnamon anthers -> golden-buff -> bleached silver-tan winter plumes
-        albedo = mix(albedo, vec3(0.76, 0.56, 0.24), hay * 0.65);
-        albedo = mix(albedo, vec3(0.52, 0.44, 0.30), win * 0.72);
+        // kind=4: Meadow Foxtail velvety plumes (cream/cinnamon -> golden-buff -> silver-tan winter)
+        albedo = mix(albedo, vec3(0.76, 0.56, 0.22), hay * 0.65);
+        albedo = mix(albedo, vec3(0.50, 0.42, 0.28), win * 0.72);
       } else if (kind < 5.5) {
-        // Quaking Grass: purplish-cream lockets ripen into luminous golden champagne-parchment pendants (9259.jpg!)
-        albedo = mix(albedo, vec3(0.94, 0.76, 0.46), hay * 0.82);
-        albedo = mix(albedo, vec3(0.56, 0.46, 0.32), win * 0.68);
+        // kind=5: Quaking Grass heart lockets (muted claret-olive -> warm translucent parchment gold!)
+        albedo = mix(albedo, vec3(0.92, 0.74, 0.42), hay * 0.84);
+        albedo = mix(albedo, vec3(0.54, 0.44, 0.28), win * 0.68);
       } else {
-        // Feather Oat-Grass: silver-ivory flags & silky golden-silver feather plumes gleam warm champagne in Late Summer!
-        albedo = mix(albedo, vec3(0.96, 0.84, 0.52), hay * 0.65);
-        albedo = mix(albedo, vec3(0.66, 0.58, 0.42), win * 0.65);
+        // kind=6: Feather Oat-Grass flags & silky curving golden-silver feather plumes!
+        albedo = mix(albedo, vec3(0.94, 0.80, 0.44), hay * 0.68);
+        albedo = mix(albedo, vec3(0.62, 0.54, 0.38), win * 0.65);
       }
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else {
-      // Tall curved stalks, panicle threads & basal meadow skirt (kind=1, 2)
-      float springGrow = mix(0.60, 1.0, smoothstep(0.05, 0.24, uSeason));
-      float winterMat  = 1.0 - win * 0.22;
-      pos.y *= springGrow * winterMat;
-      if (kind < 1.5) {
-        albedo = mix(albedo, vec3(0.14, 0.48, 0.05), spr * 0.22);
-        vec3 goldenStalk = mix(vec3(0.54, 0.46, 0.12), vec3(0.64, 0.50, 0.16), variant);
-        albedo = mix(albedo, goldenStalk, hay * 0.68 * (0.40 + 0.60 * flex));
-        albedo = mix(albedo, vec3(0.46, 0.34, 0.12), aut * 0.66);
-        albedo = mix(albedo, vec3(0.32, 0.26, 0.14), win * 0.72);
-      } else {
-        albedo = mix(albedo, vec3(0.64, 0.48, 0.26), hay * 0.65);
-      }
+      // kind=1: Tall curved stalks & basal meadow skirt
+      albedo = mix(albedo, vec3(0.14, 0.48, 0.05), spr * 0.22);
+      vec3 goldenStalk = mix(vec3(0.52, 0.46, 0.11), vec3(0.62, 0.50, 0.15), variant);
+      albedo = mix(albedo, goldenStalk, hay * 0.66 * (0.40 + 0.60 * flex));
+      albedo = mix(albedo, vec3(0.44, 0.34, 0.11), aut * 0.66);
+      albedo = mix(albedo, vec3(0.30, 0.26, 0.14), win * 0.70);
     }
   }
 
@@ -1077,7 +1068,7 @@ void main() {
     float gustEnv     = 0.20 + 0.80 * (0.5 + 0.5 * (primaryWave * 0.68 + crossGust * 0.32));
     rippleCrest = clamp(0.5 + 0.5 * primaryWave, 0.0, 1.0) * flex;
 
-    float bend = (0.028 + uWind * 0.26) * flex * gustEnv;
+    float bend = (0.028 + uWind * 0.25) * flex * gustEnv;
     pos.x += bend;
     pos.z += bend * 0.36;
     pos.y -= min(pos.y * 0.30, bend * bend * 0.68);
@@ -1085,14 +1076,14 @@ void main() {
     // Signature Briza (Quaking Grass) rapid micro-quiver on every individual hanging heart locket!
     if (kind > 4.5 && kind < 5.5) {
       float qFreq = 8.5 + uWind * 9.0;
-      float qAmp = (0.004 + uWind * 0.011);
+      float qAmp = (0.0035 + uWind * 0.010);
       pos.x += sin(uTime * qFreq + pSeed * 41.0) * qAmp;
       pos.z += cos(uTime * (qFreq * 1.17) + pSeed * 29.0) * qAmp;
-      pos.y += sin(uTime * (qFreq * 1.45) + pSeed * 19.0) * (qAmp * 0.45);
+      pos.y += sin(uTime * (qFreq * 1.45) + pSeed * 19.0) * (qAmp * 0.42);
     }
   }
 
-  albedo *= mix(1.0, (kind < 0.5 ? 0.65 : 0.82), uWet * 0.55);
+  albedo *= mix(1.0, (kind < 0.5 ? 0.68 : 0.82), uWet * 0.55);
   vec3 N = normalize(aNormal);
   float snowCoat = uSnow * smoothstep(0.34, 0.78, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.84);
@@ -1106,19 +1097,18 @@ void main() {
   float isStalk = (kind > 0.5 && kind < 2.5) ? 1.0 : 0.0;
   float isPlume = (kind > 2.5) ? 1.0 : 0.0;
 
-  // Foxtail & Feather plumes catch intense luminous silver-gold backlit halos like 9261.jpg & 9264.jpg!
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.2);
   float rimHalo   = pow(1.0 - abs(dot(N, V)), 1.9) * max(L.y + 0.26, 0.0);
-  float haloBoost = (kind > 3.5) ? 1.30 : 1.0;
-  float sss = (isStalk * 0.95 + isPlume * haloBoost) * (backLight * (0.28 + 0.38 * flex) + rimHalo * (0.16 + 0.24 * rippleCrest)) * max(L.y + 0.26, 0.0);
+  float haloBoost = (kind > 3.5 && kind < 4.5 || kind > 5.5) ? 1.25 : 0.95;
+  float sss = (isStalk * 0.95 + isPlume * haloBoost) * (backLight * (0.28 + 0.36 * flex) + rimHalo * (0.14 + 0.22 * rippleCrest)) * max(L.y + 0.26, 0.0);
 
-  vec3 stalkHemi = mix(vec3(0.008, 0.026, 0.006), uSkyCol * 0.36 + vec3(0.04, 0.09, 0.02), N.y * 0.5 + 0.5) * 0.40;
-  vec3 plumeHemi = mix(vec3(0.16, 0.14, 0.10), uSkyCol * 0.48 + vec3(0.22, 0.20, 0.14), N.y * 0.5 + 0.5) * 0.62;
-  vec3 soilHemi  = mix(vec3(0.03, 0.028, 0.018), uSkyCol * 0.32 + vec3(0.04, 0.038, 0.022), N.y * 0.5 + 0.5) * 0.42;
+  vec3 stalkHemi = mix(vec3(0.010, 0.028, 0.008), uSkyCol * 0.36 + vec3(0.04, 0.09, 0.02), N.y * 0.5 + 0.5) * 0.40;
+  vec3 plumeHemi = mix(vec3(0.15, 0.14, 0.09), uSkyCol * 0.46 + vec3(0.20, 0.18, 0.12), N.y * 0.5 + 0.5) * 0.58;
+  vec3 soilHemi  = mix(vec3(0.04, 0.05, 0.02), uSkyCol * 0.32 + vec3(0.05, 0.06, 0.025), N.y * 0.5 + 0.5) * 0.44;
   vec3 hemi = mix(mix(stalkHemi, plumeHemi, isPlume), soilHemi, (kind < 0.5) ? 0.85 : 0.0);
-  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.78 + wrapNdl * 0.28, isStalk + isPlume);
-  vec3 sssTint = mix(vec3(0.42, 0.74, 0.12), vec3(0.96, 0.86, 0.54), isPlume);
-  vec3 lit = albedo * (hemi + direct) + (albedo * 0.72 + vec3(0.12, 0.14, 0.06) * isPlume) * sssTint * sss * uSunCol;
+  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.78 + wrapNdl * 0.26, isStalk + isPlume);
+  vec3 sssTint = mix(vec3(0.42, 0.74, 0.12), vec3(0.94, 0.82, 0.46), isPlume);
+  vec3 lit = albedo * (hemi + direct) + (albedo * 0.72 + vec3(0.10, 0.12, 0.04) * isPlume) * sssTint * sss * uSunCol;
 
   lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -1128,7 +1118,8 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.18);
-  float maxPx = (kind < 0.5) ? 7.0 : ((kind > 1.5 && kind < 2.5) ? 8.0 : ((kind > 2.5) ? 15.0 : 12.0));
+  float isLocket = (kind > 4.5 && kind < 5.5) ? 1.0 : 0.0;
+  float maxPx = (kind < 0.5) ? 6.5 : ((kind > 1.5 && kind < 2.5) ? 5.0 : ((isLocket > 0.5) ? 11.0 : ((kind > 2.5) ? 13.5 : 12.0)));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1167,27 +1158,27 @@ void main() {
 
     if (vKind < 0.5) {
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.38) discard;
-      float bgMult = mix(0.58, 0.86, vSatin);
-      float fgMult = mix(1.14, 1.08, vSatin);
+      if (dot(c, c) > 0.36) discard;
+      float bgMult = mix(0.62, 0.88, vSatin);
+      float fgMult = mix(1.12, 1.08, vSatin);
       outColor = vec4(mix(vColor * bgMult, min(vColor * fgMult + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind < 2.5) {
-      // Razor-slender continuous tall grass blades, curved stalks & hair-fine panicle threads!
+      // Razor-slender continuous tall grass blades, unbroken stalks & gossamer panicle threads
       vec2 c = gl_PointCoord - 0.5;
-      if (abs(c.x) > 0.085 && ink < 0.36) discard;
+      if (abs(c.x) > 0.09 && ink < 0.34) discard;
       vec3 col = mix(vColor * 0.80, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.30, 0.74, ink));
       outColor = vec4(col, 1.0);
     } else if (vKind > 4.5 && vKind < 5.5) {
-      // Quaking Grass puffed papery heart lockets (opaque rounded shield with striated glyph sheen!)
+      // Quaking Grass dainty heart lockets
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.30 && ink < 0.28) discard;
+      if (dot(c, c) > 0.28 && ink < 0.30) discard;
       vec3 bgLk = vColor * 0.84;
-      vec3 fgLk = min(vColor * 1.16 + vec3(0.02), vec3(1.0));
+      vec3 fgLk = min(vColor * 1.15 + vec3(0.02), vec3(1.0));
       outColor = vec4(mix(bgLk, fgLk, smoothstep(0.24, 0.70, ink)), 1.0);
     } else {
-      // Crisp fuzzy Timothy spikes, velvety Meadow Foxtail plumes & feathery Oat-Grass awns/plumes
+      // Crisp Timothy bottle-brushes, velvety Meadow Foxtail plumes & silky continuous Feather Oat plumes
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.18 && ink < 0.34) discard;
+      if (dot(c, c) > 0.20 && ink < 0.32) discard;
       vec3 bgPl = vColor * 0.82;
       vec3 fgPl = min(vColor * 1.16 + vec3(0.02), vec3(1.0));
       outColor = vec4(mix(bgPl, fgPl, smoothstep(0.26, 0.72, ink)), 1.0);
@@ -1424,7 +1415,7 @@ export class TallSeedHeadsLab {
   public state: TallSeedLabState = {
     seed: 20261212,
     view: 'margin',
-    seasonPhase: 0.40, // Peak June Margin: Timothy cat's-tails, cinnamon/cream Foxtail, trembling Quaking lockets & silky Feather Oat plumes!
+    seasonPhase: 0.40,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1584,13 +1575,11 @@ export class TallSeedHeadsLab {
       this.orbitPitch = 0.22;
       this.orbitDist = r * 1.82;
     } else if (preset === 'plumes') {
-      // Macro close-up right at seed-head height (0.66-0.76 m) showing Timothy, Foxtail, Quaking lockets & Oat plumes!
       this.orbitTarget = [...this.cloud.plumeTarget];
       this.orbitYaw = 0.28;
       this.orbitPitch = 0.12;
       this.orbitDist = 1.05;
     } else if (preset === 'wind') {
-      // Sweeping low-angle sunlit hillside view across the nodding plumes (9261, 9264.jpg!)
       this.orbitTarget = [cx, cy + 0.08, cz];
       this.orbitYaw = 0.94;
       this.orbitPitch = 0.08;
@@ -1689,7 +1678,7 @@ export class TallSeedHeadsLab {
     let sunCol: [number, number, number] = [1.60, 1.54, 1.36];
     let skyCol: [number, number, number] = [0.44, 0.70, 1.08];
     let zenithCol: [number, number, number] = [0.15, 0.44, 0.90];
-    let horizonCol: [number, number, number] = [0.68, 0.83, 0.96];
+    let horizonCol: [number, number, number] = [0.66, 0.82, 0.96];
 
     if (this.state.timePreset === 'dawn') {
       sunDir = [0.85, 0.24, -0.46];

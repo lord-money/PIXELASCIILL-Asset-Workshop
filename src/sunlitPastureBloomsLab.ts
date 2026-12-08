@@ -1,29 +1,31 @@
-// PIXELASCIILL Asset Workshop — 4. Wildflowers, Forbs & Broadleaf Meadow Herbs — 1. Sunlit Pasture Blooms
+// PIXELASCIILL Asset Workshop — 4. Wildflowers, Forbs & Broadleaf Meadow Herbs — 1. Sunlit Pasture Blooms (v2 Ultra-Hyper-Realistic)
 // Oxeye Daisy (Leucanthemum vulgare), Meadow Buttercup (Ranunculus acris), Dandelion (Taraxacum officinale —
 // golden blooms + fragile white puffball clocks), Yarrow (Achillea millefolium) & Red/White Clover (Trifolium)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Wildflower Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on stems/rosettes/leaves/petals/discs/clocks/corymbs:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), seamless olive-green basal leaf rosettes & fine emerald pasture grass,
-//     unbroken 16-to-22 segment curved stems (macro-proof continuity!), unified seasonal height scaling
-//     (ZERO floating detached blooms!), and explicitly sculpted species-accurate flower architectures!
-//   - Five Iconic Sunlit Pasture Wildflower Species (matching reference photos 9322-9331.jpg):
-//       * Oxeye Daisy (Leucanthemum vulgare): Slender upright stems (0.34–0.66 m) topped with domed
-//         golden-saffron disc centers ringed by 18–22 distinct radiating pure-white ray petals (9322, 9323.jpg).
-//       * Meadow Buttercup (Ranunculus acris): Forked branching stems (0.30–0.62 m) bearing concave 5-petal
-//         varnished glossy lemon-butter yellow cups with enamel-like specular sheen & lime-gold centers (9324, 9325.jpg).
-//       * Dandelion (Taraxacum officinale): Low toothed leaf rosettes sending up smooth stalks (0.14–0.34 m)
-//         in two vivid stages — radiant golden-saffron sunburst blooms AND fragile translucent spherical white
-//         puffball seedheads ("clocks") with dark central seed cores & wind-borne parachute seeds (9326.jpg).
-//       * Yarrow (Achillea millefolium): Stiff stems (0.36–0.64 m) clothed in feathery fern-like emerald leaves
-//         crowned by flat-topped compound corymb plates of tiny 5-petal pale-cream/white florets (9327.jpg).
-//       * Red & White Clover (Trifolium pratense & T. repens): Trifoliate V-chevron emerald collar leaves
-//         cradling rosy-magenta Red Clover globes & creamy-white White Clover heads (9328, 9329, 9330.jpg).
-//   - 4 Distinct Ecological Wildflower Pasture Forms (+ Cleanly Spaced All 4 Blooms Showcase):
-//       1. Wildflower Meadow (Default): Sunlit rolling tapestry weaving all 5 pasture wildflowers (9331.jpg).
-//       2. Oxeye & Yarrow: Tall sunlit white-and-gold Oxeye Daisies paired with flat cream Yarrow plates.
-//       3. Buttercup & Dandelion: Glossy yellow Buttercup cups with Dandelion sunbursts & white puffball clocks.
-//       4. Clover Meadow: Plush rosy-magenta Red Clover & ivory White Clover blooms over V-chevron trifoliate mats.
+//     ('@#WM%&H|*+~:INv^'), unbroken 13-segment lush emerald pasture grass & 20-segment wildflower stems,
+//     organic fBm wildflower drifts with genuine 3-layer vertical height stratification (ZERO flat mowed
+//     hedge-cake tabletop!), unified seasonal growth, and crisp species-distinct sculpted flower heads!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9322-9331.jpg):
+//       1. True Multi-Tier Vertical Stratification & Organic Ecological Drifts (fixing flat tabletop
+//          cutoff at 00:10-00:26 & 01:04!): tall emergent Oxeye Daisies (0.38-0.76 m), Yarrow plates
+//          (0.42-0.72 m) & airy forked Meadow Buttercups (0.34-0.68 m) rise gracefully above mid-tier
+//          Red Clover (0.22-0.42 m) & Dandelion Clocks (0.22-0.38 m) and low hugging Golden Dandelions
+//          (0.12-0.26 m) & White Clover (0.12-0.24 m), grouped in fBm species drifts with soft stray outliers!
+//       2. Unbroken 13-Segment Lush Grass & 20-Segment Visible Stems (fixing dotted foreground grass
+//          & faint stems at 00:06 & 00:12!): tightened segment spacing so blades & stems read continuously
+//          from roots to calyx even in close-up macro!
+//       3. Silky 5-Segment Oxeye Daisy Ray Petals & Natural 15°-38° Sunlit Head Tilts: replaced 3-point
+//          notched rays with smooth 5-segment crisp white rays around a plumper 18-point golden-saffron dome (9322, 9323.jpg!).
+//       4. Unmistakable 5-Petal Glossy Buttercup Cups vs. Low Saffron Dandelions & Translucent 56-Point
+//          Puffball Clocks: Buttercups rise taller on delicate forked stalks with crisp separated 5-petal
+//          enamel-gloss saucers (9324, 9325.jpg); Dandelions stay low with rich warm saffron sunbursts &
+//          delicate gossamer white spherical clocks over dark brown achene cores (9326.jpg!).
+//       5. Dense Lacy 9-Pad Yarrow Umbrella Plates & Rich Magenta-Rose Red Clover + Pure Ivory White Clover:
+//          upgraded Yarrow corymbs to 9 tightly packed flat sub-umbelets (90 florets/plate) mellowing to warm
+//          russet-umber in Autumn (9327.jpg), and deepened Red Clover to vibrant magenta-orchid contrasting
+//          sharply against pure ivory White Clover over crisp 3-leaflet V-chevron collars (9328-9330.jpg!).
 
 export type SunlitBloomView = 'all' | 'meadow' | 'daisy' | 'buttercup' | 'clover';
 export type SunlitBloomWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -51,13 +53,13 @@ export interface SunlitBloomLabState {
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = olive-emerald basal leaf rosettes (toothed dandelion, lobed buttercup, trifoliate clover)
-//                          1 = fine emerald pasture grass blades, unbroken 16-22 seg stems, yarrow fern-leaves & green calyxes
-//                          2 = Oxeye Daisy pure-white ray petals (variant >= 0.45) & domed golden-saffron disc center (< 0.45)
-//                          3 = Meadow Buttercup glossy varnished yellow 5-petal cups (variant >= 0.35) & lime-gold stamens (< 0.35)
-//                          4 = Dandelion golden sunburst blooms (variant < 0.50) & fragile white puffball seedhead clocks (>= 0.50)
-//                          5 = Yarrow flat-topped compound pale-cream/white corymb clusters
-//                          6 = Red Clover rosy-magenta (>= 0.50) & White Clover ivory-cream (< 0.50) ovoid pom-pom heads
+//                          0 = broadleaf basal rosettes & 3-leaflet V-chevron clover collar leaves
+//                          1 = unbroken 13-seg pasture grass blades, 20-seg stems, yarrow fern-leaves & green calyxes
+//                          2 = Oxeye Daisy silky 5-seg white ray petals (variant >= 0.45) & domed saffron disc (< 0.45)
+//                          3 = Meadow Buttercup glossy 5-petal yellow saucer cups (variant >= 0.35) & lime-gold center (< 0.35)
+//                          4 = Dandelion rich saffron sunbursts (variant < 0.50) & gossamer white puffball clocks (>= 0.50)
+//                          5 = Yarrow dense flat-topped 9-pad pale-cream corymb umbrella plates
+//                          6 = Red Clover deep magenta-rose (>= 0.50) & White Clover pure ivory (< 0.50) ovoid pom-pom heads
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const SUNLIT_BLOOMS_STRIDE = 15;
@@ -133,8 +135,8 @@ export function generateSunlitPastureBlooms(seed: number, view: SunlitBloomView)
   const buf: number[] = [];
   let bloomCount = 0;
 
-  // Plush detailed blooms solo (~150k-180k pts), buttery mobile 60 FPS in All 4 Blooms (~185k pts)
-  const dens = view === 'all' ? 0.29 : 1.0;
+  // Plush detailed blooms solo (~135k-160k pts), buttery mobile 60 FPS in All 4 Blooms (~165k pts)
+  const dens = view === 'all' ? 0.27 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -146,24 +148,23 @@ export function generateSunlitPastureBlooms(seed: number, view: SunlitBloomView)
     buf.push(x, y, z, nx, ny, nz, r, g, b, kind, glyphId, size, flex, phenoSeed, variant);
   };
 
-  // Multi-lobed organic meadow drift perimeter (ZERO circular doormat edges!)
+  // Multi-lobed organic windswept meadow drift perimeter with long gradual feathering (ZERO trimmed cushion edge!)
   const patchEdgeFactor = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const dx = wx - cx, dz = wz - cz;
     const dist = Math.hypot(dx, dz);
     const ang = Math.atan2(dz, dx);
-    const harmonic = 0.18 * Math.sin(ang * 2.0 + cx * 0.7) + 0.13 * Math.cos(ang * 3.0 - cz * 0.8);
-    const nEdge = (fbm3(wx * 1.05 + 3.1, 0.2, wz * 1.05 - 2.7) - 0.5) * 0.42 + harmonic;
+    const harmonic = 0.22 * Math.sin(ang * 2.0 + cx * 0.7) + 0.16 * Math.cos(ang * 3.0 - cz * 0.8);
+    const nEdge = (fbm3(wx * 0.95 + 3.1, 0.2, wz * 0.95 - 2.7) - 0.5) * 0.50 + harmonic;
     const normD = dist / Math.max(0.40, rad * (1.0 + nEdge));
-    return clamp(1.0 - Math.max(0, (normD - 0.40) / 0.64), 0, 1);
+    return clamp(1.0 - Math.max(0, (normD - 0.30) / 0.76), 0, 1);
   };
 
   const microY = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-    const h = Math.max(0, fbm3(wx * 1.15 + 2.1, 0.3, wz * 1.15 - 1.7) - 0.34) * 0.020;
+    const h = Math.max(0, fbm3(wx * 1.15 + 2.1, 0.3, wz * 1.15 - 1.7) - 0.32) * 0.024;
     return h * ef;
   };
 
-  // Helper: build an orthonormal tangent basis tilted toward (tiltX, tiltZ) for naturally angled flower faces!
   const makeTiltBasis = (tiltX: number, tiltZ: number) => {
     const [uy_x, uy_y, uy_z] = normalize3(tiltX, 1.0, tiltZ);
     const [ux_x, ux_y, ux_z] = normalize3(uy_y, -uy_x, 0.0);
@@ -174,241 +175,242 @@ export function generateSunlitPastureBlooms(seed: number, view: SunlitBloomView)
   };
 
   // ===========================================================================
-  // 1. LUSH EMERALD PASTURE GRASS MATRIX & BROADLEAF BASAL ROSETTES
+  // 1. UNBROKEN 13-SEGMENT LUSH EMERALD PASTURE GRASS MATRIX & BROADLEAF ROSETTES
   // ===========================================================================
   const emitPastureGrassMatrix = (cx: number, cz: number, rad: number, bladeBudget: number) => {
     const nBlades = Math.round(bladeBudget * dens);
     const golden = 2.39996323;
     for (let i = 0; i < nBlades; i++) {
       const rf = Math.sqrt((i + rng()) / nBlades);
-      const a = i * golden + (rng() - 0.5) * 0.58;
-      const wx = cx + Math.cos(a) * rad * rf * 1.10;
-      const wz = cz + Math.sin(a) * rad * rf * 1.10;
+      const a = i * golden + (rng() - 0.5) * 0.62;
+      // Feathered outlier wisps reach softly to rad * 1.24 so perimeter melts organically into the meadow!
+      const wx = cx + Math.cos(a) * rad * rf * 1.22;
+      const wz = cz + Math.sin(a) * rad * rf * 1.22;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.04 || rng() > ef * 1.25) continue;
+      if (ef <= 0.02 || rng() > ef * 1.30) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      const swell = fbm3(wx * 1.4, 0.3, wz * 1.4);
+      const swell = fbm3(wx * 1.35, 0.3, wz * 1.35);
       const az = rng() * Math.PI * 2;
-      const dirX = Math.cos(az) * 0.65 + 0.34;
-      const dirZ = Math.sin(az) * 0.65 + 0.12;
+      const dirX = Math.cos(az) * 0.64 + 0.36;
+      const dirZ = Math.sin(az) * 0.64 + 0.12;
       const dl = Math.hypot(dirX, dirZ) || 1;
       const lx = dirX / dl, lz = dirZ / dl;
-      const bH = rRange(0.16, 0.36) * mix(0.42, 1.05, ef) * mix(0.84, 1.14, swell);
-      const arch = bH * rRange(0.55, 1.15);
+      // Rich varied meadow grass heights (0.12 m feathered edge -> 0.44 m inner sunlit swells!)
+      const bH = rRange(0.16, 0.42) * mix(0.32, 1.08, Math.pow(ef, 0.72)) * mix(0.82, 1.18, swell);
+      const arch = bH * rRange(0.55, 1.22);
       const hue = rng();
       const pSeed = rng();
-      const segs = 9;
+      const segs = 13; // Continuous unbroken ribbons even in foreground macro!
 
       for (let k = 0; k < segs; k++) {
-        const t = (k + 0.14) / segs;
+        const t = (k + 0.10) / segs;
         const px = wx + lx * (Math.pow(t, 1.50) * arch);
         const py = gy + 0.002 + Math.sin(t * Math.PI * 0.63) * bH;
         const pz = wz + lz * (Math.pow(t, 1.50) * arch);
         const [nx, ny, nz] = normalize3(lx * (0.20 + 0.30 * t), mix(0.76, 0.98, t), lz * (0.20 + 0.30 * t));
-        const sh = clamp(mix(0.22, 1.16, Math.pow(t, 0.76)) * mix(0.75, 1.08, swell), 0.10, 1.22);
+        // Deep lush shaded base -> sunlit vibrant emerald-chartreuse tips
+        const sh = clamp(mix(0.24, 1.18, Math.pow(t, 0.74)) * mix(0.76, 1.08, swell), 0.12, 1.24);
         pushPt(px, py, pz, nx, ny, nz,
-          mix(0.018, 0.175, t) * (0.86 + hue * 0.24) * sh,
-          mix(0.078, 0.445, t) * (0.88 + hue * 0.22) * sh,
-          mix(0.012, 0.045, t) * (0.86 + hue * 0.24) * sh,
+          mix(0.016, 0.185, t) * (0.86 + hue * 0.24) * sh,
+          mix(0.072, 0.465, t) * (0.88 + hue * 0.22) * sh,
+          mix(0.012, 0.044, t) * (0.86 + hue * 0.24) * sh,
           1, (k === segs - 1 ? 15 : (k <= 2 ? 7 : 12)),
-          mix(0.0135, 0.0062, t), Math.pow(t, 1.38) * 0.68, pSeed, hue);
+          mix(0.0145, 0.0065, t), Math.pow(t, 1.38) * 0.70, pSeed, hue);
       }
     }
   };
 
-  // Broadleaf toothed/lobed herb basal rosette (grounds Dandelion, Daisy & Buttercup crowns!)
   const emitBasalLeafRosette = (wx: number, gy: number, wz: number, nLeaves: number, maxLen: number, hueShift: number) => {
     const pSeed = rng();
     const baseAz = rng() * Math.PI * 2;
     for (let l = 0; l < nLeaves; l++) {
-      const a = baseAz + (l / nLeaves) * Math.PI * 2 + rRange(-0.28, 0.28);
+      const a = baseAz + (l / nLeaves) * Math.PI * 2 + rRange(-0.26, 0.26);
       const ca = Math.cos(a), sa = Math.sin(a);
-      const len = maxLen * rRange(0.70, 1.15);
-      for (let k = 1; k <= 4; k++) {
-        const t = k / 4;
+      const len = maxLen * rRange(0.72, 1.16);
+      for (let k = 1; k <= 5; k++) {
+        const t = k / 5;
         const lx = wx + ca * (t * len);
-        const ly = gy + 0.010 + Math.sin(t * Math.PI * 0.78) * 0.045;
+        const ly = gy + 0.012 + Math.sin(t * Math.PI * 0.76) * 0.050;
         const lz = wz + sa * (t * len);
-        const sh = mix(0.55, 1.05, t);
+        const sh = mix(0.55, 1.06, t);
         pushPt(lx, ly, lz, ca * 0.25, 0.94, sa * 0.25,
-          mix(0.030, 0.085, t) * (0.85 + hueShift * 0.25) * sh,
-          mix(0.145, 0.340, t) * (0.88 + hueShift * 0.22) * sh,
-          mix(0.018, 0.040, t) * sh,
-          0, (k === 4 ? 14 : 3), mix(0.015, 0.022, Math.sin(t * Math.PI * 0.85)), t * 0.18, pSeed, hueShift);
+          mix(0.026, 0.082, t) * (0.85 + hueShift * 0.25) * sh,
+          mix(0.145, 0.350, t) * (0.88 + hueShift * 0.22) * sh,
+          mix(0.016, 0.038, t) * sh,
+          0, (k === 5 ? 14 : 3), mix(0.015, 0.023, Math.sin(t * Math.PI * 0.85)), t * 0.18, pSeed, hueShift);
       }
     }
   };
 
   // ===========================================================================
-  // 2. FIVE SCULPTED ULTRA-HYPER-REALISTIC SUNLIT PASTURE WILDFLOWERS!
+  // 2. FIVE SCULPTED ULTRA-HYPER-REALISTIC SUNLIT PASTURE WILDFLOWERS (TRUE 3-TIER HEIGHTS!)
   // ===========================================================================
 
   // 2A. OXEYE DAISY (Leucanthemum vulgare — 9322, 9323.jpg!)
-  //     Unbroken 18-segment slender deep-green stem (0.32–0.65 m) with toothed stem leaves, green involucre cup,
-  //     prominent domed bright golden-saffron disc center & 18–20 crisp radiating pure-white ray petals!
+  //     Tall emergent unbroken 22-segment rich-green stems (0.38–0.76 m!) with clasping stem leaves,
+  //     natural 15°-38° sunlit flower-head tilts, plumper 18-point domed golden-saffron disc &
+  //     18 smooth 4-segment continuous pure-white ray petals!
   const emitOxeyeDaisy = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     bloomCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    const leanX = Math.cos(az) * rRange(0.04, 0.14) + 0.04;
-    const leanZ = Math.sin(az) * rRange(0.04, 0.14) + 0.02;
-    const stemH = rRange(0.32, 0.64) * hScale;
-    const segs = 18;
+    const stemH = rRange(0.36, 0.76) * hScale; // Wide natural vertical range breaks up tabletop flatness!
+    const leanX = Math.cos(az) * rRange(0.04, 0.16) + 0.045;
+    const leanZ = Math.sin(az) * rRange(0.04, 0.16) + 0.020;
+    const segs = 22;
 
     let hx = wx, hy = gy, hz = wz;
     for (let k = 0; k < segs; k++) {
-      const t = (k + 0.12) / segs;
-      const px = wx + leanX * Math.pow(t, 1.45);
+      const t = (k + 0.10) / segs;
+      const px = wx + leanX * Math.pow(t, 1.48);
       const py = gy + 0.002 + t * stemH;
-      const pz = wz + leanZ * Math.pow(t, 1.45);
-      const sh = mix(0.28, 1.08, t) * sunMix;
+      const pz = wz + leanZ * Math.pow(t, 1.48);
+      const sh = mix(0.32, 1.10, t) * sunMix;
       pushPt(px, py, pz, 0.18, 0.96, 0.18,
-        mix(0.025, 0.095, t) * sh, mix(0.11, 0.34, t) * sh, mix(0.015, 0.038, t) * sh,
-        1, 7, mix(0.011, 0.0075, t), Math.pow(t, 1.38) * 0.82, pSeed, hue);
+        mix(0.028, 0.095, t) * sh, mix(0.13, 0.36, t) * sh, mix(0.016, 0.040, t) * sh,
+        1, 7, mix(0.013, 0.0085, t), Math.pow(t, 1.38) * 0.84, pSeed, hue);
       hx = px; hy = py; hz = pz;
 
-      // Small narrow toothed clasping daisy leaves partway up the stem (9322.jpg!)
-      if (k === 5 || k === 9) {
-        const la = az + (k === 5 ? 1.8 : -1.7);
-        for (let m = 1; m <= 3; m++) {
-          const mt = m / 3;
-          pushPt(px + Math.cos(la) * mt * 0.045, py + mt * 0.015, pz + Math.sin(la) * mt * 0.045,
+      if (k === 6 || k === 11) {
+        const la = az + (k === 6 ? 1.8 : -1.7);
+        for (let m = 1; m <= 4; m++) {
+          const mt = m / 4;
+          pushPt(px + Math.cos(la) * mt * 0.052, py + mt * 0.018, pz + Math.sin(la) * mt * 0.052,
             Math.cos(la) * 0.3, 0.92, Math.sin(la) * 0.3,
-            0.055 * sh, 0.255 * sh, 0.028 * sh, 0, 14, 0.013, Math.pow(t, 1.38) * 0.80, pSeed, 0.4);
+            0.055 * sh, 0.275 * sh, 0.028 * sh, 0, 14, 0.014, Math.pow(t, 1.38) * 0.80, pSeed, 0.4);
         }
       }
     }
 
-    // Green involucre calyx cup right under the daisy head
-    const flex = 0.85;
-    const faceTiltX = leanX * 1.4 + rRange(-0.28, 0.28);
-    const faceTiltZ = leanZ * 1.4 + rRange(-0.28, 0.28);
+    // Natural sunlit head tilt (15°-38° off vertical so daisies show graceful 3/4 profiles like 9322, 9323.jpg!)
+    const flex = clamp((stemH / 0.78) * 0.88, 0.45, 0.92);
+    const tiltAng = rng() * Math.PI * 2;
+    const tiltMag = rRange(0.24, 0.68);
+    const faceTiltX = Math.cos(tiltAng) * tiltMag + leanX * 0.9;
+    const faceTiltZ = Math.sin(tiltAng) * tiltMag + leanZ * 0.9;
     const { ux, uy, uz } = makeTiltBasis(faceTiltX, faceTiltZ);
-    const headRad = rRange(0.026, 0.038) * mix(0.85, 1.12, hScale);
-    const discRad = headRad * 0.35;
+    const headRad = rRange(0.028, 0.042) * mix(0.86, 1.12, hScale);
+    const discRad = headRad * 0.34;
 
+    // Green involucre cup tucked right behind the golden disc
     pushPt(hx - uy[0] * 0.008, hy - uy[1] * 0.008, hz - uy[2] * 0.008,
-      -uy[0], -uy[1], -uy[2], 0.06, 0.24, 0.04, 1, 3, discRad * 1.25, flex, pSeed, 0.5);
+      -uy[0], -uy[1], -uy[2], 0.06, 0.25, 0.04, 1, 3, discRad * 1.30, flex, pSeed, 0.5);
 
-    // 1. Prominent Domed Bright Golden-Saffron Disc Center (13 tightly packed disc florets — 9322, 9323.jpg!)
+    // 1. Plump 18-Point Domed Bright Golden-Saffron Disc Center (9322, 9323.jpg!)
     const golden = 2.39996323;
-    for (let d = 0; d < 13; d++) {
-      const rf = Math.sqrt((d + 0.3) / 13);
+    for (let d = 0; d < 18; d++) {
+      const rf = Math.sqrt((d + 0.25) / 18);
       const da = d * golden;
       const lx = Math.cos(da) * discRad * rf;
       const lz = Math.sin(da) * discRad * rf;
-      const domeY = Math.sqrt(Math.max(0, 1.0 - rf * rf * 0.82)) * (discRad * 0.62);
+      const domeY = Math.sqrt(Math.max(0, 1.0 - rf * rf * 0.82)) * (discRad * 0.68);
       const px = hx + ux[0] * lx + uy[0] * domeY + uz[0] * lz;
       const py = hy + ux[1] * lx + uy[1] * domeY + uz[1] * lz;
       const pz = hz + ux[2] * lx + uy[2] * domeY + uz[2] * lz;
-      // Rich warm golden-marigold dome with deeper saffron-amber rim & sunny bright center!
       const isRim = rf > 0.72;
       pushPt(px, py, pz, uy[0], uy[1], uy[2],
-        isRim ? 0.94 : 1.00,
-        isRim ? 0.62 : 0.80,
-        isRim ? 0.02 : 0.04,
-        2, 0, discRad * 0.68, flex, pSeed, 0.20); // variant < 0.45 -> golden disc!
+        isRim ? 0.95 : 1.00,
+        isRim ? 0.60 : 0.80,
+        isRim ? 0.01 : 0.04,
+        2, 0, discRad * 0.64, flex, pSeed, 0.20);
     }
 
-    // 2. 18 Radiating Elongated Pure-White Ray Petals (each petal = 3 overlapping crisp points — 9322, 9323.jpg!)
+    // 2. 18 Silky Continuous 4-Segment Pure-White Ray Petals (smooth unbroken ribbon rays — 9322, 9323.jpg!)
     const nPetals = 18;
     const pRot0 = rng() * Math.PI * 2;
+    const matureReflex = rng() < 0.30 ? -0.006 : rRange(0.002, 0.009);
     for (let p = 0; p < nPetals; p++) {
-      const pa = pRot0 + (p / nPetals) * Math.PI * 2 + rRange(-0.06, 0.06);
+      const pa = pRot0 + (p / nPetals) * Math.PI * 2 + rRange(-0.055, 0.055);
       const cpa = Math.cos(pa), spa = Math.sin(pa);
-      const pLen = headRad * rRange(0.92, 1.08);
-      // Slight gentle upward cup on each white petal (characteristic fresh sunlit Oxeye Daisy!)
-      const cupLift = rRange(0.002, 0.008);
-      for (let s = 0; s < 3; s++) {
-        const sf = (s + 0.35) / 3.0;
-        const rDist = mix(discRad * 0.98, pLen, sf);
+      const pLen = headRad * rRange(0.90, 1.10);
+      for (let s = 0; s < 4; s++) {
+        const sf = (s + 0.30) / 4.0;
+        const rDist = mix(discRad * 0.94, pLen, sf);
         const lx = cpa * rDist;
         const lz = spa * rDist;
-        const ly = Math.sin(sf * Math.PI * 0.75) * cupLift;
+        const ly = Math.sin(sf * Math.PI * 0.78) * matureReflex;
         const px = hx + ux[0] * lx + uy[0] * ly + uz[0] * lz;
         const py = hy + ux[1] * lx + uy[1] * ly + uz[1] * lz;
         const pz = hz + ux[2] * lx + uy[2] * ly + uz[2] * lz;
         const [pnx, pny, pnz] = normalize3(uy[0] + (ux[0] * cpa + uz[0] * spa) * 0.16,
           uy[1] + 0.18, uy[2] + (ux[2] * cpa + uz[2] * spa) * 0.16);
-        // Subtle warm ivory shadow right next to the golden disc -> crisp radiant pure white outer ray!
         const warmBase = (s === 0) ? 0.10 : 0.0;
         pushPt(px, py, pz, pnx, pny, pnz,
-          1.00, 1.00 - warmBase * 0.06, 1.00 - warmBase * 0.25,
-          2, (s === 2 ? 15 : 8), mix(0.0095, 0.0072, sf) * (headRad / 0.032),
-          flex, pSeed, 0.85); // variant >= 0.45 -> white ray petal!
+          1.00, 1.00 - warmBase * 0.05, 1.00 - warmBase * 0.22,
+          2, (s === 3 ? 15 : 8), mix(0.0092, 0.0068, sf) * (headRad / 0.034),
+          flex, pSeed, 0.85);
       }
     }
   };
 
   // 2B. MEADOW BUTTERCUP (Ranunculus acris — 9324, 9325.jpg!)
-  //     Slender branching upright stem (0.28–0.62 m) forking into 2–3 glossy varnished bright lemon-yellow
-  //     5-petal concave saucer cups + a small round green-gold bud!
+  //     Tall airy forked branching stems (0.34–0.68 m — towering cleanly above low Dandelions!) bearing
+  //     unmistakable separated 5-petal concave glossy enamel lemon-yellow saucer cups & round green buds!
   const emitMeadowButtercup = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     const pSeed = rng();
     const hue = rng();
-    const mainH = rRange(0.28, 0.56) * hScale;
+    const mainH = rRange(0.34, 0.64) * hScale;
     const az0 = rng() * Math.PI * 2;
-    const forkH = mainH * 0.52;
-    const fx = wx + Math.cos(az0) * 0.04;
-    const fz = wz + Math.sin(az0) * 0.04;
+    const forkH = mainH * 0.50;
+    const fx = wx + Math.cos(az0) * 0.05;
+    const fz = wz + Math.sin(az0) * 0.05;
 
-    // Lower shared stalk up to fork
-    for (let k = 0; k < 10; k++) {
-      const t = (k + 0.14) / 10;
-      const sh = mix(0.28, 1.0, t) * sunMix;
+    // Unbroken lower stalk up to branching fork
+    for (let k = 0; k < 12; k++) {
+      const t = (k + 0.10) / 12;
+      const sh = mix(0.30, 1.04, t) * sunMix;
       pushPt(mix(wx, fx, t), gy + 0.002 + t * forkH, mix(wz, fz, t),
-        0.18, 0.96, 0.18, 0.04 * sh, 0.26 * sh, 0.025 * sh,
-        1, 7, mix(0.010, 0.007, t), Math.pow(t * 0.52, 1.38) * 0.84, pSeed, hue);
+        0.18, 0.96, 0.18, 0.035 * sh, 0.27 * sh, 0.025 * sh,
+        1, 7, mix(0.0115, 0.008, t), Math.pow(t * 0.50, 1.38) * 0.84, pSeed, hue);
     }
 
-    const nCups = rng() < 0.58 ? 3 : 2;
+    const nCups = rng() < 0.62 ? 3 : 2;
     for (let c = 0; c < nCups; c++) {
       bloomCount++;
-      const ca = az0 + c * 2.15 + rRange(-0.35, 0.35);
-      const reach = rRange(0.045, 0.115) * hScale;
-      const cupH = forkH + rRange(0.10, 0.26) * hScale;
+      const ca = az0 + c * 2.15 + rRange(-0.38, 0.38);
+      const reach = rRange(0.055, 0.145) * hScale;
+      const cupH = forkH + rRange(0.14, 0.34) * hScale; // Tall airy staggered cup heights (exact 9325.jpg!)
       const cx = fx + Math.cos(ca) * reach;
       const cz = fz + Math.sin(ca) * reach;
-      const cFlex = clamp((cupH / 0.58) * 0.84, 0.35, 0.90);
+      const cFlex = clamp((cupH / 0.68) * 0.88, 0.38, 0.92);
 
-      // Slender branching upper pedicel (8 continuous segments)
-      for (let k = 1; k <= 8; k++) {
-        const t = k / 8;
-        const sh = mix(0.75, 1.10, t) * sunMix;
+      // Slender unbroken branching upper pedicel (12 segments)
+      for (let k = 1; k <= 12; k++) {
+        const t = k / 12;
+        const sh = mix(0.76, 1.12, t) * sunMix;
         pushPt(mix(fx, cx, t), gy + 0.002 + mix(forkH, cupH, t), mix(fz, cz, t),
-          0.18, 0.96, 0.18, 0.055 * sh, 0.30 * sh, 0.03 * sh,
-          1, 7, 0.0068, mix(0.36, cFlex, t), pSeed, hue);
+          0.18, 0.96, 0.18, 0.048 * sh, 0.31 * sh, 0.030 * sh,
+          1, 7, 0.0075, mix(0.36, cFlex, t), pSeed, hue);
       }
 
       const cupY = gy + 0.002 + cupH;
-      const { ux, uy, uz } = makeTiltBasis(Math.cos(ca) * 0.26, Math.sin(ca) * 0.26);
-      const cupRad = rRange(0.015, 0.022) * mix(0.88, 1.12, hScale);
+      const { ux, uy, uz } = makeTiltBasis(Math.cos(ca) * 0.42, Math.sin(ca) * 0.42);
+      const cupRad = rRange(0.017, 0.025) * mix(0.88, 1.12, hScale);
 
-      // 1. Lime-green & golden central stamen/carpel dome (9324.jpg!)
-      pushPt(cx + uy[0] * 0.003, cupY + uy[1] * 0.003, cz + uy[2] * 0.003,
-        uy[0], uy[1], uy[2], 0.54, 0.78, 0.08, 3, 0, cupRad * 0.44, cFlex, pSeed, 0.18);
+      // 1. Fresh Lime-Green Central Carpel Button + Golden Stamen Ring (9324.jpg!)
+      pushPt(cx + uy[0] * 0.004, cupY + uy[1] * 0.004, cz + uy[2] * 0.004,
+        uy[0], uy[1], uy[2], 0.44, 0.78, 0.06, 3, 0, cupRad * 0.40, cFlex, pSeed, 0.16);
       for (let st = 0; st < 5; st++) {
         const sa = st * 1.2566;
-        const sx = Math.cos(sa) * cupRad * 0.34, sz = Math.sin(sa) * cupRad * 0.34;
-        pushPt(cx + ux[0] * sx + uy[0] * 0.004 + uz[0] * sz,
-          cupY + ux[1] * sx + uy[1] * 0.004 + uz[1] * sz,
-          cz + ux[2] * sx + uy[2] * 0.004 + uz[2] * sz,
-          uy[0], uy[1], uy[2], 0.98, 0.84, 0.06, 3, 8, cupRad * 0.36, cFlex, pSeed, 0.22);
+        const sx = Math.cos(sa) * cupRad * 0.32, sz = Math.sin(sa) * cupRad * 0.32;
+        pushPt(cx + ux[0] * sx + uy[0] * 0.005 + uz[0] * sz,
+          cupY + ux[1] * sx + uy[1] * 0.005 + uz[1] * sz,
+          cz + ux[2] * sx + uy[2] * 0.005 + uz[2] * sz,
+          uy[0], uy[1], uy[2], 0.98, 0.86, 0.05, 3, 8, cupRad * 0.32, cFlex, pSeed, 0.22);
       }
 
-      // 2. Five Broad Rounded Overlapping Varnished Glossy Yellow Cupped Petals (9324, 9325.jpg!)
+      // 2. Five Crisp Sculpted Broad Rounded Cupped Petals with Subtle Notches Between Petals (9324, 9325.jpg!)
       const pRot = rng() * Math.PI * 2;
       for (let p = 0; p < 5; p++) {
         const pa = pRot + (p / 5) * Math.PI * 2;
         const cpa = Math.cos(pa), spa = Math.sin(pa);
         const sideX = -spa, sideZ = cpa;
-        // 4 points per broad rounded glossy petal (base, left lobe, right lobe, outer cupped rim!)
         const pPts: Array<[number, number, number, number]> = [
-          [0.52,  0.00, 0.003, 0.72],
-          [0.82, -0.34, 0.007, 0.68],
-          [0.82,  0.34, 0.007, 0.68],
-          [1.00,  0.00, 0.010, 0.64],
+          [0.48,  0.00, 0.003, 0.58],
+          [0.78, -0.26, 0.008, 0.56],
+          [0.78,  0.26, 0.008, 0.56],
+          [0.98,  0.00, 0.012, 0.54],
         ];
         for (let m = 0; m < pPts.length; m++) {
           const [radF, latF, liftY, sc] = pPts[m];
@@ -417,59 +419,57 @@ export function generateSunlitPastureBlooms(seed: number, view: SunlitBloomView)
           const px = cx + ux[0] * lx + uy[0] * liftY + uz[0] * lz;
           const py = cupY + ux[1] * lx + uy[1] * liftY + uz[1] * lz;
           const pz = cz + ux[2] * lx + uy[2] * liftY + uz[2] * lz;
-          // Concave saucer normal tilts slightly inward so sunlight catches bright glossy enamel reflections!
-          const [pnx, pny, pnz] = normalize3(uy[0] - (ux[0] * cpa + uz[0] * spa) * 0.35,
-            uy[1] + 0.35, uy[2] - (ux[2] * cpa + uz[2] * spa) * 0.35);
+          const [pnx, pny, pnz] = normalize3(uy[0] - (ux[0] * cpa + uz[0] * spa) * 0.38,
+            uy[1] + 0.35, uy[2] - (ux[2] * cpa + uz[2] * spa) * 0.38);
+          // Pure bright varnished butter-lemon yellow (distinct from deeper warm-saffron Dandelion!)
           pushPt(px, py, pz, pnx, pny, pnz,
-            1.00, mix(0.84, 0.94, radF), 0.01,
-            3, 0, cupRad * sc, cFlex, pSeed, 0.85); // variant >= 0.35 -> varnished glossy petal!
+            1.00, mix(0.88, 0.96, radF), 0.01,
+            3, 0, cupRad * sc, cFlex, pSeed, 0.85);
         }
       }
     }
   };
 
-  // 2C. DANDELION (Taraxacum officinale — BOTH Golden Sunburst Blooms & Fragile White Puffball Clocks! 9326.jpg)
+  // 2C. DANDELION (Taraxacum officinale — Low Warm Saffron Sunbursts + Delicate 56-Point White Puffball Clocks! 9326.jpg)
   const emitDandelion = (wx: number, gy: number, wz: number, isPuffball: boolean, hScale: number, sunMix: number) => {
     bloomCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    const stalkH = (isPuffball ? rRange(0.20, 0.36) : rRange(0.14, 0.28)) * hScale;
+    // Authentic low pasture stratum: golden blooms hug 0.13-0.25 m; ripe puffball clocks stretch 0.22-0.38 m to catch wind!
+    const stalkH = (isPuffball ? rRange(0.22, 0.38) : rRange(0.13, 0.25)) * hScale;
     const leanX = Math.cos(az) * rRange(0.02, 0.07) + 0.02;
     const leanZ = Math.sin(az) * rRange(0.02, 0.07) + 0.01;
-    const segs = 12;
+    const segs = 14;
 
-    // Smooth hollow leafless dandelion stalk (pale green with subtle dusty-rose blush near base!)
     let hx = wx, hy = gy, hz = wz;
     for (let k = 0; k < segs; k++) {
-      const t = (k + 0.14) / segs;
+      const t = (k + 0.10) / segs;
       hx = wx + leanX * Math.pow(t, 1.35);
       hy = gy + 0.002 + t * stalkH;
       hz = wz + leanZ * Math.pow(t, 1.35);
-      const sh = mix(0.36, 1.05, t) * sunMix;
+      const sh = mix(0.36, 1.06, t) * sunMix;
       pushPt(hx, hy, hz, 0.18, 0.96, 0.18,
         mix(0.14, 0.12, t) * sh, mix(0.24, 0.38, t) * sh, mix(0.08, 0.06, t) * sh,
-        1, 7, mix(0.011, 0.0085, t), Math.pow(t, 1.35) * 0.62, pSeed, hue);
+        1, 7, mix(0.012, 0.009, t), Math.pow(t, 1.35) * 0.62, pSeed, hue);
     }
 
-    const flex = clamp((stalkH / 0.38) * 0.68, 0.28, 0.72);
+    const flex = clamp((stalkH / 0.40) * 0.66, 0.26, 0.72);
     const golden = 2.39996323;
 
     if (!isPuffball) {
-      // 1. Radiant Multi-Layered Golden-Yellow Sunburst Dandelion Bloom (36 strap florets — 9326.jpg left!)
+      // 1. Dense Tufted Warm Golden-Saffron Dandelion Sunburst (40 slender strap florets — 9326.jpg left!)
       const { ux, uy, uz } = makeTiltBasis(leanX * 1.4, leanZ * 1.4);
       const bloomRad = rRange(0.020, 0.029) * mix(0.90, 1.12, hScale);
 
-      // Reflexed green calyx underneath
       pushPt(hx - uy[0] * 0.007, hy - uy[1] * 0.007, hz - uy[2] * 0.007,
-        0, -1, 0, 0.08, 0.28, 0.05, 1, 3, bloomRad * 0.65, flex, pSeed, 0.4);
+        0, -1, 0, 0.08, 0.28, 0.05, 1, 3, bloomRad * 0.68, flex, pSeed, 0.4);
 
-      for (let f = 0; f < 34; f++) {
-        const rf = Math.sqrt((f + 0.2) / 34);
+      for (let f = 0; f < 40; f++) {
+        const rf = Math.sqrt((f + 0.2) / 40);
         const fa = f * golden + rng() * 0.2;
         const rDist = bloomRad * rf;
-        // Dense tufted hemispherical cushion of slender yellow rays
-        const yOff = (1.0 - rf * rf * 0.78) * (bloomRad * 0.56);
+        const yOff = (1.0 - rf * rf * 0.76) * (bloomRad * 0.60);
         const lx = Math.cos(fa) * rDist;
         const lz = Math.sin(fa) * rDist;
         const px = hx + ux[0] * lx + uy[0] * yOff + uz[0] * lz;
@@ -477,186 +477,182 @@ export function generateSunlitPastureBlooms(seed: number, view: SunlitBloomView)
         const pz = hz + ux[2] * lx + uy[2] * yOff + uz[2] * lz;
         const [fnx, fny, fnz] = normalize3(uy[0] + (ux[0] * Math.cos(fa) + uz[0] * Math.sin(fa)) * rf * 0.55,
           uy[1] + 0.45, uy[2] + (ux[2] * Math.cos(fa) + uz[2] * Math.sin(fa)) * rf * 0.55);
-        // Warm deep saffron-orange center -> radiant electric canary-yellow outer strap fringe!
+        // Deeper warm golden-marigold heart -> sunny dandelion-gold outer strap fringe (distinct from lemon Buttercup!)
         const r = 1.00;
-        const g = mix(0.68, 0.90, rf);
-        const b = mix(0.01, 0.04, rf);
+        const g = mix(0.56, 0.82, rf);
+        const b = mix(0.01, 0.03, rf);
         pushPt(px, py, pz, fnx, fny, fnz, r, g, b,
-          4, (rf > 0.72 ? 15 : 8), mix(0.011, 0.0085, rf) * (bloomRad / 0.025),
-          flex, pSeed, 0.22); // variant < 0.50 -> golden Dandelion bloom!
+          4, (rf > 0.70 ? 15 : 8), mix(0.0105, 0.0078, rf) * (bloomRad / 0.025),
+          flex, pSeed, 0.22);
       }
     } else {
-      // 2. Iconic Fragile Translucent White Spherical Dandelion Puffball Seedhead ("Clock" — 9326.jpg right!)
-      //    Dark toasted-brown seed receptacle core + airy spherical gossamer white pappus halo!
-      const puffRad = rRange(0.025, 0.035) * mix(0.90, 1.12, hScale);
-      const cy = hy + puffRad * 0.82;
+      // 2. Fragile Translucent 56-Point Spherical White Dandelion Puffball Seedhead ("Clock" — 9326.jpg right!)
+      const puffRad = rRange(0.026, 0.036) * mix(0.90, 1.12, hScale);
+      const cy = hy + puffRad * 0.84;
 
-      // Dark brown central seed-achene core (creates the authentic translucent hollow look of 9326.jpg!)
-      for (let c = 0; c < 10; c++) {
-        const yv = 1.0 - ((c + 0.5) / 10) * 2.0;
+      // Tight dark toasted-brown achene seed core inside the translucent sphere
+      for (let c = 0; c < 12; c++) {
+        const yv = 1.0 - ((c + 0.5) / 12) * 2.0;
         const rXZ = Math.sqrt(Math.max(0, 1.0 - yv * yv));
         const a = c * golden;
-        const cr = puffRad * 0.34;
+        const cr = puffRad * 0.30;
         pushPt(hx + Math.cos(a) * rXZ * cr, cy + yv * cr, hz + Math.sin(a) * rXZ * cr,
           Math.cos(a) * rXZ, yv, Math.sin(a) * rXZ,
-          0.34, 0.25, 0.14, 4, 11, puffRad * 0.30, flex, pSeed, 0.60); // core brown achenes
+          0.30, 0.22, 0.12, 4, 11, puffRad * 0.26, flex, pSeed, 0.60);
       }
 
-      // 44 Airy Translucent Silvery-White Pappus Parachute Umbrellas Forming the Delicate Sphere!
-      for (let i = 0; i < 44; i++) {
-        const yv = 1.0 - ((i + 0.5) / 44) * 1.92; // Slight opening at bottom stem attachment
+      // 56 Ultra-Fine Gossamer Silvery-White Pappus Parachutes Forming a Translucent Airy Sphere!
+      for (let i = 0; i < 56; i++) {
+        const yv = 1.0 - ((i + 0.5) / 56) * 1.92;
         const rXZ = Math.sqrt(Math.max(0, 1.0 - yv * yv));
         const a = i * golden + rng() * 0.22;
         const dx = Math.cos(a) * rXZ, dy = yv, dz = Math.sin(a) * rXZ;
-        // Outer feathery parachute halo (variant = 0.88 -> gossamer delicate cutout in FS so it NEVER looks like a solid snowball!)
         const rOut = puffRad * rRange(0.88, 1.06);
         pushPt(hx + dx * rOut, cy + dy * rOut, hz + dz * rOut,
           dx, dy, dz,
-          0.96, 0.96, 0.93, 4, (i & 1) ? 8 : 9, puffRad * 0.36, flex + 0.06, pSeed, 0.88);
+          0.97, 0.97, 0.94, 4, (i & 1) ? 8 : 9, puffRad * 0.30, flex + 0.06, pSeed, 0.88);
       }
     }
   };
 
   // 2D. YARROW (Achillea millefolium — 9327.jpg!)
-  //     Stiff upright stem (0.34–0.64 m) with feathery fern-like emerald leaves & a FLAT-TOPPED compound
-  //     branching corymb landing-pad of tiny 5-petal pale-cream/white florets with warm champagne centers!
+  //     Tall stiff 20-segment stems (0.40–0.72 m) with lacy feathery fern-like emerald stem leaves &
+  //     dense FLAT-TOPPED 9-sub-pad compound pale-cream/white umbrella corymb tables (90 florets/plate)!
   const emitYarrow = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     bloomCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    const stemH = rRange(0.34, 0.62) * hScale;
-    const leanX = Math.cos(az) * rRange(0.02, 0.08) + 0.03;
-    const leanZ = Math.sin(az) * rRange(0.02, 0.08) + 0.01;
-    const segs = 18;
+    const stemH = rRange(0.40, 0.72) * hScale;
+    const leanX = Math.cos(az) * rRange(0.02, 0.09) + 0.03;
+    const leanZ = Math.sin(az) * rRange(0.02, 0.09) + 0.01;
+    const segs = 20;
 
-    // 1. Stiff deep sage-green stem + feathery fern-like divided yarrow stem leaves (9327.jpg!)
     let topX = wx, topY = gy, topZ = wz;
     for (let k = 0; k < segs; k++) {
-      const t = (k + 0.14) / segs;
+      const t = (k + 0.10) / segs;
       const frac = t * 0.84;
       const px = wx + leanX * Math.pow(frac, 1.35);
       const py = gy + 0.002 + frac * stemH;
       const pz = wz + leanZ * Math.pow(frac, 1.35);
-      const sh = mix(0.28, 1.06, t) * sunMix;
+      const sh = mix(0.30, 1.08, t) * sunMix;
       pushPt(px, py, pz, 0.18, 0.96, 0.18,
-        mix(0.03, 0.10, t) * sh, mix(0.11, 0.32, t) * sh, mix(0.02, 0.06, t) * sh,
-        1, 7, mix(0.012, 0.008, t), Math.pow(frac, 1.35) * 0.68, pSeed, hue);
+        mix(0.03, 0.10, t) * sh, mix(0.12, 0.33, t) * sh, mix(0.02, 0.06, t) * sh,
+        1, 7, mix(0.013, 0.0085, t), Math.pow(frac, 1.35) * 0.68, pSeed, hue);
       topX = px; topY = py; topZ = pz;
 
-      // Iconic lacy fern-like divided yarrow leaves alternating up the lower 65% of the stem!
-      if (k === 4 || k === 8 || k === 12) {
+      // Feathery fern-like divided yarrow stem leaves (9327.jpg!)
+      if (k === 5 || k === 9 || k === 13) {
         const fa = az + k * 2.1;
         const fdx = Math.cos(fa), fdz = Math.sin(fa);
-        const fLen = mix(0.085, 0.042, k / 14);
-        for (let m = 1; m <= 5; m++) {
-          const mt = m / 5;
-          pushPt(px + fdx * (mt * fLen), py + Math.sin(mt * Math.PI * 0.7) * 0.022, pz + fdz * (mt * fLen),
+        const fLen = mix(0.095, 0.048, k / 15);
+        for (let m = 1; m <= 6; m++) {
+          const mt = m / 6;
+          pushPt(px + fdx * (mt * fLen), py + Math.sin(mt * Math.PI * 0.7) * 0.024, pz + fdz * (mt * fLen),
             fdx * 0.3, 0.92, fdz * 0.3,
-            0.045 * sh, 0.24 * sh, 0.045 * sh,
+            0.042 * sh, 0.25 * sh, 0.045 * sh,
             1, 8, mix(0.013, 0.008, mt), Math.pow(frac, 1.35) * 0.66, pSeed, hue);
         }
       }
     }
 
-    // 2. Flat-Topped Compound Branching Corymb Umbrella Plate (9327.jpg!)
-    //    5–6 sub-umbelets fanned out on short green pedicels to form an unmistakable flat pale-cream flower table!
-    const plateRad = rRange(0.048, 0.072) * mix(0.88, 1.12, hScale);
+    // Dense Flat-Topped 9-Sub-Pad Compound Corymb Umbrella Table (90 crisp florets — unmistakable Yarrow! 9327.jpg)
+    const plateRad = rRange(0.050, 0.076) * mix(0.88, 1.12, hScale);
     const plateY = gy + 0.002 + stemH;
-    const flex = clamp((stemH / 0.65) * 0.72, 0.35, 0.78);
-    const blushPink = rng() < 0.14; // 14% wild blush-ivory yarrow, 86% classic pale cream-white (9327.jpg!)
-    const nSubPads = 6;
+    const flex = clamp((stemH / 0.74) * 0.72, 0.35, 0.78);
+    const blushPink = rng() < 0.12;
+    const nSubPads = 9;
     const golden = 2.39996323;
 
     for (let sb = 0; sb < nSubPads; sb++) {
-      const sRf = (sb === 0) ? 0.12 : rRange(0.54, 0.94);
-      const sAng = sb * golden + rng() * 0.4;
+      const sRf = (sb === 0) ? 0.08 : Math.sqrt((sb + 0.2) / nSubPads) * 0.96;
+      const sAng = sb * golden + rng() * 0.35;
       const sx = topX + Math.cos(sAng) * (plateRad * sRf);
       const sz = topZ + Math.sin(sAng) * (plateRad * sRf);
-      // Slight gentle convex dome across the flat landing-pad table!
-      const sy = plateY + (1.0 - sRf * sRf) * 0.016 + rRange(-0.005, 0.006);
+      // True flat-topped slightly domed landing-pad profile!
+      const sy = plateY + (1.0 - sRf * sRf) * 0.014 + rRange(-0.004, 0.005);
 
-      // Short green branching sub-stalk connecting stem apex up to each sub-cluster pad
       for (let st = 1; st <= 3; st++) {
         const stT = st / 4;
         pushPt(mix(topX, sx, stT), mix(topY, sy, stT), mix(topZ, sz, stT),
-          0.1, 0.95, 0.1, 0.08, 0.28, 0.05, 1, 7, 0.0065, flex * 0.92, pSeed, hue);
+          0.1, 0.95, 0.1, 0.07, 0.28, 0.05, 1, 7, 0.0068, flex * 0.92, pSeed, hue);
       }
 
-      // 8 tiny discrete cream-white 5-petal florets + warm cream-ochre center inside each sub-pad (9327.jpg!)
-      const subRad = plateRad * rRange(0.30, 0.42);
-      for (let fl = 0; fl < 8; fl++) {
-        const fRf = Math.sqrt((fl + 0.25) / 8);
-        const fAng = fl * golden + rng() * 0.5;
+      const subRad = plateRad * rRange(0.26, 0.36);
+      for (let fl = 0; fl < 10; fl++) {
+        const fRf = Math.sqrt((fl + 0.2) / 10);
+        const fAng = fl * golden + rng() * 0.45;
         const fx = sx + Math.cos(fAng) * (subRad * fRf);
-        const fy = sy + (1.0 - fRf * fRf) * 0.008;
+        const fy = sy + (1.0 - fRf * fRf) * 0.006;
         const fz = sz + Math.sin(fAng) * (subRad * fRf);
         const isCenterEye = (fl % 3 === 0);
         const r = isCenterEye ? 0.88 : (blushPink ? 0.98 : 0.99);
-        const g = isCenterEye ? 0.82 : (blushPink ? 0.84 : 0.97);
-        const b = isCenterEye ? 0.62 : (blushPink ? 0.88 : 0.90);
-        pushPt(fx, fy, fz, Math.cos(fAng) * 0.22, 0.96, Math.sin(fAng) * 0.22,
-          r, g, b, 5, isCenterEye ? 11 : 8, rRange(0.009, 0.013), flex, pSeed, isCenterEye ? 0.35 : 0.85);
+        const g = isCenterEye ? 0.81 : (blushPink ? 0.84 : 0.96);
+        const b = isCenterEye ? 0.56 : (blushPink ? 0.88 : 0.86);
+        pushPt(fx, fy, fz, Math.cos(fAng) * 0.20, 0.97, Math.sin(fAng) * 0.20,
+          r, g, b, 5, isCenterEye ? 11 : 8, rRange(0.0085, 0.0115), flex, pSeed, isCenterEye ? 0.35 : 0.85);
       }
     }
   };
 
   // 2E. RED & WHITE CLOVER FLOWER HEADS (Trifolium pratense & T. repens — 9328, 9329, 9330.jpg!)
-  //     Slender upright/rambling stem (0.16–0.40 m) with unmistakable 3-leaflet V-chevron emerald collar right
-  //     under the bristling ovoid rosy-magenta Red Clover or ivory-cream White Clover pom-pom head!
+  //     Rich vibrant magenta-orchid Red Clover ovoid cones & pure sunlit ivory-cream White Clover globes
+  //     cradled right above crisp 3-leaflet V-chevron emerald collars!
   const emitCloverFlower = (wx: number, gy: number, wz: number, isRedClover: boolean, hScale: number, sunMix: number) => {
     bloomCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    const stemH = (isRedClover ? rRange(0.22, 0.42) : rRange(0.15, 0.30)) * hScale;
+    const stemH = (isRedClover ? rRange(0.22, 0.44) : rRange(0.13, 0.27)) * hScale;
     const leanX = Math.cos(az) * rRange(0.02, 0.09) + 0.02;
     const leanZ = Math.sin(az) * rRange(0.02, 0.09) + 0.01;
-    const segs = 12;
+    const segs = 14;
 
     let hx = wx, hy = gy, hz = wz;
     for (let k = 0; k < segs; k++) {
-      const t = (k + 0.14) / segs;
+      const t = (k + 0.10) / segs;
       hx = wx + leanX * Math.pow(t, 1.38);
       hy = gy + 0.002 + t * stemH;
       hz = wz + leanZ * Math.pow(t, 1.38);
-      const sh = mix(0.30, 1.05, t) * sunMix;
+      const sh = mix(0.32, 1.06, t) * sunMix;
       pushPt(hx, hy, hz, 0.18, 0.96, 0.18,
-        0.04 * sh, 0.26 * sh, 0.03 * sh,
-        1, 7, mix(0.010, 0.0075, t), Math.pow(t, 1.35) * 0.70, pSeed, hue);
+        0.038 * sh, 0.27 * sh, 0.030 * sh,
+        1, 7, mix(0.011, 0.008, t), Math.pow(t, 1.35) * 0.70, pSeed, hue);
     }
 
-    const flex = clamp((stemH / 0.45) * 0.74, 0.30, 0.78);
+    const flex = clamp((stemH / 0.46) * 0.74, 0.28, 0.78);
 
-    // 1. Iconic 120° Trifoliate Emerald Collar Leaves with Silvery V-Chevron Watermark Directly Below Head (9328, 9329.jpg!)
-    const collarY = hy - 0.012;
-    const leafLen = isRedClover ? 0.036 : 0.028;
+    // 1. Crisp 120° Trifoliate Emerald Collar Leaves with Silvery V-Chevron Watermark Directly Below Head (9328, 9329.jpg!)
+    const collarY = hy - 0.010;
+    const leafLen = isRedClover ? 0.044 : 0.034;
     const rot0 = rng() * Math.PI * 2;
     for (let l = 0; l < 3; l++) {
       const la = rot0 + (l / 3) * Math.PI * 2 + rRange(-0.12, 0.12);
       const ca = Math.cos(la), sa = Math.sin(la);
       const [lnx, lny, lnz] = normalize3(ca * 0.28, 0.94, sa * 0.28);
-      // Inner pale silvery-green V-chevron band (9328.jpg!)
-      pushPt(hx + ca * (leafLen * 0.48), collarY + 0.002, hz + sa * (leafLen * 0.48),
-        lnx, lny, lnz, 0.32 * sunMix, 0.56 * sunMix, 0.26 * sunMix,
-        0, 15, leafLen * 0.46, flex * 0.90, pSeed, 0.75);
-      // Rich emerald oval outer leaflet
-      pushPt(hx + ca * (leafLen * 0.92), collarY - 0.002, hz + sa * (leafLen * 0.92),
-        lnx, lny, lnz, 0.048 * sunMix, 0.285 * sunMix, 0.040 * sunMix,
-        0, 3, leafLen * 0.56, flex * 0.90, pSeed, 0.45);
+      // Inner leaflet base -> pale silvery V-chevron -> lush oval outer tip (3 segments per leaflet!)
+      pushPt(hx + ca * (leafLen * 0.30), collarY + 0.001, hz + sa * (leafLen * 0.30),
+        lnx, lny, lnz, 0.042 * sunMix, 0.25 * sunMix, 0.036 * sunMix,
+        0, 3, leafLen * 0.42, flex * 0.90, pSeed, 0.40);
+      pushPt(hx + ca * (leafLen * 0.56), collarY + 0.003, hz + sa * (leafLen * 0.56),
+        lnx, lny, lnz, 0.34 * sunMix, 0.58 * sunMix, 0.28 * sunMix,
+        0, 15, leafLen * 0.48, flex * 0.90, pSeed, 0.78);
+      pushPt(hx + ca * (leafLen * 0.95), collarY - 0.002, hz + sa * (leafLen * 0.95),
+        lnx, lny, lnz, 0.045 * sunMix, 0.295 * sunMix, 0.038 * sunMix,
+        0, 3, leafLen * 0.52, flex * 0.90, pSeed, 0.45);
     }
 
-    // 2. Sculpted Ovoid / Globular Bristling Clover Pom-Pom Flower Head (20 florets — 9328, 9329, 9330.jpg!)
-    const headRad = (isRedClover ? rRange(0.017, 0.024) : rRange(0.014, 0.020)) * mix(0.88, 1.12, hScale);
-    const headH = isRedClover ? headRad * 1.28 : headRad * 1.02;
-    const headCy = hy + headH * 0.58;
+    // 2. Sculpted Deep Magenta-Rose Red Clover Cone OR Pure Sunlit Ivory White Clover Globe (26 florets — 9328, 9329, 9330.jpg!)
+    const headRad = (isRedClover ? rRange(0.017, 0.023) : rRange(0.015, 0.021)) * mix(0.88, 1.12, hScale);
+    const headH = isRedClover ? headRad * 1.38 : headRad * 1.04;
+    const headCy = hy + headH * 0.56;
     const golden = 2.39996323;
-    const isBlushWhite = (!isRedClover && rng() < 0.35); // Soft pink-base blush White/Alsike clover like 9330.jpg!
+    const isBlushWhite = (!isRedClover && rng() < 0.28);
 
-    for (let f = 0; f < 22; f++) {
-      const elev = mix(-0.42, 0.96, f / 21);
-      const rXZ = Math.sqrt(Math.max(0, 1.0 - elev * elev)) * headRad * rRange(0.85, 1.10);
-      const fa = f * golden + rng() * 0.3;
+    for (let f = 0; f < 26; f++) {
+      const elev = mix(-0.42, 0.96, f / 25);
+      const rXZ = Math.sqrt(Math.max(0, 1.0 - elev * elev)) * headRad * rRange(0.86, 1.08);
+      const fa = f * golden + rng() * 0.28;
       const fx = hx + Math.cos(fa) * rXZ;
       const fy = headCy + elev * headH;
       const fz = hz + Math.sin(fa) * rXZ;
@@ -664,221 +660,226 @@ export function generateSunlitPastureBlooms(seed: number, view: SunlitBloomView)
 
       let r: number, g: number, b: number;
       if (isRedClover) {
-        // Authentic Red Clover gradient: deep magenta-rose base -> bright orchid-pink & pale frosted petal tips (9328.jpg!)
+        // Rich saturated magenta-rose Red Clover (fixing washed-out pale lavender! Exact 9328, 9330.jpg)
         const tip = clamp(elev * 0.55 + 0.45, 0, 1);
-        const isPaleTip = (f % 3 === 0);
-        r = isPaleTip ? 0.98 : mix(0.66, 0.96, tip);
-        g = isPaleTip ? 0.64 : mix(0.14, 0.36, tip);
-        b = isPaleTip ? 0.88 : mix(0.52, 0.82, tip);
+        const isPaleTip = (f % 4 === 0);
+        r = isPaleTip ? 0.98 : mix(0.68, 0.96, tip);
+        g = isPaleTip ? 0.50 : mix(0.07, 0.24, tip);
+        b = isPaleTip ? 0.78 : mix(0.42, 0.70, tip);
       } else {
-        // Authentic White Clover: pale greenish-cream center crown + pure ivory-white tubular florets (+ optional soft pink lower blush — 9329, 9330.jpg!)
+        // Crisp pure ivory-white White Clover with fresh lime-cream crown & optional soft pink skirt (9329, 9330.jpg!)
         const isCrown = elev > 0.72;
-        const isLowerBlush = isBlushWhite && elev < 0.08;
-        r = isCrown ? 0.90 : (isLowerBlush ? 0.96 : 0.99);
-        g = isCrown ? 0.93 : (isLowerBlush ? 0.68 : 0.98);
-        b = isCrown ? 0.70 : (isLowerBlush ? 0.78 : 0.90);
+        const isLowerBlush = isBlushWhite && elev < 0.05;
+        r = isCrown ? 0.88 : (isLowerBlush ? 0.96 : 1.00);
+        g = isCrown ? 0.94 : (isLowerBlush ? 0.62 : 0.99);
+        b = isCrown ? 0.66 : (isLowerBlush ? 0.74 : 0.92);
       }
       pushPt(fx, fy, fz, fnx, fny, fnz, r, g, b,
-        6, (f % 2 === 0 ? 9 : 8), headRad * 0.60, flex, pSeed, isRedClover ? 0.85 : 0.25);
+        6, (f % 2 === 0 ? 9 : 8), headRad * 0.58, flex, pSeed, isRedClover ? 0.85 : 0.25);
     }
   };
 
   // ===========================================================================
-  // 3. ASSEMBLE THE 4 DISTINCT ECOLOGICAL SUNLIT PASTURE WILDFLOWER FORMS!
+  // 3. ASSEMBLE THE 4 ORGANIC MULTI-LAYERED WILDFLOWER MEADOW FORMS!
   // ===========================================================================
   const buildWildflowerMeadowPatch = (cx: number, cz: number, rad: number) => {
-    // Rich sunlit wildflower meadow weaving ALL 5 species organically over fine pasture grass (9331.jpg!)
-    emitPastureGrassMatrix(cx, cz, rad, 13800);
+    // Organic sunlit tapestry with fBm species drifts + 3-tier vertical heights + feathered stray blooms (9331.jpg!)
+    emitPastureGrassMatrix(cx, cz, rad, 13200);
     const golden = 2.39996323;
 
-    // 1. Oxeye Daisies in natural sunlit drifts (22% coverage — hero bright white & gold focal points!)
+    // 1. Tall Emergent Oxeye Daisies grouped in natural fBm sunny drifts (0.36-0.76 m!)
     const nDaisy = Math.round(135 * dens);
     for (let i = 0; i < nDaisy; i++) {
       const rf = Math.sqrt((i + rng()) / nDaisy);
-      const a = i * golden + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 0.94;
-      const wz = cz + Math.sin(a) * rad * rf * 0.94;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.92);
-      if (ef <= 0.14) continue;
+      const a = i * golden + (rng() - 0.5) * 0.70;
+      const wx = cx + Math.cos(a) * rad * rf * 1.06;
+      const wz = cz + Math.sin(a) * rad * rf * 1.06;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.08) continue;
+      const drift = fbm3(wx * 1.1 + 1.2, 0.3, wz * 1.1 - 2.1);
+      if (drift < 0.34 && rng() < 0.72) continue; // Natural grouping into organic colonies!
       const gy = microY(wx, wz, cx, cz, rad);
-      if (i % 3 === 0) emitBasalLeafRosette(wx, gy, wz, 5, 0.09, rng());
-      emitOxeyeDaisy(wx, gy, wz, mix(0.76, 1.12, ef), rRange(0.72, 1.0));
+      if (i % 3 === 0) emitBasalLeafRosette(wx, gy, wz, 5, 0.095, rng());
+      emitOxeyeDaisy(wx, gy, wz, mix(0.68, 1.15, ef), rRange(0.74, 1.0));
     }
 
-    // 2. Meadow Buttercups with branching glossy yellow cups
-    const nButter = Math.round(92 * dens);
+    // 2. Tall Airy Forked Meadow Buttercups weaving in golden ribbons (0.34-0.68 m!)
+    const nButter = Math.round(105 * dens);
     for (let i = 0; i < nButter; i++) {
       const rf = Math.sqrt((i + rng()) / nButter);
-      const a = i * golden + 1.1 + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 0.95;
-      const wz = cz + Math.sin(a) * rad * rf * 0.95;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.94);
-      if (ef <= 0.12) continue;
+      const a = i * golden + 1.1 + (rng() - 0.5) * 0.70;
+      const wx = cx + Math.cos(a) * rad * rf * 1.05;
+      const wz = cz + Math.sin(a) * rad * rf * 1.05;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.08) continue;
+      const drift = fbm3(wx * 1.2 - 3.4, 0.4, wz * 1.2 + 1.8);
+      if (drift < 0.32 && rng() < 0.68) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitMeadowButtercup(wx, gy, wz, mix(0.76, 1.10, ef), rRange(0.75, 1.0));
+      emitMeadowButtercup(wx, gy, wz, mix(0.70, 1.14, ef), rRange(0.76, 1.0));
     }
 
-    // 3. Dandelions (60% radiant golden sunbursts + 40% fragile white puffball clocks!)
-    const nDand = Math.round(96 * dens);
+    // 3. Low Sunlit Dandelions (golden saffron sunbursts + airy white puffball clocks!)
+    const nDand = Math.round(100 * dens);
     for (let i = 0; i < nDand; i++) {
       const rf = Math.sqrt((i + rng()) / nDand);
-      const a = i * golden + 2.4 + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 0.96;
-      const wz = cz + Math.sin(a) * rad * rf * 0.96;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.95);
-      if (ef <= 0.10) continue;
+      const a = i * golden + 2.4 + (rng() - 0.5) * 0.70;
+      const wx = cx + Math.cos(a) * rad * rf * 1.08;
+      const wz = cz + Math.sin(a) * rad * rf * 1.08;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.06) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      if (i % 2 === 0) emitBasalLeafRosette(wx, gy, wz, 6, 0.10, rng());
-      emitDandelion(wx, gy, wz, rng() < 0.40, mix(0.80, 1.12, ef), rRange(0.75, 1.0));
+      if (i % 2 === 0) emitBasalLeafRosette(wx, gy, wz, 6, 0.105, rng());
+      emitDandelion(wx, gy, wz, rng() < 0.42, mix(0.76, 1.14, ef), rRange(0.75, 1.0));
     }
 
-    // 4. Yarrow flat-topped pale-cream compound corymb clusters
+    // 4. Tall Yarrow flat-topped 9-pad cream plates clustered in colony stands (0.40-0.72 m!)
     const nYarrow = Math.round(68 * dens);
     for (let i = 0; i < nYarrow; i++) {
       const rf = Math.sqrt((i + rng()) / nYarrow);
-      const a = i * golden + 3.8 + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 0.92;
-      const wz = cz + Math.sin(a) * rad * rf * 0.92;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.90);
-      if (ef <= 0.16) continue;
+      const a = i * golden + 3.8 + (rng() - 0.5) * 0.70;
+      const wx = cx + Math.cos(a) * rad * rf * 1.02;
+      const wz = cz + Math.sin(a) * rad * rf * 1.02;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.10) continue;
+      const drift = fbm3(wx * 1.15 + 4.8, 0.2, wz * 1.15 + 3.1);
+      if (drift < 0.36 && rng() < 0.70) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitYarrow(wx, gy, wz, mix(0.78, 1.12, ef), rRange(0.74, 1.0));
+      emitYarrow(wx, gy, wz, mix(0.72, 1.15, ef), rRange(0.74, 1.0));
     }
 
-    // 5. Red & White Clover flower heads tucked across the lush mid-lower pasture
-    const nClover = Math.round(130 * dens);
+    // 5. Mid/Low Vibrant Red & Ivory White Clover heads tucked throughout the lush grass!
+    const nClover = Math.round(135 * dens);
     for (let i = 0; i < nClover; i++) {
       const rf = Math.sqrt((i + rng()) / nClover);
-      const a = i * golden + 5.0 + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 0.96;
-      const wz = cz + Math.sin(a) * rad * rf * 0.96;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.95);
-      if (ef <= 0.10) continue;
+      const a = i * golden + 5.0 + (rng() - 0.5) * 0.70;
+      const wx = cx + Math.cos(a) * rad * rf * 1.08;
+      const wz = cz + Math.sin(a) * rad * rf * 1.08;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.06) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitCloverFlower(wx, gy, wz, rng() < 0.54, mix(0.80, 1.10, ef), rRange(0.74, 1.0));
+      emitCloverFlower(wx, gy, wz, rng() < 0.56, mix(0.78, 1.14, ef), rRange(0.74, 1.0));
     }
   };
 
   const buildOxeyeYarrowPatch = (cx: number, cz: number, rad: number) => {
-    // Tall sunlit white-and-gold Oxeye Daisy & flat pale-cream Yarrow pasture stand (9322, 9323, 9327.jpg!)
-    emitPastureGrassMatrix(cx, cz, rad, 14500);
+    // Tall sunlit Oxeye Daisies & dense flat-topped cream Yarrow plates in organic undulating drifts (9322, 9323, 9327.jpg!)
+    emitPastureGrassMatrix(cx, cz, rad, 13800);
     const golden = 2.39996323;
 
-    const nDaisy = Math.round(280 * dens);
+    const nDaisy = Math.round(255 * dens);
     for (let i = 0; i < nDaisy; i++) {
       const rf = Math.sqrt((i + rng()) / nDaisy);
-      const a = i * golden + (rng() - 0.5) * 0.60;
-      const wx = cx + Math.cos(a) * rad * rf * 0.95;
-      const wz = cz + Math.sin(a) * rad * rf * 0.95;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.94);
-      if (ef <= 0.12) continue;
+      const a = i * golden + (rng() - 0.5) * 0.65;
+      const wx = cx + Math.cos(a) * rad * rf * 1.06;
+      const wz = cz + Math.sin(a) * rad * rf * 1.06;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.08) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      if (i % 4 === 0) emitBasalLeafRosette(wx, gy, wz, 5, 0.09, rng());
-      emitOxeyeDaisy(wx, gy, wz, mix(0.74, 1.14, ef), rRange(0.74, 1.0));
+      if (i % 4 === 0) emitBasalLeafRosette(wx, gy, wz, 5, 0.095, rng());
+      emitOxeyeDaisy(wx, gy, wz, mix(0.66, 1.18, ef), rRange(0.74, 1.0));
     }
 
-    const nYarrow = Math.round(135 * dens);
+    const nYarrow = Math.round(115 * dens);
     for (let i = 0; i < nYarrow; i++) {
       const rf = Math.sqrt((i + rng()) / nYarrow);
-      const a = i * golden + 2.2 + (rng() - 0.5) * 0.60;
-      const wx = cx + Math.cos(a) * rad * rf * 0.92;
-      const wz = cz + Math.sin(a) * rad * rf * 0.92;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.90);
-      if (ef <= 0.14) continue;
+      const a = i * golden + 2.2 + (rng() - 0.5) * 0.65;
+      const wx = cx + Math.cos(a) * rad * rf * 1.02;
+      const wz = cz + Math.sin(a) * rad * rf * 1.02;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.10) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitYarrow(wx, gy, wz, mix(0.76, 1.14, ef), rRange(0.74, 1.0));
+      emitYarrow(wx, gy, wz, mix(0.70, 1.16, ef), rRange(0.74, 1.0));
     }
   };
 
   const buildButtercupDandelionPatch = (cx: number, cz: number, rad: number) => {
-    // Golden sunlit meadow of glossy Meadow Buttercup cups + Dandelion sunbursts & fragile white puffball clocks (9324, 9325, 9326.jpg!)
-    emitPastureGrassMatrix(cx, cz, rad, 14000);
+    // Tall airy glossy Meadow Buttercup cups rising cleanly above low saffron Dandelions & white puffball clocks (9324, 9325, 9326.jpg!)
+    emitPastureGrassMatrix(cx, cz, rad, 13400);
     const golden = 2.39996323;
 
-    const nButter = Math.round(210 * dens);
+    const nButter = Math.round(200 * dens);
     for (let i = 0; i < nButter; i++) {
       const rf = Math.sqrt((i + rng()) / nButter);
-      const a = i * golden + (rng() - 0.5) * 0.62;
-      const wx = cx + Math.cos(a) * rad * rf * 0.95;
-      const wz = cz + Math.sin(a) * rad * rf * 0.95;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.94);
-      if (ef <= 0.12) continue;
+      const a = i * golden + (rng() - 0.5) * 0.65;
+      const wx = cx + Math.cos(a) * rad * rf * 1.06;
+      const wz = cz + Math.sin(a) * rad * rf * 1.06;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.08) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitMeadowButtercup(wx, gy, wz, mix(0.76, 1.14, ef), rRange(0.76, 1.0));
+      emitMeadowButtercup(wx, gy, wz, mix(0.68, 1.18, ef), rRange(0.76, 1.0));
     }
 
-    const nDand = Math.round(240 * dens);
+    const nDand = Math.round(215 * dens);
     for (let i = 0; i < nDand; i++) {
       const rf = Math.sqrt((i + rng()) / nDand);
-      const a = i * golden + 1.9 + (rng() - 0.5) * 0.62;
-      const wx = cx + Math.cos(a) * rad * rf * 0.96;
-      const wz = cz + Math.sin(a) * rad * rf * 0.96;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.95);
-      if (ef <= 0.10) continue;
+      const a = i * golden + 1.9 + (rng() - 0.5) * 0.65;
+      const wx = cx + Math.cos(a) * rad * rf * 1.08;
+      const wz = cz + Math.sin(a) * rad * rf * 1.08;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.06) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       if (i % 3 === 0) emitBasalLeafRosette(wx, gy, wz, 6, 0.11, rng());
-      // 46% fragile white puffball clocks + 54% golden sunburst blooms side-by-side!
-      emitDandelion(wx, gy, wz, rng() < 0.46, mix(0.80, 1.15, ef), rRange(0.76, 1.0));
+      emitDandelion(wx, gy, wz, rng() < 0.46, mix(0.76, 1.15, ef), rRange(0.76, 1.0));
     }
   };
 
   const buildCloverMeadowPatch = (cx: number, cz: number, rad: number) => {
-    // Plush sunlit Red & White Clover field over lush trifoliate V-chevron foliage (9328, 9329, 9330.jpg!)
-    emitPastureGrassMatrix(cx, cz, rad, 12800);
+    // Rich sunlit field of vibrant magenta-rose Red Clover & pure ivory White Clover over lush V-chevron foliage (9328, 9329, 9330.jpg!)
+    emitPastureGrassMatrix(cx, cz, rad, 12400);
     const golden = 2.39996323;
 
-    // Dense lower broadleaf clover carpet
-    const nBaseRos = Math.round(320 * dens);
+    const nBaseRos = Math.round(310 * dens);
     for (let i = 0; i < nBaseRos; i++) {
       const rf = Math.sqrt((i + rng()) / nBaseRos);
-      const a = i * golden + (rng() - 0.5) * 0.58;
-      const wx = cx + Math.cos(a) * rad * rf * 0.96;
-      const wz = cz + Math.sin(a) * rad * rf * 0.96;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.95);
-      if (ef <= 0.10) continue;
-      emitBasalLeafRosette(wx, microY(wx, wz, cx, cz, rad), wz, 3, 0.065, rng());
+      const a = i * golden + (rng() - 0.5) * 0.62;
+      const wx = cx + Math.cos(a) * rad * rf * 1.08;
+      const wz = cz + Math.sin(a) * rad * rf * 1.08;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.06) continue;
+      emitBasalLeafRosette(wx, microY(wx, wz, cx, cz, rad), wz, 3, 0.070, rng());
     }
 
-    const nClover = Math.round(480 * dens);
+    const nClover = Math.round(450 * dens);
     for (let i = 0; i < nClover; i++) {
       const rf = Math.sqrt((i + rng()) / nClover);
-      const a = i * golden + 0.9 + (rng() - 0.5) * 0.60;
-      const wx = cx + Math.cos(a) * rad * rf * 0.96;
-      const wz = cz + Math.sin(a) * rad * rf * 0.96;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.95);
-      if (ef <= 0.10) continue;
+      const a = i * golden + 0.9 + (rng() - 0.5) * 0.64;
+      const wx = cx + Math.cos(a) * rad * rf * 1.08;
+      const wz = cz + Math.sin(a) * rad * rf * 1.08;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.06) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      const drift = fbm3(wx * 1.4 + 2.5, 0.3, wz * 1.4 - 1.9);
-      emitCloverFlower(wx, gy, wz, drift > 0.48, mix(0.80, 1.14, ef), rRange(0.74, 1.0));
+      const drift = fbm3(wx * 1.35 + 2.5, 0.3, wz * 1.35 - 1.9);
+      // Natural colonies of deep magenta Red Clover interwoven with pure ivory White Clover drifts!
+      emitCloverFlower(wx, gy, wz, drift > 0.49, mix(0.76, 1.18, ef), rRange(0.74, 1.0));
     }
   };
 
-  let centerX = 0, centerY = 0.28, centerZ = 0, radius = 1.65;
-  let macroTarget: [number, number, number] = [0.22, 0.34, 0.20];
+  let centerX = 0, centerY = 0.32, centerZ = 0, radius = 1.72;
+  let macroTarget: [number, number, number] = [0.22, 0.40, 0.18];
 
   if (view === 'meadow') {
-    buildWildflowerMeadowPatch(0, 0, 1.58);
-    centerX = 0; centerY = 0.28; centerZ = 0; radius = 1.66;
-    macroTarget = [0.22, 0.36, 0.18];
+    buildWildflowerMeadowPatch(0, 0, 1.62);
+    centerX = 0; centerY = 0.32; centerZ = 0; radius = 1.74;
+    macroTarget = [0.22, 0.42, 0.18];
   } else if (view === 'daisy') {
-    buildOxeyeYarrowPatch(0, 0, 1.54);
-    centerX = 0; centerY = 0.34; centerZ = 0; radius = 1.62;
-    macroTarget = [0.18, 0.44, 0.16];
+    buildOxeyeYarrowPatch(0, 0, 1.58);
+    centerX = 0; centerY = 0.38; centerZ = 0; radius = 1.68;
+    macroTarget = [0.18, 0.50, 0.16];
   } else if (view === 'buttercup') {
-    buildButtercupDandelionPatch(0, 0, 1.52);
-    centerX = 0; centerY = 0.26; centerZ = 0; radius = 1.60;
-    macroTarget = [0.16, 0.30, 0.20];
+    buildButtercupDandelionPatch(0, 0, 1.55);
+    centerX = 0; centerY = 0.30; centerZ = 0; radius = 1.66;
+    macroTarget = [0.16, 0.36, 0.20];
   } else if (view === 'clover') {
-    buildCloverMeadowPatch(0, 0, 1.48);
-    centerX = 0; centerY = 0.22; centerZ = 0; radius = 1.56;
-    macroTarget = [0.14, 0.26, 0.18];
+    buildCloverMeadowPatch(0, 0, 1.50);
+    centerX = 0; centerY = 0.24; centerZ = 0; radius = 1.60;
+    macroTarget = [0.14, 0.28, 0.18];
   } else {
-    buildWildflowerMeadowPatch(-2.05,  1.72, 1.44);
-    buildOxeyeYarrowPatch(      2.05,  1.72, 1.42);
-    buildButtercupDandelionPatch(-2.05, -1.72, 1.40);
-    buildCloverMeadowPatch(     2.05, -1.72, 1.38);
-    centerX = 0; centerY = 0.28; centerZ = 0; radius = 3.72;
-    macroTarget = [-1.82, 0.36, 1.90];
+    buildWildflowerMeadowPatch( -2.12,  1.78, 1.46);
+    buildOxeyeYarrowPatch(       2.12,  1.78, 1.44);
+    buildButtercupDandelionPatch(-2.12, -1.78, 1.42);
+    buildCloverMeadowPatch(      2.12, -1.78, 1.40);
+    centerX = 0; centerY = 0.32; centerZ = 0; radius = 3.85;
+    macroTarget = [-1.85, 0.42, 1.95];
   }
 
   return {
@@ -894,7 +895,7 @@ export function generateSunlitPastureBlooms(seed: number, view: SunlitBloomView)
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Pasture Sky, Sunlit Meadow Ground & Pure 3D ASCII Sunlit Pasture Blooms!
+// Shaders — Pixel-ASCII Pasture Sky, Sunlit Meadow Ground & Pure 3D ASCII Sunlit Pasture Blooms v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -1097,7 +1098,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Sunlit Pasture Blooms Shader (Varnished Buttercup Gloss + Gossamer Dandelion Clocks!) ---
+// --- 100% Pure 3D ASCII Sunlit Pasture Blooms Shader v2 ---
 const PURE_SUNLIT_BLOOMS_VS = `#version 300 es
 precision highp float;
 
@@ -1146,7 +1147,7 @@ void main() {
   float aut = smoothstep(0.68 + pSeed * 0.06, 0.84 + pSeed * 0.06, uSeason);
   float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.07, uSeason)), 0.0, 1.0);
 
-  // Unified seasonal height curve across stems, leaves AND flower heads (ZERO floating blooms!)
+  // Unified seasonal height curve across stems, leaves AND flower heads (keeps blooms seated all year!)
   float springGrow = mix(0.64, 1.0, smoothstep(0.04, 0.24, uSeason));
   float winterMat  = 1.0 - win * 0.34;
   if (kind > 0.5) {
@@ -1159,23 +1160,22 @@ void main() {
     }
 
     if (kind < 2.5) {
-      // kind=2: Oxeye Daisy (peaks Late Spring -> High Summer 0.26..0.72!)
+      // kind=2: Oxeye Daisy (Late Spring -> High Summer 0.24..0.75)
       float open = smoothstep(0.24 + pSeed * 0.06, 0.33 + pSeed * 0.06, uSeason);
       float fade = 1.0 - smoothstep(0.64 + pSeed * 0.06, 0.75 + pSeed * 0.05, uSeason);
       sizeScale = open * fade;
       if (variant < 0.45) {
-        // Golden center darkens gently to bronze-brown as petals drop
-        albedo = mix(albedo, vec3(0.46, 0.28, 0.08), smoothstep(0.62, 0.74, uSeason) * 0.7);
+        albedo = mix(albedo, vec3(0.42, 0.26, 0.07), smoothstep(0.62, 0.74, uSeason) * 0.72);
       }
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind < 3.5) {
-      // kind=3: Meadow Buttercup (glossy cups open early Spring -> Mid Summer 0.14..0.68!)
+      // kind=3: Meadow Buttercup (Early Spring -> Mid Summer 0.12..0.70)
       float open = smoothstep(0.12 + pSeed * 0.05, 0.21 + pSeed * 0.05, uSeason);
       float fade = 1.0 - smoothstep(0.58 + pSeed * 0.07, 0.70 + pSeed * 0.06, uSeason);
       sizeScale = open * fade;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind < 4.5) {
-      // kind=4: Dandelion (golden blooms earliest 0.08..0.58; fragile white puffball clocks 0.22..0.72!)
+      // kind=4: Dandelion (golden blooms 0.08..0.58; white puffball clocks 0.22..0.72)
       float isClock = step(0.50, variant);
       float startB = mix(0.08, 0.22, isClock);
       float endB   = mix(0.54, 0.68, isClock);
@@ -1184,23 +1184,22 @@ void main() {
       sizeScale = open * fade;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind < 5.5) {
-      // kind=5: Yarrow flat-topped pale-cream plates (Summer -> warm dried brown autumn umbels 0.30..0.90!)
+      // kind=5: Yarrow flat-topped plates (Summer -> warm russet-umber dried autumn seedheads!)
       float open = smoothstep(0.28 + pSeed * 0.06, 0.38 + pSeed * 0.06, uSeason);
       float hold = 1.0 - smoothstep(0.84 + pSeed * 0.05, 0.95, uSeason) * 0.65;
       sizeScale = open * hold;
-      albedo = mix(albedo, vec3(0.46, 0.34, 0.18), aut * 0.85);
+      albedo = mix(albedo, vec3(0.38, 0.24, 0.10), smoothstep(0.64, 0.80, uSeason) * 0.92);
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else {
-      // kind=6: Red & White Clover pom-pom heads (Spring -> Early Autumn 0.18..0.80!)
+      // kind=6: Red & White Clover pom-pom heads (Spring -> Early Autumn 0.16..0.82)
       float open = smoothstep(0.16 + pSeed * 0.06, 0.25 + pSeed * 0.06, uSeason);
       float fade = 1.0 - smoothstep(0.72 + pSeed * 0.06, 0.83 + pSeed * 0.05, uSeason);
       sizeScale = open * fade;
-      albedo = mix(albedo, vec3(0.42, 0.26, 0.14), smoothstep(0.70, 0.82, uSeason) * 0.72);
+      albedo = mix(albedo, vec3(0.38, 0.22, 0.11), smoothstep(0.70, 0.82, uSeason) * 0.78);
       if (sizeScale < 0.08) vDiscard = 1.0;
     }
   } else {
-    // Foliage, stems & meadow grass (kind=0, 1)
-    albedo = mix(albedo, vec3(0.12, 0.44, 0.05), spr * 0.20);
+    albedo = mix(albedo, vec3(0.12, 0.45, 0.05), spr * 0.20);
     albedo = mix(albedo, vec3(0.36, 0.30, 0.08), aut * 0.58 * (0.45 + 0.55 * flex));
     albedo = mix(albedo, vec3(0.20, 0.21, 0.09), win * 0.64);
   }
@@ -1211,10 +1210,10 @@ void main() {
     float wave = sin(waveCoord - uTime * (1.85 + uWind * 3.3)) * 0.68
                + sin(waveCoord * 1.9 - uTime * (3.1 + uWind * 4.2) + pos.z * 1.5) * 0.32;
     float gustEnv = 0.22 + 0.78 * (0.5 + 0.5 * wave);
-    float bend = (0.014 + uWind * 0.145) * flex * gustEnv;
+    float bend = (0.014 + uWind * 0.150) * flex * gustEnv;
     pos.x += bend;
     pos.z += bend * 0.38;
-    pos.y -= min(pos.y * 0.26, bend * bend * 1.05);
+    pos.y -= min(pos.y * 0.26, bend * bend * 1.00);
   }
 
   albedo *= mix(1.0, 0.84, uWet * 0.50);
@@ -1222,7 +1221,7 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.34, 0.78, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.84);
 
-  // --- 3. SUNLIT PETAL TRANSLUCENCY + GLOSSY BUTTERCUP ENAMEL SHEEN (9322-9331.jpg!) ---
+  // --- 3. SUNLIT PETAL TRANSLUCENCY + GLOSSY BUTTERCUP ENAMEL SHEEN ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
@@ -1234,15 +1233,13 @@ void main() {
   float isButtercupPetal = (kind > 2.5 && kind < 3.5 && variant >= 0.35) ? 1.0 : 0.0;
   float isPuffHalo = (kind > 3.5 && kind < 4.5 && variant >= 0.75) ? 1.0 : 0.0;
 
-  // Signature Meadow Buttercup varnished waxy yellow enamel specular highlight (9324, 9325.jpg!)
-  float butterGloss = isButtercupPetal * pow(max(dot(N, H), 0.0), 22.0) * 1.35 * (1.0 - snowCoat);
-  // Translucent backlit petal glow & fragile white dandelion clock halo (9326.jpg!)
+  float butterGloss = isButtercupPetal * pow(max(dot(N, H), 0.0), 22.0) * 1.40 * (1.0 - snowCoat);
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.2);
   float rimHalo   = pow(1.0 - abs(dot(N, V)), 1.9) * max(L.y + 0.25, 0.0);
   float sss = (isGreen * 0.78 + isBloom * (1.0 + isPuffHalo * 0.55)) * (backLight * (0.24 + 0.30 * flex) + rimHalo * (0.12 + isPuffHalo * 0.24)) * max(L.y + 0.26, 0.0);
 
   vec3 foliHemi  = mix(vec3(0.010, 0.028, 0.008), uSkyCol * 0.36 + vec3(0.035, 0.08, 0.02), N.y * 0.5 + 0.5) * 0.40;
-  vec3 bloomHemi = mix(vec3(0.24, 0.22, 0.18), uSkyCol * 0.54 + vec3(0.28, 0.26, 0.22), N.y * 0.5 + 0.5) * 0.66;
+  vec3 bloomHemi = mix(vec3(0.22, 0.20, 0.17), uSkyCol * 0.52 + vec3(0.26, 0.24, 0.20), N.y * 0.5 + 0.5) * 0.64;
   vec3 hemi = mix(foliHemi, bloomHemi, isBloom);
   vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.16, ndl * 0.76 + wrapNdl * 0.30, isBloom);
   vec3 sssTint = mix(vec3(0.32, 0.66, 0.10), vec3(0.94, 0.88, 0.70), isBloom);
@@ -1256,8 +1253,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.16);
-  // Crisp delicate caps: gossamer Dandelion clock halo (<= 8.5 px), crisp petals & florets (<= 13 px), slender stems (<= 11.5 px)!
-  float maxPx = (isPuffHalo > 0.5) ? 8.5 : ((kind < 0.5) ? 10.5 : ((kind < 1.5) ? 11.5 : 13.0));
+  float maxPx = (isPuffHalo > 0.5) ? 7.5 : ((kind < 0.5) ? 11.0 : ((kind < 1.5) ? 11.5 : 12.5));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1295,24 +1291,22 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind < 0.5) {
-      // Broadleaf basal rosettes & clover collar leaflets
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.26 && ink < 0.30) discard;
       outColor = vec4(mix(vColor * 0.78, min(vColor * 1.16 + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.74, ink)), 1.0);
     } else if (vKind < 1.5) {
-      // Razor-slender continuous pasture blades & unbroken wildflower stems
+      // Unbroken continuous pasture blades & wildflower stems
       vec2 c = gl_PointCoord - 0.5;
-      if (abs(c.x) > 0.09 && ink < 0.34) discard;
+      if (abs(c.x) > 0.095 && ink < 0.34) discard;
       outColor = vec4(mix(vColor * 0.80, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.30, 0.74, ink)), 1.0);
     } else if (vKind > 3.5 && vKind < 4.5 && vVariant >= 0.75) {
-      // Fragile gossamer white Dandelion puffball parachute halo — lacy star glyph cutout so dark seed core shines through!
+      // Gossamer translucent white Dandelion puffball parachute halo
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.14 && ink < 0.38) discard;
+      if (dot(c, c) > 0.13 && ink < 0.38) discard;
       outColor = vec4(mix(vColor * 0.86, min(vColor * 1.12 + vec3(0.02), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else {
-      // Crisp Daisy petals/discs, glossy Buttercup cups, Dandelion sunbursts, Yarrow florets & Clover pom-poms
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.30 && ink < 0.28) discard;
+      if (dot(c, c) > 0.29 && ink < 0.28) discard;
       vec3 bgFl = vColor * 0.86;
       vec3 fgFl = min(vColor * 1.14 + vec3(0.02), vec3(1.0));
       outColor = vec4(mix(bgFl, fgFl, smoothstep(0.24, 0.70, ink)), 1.0);
@@ -1342,14 +1336,13 @@ void main() {
   vec3 p = aSeed.xyz;
   float ph = aSeed.w;
   if (uMode < 1.5) {
-    // Drifting white Dandelion parachute seeds floating gently across the sunlit pasture!
     float t = fract(ph + uTime * 0.075);
     p.y = 0.22 + sin(uTime * 1.1 + ph * 16.0) * 0.24 + t * 1.35;
     p.x += sin(uTime * 1.3 + ph * 22.0) * 0.5 + t * (0.9 + uWind * 2.4);
     p.z += cos(uTime * 1.0 + ph * 18.0) * 0.45;
     vColor = vec3(0.98, 0.98, 0.95);
-    vGlyphId = 8.0; // '*' parachute seed!
-    gl_PointSize = clamp((0.042 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 2.2, 6.2);
+    vGlyphId = 8.0;
+    gl_PointSize = clamp((0.040 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 2.2, 5.8);
   } else if (uMode < 2.5) {
     float t = fract(ph + uTime * 1.35);
     p.y = mix(6.5, 0.0, t);
@@ -1536,7 +1529,7 @@ export class SunlitPastureBloomsLab {
   private orbitYaw = 0.42;
   private orbitPitch = 0.28;
   private orbitDist = 2.95;
-  private orbitTarget: [number, number, number] = [0, 0.28, 0];
+  private orbitTarget: [number, number, number] = [0, 0.32, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1550,7 +1543,7 @@ export class SunlitPastureBloomsLab {
   public state: SunlitBloomLabState = {
     seed: 20261214,
     view: 'meadow',
-    seasonPhase: 0.46, // Peak June Meadow: Oxeye Daisies, glossy Buttercups, Dandelion blooms + white puffball clocks, Yarrow plates & Red/White Clover!
+    seasonPhase: 0.46,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1707,19 +1700,17 @@ export class SunlitPastureBloomsLab {
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.42;
-      this.orbitPitch = 0.28;
-      this.orbitDist = r * 1.78;
+      this.orbitPitch = 0.26;
+      this.orbitDist = r * 1.76;
     } else if (preset === 'macro') {
-      // Crisp macro close-up on Oxeye Daisy rays, Buttercup cups, Dandelion clocks, Yarrow plates & Clover heads!
       this.orbitTarget = [...this.cloud.macroTarget];
       this.orbitYaw = 0.28;
-      this.orbitPitch = 0.20;
+      this.orbitPitch = 0.18;
       this.orbitDist = 0.78;
     } else if (preset === 'eye') {
-      // Low meadow-eye sweep looking across sunlit wildflower petals against the sky!
       this.orbitTarget = [cx, cy + 0.04, cz];
       this.orbitYaw = 0.92;
-      this.orbitPitch = 0.11;
+      this.orbitPitch = 0.10;
       this.orbitDist = r * 1.38;
     } else {
       this.orbitTarget = [cx, cy, cz];

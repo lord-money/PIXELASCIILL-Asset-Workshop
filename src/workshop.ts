@@ -24,8 +24,8 @@ const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
   if (phase < 0.30) return 'SPRING BUDS';
-  if (phase < 0.58) return 'JUNE CREST';
-  if (phase < 0.78) return 'GOLDEN HARVEST';
+  if (phase < 0.56) return 'JUNE CREST';
+  if (phase < 0.76) return 'GOLDEN HARVEST';
   return 'DRY SEED PODS';
 }
 

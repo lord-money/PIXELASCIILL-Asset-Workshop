@@ -1,11 +1,11 @@
 import {
-  ElderberryHazelLab,
-  type ElderHazelAsciiMode,
-  type ElderHazelCamPreset,
-  type ElderHazelTimePreset,
-  type ElderHazelView,
-  type ElderHazelWeather,
-} from './elderberryHazelLab';
+  WildDogRoseLab,
+  type DogRoseAsciiMode,
+  type DogRoseCamPreset,
+  type DogRoseTimePreset,
+  type DogRoseView,
+  type DogRoseWeather,
+} from './wildDogRoseLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,16 +23,16 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.16) return 'CATKIN SPRING';
-  if (phase < 0.45) return 'JUNE BLOOM';
-  if (phase < 0.68) return 'BERRY SUMMER';
-  if (phase < 0.88) return 'GOLDEN AUTUMN';
-  return 'WINTER';
+  if (phase < 0.21) return 'SPRING BUDS';
+  if (phase < 0.49) return 'JUNE ROSE';
+  if (phase < 0.65) return 'LATE SUMMER';
+  if (phase < 0.87) return 'AUTUMN HIPS';
+  return 'WINTER HIPS';
 }
 
-const lab = new ElderberryHazelLab(canvas, (s) => {
+const lab = new WildDogRoseLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `DOG ROSE · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -40,7 +40,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as ElderHazelView) || 'understory';
+    const v = (btn.dataset.view as DogRoseView) || 'meadow';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -48,7 +48,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as ElderHazelAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as DogRoseAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -62,7 +62,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.32');
+    const phase = parseFloat(btn.dataset.season || '0.34');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -71,7 +71,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as ElderHazelWeather) || 'breeze';
+    const w = (btn.dataset.weather as DogRoseWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -79,7 +79,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as ElderHazelTimePreset) || 'noon';
+    const t = (btn.dataset.time as DogRoseTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -87,7 +87,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as ElderHazelCamPreset) || 'hero';
+    const c = (btn.dataset.cam as DogRoseCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

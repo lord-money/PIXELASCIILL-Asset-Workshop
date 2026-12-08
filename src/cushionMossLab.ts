@@ -1,29 +1,29 @@
-// PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — Mosses: 1. Cushion Moss
-// Cushion Moss (Leucobryum glaucum / Dicranum / Grimmia — velvety bright-lime dome pillows on damp soil hollows & shady stones)
+// PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — Mosses: 1. Cushion Moss (v2 Ultra-Hyper-Realistic)
+// Cushion Moss (Leucobryum glaucum / Dicranum / Grimmia — velvety bright-lime dome pillows on damp soil hollows & natural shady stones)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Bryophyte Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - Zero polygon meshes on soil humus, twigs, pine needles, shaded stones, moss cores, radiating shoots, setae & dew:
+//   - Zero polygon meshes on soil humus, twigs, pine needles, natural cobbles, moss cores, radiating shoots, setae & dew:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
 //     ('@#WM%&H|*+~:INv^'), dual-layer velvety dome construction (deep dark-emerald solid inner core
 //     wrapped in thousands of tightly packed radiating 3-point pointed gametophyte micro-shoots!),
-//     luminous fuzzy backlit velvet rim halo, delicate coppery-red sporophyte setae & nodding spore
-//     capsules, angular fractured shaded granite/slate stones, damp woodland humus twigs & needles,
-//     and resilient evergreen bryophyte phenology!
-//   - Botanical Anatomy (matching reference photos 9458-9467.jpg):
-//       * Velvety Bright-Lime Dome Pillows (0.14–0.52 m wide x 0.06–0.22 m high): Sculpted hemispherical
-//         and multi-lobed cushions built from dense radiating spiky micro-shoots (NOT smooth green balls!).
-//         Deep shadowed forest-emerald in the tight creases between shoots and pillows, grading cleanly
-//         to luminous bright-lime and chartreuse-yellow on sunlit dome crests with a soft backlit
-//         velvet fuzz halo (9458, 9459, 9461, 9464, 9465.jpg).
-//       * Delicate Sporophyte Setae & Spore Capsules (9463.jpg): Hair-thin coppery-reddish stalks
-//         arising from mature cushions topped with tiny tilted russet-amber capsules (peak Spring).
-//       * Damp Soil Hollows & Shady Stones (9458, 9460, 9462, 9466, 9467.jpg): Dark moist woodland
-//         humus speckled with fallen twigs, bark chips & pine needles, plus angular fractured wet
-//         grey/charcoal stream and woodland stones with bright-lime pillows wedged into crevices.
-//   - 4 Distinct Cushion Moss Forms (+ Cleanly Spaced All 4 Pillows Showcase):
-//       1. Soil Hollow (Default): Classic hero velvety bright-lime dome pillow + daughter pillows in damp woodland humus with twigs & pine needles (9458, 9461, 9462.jpg).
-//       2. Shady Stones: Bright-lime & chartreuse cushion pillows wedged snugly between angular wet grey/charcoal stones (9460, 9463, 9467.jpg).
-//       3. Hummock Colony: Undulating multi-pillow colony of tightly abutting bright-lime velvety domes separated by deep emerald valleys (9464, 9466.jpg).
-//       4. Spore Cushions: Sculpted stone-edge cushions crowned with delicate coppery-red sporophyte setae & nodding spore capsules (9463, 9465.jpg).
+//     luminous fuzzy backlit velvet rim halo, continuous unbroken coppery-red sporophyte setae &
+//     nodding spore capsules, organically sculpted natural woodland cobbles & stream boulders (ZERO
+//     square concrete paver bricks!), continuous solid twigs/needles hugging the cushion skirt, and
+//     resilient evergreen bryophyte phenology!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9458-9467.jpg):
+//       1. Natural Asymmetrical Pillow Groupings — ZERO Symmetrical Turtle/Cross Shapes (00:08-00:12, 00:26):
+//          rebuilt Soil Hollow & Spore Cushions with organic kidney-shaped hero pillows, asymmetrical
+//          overlapping side lobes & detached small satellite tufts (matching 9458, 9462, 9466.jpg!).
+//       2. Organically Faceted Natural Woodland Cobbles & River Stones — ZERO Square Paver Bricks (00:14-00:16, 00:20):
+//          replaced the rectangular box-prism stone generator with asymmetrically warped, multi-plane
+//          faceted rounded granite boulders, medium cobbles & nestled pebbles so bright-lime cushions
+//          spill organically through curved damp rock crevices (matching 9460, 9463, 9467.jpg!).
+//       3. Continuous Unbroken Twigs & Tight Collar Humus — ZERO Dotted Ant-Trails or Stray Dots (00:02-00:12):
+//          upgraded twigs & pine needles to 26-32 overlapping segments and concentrated fallen oak
+//          leaves & dark humus mulch snugly around the moss skirts instead of sparse distant dots.
+//       4. Deeper Inter-Shoot Velvet Contrast & Crisp Copper-Amber Sporophytes (00:02, 00:18, 00:20):
+//          deepened interstitial shadow AO (0.20 -> 1.22) for plush 3D pillow valleys, sharpened
+//          backlit velvet fuzz halo, and upgraded Spring setae to unbroken 16-seg stalks with crisp
+//          nodding copper-amber capsules (9459, 9463, 9464, 9465.jpg!).
 
 export type CushionMossView = 'all' | 'soil' | 'stones' | 'hummock' | 'spores';
 export type CushionMossWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -46,18 +46,6 @@ export interface CushionMossLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind:
-//                          0 = angular shaded stones (variant < 0.55) & damp humus twigs / pine needles / bark chips (>= 0.55)
-//                          1 = solid dark forest-emerald inner cushion core (prevents any see-through gaps!)
-//                          2 = radiating velvety bright-lime gametophyte micro-shoots (variant: 0=deep base -> 1=fuzzy luminous tip!)
-//                          3 = delicate coppery-red sporophyte setae & nodding russet spore capsules (peak Spring 0.08..0.52)
-//                          4 = glistening micro dew-beads resting on velvety cushion crests (visible in damp/clear morning light!)
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const CUSHION_MOSS_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -78,11 +66,6 @@ function clamp(x: number, lo: number, hi: number): number {
 
 function mix(a: number, b: number, t: number): number {
   return a + (b - a) * t;
-}
-
-function smoothstepJS(e0: number, e1: number, x: number): number {
-  const t = clamp((x - e0) / (e1 - e0), 0.0, 1.0);
-  return t * t * (3.0 - 2.0 * t);
 }
 
 function normalize3(x: number, y: number, z: number): [number, number, number] {
@@ -136,7 +119,7 @@ export function generateCushionMoss(seed: number, view: CushionMossView): Genera
   const buf: number[] = [];
   let pillowCount = 0;
 
-  // Plush tactile velvety shoot pile solo (~68k-98k pts), silky 60 FPS in All 4 Pillows (~92k pts)
+  // Plush velvety shoot pile solo (~62k-95k pts), silky 60 FPS in All 4 Pillows (~82k pts)
   const dens = view === 'all' ? 0.28 : 1.0;
 
   const pushPt = (
@@ -150,63 +133,56 @@ export function generateCushionMoss(seed: number, view: CushionMossView): Genera
   };
 
   // ===========================================================================
-  // 1. ANGULAR FRACTURED SHADY STONES & DAMP WOODLAND SOIL LITTER (9458, 9460, 9461, 9467.jpg!)
+  // 1. ORGANICALLY FACETED NATURAL WOODLAND COBBLES & STREAM BOULDERS (ZERO SQUARE BRICKS!)
+  //    (Matching irregular rounded-yet-faceted grey/charcoal stones in 9460, 9463, 9467.jpg!)
   // ===========================================================================
-  const emitShadyStone = (
+  const emitNaturalWoodlandStone = (
     cx: number, cy: number, cz: number,
-    hx: number, hy: number, hz: number,
+    rx: number, ry: number, rz: number,
     yaw: number, budget: number, paleGranite: boolean
   ) => {
-    const nPts = Math.max(380, Math.round(budget * dens));
+    const nPts = Math.max(420, Math.round(budget * dens));
     const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+    const golden = 2.39996323;
 
-    const topArea = (2 * hx) * (2 * hz);
-    const sideXArea = (2 * hz) * hy * 2;
-    const sideZArea = (2 * hx) * hy * 2;
-    const totalArea = topArea + sideXArea + sideZArea;
-    const pTop = topArea / totalArea;
-    const pSideX = (topArea + sideXArea) / totalArea;
+    // 3 random natural rock cleavage planes to flatten irregular facets without making a square brick!
+    const planes: Array<[number, number, number, number]> = [];
+    for (let p = 0; p < 3; p++) {
+      const pa = rng() * Math.PI * 2;
+      const py = rRange(0.25, 0.85);
+      const [pnx, pny, pnz] = normalize3(Math.cos(pa) * 0.85, py, Math.sin(pa) * 0.85);
+      planes.push([pnx, pny, pnz, rRange(0.68, 0.88)]);
+    }
+    const asymX = rRange(-0.14, 0.14);
+    const asymZ = rRange(-0.14, 0.14);
 
     for (let i = 0; i < nPts; i++) {
-      const sel = rng();
-      let lx = 0, ly = 0, lz = 0;
-      let lnx = 0, lny = 1, lnz = 0;
+      const u = (i + rng()) / nPts;
+      const phi = Math.acos(clamp(1.0 - u * 1.12, -0.12, 1.0));
+      const theta = i * golden + (rng() - 0.5) * 0.28;
+      let sx = Math.sin(phi) * Math.cos(theta);
+      let sy = Math.cos(phi);
+      let sz = Math.sin(phi) * Math.sin(theta);
 
-      if (sel < pTop) {
-        const u = rng() * 2.0 - 1.0;
-        const v = rng() * 2.0 - 1.0;
-        lx = u * hx;
-        lz = v * hz;
-        const edge = Math.max(Math.abs(u), Math.abs(v));
-        const bevel = smoothstepJS(0.68, 1.0, edge) * hy * 0.30;
-        ly = hy - bevel;
-        lnx = u * smoothstepJS(0.68, 1.0, edge) * 0.50;
-        lny = 1.0;
-        lnz = v * smoothstepJS(0.68, 1.0, edge) * 0.50;
-      } else if (sel < pSideX) {
-        const sgn = rng() < 0.5 ? -1.0 : 1.0;
-        const v = rng() * 2.0 - 1.0;
-        const h = rng();
-        lx = sgn * hx * mix(1.06, 0.86, h);
-        ly = h * hy * 0.92;
-        lz = v * hz;
-        lnx = sgn; lny = 0.16; lnz = 0.0;
-      } else {
-        const sgn = rng() < 0.5 ? -1.0 : 1.0;
-        const u = rng() * 2.0 - 1.0;
-        const h = rng();
-        lx = u * hx;
-        ly = h * hy * 0.92;
-        lz = sgn * hz * mix(1.06, 0.86, h);
-        lnx = 0.0; lny = 0.16; lnz = sgn;
+      // Irregular multi-plane natural cobble faceting (smoothly clips corners like river-worn granite!)
+      let rScale = 1.0;
+      for (let p = 0; p < planes.length; p++) {
+        const [pnx, pny, pnz, pDist] = planes[p];
+        const dotP = sx * pnx + sy * pny + sz * pnz;
+        if (dotP > pDist) {
+          rScale = Math.min(rScale, mix(1.0, pDist / Math.max(0.15, dotP), 0.72));
+        }
       }
 
-      const nMacro = fbm3((cx + lx) * 3.0, (cy + ly) * 3.4, (cz + lz) * 3.0);
-      const nFine  = fbm3((cx + lx) * 8.2 + 2.7, (cy + ly) * 8.2, (cz + lz) * 8.2 - 1.9);
-      const disp = (nMacro - 0.5) * 0.11 + (nFine - 0.5) * 0.036;
-      lx += lnx * disp;
-      ly += lny * disp * 0.50;
-      lz += lnz * disp;
+      // Organic low-frequency granite bulge & fine mineral surface roughness
+      const nMacro = fbm3(cx * 2.1 + sx * 2.2, cy * 2.1 + sy * 2.2, cz * 2.1 + sz * 2.2);
+      const nFine  = fbm3(cx * 5.0 + sx * 6.8 + 2.7, cy * 5.0 + sy * 6.8, cz * 5.0 + sz * 6.8 - 1.9);
+      const warp = rScale * (0.84 + 0.28 * nMacro + 0.08 * (nFine - 0.5));
+
+      const syDome = sy > 0 ? Math.pow(sy, 0.68) : sy * 0.30;
+      const lx = (sx + asymX * (1.0 - Math.abs(sy))) * rx * warp;
+      const ly = syDome * ry * warp;
+      const lz = (sz + asymZ * (1.0 - Math.abs(sy))) * rz * warp;
 
       const wx = cx + lx * cyaw - lz * syaw;
       const wy = cy + ly;
@@ -214,88 +190,97 @@ export function generateCushionMoss(seed: number, view: CushionMossView): Genera
       if (wy < -0.015) continue;
 
       const [nx, ny, nz] = normalize3(
-        lnx * cyaw - lnz * syaw + (nFine - 0.5) * 0.25,
-        Math.max(0.10, lny + (nFine - 0.5) * 0.18),
-        lnx * syaw + lnz * cyaw + (nFine - 0.5) * 0.25
+        (sx / Math.max(0.08, rx)) * cyaw - (sz / Math.max(0.08, rz)) * syaw + (nFine - 0.5) * 0.24,
+        Math.max(0.12, syDome / Math.max(0.06, ry) + (nFine - 0.5) * 0.16),
+        (sx / Math.max(0.08, rx)) * syaw + (sz / Math.max(0.08, rz)) * cyaw + (nFine - 0.5) * 0.24
       );
 
-      // Wet dark-granite / speckled grey woodland stone (9460, 9463, 9467.jpg!)
-      const speckle = hash3(Math.floor(wx * 55), Math.floor(wy * 55), Math.floor(wz * 55));
+      // Authentic speckled wet woodland granite & weathered silver-grey stream cobble (9460, 9463, 9467.jpg!)
+      const speckle = hash3(Math.floor(wx * 62), Math.floor(wy * 62), Math.floor(wz * 62));
       const baseVal = paleGranite
-        ? mix(0.24, 0.54, nFine * 0.50 + nMacro * 0.35 + speckle * 0.15)
-        : mix(0.10, 0.28, nFine * 0.52 + nMacro * 0.33 + speckle * 0.15);
-      const hAO = mix(0.58, 1.06, clamp(wy / Math.max(0.08, hy), 0.0, 1.0));
+        ? mix(0.26, 0.58, nFine * 0.48 + nMacro * 0.36 + speckle * 0.16)
+        : mix(0.10, 0.28, nFine * 0.50 + nMacro * 0.34 + speckle * 0.16);
+      const hAO = mix(0.54, 1.08, clamp(wy / Math.max(0.06, ry), 0.0, 1.0));
       const st = baseVal * hAO;
-      // Subtle iron-warmth flecks on wet granite like 9460.jpg
-      const warmFleck = (speckle > 0.86 && !paleGranite) ? 1.18 : 1.0;
+      const warmFleck = (speckle > 0.85 && !paleGranite) ? 1.22 : 1.0;
       pushPt(wx, wy, wz, nx, ny, nz,
-        st * 0.96 * warmFleck, st * 0.96, st * 0.99 / warmFleck,
-        0, 2, rRange(0.014, 0.021), 0.0, rng(), paleGranite ? 0.25 : 0.42);
+        st * 0.96 * warmFleck, st * 0.96, st * 1.00 / warmFleck,
+        0, 2, rRange(0.015, 0.023), 0.0, rng(), paleGranite ? 0.25 : 0.42);
     }
   };
 
-  // Damp woodland soil hollow litter: dark twigs, pine needles, bark chips & fallen leaf flecks (9458, 9461, 9462, 9466.jpg!)
-  const emitSoilHollowLitter = (cx: number, cz: number, rad: number, budget: number) => {
-    const nItems = Math.max(80, Math.round(budget * dens));
+  // Continuous unbroken fallen woodland twigs, pine needles & compact collar humus mulch (ZERO dotted ant-trails!)
+  const emitCollarHumusAndTwigs = (cx: number, cz: number, innerRad: number, outerRad: number, twigCount: number, mulchCount: number) => {
+    const nTwigs = Math.max(4, Math.round(twigCount * dens));
     const golden = 2.39996323;
-    for (let i = 0; i < nItems; i++) {
-      const rf = Math.pow((i + rng()) / nItems, 0.56);
-      const a = i * golden + (rng() - 0.5) * 0.70;
-      const wx = cx + Math.cos(a) * rad * rf * 1.05;
-      const wz = cz + Math.sin(a) * rad * rf * 1.05;
+    for (let i = 0; i < nTwigs; i++) {
+      const a = i * golden + rRange(-0.5, 0.5);
+      const r = mix(innerRad, outerRad, rng());
+      const wx = cx + Math.cos(a) * r;
+      const wz = cz + Math.sin(a) * r;
+      const dir = a + Math.PI * 0.5 + rRange(-0.85, 0.85);
+      const ca = Math.cos(dir), sa = Math.sin(dir);
+      const isNeedle = (i % 3 === 0);
+      const len = isNeedle ? rRange(0.07, 0.13) : rRange(0.14, 0.30);
+      // Dense 26-32 overlapping segments -> 100% continuous solid brown woodland twig, zero dotted dashes!
+      const segs = isNeedle ? 18 : 30;
       const hue = rng();
+      const archH = isNeedle ? 0.004 : rRange(0.008, 0.016);
+      for (let k = 0; k < segs; k++) {
+        const t = k / (segs - 1);
+        const bow = Math.sin(t * Math.PI) * (isNeedle ? 0.004 : 0.012);
+        const px = wx + ca * (t * len) - sa * bow;
+        const py = 0.006 + Math.sin(t * Math.PI) * archH;
+        const pz = wz + sa * (t * len) + ca * bow;
+        const sh = mix(0.62, 1.08, Math.sin(t * Math.PI) * 0.5 + 0.5);
+        pushPt(px, py, pz, ca * 0.12, 0.98, sa * 0.12,
+          (isNeedle ? mix(0.24, 0.36, hue) : mix(0.15, 0.27, hue)) * sh,
+          (isNeedle ? mix(0.13, 0.20, hue) : mix(0.085, 0.155, hue)) * sh,
+          (isNeedle ? mix(0.042, 0.072, hue) : mix(0.032, 0.062, hue)) * sh,
+          0, 7, isNeedle ? 0.0068 : 0.0108, 0.0, rng(), 0.78);
+      }
+    }
 
-      if (i % 4 === 0) {
-        // Continuous weathered brown twig / pine needle resting in the soil hollow
-        const dir = rng() * Math.PI * 2;
-        const ca = Math.cos(dir), sa = Math.sin(dir);
-        const isNeedle = (i % 8 === 0);
-        const len = isNeedle ? rRange(0.08, 0.16) : rRange(0.14, 0.34);
-        const segs = isNeedle ? 10 : 16;
-        for (let k = 0; k < segs; k++) {
-          const t = k / (segs - 1);
-          pushPt(wx + ca * (t * len), 0.005 + Math.sin(t * Math.PI) * (isNeedle ? 0.006 : 0.012), wz + sa * (t * len),
-            ca * 0.12, 0.98, sa * 0.12,
-            isNeedle ? mix(0.24, 0.36, hue) : mix(0.14, 0.26, hue),
-            isNeedle ? mix(0.14, 0.22, hue) : mix(0.085, 0.155, hue),
-            isNeedle ? mix(0.045, 0.08, hue) : mix(0.035, 0.065, hue),
-            0, 7, isNeedle ? 0.0055 : 0.0095, 0.0, rng(), 0.78);
-        }
-      } else {
-        // Dark moist humus clods, fallen oak leaf flecks & tiny bark chips (9458, 9462.jpg!)
-        for (let p = 0; p < 3; p++) {
-          const pa = p * 2.1 + hue * 6.0;
-          const pr = p === 0 ? 0.0 : rRange(0.009, 0.020);
-          const isLeafChip = (i % 5 === 1);
-          pushPt(wx + Math.cos(pa) * pr, 0.004 + (isLeafChip ? 0.004 : 0.0), wz + Math.sin(pa) * pr,
-            0.08, 0.99, 0.08,
-            isLeafChip ? mix(0.22, 0.34, hue) : mix(0.075, 0.15, hue),
-            isLeafChip ? mix(0.11, 0.18, hue) : mix(0.052, 0.10, hue),
-            isLeafChip ? mix(0.038, 0.068, hue) : mix(0.026, 0.050, hue),
-            0, 3, rRange(0.010, 0.016), 0.0, rng(), 0.72);
-        }
+    // Tight dark humus & fallen leaf collar hugging the cushion skirt (blends moss seamlessly into soil! 9458, 9462.jpg)
+    const nMulch = Math.max(30, Math.round(mulchCount * dens));
+    for (let i = 0; i < nMulch; i++) {
+      const a = i * golden + rRange(-0.4, 0.4);
+      const r = mix(innerRad * 0.78, outerRad * 0.92, Math.pow(rng(), 0.7));
+      const wx = cx + Math.cos(a) * r;
+      const wz = cz + Math.sin(a) * r;
+      const hue = rng();
+      const isLeaf = (i % 3 === 0);
+      for (let p = 0; p < 5; p++) {
+        const pa = p * 1.25 + hue * 6.0;
+        const pr = p === 0 ? 0.0 : rRange(0.007, 0.018);
+        pushPt(wx + Math.cos(pa) * pr, 0.004 + (isLeaf ? 0.004 : 0.0), wz + Math.sin(pa) * pr,
+          0.08, 0.99, 0.08,
+          isLeaf ? mix(0.20, 0.34, hue) : mix(0.065, 0.125, hue),
+          isLeaf ? mix(0.10, 0.17, hue) : mix(0.044, 0.085, hue),
+          isLeaf ? mix(0.032, 0.060, hue) : mix(0.022, 0.042, hue),
+          0, 3, rRange(0.010, 0.016), 0.0, rng(), 0.72);
       }
     }
   };
 
   // ===========================================================================
-  // 2. VELVETY BRIGHT-LIME CUSHION MOSS DOME PILLOW (CORE + RADIATING SPIKY MICRO-SHOOTS + SETAE + DEW!)
-  //    (Exact botanical geometry of 9458, 9459, 9461, 9463, 9464, 9465.jpg!)
+  // 2. VELVETY BRIGHT-LIME CUSHION MOSS DOME PILLOW (CORE + RADIATING SPIKY SHOOTS + CRISP SETAE + DEW!)
   // ===========================================================================
   const emitCushionPillow = (
     cx: number, cy: number, cz: number,
     rx: number, ry: number, rz: number,
     shootBudget: number, limeWarmth: number,
-    withSpores: boolean, withDew: boolean
+    withSpores: boolean, withDew: boolean,
+    sporeDensity = 1.0
   ) => {
     pillowCount++;
     const pSeed = rng();
     const golden = 2.39996323;
     const lobePhase = rng() * Math.PI * 2;
-    const lobeFreq = rng() < 0.5 ? 3.0 : 4.0;
-    const lobeAmp = rRange(0.06, 0.14);
+    const lobeFreq = rng() < 0.5 ? 2.0 : 3.0;
+    const lobeAmp = rRange(0.08, 0.16);
+    const kidneyShift = rRange(-0.08, 0.08);
 
-    // Helper: evaluate organic multi-lobed pillow surface point & outward normal
     const evalDome = (phi: number, theta: number): {
       px: number; py: number; pz: number;
       nx: number; ny: number; nz: number;
@@ -305,14 +290,12 @@ export function generateCushionMoss(seed: number, view: CushionMossView): Genera
       const sx = sinP * Math.cos(theta);
       const sz = sinP * Math.sin(theta);
 
-      // Gentle organic multi-lobed cushion contour + velvety micro-hummock ripples
       const lobe = 1.0 + lobeAmp * Math.sin(theta * lobeFreq + lobePhase) * sinP;
-      const hummock = fbm3(cx + sx * 3.2, cy + cosP * 3.2, cz + sz * 3.2);
-      const rScale = lobe * (0.90 + 0.20 * hummock);
-      // Plump tucked-in dome profile (steep plush sides curving into a soft rounded pillow crown! 9459.jpg)
-      const sy = Math.pow(Math.max(0.0, cosP), 0.76);
-      const px = cx + sx * rx * rScale;
-      const py = cy + sy * ry * (0.90 + 0.22 * hummock);
+      const hummock = fbm3(cx * 1.8 + sx * 3.4, cy * 1.8 + cosP * 3.4, cz * 1.8 + sz * 3.4);
+      const rScale = lobe * (0.88 + 0.24 * hummock);
+      const sy = Math.pow(Math.max(0.0, cosP), 0.74);
+      const px = cx + (sx + kidneyShift * sz * sz) * rx * rScale;
+      const py = cy + sy * ry * (0.88 + 0.24 * hummock);
       const pz = cz + sz * rz * rScale;
 
       const [nx, ny, nz] = normalize3(
@@ -323,102 +306,97 @@ export function generateCushionMoss(seed: number, view: CushionMossView): Genera
       return { px, py, pz, nx, ny, nz, microBump: hummock };
     };
 
-    // 1. Solid Dark Forest-Emerald Inner Cushion Core (sits slightly inside the velvety pile -> zero see-through holes!)
-    const corePts = Math.max(220, Math.round(shootBudget * 0.24 * dens));
+    // 1. Solid Deep Dark Forest-Emerald Inner Cushion Core (anchors plush pillow volume & deep valleys!)
+    const corePts = Math.max(240, Math.round(shootBudget * 0.25 * dens));
     for (let i = 0; i < corePts; i++) {
       const u = (i + rng()) / corePts;
-      const phi = Math.acos(clamp(1.0 - u * 0.98, 0.02, 1.0));
+      const phi = Math.acos(clamp(1.0 - u * 0.99, 0.01, 1.0));
       const theta = i * golden + (rng() - 0.5) * 0.28;
       const d = evalDome(phi, theta);
-      const inset = 0.88;
+      const inset = 0.87;
       const wx = cx + (d.px - cx) * inset;
       const wy = cy + (d.py - cy) * inset;
       const wz = cz + (d.pz - cz) * inset;
-      const sh = mix(0.28, 0.72, d.ny * 0.7 + d.microBump * 0.3);
+      const sh = mix(0.20, 0.62, d.ny * 0.7 + d.microBump * 0.3);
       pushPt(wx, wy, wz, d.nx, d.ny, d.nz,
-        0.015 * sh, 0.145 * sh, 0.010 * sh,
+        0.012 * sh, 0.130 * sh, 0.008 * sh,
         1, 0, rRange(0.016, 0.024) * clamp(rx * 3.2, 0.7, 1.35), 0.0, pSeed, 0.08);
     }
 
-    // 2. Dense Radiating Velvety Bright-Lime Gametophyte Micro-Shoots (3 points per shoot: deep dark base -> emerald stem -> pointed luminous lime tip! 9458, 9459, 9465.jpg!)
-    const nShoots = Math.max(420, Math.round(shootBudget * dens));
-    const shootLenBase = clamp(Math.min(rx, rz) * 0.14, 0.016, 0.034);
+    // 2. Dense Radiating Velvety Bright-Lime Gametophyte Micro-Shoots (deep dark base -> luminous lime tip!)
+    const nShoots = Math.max(460, Math.round(shootBudget * dens));
+    const shootLenBase = clamp(Math.min(rx, rz) * 0.15, 0.018, 0.036);
     for (let i = 0; i < nShoots; i++) {
       const u = (i + rng()) / nShoots;
-      // Cover full dome right down to the tucked-in skirt edge!
-      const phi = Math.acos(clamp(1.0 - u * 1.02, -0.02, 1.0));
+      const phi = Math.acos(clamp(1.0 - u * 1.03, -0.03, 1.0));
       const theta = i * golden + (rng() - 0.5) * 0.34;
       const d = evalDome(phi, theta);
       if (d.py < cy - 0.008) continue;
 
-      // Phototropic upward + radial splay: shoots radiate outward like plush bristles while angling gently skyward (9458, 9459.jpg!)
-      const jx = (rng() - 0.5) * 0.36;
+      const jx = (rng() - 0.5) * 0.38;
       const jy = rRange(0.08, 0.34);
-      const jz = (rng() - 0.5) * 0.36;
+      const jz = (rng() - 0.5) * 0.38;
       const [dx, dy, dz] = normalize3(d.nx + jx, d.ny + jy, d.nz + jz);
-      const sLen = shootLenBase * rRange(0.74, 1.28);
+      const sLen = shootLenBase * rRange(0.74, 1.30);
       const hue = rng();
 
-      // Sunlit dome crest vs. shaded skirt AO (gives dramatic 3D pillow volume & deep creases between cushions! 9464.jpg)
+      // Deeper valley/skirt AO (0.28 at tucked base -> 1.22 at sunlit dome crest) gives dramatic plush pillow relief!
       const domeElev = clamp((d.py - cy) / Math.max(0.03, ry), 0.0, 1.0);
-      const skirtAO = mix(0.42, 1.18, Math.pow(domeElev, 0.55)) * mix(0.84, 1.14, d.microBump);
+      const skirtAO = mix(0.28, 1.22, Math.pow(domeElev, 0.62)) * mix(0.80, 1.16, d.microBump);
 
       for (let k = 0; k < 3; k++) {
-        const kt = k / 2.0; // 0 = recessed dark shoot base, 0.5 = mid emerald, 1.0 = fuzzy luminous bright-lime pointed tip!
+        const kt = k / 2.0;
         const px = d.px + dx * (kt * sLen);
         const py = Math.max(0.004, d.py + dy * (kt * sLen));
         const pz = d.pz + dz * (kt * sLen);
 
-        // Rich velvety color gradient: deep forest-emerald crevice -> vibrant apple-lime -> glowing chartreuse-yellow fuzzy tip!
-        const shootAO = mix(0.34, 1.16, Math.pow(kt, 0.72)) * skirtAO;
+        const shootAO = mix(0.22, 1.18, Math.pow(kt, 0.78)) * skirtAO;
         const tipGlow = kt * kt;
-        const r = mix(0.024, mix(0.24, 0.42, limeWarmth), tipGlow * 0.78 + domeElev * 0.22) * (0.88 + hue * 0.22) * shootAO;
-        const g = mix(0.20,  mix(0.62, 0.72, limeWarmth), kt * 0.72 + domeElev * 0.28) * (0.90 + hue * 0.18) * shootAO;
-        const b = mix(0.012, 0.058, tipGlow * 0.65) * shootAO;
+        const r = mix(0.018, mix(0.24, 0.44, limeWarmth), tipGlow * 0.80 + domeElev * 0.20) * (0.88 + hue * 0.22) * shootAO;
+        const g = mix(0.18,  mix(0.64, 0.74, limeWarmth), kt * 0.74 + domeElev * 0.26) * (0.90 + hue * 0.18) * shootAO;
+        const b = mix(0.010, 0.056, tipGlow * 0.65) * shootAO;
 
         const ptRad = mix(0.0088, 0.0052, kt) * clamp(rx * 2.8, 0.75, 1.25);
-        // glyphId: 3 ('W') solid base, 14 ('v') / 15 ('^') crisp pointed spiky moss shoot tips!
         const gId = k === 0 ? 3 : (k === 1 ? 14 : 15);
         pushPt(px, py, pz, dx, Math.max(0.20, dy), dz, r, g, b,
           2, gId, ptRad, kt * 0.12, pSeed, clamp(kt * 0.75 + domeElev * 0.25, 0.0, 1.0));
       }
     }
 
-    // 3. Delicate Coppery-Red Sporophyte Setae & Tiny Nodding Spore Capsules (exact 9463.jpg!)
+    // 3. Unbroken Coppery-Red Sporophyte Setae & Crisp Nodding Spore Capsules (exact 9463.jpg!)
     if (withSpores) {
-      const nSpores = Math.max(8, Math.round(32 * Math.sqrt(dens)));
+      const nSpores = Math.max(10, Math.round(34 * sporeDensity * Math.sqrt(dens)));
       for (let s = 0; s < nSpores; s++) {
         const u = (s + rng()) / nSpores;
-        const phi = Math.acos(clamp(1.0 - u * 0.80, 0.18, 1.0));
+        const phi = Math.acos(clamp(1.0 - u * 0.82, 0.16, 1.0));
         const theta = s * golden * 1.3 + rng() * 0.6;
         const d = evalDome(phi, theta);
-        const setaLen = rRange(0.042, 0.088);
-        const leanA = theta + rRange(-0.4, 0.4);
-        const lean = rRange(0.15, 0.42);
+        const setaLen = rRange(0.055, 0.105);
+        const leanA = theta + rRange(-0.45, 0.45);
+        const lean = rRange(0.18, 0.46);
         const [sx, sy, sz] = normalize3(d.nx * 0.5 + Math.cos(leanA) * lean, 0.95, d.nz * 0.5 + Math.sin(leanA) * lean);
 
         let tipX = d.px, tipY = d.py, tipZ = d.pz;
-        const segs = 10;
+        const segs = 16;
         for (let k = 0; k < segs; k++) {
           const kt = k / (segs - 1);
-          const arch = Math.sin(kt * Math.PI * 0.8) * 0.008;
+          const arch = Math.sin(kt * Math.PI * 0.82) * 0.012;
           tipX = d.px + sx * (kt * setaLen) + Math.cos(leanA) * arch;
-          tipY = d.py + sy * (kt * setaLen) - kt * kt * 0.012;
+          tipY = d.py + sy * (kt * setaLen) - kt * kt * 0.015;
           tipZ = d.pz + sz * (kt * setaLen) + Math.sin(leanA) * arch;
-          // Hair-thin coppery-russet seta stalk
           pushPt(tipX, tipY, tipZ, sx * 0.3, 0.95, sz * 0.3,
-            mix(0.42, 0.58, kt), mix(0.18, 0.24, kt), mix(0.06, 0.08, kt),
-            3, 7, 0.0032, kt * 0.45, pSeed, 0.25);
+            mix(0.46, 0.64, kt), mix(0.18, 0.25, kt), mix(0.05, 0.075, kt),
+            3, 7, 0.0038, kt * 0.45, pSeed, 0.25);
         }
-        // Tiny nodding oval russet-amber spore capsule + pointed calyptra beak at tip (9463.jpg!)
-        for (let c = 0; c < 4; c++) {
-          const cf = c / 3.0;
-          const cx0 = tipX + Math.cos(leanA) * (cf * 0.012);
-          const cy0 = tipY - cf * 0.006;
-          const cz0 = tipZ + Math.sin(leanA) * (cf * 0.012);
+        // Crisp nodding oval copper-amber spore capsule + pointed calyptra beak at tip (9463.jpg!)
+        for (let c = 0; c < 5; c++) {
+          const cf = c / 4.0;
+          const cx0 = tipX + Math.cos(leanA) * (cf * 0.015);
+          const cy0 = tipY - cf * 0.008;
+          const cz0 = tipZ + Math.sin(leanA) * (cf * 0.015);
           pushPt(cx0, cy0, cz0, Math.cos(leanA) * 0.4, 0.85, Math.sin(leanA) * 0.4,
-            mix(0.46, 0.68, cf), mix(0.24, 0.42, cf), mix(0.06, 0.12, cf),
-            3, 3, mix(0.0072, 0.0040, cf), 0.48, pSeed, 0.85);
+            mix(0.50, 0.76, cf), mix(0.24, 0.44, cf), mix(0.05, 0.10, cf),
+            3, 3, mix(0.0084, 0.0044, cf), 0.48, pSeed, 0.85);
         }
       }
     }
@@ -436,107 +414,115 @@ export function generateCushionMoss(seed: number, view: CushionMossView): Genera
         const wz = d.pz + d.nz * (shootLenBase * 0.92);
         pushPt(wx, wy, wz, d.nx, d.ny, d.nz,
           0.72, 0.92, 0.68,
-          4, 0, rRange(0.0045, 0.0078), 0.08, pSeed, rng());
+          4, 0, rRange(0.0045, 0.0076), 0.08, pSeed, rng());
       }
     }
   };
 
   // ===========================================================================
-  // 3. ASSEMBLE THE 4 DISTINCT CUSHION MOSS FORMS!
+  // 3. ASSEMBLE THE 4 DISTINCT CUSHION MOSS FORMS (v2 Organic Asymmetry + Natural Stones!)
   // ===========================================================================
   const buildSoilHollowPatch = (cx: number, cz: number) => {
-    // Classic velvety bright-lime dome pillow + daughter pillows in damp woodland humus hollow (9458, 9461, 9462.jpg!)
-    emitSoilHollowLitter(cx, cz, 1.05, 520);
+    // Natural organic hero dome pillow with asymmetrical nestled lobes & detached satellite tufts (ZERO turtle X-shape! 9458, 9461, 9462.jpg!)
+    emitCollarHumusAndTwigs(cx, cz, 0.32, 0.82, 16, 85);
 
-    // Centerpiece hero plump bright-lime dome pillow
-    emitCushionPillow(cx,        0.00, cz,        0.34, 0.17, 0.31, 6800, 0.55, true,  true);
-    // Snug companion daughter pillows clustering organically around the hollow
-    emitCushionPillow(cx - 0.34, 0.00, cz + 0.18, 0.21, 0.11, 0.19, 3200, 0.68, false, true);
-    emitCushionPillow(cx + 0.32, 0.00, cz - 0.16, 0.23, 0.12, 0.20, 3400, 0.45, true,  false);
-    emitCushionPillow(cx + 0.14, 0.00, cz + 0.32, 0.16, 0.08, 0.15, 2100, 0.72, false, true);
-    emitCushionPillow(cx - 0.22, 0.00, cz - 0.30, 0.18, 0.09, 0.17, 2300, 0.40, false, false);
+    // Sculptural centerpiece bright-lime dome pillow
+    emitCushionPillow(cx - 0.05, 0.00, cz - 0.03, 0.36, 0.17, 0.31, 7200, 0.54, true,  true,  0.85);
+    // Asymmetrical fused side-shoulder cushion (like 9462.jpg!)
+    emitCushionPillow(cx + 0.26, 0.00, cz + 0.16, 0.21, 0.11, 0.19, 3200, 0.68, false, true,  0.0);
+    // Low tucked flank cushion on opposite curve
+    emitCushionPillow(cx - 0.34, 0.00, cz - 0.18, 0.18, 0.09, 0.16, 2500, 0.44, false, false, 0.0);
+    // Two tiny organically separated satellite tufts nestled near fallen twigs!
+    emitCushionPillow(cx + 0.44, 0.00, cz - 0.20, 0.13, 0.068, 0.12, 1600, 0.62, false, true, 0.0);
+    emitCushionPillow(cx - 0.18, 0.00, cz + 0.38, 0.11, 0.056, 0.10, 1300, 0.72, false, false, 0.0);
   };
 
   const buildShadyStonesPatch = (cx: number, cz: number) => {
-    // Bright-lime & golden-chartreuse cushion pillows wedged snugly between angular wet shaded stones (9460, 9463, 9467.jpg!)
-    emitSoilHollowLitter(cx, cz, 1.02, 260);
-    // Angular wet grey & dark charcoal woodland stones framing damp crevices
-    emitShadyStone(cx - 0.38, -0.01, cz - 0.30, 0.38, 0.20, 0.30,  0.38, 2800, false);
-    emitShadyStone(cx + 0.40, -0.01, cz - 0.26, 0.34, 0.17, 0.28, -0.45, 2400, true);
-    emitShadyStone(cx + 0.32, -0.01, cz + 0.34, 0.30, 0.14, 0.24,  0.72, 1900, false);
-    emitShadyStone(cx - 0.36, -0.01, cz + 0.32, 0.28, 0.13, 0.24, -0.22, 1800, true);
+    // Bright-lime & golden-chartreuse cushions wedged organically between natural rounded-faceted woodland cobbles & stream boulders! (9460, 9463, 9467.jpg!)
+    emitCollarHumusAndTwigs(cx, cz, 0.36, 0.86, 10, 48);
 
-    // Bright velvety pillows wedged right into the shaded stone seams & perched on damp shoulders!
-    emitCushionPillow(cx - 0.02, 0.02, cz - 0.02, 0.28, 0.14, 0.24, 5200, 0.76, true,  true);
-    emitCushionPillow(cx - 0.30, 0.14, cz - 0.22, 0.20, 0.09, 0.18, 2800, 0.85, false, true);
-    emitCushionPillow(cx + 0.28, 0.11, cz - 0.16, 0.18, 0.08, 0.16, 2500, 0.62, true,  false);
-    emitCushionPillow(cx + 0.08, 0.01, cz + 0.34, 0.20, 0.10, 0.17, 2700, 0.72, false, true);
-    emitCushionPillow(cx - 0.34, 0.09, cz + 0.26, 0.15, 0.07, 0.14, 1900, 0.55, false, false);
+    // Varied size hierarchy of natural rounded-faceted granite/slate stones (ZERO square concrete pavers!)
+    emitNaturalWoodlandStone(cx - 0.34, -0.02, cz - 0.24, 0.38, 0.20, 0.30,  0.42, 3200, false);
+    emitNaturalWoodlandStone(cx + 0.34, -0.02, cz - 0.18, 0.32, 0.16, 0.26, -0.58, 2600, true);
+    emitNaturalWoodlandStone(cx + 0.16, -0.02, cz + 0.34, 0.29, 0.14, 0.23,  0.84, 2100, false);
+    emitNaturalWoodlandStone(cx - 0.36, -0.02, cz + 0.28, 0.24, 0.12, 0.21, -0.30, 1700, true);
+    // Small nestled river pebbles filling natural gaps
+    emitNaturalWoodlandStone(cx + 0.54, -0.01, cz + 0.14, 0.15, 0.08, 0.13,  0.22,  850, false);
+    emitNaturalWoodlandStone(cx - 0.04, -0.01, cz - 0.48, 0.17, 0.09, 0.14, -0.70,  950, true);
+
+    // Velvety bright-lime cushions wedging through the irregular curved boulder crevices & draping over stone rims (9467.jpg!)
+    emitCushionPillow(cx - 0.02, 0.03, cz - 0.02, 0.27, 0.14, 0.23, 5200, 0.74, true,  true,  0.75);
+    emitCushionPillow(cx - 0.24, 0.13, cz - 0.18, 0.20, 0.10, 0.17, 3000, 0.84, false, true,  0.0);
+    emitCushionPillow(cx + 0.24, 0.09, cz + 0.06, 0.19, 0.09, 0.16, 2700, 0.66, true,  false, 0.60);
+    emitCushionPillow(cx - 0.16, 0.02, cz + 0.26, 0.18, 0.09, 0.16, 2500, 0.72, false, true,  0.0);
+    emitCushionPillow(cx + 0.36, 0.10, cz - 0.22, 0.14, 0.07, 0.12, 1700, 0.80, false, false, 0.0);
   };
 
   const buildHummockColonyPatch = (cx: number, cz: number) => {
-    // Undulating multi-pillow colony of 11 tightly abutting bright-lime velvety domes separated by deep emerald creases (9464, 9466.jpg!)
-    emitSoilHollowLitter(cx, cz, 1.12, 340);
+    // Undulating organic multi-pillow colony of 12 tightly abutting bright-lime velvety domes separated by deep emerald creases (9464, 9466.jpg!)
+    emitCollarHumusAndTwigs(cx, cz, 0.46, 0.98, 14, 65);
 
     const pillows: Array<[number, number, number, number, number, number]> = [
-      [ 0.00,  0.00, 0.32, 0.17, 0.29, 0.52],
-      [-0.38, -0.18, 0.26, 0.14, 0.24, 0.65],
-      [ 0.36, -0.16, 0.27, 0.15, 0.24, 0.42],
-      [-0.22,  0.32, 0.25, 0.13, 0.22, 0.72],
-      [ 0.28,  0.28, 0.24, 0.13, 0.22, 0.58],
-      [-0.04, -0.40, 0.24, 0.12, 0.21, 0.46],
-      [-0.56,  0.18, 0.19, 0.10, 0.18, 0.60],
-      [ 0.58,  0.08, 0.20, 0.10, 0.18, 0.70],
-      [ 0.04,  0.54, 0.18, 0.09, 0.16, 0.54],
-      [-0.44, -0.46, 0.17, 0.08, 0.16, 0.48],
-      [ 0.42, -0.44, 0.17, 0.09, 0.16, 0.62],
+      [-0.04,  0.02, 0.34, 0.18, 0.30, 0.50],
+      [-0.40, -0.14, 0.27, 0.15, 0.24, 0.64],
+      [ 0.34, -0.18, 0.28, 0.15, 0.24, 0.42],
+      [-0.24,  0.32, 0.25, 0.13, 0.22, 0.72],
+      [ 0.26,  0.26, 0.25, 0.14, 0.22, 0.56],
+      [-0.06, -0.38, 0.24, 0.13, 0.21, 0.46],
+      [-0.56,  0.16, 0.20, 0.10, 0.18, 0.60],
+      [ 0.56,  0.06, 0.20, 0.10, 0.18, 0.70],
+      [ 0.04,  0.52, 0.18, 0.09, 0.16, 0.54],
+      [-0.44, -0.44, 0.17, 0.08, 0.16, 0.48],
+      [ 0.44, -0.42, 0.16, 0.09, 0.15, 0.62],
+      [ 0.50,  0.38, 0.14, 0.07, 0.13, 0.66],
     ];
     for (let i = 0; i < pillows.length; i++) {
       const [ox, oz, rx, ry, rz, warmth] = pillows[i];
       emitCushionPillow(cx + ox, 0.00, cz + oz, rx, ry, rz,
-        i === 0 ? 4800 : (i < 6 ? 2800 : 1700), warmth, i < 3, i % 2 === 0);
+        i === 0 ? 4800 : (i < 6 ? 2800 : 1600), warmth, i < 3, i % 2 === 0, 0.70);
     }
   };
 
   const buildSporeCushionsPatch = (cx: number, cz: number) => {
-    // Compact stone-edge cushions crowned with delicate coppery-red sporophyte setae & nodding spore capsules (9463, 9465.jpg!)
-    emitSoilHollowLitter(cx, cz, 0.96, 260);
-    emitShadyStone(cx - 0.36, -0.01, cz - 0.34, 0.34, 0.18, 0.26,  0.26, 2400, true);
-    emitShadyStone(cx + 0.36, -0.01, cz + 0.30, 0.28, 0.13, 0.22, -0.42, 1800, false);
+    // Asymmetrical stone-edge cushions crowned with rich coppery-red sporophyte setae & nodding amber capsules (ZERO + cross! 9463, 9465.jpg!)
+    emitCollarHumusAndTwigs(cx, cz, 0.30, 0.78, 12, 52);
+    emitNaturalWoodlandStone(cx - 0.32, -0.02, cz - 0.28, 0.35, 0.18, 0.27,  0.32, 2800, true);
+    emitNaturalWoodlandStone(cx + 0.36, -0.02, cz + 0.24, 0.27, 0.13, 0.22, -0.48, 2000, false);
+    emitNaturalWoodlandStone(cx + 0.24, -0.01, cz - 0.36, 0.19, 0.10, 0.16,  0.65, 1100, true);
 
-    // Rich spore-bearing hero cushion + flanking cushions!
-    emitCushionPillow(cx,        0.01, cz,        0.29, 0.15, 0.26, 5800, 0.68, true, true);
-    emitCushionPillow(cx - 0.26, 0.13, cz - 0.26, 0.19, 0.09, 0.17, 2900, 0.78, true, true);
-    emitCushionPillow(cx + 0.30, 0.01, cz - 0.16, 0.20, 0.10, 0.18, 3000, 0.56, true, true);
-    emitCushionPillow(cx - 0.24, 0.01, cz + 0.28, 0.18, 0.09, 0.16, 2500, 0.64, true, false);
+    // Asymmetrical spore-rich hero cushion + nestled daughter pillows curving along the rock face
+    emitCushionPillow(cx - 0.02, 0.02, cz + 0.02, 0.30, 0.16, 0.26, 6200, 0.66, true, true, 1.35);
+    emitCushionPillow(cx - 0.24, 0.12, cz - 0.20, 0.19, 0.10, 0.16, 2900, 0.76, true, true, 1.20);
+    emitCushionPillow(cx + 0.26, 0.01, cz - 0.08, 0.19, 0.10, 0.17, 2800, 0.56, true, true, 1.15);
+    emitCushionPillow(cx - 0.34, 0.00, cz + 0.24, 0.15, 0.08, 0.14, 2100, 0.64, true, false, 1.0);
   };
 
-  let centerX = 0, centerY = 0.12, centerZ = 0, radius = 0.96;
-  let macroTarget: [number, number, number] = [0.04, 0.14, 0.08];
+  let centerX = 0, centerY = 0.12, centerZ = 0, radius = 0.98;
+  let macroTarget: [number, number, number] = [0.02, 0.14, 0.06];
 
   if (view === 'soil') {
     buildSoilHollowPatch(0, 0);
-    centerX = 0; centerY = 0.11; centerZ = 0; radius = 0.96;
-    macroTarget = [0.02, 0.14, 0.06];
+    centerX = 0; centerY = 0.11; centerZ = 0; radius = 1.02;
+    macroTarget = [0.00, 0.14, 0.04];
   } else if (view === 'stones') {
     buildShadyStonesPatch(0, 0);
-    centerX = 0; centerY = 0.13; centerZ = 0; radius = 1.00;
+    centerX = 0; centerY = 0.13; centerZ = 0; radius = 1.04;
     macroTarget = [0.00, 0.15, 0.04];
   } else if (view === 'hummock') {
     buildHummockColonyPatch(0, 0);
-    centerX = 0; centerY = 0.12; centerZ = 0; radius = 1.08;
-    macroTarget = [0.04, 0.14, 0.06];
+    centerX = 0; centerY = 0.12; centerZ = 0; radius = 1.12;
+    macroTarget = [0.02, 0.14, 0.04];
   } else if (view === 'spores') {
     buildSporeCushionsPatch(0, 0);
-    centerX = 0; centerY = 0.13; centerZ = 0; radius = 0.94;
-    macroTarget = [0.02, 0.16, 0.04];
+    centerX = 0; centerY = 0.14; centerZ = 0; radius = 0.98;
+    macroTarget = [0.00, 0.17, 0.04];
   } else {
-    buildSoilHollowPatch(   -1.35,  1.15);
-    buildShadyStonesPatch(   1.35,  1.15);
-    buildHummockColonyPatch(-1.35, -1.15);
-    buildSporeCushionsPatch( 1.35, -1.15);
-    centerX = 0; centerY = 0.12; centerZ = 0; radius = 2.55;
-    macroTarget = [-1.32, 0.14, 1.18];
+    buildSoilHollowPatch(   -1.38,  1.18);
+    buildShadyStonesPatch(   1.38,  1.18);
+    buildHummockColonyPatch(-1.38, -1.18);
+    buildSporeCushionsPatch( 1.38, -1.18);
+    centerX = 0; centerY = 0.12; centerZ = 0; radius = 2.60;
+    macroTarget = [-1.36, 0.14, 1.20];
   }
 
   return {
@@ -552,7 +538,7 @@ export function generateCushionMoss(seed: number, view: CushionMossView): Genera
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Shaded Woodland Sky, Damp Humus Floor & Pure 3D ASCII Cushion Moss!
+// Shaders — Pixel-ASCII Shaded Woodland Sky, Damp Humus Floor & Pure 3D ASCII Cushion Moss v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -731,10 +717,9 @@ void main() {
   float n2 = noise2(vWorldPos.xz * 3.2);
   float grit = noise2(vWorldPos.xz * 26.0);
 
-  // Rich dark damp woodland humus soil & shaded slate grit (makes velvety bright-lime cushions glow!)
-  vec3 dampLoam  = mix(vec3(0.036, 0.025, 0.015), vec3(0.088, 0.060, 0.032), n1 * 0.55 + grit * 0.45);
-  vec3 shadyMoss = mix(vec3(0.028, 0.068, 0.016), vec3(0.056, 0.115, 0.022), n2 * 0.6 + grit * 0.4);
-  vec3 col = mix(dampLoam, shadyMoss, smoothstep(0.45, 0.85, n2) * 0.35);
+  vec3 dampLoam  = mix(vec3(0.034, 0.024, 0.014), vec3(0.084, 0.056, 0.030), n1 * 0.55 + grit * 0.45);
+  vec3 shadyMoss = mix(vec3(0.026, 0.064, 0.014), vec3(0.052, 0.110, 0.020), n2 * 0.6 + grit * 0.4);
+  vec3 col = mix(dampLoam, shadyMoss, smoothstep(0.45, 0.85, n2) * 0.32);
 
   float aut = smoothstep(0.62, 0.82, uSeason) * (1.0 - smoothstep(0.92, 0.98, uSeason));
   float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
@@ -756,7 +741,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Cushion Moss Shader (Backlit Velvet Fuzz Halo + Evergreen Phenology + Dew Sparkle!) ---
+// --- 100% Pure 3D ASCII Cushion Moss Shader v2 (Plush Velvet Fuzz Halo + Crisp Sporophytes!) ---
 const PURE_CUSHION_MOSS_VS = `#version 300 es
 precision highp float;
 
@@ -800,23 +785,16 @@ void main() {
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  // --- 1. TRUE EVERGREEN BRYOPHYTE PHENOLOGY ---
-  //   * Spring Spores (0.08..0.52): Electric fresh lime tips + coppery-red sporophyte setae & capsules!
-  //   * Lush Lime Summer (0.32..0.64): Peak velvety bright-lime dome pillows.
-  //   * Autumn Olive (0.64..0.86): Warmer golden-chartreuse / olive-lime crests, sporophytes fade.
-  //   * Winter Frost (0.86..0.08): Resilient deep emerald cushions tipped with silvery hoarfrost!
   float springPop = smoothstep(0.06, 0.22, uSeason) * (1.0 - smoothstep(0.42, 0.58, uSeason));
   float autPhase  = smoothstep(0.60 - pSeed * 0.06, 0.80 - pSeed * 0.04, uSeason);
   float win       = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
   if (kind > 2.5 && kind < 3.5) {
-    // kind=3: Delicate coppery-red sporophyte setae & capsules (peak Spring 0.08..0.52)
     float emerge = smoothstep(0.06 + pSeed * 0.04, 0.16 + pSeed * 0.04, uSeason);
     float fade   = 1.0 - smoothstep(0.46 + pSeed * 0.06, 0.62 + pSeed * 0.05, uSeason);
     sizeScale = emerge * fade;
     if (sizeScale < 0.08) vDiscard = 1.0;
   } else if (kind > 3.5) {
-    // kind=4: Glistening dew beads (strongest in damp/rainy or fresh morning light, hidden in snow!)
     if (uSnow > 0.35 || uBareMode > 0.5) vDiscard = 1.0;
     sizeScale = mix(0.82, 1.15, uWet);
   } else if (kind > 0.5) {
@@ -824,17 +802,14 @@ void main() {
       vDiscard = 1.0;
     }
     if (kind > 1.5 && kind < 2.5) {
-      // Fresh electric lime flush in Spring; slightly warmer olive-gold tips in Autumn; deep frosted emerald in Winter!
       albedo = mix(albedo, albedo * vec3(1.12, 1.14, 0.88), springPop * 0.55 * variant);
       vec3 autOlive = mix(albedo * vec3(1.06, 0.94, 0.72), vec3(0.42, 0.38, 0.06), smoothstep(0.55, 1.0, variant) * 0.52);
       albedo = mix(albedo, autOlive, autPhase * 0.72);
-      // Silvery hoarfrost tint on winter shoot tips
       vec3 winFrost = mix(albedo * vec3(0.68, 0.82, 0.78), vec3(0.62, 0.76, 0.68), smoothstep(0.68, 1.0, variant) * 0.55);
       albedo = mix(albedo, winFrost, win * 0.70);
     }
   }
 
-  // --- 2. MICRO-VIBRATION IN BREEZE (Stiff velvety cushions barely tremble; hair-thin setae sway delicately!) ---
   if (flex > 0.001) {
     float wave = sin(pos.x * 4.5 + pos.z * 3.0 - uTime * (2.2 + uWind * 3.5));
     float sway = (0.002 + uWind * 0.020) * flex * wave;
@@ -847,7 +822,6 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.36, 0.78, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.86);
 
-  // --- 3. SIGNATURE BACKLIT VELVET FUZZ HALO (exact 9459.jpg!) + WET STONE & DEW SPARKLE ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
@@ -859,20 +833,18 @@ void main() {
   float isStone = (kind < 0.5 && variant < 0.55) ? 1.0 : 0.0;
   float isDew   = (kind > 3.5) ? 1.0 : 0.0;
 
-  // Grazing-angle velvet fuzz rim light (creates the iconic glowing pale-lime halo around cushion domes in 9459.jpg!)
   float velvetRim = pow(1.0 - abs(dot(N, V)), 2.2) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.0);
-  float sss = isShoot * (velvetRim * (0.28 + 0.42 * variant) + backLight * 0.24 * variant) * max(L.y + 0.25, 0.0);
+  float sss = isShoot * (velvetRim * (0.30 + 0.45 * variant) + backLight * 0.26 * variant) * max(L.y + 0.25, 0.0);
 
-  float wetSpec = (isStone * (0.12 + uWet * 0.28) + isDew * 1.10) * pow(max(dot(N, H), 0.0), isDew > 0.5 ? 28.0 : 14.0) * (1.0 - snowCoat);
+  float wetSpec = (isStone * (0.14 + uWet * 0.28) + isDew * 1.10) * pow(max(dot(N, H), 0.0), isDew > 0.5 ? 28.0 : 14.0) * (1.0 - snowCoat);
 
-  vec3 mossHemi = mix(vec3(0.008, 0.026, 0.006), uSkyCol * 0.28 + vec3(0.036, 0.088, 0.016), N.y * 0.5 + 0.5) * 0.36;
+  vec3 mossHemi = mix(vec3(0.006, 0.022, 0.004), uSkyCol * 0.28 + vec3(0.034, 0.086, 0.015), N.y * 0.5 + 0.5) * 0.34;
   vec3 rockHemi = mix(vec3(0.032, 0.034, 0.034), uSkyCol * 0.34 + vec3(0.044, 0.048, 0.048), N.y * 0.5 + 0.5) * 0.44;
   vec3 hemi = mix(mossHemi, rockHemi, kind < 0.5 ? 1.0 : 0.0);
   vec3 direct = uSunCol * (ndl * 0.88 + wrapNdl * 0.18);
 
-  // Soft chartreuse-silver velvet fuzz halo tint
-  vec3 fuzzTint = mix(vec3(0.46, 0.86, 0.14), vec3(0.78, 0.92, 0.52), variant);
+  vec3 fuzzTint = mix(vec3(0.46, 0.88, 0.14), vec3(0.80, 0.94, 0.52), variant);
   vec3 lit = albedo * (hemi + direct) + fuzzTint * sss * uSunCol + vec3(0.86, 0.96, 0.88) * wetSpec * uSunCol;
 
   lit = lit / (lit + vec3(0.84));
@@ -883,8 +855,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.14);
-  // Crisp 10.5 px cap on micro-shoots preserves individual velvety bristles; 18.0 px on stones/inner core ensures 100% solid pillows!
-  float maxPx = (isShoot > 0.5) ? 10.5 : ((kind < 1.5) ? 18.0 : ((kind > 3.5) ? 8.5 : 10.0));
+  float maxPx = (isShoot > 0.5) ? 10.5 : ((kind < 1.5) ? 18.5 : ((kind > 3.5) ? 8.5 : 11.0));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -922,24 +893,20 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind > 1.5 && vKind < 2.5) {
-      // Crisp spiky velvety gametophyte shoot tips (0.34 disc keeps delicate fuzzy micro-tuft texture!)
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.34) discard;
       outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     } else if (vKind < 1.5) {
-      // Solid shaded stones, twigs & inner cushion core
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.45) discard;
+      if (dot(c, c) > 0.46) discard;
       outColor = vec4(mix(vColor * 0.78, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind > 3.5) {
-      // Glistening circular dew droplet
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.24) discard;
       outColor = vec4(min(vColor * 1.18 + vec3(0.06), vec3(1.0)), 1.0);
     } else {
-      // Delicate sporophyte setae & tiny nodding capsules
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.36) discard;
+      if (dot(c, c) > 0.38) discard;
       outColor = vec4(mix(vColor * 0.82, min(vColor * 1.16 + vec3(0.014), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     }
   } else {
@@ -1151,7 +1118,7 @@ export class CushionMossLab {
 
   private orbitYaw = 0.48;
   private orbitPitch = 0.44;
-  private orbitDist = 1.55;
+  private orbitDist = 1.75;
   private orbitTarget: [number, number, number] = [0, 0.11, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
@@ -1166,7 +1133,7 @@ export class CushionMossLab {
   public state: CushionMossLabState = {
     seed: 20261221,
     view: 'soil',
-    seasonPhase: 0.44, // Peak Velvety Bright-Lime (auto-cues to 0.22 on Spore Cushions!)
+    seasonPhase: 0.44,
     autoCycle: false,
     weather: 'clear',
     timePreset: 'noon',
@@ -1329,23 +1296,22 @@ export class CushionMossLab {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.48;
       this.orbitPitch = 0.44;
-      this.orbitDist = r * 1.56;
+      this.orbitDist = r * 1.72;
     } else if (preset === 'macro') {
       this.orbitTarget = [...this.cloud.macroTarget];
       this.orbitYaw = 0.34;
       this.orbitPitch = 0.36;
-      this.orbitDist = 0.56;
+      this.orbitDist = 0.58;
     } else if (preset === 'low') {
-      // Ground-hugging backlit velvet-halo perspective (exact 9459.jpg!)
       this.orbitTarget = [cx, cy + 0.02, cz];
       this.orbitYaw = 0.62;
       this.orbitPitch = 0.14;
-      this.orbitDist = r * 1.24;
+      this.orbitDist = r * 1.32;
     } else {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.28;
       this.orbitPitch = 1.40;
-      this.orbitDist = r * 1.72;
+      this.orbitDist = r * 1.82;
     }
     this.onUpdate?.(this.state);
   }

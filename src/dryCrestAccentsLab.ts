@@ -1,31 +1,31 @@
-// PIXELASCIILL Asset Workshop — 4. Wildflowers, Forbs & Broadleaf Meadow Herbs — 3. Dry Crest Accents
-// Field Poppy (Papaver rhoeas — vivid crimson papery cups, black stamen rings, gold-star capsules & nodding buds)
-// & Cornflower (Centaurea cyanus — deep electric cobalt toothed starry crowns, indigo centers & scaly calyx cups)
+// PIXELASCIILL Asset Workshop — 4. Wildflowers, Forbs & Broadleaf Meadow Herbs — 3. Dry Crest Accents (v2 Ultra-Hyper-Realistic)
+// Field Poppy (Papaver rhoeas — vivid crinkled crimson cups, jet-black stamen rings, olive-gold discs, nodding buds & pepper-pot pods)
+// & Cornflower (Centaurea cyanus — deep electric cobalt jagged trumpet crowns, royal-violet hearts & scaly urn cups)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Hilltop Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on stones/rosettes/grasses/stems/buds/pods/calyxes/petals:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), unbroken 14-to-20 segment dry hilltop grass blades & wildflower stems,
-//     unified seasonal height scaling (ZERO detached floating blooms!), low-wash jewel-toned shader
-//     preserving blazing crimson-scarlet & electric cobalt-blue, and translucent stained-glass backlit poppy glow!
-//   - Two Iconic Sun-Warmed Convex Hilltop Wildflower Species + Dry Golden Hilltop Grass Context (photos 9351-9360.jpg):
-//       * Field Poppy (Papaver rhoeas): Hairy slender stems (0.36–0.76 m) with finely lobed basal foliage,
-//         huge overlapping crinkled 4-petal scarlet-crimson tissue-silk cups (9351, 9352, 9353.jpg) centered on
-//         a dense jet-black/charcoal-violet stamen ring & pale chartreuse-gold star stigmatic disc, accompanied by
-//         shepherd's-crook nodding hairy green buds & upright urn-shaped pepper-pot seed capsules!
-//       * Cornflower (Centaurea cyanus): Slender branching silvery-sage downy stems (0.38–0.78 m) with narrow
-//         linear leaves & sculpted dark green-purple fringed scaly involucre calyx cups (9356.jpg) erupting
-//         into 9 deeply toothed electric cobalt-blue trumpet ray florets around a dark violet-indigo stamen crown (9354, 9355.jpg)!
-//       * Dry Sun-Warmed Hilltop Grasses & Wild Golden Ears: Olive-green to warm straw-wheat arching blades
-//         and delicate nodding golden wild-barley/brome stalks anchoring the hilltop crest (9352, 9357, 9360.jpg).
-//   - 4 Distinct Dry Hilltop Crest Forms (+ Cleanly Spaced All 4 Crests Showcase):
-//       1. Hilltop Crest (Default): Sun-warmed convex hilltop drift weaving scattered crimson Field Poppies,
-//          deep cobalt Cornflowers, dry golden hilltop grasses & sun-bleached chalky stones (9357, 9359.jpg).
-//       2. Poppy Field: Radiant scarlet-crimson Field Poppy stand with papery cups, nodding buds, upright urn
-//          seed pods & fallen crimson petals through warm golden-straw dry grass (9351, 9352, 9353.jpg).
-//       3. Cornflower Crest: Electric cobalt-blue Cornflower drift with jagged starry crowns, scaly fringed
-//          calyxes & silvery-sage stems over dry upland grass (9354, 9355, 9356, 9358.jpg).
-//       4. Crimson & Cobalt: High-contrast dry ridge tapestry uniting dense crimson Poppies & cobalt Cornflowers
-//          in sweeping golden hilltop swells (9359, 9360.jpg).
+//     ('@#WM%&H|*+~:INv^'), unbroken 18-to-22 segment sun-warmed hilltop grasses, golden wheat ears &
+//     slender wildflower stems, unified seasonal height scaling (ZERO detached floating blooms!), and
+//     low-wash jewel-toned shader preserving blazing scarlet-crimson & electric cobalt-ultramarine!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9351-9360.jpg):
+//       1. Eliminated Dotted/Dashed Golden Grass Arcs & Foreground Blade Gaps (00:02, 00:06, 00:08):
+//          upgraded green hilltop blades to unbroken 18-segment ribbons & golden wild-wheat stalks to
+//          20-segment continuous culms crowned with sleek 12-point golden bearded wheat ears (9352, 9357, 9360.jpg!).
+//       2. Sculpted Deep 3D Ruffled Scarlet-Crimson Field Poppy Cups (00:02, 00:06, 00:08, 00:10):
+//          deepened cup bowls to 0.68 * cupRad with asymmetric 2-outer / 2-inner crinkled tissue-silk
+//          petals, shifted color from burnt-orange to vivid scarlet-crimson with velvety black basal
+//          blotches, crisper 18-pt jet-black stamen rings around olive-gold rayed discs, plus fuller
+//          10-pt nodding fuzzy green buds & upright ribbed pepper-pot seed capsules (9351-9353.jpg!).
+//       3. Intense Deep Electric Cobalt-Ultramarine Spiky Cornflower Crowns (00:02, 00:06, 00:08, 00:12):
+//          deepened cobalt saturation (eliminating pale periwinkle wash), raised 9 jagged 3-toothed
+//          trumpet rays into crisp flaring 3D starbursts above taller 11-pt scaly olive-purple urn cups
+//          & 14-pt dark royal-violet tufted centers (9354-9356.jpg!).
+//       4. Wild Wind-Swept Vertical Stratification & Organic fBm Drift Colonies (00:10, 00:12, 00:16):
+//          widened emergent heights (0.30-0.84 m) on 20-segment stems so blooms dance organically above
+//          undulating hilltop grass rather than forming a flat dome.
+//       5. Tucked Half-Buried Chalk-Limestone Outcrops (00:20, 00:24, 00:48): moved low weathered
+//          warm-ochre limestone stones inside the feathered root fringe so grass wisps wrap naturally
+//          around them (eliminating the isolated stray pebble!).
 
 export type DryCrestView = 'all' | 'crest' | 'poppy' | 'cornflower' | 'tapestry';
 export type DryCrestWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -53,13 +53,14 @@ export interface DryCrestLabState {
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = sun-warmed dry chalky hilltop stones (variant >= 0.72) & finely lobed basal rosettes (< 0.72)
-//                          1 = unbroken 14-seg dry olive/straw hilltop grass, 18-20 seg stems, Poppy nodding buds & urn pods, Cornflower scaly calyxes
-//                          2 = Field Poppy crinkled 4-petal scarlet-crimson papery tissue-silk cups (translucent backlit glow!)
-//                          3 = Field Poppy jet-black/charcoal stamen ring (variant < 0.50) & pale chartreuse-gold star disc (>= 0.50)
-//                          4 = Cornflower electric cobalt-blue toothed ray florets (variant >= 0.45) & dark violet-indigo stamen crown (< 0.45)
-//                          5 = Sun-warmed dry golden wild-barley / brome seed-ears arching through the dry hilltop crest
-//                          6 = Wind-fallen vivid crimson Poppy petals resting naturally on the dry hilltop turf
+//                          0 = tucked warm dry chalk-limestone outcrops (variant >= 0.72) & lobed poppy/cornflower basal leaves (< 0.72)
+//                          1 = unbroken 18-20 seg sun-warmed hilltop grasses, golden wild-wheat ears & 20-seg flower stems
+//                          2 = Field Poppy papery crinkled 4-petal deep scarlet-crimson saucer cups (backlit translucent!)
+//                          3 = Field Poppy jet-black stamen ring & olive-gold rayed disc (variant < 0.45),
+//                              nodding fuzzy green buds (0.45..0.70) & upright ribbed pepper-pot seed capsules (>= 0.70)
+//                          4 = Cornflower flaring jagged electric cobalt-ultramarine trumpet ray florets
+//                          5 = Cornflower scaly olive-purple urn involucre cup (variant < 0.45) &
+//                              royal violet-indigo tufted central florets/anthers (>= 0.45)
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const DRY_CREST_STRIDE = 15;
@@ -135,7 +136,7 @@ export function generateDryCrestAccents(seed: number, view: DryCrestView): Gener
   const buf: number[] = [];
   let bloomCount = 0;
 
-  // Plush crisp detail solo (~125k-148k pts), smooth mobile 60 FPS in All 4 Crests (~135k pts)
+  // Plush crisp detail solo (~115k-135k pts), buttery mobile 60 FPS in All 4 Crests (~120k pts)
   const dens = view === 'all' ? 0.26 : 1.0;
 
   const pushPt = (
@@ -148,24 +149,20 @@ export function generateDryCrestAccents(seed: number, view: DryCrestView): Gener
     buf.push(x, y, z, nx, ny, nz, r, g, b, kind, glyphId, size, flex, phenoSeed, variant);
   };
 
-  // Multi-lobed organic windswept hilltop drift mask with feathered perimeter
   const patchEdgeFactor = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const dx = wx - cx, dz = wz - cz;
     const dist = Math.hypot(dx, dz);
     const ang = Math.atan2(dz, dx);
-    const harmonic = 0.22 * Math.sin(ang * 2.0 + cx * 0.7) + 0.15 * Math.cos(ang * 3.0 - cz * 0.8);
+    const harmonic = 0.22 * Math.sin(ang * 2.0 + cx * 0.7) + 0.16 * Math.cos(ang * 3.0 - cz * 0.8);
     const nEdge = (fbm3(wx * 0.90 + 3.1, 0.2, wz * 0.90 - 2.7) - 0.5) * 0.48 + harmonic;
     const normD = dist / Math.max(0.45, rad * (1.0 + nEdge));
-    return clamp(1.0 - Math.max(0, (normD - 0.30) / 0.74), 0, 1);
+    return clamp(1.0 - Math.max(0, (normD - 0.28) / 0.76), 0, 1);
   };
 
-  // Gentle sun-warmed convex hilltop micro-crown rise!
-  const microY = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
+  const convexY = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-    const dist = Math.hypot(wx - cx, wz - cz);
-    const convexDome = Math.max(0, 1.0 - Math.pow(dist / (rad * 1.15), 2.0)) * 0.055;
-    const h = Math.max(0, fbm3(wx * 1.10 + 2.1, 0.3, wz * 1.10 - 1.7) - 0.32) * 0.022;
-    return (convexDome + h) * ef;
+    const n = Math.max(0, fbm3(wx * 1.05 + 2.1, 0.3, wz * 1.05 - 1.7) - 0.32) * 0.025;
+    return (0.045 * ef * ef + n * ef);
   };
 
   const makeTiltBasis = (tiltX: number, tiltZ: number) => {
@@ -178,8 +175,79 @@ export function generateDryCrestAccents(seed: number, view: DryCrestView): Gener
   };
 
   // ===========================================================================
-  // 1. SUN-WARMED CHALKY HILLTOP STONES & DRY OLIVE-TO-STRAW HILLTOP GRASSES
+  // 1. UNBROKEN 18-20 SEG SUN-WARMED HILLTOP GRASSES, GOLDEN WHEAT EARS & TUCKED LIMESTONE
   // ===========================================================================
+  const emitSunWarmedGrassMatrix = (
+    cx: number, cz: number, rad: number,
+    bladeBudget: number, goldenRatio: number
+  ) => {
+    const nBlades = Math.round(bladeBudget * dens);
+    const golden = 2.39996323;
+    for (let i = 0; i < nBlades; i++) {
+      const rf = Math.sqrt((i + rng()) / nBlades);
+      const a = i * golden + (rng() - 0.5) * 0.64;
+      const wx = cx + Math.cos(a) * rad * rf * 1.24;
+      const wz = cz + Math.sin(a) * rad * rf * 1.24;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.02 || rng() > ef * 1.32) continue;
+      const gy = convexY(wx, wz, cx, cz, rad);
+      const swell = fbm3(wx * 1.3, 0.3, wz * 1.3);
+      const az = rng() * Math.PI * 2;
+      const dirX = Math.cos(az) * 0.56 + 0.44;
+      const dirZ = Math.sin(az) * 0.56 + 0.14;
+      const dl = Math.hypot(dirX, dirZ) || 1;
+      const lx = dirX / dl, lz = dirZ / dl;
+      const isGoldenStraw = rng() < goldenRatio;
+      const bH = rRange(0.18, isGoldenStraw ? 0.50 : 0.42) * mix(0.32, 1.08, Math.pow(ef, 0.72)) * mix(0.82, 1.18, swell);
+      // Tighter sleek arch prevents vertical/diagonal gaps between points!
+      const arch = bH * (isGoldenStraw ? rRange(0.45, 0.85) : rRange(0.45, 0.92));
+      const hue = rng();
+      const pSeed = rng();
+      const segs = isGoldenStraw ? 20 : 18; // Continuous unbroken ribbons even in close-up macro!
+
+      let tipX = wx, tipY = gy, tipZ = wz;
+      for (let k = 0; k < segs; k++) {
+        const t = (k + 0.10) / segs;
+        const px = wx + lx * (Math.pow(t, 1.48) * arch);
+        const py = gy + 0.002 + Math.sin(t * Math.PI * 0.62) * bH;
+        const pz = wz + lz * (Math.pow(t, 1.48) * arch);
+        tipX = px; tipY = py; tipZ = pz;
+        const [nx, ny, nz] = normalize3(lx * (0.20 + 0.30 * t), mix(0.76, 0.98, t), lz * (0.20 + 0.30 * t));
+        const sh = clamp(mix(0.28, 1.16, Math.pow(t, 0.72)) * mix(0.76, 1.08, swell), 0.12, 1.22);
+
+        let r: number, g: number, b: number;
+        if (isGoldenStraw) {
+          // Warm sun-kissed wheat-gold dry hilltop culms (continuous, never dotted worms!)
+          r = mix(0.12, 0.64, Math.pow(t, 0.78)) * (0.88 + hue * 0.22) * sh;
+          g = mix(0.16, 0.52, Math.pow(t, 0.78)) * (0.88 + hue * 0.20) * sh;
+          b = mix(0.03, 0.18, Math.pow(t, 0.85)) * sh;
+        } else {
+          r = mix(0.022, 0.21, t) * (0.86 + hue * 0.24) * sh;
+          g = mix(0.095, 0.44, t) * (0.88 + hue * 0.22) * sh;
+          b = mix(0.015, 0.062, t) * (0.86 + hue * 0.24) * sh;
+        }
+        pushPt(px, py, pz, nx, ny, nz, r, g, b,
+          1, (k === segs - 1 ? 15 : (k <= 2 ? 7 : 12)),
+          mix(0.0145, 0.0068, t), Math.pow(t, 1.38) * 0.72, pSeed, isGoldenStraw ? 0.85 : 0.30);
+      }
+
+      // Delicate continuous golden wild-wheat ear on ~14% of tallest golden culms (exact 9352, 9357, 9360.jpg!)
+      if (isGoldenStraw && bH > 0.36 && rng() < 0.14) {
+        const earLen = rRange(0.065, 0.105);
+        for (let m = 0; m < 10; m++) {
+          const mt = m / 9;
+          const ex = tipX + lx * (mt * earLen * 0.82);
+          const ey = tipY + Math.sin(mt * Math.PI * 0.7) * 0.022 - mt * mt * 0.025;
+          const ez = tipZ + lz * (mt * earLen * 0.82);
+          pushPt(ex, ey, ez, lx * 0.25, 0.94, lz * 0.25,
+            mix(0.68, 0.84, mt), mix(0.56, 0.70, mt), mix(0.20, 0.32, mt),
+            1, (m === 9 ? 15 : 8), mix(0.011, 0.007, mt), 0.78, pSeed, 0.88);
+        }
+      }
+    }
+  };
+
+  // Low half-buried weathered ochre-chalk limestone outcrop tucked INSIDE the grass margin (no stray pebble!)
   const emitDryLimestoneStone = (
     cx: number, cy: number, cz: number,
     rx: number, ry: number, rz: number, yaw: number, budget: number
@@ -196,9 +264,9 @@ export function generateDryCrestAccents(seed: number, view: DryCrestView): Gener
       const sz = Math.sin(phi) * Math.sin(theta);
 
       const n1 = fbm3(cx + sx * 2.4, cy + sy * 2.8, cz + sz * 2.4);
-      const n2 = fbm3(cx + sx * 5.6 + 4.1, cy + sy * 6.0, cz + sz * 5.6 - 2.3);
-      const syFlat = sy > 0 ? Math.pow(sy, 0.70) : sy * 0.35;
-      const facet = 0.86 + 0.24 * n1 + 0.07 * (n2 - 0.5);
+      const n2 = fbm3(cx + sx * 5.2 + 4.1, cy + sy * 5.6, cz + sz * 5.2 - 2.3);
+      const syFlat = sy > 0 ? Math.pow(sy, 0.68) : sy * 0.32;
+      const facet = 0.85 + 0.24 * n1 + 0.08 * (n2 - 0.5);
       const lx = sx * rx * facet, ly = syFlat * ry * facet, lz = sz * rz * facet;
       const wx = cx + lx * cyaw - lz * syaw;
       const wy = cy + ly;
@@ -210,602 +278,430 @@ export function generateDryCrestAccents(seed: number, view: DryCrestView): Gener
         Math.max(0.14, syFlat / Math.max(0.10, ry)),
         (sx / Math.max(0.12, rx)) * syaw + (sz / Math.max(0.12, rz)) * cyaw
       );
-
-      // Sun-baked pale warm chalk/limestone crest stones with subtle golden dry lichen
-      const lichen = ny > 0.54 && n1 > 0.58;
+      const stone = mix(0.20, 0.38, n2 * 0.6 + n1 * 0.4);
       const grain = 0.88 + rng() * 0.20;
-      const stone = mix(0.28, 0.54, n2 * 0.60 + n1 * 0.40);
-      const r = (lichen ? 0.38 : stone * 1.04) * grain;
-      const g = (lichen ? 0.36 : stone * 1.00) * grain;
-      const b = (lichen ? 0.16 : stone * 0.90) * grain;
-      pushPt(wx, wy, wz, nx, ny, nz, r, g, b, 0, lichen ? 3 : 2, rRange(0.015, 0.022), 0.0, rng(), 0.84);
-    }
-  };
-
-  // Dry sun-warmed upland grass (warm olive-sage & sunlit golden-straw blades + arching wild cereal ears — 9352, 9357, 9360.jpg!)
-  const emitDryHilltopGrassMatrix = (cx: number, cz: number, rad: number, bladeBudget: number, goldenRatio: number) => {
-    const nBlades = Math.round(bladeBudget * dens);
-    const golden = 2.39996323;
-    for (let i = 0; i < nBlades; i++) {
-      const rf = Math.sqrt((i + rng()) / nBlades);
-      const a = i * golden + (rng() - 0.5) * 0.64;
-      const wx = cx + Math.cos(a) * rad * rf * 1.22;
-      const wz = cz + Math.sin(a) * rad * rf * 1.22;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.02 || rng() > ef * 1.30) continue;
-      const gy = microY(wx, wz, cx, cz, rad);
-      const swell = fbm3(wx * 1.25, 0.3, wz * 1.25);
-      const az = rng() * Math.PI * 2;
-      const dirX = Math.cos(az) * 0.56 + 0.44;
-      const dirZ = Math.sin(az) * 0.56 + 0.14;
-      const dl = Math.hypot(dirX, dirZ) || 1;
-      const lx = dirX / dl, lz = dirZ / dl;
-      const bH = rRange(0.16, 0.44) * mix(0.32, 1.08, Math.pow(ef, 0.72)) * mix(0.84, 1.16, swell);
-      const arch = bH * rRange(0.62, 1.28);
-      const hue = rng();
-      const pSeed = rng();
-      const isSunStraw = rng() < goldenRatio;
-      const segs = 14;
-
-      for (let k = 0; k < segs; k++) {
-        const t = (k + 0.10) / segs;
-        const px = wx + lx * (Math.pow(t, 1.48) * arch);
-        const py = gy + 0.002 + Math.sin(t * Math.PI * 0.62) * bH;
-        const pz = wz + lz * (Math.pow(t, 1.48) * arch);
-        const [nx, ny, nz] = normalize3(lx * (0.20 + 0.30 * t), mix(0.76, 0.98, t), lz * (0.20 + 0.30 * t));
-        const sh = clamp(mix(0.24, 1.16, Math.pow(t, 0.74)) * mix(0.76, 1.08, swell), 0.12, 1.24);
-
-        let r: number, g: number, b: number;
-        if (isSunStraw) {
-          // Sun-cured golden-straw & pale wheat dry hilltop grass (9352, 9357, 9360.jpg!)
-          r = mix(0.14, 0.56, t) * (0.88 + hue * 0.22) * sh;
-          g = mix(0.16, 0.48, t) * (0.88 + hue * 0.22) * sh;
-          b = mix(0.03, 0.14, t) * sh;
-        } else {
-          // Dry sage-olive / warm upland meadow green
-          r = mix(0.028, 0.235, t) * (0.86 + hue * 0.24) * sh;
-          g = mix(0.088, 0.415, t) * (0.88 + hue * 0.22) * sh;
-          b = mix(0.016, 0.072, t) * sh;
-        }
-        pushPt(px, py, pz, nx, ny, nz, r, g, b,
-          1, (k === segs - 1 ? 15 : (k <= 2 ? 7 : 12)),
-          mix(0.0135, 0.0062, t), Math.pow(t, 1.38) * 0.72, pSeed, isSunStraw ? 0.78 : 0.32);
-      }
-    }
-
-    // Delicate Arching Sun-Warmed Wild Golden Cereal / Brome Seed-Ears (exact 9352, 9353, 9357, 9360.jpg!)
-    const nEars = Math.round((bladeBudget / 95) * dens);
-    for (let e = 0; e < nEars; e++) {
-      const rf = Math.sqrt((e + rng()) / Math.max(1, nEars));
-      const a = e * golden + 1.3 + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.10) continue;
-      const gy = microY(wx, wz, cx, cz, rad);
-      const az = rng() * Math.PI * 2;
-      const lx = Math.cos(az) * 0.35 + 0.65, lz = Math.sin(az) * 0.35 + 0.18;
-      const ll = Math.hypot(lx, lz) || 1;
-      const dx = lx / ll, dz = lz / ll;
-      const stalkH = rRange(0.42, 0.72) * mix(0.72, 1.12, ef);
-      const bow = stalkH * rRange(0.28, 0.56);
-      const pSeed = rng();
-      const hue = rng();
-
-      let hx = wx, hy = gy, hz = wz;
-      for (let k = 0; k < 16; k++) {
-        const t = (k + 0.10) / 16;
-        hx = wx + dx * (Math.pow(t, 1.48) * bow);
-        hy = gy + 0.002 + Math.sin(t * Math.PI * 0.64) * stalkH;
-        hz = wz + dz * (Math.pow(t, 1.48) * bow);
-        pushPt(hx, hy, hz, dx * 0.25, 0.94, dz * 0.25,
-          mix(0.14, 0.48, t), mix(0.24, 0.42, t), mix(0.05, 0.12, t),
-          1, 7, mix(0.010, 0.0065, t), Math.pow(t, 1.38) * 0.85, pSeed, 0.75);
-      }
-      // Slender golden awned wild-wheat / brome ear nodding smoothly off the tip!
-      const earLen = rRange(0.085, 0.135);
-      for (let m = 0; m < 14; m++) {
-        const mt = m / 13;
-        const ex = hx + dx * (mt * earLen);
-        const ey = hy + Math.sin(mt * Math.PI * 0.7) * 0.018 - mt * mt * 0.045;
-        const ez = hz + dz * (mt * earLen);
-        pushPt(ex, ey, ez, dx * 0.3, 0.92, dz * 0.3,
-          mix(0.68, 0.88, hue), mix(0.56, 0.74, hue), mix(0.20, 0.34, hue),
-          5, (m % 2 === 0 ? 15 : 10), mix(0.0105, 0.0068, mt), 0.90, pSeed, hue);
-      }
-    }
-  };
-
-  // Finely divided pinnate Poppy / Cornflower basal rosette
-  const emitDryHerbRosette = (wx: number, gy: number, wz: number, isSilverySage: boolean, hScale: number) => {
-    const pSeed = rng();
-    const baseAz = rng() * Math.PI * 2;
-    const nLeaves = isSilverySage ? 5 : 6;
-    for (let l = 0; l < nLeaves; l++) {
-      const a = baseAz + (l / nLeaves) * Math.PI * 2 + rRange(-0.25, 0.25);
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const len = rRange(0.075, 0.135) * hScale;
-      for (let k = 1; k <= 4; k++) {
-        const t = k / 4;
-        const sh = mix(0.50, 1.05, t);
-        pushPt(wx + ca * (t * len), gy + 0.010 + Math.sin(t * Math.PI * 0.76) * 0.045, wz + sa * (t * len),
-          ca * 0.25, 0.94, sa * 0.25,
-          (isSilverySage ? 0.12 : 0.045) * sh,
-          (isSilverySage ? 0.30 : 0.27) * sh,
-          (isSilverySage ? 0.14 : 0.038) * sh,
-          0, (k === 4 ? 14 : 8), mix(0.013, 0.018, Math.sin(t * Math.PI * 0.85)), t * 0.18, pSeed, isSilverySage ? 0.55 : 0.35);
-      }
+      pushPt(wx, wy, wz, nx, ny, nz, stone * 1.02 * grain, stone * 0.96 * grain, stone * 0.82 * grain,
+        0, 2, rRange(0.014, 0.020), 0.0, rng(), 0.82);
     }
   };
 
   // ===========================================================================
-  // 2. TWO ICONIC DRY CREST WILDFLOWER SPECIES (ULTRA-HYPER-REALISTIC SCULPTING!)
+  // 2. TWO SCULPTED DRY CREST WILDFLOWERS: DEEP CRIMSON POPPY & ELECTRIC COBALT CORNFLOWER
   // ===========================================================================
 
-  // 2A. FIELD POPPY (Papaver rhoeas — 9351, 9352, 9353, 9357, 9359.jpg!)
-  //     Slender hairy curved 20-segment stem (0.36–0.78 m) in 3 organic life stages:
-  //       * Open Bloom (72%): Four huge overlapping crinkled scarlet-crimson papery tissue-silk petals
-  //         cupped around a dense jet-black/charcoal-violet stamen ring & pale chartreuse-gold star disc!
-  //       * Nodding Hairy Bud (15%): Graceful shepherd's-crook bent stem dangling a fuzzy green ovoid bud
-  //         (some cracking open with a tiny flash of crimson — exact 9353.jpg!).
-  //       * Upright Urn Seed Capsule (13%): Smooth olive-green pepper-pot urn with flat scalloped dark lid (9352, 9353.jpg!).
-  const emitFieldPoppy = (wx: number, gy: number, wz: number, hScale: number, sunMix: number, forceOpen = false) => {
+  // 2A. FIELD POPPY (Papaver rhoeas — 9351, 9352, 9353.jpg!)
+  //     Unbroken 20-seg slender hairy stems (0.34–0.82 m) bearing deeply-cupped 4-petal ruffled
+  //     SCARLET-CRIMSON tissue-silk bowls, velvety black basal blotches, dense 18-pt jet-black stamen
+  //     rings around olive-gold rayed discs, plus fuller nodding buds & upright pepper-pot capsules!
+  const emitFieldPoppy = (wx: number, gy: number, wz: number, hScale: number, sunMix: number, hasPodOrBud: boolean) => {
     bloomCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    const stageRoll = forceOpen ? 0.10 : rng();
-    const isOpen = stageRoll < 0.72;
-    const isBud  = !isOpen && stageRoll < 0.87;
-    // else upright urn seed capsule!
-
-    const stemH = (isOpen ? rRange(0.38, 0.76) : rRange(0.32, 0.64)) * hScale;
+    const stemH = rRange(0.34, 0.82) * hScale; // Wild varied emergent heights (00:10, 00:14!)
     const leanX = Math.cos(az) * rRange(0.04, 0.16) + 0.04;
     const leanZ = Math.sin(az) * rRange(0.04, 0.16) + 0.02;
-    const segs = 20;
 
-    let hx = wx, hy = gy, hz = wz;
-    for (let k = 0; k < segs; k++) {
-      const t = (k + 0.10) / segs;
-      let px = wx + leanX * Math.pow(t, 1.45);
-      let py = gy + 0.002 + t * stemH;
-      let pz = wz + leanZ * Math.pow(t, 1.45);
-      // Signature nodding shepherd's-crook hook on unopened Field Poppy buds (exact 9353.jpg!)
-      if (isBud && t > 0.76) {
-        const ht = (t - 0.76) / 0.24;
-        px += Math.cos(az) * ht * 0.045;
-        pz += Math.sin(az) * ht * 0.045;
-        py -= Math.pow(ht, 1.8) * 0.048;
-      }
-      const sh = mix(0.30, 1.10, t) * sunMix;
-      // Pale hairy sage-olive Poppy stem
-      pushPt(px, py, pz, 0.18, 0.96, 0.18,
-        mix(0.055, 0.165, t) * sh, mix(0.155, 0.375, t) * sh, mix(0.032, 0.088, t) * sh,
-        1, 7, mix(0.0125, 0.0080, t), Math.pow(t, 1.40) * 0.86, pSeed, 0.35);
-      hx = px; hy = py; hz = pz;
-
-      // Pinnately lobed poppy stem leaf along lower third
-      if (k === 5) {
-        const la = az + 1.85;
+    if (rng() < 0.60) {
+      for (let l = 0; l < 4; l++) {
+        const la = az + (l / 4) * Math.PI * 2 + rRange(-0.3, 0.3);
+        const ca = Math.cos(la), sa = Math.sin(la);
+        const lLen = rRange(0.08, 0.14) * hScale;
         for (let m = 1; m <= 4; m++) {
           const mt = m / 4;
-          pushPt(px + Math.cos(la) * mt * 0.068, py + mt * 0.018, pz + Math.sin(la) * mt * 0.068,
-            Math.cos(la) * 0.3, 0.92, Math.sin(la) * 0.3,
-            0.065 * sh, 0.28 * sh, 0.048 * sh, 0, 8, 0.015, Math.pow(t, 1.40) * 0.78, pSeed, 0.38);
+          pushPt(wx + ca * (mt * lLen), gy + 0.012 + Math.sin(mt * Math.PI * 0.76) * 0.042, wz + sa * (mt * lLen),
+            ca * 0.25, 0.94, sa * 0.25,
+            0.062 * sunMix, 0.265 * sunMix, 0.052 * sunMix,
+            0, 14, 0.015, mt * 0.18, pSeed, 0.42);
         }
       }
     }
 
-    const flex = clamp((stemH / 0.78) * 0.88, 0.42, 0.92);
+    const segs = 20;
+    let hx = wx, hy = gy, hz = wz;
+    for (let k = 0; k < segs; k++) {
+      const t = (k + 0.10) / segs;
+      const px = wx + leanX * Math.pow(t, 1.48);
+      const py = gy + 0.002 + t * stemH;
+      const pz = wz + leanZ * Math.pow(t, 1.48);
+      const sh = mix(0.32, 1.10, t) * sunMix;
+      pushPt(px, py, pz, 0.18, 0.96, 0.18,
+        mix(0.045, 0.135, t) * sh, mix(0.15, 0.36, t) * sh, mix(0.032, 0.085, t) * sh,
+        1, 7, mix(0.0125, 0.0080, t), Math.pow(t, 1.38) * 0.84, pSeed, hue);
+      hx = px; hy = py; hz = pz;
+    }
+
+    const flex = clamp((stemH / 0.84) * 0.88, 0.42, 0.92);
+    const tiltAng = rng() * Math.PI * 2;
+    const tiltMag = rRange(0.24, 0.76);
+    const { ux, uy, uz } = makeTiltBasis(Math.cos(tiltAng) * tiltMag + leanX * 0.8, Math.sin(tiltAng) * tiltMag + leanZ * 0.8);
+    const cupRad = rRange(0.034, 0.050) * mix(0.86, 1.12, hScale);
     const golden = 2.39996323;
 
-    if (isBud) {
-      // Hairy grey-green ovoid nodding Poppy bud (some splitting with a crimson flash! — 9353.jpg)
-      const cracking = rng() < 0.32;
-      const budLen = 0.026 * hScale;
-      const budRad = 0.011 * hScale;
-      for (let i = 0; i < 10; i++) {
-        const yv = 1.0 - ((i + 0.5) / 10) * 2.0;
-        const rXZ = Math.sqrt(Math.max(0, 1.0 - yv * yv)) * budRad;
-        const a = i * golden;
-        const isCrimsonPeek = cracking && yv < -0.25 && (i % 2 === 0);
-        pushPt(hx + Math.cos(a) * rXZ, hy - budLen * 0.55 + yv * budLen * 0.55, hz + Math.sin(a) * rXZ,
-          Math.cos(a) * 0.7, yv * 0.6, Math.sin(a) * 0.7,
-          isCrimsonPeek ? 0.94 : 0.24,
-          isCrimsonPeek ? 0.08 : 0.36,
-          isCrimsonPeek ? 0.03 : 0.14,
-          1, 3, budRad * 1.05, flex, pSeed, 0.35);
-      }
-      return;
-    }
-
-    if (!isOpen) {
-      // Upright Urn-Shaped Olive-Green Pepper-Pot Poppy Seed Capsule with Dark Scalloped Lid (9352, 9353.jpg!)
-      const podH = 0.024 * hScale;
-      const podRad = 0.0105 * hScale;
-      for (let i = 0; i < 12; i++) {
-        const tf = i / 11;
-        const a = i * golden;
-        const urn = mix(0.55, 1.05, Math.sin(Math.pow(tf, 0.75) * Math.PI * 0.88));
-        const isLid = tf > 0.82;
-        pushPt(hx + Math.cos(a) * podRad * urn, hy + tf * podH, hz + Math.sin(a) * podRad * urn,
-          Math.cos(a) * 0.6, isLid ? 0.96 : 0.5, Math.sin(a) * 0.6,
-          isLid ? 0.14 : 0.22, isLid ? 0.14 : 0.32, isLid ? 0.08 : 0.12,
-          1, isLid ? 0 : 3, podRad * 0.95, flex, pSeed, 0.35);
-      }
-      return;
-    }
-
-    // OPEN FIELD POPPY BLOOM: 4 Huge Overlapping Crinkled Scarlet-Crimson Tissue-Silk Petals (exact 9351, 9352, 9353.jpg!)
-    const tiltAng = rng() * Math.PI * 2;
-    const tiltMag = rRange(0.22, 0.72);
-    const { ux, uy, uz } = makeTiltBasis(Math.cos(tiltAng) * tiltMag + leanX * 0.8, Math.sin(tiltAng) * tiltMag + leanZ * 0.8);
-    const cupRad = rRange(0.036, 0.054) * mix(0.86, 1.14, hScale);
-
-    // 1. Central Pale Chartreuse-Gold Star Stigmatic Disc Capsule (exact 9351.jpg heart!)
-    for (let c = 0; c < 4; c++) {
-      const ca = c * 1.57;
-      const cr = (c === 0) ? 0.0 : cupRad * 0.10;
+    // 1. Crisp Olive-Gold Rayed Stigma Disc + Dense 18-Pt Jet-Black Stamen Ring (9351.jpg!)
+    for (let c = 0; c < 6; c++) {
+      const ca = c * golden;
+      const cr = (c === 0) ? 0.0 : cupRad * 0.13;
       const lx = Math.cos(ca) * cr, lz = Math.sin(ca) * cr;
-      pushPt(hx + ux[0] * lx + uy[0] * 0.008 + uz[0] * lz,
-        hy + ux[1] * lx + uy[1] * 0.008 + uz[1] * lz,
-        hz + ux[2] * lx + uy[2] * 0.008 + uz[2] * lz,
-        uy[0], uy[1], uy[2],
-        0.74, 0.78, 0.24,
-        3, 8, cupRad * 0.22, flex, pSeed, 0.82); // kind=3, variant>=0.50 -> gold-chartreuse star disc!
-    }
-
-    // 2. Dense Jet-Black / Deep Charcoal-Violet Stamen Ring Surrounding the Capsule (exact 9351, 9353.jpg!)
-    for (let st = 0; st < 16; st++) {
-      const rf = mix(0.14, 0.31, (st % 2) * 0.55 + rng() * 0.45);
-      const sa = st * golden + rng() * 0.2;
-      const lx = Math.cos(sa) * cupRad * rf;
-      const lz = Math.sin(sa) * cupRad * rf;
-      const ly = 0.006 + (1.0 - rf) * 0.004;
+      const ly = cupRad * 0.22;
       pushPt(hx + ux[0] * lx + uy[0] * ly + uz[0] * lz,
         hy + ux[1] * lx + uy[1] * ly + uz[1] * lz,
         hz + ux[2] * lx + uy[2] * ly + uz[2] * lz,
         uy[0], uy[1], uy[2],
-        0.045, 0.025, 0.035,
-        3, 11, cupRad * 0.20, flex, pSeed, 0.20); // kind=3, variant<0.50 -> jet-black stamen ring!
+        0.78, 0.72, 0.24, 3, 8, cupRad * 0.26, flex, pSeed, 0.18);
+    }
+    for (let st = 0; st < 18; st++) {
+      const sa = (st / 18) * Math.PI * 2 + rng() * 0.2;
+      const sr = cupRad * rRange(0.18, 0.32);
+      const lx = Math.cos(sa) * sr, lz = Math.sin(sa) * sr;
+      const ly = cupRad * rRange(0.14, 0.24);
+      pushPt(hx + ux[0] * lx + uy[0] * ly + uz[0] * lz,
+        hy + ux[1] * lx + uy[1] * ly + uz[1] * lz,
+        hz + ux[2] * lx + uy[2] * ly + uz[2] * lz,
+        uy[0], uy[1], uy[2],
+        0.025, 0.012, 0.020, 3, 0, cupRad * 0.24, flex, pSeed, 0.24);
     }
 
-    // 3. Four Huge Broad Overlapping Crinkled Scarlet-Crimson Tissue-Silk Petals (2 outer + 2 inner cupped petals!)
+    // 2. Deeply Cupped 3D Ruffled Scarlet-Crimson 4-Petal Tissue-Silk Bowl (0.68 * cupRad depth! 9351-9353.jpg!)
     const pRot0 = rng() * Math.PI * 2;
-    const petalSeed = rng() * 10.0;
     for (let p = 0; p < 4; p++) {
       const isInner = (p & 1) === 1;
       const pa = pRot0 + (p / 4) * Math.PI * 2 + rRange(-0.10, 0.10);
-      // Each broad fan-shaped poppy petal spans ~105° in azimuth so adjacent petals naturally overlap (exact 9351.jpg!)
-      const nRadial = 4;
-      const nArc = 5;
-      for (let ri = 0; ri < nRadial; ri++) {
-        const rf = mix(0.30, 1.00, ri / (nRadial - 1));
-        for (let ai = 0; ai < nArc; ai++) {
-          const af = (ai / (nArc - 1)) * 2.0 - 1.0; // -1..+1 across fan width
-          // Fan narrows gently toward base, flares wide and rounded at outer crinkled rim!
-          const halfSpan = mix(0.46, 0.94, Math.pow(rf, 0.65));
-          const ang = pa + af * halfSpan;
-          const rDist = cupRad * rf * (1.0 - af * af * 0.10);
-          // Organic crinkled tissue-paper wave + graceful bowl cup lift (inner petals rise slightly steeper!)
-          const crinkle = Math.sin(ang * 7.0 + petalSeed + ri * 1.4) * 0.0045 * rf;
-          const bowlLift = Math.pow(rf, 1.38) * cupRad * (isInner ? 0.56 : 0.36) + (isInner ? 0.004 : 0.0) + crinkle;
+      const cpa = Math.cos(pa), spa = Math.sin(pa);
+      const sideX = -spa, sideZ = cpa;
+      const pScale = isInner ? rRange(0.84, 0.96) : rRange(0.96, 1.12);
+      const crinklePhase = rng() * 12.0;
 
-          const lx = Math.cos(ang) * rDist;
-          const lz = Math.sin(ang) * rDist;
-          const px = hx + ux[0] * lx + uy[0] * bowlLift + uz[0] * lz;
-          const py = hy + ux[1] * lx + uy[1] * bowlLift + uz[1] * lz;
-          const pz = hz + ux[2] * lx + uy[2] * bowlLift + uz[2] * lz;
+      for (let row = 0; row < 3; row++) {
+        const rf = mix(0.34, 1.00, row / 2);
+        const fanHalf = mix(0.46, 0.94, row / 2);
+        for (let col = -2; col <= 2; col++) {
+          const cf = col / 2;
+          const crinkle = Math.sin(cf * 5.6 + crinklePhase + row * 1.9) * 0.0085 * rf;
+          const rLocal = cupRad * pScale * rf;
+          const latLocal = rLocal * (cf * fanHalf);
+          // Deep graceful concave bowl (0.68 * cupRad!) + overlapping inner/outer silk ruffles!
+          const liftY = (isInner ? 0.009 : 0.001) + Math.pow(rf, 1.48) * (cupRad * 0.68) + crinkle;
 
-          // Bowl-tilted crinkled normal catches rich velvet highlights & backlit crimson glow!
-          const cAng = Math.cos(ang), sAng = Math.sin(ang);
+          const lx = cpa * rLocal + sideX * latLocal;
+          const lz = spa * rLocal + sideZ * latLocal;
+          const px = hx + ux[0] * lx + uy[0] * liftY + uz[0] * lz;
+          const py = hy + ux[1] * lx + uy[1] * liftY + uz[1] * lz;
+          const pz = hz + ux[2] * lx + uy[2] * liftY + uz[2] * lz;
           const [pnx, pny, pnz] = normalize3(
-            uy[0] - (ux[0] * cAng + uz[0] * sAng) * (isInner ? 0.44 : 0.30),
+            uy[0] - (ux[0] * cpa + uz[0] * spa) * 0.42,
             uy[1] + 0.36,
-            uy[2] - (ux[2] * cAng + uz[2] * sAng) * (isInner ? 0.44 : 0.30)
+            uy[2] - (ux[2] * cpa + uz[2] * spa) * 0.42
           );
 
-          // Authentic Papaver rhoeas color: deep velvety crimson base -> blazing scarlet-vermilion rim (9351, 9352.jpg!)
-          const isDarkBase = (ri === 0 && Math.abs(af) < 0.55);
-          const crinkleShade = 0.92 + 0.14 * Math.sin(ang * 9.0 + petalSeed);
-          const r = (isDarkBase ? 0.52 : mix(0.92, 1.00, rf)) * crinkleShade;
-          const g = (isDarkBase ? 0.015 : mix(0.035, 0.125, Math.pow(rf, 1.3))) * (0.85 + hue * 0.30);
-          const b = (isDarkBase ? 0.025 : mix(0.010, 0.025, rf));
+          // Rich blazing Field Poppy scarlet-crimson (fixing burnt-orange!) + velvety dark basal blotch!
+          const isBlotch = (row === 0 && Math.abs(col) <= 1);
+          const r = isBlotch ? 0.42 : mix(0.92, 1.00, rf);
+          const g = isBlotch ? 0.015 : (mix(0.025, 0.080, rf) + hue * 0.02);
+          const b = isBlotch ? 0.018 : mix(0.018, 0.036, rf);
           pushPt(px, py, pz, pnx, pny, pnz, r, g, b,
-            2, (ri === nRadial - 1 ? 4 : 0),
-            cupRad * mix(0.30, 0.36, rf), flex, pSeed, 0.85);
+            2, (row === 2 ? 8 : 0), cupRad * mix(0.42, 0.48, rf), flex, pSeed, 0.85);
         }
       }
     }
 
-    // 25% of mature poppies drop 1-2 wind-fallen vivid crimson petals onto the dry hilltop turf below (exact 9352.jpg!)
-    if (rng() < 0.25) {
-      const fa = rng() * Math.PI * 2;
-      const fd = rRange(0.08, 0.24);
-      const fx = wx + Math.cos(fa) * fd, fz = wz + Math.sin(fa) * fd;
-      for (let m = 0; m < 3; m++) {
-        pushPt(fx + (m - 1) * 0.011, gy + 0.012, fz + ((m & 1) ? 0.008 : -0.005),
-          0.1, 0.98, 0.1, 0.92, 0.06, 0.02, 6, 0, 0.014, 0.02, pSeed, 0.85);
+    // 3. Companion Fuller 10-Pt Nodding Fuzzy Green Bud OR Upright Ribbed Pepper-Pot Seed Capsule (9352, 9353.jpg!)
+    if (hasPodOrBud) {
+      const isSeedPod = rng() < 0.56;
+      const ca = az + rRange(1.4, 4.8);
+      const reach = rRange(0.08, 0.18) * hScale;
+      const cH = stemH * rRange(0.76, 1.04);
+      const sx = wx + Math.cos(ca) * reach;
+      const sz = wz + Math.sin(ca) * reach;
+      const cFlex = clamp((cH / 0.84) * 0.84, 0.38, 0.90);
+
+      for (let k = 0; k < 14; k++) {
+        const t = (k + 0.10) / 14;
+        pushPt(mix(wx, sx, Math.pow(t, 1.35)), gy + 0.002 + t * cH, mix(wz, sz, Math.pow(t, 1.35)),
+          0.16, 0.96, 0.16, 0.07 * sunMix, 0.29 * sunMix, 0.055 * sunMix,
+          1, 7, 0.0078, Math.pow(t, 1.35) * cFlex, pSeed, hue);
+      }
+
+      const topY = gy + 0.002 + cH;
+      if (isSeedPod) {
+        for (let m = 0; m < 10; m++) {
+          const mt = m / 9;
+          const ma = m * golden;
+          const rPod = mix(0.006, 0.013, Math.sin(Math.pow(mt, 0.7) * Math.PI * 0.88));
+          const isCrown = (m >= 7);
+          pushPt(sx + Math.cos(ma) * rPod, topY + mt * 0.026, sz + Math.sin(ma) * rPod,
+            Math.cos(ma) * 0.5, 0.85, Math.sin(ma) * 0.5,
+            isCrown ? 0.24 : 0.15, isCrown ? 0.22 : 0.31, isCrown ? 0.10 : 0.12,
+            3, 3, isCrown ? 0.012 : 0.010, cFlex, pSeed, 0.85);
+        }
+      } else {
+        const bx = sx + Math.cos(ca) * 0.026, bz = sz + Math.sin(ca) * 0.026;
+        for (let m = 0; m < 10; m++) {
+          const mt = m / 9;
+          const ma = m * golden;
+          const rBud = 0.011 * Math.sin(mt * Math.PI);
+          pushPt(bx + Math.cos(ma) * rBud, topY - mt * 0.030, bz + Math.sin(ma) * rBud,
+            Math.cos(ma) * 0.5, 0.65, Math.sin(ma) * 0.5,
+            0.15 * sunMix, 0.35 * sunMix, 0.10 * sunMix,
+            3, 3, 0.0105, cFlex, pSeed, 0.55);
+        }
       }
     }
   };
 
-  // 2B. CORNFLOWER (Centaurea cyanus — 9354, 9355, 9356, 9357, 9358, 9359.jpg!)
-  //     Branching silvery-sage downy stems (0.38–0.78 m) with narrow linear leaves, carrying 2–3 blooms +
-  //     a scaly ovoid bud. Each bloom features:
-  //       * Sculpted scaly dark green-purple fringed ovoid involucre calyx cup directly under the petals (9356.jpg!)
-  //       * 9 radiating deeply-toothed ELECTRIC COBALT-BLUE trumpet ray florets flaring outward like stars (9354, 9355.jpg!)
-  //       * Rich dark violet-indigo central disc with arched protruding stamen filaments!
+  // 2B. CORNFLOWER (Centaurea cyanus — 9354, 9355, 9356.jpg!)
+  //     Slender silvery-sage branching stems (0.34–0.84 m) bearing taller 11-pt scaly olive-purple urn cups,
+  //     14-pt dark royal-violet tufted hearts & 9 flaring jagged ELECTRIC COBALT-ULTRAMARINE star trumpets!
   const emitCornflowerPlant = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     const pSeed = rng();
     const hue = rng();
+    const mainH = rRange(0.34, 0.78) * hScale;
     const az0 = rng() * Math.PI * 2;
-    const mainH = rRange(0.38, 0.74) * hScale;
-    const forkH = mainH * 0.50;
-    const fx = wx + Math.cos(az0) * 0.05;
-    const fz = wz + Math.sin(az0) * 0.05;
+    const forkH = mainH * 0.48;
+    const fx = wx + Math.cos(az0) * 0.04;
+    const fz = wz + Math.sin(az0) * 0.04;
 
-    // 1. Slender silvery-sage downy lower stem + narrow linear Cornflower stem leaves (9354, 9358.jpg!)
-    for (let k = 0; k < 12; k++) {
-      const t = (k + 0.10) / 12;
-      const sh = mix(0.32, 1.06, t) * sunMix;
-      const px = mix(wx, fx, t), py = gy + 0.002 + t * forkH, pz = mix(wz, fz, t);
-      pushPt(px, py, pz, 0.18, 0.96, 0.18,
-        0.095 * sh, 0.285 * sh, 0.105 * sh, // Silvery grey-sage stem!
-        1, 7, mix(0.0115, 0.0080, t), Math.pow(t * 0.50, 1.38) * 0.80, pSeed, 0.52);
-      if (k === 4 || k === 8) {
-        const la = az0 + k * 1.9;
+    for (let k = 0; k < 14; k++) {
+      const t = (k + 0.10) / 14;
+      const px = mix(wx, fx, t);
+      const py = gy + 0.002 + t * forkH;
+      const pz = mix(wz, fz, t);
+      const sh = mix(0.32, 1.08, t) * sunMix;
+      pushPt(px, py, pz, 0.16, 0.96, 0.16,
+        0.095 * sh, 0.295 * sh, 0.105 * sh,
+        1, 7, mix(0.0118, 0.0082, t), Math.pow(t * 0.48, 1.38) * 0.80, pSeed, hue);
+
+      if (k === 5 || k === 9) {
+        const la = az0 + (k === 5 ? 1.9 : -1.8);
         for (let m = 1; m <= 4; m++) {
           const mt = m / 4;
-          pushPt(px + Math.cos(la) * mt * 0.068, py + mt * 0.028, pz + Math.sin(la) * mt * 0.068,
+          pushPt(px + Math.cos(la) * mt * 0.068, py + mt * 0.026, pz + Math.sin(la) * mt * 0.068,
             Math.cos(la) * 0.3, 0.92, Math.sin(la) * 0.3,
-            0.10 * sh, 0.30 * sh, 0.11 * sh, 1, 12, 0.009, Math.pow(t * 0.50, 1.38) * 0.78, pSeed, 0.52);
+            0.090 * sh, 0.285 * sh, 0.100 * sh, 0, 12, 0.009, 0.32, pSeed, 0.42);
         }
       }
     }
 
-    // 2. 2-to-3 Forked Branching Upper Stems Carrying Electric Cobalt Starry Blooms (+ Occasional Scaly Bud!)
-    const nHeads = rng() < 0.62 ? 3 : 2;
-    for (let hd = 0; hd < nHeads; hd++) {
+    const nHeads = rng() < 0.58 ? 3 : 2;
+    const golden = 2.39996323;
+    for (let h = 0; h < nHeads; h++) {
       bloomCount++;
-      const ha = az0 + hd * 2.15 + rRange(-0.38, 0.38);
-      const reach = (hd === 0) ? rRange(0.02, 0.07) : rRange(0.06, 0.15) * hScale;
-      const headH = forkH + rRange(0.16, 0.38) * hScale;
+      const ha = az0 + h * 2.15 + rRange(-0.36, 0.36);
+      const reach = rRange(0.055, 0.165) * hScale;
+      const headH = forkH + rRange(0.16, 0.42) * hScale;
       const cx = fx + Math.cos(ha) * reach;
-      const cz = fz + Math.sin(ha) * reach;
       const cy = gy + 0.002 + headH;
-      const hFlex = clamp((headH / 0.78) * 0.86, 0.38, 0.90);
+      const cz = fz + Math.sin(ha) * reach;
+      const cFlex = clamp((headH / 0.84) * 0.86, 0.40, 0.92);
 
-      // Continuous 12-segment silvery-sage upper pedicel
-      for (let k = 1; k <= 12; k++) {
-        const t = k / 12;
-        const sh = mix(0.76, 1.10, t) * sunMix;
+      for (let k = 1; k <= 14; k++) {
+        const t = k / 14;
+        const sh = mix(0.76, 1.12, t) * sunMix;
         pushPt(mix(fx, cx, t), gy + 0.002 + mix(forkH, headH, t), mix(fz, cz, t),
-          0.18, 0.96, 0.18, 0.105 * sh, 0.305 * sh, 0.115 * sh,
-          1, 7, 0.0075, mix(0.38, hFlex, t), pSeed, 0.52);
+          0.16, 0.96, 0.16, 0.10 * sh, 0.31 * sh, 0.11 * sh,
+          1, 7, 0.0078, mix(0.36, cFlex, t), pSeed, hue);
       }
 
-      const tiltAng = ha + rRange(-0.4, 0.4);
-      const tiltMag = rRange(0.18, 0.56);
-      const { ux, uy, uz } = makeTiltBasis(Math.cos(tiltAng) * tiltMag, Math.sin(tiltAng) * tiltMag);
-      const headRad = rRange(0.020, 0.030) * mix(0.88, 1.12, hScale);
-      const golden = 2.39996323;
+      const { ux, uy, uz } = makeTiltBasis(Math.cos(ha) * 0.46, Math.sin(ha) * 0.46);
+      const headRad = rRange(0.023, 0.034) * mix(0.88, 1.12, hScale);
 
-      // Iconic Sculpted Scaly Dark Green-Purple Fringed Ovoid Involucre Calyx Cup Directly Under the Bloom (exact 9354, 9356.jpg!)
-      const calyxH = headRad * 0.72;
-      const calyxRad = headRad * 0.34;
-      for (let sc = 0; sc < 12; sc++) {
-        const tf = sc / 11;
-        const sa = sc * golden;
-        const barrel = Math.sin(Math.pow(tf, 0.8) * Math.PI * 0.86) * 0.55 + 0.45;
-        const lx = Math.cos(sa) * calyxRad * barrel;
-        const lz = Math.sin(sa) * calyxRad * barrel;
-        const ly = -calyxH * (1.0 - tf);
-        const isFringe = (sc % 3 === 0);
+      // 1. Taller 11-Pt Scaly Olive-Green & Dark-Purple Urn-Shaped Involucre Cup (9354, 9356.jpg!)
+      for (let u = 0; u < 11; u++) {
+        const uf = u / 10;
+        const ua = u * golden;
+        const rUrn = headRad * mix(0.24, 0.38, Math.sin(uf * Math.PI * 0.85));
+        const ly = -headRad * mix(0.62, 0.04, uf);
+        const lx = Math.cos(ua) * rUrn, lz = Math.sin(ua) * rUrn;
+        const isPurpleBract = (u % 3 === 0);
         pushPt(cx + ux[0] * lx + uy[0] * ly + uz[0] * lz,
           cy + ux[1] * lx + uy[1] * ly + uz[1] * lz,
           cz + ux[2] * lx + uy[2] * ly + uz[2] * lz,
-          ux[0] * Math.cos(sa) + uz[0] * Math.sin(sa), 0.45, ux[2] * Math.cos(sa) + uz[2] * Math.sin(sa),
-          isFringe ? 0.32 : 0.16,
-          isFringe ? 0.26 : 0.24,
-          isFringe ? 0.30 : 0.16,
-          1, isFringe ? 15 : 3, calyxRad * 0.92, hFlex, pSeed, 0.50);
+          Math.cos(ua) * 0.65, 0.55, Math.sin(ua) * 0.65,
+          isPurpleBract ? 0.24 : 0.14,
+          isPurpleBract ? 0.12 : 0.28,
+          isPurpleBract ? 0.30 : 0.12,
+          5, 3, headRad * 0.32, cFlex, pSeed, 0.24);
       }
 
-      // 1. Deep Royal Violet-Indigo Central Disc & Arched Protruding Stamen Filaments (exact 9355, 9356.jpg!)
-      for (let d = 0; d < 12; d++) {
-        const rf = Math.sqrt((d + 0.2) / 12) * 0.42;
+      // 2. Deep Royal Violet-Indigo Tufted Central Florets & Curving Anthers (14 pts — 9354-9356.jpg!)
+      for (let d = 0; d < 14; d++) {
+        const rf = Math.sqrt((d + 0.2) / 14);
         const da = d * golden;
-        const lx = Math.cos(da) * headRad * rf;
-        const lz = Math.sin(da) * headRad * rf;
-        const ly = 0.005 + (1.0 - rf * 1.4) * (headRad * 0.44);
-        const isDarkTip = (d % 2 === 0);
+        const lx = Math.cos(da) * headRad * 0.36 * rf;
+        const lz = Math.sin(da) * headRad * 0.36 * rf;
+        const ly = headRad * (0.14 + (1.0 - rf) * 0.28);
+        const isAntherTip = (d % 3 === 0);
         pushPt(cx + ux[0] * lx + uy[0] * ly + uz[0] * lz,
           cy + ux[1] * lx + uy[1] * ly + uz[1] * lz,
           cz + ux[2] * lx + uy[2] * ly + uz[2] * lz,
           uy[0], uy[1], uy[2],
-          isDarkTip ? 0.14 : 0.38,
-          isDarkTip ? 0.05 : 0.10,
-          isDarkTip ? 0.56 : 0.94,
-          4, (isDarkTip ? 15 : 8), headRad * 0.26, hFlex, pSeed, 0.22); // kind=4, variant<0.45 -> dark violet-indigo center!
+          isAntherTip ? 0.22 : 0.32,
+          isAntherTip ? 0.03 : 0.08,
+          isAntherTip ? 0.58 : 0.94,
+          5, isAntherTip ? 14 : 8, headRad * 0.30, cFlex, pSeed, 0.78);
       }
 
-      // 2. Nine Deeply-Toothed Radiating ELECTRIC COBALT-BLUE Starry Trumpet Ray Florets (exact 9354, 9355, 9356.jpg!)
+      // 3. 9 Flaring Spiky 3-Toothed Deep Electric Cobalt-Ultramarine Trumpet Rays (true 3D starburst! 9354-9356.jpg!)
       const nRays = 9;
       const rRot0 = rng() * Math.PI * 2;
       for (let rIdx = 0; rIdx < nRays; rIdx++) {
-        const ra = rRot0 + (rIdx / nRays) * Math.PI * 2 + rRange(-0.08, 0.08);
+        const ra = rRot0 + (rIdx / nRays) * Math.PI * 2 + rRange(-0.09, 0.09);
         const cra = Math.cos(ra), sra = Math.sin(ra);
         const sideX = -sra, sideZ = cra;
-        const rayLen = headRad * rRange(0.90, 1.12);
-        // Each trumpet ray floret flares outward & upward into 3 jagged starry tooth tips!
+        const rLen = headRad * rRange(0.92, 1.18);
         const rayPts: Array<[number, number, number, number]> = [
-          [0.44,  0.00, 0.004, 0.30],
-          [0.72, -0.14, 0.009, 0.32],
-          [0.72,  0.14, 0.009, 0.32],
-          [1.00, -0.22, 0.014, 0.26], // Jagged left tooth tip!
-          [1.04,  0.00, 0.016, 0.26], // Center crown tooth!
-          [1.00,  0.22, 0.014, 0.26], // Jagged right tooth tip!
+          [0.42,  0.00, 0.14, 0.30],
+          [0.72,  0.00, 0.30, 0.34],
+          [0.98, -0.24, 0.44, 0.28],
+          [1.08,  0.00, 0.48, 0.30],
+          [0.98,  0.24, 0.44, 0.28],
         ];
         for (let m = 0; m < rayPts.length; m++) {
-          const [radF, latF, liftY, sc] = rayPts[m];
-          const lx = cra * (rayLen * radF) + sideX * (rayLen * latF);
-          const lz = sra * (rayLen * radF) + sideZ * (rayLen * latF);
-          const ly = liftY * (headRad / 0.025);
+          const [radF, latF, liftF, sc] = rayPts[m];
+          const lx = cra * (rLen * radF) + sideX * (rLen * latF);
+          const lz = sra * (rLen * radF) + sideZ * (rLen * latF);
+          const ly = headRad * liftF;
           const px = cx + ux[0] * lx + uy[0] * ly + uz[0] * lz;
           const py = cy + ux[1] * lx + uy[1] * ly + uz[1] * lz;
           const pz = cz + ux[2] * lx + uy[2] * ly + uz[2] * lz;
-          const [pnx, pny, pnz] = normalize3(uy[0] + (ux[0] * cra + uz[0] * sra) * 0.22,
-            uy[1] + 0.30, uy[2] + (ux[2] * cra + uz[2] * sra) * 0.22);
-          // Electric deep cobalt-ultramarine blue (0.06, 0.20, 1.00 -> vivid Cornflower blue — 9354, 9355, 9356.jpg!)
-          const isOuterTooth = (m >= 3);
-          const r = mix(0.10, 0.06, radF) + hue * 0.07;
-          const g = mix(0.18, 0.30, radF) + (isOuterTooth ? 0.06 : 0.0);
-          const b = 1.00;
+          const [pnx, pny, pnz] = normalize3(
+            uy[0] + (ux[0] * cra + uz[0] * sra) * 0.30,
+            uy[1] + 0.35,
+            uy[2] + (ux[2] * cra + uz[2] * sra) * 0.30
+          );
+          // Intense deep electric cobalt-ultramarine (eliminating pale lavender-sky wash! Exact 9354-9356.jpg)
+          const r = mix(0.025, 0.095, radF) * (0.90 + hue * 0.16);
+          const g = mix(0.10, 0.24, radF);
+          const b = mix(0.98, 1.00, radF);
           pushPt(px, py, pz, pnx, pny, pnz, r, g, b,
-            4, (isOuterTooth ? 15 : 8), headRad * sc, hFlex, pSeed, 0.85);
+            4, (m >= 2 ? 15 : 8), headRad * sc, cFlex, pSeed, 0.85);
         }
       }
     }
   };
 
   // ===========================================================================
-  // 3. ASSEMBLE THE 4 DISTINCT SUN-WARMED DRY HILLTOP CREST FORMS!
+  // 3. ASSEMBLE THE 4 DISTINCT DRY CONVEX-HILLTOP ACCENT FORMS (exact Workshop views!)
   // ===========================================================================
-  const buildHilltopCrestPatch = (cx: number, cz: number, rad: number) => {
-    // Sun-warmed convex hilltop drift: scattered vivid crimson Poppy flecks & deep cobalt Cornflowers in golden-olive dry grass (9357, 9359.jpg!)
-    emitDryLimestoneStone(cx - 0.82, -0.005, cz + 0.72, 0.30, 0.12, 0.24,  0.40, 2600);
-    emitDryLimestoneStone(cx - 0.54, -0.005, cz + 0.84, 0.18, 0.08, 0.15, -0.35, 1300);
-    emitDryHilltopGrassMatrix(cx, cz, rad, 13400, 0.44);
+  const buildSunlitCrestPatch = (cx: number, cz: number, rad: number) => {
+    // Tucked low weathered chalk-limestone outcrop INSIDE grass fringe (no stray egg pebble!)
+    emitDryLimestoneStone(cx - 0.56, -0.008, cz + 0.48, 0.24, 0.085, 0.19,  0.35, 1300);
+    emitDryLimestoneStone(cx - 0.36, -0.008, cz + 0.58, 0.15, 0.060, 0.12, -0.40,  700);
+    emitSunWarmedGrassMatrix(cx, cz, rad, 11800, 0.42);
     const golden = 2.39996323;
 
-    // Scattered vivid crimson Field Poppies (natural fBm drifts + stray flecks!)
-    const nPoppy = Math.round(92 * dens);
-    for (let i = 0; i < nPoppy; i++) {
-      const rf = Math.sqrt((i + rng()) / nPoppy);
-      const a = i * golden + (rng() - 0.5) * 0.68;
+    const nPoppies = Math.round(98 * dens);
+    for (let i = 0; i < nPoppies; i++) {
+      const rf = Math.sqrt((i + rng()) / nPoppies);
+      const a = i * golden + (rng() - 0.5) * 0.70;
       const wx = cx + Math.cos(a) * rad * rf * 1.04;
       const wz = cz + Math.sin(a) * rad * rf * 1.04;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.08) continue;
-      if (fbm3(wx * 1.05 + 1.4, 0.2, wz * 1.05 - 1.8) < 0.36 && rng() < 0.68) continue;
-      const gy = microY(wx, wz, cx, cz, rad);
-      if (i % 3 === 0) emitDryHerbRosette(wx, gy, wz, false, mix(0.8, 1.1, ef));
-      emitFieldPoppy(wx, gy, wz, mix(0.74, 1.15, ef), rRange(0.76, 1.0), false);
+      if (ef <= 0.10) continue;
+      const drift = fbm3(wx * 1.05 + 1.4, 0.2, wz * 1.05 - 1.8);
+      if (drift < 0.34 && rng() < 0.65) continue;
+      emitFieldPoppy(wx, convexY(wx, wz, cx, cz, rad), wz, mix(0.72, 1.16, ef), rRange(0.78, 1.0), rng() < 0.54);
     }
 
-    // Scattered deep electric cobalt Cornflowers weaving through the dry hilltop grass
-    const nCorn = Math.round(76 * dens);
+    const nCorn = Math.round(78 * dens);
     for (let i = 0; i < nCorn; i++) {
       const rf = Math.sqrt((i + rng()) / nCorn);
-      const a = i * golden + 2.3 + (rng() - 0.5) * 0.68;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+      const a = i * golden + 2.2 + (rng() - 0.5) * 0.70;
+      const wx = cx + Math.cos(a) * rad * rf * 1.06;
+      const wz = cz + Math.sin(a) * rad * rf * 1.06;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.08) continue;
-      if (fbm3(wx * 1.1 - 2.6, 0.3, wz * 1.1 + 2.2) < 0.34 && rng() < 0.64) continue;
-      const gy = microY(wx, wz, cx, cz, rad);
-      if (i % 3 === 0) emitDryHerbRosette(wx, gy, wz, true, mix(0.8, 1.1, ef));
-      emitCornflowerPlant(wx, gy, wz, mix(0.76, 1.15, ef), rRange(0.76, 1.0));
+      emitCornflowerPlant(wx, convexY(wx, wz, cx, cz, rad), wz, mix(0.72, 1.16, ef), rRange(0.78, 1.0));
     }
   };
 
-  const buildPoppyFieldPatch = (cx: number, cz: number, rad: number) => {
-    // Radiant scarlet-crimson Field Poppy colony in sun-cured golden-straw hilltop grass (9351, 9352, 9353.jpg!)
-    emitDryLimestoneStone(cx + 0.78, -0.005, cz + 0.66, 0.28, 0.11, 0.22, -0.42, 2200);
-    emitDryHilltopGrassMatrix(cx, cz, rad, 12800, 0.62);
+  const buildFieldPoppyPatch = (cx: number, cz: number, rad: number) => {
+    emitSunWarmedGrassMatrix(cx, cz, rad, 12000, 0.54);
     const golden = 2.39996323;
 
-    const nPoppy = Math.round(175 * dens);
-    for (let i = 0; i < nPoppy; i++) {
-      const rf = Math.sqrt((i + rng()) / nPoppy);
-      const a = i * golden + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+    const nPoppies = Math.round(170 * dens);
+    for (let i = 0; i < nPoppies; i++) {
+      const rf = Math.sqrt((i + rng()) / nPoppies);
+      const a = i * golden + (rng() - 0.5) * 0.70;
+      const wx = cx + Math.cos(a) * rad * rf * 1.06;
+      const wz = cz + Math.sin(a) * rad * rf * 1.06;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.08) continue;
-      const gy = microY(wx, wz, cx, cz, rad);
-      if (i % 4 === 0) emitDryHerbRosette(wx, gy, wz, false, mix(0.8, 1.1, ef));
-      emitFieldPoppy(wx, gy, wz, mix(0.72, 1.16, ef), rRange(0.76, 1.0), false);
+      emitFieldPoppy(wx, convexY(wx, wz, cx, cz, rad), wz, mix(0.68, 1.18, ef), rRange(0.78, 1.0), rng() < 0.60);
     }
   };
 
-  const buildCornflowerCrestPatch = (cx: number, cz: number, rad: number) => {
-    // Electric cobalt-blue Cornflower drift with scaly fringed calyxes & silvery-sage stems (9354, 9355, 9356, 9358.jpg!)
-    emitDryLimestoneStone(cx - 0.74, -0.005, cz + 0.68, 0.28, 0.11, 0.22, 0.36, 2200);
-    emitDryHilltopGrassMatrix(cx, cz, rad, 13000, 0.36);
+  const buildCornflowerPatch = (cx: number, cz: number, rad: number) => {
+    emitSunWarmedGrassMatrix(cx, cz, rad, 11600, 0.34);
     const golden = 2.39996323;
 
-    const nCorn = Math.round(135 * dens);
+    const nCorn = Math.round(138 * dens);
     for (let i = 0; i < nCorn; i++) {
       const rf = Math.sqrt((i + rng()) / nCorn);
-      const a = i * golden + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+      const a = i * golden + (rng() - 0.5) * 0.70;
+      const wx = cx + Math.cos(a) * rad * rf * 1.06;
+      const wz = cz + Math.sin(a) * rad * rf * 1.06;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.08) continue;
-      const gy = microY(wx, wz, cx, cz, rad);
-      if (i % 3 === 0) emitDryHerbRosette(wx, gy, wz, true, mix(0.8, 1.1, ef));
-      emitCornflowerPlant(wx, gy, wz, mix(0.74, 1.16, ef), rRange(0.76, 1.0));
+      emitCornflowerPlant(wx, convexY(wx, wz, cx, cz, rad), wz, mix(0.68, 1.18, ef), rRange(0.78, 1.0));
     }
   };
 
-  const buildCrimsonCobaltTapestryPatch = (cx: number, cz: number, rad: number) => {
-    // High-contrast Castelluccio-style golden ridge tapestry weaving vivid crimson Poppies & cobalt Cornflowers (9357, 9359, 9360.jpg!)
-    emitDryHilltopGrassMatrix(cx, cz, rad, 11800, 0.56);
+  const buildTapestryPatch = (cx: number, cz: number, rad: number) => {
+    // High-contrast Crimson & Cobalt golden-wheat ridge tapestry (9359, 9360.jpg!)
+    emitDryLimestoneStone(cx + 0.52, -0.008, cz + 0.44, 0.22, 0.075, 0.17, -0.45, 1100);
+    emitSunWarmedGrassMatrix(cx, cz, rad, 12800, 0.70);
     const golden = 2.39996323;
 
-    const nPoppy = Math.round(125 * dens);
-    for (let i = 0; i < nPoppy; i++) {
-      const rf = Math.sqrt((i + rng()) / nPoppy);
-      const a = i * golden + (rng() - 0.5) * 0.66;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+    const nPoppies = Math.round(86 * dens);
+    for (let i = 0; i < nPoppies; i++) {
+      const rf = Math.sqrt((i + rng()) / nPoppies);
+      const a = i * golden + (rng() - 0.5) * 0.72;
+      const wx = cx + Math.cos(a) * rad * rf * 1.06;
+      const wz = cz + Math.sin(a) * rad * rf * 1.06;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.08) continue;
-      const gy = microY(wx, wz, cx, cz, rad);
-      emitFieldPoppy(wx, gy, wz, mix(0.72, 1.16, ef), rRange(0.78, 1.0), rng() < 0.55);
+      emitFieldPoppy(wx, convexY(wx, wz, cx, cz, rad), wz, mix(0.70, 1.18, ef), rRange(0.80, 1.0), rng() < 0.62);
     }
 
-    const nCorn = Math.round(98 * dens);
+    const nCorn = Math.round(68 * dens);
     for (let i = 0; i < nCorn; i++) {
       const rf = Math.sqrt((i + rng()) / nCorn);
-      const a = i * golden + 2.1 + (rng() - 0.5) * 0.66;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+      const a = i * golden + 2.6 + (rng() - 0.5) * 0.72;
+      const wx = cx + Math.cos(a) * rad * rf * 1.06;
+      const wz = cz + Math.sin(a) * rad * rf * 1.06;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.08) continue;
-      const gy = microY(wx, wz, cx, cz, rad);
-      emitCornflowerPlant(wx, gy, wz, mix(0.74, 1.16, ef), rRange(0.78, 1.0));
+      emitCornflowerPlant(wx, convexY(wx, wz, cx, cz, rad), wz, mix(0.70, 1.16, ef), rRange(0.80, 1.0));
     }
   };
 
-  let centerX = 0, centerY = 0.40, centerZ = 0, radius = 1.82;
-  let macroTarget: [number, number, number] = [0.22, 0.52, 0.20];
+  let centerX = 0, centerY = 0.40, centerZ = 0, radius = 1.76;
+  let macroTarget: [number, number, number] = [0.20, 0.50, 0.18];
 
   if (view === 'crest') {
-    buildHilltopCrestPatch(0, 0, 1.72);
-    centerX = 0; centerY = 0.40; centerZ = 0; radius = 1.84;
-    macroTarget = [0.20, 0.54, 0.18];
+    buildSunlitCrestPatch(0, 0, 1.66);
+    centerX = 0; centerY = 0.40; centerZ = 0; radius = 1.78;
+    macroTarget = [0.18, 0.50, 0.18];
   } else if (view === 'poppy') {
-    buildPoppyFieldPatch(0, 0, 1.68);
-    centerX = 0; centerY = 0.42; centerZ = 0; radius = 1.80;
-    macroTarget = [0.16, 0.56, 0.22];
+    buildFieldPoppyPatch(0, 0, 1.62);
+    centerX = 0; centerY = 0.42; centerZ = 0; radius = 1.74;
+    macroTarget = [0.16, 0.54, 0.16];
   } else if (view === 'cornflower') {
-    buildCornflowerCrestPatch(0, 0, 1.68);
-    centerX = 0; centerY = 0.42; centerZ = 0; radius = 1.80;
-    macroTarget = [0.18, 0.56, 0.18];
+    buildCornflowerPatch(0, 0, 1.60);
+    centerX = 0; centerY = 0.42; centerZ = 0; radius = 1.72;
+    macroTarget = [0.16, 0.52, 0.18];
   } else if (view === 'tapestry') {
-    buildCrimsonCobaltTapestryPatch(0, 0, 1.70);
-    centerX = 0; centerY = 0.42; centerZ = 0; radius = 1.82;
-    macroTarget = [0.20, 0.54, 0.20];
+    buildTapestryPatch(0, 0, 1.66);
+    centerX = 0; centerY = 0.40; centerZ = 0; radius = 1.78;
+    macroTarget = [0.20, 0.50, 0.16];
   } else {
-    buildHilltopCrestPatch(        -2.20,  1.86, 1.54);
-    buildPoppyFieldPatch(           2.20,  1.86, 1.52);
-    buildCornflowerCrestPatch(     -2.20, -1.86, 1.52);
-    buildCrimsonCobaltTapestryPatch(2.20, -1.86, 1.52);
-    centerX = 0; centerY = 0.40; centerZ = 0; radius = 4.05;
-    macroTarget = [-1.98, 0.54, 2.04];
+    buildSunlitCrestPatch(-2.18,  1.84, 1.50);
+    buildFieldPoppyPatch(  2.18,  1.84, 1.46);
+    buildCornflowerPatch( -2.18, -1.84, 1.46);
+    buildTapestryPatch(    2.18, -1.84, 1.48);
+    centerX = 0; centerY = 0.40; centerZ = 0; radius = 3.95;
+    macroTarget = [-1.92, 0.50, 2.00];
   }
 
   return {
@@ -821,7 +717,7 @@ export function generateDryCrestAccents(seed: number, view: DryCrestView): Gener
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Sun-Warmed Hilltop Sky, Dry Convex Ground & Pure 3D ASCII Dry Crest Accents!
+// Shaders — Pixel-ASCII Hilltop Sky, Sun-Warmed Ground & Pure 3D ASCII Dry Crest Accents v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -922,7 +818,7 @@ void main() {
   vec2 ndc = vUv * 2.0 - 1.0;
   vec3 rd = normalize(uCamFwd + uCamRight * (ndc.x * uAspect * uTanHalf) + uCamUp * (ndc.y * uTanHalf));
   float up = clamp(rd.y, 0.0, 1.0);
-  vec3 sky = mix(uHorizonCol, uZenithCol, pow(up, 0.46));
+  vec3 sky = mix(uHorizonCol, uZenithCol, pow(up, 0.48));
 
   if (rd.y > 0.02) {
     vec2 cp = rd.xz / (rd.y + 0.18) * 0.85 + vec2(uTime * 0.012, uTime * 0.004);
@@ -935,7 +831,7 @@ void main() {
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
   sky += uSunCol * (pow(sunDot, 20.0) * 0.34 + pow(sunDot, 240.0) * 1.5) * (1.0 - uStorm * 0.7);
   if (rd.y < 0.0) {
-    sky = mix(uHorizonCol, vec3(0.14, 0.17, 0.06), clamp(-rd.y * 5.0, 0.0, 1.0));
+    sky = mix(uHorizonCol, vec3(0.14, 0.16, 0.06), clamp(-rd.y * 5.0, 0.0, 1.0));
   }
 
   sky = sky / (sky + vec3(0.85));
@@ -1000,15 +896,14 @@ void main() {
   float n2 = noise2(vWorldPos.xz * 2.6);
   float grit = noise2(vWorldPos.xz * 20.0);
 
-  // Dry sun-warmed upland hilltop turf with warm golden-olive grass & chalky ochre soil patches (9352, 9357, 9360.jpg!)
-  vec3 dryHillTurf = mix(vec3(0.088, 0.215, 0.042), vec3(0.245, 0.315, 0.068), n1 * 0.6 + grit * 0.4);
-  vec3 warmChalk   = mix(vec3(0.145, 0.125, 0.068), vec3(0.255, 0.220, 0.125), n2 * 0.55 + grit * 0.45);
-  vec3 col = mix(dryHillTurf, warmChalk, smoothstep(0.46, 0.84, n2) * 0.32);
+  vec3 dryTurf   = mix(vec3(0.085, 0.21, 0.042), vec3(0.22, 0.32, 0.068), n1 * 0.6 + grit * 0.4);
+  vec3 warmChalk = mix(vec3(0.14, 0.115, 0.062), vec3(0.24, 0.195, 0.105), n2 * 0.55 + grit * 0.45);
+  vec3 col = mix(dryTurf, warmChalk, smoothstep(0.46, 0.84, n2) * 0.34);
 
-  float harvest = smoothstep(0.50, 0.72, uSeason) * (1.0 - smoothstep(0.88, 0.98, uSeason));
+  float harvest = smoothstep(0.56, 0.78, uSeason) * (1.0 - smoothstep(0.90, 0.98, uSeason));
   float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  col = mix(col, mix(vec3(0.28, 0.23, 0.075), vec3(0.44, 0.35, 0.11), n2), harvest * 0.64);
-  col = mix(col, vec3(0.16, 0.15, 0.095), win * 0.50);
+  col = mix(col, mix(vec3(0.26, 0.21, 0.07), vec3(0.42, 0.32, 0.10), n2), harvest * 0.65);
+  col = mix(col, vec3(0.16, 0.15, 0.09), win * 0.52);
 
   col = mix(col, vec3(0.86, 0.91, 0.98), uSnow * smoothstep(0.24, 0.82, n1 * 0.5 + 0.45) * 0.85);
   col *= mix(1.0, 0.72, uWet * 0.55);
@@ -1025,14 +920,14 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Dry Crest Accents Shader (Translucent Backlit Crimson Poppies + Electric Cobalt Cornflowers!) ---
+// --- 100% Pure 3D ASCII Dry Crest Accents Shader v2 (Deep Crimson & Electric Cobalt Saturation!) ---
 const PURE_DRY_CREST_VS = `#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec4 aAttr; // x=kind(0..6), y=glyphId, z=size, w=flex
+layout(location = 3) in vec4 aAttr; // x=kind(0..5), y=glyphId, z=size, w=flex
 layout(location = 4) in vec2 aLife; // x=phenoSeed, y=variant
 
 uniform mat4 uViewProj;
@@ -1071,71 +966,79 @@ void main() {
 
   float isRock = (kind < 0.5 && variant >= 0.72) ? 1.0 : 0.0;
 
-  // --- 1. UNIFIED DRY HILLTOP CREST SEASONAL LIFECYCLE ---
-  float spr = smoothstep(0.05, 0.20, uSeason) * (1.0 - smoothstep(0.32, 0.44, uSeason));
-  float harvest = smoothstep(0.52 + pSeed * 0.06, 0.70 + pSeed * 0.06, uSeason);
-  float aut = smoothstep(0.74 + pSeed * 0.05, 0.88 + pSeed * 0.05, uSeason);
-  float win = clamp(smoothstep(0.88, 0.97, uSeason) + (1.0 - smoothstep(0.0, 0.07, uSeason)), 0.0, 1.0);
+  // --- 1. UNIFIED DRY-CREST WILDFLOWER PHENOLOGY ---
+  float spr = smoothstep(0.05, 0.20, uSeason) * (1.0 - smoothstep(0.32, 0.46, uSeason));
+  float harvest = smoothstep(0.56 + pSeed * 0.06, 0.76 + pSeed * 0.06, uSeason);
+  float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.07, uSeason)), 0.0, 1.0);
 
-  // Unified seasonal height curve across stems, buds, capsules & blooms (keeps blooms seated all year!)
-  float springGrow = mix(0.64, 1.0, smoothstep(0.04, 0.24, uSeason));
-  float winterMat  = 1.0 - win * 0.30;
-  if (kind > 0.5 && kind < 5.5) {
+  float springGrow = mix(0.62, 1.0, smoothstep(0.04, 0.24, uSeason));
+  float winterMat  = 1.0 - win * 0.32;
+  if (kind > 0.5) {
     pos.y *= springGrow * winterMat;
   }
 
-  if (kind > 1.5 && kind < 4.5 || kind > 5.5) {
+  if (kind > 1.5) {
     if (uBareMode > 0.5) {
       vDiscard = 1.0;
     }
 
-    if (kind < 3.5 || kind > 5.5) {
-      // kind=2 (Poppy petals), kind=3 (Poppy stamen ring & gold disc), kind=6 (fallen petals):
-      // Peak Late Spring -> Golden Harvest (0.24..0.76), then petals drop cleanly leaving seed pods!
-      float open = smoothstep(0.22 + pSeed * 0.06, 0.31 + pSeed * 0.06, uSeason);
-      float drop = 1.0 - smoothstep(0.68 + pSeed * 0.06, 0.78 + pSeed * 0.05, uSeason);
-      sizeScale = open * drop;
+    if (kind < 2.5) {
+      // kind=2: Field Poppy papery crimson petals (Late Spring -> Mid Summer 0.24..0.74)
+      float open = smoothstep(0.24 + pSeed * 0.05, 0.33 + pSeed * 0.05, uSeason);
+      float shed = 1.0 - smoothstep(0.62 + pSeed * 0.07, 0.74 + pSeed * 0.05, uSeason);
+      sizeScale = open * shed;
       if (sizeScale < 0.08) vDiscard = 1.0;
-    } else {
-      // kind=4 (Cornflower electric cobalt ray florets & dark violet center):
-      // Peak Late Spring -> Late Summer (0.26..0.82)!
-      float open = smoothstep(0.24 + pSeed * 0.06, 0.33 + pSeed * 0.06, uSeason);
-      float fade = 1.0 - smoothstep(0.72 + pSeed * 0.06, 0.83 + pSeed * 0.05, uSeason);
+    } else if (kind < 3.5) {
+      if (variant < 0.45) {
+        float open = smoothstep(0.24 + pSeed * 0.05, 0.33 + pSeed * 0.05, uSeason);
+        float shed = 1.0 - smoothstep(0.66 + pSeed * 0.06, 0.78 + pSeed * 0.05, uSeason);
+        sizeScale = open * shed;
+      } else if (variant < 0.70) {
+        float open = smoothstep(0.14 + pSeed * 0.05, 0.22 + pSeed * 0.05, uSeason);
+        float fade = 1.0 - smoothstep(0.56 + pSeed * 0.06, 0.68 + pSeed * 0.05, uSeason);
+        sizeScale = open * fade;
+      } else {
+        float form = smoothstep(0.38 + pSeed * 0.06, 0.48 + pSeed * 0.06, uSeason);
+        float hold = 1.0 - smoothstep(0.88 + pSeed * 0.04, 0.97, uSeason) * 0.55;
+        sizeScale = form * hold;
+        albedo = mix(albedo, vec3(0.46, 0.36, 0.20), harvest * 0.85);
+      }
+      if (sizeScale < 0.08) vDiscard = 1.0;
+    } else if (kind < 4.5) {
+      // kind=4: Cornflower electric cobalt-ultramarine jagged trumpet rays (0.22..0.80)
+      float open = smoothstep(0.22 + pSeed * 0.05, 0.31 + pSeed * 0.05, uSeason);
+      float fade = 1.0 - smoothstep(0.68 + pSeed * 0.06, 0.80 + pSeed * 0.05, uSeason);
       sizeScale = open * fade;
       if (sizeScale < 0.08) vDiscard = 1.0;
+    } else {
+      if (variant < 0.45) {
+        float open = smoothstep(0.16 + pSeed * 0.05, 0.24 + pSeed * 0.05, uSeason);
+        float hold = 1.0 - smoothstep(0.82 + pSeed * 0.05, 0.94, uSeason) * 0.65;
+        sizeScale = open * hold;
+        albedo = mix(albedo, vec3(0.42, 0.34, 0.18), harvest * 0.80);
+      } else {
+        float open = smoothstep(0.22 + pSeed * 0.05, 0.31 + pSeed * 0.05, uSeason);
+        float fade = 1.0 - smoothstep(0.68 + pSeed * 0.06, 0.80 + pSeed * 0.05, uSeason);
+        sizeScale = open * fade;
+      }
+      if (sizeScale < 0.08) vDiscard = 1.0;
     }
-  } else if (kind > 4.5 && kind < 5.5) {
-    // kind=5: Dry golden wild-barley/brome seed-ears (ripen green -> luminous harvest gold -> dry winter straw!)
-    float emerge = smoothstep(0.18 + pSeed * 0.05, 0.28 + pSeed * 0.05, uSeason);
-    sizeScale = emerge * (1.0 - win * 0.35);
-    albedo = mix(vec3(0.32, 0.52, 0.14), albedo, smoothstep(0.32, 0.52, uSeason));
-    albedo = mix(albedo, vec3(0.92, 0.76, 0.34), harvest * 0.55);
-    albedo = mix(albedo, vec3(0.46, 0.39, 0.24), win * 0.70);
-    if (sizeScale < 0.08) vDiscard = 1.0;
   } else if (isRock < 0.5) {
-    // Dry hilltop grass, stems, nodding buds & urn pods: emerald-olive in Spring -> sun-baked golden-straw in Harvest!
-    albedo = mix(albedo, vec3(0.14, 0.44, 0.06), spr * 0.25);
-    albedo = mix(albedo, vec3(0.56, 0.48, 0.16), harvest * 0.58 * (0.40 + 0.60 * flex));
-    albedo = mix(albedo, vec3(0.40, 0.32, 0.12), aut * 0.65);
-    albedo = mix(albedo, vec3(0.24, 0.22, 0.12), win * 0.68);
+    albedo = mix(albedo, vec3(0.14, 0.42, 0.06), spr * 0.20);
+    albedo = mix(albedo, vec3(0.58, 0.46, 0.14), harvest * 0.68 * (0.40 + 0.60 * flex));
+    albedo = mix(albedo, vec3(0.32, 0.27, 0.14), win * 0.66);
   }
 
-  // --- 2. SUN-WARMED HILLTOP BREEZE & PAPERY POPPY FLUTTER ---
+  // --- 2. LIVELY HILLTOP CREST WIND FLUTTER ---
   if (flex > 0.001) {
-    float waveCoord = pos.x * 1.70 + pos.z * 0.75;
-    float wave = sin(waveCoord - uTime * (1.80 + uWind * 3.4)) * 0.66
-               + sin(waveCoord * 1.9 - uTime * (3.0 + uWind * 4.4) + pos.z * 1.4) * 0.34;
+    float waveCoord = pos.x * 1.75 + pos.z * 0.80;
+    float wave = sin(waveCoord - uTime * (1.85 + uWind * 3.4)) * 0.68
+               + sin(waveCoord * 1.9 - uTime * (3.2 + uWind * 4.4) + pos.z * 1.5) * 0.32;
     float gustEnv = 0.22 + 0.78 * (0.5 + 0.5 * wave);
-    float bend = (0.018 + uWind * 0.185) * flex * gustEnv;
+    float bend = (0.016 + uWind * 0.18) * flex * gustEnv;
     pos.x += bend;
-    pos.z += bend * 0.36;
+    pos.z += bend * 0.38;
     pos.y -= min(pos.y * 0.25, bend * bend * 0.85);
-
-    // Subtle papery silk flutter on wide Field Poppy petals in hilltop breeze!
-    if (kind > 1.5 && kind < 2.5) {
-      float flt = (0.002 + uWind * 0.006);
-      pos.y += sin(uTime * (6.0 + uWind * 6.0) + pSeed * 37.0 + pos.x * 14.0) * flt;
-    }
   }
 
   albedo *= mix(1.0, (isRock > 0.5 ? 0.72 : 0.84), uWet * 0.50);
@@ -1143,32 +1046,32 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.34, 0.78, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.84);
 
-  // --- 3. TRANSLUCENT BACKLIT CRIMSON POPPY GLOW & ELECTRIC COBALT SATURATION (9351-9356.jpg!) ---
+  // --- 3. FIERY BACKLIT SCARLET-CRIMSON POPPY GLOW & DEEP ELECTRIC COBALT SHADING ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.54) / 1.54, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.50) / 1.50, 0.0, 1.0);
+  float isGreen = (kind < 1.5 && isRock < 0.5) ? 1.0 : 0.0;
   float isPoppyPetal = (kind > 1.5 && kind < 2.5) ? 1.0 : 0.0;
-  float isCobalt     = (kind > 3.5 && kind < 4.5) ? 1.0 : 0.0;
-  float isBloom      = (kind > 1.5 && kind < 4.5 || kind > 5.5) ? 1.0 : 0.0;
-  float isGreen      = (kind < 1.5 && isRock < 0.5) ? 1.0 : 0.0;
+  float isCobalt = (kind > 3.5 && kind < 4.5) ? 1.0 : 0.0;
+  float isBloom = (isPoppyPetal > 0.5 || isCobalt > 0.5 || (kind > 4.5 && variant >= 0.45)) ? 1.0 : 0.0;
 
-  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.1);
-  float rimGlow   = pow(1.0 - abs(dot(N, V)), 1.9) * max(L.y + 0.26, 0.0);
-  // Tissue-thin Field Poppy petals ignite with warm crimson-scarlet translucency in direct sunlight (9351, 9353.jpg!)
-  float sss = (isGreen * 0.76 + isBloom * (0.95 + isPoppyPetal * 0.85)) * (backLight * (0.24 + 0.34 * flex) + rimGlow * (0.14 + isPoppyPetal * 0.20)) * max(L.y + 0.26, 0.0);
+  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.0);
+  float rimGlow   = pow(1.0 - abs(dot(N, V)), 1.9) * max(L.y + 0.25, 0.0);
+  float sssBoost  = isPoppyPetal * 1.55 + isCobalt * 0.78 + isGreen * 0.72;
+  float sss = sssBoost * (backLight * (0.26 + 0.32 * flex) + rimGlow * (0.12 + isPoppyPetal * 0.16)) * max(L.y + 0.26, 0.0);
 
-  vec3 foliHemi  = mix(vec3(0.012, 0.028, 0.008), uSkyCol * 0.35 + vec3(0.04, 0.075, 0.02), N.y * 0.5 + 0.5) * 0.40;
-  // Tight low-wash ambient on crimson Poppies & cobalt Cornflowers so neither ever washes out to pink or grey!
-  vec3 bloomHemi = mix(vec3(0.12, 0.10, 0.12), uSkyCol * 0.38 + vec3(0.14, 0.12, 0.14), N.y * 0.5 + 0.5) * 0.48;
-  vec3 rockHemi  = mix(vec3(0.06, 0.055, 0.045), uSkyCol * 0.38 + vec3(0.08, 0.075, 0.06), N.y * 0.5 + 0.5) * 0.50;
+  vec3 foliHemi  = mix(vec3(0.012, 0.028, 0.008), uSkyCol * 0.34 + vec3(0.04, 0.075, 0.02), N.y * 0.5 + 0.5) * 0.38;
+  // Tight low ambient on blooms keeps scarlet Poppies blazing crimson & Cornflowers deep electric cobalt!
+  vec3 bloomHemi = mix(vec3(0.07, 0.05, 0.08), uSkyCol * 0.30 + vec3(0.08, 0.06, 0.09), N.y * 0.5 + 0.5) * 0.40;
+  vec3 rockHemi  = mix(vec3(0.05, 0.048, 0.04), uSkyCol * 0.38 + vec3(0.07, 0.068, 0.055), N.y * 0.5 + 0.5) * 0.50;
   vec3 hemi = mix(mix(foliHemi, bloomHemi, isBloom), rockHemi, isRock);
-  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.16, ndl * 0.80 + wrapNdl * 0.26, isBloom);
-  vec3 sssTint = mix(mix(vec3(0.38, 0.68, 0.14), vec3(1.00, 0.24, 0.04), isPoppyPetal), vec3(0.24, 0.48, 1.00), isCobalt);
+  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.15, ndl * 0.80 + wrapNdl * 0.24, isBloom);
+  vec3 sssTint = mix(vec3(0.45, 0.62, 0.12), mix(vec3(0.28, 0.45, 1.00), vec3(1.00, 0.12, 0.04), isPoppyPetal), isBloom);
   vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol;
 
-  lit = lit / (lit + vec3(0.80));
+  lit = lit / (lit + vec3(0.84));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
@@ -1176,8 +1079,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.16);
-  float isCornRay = (kind > 3.5 && kind < 4.5) ? 1.0 : 0.0;
-  float maxPx = (isRock > 0.5) ? 11.5 : ((isCornRay > 0.5) ? 10.5 : ((kind < 1.5) ? 11.5 : 13.0));
+  float maxPx = (isRock > 0.5) ? 10.5 : ((kind < 1.5) ? 11.5 : ((isPoppyPetal > 0.5) ? 13.5 : 12.0));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1224,25 +1126,15 @@ void main() {
         outColor = vec4(mix(vColor * 0.78, min(vColor * 1.16 + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.74, ink)), 1.0);
       }
     } else if (vKind < 1.5) {
-      // Unbroken dry hilltop grass blades & slender wildflower stems
       vec2 c = gl_PointCoord - 0.5;
-      if (abs(c.x) > 0.095 && ink < 0.34) discard;
+      if (abs(c.x) > 0.098 && ink < 0.34) discard;
       outColor = vec4(mix(vColor * 0.80, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.30, 0.74, ink)), 1.0);
-    } else if (vKind > 1.5 && vKind < 2.5) {
-      // Silky overlapping Field Poppy papery tissue petals — smooth rich crimson coverage!
-      vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.34 && ink < 0.24) discard;
-      outColor = vec4(mix(vColor * 0.88, min(vColor * 1.12 + vec3(0.018), vec3(1.0)), smoothstep(0.24, 0.70, ink)), 1.0);
-    } else if (vKind > 3.5 && vKind < 4.5) {
-      // Crisp jagged starry Cornflower ray florets & dark indigo stamen filaments
-      vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.22 && ink < 0.34) discard;
-      outColor = vec4(mix(vColor * 0.84, min(vColor * 1.15 + vec3(0.02), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     } else {
-      // Poppy black stamen ring / gold star disc, dry golden ears & fallen petals
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.28 && ink < 0.28) discard;
-      outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.018), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
+      if (dot(c, c) > 0.29 && ink < 0.28) discard;
+      vec3 bgFl = vColor * 0.85;
+      vec3 fgFl = min(vColor * 1.14 + vec3(0.02), vec3(1.0));
+      outColor = vec4(mix(bgFl, fgFl, smoothstep(0.24, 0.70, ink)), 1.0);
     }
   } else {
     vec2 c = gl_PointCoord - 0.5;
@@ -1269,30 +1161,29 @@ void main() {
   vec3 p = aSeed.xyz;
   float ph = aSeed.w;
   if (uMode < 1.5) {
-    // Sun-warmed hilltop pollen & occasional wind-swept crimson petal flecks!
     float t = fract(ph + uTime * 0.08);
-    p.y = 0.28 + sin(uTime * 1.2 + ph * 16.0) * 0.26 + t * 1.25;
-    p.x += sin(uTime * 1.4 + ph * 20.0) * 0.55 + t * (1.0 + uWind * 2.5);
+    p.y = 0.30 + sin(uTime * 1.2 + ph * 18.0) * 0.28 + t * 1.35;
+    p.x += sin(uTime * 1.4 + ph * 22.0) * 0.55 + t * (1.0 + uWind * 2.5);
     p.z += cos(uTime * 1.1 + ph * 16.0) * 0.45;
-    bool isRedPetal = fract(ph * 17.3) < 0.28;
-    vColor = isRedPetal ? vec3(0.98, 0.14, 0.05) : vec3(0.99, 0.94, 0.72);
-    vGlyphId = isRedPetal ? 14.0 : 11.0;
-    gl_PointSize = clamp(((isRedPetal ? 0.055 : 0.036) * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 2.0, isRedPetal ? 6.8 : 4.2);
+    bool isPetal = fract(ph * 17.3) < 0.28;
+    vColor = isPetal ? vec3(0.98, 0.12, 0.05) : vec3(0.99, 0.94, 0.74);
+    vGlyphId = isPetal ? 14.0 : 11.0;
+    gl_PointSize = clamp(((isPetal ? 0.048 : 0.032) * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 2.0, isPetal ? 5.8 : 3.8);
   } else if (uMode < 2.5) {
     float t = fract(ph + uTime * 1.35);
-    p.y = mix(6.8, 0.0, t);
+    p.y = mix(6.5, 0.0, t);
     p.x += t * (1.0 + uWind * 2.6);
     vColor = vec3(0.70, 0.80, 0.92);
     vGlyphId = 7.0;
-    gl_PointSize = clamp((0.068 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 2.5, 8.0);
+    gl_PointSize = clamp((0.065 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 2.5, 8.0);
   } else {
     float t = fract(ph + uTime * 0.14);
-    p.y = mix(6.8, 0.0, t);
+    p.y = mix(6.5, 0.0, t);
     p.x += sin(uTime * 1.2 + ph * 18.0) * 0.8 + t * uWind * 1.9;
     p.z += cos(uTime * 1.0 + ph * 14.0) * 0.7;
     vColor = vec3(0.92, 0.96, 1.00);
     vGlyphId = 8.0;
-    gl_PointSize = clamp((0.062 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 2.5, 7.0);
+    gl_PointSize = clamp((0.060 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 2.5, 7.0);
   }
   gl_Position = uViewProj * vec4(p, 1.0);
   if (vActive < 0.5) {
@@ -1316,7 +1207,7 @@ void main() {
   float u = (g + mix(0.08, 0.92, gl_PointCoord.x)) / uGlyphCount;
   float v = mix(0.08, 0.92, gl_PointCoord.y);
   if (texture(uAtlas, vec2(u, v)).r < 0.42) discard;
-  outColor = vec4(vColor, 0.90);
+  outColor = vec4(vColor, 0.92);
 }
 `;
 
@@ -1463,7 +1354,7 @@ export class DryCrestAccentsLab {
 
   private orbitYaw = 0.42;
   private orbitPitch = 0.25;
-  private orbitDist = 3.2;
+  private orbitDist = 3.1;
   private orbitTarget: [number, number, number] = [0, 0.40, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
@@ -1478,7 +1369,7 @@ export class DryCrestAccentsLab {
   public state: DryCrestLabState = {
     seed: 20261216,
     view: 'crest',
-    seasonPhase: 0.46, // Peak Sunlit June Crest: blazing scarlet Poppies, electric cobalt Cornflowers, nodding buds & golden hilltop grasses!
+    seasonPhase: 0.46,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1539,13 +1430,13 @@ export class DryCrestAccentsLab {
 
   private initParticles(): void {
     const gl = this.gl;
-    const rng = createRng(99823);
+    const rng = createRng(99829);
     const data = new Float32Array(this.partCount * 4);
     for (let i = 0; i < this.partCount; i++) {
       const ang = rng() * Math.PI * 2;
-      const rad = Math.sqrt(rng()) * 7.0;
+      const rad = Math.sqrt(rng()) * 6.5;
       data[i * 4 + 0] = Math.cos(ang) * rad;
-      data[i * 4 + 1] = rng() * 6.0;
+      data[i * 4 + 1] = rng() * 5.5;
       data[i * 4 + 2] = Math.sin(ang) * rad;
       data[i * 4 + 3] = rng();
     }
@@ -1636,12 +1527,12 @@ export class DryCrestAccentsLab {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.42;
       this.orbitPitch = 0.25;
-      this.orbitDist = r * 1.78;
+      this.orbitDist = r * 1.76;
     } else if (preset === 'macro') {
       this.orbitTarget = [...this.cloud.macroTarget];
       this.orbitYaw = 0.28;
       this.orbitPitch = 0.16;
-      this.orbitDist = 0.84;
+      this.orbitDist = 0.80;
     } else if (preset === 'eye') {
       this.orbitTarget = [cx, cy + 0.05, cz];
       this.orbitYaw = 0.92;
@@ -1651,7 +1542,7 @@ export class DryCrestAccentsLab {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.22;
       this.orbitPitch = 1.36;
-      this.orbitDist = r * 1.90;
+      this.orbitDist = r * 1.88;
     }
     this.onUpdate?.(this.state);
   }
@@ -1679,7 +1570,7 @@ export class DryCrestAccentsLab {
         const pts = Array.from(this.pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (this.lastPinchDist > 1) {
-          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 0.44, 18.0);
+          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 0.42, 16.0);
         }
         this.lastPinchDist = dist;
         return;
@@ -1700,7 +1591,7 @@ export class DryCrestAccentsLab {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 0.44, 18.0);
+        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 0.42, 16.0);
       },
       { passive: false }
     );
@@ -1738,10 +1629,10 @@ export class DryCrestAccentsLab {
   private getLighting() {
     const storm = this.state.weather === 'storm' ? 0.85 : this.state.weather === 'rain' ? 0.55 : this.state.weather === 'snow' ? 0.45 : 0.0;
     let sunDir: [number, number, number] = [0.56, 0.58, -0.58];
-    let sunCol: [number, number, number] = [1.62, 1.56, 1.38];
-    let skyCol: [number, number, number] = [0.42, 0.70, 1.12];
-    let zenithCol: [number, number, number] = [0.12, 0.42, 0.92];
-    let horizonCol: [number, number, number] = [0.68, 0.84, 0.98];
+    let sunCol: [number, number, number] = [1.62, 1.55, 1.36];
+    let skyCol: [number, number, number] = [0.42, 0.70, 1.10];
+    let zenithCol: [number, number, number] = [0.14, 0.44, 0.92];
+    let horizonCol: [number, number, number] = [0.66, 0.83, 0.97];
 
     if (this.state.timePreset === 'dawn') {
       sunDir = [0.85, 0.24, -0.46];
@@ -1751,7 +1642,7 @@ export class DryCrestAccentsLab {
       horizonCol = [0.86, 0.64, 0.52];
     } else if (this.state.timePreset === 'golden') {
       sunDir = [-0.66, 0.24, -0.71];
-      sunCol = [1.86, 1.38, 0.76];
+      sunCol = [1.86, 1.36, 0.76];
       skyCol = [0.44, 0.60, 0.96];
       zenithCol = [0.16, 0.36, 0.76];
       horizonCol = [0.94, 0.74, 0.48];
@@ -1785,13 +1676,13 @@ export class DryCrestAccentsLab {
     const sy = Math.sin(this.orbitYaw);
     const eye: [number, number, number] = [
       this.orbitTarget[0] + sy * cp * this.orbitDist,
-      Math.max(0.16, this.orbitTarget[1] + sp * this.orbitDist),
+      Math.max(0.14, this.orbitTarget[1] + sp * this.orbitDist),
       this.orbitTarget[2] + cy * cp * this.orbitDist,
     ];
 
     const fovRad = (45 * Math.PI) / 180;
     const tanHalf = Math.tan(fovRad * 0.5);
-    const proj = perspectiveMat4(fovRad, aspect, 0.05, 145.0);
+    const proj = perspectiveMat4(fovRad, aspect, 0.05, 140.0);
     const cam = lookAtMat4(eye, this.orbitTarget);
     const vp = mulMat4(proj, cam.view);
     const projScale = (h * 0.5) / tanHalf;
@@ -1799,7 +1690,7 @@ export class DryCrestAccentsLab {
     const light = this.getLighting();
     const wind =
       this.state.weather === 'clear' ? 0.14 :
-      this.state.weather === 'breeze' ? 0.44 :
+      this.state.weather === 'breeze' ? 0.46 :
       this.state.weather === 'rain' ? 0.56 :
       this.state.weather === 'snow' ? 0.32 : 0.98;
     const wet = this.state.weather === 'rain' ? 0.95 : this.state.weather === 'storm' ? 0.72 : 0.0;
@@ -1846,7 +1737,7 @@ export class DryCrestAccentsLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. Dry Sun-Warmed Hilltop Ground Disc
+    // 2. Sun-Warmed Hilltop Ground Disc
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.groundProg);
@@ -1886,7 +1777,7 @@ export class DryCrestAccentsLab {
     gl.bindVertexArray(this.crestVao);
     gl.drawArrays(gl.POINTS, 0, this.cloud.pointCount);
 
-    // 4. Wind-Swept Crimson Petal Flecks & Pollen OR Rain / Snow Particles
+    // 4. Drifting Crimson Poppy Petals & Golden Pollen OR Rain / Snow
     let pMode = 0.0;
     if (this.state.weather === 'rain' || this.state.weather === 'storm') pMode = 2.0;
     else if (this.state.weather === 'snow') pMode = 3.0;
@@ -1905,7 +1796,7 @@ export class DryCrestAccentsLab {
       gl.uniform1i(gl.getUniformLocation(this.partProg, 'uAtlas'), 0);
       gl.uniform1f(gl.getUniformLocation(this.partProg, 'uGlyphCount'), PURE_ASCII_GLYPHS.length);
       gl.bindVertexArray(this.partVao);
-      gl.drawArrays(gl.POINTS, 0, pMode < 1.5 ? 110 : this.partCount);
+      gl.drawArrays(gl.POINTS, 0, pMode < 1.5 ? 95 : this.partCount);
       gl.depthMask(true);
       gl.disable(gl.BLEND);
     }

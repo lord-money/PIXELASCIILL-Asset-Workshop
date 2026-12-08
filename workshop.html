@@ -4,22 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Tier 4: Damp Sedges &amp; Rushes (Tufted Hairgrass, Soft Rush &amp; Tussock Sedge) Pure 3D ASCII Lab</title>
+  <title>PIXELASCIILL Workshop — 4. Wildflowers: Sunlit Pasture Blooms (Oxeye Daisy, Buttercup, Dandelion, Yarrow &amp; Clover) Pure 3D ASCII Lab</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Tier 4 Damp Sedges and Rushes Pure 3D ASCII Botanical Lab"></canvas>
+  <canvas id="skyCanvas" aria-label="Sunlit Pasture Blooms Pure 3D ASCII Botanical Lab"></canvas>
 
-  <nav id="chipBar" aria-label="Tier 4 Damp Sedges & Rushes Controls">
-    <span id="statusChip" class="chip chip-status">TIER 4 SEDGES · STREAM · HIGH SUMMER · 60 FPS</span>
+  <nav id="chipBar" aria-label="Sunlit Pasture Blooms Controls">
+    <span id="statusChip" class="chip chip-status">PASTURE BLOOMS · MEADOW · JUNE MEADOW · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="dnaBtn" class="chip" type="button">New DNA</button>
-    <button class="chip active" data-view="stream" type="button">Stream Edge</button>
-    <button class="chip" data-view="sedge" type="button">Tussock Sedge</button>
-    <button class="chip" data-view="rush" type="button">Soft Rush</button>
-    <button class="chip" data-view="hairgrass" type="button">Tufted Hairgrass</button>
-    <button class="chip" data-view="all" type="button">All 4 Marsh</button>
+    <button class="chip active" data-view="meadow" type="button">Wildflower Meadow</button>
+    <button class="chip" data-view="daisy" type="button">Oxeye &amp; Yarrow</button>
+    <button class="chip" data-view="buttercup" type="button">Buttercup &amp; Dandelion</button>
+    <button class="chip" data-view="clover" type="button">Clover Meadow</button>
+    <button class="chip" data-view="all" type="button">All 4 Blooms</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -30,10 +30,11 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="cycleBtn" class="chip" type="button">Auto Cycle</button>
-    <button class="chip" data-season="0.24" type="button">Spring Shoots</button>
-    <button class="chip active" data-season="0.48" type="button">High Summer</button>
-    <button class="chip" data-season="0.70" type="button">Bronze Autumn</button>
-    <button class="chip" data-season="0.94" type="button">Winter Marsh</button>
+    <button class="chip" data-season="0.16" type="button">Early Spring</button>
+    <button class="chip" data-season="0.30" type="button">May Puffballs</button>
+    <button class="chip active" data-season="0.46" type="button">June Meadow</button>
+    <button class="chip" data-season="0.68" type="button">Late Summer</button>
+    <button class="chip" data-season="0.86" type="button">Autumn Seed</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -53,10 +54,10 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip active" data-cam="hero" type="button">Hero</button>
-    <button class="chip" data-cam="macro" type="button">Rush &amp; Mist</button>
-    <button class="chip" data-cam="bank" type="button">Stream Bank</button>
+    <button class="chip" data-cam="macro" type="button">Bloom Macro</button>
+    <button class="chip" data-cam="eye" type="button">Meadow Eye</button>
     <button class="chip" data-cam="top" type="button">Top Down</button>
-    <button id="bareBtn" class="chip" type="button">Tussock Base</button>
+    <button id="bareBtn" class="chip" type="button">Foliage Only</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

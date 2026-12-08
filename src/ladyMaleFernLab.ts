@@ -1,49 +1,50 @@
 // PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — 2. Lady Fern & Male Fern
-// Lady Fern (Athyrium filix-femina — luminous lime-emerald, ultra-lacy fountain rosettes on slender pale/wine stalks)
-// & Male Fern (Dryopteris filix-mas — architectural deep-emerald shuttlecock vases with golden-russet scaly crowns)
-// 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Fern Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - Zero polygon meshes on roots/rocks/moss/stipes/rachises/pinnae/pinnules/fiddleheads:
+// Lady Fern (Athyrium filix-femina — luminous apple-emerald feathered fountain rosettes with lacy toothed pinnules)
+// & Male Fern (Dryopteris filix-mas — sculptural deep-emerald shuttlecock vases with bold comb-like pinnae & golden stipe scales)
+// 100% Pure 3D ASCII Ultra-Hyper-Realistic Woodland Fern Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
+//   - Zero polygon meshes on mossy roots, wet rocks, humus litter, crowns, stipes, rachises, pinnae, pinnules & croziers:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), unbroken 26-segment arching rachises, dense interlocking 2-row feathered
-//     pinnule fans (zero macro polka-dot beads!), dramatic shuttlecock crown ambient occlusion,
-//     velvety mossy damp boulders & gnarled shaded tree-root buttresses, coiled scaly spring
-//     fiddleheads, and species-accurate phenology (luminous butter-gold Lady Fern autumn vs.
-//     semi-evergreen bronzed-olive Male Fern)!
-//   - Two Iconic Woodland Rosette Fern Species + Shaded Micro-Habitat Context:
-//       * Lady Fern (Athyrium filix-femina): Graceful arching fountain rosettes (0.44–0.88 m) with
-//         delicate pale-green to faint wine-burgundy smooth stems, finely divided lacy bright
-//         lime-emerald bipinnate-tripinnate fronds glowing chartreuse when backlit, turning luminous
-//         butter-gold & warm amber-straw in Autumn before dying back in Winter.
-//       * Male Fern (Dryopteris filix-mas): Bold symmetrical shuttlecock vases (0.54–1.04 m) rising
-//         from a shaggy golden-russet scaly crown (dense amber chaffy scales climbing stipe & lower
-//         rachis), deeper forest-emerald semi-leathery lanceolate fronds with blunt-toothed overlapping
-//         pinnules, semi-evergreen bronzed-olive through late Autumn & mild Winter!
-//       * Micro-Habitat Anchors: Weathered wet slate/sandstone boulders capped in deep emerald velvet
-//         moss & gnarled mossy tree-root buttresses tucking the fern rosettes into shaded hollows & rills.
-//   - 4 Distinct Ecological Rosette Forms (+ Cleanly Spaced All 4 Ferns Showcase):
-//       1. Woodland Rosettes (Default): Shaded root & mossy rock hollow uniting Male Fern shuttlecocks & Lady Fern fountains.
-//       2. Lady Fern Fountain: Airy luminous lime-emerald Lady Fern rosettes cascading beside damp rill stones.
-//       3. Male Fern Shuttlecock: Bold architectural deep-emerald Male Fern vases with golden-scaly crowns & fiddleheads.
-//       4. Root & Rock Hollow: Gnarled mossy oak-root buttresses & damp mossy boulders cradling layered fern rosettes.
+//     ('@#WM%&H|*+~:INv^'), unbroken 26-segment arching frond rachises, dense interlocking 2-row
+//     feathered pinnule fans (zero macro polka-dot beads!), sculpted shaggy golden-scaled rhizome
+//     crowns, mossy gnarled tree roots & wet drainage-rill boulders, and dual-species seasonal
+//     phenology (deciduous golden-straw Lady Fern vs. semi-evergreen deep-emerald Male Fern!).
+//   - Botanical Anatomy (matching reference photos 9426-9435.jpg):
+//       * Male Fern (Dryopteris filix-mas — 9432, 9433.jpg): Steep sculptural shuttlecock vase
+//         (0.55–1.05 m) rising from a shaggy chestnut-and-gold scaly crown; sturdy lanceolate fronds
+//         tapering cleanly at BOTH base and tip, bearing 14–16 pairs of bold, slightly darker
+//         forest-emerald comb-like pinnae with solid blunt-tipped pinnules & golden-amber ramenta
+//         scales along the lower stipe/rachis. Semi-evergreen into winter!
+//       * Lady Fern (Athyrium filix-femina — 9426, 9427, 9428, 9429, 9435.jpg): Graceful wide
+//         feathered fountain rosette (0.42–0.88 m) with slender pale-green rachises and finely
+//         subdivided, delicate lacy diamond-lance fronds arching outward into cascading tips;
+//         luminous backlit apple-emerald in summer, turning warm golden-parchment in autumn!
+//       * Shaded Micro-Habitat Anchors (9428, 9430, 9431, 9434, 9435.jpg): Gnarled mossy exposed
+//         tree buttress roots, damp moss-cushioned stream-rill boulders, and dark moist woodland
+//         humus twigs nestled directly beneath the feathered rosettes.
+//   - 4 Distinct Shaded Micro-Habitat Forms (+ Cleanly Spaced All 4 Rosettes Showcase):
+//       1. Root Hollow (Default): Feathered Lady & Male Fern rosettes tucked into gnarled mossy tree roots (9428, 9430, 9435.jpg).
+//       2. Male Fern Crown: Sculptural upright deep-emerald Dryopteris shuttlecock vases with shaggy golden scales (9432, 9433.jpg).
+//       3. Lady Fern Fountain: Lush luminous apple-emerald Athyrium feathered fountain rosettes (9426, 9427, 9429.jpg).
+//       4. Damp Rock & Rill: Graceful cascading rosettes tucked into moss-blanketed wet boulders along a drainage rill (9431, 9434.jpg).
 
-export type LadyMaleView = 'all' | 'mixed' | 'lady' | 'male' | 'hollow';
-export type LadyMaleWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
-export type LadyMaleTimePreset = 'dawn' | 'noon' | 'golden' | 'night';
-export type LadyMaleCamPreset = 'hero' | 'macro' | 'crown' | 'top';
-export type LadyMaleAsciiMode = 'ultra' | 'pixel' | 'cinema';
+export type LadyMaleFernView = 'all' | 'root' | 'male' | 'lady' | 'rock';
+export type LadyMaleFernWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
+export type LadyMaleFernTimePreset = 'dawn' | 'noon' | 'golden' | 'night';
+export type LadyMaleFernCamPreset = 'hero' | 'macro' | 'low' | 'top';
+export type LadyMaleFernAsciiMode = 'ultra' | 'pixel' | 'cinema';
 
-export interface LadyMaleLabState {
+export interface LadyMaleFernLabState {
   seed: number;
-  view: LadyMaleView;
+  view: LadyMaleFernView;
   seasonPhase: number;
   autoCycle: boolean;
-  weather: LadyMaleWeather;
-  timePreset: LadyMaleTimePreset;
-  camPreset: LadyMaleCamPreset;
-  asciiMode: LadyMaleAsciiMode;
+  weather: LadyMaleFernWeather;
+  timePreset: LadyMaleFernTimePreset;
+  camPreset: LadyMaleFernCamPreset;
+  asciiMode: LadyMaleFernAsciiMode;
   foliageOnly: boolean;
   pointCount: number;
-  rosetteCount: number;
+  frondCount: number;
   fps: number;
 }
 
@@ -52,15 +53,12 @@ export interface LadyMaleLabState {
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = damp mossy rock bases (variant >= 0.65), velvet moss caps (0.45..0.65)
-//                              & gnarled shaded mossy tree-root buttresses (< 0.45)
-//                          1 = unbroken arching rachises & stipes (variant >= 0.55 = Male Fern golden-russet
-//                              scaly stipe; variant < 0.55 = Lady Fern slender smooth pale/wine-tinted stipe)
-//                          2 = Lady Fern (Athyrium filix-femina) luminous lacy lime-emerald pinnule blades
-//                              (deciduous: turns glowing butter-gold in Autumn!)
-//                          3 = Male Fern (Dryopteris filix-mas) deep forest-emerald architectural shuttlecock
-//                              pinnule blades (semi-evergreen: bronzed-olive into late Autumn/Winter!)
-//                          4 = coiled Spring fiddlehead crosiers nestled in rosette crowns (peak Spring 0.06..0.36!)
+//                          0 = gnarled tree roots (variant < 0.35), wet damp rocks (0.35..0.68),
+//                              velvety emerald moss cushions (>= 0.68) & fallen humus twigs
+//                          1 = unbroken 24-28 seg stipes, shaggy golden-brown scales & central rachises
+//                          2 = Male Fern (Dryopteris filix-mas) sturdy deep-emerald shuttlecock pinnules (semi-evergreen!)
+//                          3 = Lady Fern (Athyrium filix-femina) luminous apple-emerald lacy fountain pinnules (golden-autumn deciduous!)
+//                          4 = Spring coiled crown fiddleheads (croziers) emerging from shuttlecock center (0.04..0.34)
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const LADY_MALE_FERN_STRIDE = 15;
@@ -119,10 +117,10 @@ function fbm3(x: number, y: number, z: number): number {
        + vnoise3(x * 4.31 - 3.7, y * 4.31 + 9.2, z * 4.31 - 13.4) * 0.15;
 }
 
-export interface GeneratedLadyMaleCloud {
+export interface GeneratedLadyMaleFernCloud {
   data: Float32Array;
   pointCount: number;
-  rosetteCount: number;
+  frondCount: number;
   centerX: number;
   centerY: number;
   centerZ: number;
@@ -130,13 +128,13 @@ export interface GeneratedLadyMaleCloud {
   macroTarget: [number, number, number];
 }
 
-export function generateLadyMaleFerns(seed: number, view: LadyMaleView): GeneratedLadyMaleCloud {
-  const rng = createRng(seed ^ 0x517cc1b7);
+export function generateLadyMaleFern(seed: number, view: LadyMaleFernView): GeneratedLadyMaleFernCloud {
+  const rng = createRng(seed ^ 0x71e3a4b9);
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
   const buf: number[] = [];
-  let rosetteCount = 0;
+  let frondCount = 0;
 
-  // Plush macro detail solo (~80k-105k pts), silky mobile 60 FPS in All 4 Ferns (~95k pts)
+  // Plush feathered rosettes solo (~95k-125k pts), silky 60 FPS in All 4 Rosettes (~110k pts)
   const dens = view === 'all' ? 0.30 : 1.0;
 
   const pushPt = (
@@ -150,27 +148,29 @@ export function generateLadyMaleFerns(seed: number, view: LadyMaleView): Generat
   };
 
   // ===========================================================================
-  // 1. MICRO-HABITAT ANCHORS: DAMP MOSSY ROCK BASES & GNARLED SHADED TREE ROOTS
+  // 1. MICRO-HABITAT ANCHORS: MOSSY GNARLED TREE ROOTS, WET RILL BOULDERS & HUMUS LITTER
   // ===========================================================================
-  const emitDampMossyRock = (
+
+  // Sculpted mossy damp woodland boulder (exact 9431, 9434.jpg!)
+  const emitMossyDampBoulder = (
     cx: number, cy: number, cz: number,
     rx: number, ry: number, rz: number, yaw: number, budget: number
   ) => {
-    const nPts = Math.max(220, Math.round(budget * dens));
+    const nPts = Math.round(budget * dens);
     const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
     const golden = 2.39996323;
     for (let i = 0; i < nPts; i++) {
-      const u = (i + rng()) / nPts;
-      const phi = Math.acos(clamp(1.0 - u * 1.18, -0.22, 1.0));
-      const theta = i * golden + (rng() - 0.5) * 0.34;
+      const u = (i + rng()) / Math.max(1, nPts);
+      const phi = Math.acos(clamp(1.0 - u * 1.16, -0.18, 1.0));
+      const theta = i * golden + (rng() - 0.5) * 0.32;
       const sx = Math.sin(phi) * Math.cos(theta);
       const sy = Math.cos(phi);
       const sz = Math.sin(phi) * Math.sin(theta);
 
-      const n1 = fbm3(cx + sx * 2.3, cy + sy * 2.6, cz + sz * 2.3);
-      const n2 = fbm3(cx + sx * 5.0 + 3.7, cy + sy * 5.4, cz + sz * 5.0 - 2.1);
-      const syFlat = sy > 0 ? Math.pow(sy, 0.72) : sy * 0.30;
-      const facet = 0.84 + 0.25 * n1 + 0.08 * (n2 - 0.5);
+      const n1 = fbm3(cx + sx * 2.2, cy + sy * 2.5, cz + sz * 2.2);
+      const n2 = fbm3(cx + sx * 5.0 + 3.7, cy + sy * 5.4, cz + sz * 5.0 - 1.9);
+      const syFlat = sy > 0 ? Math.pow(sy, 0.72) : sy * 0.34;
+      const facet = 0.84 + 0.26 * n1 + 0.09 * (n2 - 0.5);
       const lx = sx * rx * facet, ly = syFlat * ry * facet, lz = sz * rz * facet;
       const wx = cx + lx * cyaw - lz * syaw;
       const wy = cy + ly;
@@ -178,302 +178,283 @@ export function generateLadyMaleFerns(seed: number, view: LadyMaleView): Generat
       if (wy < -0.02) continue;
 
       const [nx, ny, nz] = normalize3(
-        (sx / Math.max(0.12, rx)) * cyaw - (sz / Math.max(0.12, rz)) * syaw,
-        Math.max(0.14, syFlat / Math.max(0.10, ry)),
-        (sx / Math.max(0.12, rx)) * syaw + (sz / Math.max(0.12, rz)) * cyaw
+        (sx / Math.max(0.10, rx)) * cyaw - (sz / Math.max(0.10, rz)) * syaw,
+        Math.max(0.14, syFlat / Math.max(0.08, ry)),
+        (sx / Math.max(0.10, rx)) * syaw + (sz / Math.max(0.10, rz)) * cyaw
       );
 
-      // Plush velvet moss blanket on damp upper rock faces!
-      const mossMask = clamp((ny - 0.50) * 2.6 + (n1 - 0.45) * 1.1, 0.0, 1.0);
-      const isMoss = (mossMask > 0.48);
+      // Thick velvety moss blanket covering top & damp flanks of shaded rill boulders (9434.jpg!)
+      const mossMask = smoothstepJS(0.32, 0.72, ny + (n1 - 0.45) * 0.45);
+      const isMoss = mossMask > 0.48;
       if (isMoss) {
-        const mh = mix(0.65, 1.15, n2);
+        const mSh = mix(0.55, 1.15, n2);
         pushPt(wx, wy + 0.008 * mossMask, wz, nx, ny, nz,
-          0.032 * mh, 0.225 * mh, 0.025 * mh,
-          0, 3, rRange(0.014, 0.020), 0.0, rng(), 0.54);
+          0.045 * mSh, 0.275 * mSh, 0.032 * mSh,
+          0, 3, rRange(0.017, 0.025), 0.0, rng(), 0.85);
       } else {
-        // Dark wet woodland slate/sandstone rock base
-        const st = mix(0.09, 0.22, n2 * 0.58 + n1 * 0.42);
-        const grain = 0.86 + rng() * 0.22;
-        pushPt(wx, wy, wz, nx, ny, nz,
-          st * 0.90 * grain, st * 0.96 * grain, st * 0.92 * grain,
-          0, 2, rRange(0.015, 0.022), 0.0, rng(), 0.82);
+        // Dark wet slate/granite woodland rock
+        const st = mix(0.10, 0.23, n2 * 0.6 + n1 * 0.4);
+        const grain = 0.88 + rng() * 0.22;
+        pushPt(wx, wy, wz, nx, ny, nz, st * 0.92 * grain, st * 0.96 * grain, st * 0.94 * grain,
+          0, 2, rRange(0.016, 0.023), 0.0, rng(), 0.50);
       }
     }
   };
 
-  // Gnarled mossy oak/beech root buttress snaking across damp humus to cradle fern rosettes!
-  const emitMossyRootButtress = (
-    x0: number, y0: number, z0: number,
-    yaw: number, len: number, rBase: number, curve: number, budget: number
-  ) => {
-    const nRings = Math.max(14, Math.round(28 * dens));
-    const nAround = Math.max(6, Math.round((budget / nRings)));
-    const ca0 = Math.cos(yaw), sa0 = Math.sin(yaw);
-    for (let r = 0; r < nRings; r++) {
-      const t = r / (nRings - 1);
-      const ang = yaw + Math.sin(t * Math.PI * 1.1) * curve;
-      const fx = Math.cos(ang), fz = Math.sin(ang);
-      const sx = -fz, sz = fx;
-      const dist = t * len;
-      const cx = x0 + mix(ca0, fx, 0.55) * dist;
-      const cz = z0 + mix(sa0, fz, 0.55) * dist;
-      // Arches slightly out of soil near trunk collar then dives cleanly into damp humus
-      const cy = y0 + (1.0 - t) * (1.0 - t) * (rBase * 1.15) + Math.sin(t * Math.PI) * 0.055 - t * 0.02;
-      const rad = rBase * Math.pow(1.0 - t * 0.78, 0.90);
+  function smoothstepJS(e0: number, e1: number, x: number): number {
+    const t = clamp((x - e0) / (e1 - e0), 0.0, 1.0);
+    return t * t * (3.0 - 2.0 * t);
+  }
 
-      for (let a = 0; a < nAround; a++) {
-        const theta = (a / nAround) * Math.PI * 2 + (rng() - 0.5) * 0.3;
-        const ct = Math.cos(theta), st = Math.sin(theta);
-        const barkNoise = fbm3(cx * 3.8 + ct, cy * 4.5, cz * 3.8 + st);
-        const radJ = rad * (0.86 + barkNoise * 0.28);
-        const px = cx + sx * (ct * radJ);
-        const py = cy + st * radJ * 0.88;
-        const pz = cz + sz * (ct * radJ);
-        if (py < -0.015) continue;
-
-        const [nx, ny, nz] = normalize3(sx * ct, Math.max(0.10, st), sz * ct);
-        const isMossTop = (ny > 0.58 && barkNoise > 0.42);
-        if (isMossTop) {
-          const sh = mix(0.65, 1.15, barkNoise);
-          pushPt(px, py + 0.006, pz, nx, ny, nz,
-            0.036 * sh, 0.245 * sh, 0.026 * sh,
-            0, 3, rRange(0.014, 0.019), 0.0, rng(), 0.52);
-        } else {
-          // Deep damp furrowed oak-root bark
-          const bShade = mix(0.065, 0.165, barkNoise);
-          pushPt(px, py, pz, nx, ny, nz,
-            bShade * 1.12, bShade * 0.88, bShade * 0.62,
-            0, 1, rRange(0.014, 0.020), 0.0, rng(), 0.25);
-        }
-      }
-    }
-  };
-
-  // ===========================================================================
-  // 2. COILED SPRING FIDDLEHEAD CROSIERS (Nestled Deep in Rosette Crown!)
-  // ===========================================================================
-  const emitRosetteFiddleheads = (
-    cx: number, gy: number, cz: number,
-    isMaleFern: boolean, hScale: number, pSeed: number
-  ) => {
-    const nCoils = isMaleFern ? 5 : 4;
-    const baseAz = rng() * Math.PI * 2;
-    for (let c = 0; c < nCoils; c++) {
-      const a = baseAz + (c / nCoils) * Math.PI * 2 + rRange(-0.22, 0.22);
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const stemH = rRange(0.11, 0.22) * hScale;
-      const reach = rRange(0.035, 0.075) * hScale;
-      const coilRad0 = rRange(0.024, 0.036) * hScale;
-
-      // Rising curved crosier stalk
-      for (let k = 0; k < 10; k++) {
-        const t = k / 9;
-        const px = cx + ca * (t * reach);
-        const py = gy + 0.015 + t * stemH;
-        const pz = cz + sa * (t * reach);
-        const sh = mix(0.45, 1.08, t);
-        // Male Fern crosiers are densely cloaked in golden-russet chaffy scales; Lady Fern are pale apple-green!
-        const isScale = isMaleFern && (k % 2 === 0);
-        pushPt(px, py, pz, ca * 0.3, 0.94, sa * 0.3,
-          (isScale ? 0.56 : (isMaleFern ? 0.16 : 0.24)) * sh,
-          (isScale ? 0.32 : (isMaleFern ? 0.36 : 0.50)) * sh,
-          (isScale ? 0.08 : 0.06) * sh,
-          4, 7, mix(0.013, 0.0095, t) * hScale, t * 0.24, pSeed, isMaleFern ? 0.80 : 0.25);
-      }
-
-      // Tight inward spiral fiddlehead head!
-      const tipX = cx + ca * reach, tipY = gy + 0.015 + stemH, tipZ = cz + sa * reach;
-      for (let m = 0; m < 16; m++) {
-        const mt = m / 15;
-        const theta = mt * Math.PI * 2.35;
-        const cr = coilRad0 * (1.0 - mt * 0.65);
-        const px = tipX + ca * (Math.cos(theta) * cr - coilRad0 * 0.35);
-        const py = tipY + Math.sin(theta) * cr;
-        const pz = tipZ + sa * (Math.cos(theta) * cr - coilRad0 * 0.35);
-        const isScale = isMaleFern && (m % 2 === 0);
-        pushPt(px, py, pz, ca * 0.4, 0.88, sa * 0.4,
-          isScale ? 0.62 : (isMaleFern ? 0.20 : 0.28),
-          isScale ? 0.36 : (isMaleFern ? 0.44 : 0.58),
-          isScale ? 0.09 : 0.08,
-          4, 3, mix(0.0125, 0.0085, mt) * hScale, 0.28, pSeed, isMaleFern ? 0.85 : 0.30);
-      }
-    }
-  };
-
-  // ===========================================================================
-  // 3. GRACEFUL FEATHERED WOODLAND ROSETTE: LADY FERN & MALE FERN!
-  //    - Male Fern (Dryopteris filix-mas): Symmetrical deep-emerald shuttlecock vase (11–14 fronds),
-  //      golden-russet scaly crown & stipe, lanceolate closely-set blunt-toothed pinnae!
-  //    - Lady Fern (Athyrium filix-femina): Airier fountain rosette (12–16 fronds), slender smooth
-  //      pale/wine-tinted stipe, wider finely-divided lacy luminous lime-emerald feathery blades!
-  // ===========================================================================
-  const emitWoodlandFernRosette = (
-    cx: number, gy: number, cz: number,
-    isMaleFern: boolean, hScale: number, sunMix: number, detailHigh: boolean
-  ) => {
-    rosetteCount++;
-    const pSeed = rng();
-    const rosetteHue = rng();
-    const baseAz = rng() * Math.PI * 2;
+  // Sculpted gnarled mossy tree buttress stump & snaking exposed surface roots (exact 9428, 9430, 9435.jpg!)
+  const emitMossyTreeRoots = (bx: number, bz: number, baseAz: number, scale: number) => {
     const golden = 2.39996323;
-
-    // 1. Dark Scaly Rootstock Crown Base (gives grounded shuttlecock throat anchor!)
-    const crownPts = detailHigh ? 24 : 16;
-    for (let k = 0; k < crownPts; k++) {
-      const a = k * golden;
-      const cr = Math.sqrt((k + 0.5) / crownPts) * 0.075 * hScale;
-      const isGoldScale = isMaleFern && (k % 2 === 0);
-      pushPt(cx + Math.cos(a) * cr, gy + 0.012 + (1.0 - cr / (0.08 * hScale)) * 0.032, cz + Math.sin(a) * cr,
-        Math.cos(a) * 0.3, 0.92, Math.sin(a) * 0.3,
-        isGoldScale ? 0.46 : 0.14, isGoldScale ? 0.24 : 0.09, isGoldScale ? 0.05 : 0.04,
-        1, 3, 0.016 * hScale, 0.0, pSeed, isMaleFern ? 0.85 : 0.25);
+    // 1. Low furrowed mossy tree base buttress (0.45 m tall stump anchor so ferns tuck snugly into its shadow!)
+    const stumpPts = Math.round(2400 * dens);
+    for (let i = 0; i < stumpPts; i++) {
+      const h = Math.pow(rng(), 1.15) * 0.54 * scale;
+      const a = i * golden + (rng() - 0.5) * 0.35;
+      const flute = 1.0 + 0.22 * Math.sin(a * 5.0 + baseAz) * (1.0 - h / (0.56 * scale));
+      const rad = mix(0.32, 0.21, clamp(h / (0.54 * scale), 0, 1)) * scale * flute;
+      const wx = bx + Math.cos(a) * rad;
+      const wz = bz + Math.sin(a) * rad;
+      const nBark = fbm3(wx * 4.5, h * 3.8, wz * 4.5);
+      const isMossPatch = (nBark > 0.56 && h < 0.42 * scale);
+      const [nx, ny, nz] = normalize3(Math.cos(a), 0.28 + (isMossPatch ? 0.3 : 0.0), Math.sin(a));
+      if (isMossPatch) {
+        const sh = mix(0.58, 1.12, nBark);
+        pushPt(wx, h, wz, nx, ny, nz, 0.042 * sh, 0.26 * sh, 0.030 * sh,
+          0, 3, rRange(0.017, 0.025) * scale, 0.0, rng(), 0.82);
+      } else {
+        const bark = mix(0.11, 0.24, nBark);
+        pushPt(wx, h, wz, nx, ny, nz, bark * 1.06, bark * 0.92, bark * 0.72,
+          0, 1, rRange(0.018, 0.026) * scale, 0.0, rng(), 0.20);
+      }
     }
 
-    // 2. Coiled Spring Fiddlehead Crosiers tucked inside rosette heart!
-    emitRosetteFiddleheads(cx, gy, cz, isMaleFern, hScale, pSeed);
-
-    // 3. Multi-Ring Shuttlecock / Fountain Fronds (Outer gracefully arching + Inner upright funnel!)
-    const nFronds = detailHigh
-      ? (isMaleFern ? 14 : 15)
-      : Math.max(8, Math.round((isMaleFern ? 12 : 13) * mix(0.82, 1.0, dens)));
-    const innerCount = Math.floor(nFronds * 0.38);
-
-    for (let f = 0; f < nFronds; f++) {
-      const isInner = (f < innerCount);
-      // Fibonacci / golden rosette phyllotaxis keeps every frond cleanly separated in 360°!
-      const fa = baseAz + f * golden + rRange(-0.14, 0.14);
-      const fwdX = Math.cos(fa), fwdZ = Math.sin(fa);
-      const sideX = -fwdZ, sideZ = fwdX;
-
-      // Male Fern: taller architectural 45°-60° shuttlecock vase (0.58-1.02 m)
-      // Lady Fern: gracefuller weeping fountain arch (0.48-0.90 m)
-      const frondLen = (isMaleFern
-        ? (isInner ? rRange(0.56, 0.78) : rRange(0.72, 1.04))
-        : (isInner ? rRange(0.46, 0.68) : rRange(0.62, 0.92))) * hScale;
-
-      // Elevation & arch curve (Inner fronds stand steeper; outer fronds arch gracefully outward & droop at tip!)
-      const riseAngle = isMaleFern
-        ? (isInner ? rRange(0.92, 1.12) : rRange(0.56, 0.82))
-        : (isInner ? rRange(0.80, 1.04) : rRange(0.42, 0.70));
-      const archDroop = isMaleFern
-        ? (isInner ? 0.18 : 0.44)
-        : (isInner ? 0.26 : 0.62); // Lady Fern tips weep gracefully downward!
-      const cElev = Math.cos(riseAngle), sElev = Math.sin(riseAngle);
-      const maxHalfW = frondLen * (isMaleFern ? rRange(0.145, 0.185) : rRange(0.175, 0.225));
-      const wineStem = (!isMaleFern && rng() < 0.55); // Subtle pale wine-burgundy tint on many Lady Fern stipes!
-
-      // Evaluate 3D curved spine of frond (u = 0 at rosette crown, u = 1 at acute feathery tip)
-      const evalSpine = (u: number): [number, number, number] => {
-        const horiz = (u * cElev + u * u * (1.0 - cElev) * 0.58) * frondLen;
-        const vert  = (Math.sin(u * Math.PI * 0.66) * sElev * 1.12 - Math.pow(u, 2.35) * archDroop * sElev) * frondLen;
-        return [cx + fwdX * horiz, Math.max(gy + 0.015, gy + 0.022 + vert), cz + fwdZ * horiz];
-      };
-
-      // Unbroken 26-Segment Stipe & Central Rachis (zero dotted stem gaps!)
-      const rachisSegs = 26;
-      for (let k = 0; k < rachisSegs; k++) {
-        const u = k / (rachisSegs - 1);
-        const [rx, ry, rz] = evalSpine(u);
-        const sh = mix(0.38, 1.12, Math.pow(u, 0.62)) * sunMix;
-        const flex = clamp(Math.pow(u, 1.35) * (isMaleFern ? 0.76 : 0.90), 0.02, 0.94);
-
-        let r: number, g: number, b: number;
-        if (isMaleFern) {
-          // Iconic Male Fern dense golden-russet chaffy scales on lower 40% of stipe & rachis!
-          const scaly = (u < 0.42 && (k % 2 === 0 || u < 0.22));
-          r = (scaly ? 0.52 : 0.14) * sh;
-          g = (scaly ? 0.28 : 0.34) * sh;
-          b = (scaly ? 0.06 : 0.05) * sh;
-        } else {
-          // Slender smooth pale-green to faint wine-burgundy Lady Fern stipe!
-          const atBase = clamp(1.0 - u * 2.4, 0.0, 1.0);
-          r = mix(0.18, wineStem ? 0.34 : 0.22, atBase) * sh;
-          g = mix(0.46, wineStem ? 0.16 : 0.42, atBase) * sh;
-          b = mix(0.08, wineStem ? 0.14 : 0.10, atBase) * sh;
+    // 2. 5 Snaking Gnarled Moss-Draped Surface Roots radiating into the fern hollow (exact 9435.jpg!)
+    const nRoots = 5;
+    for (let rIdx = 0; rIdx < nRoots; rIdx++) {
+      const ra = baseAz + mix(-1.45, 1.45, rIdx / (nRoots - 1)) + rRange(-0.18, 0.18);
+      const rLen = rRange(0.85, 1.45) * scale;
+      const rRad0 = rRange(0.068, 0.105) * scale;
+      const curveSign = (rIdx % 2 === 0 ? 1 : -1) * rRange(0.15, 0.34);
+      const nSegs = Math.round(34 * Math.sqrt(dens));
+      for (let s = 0; s < nSegs; s++) {
+        const t = s / Math.max(1, nSegs - 1);
+        const ang = ra + Math.sin(t * Math.PI * 1.4) * curveSign;
+        const dist = 0.22 * scale + t * rLen;
+        const cx = bx + Math.cos(ang) * dist;
+        const cz = bz + Math.sin(ang) * dist;
+        // Root humps organically over damp ground before diving into soil!
+        const cy = Math.max(-0.01, (0.14 * (1.0 - t) + Math.sin(t * Math.PI * 2.1) * 0.042) * scale);
+        const rad = rRad0 * Math.pow(1.0 - t * 0.78, 0.85);
+        const ringPts = Math.max(4, Math.round(8 * Math.sqrt(dens)));
+        for (let k = 0; k < ringPts; k++) {
+          const ka = (k / ringPts) * Math.PI * 1.5 - Math.PI * 0.25; // Upper/flank arc above soil
+          const sideX = -Math.sin(ang), sideZ = Math.cos(ang);
+          const ox = sideX * Math.cos(ka) * rad;
+          const oy = Math.sin(ka) * rad * 0.85;
+          const oz = sideZ * Math.cos(ka) * rad;
+          const py = cy + oy;
+          if (py < -0.01) continue;
+          const [nx, ny, nz] = normalize3(ox, Math.max(0.12, oy + 0.02), oz);
+          const nTex = fbm3((cx + ox) * 5.0, py * 5.0, (cz + oz) * 5.0);
+          const isMossTop = (ny > 0.58 && nTex > 0.44);
+          if (isMossTop) {
+            pushPt(cx + ox, py + 0.005, cz + oz, nx, ny, nz,
+              0.045 * (0.7 + nTex * 0.5), 0.28 * (0.7 + nTex * 0.5), 0.032 * (0.7 + nTex * 0.5),
+              0, 3, rRange(0.014, 0.020) * scale, 0.0, rng(), 0.84);
+          } else {
+            const bk = mix(0.11, 0.23, nTex);
+            pushPt(cx + ox, py, cz + oz, nx, ny, nz, bk * 1.08, bk * 0.90, bk * 0.66,
+              0, 2, rRange(0.015, 0.022) * scale, 0.0, rng(), 0.22);
+          }
         }
-        pushPt(rx, ry, rz, fwdX * 0.20, 0.94, fwdZ * 0.20, r, g, b,
-          1, 7, mix(isMaleFern ? 0.0145 : 0.0110, 0.0052, u) * hScale,
-          flex, pSeed, isMaleFern ? 0.80 : 0.25);
+      }
+    }
+  };
+
+  // Dark damp woodland humus twigs & fallen leaf litter anchoring the rosette bases
+  const emitWoodlandHumusLitter = (cx: number, cz: number, rad: number, twigBudget: number) => {
+    const nTwigs = Math.round(twigBudget * dens);
+    const golden = 2.39996323;
+    for (let i = 0; i < nTwigs; i++) {
+      const rf = Math.sqrt((i + rng()) / Math.max(1, nTwigs));
+      const a = i * golden + (rng() - 0.5) * 0.7;
+      const wx = cx + Math.cos(a) * rad * rf * 1.15;
+      const wz = cz + Math.sin(a) * rad * rf * 1.15;
+      const dir = rng() * Math.PI * 2;
+      const ca = Math.cos(dir), sa = Math.sin(dir);
+      const len = rRange(0.12, 0.34);
+      const hue = rng();
+      const segs = 7;
+      for (let k = 0; k < segs; k++) {
+        const t = k / (segs - 1);
+        pushPt(wx + ca * (t * len), 0.004 + Math.sin(t * Math.PI) * 0.016, wz + sa * (t * len),
+          ca * 0.12, 0.98, sa * 0.12,
+          mix(0.11, 0.22, hue), mix(0.065, 0.13, hue), mix(0.028, 0.055, hue),
+          0, 7, rRange(0.009, 0.014), 0.0, rng(), 0.18);
+      }
+    }
+  };
+
+  // ===========================================================================
+  // 2. SINGLE SCULPTED SHUTTLECOCK FROND (Male Fern vs. Lady Fern Distinct Anatomy!)
+  // ===========================================================================
+  const emitRosetteFrond = (
+    cx: number, cy: number, cz: number,
+    az: number, elevDeg: number, frondLen: number,
+    isLadyFern: boolean, detailHigh: boolean,
+    pSeed: number, sunMix: number
+  ) => {
+    frondCount++;
+    const hue = rng();
+    const fwdX = Math.cos(az), fwdZ = Math.sin(az);
+    const sideX = -fwdZ, sideZ = fwdX;
+
+    // Elev angle from horizontal: Male Fern stands steeper (vase), Lady Fern arches softer & wider (fountain)!
+    const elevRad = (elevDeg * Math.PI) / 180.0;
+    const cosE = Math.cos(elevRad), sinE = Math.sin(elevRad);
+
+    // Parametric arching frond spine: rises at elevDeg, arches smoothly outward & gracefully droops at apex!
+    const archDroop = frondLen * (isLadyFern ? rRange(0.32, 0.48) : rRange(0.18, 0.30));
+    const sideTwist = (rng() - 0.5) * frondLen * 0.10;
+    const evalSpine = (u: number): [number, number, number] => {
+      const s = u * frondLen;
+      const horiz = s * cosE + Math.pow(u, 1.85) * (archDroop * 0.45);
+      const vert = s * sinE - Math.pow(u, 2.05) * archDroop;
+      const twist = Math.sin(u * Math.PI) * sideTwist;
+      return [
+        cx + fwdX * horiz + sideX * twist,
+        Math.max(0.012, cy + vert),
+        cz + fwdZ * horiz + sideZ * twist,
+      ];
+    };
+
+    // 1. Unbroken 26-Segment Stipe + Central Rachis (Male Fern = shaggy golden-brown scales; Lady Fern = slender pale-chartreuse!)
+    const spineSegs = 26;
+    for (let k = 0; k < spineSegs; k++) {
+      const u = k / (spineSegs - 1);
+      const [rx, ry, rz] = evalSpine(u);
+      const sh = mix(0.35, 1.12, Math.pow(u, 0.65)) * sunMix;
+      const flex = clamp(Math.pow(u, 1.32) * (isLadyFern ? 0.88 : 0.68), 0.05, 0.94);
+
+      let r: number, g: number, b: number;
+      if (!isLadyFern && u < 0.48) {
+        // Signature Male Fern shaggy golden-rust ramenta scales along stipe & lower rachis (9432, 9433.jpg!)
+        const isScale = (k % 2 === 0);
+        r = (isScale ? 0.54 : 0.24) * sh;
+        g = (isScale ? 0.32 : 0.36) * sh;
+        b = (isScale ? 0.09 : 0.07) * sh;
+      } else if (isLadyFern) {
+        // Slender luminous pale yellow-green / pinkish-straw Lady Fern rachis (9429.jpg!)
+        r = mix(0.24, 0.28, u) * sh;
+        g = mix(0.38, 0.54, u) * sh;
+        b = mix(0.10, 0.11, u) * sh;
+      } else {
+        r = 0.14 * sh; g = 0.36 * sh; b = 0.055 * sh;
       }
 
-      // 4. 12-to-15 Pairs of Feathered Pinnae (tapering BOTH toward base & tip — classic lanceolate fern!)
-      const nPairs = detailHigh ? (isMaleFern ? 14 : 15) : (isMaleFern ? 11 : 12);
-      const bladeKind = isMaleFern ? 3 : 2; // kind=2 Lady Fern, kind=3 Male Fern!
+      const stipeW = isLadyFern ? mix(0.0105, 0.0048, u) : mix(0.0155, 0.0058, u);
+      pushPt(rx, ry, rz, fwdX * 0.18, 0.96, fwdZ * 0.18, r, g, b,
+        1, 7, stipeW, flex, pSeed, isLadyFern ? 0.75 : 0.25);
+    }
 
-      for (let p = 0; p < nPairs; p++) {
-        const pf = p / (nPairs - 1);
-        // Bare stipe occupies bottom 16% (Male Fern) or 20% (Lady Fern)
-        const uSpine = mix(isMaleFern ? 0.16 : 0.20, 0.97, Math.pow(pf, 0.96));
-        const [rx, ry, rz] = evalSpine(uSpine);
-        const [rxN, ryN, rzN] = evalSpine(Math.min(1.0, uSpine + 0.03));
-        const [tx, ty, tz] = normalize3(rxN - rx, ryN - ry, rzN - rz);
+    // 2. Opposite-to-Subopposite Tapering Pinnae along u = 0.14 .. 0.98
+    //    BOTH Male Fern & Lady Fern have classic lanceolate-elliptic silhouette tapering cleanly at BOTH base & tip!
+    const nPairs = detailHigh ? (isLadyFern ? 17 : 15) : (isLadyFern ? 14 : 13);
+    const maxHalfW = frondLen * (isLadyFern ? rRange(0.21, 0.26) : rRange(0.17, 0.21));
+    const frondKind = isLadyFern ? 3 : 2;
 
-        // Classic double-tapered woodland rosette silhouette: narrows toward stipe base AND to acute tip!
-        const widthProfile = Math.sin(Math.pow(pf, 0.72) * Math.PI * 0.94 + 0.14);
-        const pinnaLen = maxHalfW * widthProfile * rRange(0.92, 1.08);
-        const fwdSweep = mix(0.16, 0.54, pf);
-        const pFlexBase = clamp(Math.pow(uSpine, 1.35) * (isMaleFern ? 0.76 : 0.90), 0.08, 0.95);
+    for (let p = 0; p < nPairs; p++) {
+      const pf = p / (nPairs - 1); // 0 = short lowest basal pinna, 0.38 = widest belly, 1 = fine pointed apex
+      const uSpine = mix(0.14, 0.97, pf);
+      const [rx, ry, rz] = evalSpine(uSpine);
+      const [rxNext, ryNext, rzNext] = evalSpine(Math.min(1.0, uSpine + 0.03));
+      const [tx, ty, tz] = normalize3(rxNext - rx, ryNext - ry, rzNext - rz);
+      // Local up vector perpendicular to frond spine
+      const [upX, upY, upZ] = normalize3(-tx * ty, tx * tx + tz * tz, -tz * ty);
+      const [latX, latY, latZ] = normalize3(ty * upZ - tz * upY, tz * upX - tx * upZ, tx * upY - ty * upX);
 
-        for (const side of [-1, 1]) {
-          // Slight graceful V-dihedral cup along the frond midrib
-          const pDirX0 = sideX * side + tx * fwdSweep;
-          const pDirY0 = ty * fwdSweep + (isMaleFern ? 0.16 : 0.10);
-          const pDirZ0 = sideZ * side + tz * fwdSweep;
-          const [pxDir, pyDir, pzDir] = normalize3(pDirX0, pDirY0, pDirZ0);
+      // Authentic lanceolate double-taper envelope (short basal pinnae -> widest lower-middle -> sharp tip! 9429, 9432, 9433.jpg!)
+      const env = Math.sin(Math.pow(pf, 0.72) * Math.PI);
+      const pinnaLen = maxHalfW * Math.max(0.14, env) * rRange(0.94, 1.06);
+      const pinnaFlexBase = clamp(Math.pow(uSpine, 1.32) * (isLadyFern ? 0.88 : 0.68), 0.08, 0.94);
 
-          // Number of interlocking feathered pinnule sub-lobes along this pinna
-          const nLobes = Math.max(3, Math.round(mix(detailHigh ? 9 : 7, 3, Math.abs(pf - 0.38) * 1.35)));
-          for (let l = 0; l < nLobes; l++) {
-            const lf = (l + 0.25) / nLobes;
-            const dist = lf * pinnaLen;
-            const droopY = -lf * lf * pinnaLen * (isMaleFern ? 0.12 : 0.20);
-            const lx0 = rx + pxDir * dist;
-            const ly0 = ry + pyDir * dist + droopY;
-            const lz0 = rz + pzDir * dist;
+      for (const side of [-1, 1]) {
+        // Slight sub-opposite offset on Lady Fern, crisp forward sweep toward frond apex
+        const fwdBias = isLadyFern ? mix(0.18, 0.56, pf) : mix(0.12, 0.44, pf);
+        const cupLift = isLadyFern ? 0.14 : 0.20; // Subtle shallow V-cupping along frond blade!
+        const [pDirX, pDirY, pDirZ] = normalize3(
+          latX * side + tx * fwdBias + upX * cupLift,
+          latY * side + ty * fwdBias + upY * cupLift,
+          latZ * side + tz * fwdBias + upZ * cupLift
+        );
 
-            // Interlocking 2-row feathered pinnule teeth (eliminates polka-dot beads completely!)
-            const lobeW = pinnaLen * (isMaleFern ? 0.19 : 0.23) * Math.sin(Math.pow(lf, 0.65) * Math.PI * 0.90 + 0.16);
-            const subRows = (l < nLobes - 1) ? 2 : 1;
-            for (let sr = 0; sr < subRows; sr++) {
-              const toothSide = (sr === 0 ? -1.0 : 1.0);
-              const toothOff = toothSide * lobeW;
-              // Lady Fern pinnules are more deeply serrated & airy; Male Fern are broader & closely overlapping!
-              const jx = (rng() - 0.5) * 0.004 * hScale;
-              const jz = (rng() - 0.5) * 0.004 * hScale;
-              const px = lx0 + tx * toothOff + jx;
-              const py = ly0 + ty * toothOff * 0.5 + (isMaleFern ? 0.002 : 0.0);
-              const pz = lz0 + tz * toothOff + jz;
+        // Secondary pinna midrib (costa) for crisp feathered bone structure
+        const nCostae = Math.max(3, Math.round(mix(detailHigh ? 8 : 6, 3, Math.abs(pf - 0.38) * 1.4)));
+        for (let c = 1; c < nCostae; c++) {
+          const cf = c / nCostae;
+          const d = cf * pinnaLen;
+          const droop = cf * cf * pinnaLen * (isLadyFern ? 0.18 : 0.10);
+          pushPt(rx + pDirX * d, Math.max(0.010, ry + pDirY * d - droop), rz + pDirZ * d,
+            upX, Math.max(0.45, upY), upZ,
+            (isLadyFern ? 0.22 : 0.12) * sunMix, (isLadyFern ? 0.48 : 0.34) * sunMix, 0.06 * sunMix,
+            1, 7, mix(0.0068, 0.0042, cf), clamp(pinnaFlexBase + cf * 0.08, 0.10, 0.96), pSeed, isLadyFern ? 0.75 : 0.25);
+        }
 
-              const [nx, ny, nz] = normalize3(
-                pxDir * 0.24 + tx * (toothSide * 0.18),
-                0.90,
-                pzDir * 0.24 + tz * (toothSide * 0.18)
-              );
+        // Dense Interlocking 2-Row Feathered Pinnule Lobes (ZERO macro polka-dot beads! 9429, 9432, 9433.jpg!)
+        const nPinnules = Math.max(3, Math.round(mix(detailHigh ? 11 : 8, 3, Math.abs(pf - 0.38) * 1.3)));
+        for (let l = 0; l < nPinnules; l++) {
+          const lf = (l + 0.35) / nPinnules;
+          const d = lf * pinnaLen;
+          const droop = lf * lf * pinnaLen * (isLadyFern ? 0.18 : 0.10);
+          const lx0 = rx + pDirX * d;
+          const ly0 = Math.max(0.010, ry + pDirY * d - droop);
+          const lz0 = rz + pDirZ * d;
 
-              // Deep velvety shuttlecock crown AO -> luminous backlit sunlit frond margins!
-              const crownAO = mix(0.32, 1.18, Math.pow(uSpine, 0.65)) * (isInner ? 1.04 : 0.94);
-              const edgeGlow = mix(0.84, 1.14, lf);
-              const sh = crownAO * edgeGlow * sunMix;
+          const lobeEnv = Math.sin(Math.pow(lf, 0.62) * Math.PI * 0.92 + 0.14);
+          // Male Fern: robust compact solid comb-like lobes; Lady Fern: longer delicate feathery toothed lobes!
+          const lobeLen = pinnaLen * (isLadyFern ? 0.24 : 0.18) * lobeEnv;
+          const lFlex = clamp(pinnaFlexBase + lf * 0.10, 0.10, 0.98);
 
+          for (const lSide of [-1, 1]) {
+            const [ux, uy, uz] = normalize3(
+              tx * lSide * 0.85 + pDirX * 0.48,
+              ty * lSide * 0.85 + pDirY * 0.48,
+              tz * lSide * 0.85 + pDirZ * 0.48
+            );
+            const ptsAlong = (detailHigh && env > 0.55) ? 3 : 2;
+            for (let m = 0; m < ptsAlong; m++) {
+              const mf = (m + 0.28) / ptsAlong;
+              const jx = (rng() - 0.5) * 0.0045;
+              const jz = (rng() - 0.5) * 0.0045;
+              const px = lx0 + ux * (mf * lobeLen) + jx;
+              const py = Math.max(0.010, ly0 + uy * (mf * lobeLen) + 0.003 * (1.0 - mf));
+              const pz = lz0 + uz * (mf * lobeLen) + jz;
+
+              const [nx, ny, nz] = normalize3(upX * 0.72 + pDirX * 0.22 + ux * 0.18, Math.max(0.55, upY * 0.86), upZ * 0.72 + pDirZ * 0.22 + uz * 0.18);
+
+              // Deep shaded shuttlecock crown AO (0.34 at heart -> 1.18 at sunlit arching tips! Exact 9426, 9433.jpg!)
+              const crownAO = mix(0.36, 1.16, Math.pow(uSpine, 0.58)) * mix(0.84, 1.10, lf * 0.6 + mf * 0.4) * sunMix;
               let r: number, g: number, b: number;
-              if (isMaleFern) {
-                // Deep rich forest-emerald Male Fern (classic dark architectural woodland green!)
-                r = mix(0.018, 0.072, lf * 0.6 + rosetteHue * 0.4) * sh;
-                g = mix(0.18, 0.36, lf * 0.55 + rosetteHue * 0.45) * sh;
-                b = mix(0.018, 0.044, lf * 0.5 + rosetteHue * 0.5) * sh;
+              if (isLadyFern) {
+                // Luminous translucent apple-emerald / fresh chartreuse Lady Fern (9427, 9429, 9435.jpg!)
+                r = mix(0.065, 0.24, uSpine * 0.65 + lf * 0.35) * (0.86 + hue * 0.22) * crownAO;
+                g = mix(0.30, 0.58, uSpine * 0.60 + lf * 0.40) * (0.88 + hue * 0.20) * crownAO;
+                b = mix(0.024, 0.068, uSpine) * crownAO;
               } else {
-                // Luminous bright apple/lime-emerald Lady Fern (radiant feathery contrast against Male Fern!)
-                r = mix(0.055, 0.22, lf * 0.6 + rosetteHue * 0.4) * sh;
-                g = mix(0.28, 0.54, lf * 0.55 + rosetteHue * 0.45) * sh;
-                b = mix(0.022, 0.062, lf * 0.5 + rosetteHue * 0.5) * sh;
+                // Rich deeper satin forest-emerald Male Fern (9432, 9433.jpg!)
+                r = mix(0.022, 0.115, uSpine * 0.65 + lf * 0.35) * (0.86 + hue * 0.22) * crownAO;
+                g = mix(0.22, 0.44, uSpine * 0.60 + lf * 0.40) * (0.88 + hue * 0.20) * crownAO;
+                b = mix(0.020, 0.056, uSpine) * crownAO;
               }
 
-              const tipVar = clamp(uSpine * 0.55 + lf * 0.45, 0.0, 1.0);
-              const ptRad = mix(isMaleFern ? 0.0165 : 0.0145, 0.0085, pf * 0.45 + lf * 0.55) * hScale;
+              const ptRad = (isLadyFern ? mix(0.0145, 0.0095, pf * 0.5 + mf * 0.4) : mix(0.0170, 0.0112, pf * 0.5 + mf * 0.4));
+              const edgeVar = clamp(mf * 0.55 + lf * 0.30 + pf * 0.15, 0.0, 1.0);
               pushPt(px, py, pz, nx, ny, nz, r, g, b,
-                bladeKind, (l === nLobes - 1 ? 14 : 3), ptRad,
-                clamp(pFlexBase + lf * 0.08, 0.08, 0.96), pSeed, tipVar);
+                frondKind, (m === ptsAlong - 1 ? 14 : 3), ptRad, lFlex, pSeed, edgeVar);
             }
           }
         }
@@ -482,111 +463,187 @@ export function generateLadyMaleFerns(seed: number, view: LadyMaleView): Generat
   };
 
   // ===========================================================================
-  // 4. ASSEMBLE THE 4 DISTINCT ECOLOGICAL LADY & MALE FERN FORMS!
+  // 3. COMPLETE SHUTTLECOCK / FOUNTAIN ROSETTE + SPRING CROWN FIDDLEHEADS
   // ===========================================================================
-  const buildMixedWoodlandPatch = (cx: number, cz: number, rad: number) => {
-    // Shaded tree-root & mossy rock hollow uniting Male Fern shuttlecocks & luminous Lady Fern fountains!
-    emitDampMossyRock(cx - 0.52, -0.02, cz - 0.36, 0.46, 0.24, 0.38,  0.42, 2200);
-    emitDampMossyRock(cx + 0.58, -0.02, cz + 0.28, 0.34, 0.16, 0.28, -0.58, 1400);
-    emitMossyRootButtress(cx - 0.72, 0.02, cz + 0.34, -0.35, 1.35, 0.11,  0.42, 1300);
-    emitMossyRootButtress(cx - 0.58, 0.02, cz + 0.46,  0.48, 1.05, 0.08, -0.36,  900);
+  const emitFernRosette = (
+    cx: number, cy: number, cz: number,
+    isLadyFern: boolean, scale: number,
+    arcCenterAz: number, arcSpanRad: number,
+    frondTarget: number, detailHigh: boolean, sunMix: number
+  ) => {
+    const pSeed = rng();
+    const golden = 2.39996323;
 
-    // 3 hero architectural Male Fern shuttlecocks tucked behind rock & root
-    emitWoodlandFernRosette(cx - 0.12, 0.01, cz - 0.24, true,  1.08, 0.95, true);
-    emitWoodlandFernRosette(cx - 0.68, 0.01, cz - 0.02, true,  0.92, 0.88, false);
-    emitWoodlandFernRosette(cx + 0.46, 0.01, cz - 0.44, true,  0.96, 0.92, false);
+    // 1. Shaggy Dark-Chestnut & Golden-Brown Basal Rhizome Crown Nest (holds shuttlecock center!)
+    const crownPts = Math.round((isLadyFern ? 32 : 48) * Math.sqrt(dens));
+    for (let k = 0; k < crownPts; k++) {
+      const a = k * golden;
+      const r = Math.sqrt((k + 0.5) / Math.max(1, crownPts)) * (isLadyFern ? 0.075 : 0.095) * scale;
+      const isGoldScale = (!isLadyFern && k % 2 === 0);
+      pushPt(cx + Math.cos(a) * r, cy + 0.018 + (1.0 - r / (0.10 * scale)) * 0.032, cz + Math.sin(a) * r,
+        Math.cos(a) * 0.3, 0.92, Math.sin(a) * 0.3,
+        isGoldScale ? 0.46 : 0.16, isGoldScale ? 0.26 : 0.10, isGoldScale ? 0.07 : 0.04,
+        1, 3, 0.016 * scale, 0.04, pSeed, isLadyFern ? 0.72 : 0.22);
+    }
 
-    // 4 graceful luminous Lady Fern fountains cascading forward & around stones
-    emitWoodlandFernRosette(cx + 0.26, 0.01, cz + 0.14, false, 1.04, 1.00, true);
-    emitWoodlandFernRosette(cx - 0.28, 0.01, cz + 0.48, false, 0.88, 0.96, false);
-    emitWoodlandFernRosette(cx + 0.68, 0.01, cz - 0.04, false, 0.84, 0.92, false);
-    if (dens > 0.5) {
-      emitWoodlandFernRosette(cx - 0.78, 0.01, cz + 0.52, false, 0.74, 0.90, false);
-      emitWoodlandFernRosette(cx + 0.12, 0.01, cz - 0.72, true,  0.84, 0.88, false);
+    // 2. Ring of Coiled Spring Shuttlecock Fiddleheads (croziers) tucked inside the central vase!
+    const nCroziers = Math.max(4, Math.round((isLadyFern ? 7 : 8) * Math.sqrt(dens)));
+    for (let c = 0; c < nCroziers; c++) {
+      const ca = arcCenterAz - arcSpanRad * 0.45 + (c / Math.max(1, nCroziers - 1)) * (arcSpanRad * 0.90) + rRange(-0.14, 0.14);
+      const cpx = Math.cos(ca), cpz = Math.sin(ca);
+      const cH = rRange(0.14, 0.28) * scale;
+      const coilRad = rRange(0.026, 0.038) * scale;
+      for (let m = 0; m < 18; m++) {
+        const mt = m / 17;
+        let px: number, py: number, pz: number;
+        if (mt < 0.45) {
+          const u = mt / 0.45;
+          px = cx + cpx * (0.035 * scale + u * 0.045 * scale);
+          py = cy + 0.015 + u * cH;
+          pz = cz + cpz * (0.035 * scale + u * 0.045 * scale);
+        } else {
+          const u = (mt - 0.45) / 0.55;
+          const theta = u * Math.PI * 2.2;
+          const cr = coilRad * (1.0 - u * 0.62);
+          const x0 = cx + cpx * (0.08 * scale - coilRad * 0.35);
+          const y0 = cy + 0.015 + cH;
+          const z0 = cz + cpz * (0.08 * scale - coilRad * 0.35);
+          px = x0 + cpx * (Math.cos(theta) * cr);
+          py = y0 + Math.sin(theta) * cr;
+          pz = z0 + cpz * (Math.cos(theta) * cr);
+        }
+        const isShaggy = (!isLadyFern && m % 2 === 0);
+        pushPt(px, py, pz, cpx * 0.35, 0.90, cpz * 0.35,
+          isShaggy ? 0.56 : 0.22, isShaggy ? 0.32 : 0.48, isShaggy ? 0.08 : 0.08,
+          4, 3, mix(0.013, 0.009, mt) * scale, 0.35, pSeed, isLadyFern ? 0.80 : 0.25);
+      }
+    }
+
+    // 3. Layered Shuttlecock / Fountain Tiers:
+    //    - Inner steep upright crown fronds (35%)
+    //    - Mid gracefully arching vase/fountain fronds (40%)
+    //    - Outer cascading lower fringe fronds draping over roots & rocks (25%)
+    const nFronds = Math.max(7, Math.round(frondTarget * Math.sqrt(dens)));
+    for (let f = 0; f < nFronds; f++) {
+      const frac = f / Math.max(1, nFronds - 1);
+      // Distribute azimuth cleanly across full 360° circle OR asymmetrical fan hugging a tree trunk/rock!
+      const az = (arcSpanRad >= Math.PI * 1.95)
+        ? (f * golden + rRange(-0.18, 0.18))
+        : (arcCenterAz - arcSpanRad * 0.5 + frac * arcSpanRad + rRange(-0.16, 0.16));
+
+      const tierMod = f % 3;
+      let elevDeg: number;
+      let len: number;
+      if (tierMod === 0) {
+        // Steep inner shuttlecock spire fronds
+        elevDeg = isLadyFern ? rRange(48, 66) : rRange(56, 74);
+        len = (isLadyFern ? rRange(0.56, 0.84) : rRange(0.68, 1.02)) * scale;
+      } else if (tierMod === 1) {
+        // Mid wide arching main display fronds
+        elevDeg = isLadyFern ? rRange(30, 48) : rRange(38, 56);
+        len = (isLadyFern ? rRange(0.52, 0.82) : rRange(0.60, 0.92)) * scale;
+      } else {
+        // Outer cascading fronds gracefully draping over roots & boulders
+        elevDeg = isLadyFern ? rRange(14, 30) : rRange(22, 38);
+        len = (isLadyFern ? rRange(0.42, 0.68) : rRange(0.46, 0.72)) * scale;
+      }
+
+      emitRosetteFrond(cx, cy, cz, az, elevDeg, len, isLadyFern, detailHigh, pSeed, sunMix);
     }
   };
 
-  const buildLadyFernFountainPatch = (cx: number, cz: number, rad: number) => {
-    // Luminous airy lime-emerald Lady Fern rosettes tucked along damp drainage rill stones!
-    emitDampMossyRock(cx - 0.44, -0.02, cz + 0.36, 0.36, 0.16, 0.28,  0.28, 1500);
-    emitDampMossyRock(cx + 0.48, -0.02, cz - 0.32, 0.32, 0.14, 0.24, -0.64, 1200);
+  // ===========================================================================
+  // 4. ASSEMBLE THE 4 DISTINCT SHADED MICRO-HABITAT FORMS!
+  // ===========================================================================
+  const buildRootHollowPatch = (cx: number, cz: number) => {
+    // Feathered Lady & Male Fern rosettes tucked snugly into gnarled mossy tree buttress roots (9428, 9430, 9435.jpg!)
+    emitWoodlandHumusLitter(cx, cz, 1.68, 520);
+    emitMossyTreeRoots(cx - 0.58, cz - 0.55, 0.62, 1.15);
+    emitMossyDampBoulder(cx + 0.62, -0.01, cz - 0.42, 0.28, 0.15, 0.24, 0.4, 700);
 
-    emitWoodlandFernRosette(cx,        0.01, cz,        false, 1.12, 1.00, true);
-    emitWoodlandFernRosette(cx - 0.56, 0.01, cz - 0.22, false, 0.94, 0.96, true);
-    emitWoodlandFernRosette(cx + 0.52, 0.01, cz + 0.24, false, 0.92, 0.96, false);
-    emitWoodlandFernRosette(cx + 0.06, 0.01, cz - 0.62, false, 0.86, 0.92, false);
-    emitWoodlandFernRosette(cx - 0.12, 0.01, cz + 0.60, false, 0.82, 0.94, false);
-    if (dens > 0.5) {
-      emitWoodlandFernRosette(cx + 0.74, 0.01, cz - 0.38, false, 0.76, 0.90, false);
-      emitWoodlandFernRosette(cx - 0.74, 0.01, cz + 0.32, false, 0.78, 0.90, false);
-    }
+    // Hero Lady Fern fountain nestled right inside the root fork (fanning gracefully outward!)
+    emitFernRosette(cx - 0.12, 0.02, cz - 0.06, true,  1.12, 0.70, Math.PI * 1.45, 22, true,  1.0);
+    // Companion architectural Male Fern shuttlecock tucked against the right flank of the trunk
+    emitFernRosette(cx + 0.34, 0.01, cz - 0.32, false, 1.04, 0.95, Math.PI * 1.55, 18, true,  0.94);
+    // Cascading bright Lady Fern tucked between the foreground surface roots
+    emitFernRosette(cx - 0.38, 0.01, cz + 0.46, true,  0.88, 1.35, Math.PI * 1.65, 16, false, 0.96);
+    emitFernRosette(cx + 0.44, 0.01, cz + 0.42, true,  0.82, 0.55, Math.PI * 2.0,  14, false, 0.92);
   };
 
-  const buildMaleFernShuttlecockPatch = (cx: number, cz: number, rad: number) => {
-    // Bold deep-emerald Male Fern shuttlecock vases with golden-scaly crowns & mossy rock bases!
-    emitDampMossyRock(cx + 0.42, -0.02, cz + 0.36, 0.44, 0.22, 0.34, -0.45, 2000);
-    emitDampMossyRock(cx - 0.56, -0.02, cz - 0.28, 0.34, 0.18, 0.28,  0.52, 1400);
+  const buildMaleFernCrownPatch = (cx: number, cz: number) => {
+    // Sculptural deep-emerald Male Fern (Dryopteris filix-mas) shuttlecock vases (exact 9432, 9433.jpg!)
+    emitWoodlandHumusLitter(cx, cz, 1.60, 480);
+    emitMossyDampBoulder(cx - 0.68, -0.01, cz - 0.48, 0.30, 0.14, 0.22, -0.35, 650);
 
-    emitWoodlandFernRosette(cx,        0.01, cz,        true,  1.14, 0.98, true);
-    emitWoodlandFernRosette(cx - 0.54, 0.01, cz + 0.28, true,  0.96, 0.92, true);
-    emitWoodlandFernRosette(cx + 0.52, 0.01, cz - 0.24, true,  0.94, 0.94, false);
-    emitWoodlandFernRosette(cx - 0.14, 0.01, cz - 0.62, true,  0.88, 0.90, false);
-    emitWoodlandFernRosette(cx + 0.14, 0.01, cz + 0.62, true,  0.84, 0.90, false);
-    if (dens > 0.5) {
-      emitWoodlandFernRosette(cx - 0.76, 0.01, cz - 0.42, true,  0.76, 0.88, false);
-    }
+    // Center hero tall sculptural Male Fern shuttlecock vase
+    emitFernRosette(cx,        0.02, cz,        false, 1.16, 0.0, Math.PI * 2.0, 22, true,  1.0);
+    // Flanking mature Male Fern vases forming a rich shaded woodland fern drift
+    emitFernRosette(cx - 0.62, 0.01, cz + 0.34, false, 0.92, 0.0, Math.PI * 2.0, 17, false, 0.94);
+    emitFernRosette(cx + 0.60, 0.01, cz - 0.24, false, 0.96, 0.0, Math.PI * 2.0, 17, false, 0.96);
+    emitFernRosette(cx + 0.22, 0.01, cz + 0.62, false, 0.80, 0.0, Math.PI * 2.0, 14, false, 0.92);
   };
 
-  const buildRootRockHollowPatch = (cx: number, cz: number, rad: number) => {
-    // Micro-realism showcase: gnarled mossy oak roots & wet mossy boulders cradling dense fern rosettes!
-    emitDampMossyRock(cx - 0.34, -0.02, cz - 0.34, 0.56, 0.30, 0.46,  0.30, 2600);
-    emitDampMossyRock(cx + 0.44, -0.02, cz - 0.22, 0.42, 0.22, 0.36, -0.52, 1800);
-    emitMossyRootButtress(cx - 0.86, 0.04, cz - 0.12,  0.18, 1.65, 0.13,  0.48, 1600);
-    emitMossyRootButtress(cx - 0.74, 0.03, cz + 0.28, -0.45, 1.40, 0.10, -0.44, 1300);
-    emitMossyRootButtress(cx + 0.12, 0.02, cz + 0.48, -1.95, 1.10, 0.08,  0.35, 1000);
+  const buildLadyFernFountainPatch = (cx: number, cz: number) => {
+    // Wide lush luminous apple-emerald Lady Fern (Athyrium filix-femina) feathered fountain rosettes (exact 9426, 9427, 9429.jpg!)
+    emitWoodlandHumusLitter(cx, cz, 1.64, 480);
 
-    emitWoodlandFernRosette(cx + 0.04, 0.02, cz - 0.04, true,  1.06, 0.94, true);
-    emitWoodlandFernRosette(cx - 0.42, 0.01, cz + 0.32, false, 1.02, 0.98, true);
-    emitWoodlandFernRosette(cx + 0.56, 0.01, cz + 0.30, false, 0.90, 0.96, false);
-    emitWoodlandFernRosette(cx - 0.68, 0.01, cz - 0.48, true,  0.88, 0.90, false);
-    emitWoodlandFernRosette(cx + 0.22, 0.01, cz - 0.64, false, 0.86, 0.94, false);
-    if (dens > 0.5) {
-      emitWoodlandFernRosette(cx - 0.08, 0.01, cz + 0.64, true,  0.82, 0.92, false);
-    }
+    // Center massive lush feathered Lady Fern fountain rosette
+    emitFernRosette(cx,        0.02, cz,        true,  1.18, 0.0, Math.PI * 2.0, 26, true,  1.0);
+    // Flanking cascading Lady Fern clusters creating a continuous airy woodland skirt
+    emitFernRosette(cx - 0.66, 0.01, cz - 0.22, true,  0.90, 0.0, Math.PI * 2.0, 16, false, 0.95);
+    emitFernRosette(cx + 0.64, 0.01, cz + 0.26, true,  0.92, 0.0, Math.PI * 2.0, 16, false, 0.96);
+    emitFernRosette(cx - 0.14, 0.01, cz + 0.68, true,  0.80, 0.0, Math.PI * 2.0, 14, false, 0.92);
   };
 
-  let centerX = 0, centerY = 0.42, centerZ = 0, radius = 1.65;
-  let macroTarget: [number, number, number] = [0.06, 0.44, 0.06];
+  const buildDampRockRillPatch = (cx: number, cz: number) => {
+    // Shaded fern rosettes tucked into moss-cushioned damp boulders beside a drainage rill (exact 9431, 9434.jpg!)
+    emitWoodlandHumusLitter(cx, cz, 1.66, 440);
+    // Clustered mossy wet stream-side boulders framing the rosettes
+    emitMossyDampBoulder(cx - 0.46, -0.01, cz - 0.36, 0.56, 0.34, 0.44,  0.42, 2200);
+    emitMossyDampBoulder(cx + 0.42, -0.01, cz - 0.46, 0.42, 0.24, 0.34, -0.55, 1400);
+    emitMossyDampBoulder(cx + 0.58, -0.01, cz + 0.24, 0.32, 0.16, 0.28,  0.80,  950);
+    emitMossyDampBoulder(cx - 0.56, -0.01, cz + 0.44, 0.26, 0.12, 0.22, -0.25,  700);
 
-  if (view === 'mixed') {
-    buildMixedWoodlandPatch(0, 0, 1.56);
-    centerX = 0; centerY = 0.42; centerZ = 0; radius = 1.68;
-    macroTarget = [0.08, 0.46, 0.06];
-  } else if (view === 'lady') {
-    buildLadyFernFountainPatch(0, 0, 1.50);
-    centerX = 0; centerY = 0.38; centerZ = 0; radius = 1.60;
-    macroTarget = [0.04, 0.42, 0.06];
+    // Graceful Lady Fern cascading directly out of the damp rock crevice
+    emitFernRosette(cx - 0.04, 0.10, cz - 0.08, true,  1.08, 1.15, Math.PI * 1.55, 22, true,  1.0);
+    // Bold Male Fern anchored behind the wet rock shoulder
+    emitFernRosette(cx + 0.12, 0.05, cz - 0.42, false, 1.00, 0.65, Math.PI * 1.45, 17, false, 0.94);
+    // Low luminous Lady Fern tuft perched at the lower mossy rill bank
+    emitFernRosette(cx - 0.28, 0.01, cz + 0.48, true,  0.86, 1.55, Math.PI * 1.75, 15, false, 0.96);
+  };
+
+  let centerX = 0, centerY = 0.44, centerZ = 0, radius = 1.78;
+  let macroTarget: [number, number, number] = [0.12, 0.48, 0.16];
+
+  if (view === 'root') {
+    buildRootHollowPatch(0, 0);
+    centerX = 0; centerY = 0.46; centerZ = 0; radius = 1.82;
+    macroTarget = [0.06, 0.48, 0.14];
   } else if (view === 'male') {
-    buildMaleFernShuttlecockPatch(0, 0, 1.52);
-    centerX = 0; centerY = 0.46; centerZ = 0; radius = 1.64;
-    macroTarget = [0.02, 0.48, 0.04];
-  } else if (view === 'hollow') {
-    buildRootRockHollowPatch(0, 0, 1.60);
-    centerX = 0; centerY = 0.42; centerZ = 0; radius = 1.72;
-    macroTarget = [-0.08, 0.42, 0.14];
+    buildMaleFernCrownPatch(0, 0);
+    centerX = 0; centerY = 0.52; centerZ = 0; radius = 1.76;
+    macroTarget = [0.10, 0.56, 0.14];
+  } else if (view === 'lady') {
+    buildLadyFernFountainPatch(0, 0);
+    centerX = 0; centerY = 0.44; centerZ = 0; radius = 1.78;
+    macroTarget = [0.12, 0.48, 0.16];
+  } else if (view === 'rock') {
+    buildDampRockRillPatch(0, 0);
+    centerX = 0; centerY = 0.44; centerZ = 0; radius = 1.80;
+    macroTarget = [0.04, 0.48, 0.14];
   } else {
-    buildMixedWoodlandPatch(      -2.18,  1.88, 1.42);
-    buildLadyFernFountainPatch(    2.18,  1.88, 1.38);
-    buildMaleFernShuttlecockPatch(-2.18, -1.88, 1.40);
-    buildRootRockHollowPatch(      2.18, -1.88, 1.46);
-    centerX = 0; centerY = 0.42; centerZ = 0; radius = 3.92;
-    macroTarget = [-2.04, 0.44, 1.96];
+    buildRootHollowPatch(      -2.20,  1.88);
+    buildMaleFernCrownPatch(    2.20,  1.88);
+    buildLadyFernFountainPatch(-2.20, -1.88);
+    buildDampRockRillPatch(     2.20, -1.88);
+    centerX = 0; centerY = 0.46; centerZ = 0; radius = 4.05;
+    macroTarget = [-2.04, 0.48, 2.02];
   }
 
   return {
     data: new Float32Array(buf),
     pointCount: buf.length / LADY_MALE_FERN_STRIDE,
-    rosetteCount,
+    frondCount,
     centerX,
     centerY,
     centerZ,
@@ -596,7 +653,7 @@ export function generateLadyMaleFerns(seed: number, view: LadyMaleView): Generat
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Woodland-Shade Sky, Damp Humus Ground & Pure 3D ASCII Lady/Male Ferns!
+// Shaders — Pixel-ASCII Shaded Woodland Sky, Damp Mossy Floor & Pure 3D ASCII Lady & Male Ferns!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -710,7 +767,7 @@ void main() {
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
   sky += uSunCol * (pow(sunDot, 20.0) * 0.34 + pow(sunDot, 240.0) * 1.5) * (1.0 - uStorm * 0.7);
   if (rd.y < 0.0) {
-    sky = mix(uHorizonCol, vec3(0.04, 0.09, 0.025), clamp(-rd.y * 5.0, 0.0, 1.0));
+    sky = mix(uHorizonCol, vec3(0.04, 0.08, 0.03), clamp(-rd.y * 5.0, 0.0, 1.0));
   }
 
   sky = sky / (sky + vec3(0.85));
@@ -771,19 +828,19 @@ void main() {
   float r = length(vWorldPos.xz);
   if (r > 29.0) discard;
 
-  float n1 = noise2(vWorldPos.xz * 0.55);
+  float n1 = noise2(vWorldPos.xz * 0.52);
   float n2 = noise2(vWorldPos.xz * 2.8);
   float grit = noise2(vWorldPos.xz * 22.0);
 
-  // Shaded damp woodland humus, velvet moss & cool drainage-rill loam
-  vec3 shadeMoss = mix(vec3(0.028, 0.125, 0.024), vec3(0.085, 0.215, 0.036), n1 * 0.6 + grit * 0.4);
-  vec3 dampHumus = mix(vec3(0.042, 0.030, 0.016), vec3(0.095, 0.068, 0.034), n2 * 0.55 + grit * 0.45);
-  vec3 col = mix(shadeMoss, dampHumus, smoothstep(0.32, 0.74, n2) * 0.54);
+  // Shaded damp woodland humus, dark wet drainage-rill silt & emerald moss patches (makes feathered fronds pop!)
+  vec3 dampMoss  = mix(vec3(0.028, 0.125, 0.022), vec3(0.085, 0.215, 0.032), n1 * 0.6 + grit * 0.4);
+  vec3 darkHumus = mix(vec3(0.042, 0.030, 0.016), vec3(0.095, 0.068, 0.034), n2 * 0.55 + grit * 0.45);
+  vec3 col = mix(dampMoss, darkHumus, smoothstep(0.30, 0.76, n2) * 0.62);
 
   float aut = smoothstep(0.62, 0.82, uSeason) * (1.0 - smoothstep(0.92, 0.98, uSeason));
   float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  col = mix(col, mix(vec3(0.15, 0.09, 0.030), vec3(0.24, 0.14, 0.042), n2), aut * 0.58);
-  col = mix(col, vec3(0.09, 0.08, 0.048), win * 0.52);
+  col = mix(col, mix(vec3(0.14, 0.095, 0.035), vec3(0.24, 0.15, 0.048), n2), aut * 0.60);
+  col = mix(col, vec3(0.09, 0.085, 0.052), win * 0.52);
 
   col = mix(col, vec3(0.86, 0.91, 0.98), uSnow * smoothstep(0.24, 0.82, n1 * 0.5 + 0.45) * 0.85);
   col *= mix(1.0, 0.72, uWet * 0.55);
@@ -800,7 +857,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Lady Fern & Male Fern Shader (Species-Specific Phenology + Backlit Lacy Glow!) ---
+// --- 100% Pure 3D ASCII Lady Fern & Male Fern Shader (Dual-Species Phenology + Backlit Translucent Lace!) ---
 const PURE_LADY_MALE_VS = `#version 300 es
 precision highp float;
 
@@ -844,94 +901,86 @@ void main() {
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  float isHabitat = (kind < 0.5) ? 1.0 : 0.0;
-  float isLady    = (kind > 1.5 && kind < 2.5) ? 1.0 : 0.0;
-  float isMale    = (kind > 2.5 && kind < 3.5) ? 1.0 : 0.0;
-  float isCoil    = (kind > 3.5) ? 1.0 : 0.0;
+  // --- 1. DUAL-SPECIES WOODLAND FERN PHENOLOGY ---
+  //   * Lady Fern (kind=3): Deciduous -> unfurls luminous spring apple-green, turns golden-amber in Autumn, collapses into warm straw in Winter!
+  //   * Male Fern (kind=2): Semi-evergreen -> stays bold deep forest-emerald through Autumn with subtle bronze margins, lowers gently in Winter!
+  float autPhase = smoothstep(0.60 - pSeed * 0.08, 0.78 - pSeed * 0.04, uSeason);
+  float win      = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
-  // --- 1. SPECIES-ACCURATE WOODLAND FERN PHENOLOGY ---
-  // Lady Fern: deciduous -> unfurls fresh chartreuse in Spring, turns luminous butter-gold in Autumn, melts in Winter!
-  // Male Fern: semi-evergreen -> stays deep forest-emerald into late Autumn, bronzing gently only in deep Winter!
-  float aut = smoothstep(0.60 - pSeed * 0.06, 0.80 - pSeed * 0.04, uSeason);
-  float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-
-  if (isCoil > 0.5) {
-    // kind=4: Coiled Spring fiddleheads peak in Spring (0.06..0.36) then unfurl away cleanly!
-    float emerge = smoothstep(0.05 + pSeed * 0.04, 0.13 + pSeed * 0.04, uSeason);
-    float unfurl = 1.0 - smoothstep(0.28 + pSeed * 0.05, 0.40 + pSeed * 0.05, uSeason);
+  if (kind > 3.5) {
+    // kind=4: Spring coiled shuttlecock crown fiddleheads (peak Spring 0.04..0.34, unfurl cleanly into fronds!)
+    float emerge = smoothstep(0.03 + pSeed * 0.04, 0.12 + pSeed * 0.04, uSeason);
+    float unfurl = 1.0 - smoothstep(0.24 + pSeed * 0.06, 0.36 + pSeed * 0.05, uSeason);
     sizeScale = emerge * unfurl;
-    pos.y *= mix(0.55, 1.0, emerge);
+    pos.y *= mix(0.42, 1.0, emerge);
     if (sizeScale < 0.08) vDiscard = 1.0;
-  } else if (isHabitat < 0.5) {
-    if (uBareMode > 0.5 && (isLady > 0.5 || isMale > 0.5)) {
+  } else if (kind > 0.5) {
+    if (uBareMode > 0.5 && kind > 1.5) {
       vDiscard = 1.0;
     }
 
-    float isLadyStem = (kind > 0.5 && kind < 1.5 && variant < 0.55) ? 1.0 : 0.0;
-    if (isLady > 0.5 || isLadyStem > 0.5) {
-      // Deciduous Lady Fern unfurls in Spring & collapses into golden-tan litter in deep Winter
-      float springGrow = mix(0.36, 1.0, smoothstep(0.12 + pSeed * 0.04, 0.30 + pSeed * 0.04, uSeason));
-      float winterDrop = 1.0 - win * 0.62;
-      pos.y *= springGrow * winterDrop;
-      if (isLady > 0.5) {
-        vec3 butterGold = mix(vec3(0.82, 0.62, 0.09), vec3(0.66, 0.38, 0.06), variant);
-        albedo = mix(albedo, butterGold, aut * 0.92);
-        albedo = mix(albedo, vec3(0.30, 0.18, 0.06), win * 0.88);
-        sizeScale *= (1.0 - win * 0.48);
-      } else {
-        albedo = mix(albedo, vec3(0.42, 0.28, 0.10), aut * 0.78);
-        albedo = mix(albedo, vec3(0.24, 0.14, 0.06), win * 0.82);
-      }
-    } else {
-      // Semi-evergreen Male Fern holds stout shuttlecock architecture into Winter (droops slightly under frost!)
-      float springGrow = mix(0.72, 1.0, smoothstep(0.10 + pSeed * 0.04, 0.26 + pSeed * 0.04, uSeason));
-      float winterSag  = 1.0 - win * 0.28;
-      pos.y *= springGrow * winterSag;
-      if (isMale > 0.5) {
-        // Subtle bronzed-olive winter sheen on hardy Male Fern pinnae
-        albedo = mix(albedo, vec3(0.16, 0.24, 0.045), aut * 0.36);
-        albedo = mix(albedo, vec3(0.20, 0.18, 0.055), win * 0.58);
-      }
+    float isLady = (kind > 2.5 || (kind < 1.5 && variant > 0.5)) ? 1.0 : 0.0;
+    float springUnfurl = mix(isLady > 0.5 ? 0.32 : 0.58, 1.0, smoothstep(0.10 + pSeed * 0.05, 0.30 + pSeed * 0.05, uSeason));
+    float winterCollapse = 1.0 - win * (isLady > 0.5 ? 0.54 : 0.24);
+    pos.y *= springUnfurl * winterCollapse;
+
+    if (kind > 2.5) {
+      // Lady Fern: luminous golden-straw & warm parchment Autumn -> russet thatch in Winter
+      float edgeGold = clamp(autPhase * (0.78 + 0.42 * variant), 0.0, 1.0);
+      vec3 ladyGold = mix(vec3(0.76, 0.56, 0.12), vec3(0.56, 0.34, 0.08), variant * 0.65 + pSeed * 0.35);
+      albedo = mix(albedo, ladyGold, edgeGold * 0.92);
+      albedo = mix(albedo, vec3(0.32, 0.20, 0.07), win * 0.88);
+    } else if (kind > 1.5) {
+      // Male Fern: semi-evergreen deep olive-emerald with subtle bronze-amber autumn margin tips!
+      vec3 maleBronze = mix(vec3(0.08, 0.28, 0.04), vec3(0.42, 0.26, 0.06), smoothstep(0.55, 1.0, variant));
+      albedo = mix(albedo, maleBronze, autPhase * 0.62);
+      albedo = mix(albedo, vec3(0.06, 0.18, 0.035), win * 0.55);
+    } else if (isLady > 0.5) {
+      albedo = mix(albedo, vec3(0.46, 0.32, 0.10), autPhase * 0.80);
     }
   }
 
-  // --- 2. GRACEFUL FEATHERED ROSETTE SWAY (Lady Fern flutters airier than stout Male Fern!) ---
+  // --- 2. GRACEFUL FEATHERED WOODLAND BREEZE ---
   if (flex > 0.001) {
-    float waveCoord = pos.x * 1.65 + pos.z * 0.80;
-    float wave = sin(waveCoord - uTime * (1.70 + uWind * 3.1)) * 0.68
-               + sin(waveCoord * 1.95 - uTime * (2.9 + uWind * 4.0) + pos.z * 1.45) * 0.32;
+    float waveCoord = pos.x * 1.60 + pos.z * 0.85;
+    float wave = sin(waveCoord - uTime * (1.65 + uWind * 3.0)) * 0.68
+               + sin(waveCoord * 1.9 - uTime * (2.8 + uWind * 4.0) + pos.z * 1.4) * 0.32;
     float gustEnv = 0.22 + 0.78 * (0.5 + 0.5 * wave);
-    float bend = (0.014 + uWind * 0.15) * flex * gustEnv;
+    float bend = (0.012 + uWind * 0.14) * flex * gustEnv;
     pos.x += bend;
-    pos.z += bend * 0.38;
-    pos.y -= min(pos.y * 0.20, bend * bend * 0.70);
+    pos.z += bend * 0.36;
+    pos.y -= min(pos.y * 0.18, bend * bend * 0.62);
   }
 
-  albedo *= mix(1.0, (isHabitat > 0.5 ? 0.74 : 0.82), uWet * 0.52);
+  albedo *= mix(1.0, (kind < 0.5 ? 0.70 : 0.82), uWet * 0.55);
   vec3 N = normalize(aNormal);
   float snowCoat = uSnow * smoothstep(0.32, 0.76, N.y);
-  albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.84);
+  albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.85);
 
-  // --- 3. LUMINOUS BACKLIT LACY LADY FERN & VELVETY SHADE-GLOW MALE FERN SHADING ---
+  // --- 3. TRANSLUCENT BACKLIT SHADE-FERN LACE & WET ROCK/ROOT MICRO-SHADING ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
+  vec3 H = normalize(L + V);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.54) / 1.54, 0.0, 1.0);
-  float isFrond = (isLady > 0.5 || isMale > 0.5) ? 1.0 : 0.0;
+  float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
+  float isFrond = (kind > 1.5 && kind < 3.5) ? 1.0 : 0.0;
+  float isLadyFrond = (kind > 2.5 && kind < 3.5) ? 1.0 : 0.0;
+  float isWetRock = (kind < 0.5 && variant >= 0.35 && variant < 0.68) ? 1.0 : 0.0;
 
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.1);
   float rimGlow   = pow(1.0 - abs(dot(N, V)), 2.0) * max(L.y + 0.25, 0.0);
-  // Delicate lacy Lady Fern glows even brighter when backlit than leathery Male Fern!
-  float sssWeight = isLady * 1.38 + isMale * 0.88 + isCoil * 0.62;
-  float sss = sssWeight * (backLight * (0.24 + 0.32 * flex) + rimGlow * 0.14) * max(L.y + 0.26, 0.0);
+  float sssBoost  = isLadyFrond * 1.35 + (isFrond - isLadyFrond) * 0.88;
+  float sss = sssBoost * (backLight * (0.24 + 0.30 * flex) + rimGlow * 0.14) * max(L.y + 0.26, 0.0);
+  // Subtle damp specular gleam on wet shaded rocks & rain-kissed Male Fern pinnae
+  float dampSpec = (isWetRock * (0.18 + uWet * 0.28) + (isFrond - isLadyFrond) * (0.08 + uWet * 0.14)) * pow(max(dot(N, H), 0.0), 14.0) * (1.0 - snowCoat);
 
-  vec3 foliHemi = mix(vec3(0.008, 0.022, 0.006), uSkyCol * 0.30 + vec3(0.028, 0.064, 0.015), N.y * 0.5 + 0.5) * 0.34;
-  vec3 rockHemi = mix(vec3(0.035, 0.040, 0.035), uSkyCol * 0.36 + vec3(0.05, 0.06, 0.045), N.y * 0.5 + 0.5) * 0.44;
-  vec3 hemi = mix(foliHemi, rockHemi, isHabitat);
+  vec3 foliHemi = mix(vec3(0.008, 0.022, 0.006), uSkyCol * 0.30 + vec3(0.026, 0.064, 0.016), N.y * 0.5 + 0.5) * 0.36;
+  vec3 rockHemi = mix(vec3(0.032, 0.036, 0.030), uSkyCol * 0.34 + vec3(0.04, 0.05, 0.04), N.y * 0.5 + 0.5) * 0.44;
+  vec3 hemi = mix(foliHemi, rockHemi, kind < 0.5 ? 1.0 : 0.0);
   vec3 direct = uSunCol * (ndl * 0.90 + wrapNdl * 0.15);
-  vec3 sssTint = mix(vec3(0.28, 0.72, 0.08), vec3(0.95, 0.72, 0.08), aut * isLady);
-  vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol;
+  vec3 sssTint = mix(vec3(0.28, 0.72, 0.08), vec3(0.95, 0.68, 0.12), autPhase * isLadyFrond);
+  vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol + vec3(0.76, 0.86, 0.78) * dampSpec * uSunCol;
 
   lit = lit / (lit + vec3(0.84));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -941,7 +990,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.16);
-  float maxPx = (isFrond > 0.5) ? 17.5 : ((isHabitat > 0.5) ? 13.0 : ((isCoil > 0.5) ? 14.0 : 12.0));
+  float maxPx = (isFrond > 0.5) ? 17.5 : ((kind < 0.5) ? 16.0 : ((kind > 3.5) ? 14.0 : 12.0));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -979,22 +1028,22 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind > 1.5 && vKind < 3.5) {
-      // Interlocking 0.42 feathered pinnule discs (zero macro polka-dot beads!)
+      // Interlocking feathered pinnule discs (zero macro polka-dot beads!)
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.42) discard;
       outColor = vec4(mix(vColor * 0.84, min(vColor * 1.12 + vec3(0.010), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     } else if (vKind < 0.5) {
-      // Solid damp mossy rock bases & gnarled root buttresses
+      // Solid tactile mossy roots & wet woodland boulders
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.44) discard;
       outColor = vec4(mix(vColor * 0.76, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind < 1.5) {
-      // Continuous unbroken scaly Male Fern & smooth Lady Fern rachises
+      // Continuous unbroken arching stipes & rachises
       vec2 c = gl_PointCoord - 0.5;
       if (abs(c.x) > 0.16 && ink < 0.34) discard;
       outColor = vec4(mix(vColor * 0.78, min(vColor * 1.16 + vec3(0.014), vec3(1.0)), smoothstep(0.30, 0.74, ink)), 1.0);
     } else {
-      // Coiled Spring fiddleheads
+      // Coiled Spring crown fiddleheads
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.42) discard;
       outColor = vec4(mix(vColor * 0.80, min(vColor * 1.14 + vec3(0.014), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
@@ -1187,7 +1236,7 @@ function compileProgram(gl: WebGL2RenderingContext, vsSrc: string, fsSrc: string
 export class LadyMaleFernLab {
   private canvas: HTMLCanvasElement;
   private gl: WebGL2RenderingContext;
-  private onUpdate?: (s: LadyMaleLabState) => void;
+  private onUpdate?: (s: LadyMaleFernLabState) => void;
 
   private skyProg: WebGLProgram;
   private groundProg: WebGLProgram;
@@ -1204,12 +1253,12 @@ export class LadyMaleFernLab {
   private partVbo: WebGLBuffer;
   private partCount = 650;
 
-  private cloud: GeneratedLadyMaleCloud;
+  private cloud: GeneratedLadyMaleFernCloud;
 
-  private orbitYaw = 0.42;
+  private orbitYaw = 0.56;
   private orbitPitch = 0.34;
-  private orbitDist = 2.9;
-  private orbitTarget: [number, number, number] = [0, 0.42, 0];
+  private orbitDist = 3.1;
+  private orbitTarget: [number, number, number] = [0, 0.46, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1220,10 +1269,10 @@ export class LadyMaleFernLab {
   private fpsAccum = 0;
   private fpsFrames = 0;
 
-  public state: LadyMaleLabState = {
+  public state: LadyMaleFernLabState = {
     seed: 20261219,
-    view: 'mixed',
-    seasonPhase: 0.42, // Lush Woodland Summer (switch to 0.20 for Spring Fiddleheads or 0.74 for Gold & Emerald Autumn!)
+    view: 'root',
+    seasonPhase: 0.42, // Shaded Woodland Emerald Summer (switch to 0.16 for Spring Croziers or 0.74 for Golden Lady + Evergreen Male!)
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1231,15 +1280,15 @@ export class LadyMaleFernLab {
     asciiMode: 'pixel',
     foliageOnly: false,
     pointCount: 0,
-    rosetteCount: 0,
+    frondCount: 0,
     fps: 60,
   };
 
-  constructor(canvas: HTMLCanvasElement, onUpdate?: (s: LadyMaleLabState) => void) {
+  constructor(canvas: HTMLCanvasElement, onUpdate?: (s: LadyMaleFernLabState) => void) {
     this.canvas = canvas;
     this.onUpdate = onUpdate;
     const gl = canvas.getContext('webgl2', { antialias: true, alpha: false, depth: true });
-    if (!gl) throw new Error('WebGL2 required for Lady Fern & Male Fern Lab');
+    if (!gl) throw new Error('WebGL2 required for Lady & Male Fern Lab');
     this.gl = gl;
 
     this.skyProg = compileProgram(gl, SKY_VS, SKY_FS);
@@ -1261,7 +1310,7 @@ export class LadyMaleFernLab {
 
     this.initGroundMesh();
     this.initParticles();
-    this.cloud = generateLadyMaleFerns(this.state.seed, this.state.view);
+    this.cloud = generateLadyMaleFern(this.state.seed, this.state.view);
     this.uploadCloud();
     this.setCamPreset('hero');
     this.bindControls();
@@ -1284,7 +1333,7 @@ export class LadyMaleFernLab {
 
   private initParticles(): void {
     const gl = this.gl;
-    const rng = createRng(99941);
+    const rng = createRng(99961);
     const data = new Float32Array(this.partCount * 4);
     for (let i = 0; i < this.partCount; i++) {
       const ang = rng() * Math.PI * 2;
@@ -1322,14 +1371,14 @@ export class LadyMaleFernLab {
     gl.bindVertexArray(null);
 
     this.state.pointCount = this.cloud.pointCount;
-    this.state.rosetteCount = this.cloud.rosetteCount;
+    this.state.frondCount = this.cloud.frondCount;
     this.onUpdate?.(this.state);
   }
 
-  public regenerate(newSeed?: number, newView?: LadyMaleView): void {
+  public regenerate(newSeed?: number, newView?: LadyMaleFernView): void {
     if (typeof newSeed === 'number') this.state.seed = newSeed;
     if (newView) this.state.view = newView;
-    this.cloud = generateLadyMaleFerns(this.state.seed, this.state.view);
+    this.cloud = generateLadyMaleFern(this.state.seed, this.state.view);
     this.uploadCloud();
     this.setCamPreset(this.state.camPreset);
   }
@@ -1338,7 +1387,7 @@ export class LadyMaleFernLab {
     this.regenerate(Math.floor(Math.random() * 900000 + 100000), this.state.view);
   }
 
-  public setView(view: LadyMaleView): void {
+  public setView(view: LadyMaleFernView): void {
     this.regenerate(this.state.seed, view);
   }
 
@@ -1353,17 +1402,17 @@ export class LadyMaleFernLab {
     this.onUpdate?.(this.state);
   }
 
-  public setWeather(w: LadyMaleWeather): void {
+  public setWeather(w: LadyMaleFernWeather): void {
     this.state.weather = w;
     this.onUpdate?.(this.state);
   }
 
-  public setTimePreset(t: LadyMaleTimePreset): void {
+  public setTimePreset(t: LadyMaleFernTimePreset): void {
     this.state.timePreset = t;
     this.onUpdate?.(this.state);
   }
 
-  public setAsciiMode(mode: LadyMaleAsciiMode): void {
+  public setAsciiMode(mode: LadyMaleFernAsciiMode): void {
     this.state.asciiMode = mode;
     this.onUpdate?.(this.state);
   }
@@ -1373,31 +1422,30 @@ export class LadyMaleFernLab {
     this.onUpdate?.(this.state);
   }
 
-  public setCamPreset(preset: LadyMaleCamPreset): void {
+  public setCamPreset(preset: LadyMaleFernCamPreset): void {
     this.state.camPreset = preset;
     const cx = this.cloud.centerX, cy = this.cloud.centerY, cz = this.cloud.centerZ;
     const r = this.cloud.radius;
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
-      this.orbitYaw = 0.42;
+      this.orbitYaw = 0.56;
       this.orbitPitch = 0.34;
-      this.orbitDist = r * 1.72;
+      this.orbitDist = r * 1.66;
     } else if (preset === 'macro') {
       this.orbitTarget = [...this.cloud.macroTarget];
-      this.orbitYaw = 0.30;
+      this.orbitYaw = 0.42;
       this.orbitPitch = 0.36;
       this.orbitDist = 0.92;
-    } else if (preset === 'crown') {
-      // Dramatic steep angle peering into the shuttlecock rosette heart & fiddleheads!
-      this.orbitTarget = [cx, cy * 0.65, cz];
-      this.orbitYaw = 0.65;
-      this.orbitPitch = 0.72;
-      this.orbitDist = r * 1.05;
+    } else if (preset === 'low') {
+      this.orbitTarget = [cx, cy * 0.78, cz];
+      this.orbitYaw = 0.96;
+      this.orbitPitch = 0.14;
+      this.orbitDist = r * 1.30;
     } else {
       this.orbitTarget = [cx, cy, cz];
-      this.orbitYaw = 0.22;
+      this.orbitYaw = 0.28;
       this.orbitPitch = 1.38;
-      this.orbitDist = r * 1.84;
+      this.orbitDist = r * 1.78;
     }
     this.onUpdate?.(this.state);
   }
@@ -1484,10 +1532,10 @@ export class LadyMaleFernLab {
   private getLighting() {
     const storm = this.state.weather === 'storm' ? 0.85 : this.state.weather === 'rain' ? 0.55 : this.state.weather === 'snow' ? 0.45 : 0.0;
     let sunDir: [number, number, number] = [0.56, 0.58, -0.58];
-    let sunCol: [number, number, number] = [1.60, 1.54, 1.36];
-    let skyCol: [number, number, number] = [0.44, 0.70, 1.08];
-    let zenithCol: [number, number, number] = [0.15, 0.44, 0.90];
-    let horizonCol: [number, number, number] = [0.66, 0.82, 0.96];
+    let sunCol: [number, number, number] = [1.58, 1.52, 1.34];
+    let skyCol: [number, number, number] = [0.42, 0.68, 1.04];
+    let zenithCol: [number, number, number] = [0.14, 0.42, 0.88];
+    let horizonCol: [number, number, number] = [0.64, 0.80, 0.94];
 
     if (this.state.timePreset === 'dawn') {
       sunDir = [0.85, 0.24, -0.46];
@@ -1545,9 +1593,9 @@ export class LadyMaleFernLab {
     const light = this.getLighting();
     const wind =
       this.state.weather === 'clear' ? 0.14 :
-      this.state.weather === 'breeze' ? 0.42 :
+      this.state.weather === 'breeze' ? 0.44 :
       this.state.weather === 'rain' ? 0.56 :
-      this.state.weather === 'snow' ? 0.30 : 0.96;
+      this.state.weather === 'snow' ? 0.32 : 0.98;
     const wet = this.state.weather === 'rain' ? 0.95 : this.state.weather === 'storm' ? 0.72 : 0.0;
     const snow = this.state.weather === 'snow' ? 0.92 : 0.0;
     const storm = this.state.weather === 'storm' ? 0.88 : this.state.weather === 'rain' ? 0.58 : this.state.weather === 'snow' ? 0.42 : 0.0;
@@ -1592,7 +1640,7 @@ export class LadyMaleFernLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. Damp Shaded Humus Ground Disc
+    // 2. Damp Woodland Humus Ground Disc
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.groundProg);

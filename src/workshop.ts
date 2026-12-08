@@ -1,10 +1,10 @@
 import {
   LadyMaleFernLab,
-  type LadyMaleAsciiMode,
-  type LadyMaleCamPreset,
-  type LadyMaleTimePreset,
-  type LadyMaleView,
-  type LadyMaleWeather,
+  type LadyMaleFernAsciiMode,
+  type LadyMaleFernCamPreset,
+  type LadyMaleFernTimePreset,
+  type LadyMaleFernView,
+  type LadyMaleFernWeather,
 } from './ladyMaleFernLab';
 import './workshop.css';
 
@@ -23,15 +23,15 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.28) return 'SPRING FIDDLEHEADS';
-  if (phase < 0.58) return 'WOODLAND SUMMER';
-  if (phase < 0.84) return 'GOLD & EMERALD AUTUMN';
+  if (phase < 0.28) return 'SPRING CROZIERS';
+  if (phase < 0.58) return 'SHADED EMERALD';
+  if (phase < 0.84) return 'GOLDEN AUTUMN';
   return 'WINTER EVERGREEN';
 }
 
 const lab = new LadyMaleFernLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `LADY & MALE FERN · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `WOODLAND FERNS · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -39,7 +39,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as LadyMaleView) || 'mixed';
+    const v = (btn.dataset.view as LadyMaleFernView) || 'root';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -47,7 +47,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as LadyMaleAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as LadyMaleFernAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -70,7 +70,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as LadyMaleWeather) || 'breeze';
+    const w = (btn.dataset.weather as LadyMaleFernWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -78,7 +78,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as LadyMaleTimePreset) || 'noon';
+    const t = (btn.dataset.time as LadyMaleFernTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -86,7 +86,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as LadyMaleCamPreset) || 'hero';
+    const c = (btn.dataset.cam as LadyMaleFernCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

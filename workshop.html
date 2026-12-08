@@ -4,22 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — 5. Ferns: Lady Fern &amp; Male Fern Pure 3D ASCII Lab</title>
+  <title>PIXELASCIILL Workshop — 5. Ferns: Lady Fern &amp; Male Fern (Athyrium &amp; Dryopteris) Pure 3D ASCII Lab</title>
 </head>
 <body>
   <canvas id="skyCanvas" aria-label="Lady Fern and Male Fern Pure 3D ASCII Botanical Lab"></canvas>
 
   <nav id="chipBar" aria-label="Lady Fern and Male Fern Controls">
-    <span id="statusChip" class="chip chip-status">LADY &amp; MALE FERN · MIXED · WOODLAND SUMMER · 60 FPS</span>
+    <span id="statusChip" class="chip chip-status">WOODLAND FERNS · ROOT HOLLOW · SHADED EMERALD · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="dnaBtn" class="chip" type="button">New DNA</button>
-    <button class="chip active" data-view="mixed" type="button">Woodland Rosettes</button>
+    <button class="chip active" data-view="root" type="button">Root Hollow</button>
+    <button class="chip" data-view="male" type="button">Male Fern Crown</button>
     <button class="chip" data-view="lady" type="button">Lady Fern Fountain</button>
-    <button class="chip" data-view="male" type="button">Male Fern Shuttlecock</button>
-    <button class="chip" data-view="hollow" type="button">Root &amp; Rock Hollow</button>
-    <button class="chip" data-view="all" type="button">All 4 Ferns</button>
+    <button class="chip" data-view="rock" type="button">Damp Rock &amp; Rill</button>
+    <button class="chip" data-view="all" type="button">All 4 Rosettes</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -30,9 +30,9 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="cycleBtn" class="chip" type="button">Auto Cycle</button>
-    <button class="chip" data-season="0.20" type="button">Spring Fiddleheads</button>
-    <button class="chip active" data-season="0.42" type="button">Woodland Summer</button>
-    <button class="chip" data-season="0.74" type="button">Gold &amp; Emerald Autumn</button>
+    <button class="chip" data-season="0.16" type="button">Spring Croziers</button>
+    <button class="chip active" data-season="0.42" type="button">Shaded Emerald</button>
+    <button class="chip" data-season="0.74" type="button">Golden Autumn</button>
     <button class="chip" data-season="0.92" type="button">Winter Evergreen</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
@@ -54,9 +54,9 @@
 
     <button class="chip active" data-cam="hero" type="button">Hero</button>
     <button class="chip" data-cam="macro" type="button">Frond &amp; Crown Macro</button>
-    <button class="chip" data-cam="crown" type="button">Rosette Throat</button>
-    <button class="chip" data-cam="top" type="button">Top Down</button>
-    <button id="bareBtn" class="chip" type="button">Stipes &amp; Roots</button>
+    <button class="chip" data-cam="low" type="button">Root Eye</button>
+    <button class="chip" data-cam="top" type="button">Rosette Top</button>
+    <button id="bareBtn" class="chip" type="button">Roots &amp; Stipes</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

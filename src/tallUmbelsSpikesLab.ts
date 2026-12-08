@@ -1,33 +1,30 @@
-// PIXELASCIILL Asset Workshop — 4. Wildflowers, Forbs & Broadleaf Meadow Herbs — 2. Tall Delicate Umbels & Spikes
+// PIXELASCIILL Asset Workshop — 4. Wildflowers, Forbs & Broadleaf Meadow Herbs — 2. Tall Delicate Umbels & Spikes (v2 Ultra-Hyper-Realistic)
 // Cow Parsley / Queen Anne's Lace (Anthriscus sylvestris / Daucus carota), Foxglove (Digitalis purpurea),
 // Meadow Cranesbill (Geranium pratense), Wild Lupine (Lupinus perennis) & English Bluebell (Hyacinthoides non-scripta)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Wildflower Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on boulders/leaves/stems/spokes/bells/cups/spires:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), unbroken 18-to-26 segment stems & arching strap leaves, unified seasonal
-//     height growth (ZERO floating detached blooms!), and explicitly sculpted species-accurate architectures!
-//   - Five Iconic Tall Woodland-Margin & Footpath-Edge Wildflower Species (matching photos 9337-9346.jpg):
-//       * Cow Parsley / Queen Anne's Lace (Anthriscus sylvestris): Tall branching hollow green stems
-//         (0.62–1.20 m) with feathery fern-like foliage opening into airy radiating spoke-like compound
-//         umbels topped with tiny lacy white umbelet cushions (9337, 9338.jpg).
-//       * Foxglove (Digitalis purpurea): Velvety basal leaf rosettes sending up stately 0.85–1.55 m
-//         upright spires lined one-sidedly with drooping tubular magenta-purple (and rare ivory-white)
-//         bells featuring speckled crimson/white-ringed throats & tight tapering apical buds (9339, 9340.jpg).
-//       * Meadow Cranesbill (Geranium pratense): Deeply palmate-lobed emerald leaf mounds (0.42–0.74 m)
-//         with forked stems bearing translucent veined violet-blue 5-petal saucer cups, pale eyes,
-//         dark-tipped stamens & nodding green-bronze calyx buds (9341, 9342.jpg).
-//       * Wild Lupine (Lupinus perennis): Radial palmate leaf fans sending up dense conical tapering
-//         upright spires (0.50–0.92 m) of layered periwinkle-blue, lavender-violet & creamy-white
-//         pea-like florets (9343, 9344.jpg).
-//       * English Bluebells (Hyacinthoides non-scripta): Glossy arching strap leaves (0.24–0.44 m)
-//         with graceful shepherd's-crook nodding stems hanging one-sidedly with deep indigo-violet
-//         tubular curled-back bells (9345, 9346.jpg).
-//   - 4 Distinct Ecological Margin & Drift Forms (+ Cleanly Spaced All 4 Spires Showcase):
-//       1. Woodland Verge (Default): Rich footpath-margin tapestry weaving Cow Parsley, Foxglove,
-//          Meadow Cranesbill & Wild Lupine/Bluebells over dappled woodland turf & mossy rocks.
-//       2. Cow Parsley & Cranesbill: Lacy white umbrella sprays on radiating spokes + violet-blue Cranesbill cups.
-//       3. Foxglove Spires: Stately purple-pink (and rare white) tubular bell spires beside mossy woodland rocks.
-//       4. Lupine & Bluebells: Sweeping periwinkle-violet conical Lupine spires & nodding indigo Bluebell carpets.
+//     ('@#WM%&H|*+~:INv^'), unbroken 15-to-28 segment stems & arching strap leaves, unified seasonal
+//     height growth (ZERO floating detached blooms!), and richly saturated jewel-toned woodland blooms!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9337-9346.jpg):
+//       1. Grounded Cow Parsley Chandeliers (fixing floating white clouds at 00:04 & 00:54-00:58!):
+//          upgraded to sturdy 22-segment main stems, 14-segment branching peduncles, visible 6-segment
+//          radiating green umbrella spokes & lush feathery fern fronds so every lacy white umbel plate
+//          sits visibly on its green architectural spokes, mellowing to rich sepia-bronze in Autumn (9337, 9338.jpg!).
+//       2. Sculpted Deep Magenta-Purple Foxglove Bells in Organic Multi-Stem Woodland Clumps (fixing
+//          pale pink pipe-cleaner pin-cushion at 00:02 & 00:16-00:18!): deepened corolla to rich Digitalis
+//          magenta-purple with crisp white-ringed crimson-speckled lower throats & green calyx caps on
+//          4-ring hollow drooping bells, grouped into natural multi-spire clusters (tall 1.05-1.58 m hero
+//          + shorter side spires) rising from lush velvety basal rosettes & leafy lower stalks (9339, 9340.jpg!).
+//       3. Crisp Saturated Violet-Blue 5-Petal Meadow Cranesbill Cups (fixing flat pale lavender hexagons
+//          at 00:04 & 00:10!): deepened to royal periwinkle-violet with crisp V-notched 5-petal separation,
+//          bright white star eyes & dark indigo anthers over 5-lobed palmate mounds (9341, 9342.jpg!).
+//       4. Rich Sapphire-Periwinkle Wild Lupine & Deep Indigo English Bluebell Carpets (fixing washed-out
+//          grey-blue at 00:20 & 00:24!): lowered bloom ambient wash, deepened Lupine to sapphire/royal-violet
+//          conical spires with subtle cream accents, and enriched Bluebells into glowing indigo-cobalt
+//          shepherd's-crook bells above unbroken 15-segment glossy strap leaves (9343-9346.jpg!).
+//       5. Continuous 15-Segment Foreground Understory Grass & Smooth Velvety Moss Boulders (fixing
+//          foreground grass dashes & dark rock blockiness at 00:04 & 00:56!).
 
 export type TallUmbelView = 'all' | 'verge' | 'parsley' | 'foxglove' | 'lupine';
 export type TallUmbelWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -50,20 +47,6 @@ export interface TallUmbelLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind:
-//                          0 = mossy woodland margin rocks (variant >= 0.72) & broad velvety basal rosettes / palmate leaves (< 0.72)
-//                          1 = unbroken 13-seg grass/bluebell strap leaves, 18-26 seg flower stems, fern foliage & umbel spokes
-//                          2 = Cow Parsley / Queen Anne's Lace lacy white compound umbelet micro-florets
-//                          3 = Foxglove drooping magenta-purple / ivory-white tubular bells & speckled throats
-//                          4 = Meadow Cranesbill luminous veined violet-blue 5-petal cups, pale eyes & dark stamens
-//                          5 = Wild Lupine conical tapering periwinkle-violet & cream-tipped pea-floret spires
-//                          6 = English Bluebell shepherd's-crook nodding deep indigo-violet curled tubular bells
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const TALL_UMBELS_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -137,8 +120,8 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
   const buf: number[] = [];
   let spikeCount = 0;
 
-  // Plush crisp detail solo (~130k-155k pts), buttery mobile 60 FPS in All 4 Spires (~155k pts)
-  const dens = view === 'all' ? 0.27 : 1.0;
+  // Plush crisp detail solo (~135k-165k pts), buttery mobile 60 FPS in All 4 Spires (~155k pts)
+  const dens = view === 'all' ? 0.26 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -150,15 +133,15 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
     buf.push(x, y, z, nx, ny, nz, r, g, b, kind, glyphId, size, flex, phenoSeed, variant);
   };
 
-  // Multi-lobed organic woodland-margin drift mask (ZERO circular doormat edges!)
+  // Multi-lobed organic woodland-margin drift mask with long feathered perimeter
   const patchEdgeFactor = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const dx = wx - cx, dz = wz - cz;
     const dist = Math.hypot(dx, dz);
     const ang = Math.atan2(dz, dx);
-    const harmonic = 0.20 * Math.sin(ang * 2.0 + cx * 0.7) + 0.15 * Math.cos(ang * 3.0 - cz * 0.8);
-    const nEdge = (fbm3(wx * 0.90 + 3.1, 0.2, wz * 0.90 - 2.7) - 0.5) * 0.48 + harmonic;
+    const harmonic = 0.22 * Math.sin(ang * 2.0 + cx * 0.7) + 0.16 * Math.cos(ang * 3.0 - cz * 0.8);
+    const nEdge = (fbm3(wx * 0.88 + 3.1, 0.2, wz * 0.88 - 2.7) - 0.5) * 0.50 + harmonic;
     const normD = dist / Math.max(0.45, rad * (1.0 + nEdge));
-    return clamp(1.0 - Math.max(0, (normD - 0.34) / 0.70), 0, 1);
+    return clamp(1.0 - Math.max(0, (normD - 0.30) / 0.74), 0, 1);
   };
 
   const microY = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
@@ -177,32 +160,32 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
   };
 
   // ===========================================================================
-  // 1. MOSSY WOODLAND MARGIN BOULDERS & LUSH EMERALD UNDERSTORY GRASS
+  // 1. SMOOTH VELVETY MOSS BOULDERS & CONTINUOUS 15-SEG UNDERSTORY GRASS
   // ===========================================================================
   const emitMossyMarginBoulder = (
     cx: number, cy: number, cz: number,
     rx: number, ry: number, rz: number, yaw: number, budget: number
   ) => {
     const nPts = Math.round(budget * dens);
-    const cyaw = Math.cos(yaw), syaw = stdSin(yaw);
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
     const golden = 2.39996323;
     for (let i = 0; i < nPts; i++) {
       const u = (i + rng()) / nPts;
-      const phi = Math.acos(clamp(1.0 - u * 1.16, -0.20, 1.0));
-      const theta = i * golden + (rng() - 0.5) * 0.34;
+      const phi = Math.acos(clamp(1.0 - u * 1.20, -0.24, 1.0));
+      const theta = i * golden + (rng() - 0.5) * 0.32;
       const sx = Math.sin(phi) * Math.cos(theta);
       const sy = Math.cos(phi);
       const sz = Math.sin(phi) * Math.sin(theta);
 
       const n1 = fbm3(cx + sx * 2.2, cy + sy * 2.6, cz + sz * 2.2);
       const n2 = fbm3(cx + sx * 5.2 + 4.1, cy + sy * 5.6, cz + sz * 5.2 - 2.3);
-      const syFlat = sy > 0 ? Math.pow(sy, 0.74) : sy * 0.35;
-      const facet = 0.85 + 0.25 * n1 + 0.08 * (n2 - 0.5);
+      const syFlat = sy > 0 ? Math.pow(sy, 0.72) : sy * 0.34;
+      const facet = 0.86 + 0.24 * n1 + 0.07 * (n2 - 0.5);
       const lx = sx * rx * facet, ly = syFlat * ry * facet, lz = sz * rz * facet;
       const wx = cx + lx * cyaw - lz * syaw;
       const wy = cy + ly;
       const wz = cz + lx * syaw + lz * cyaw;
-      if (wy < -0.02) continue;
+      if (wy < -0.025) continue;
 
       const [nx, ny, nz] = normalize3(
         (sx / Math.max(0.14, rx)) * cyaw - (sz / Math.max(0.14, rz)) * syaw,
@@ -210,17 +193,20 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
         (sx / Math.max(0.14, rx)) * syaw + (sz / Math.max(0.14, rz)) * cyaw
       );
 
-      const moss = ny > 0.44 && n1 > 0.46;
+      const moss = ny > 0.40 && n1 > 0.42;
       const grain = 0.88 + rng() * 0.20;
       let r: number, g: number, b: number;
       if (moss) {
-        r = 0.045 * grain; g = 0.165 * grain; b = 0.028 * grain;
+        // Plush velvety woodland emerald-olive moss cushion on top of boulder
+        r = mix(0.048, 0.115, n2) * grain;
+        g = mix(0.185, 0.310, n2) * grain;
+        b = mix(0.028, 0.052, n2) * grain;
       } else {
-        const stone = mix(0.11, 0.28, n2 * 0.62 + n1 * 0.38);
-        r = stone * 0.96 * grain; g = stone * 0.98 * grain; b = stone * 0.96 * grain;
+        // Warm weathered lichen-grey woodland granite (bright enough to read naturally!)
+        const stone = mix(0.16, 0.36, n2 * 0.62 + n1 * 0.38);
+        r = stone * 0.96 * grain; g = stone * 0.99 * grain; b = stone * 0.95 * grain;
       }
-      // kind=0, variant >= 0.72 marks solid mossy woodland rock
-      pushPt(wx, wy, wz, nx, ny, nz, r, g, b, 0, moss ? 3 : 2, rRange(0.018, 0.025), 0.0, rng(), 0.82);
+      pushPt(wx, wy, wz, nx, ny, nz, r, g, b, 0, moss ? 3 : 2, rRange(0.015, 0.022), 0.0, rng(), 0.82);
     }
   };
 
@@ -229,11 +215,11 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
     const golden = 2.39996323;
     for (let i = 0; i < nBlades; i++) {
       const rf = Math.sqrt((i + rng()) / nBlades);
-      const a = i * golden + (rng() - 0.5) * 0.62;
-      const wx = cx + Math.cos(a) * rad * rf * 1.18;
-      const wz = cz + Math.sin(a) * rad * rf * 1.18;
+      const a = i * golden + (rng() - 0.5) * 0.64;
+      const wx = cx + Math.cos(a) * rad * rf * 1.22;
+      const wz = cz + Math.sin(a) * rad * rf * 1.22;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.03 || rng() > ef * 1.28) continue;
+      if (ef <= 0.02 || rng() > ef * 1.30) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const swell = fbm3(wx * 1.25, 0.3, wz * 1.25);
       const az = rng() * Math.PI * 2;
@@ -241,11 +227,11 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
       const dirZ = Math.sin(az) * 0.68 + 0.10;
       const dl = Math.hypot(dirX, dirZ) || 1;
       const lx = dirX / dl, lz = dirZ / dl;
-      const bH = rRange(0.16, 0.38) * mix(0.35, 1.08, Math.pow(ef, 0.74)) * mix(0.84, 1.16, swell);
-      const arch = bH * (strapStyle ? rRange(0.75, 1.35) : rRange(0.52, 1.12));
+      const bH = rRange(0.16, 0.40) * mix(0.32, 1.08, Math.pow(ef, 0.72)) * mix(0.84, 1.16, swell);
+      const arch = bH * (strapStyle ? rRange(0.75, 1.38) : rRange(0.55, 1.15));
       const hue = rng();
       const pSeed = rng();
-      const segs = 12;
+      const segs = 15; // Continuous unbroken ribbons even in foreground macro!
 
       for (let k = 0; k < segs; k++) {
         const t = (k + 0.10) / segs;
@@ -253,36 +239,36 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
         const py = gy + 0.002 + Math.sin(t * Math.PI * 0.62) * bH;
         const pz = wz + lz * (Math.pow(t, 1.48) * arch);
         const [nx, ny, nz] = normalize3(lx * (0.20 + 0.30 * t), mix(0.76, 0.98, t), lz * (0.20 + 0.30 * t));
-        const sh = clamp(mix(0.22, 1.16, Math.pow(t, 0.74)) * mix(0.76, 1.08, swell), 0.12, 1.22);
+        const sh = clamp(mix(0.24, 1.16, Math.pow(t, 0.72)) * mix(0.76, 1.08, swell), 0.12, 1.22);
         pushPt(px, py, pz, nx, ny, nz,
-          mix(0.016, strapStyle ? 0.135 : 0.175, t) * (0.86 + hue * 0.24) * sh,
-          mix(0.072, strapStyle ? 0.395 : 0.445, t) * (0.88 + hue * 0.22) * sh,
-          mix(0.012, strapStyle ? 0.068 : 0.044, t) * (0.86 + hue * 0.24) * sh,
+          mix(0.016, strapStyle ? 0.125 : 0.175, t) * (0.86 + hue * 0.24) * sh,
+          mix(0.074, strapStyle ? 0.405 : 0.450, t) * (0.88 + hue * 0.22) * sh,
+          mix(0.012, strapStyle ? 0.064 : 0.044, t) * (0.86 + hue * 0.24) * sh,
           1, (k === segs - 1 ? 15 : (k <= 2 ? 7 : 12)),
-          mix(strapStyle ? 0.0165 : 0.0135, 0.0065, t), Math.pow(t, 1.38) * 0.68, pSeed, hue);
+          mix(strapStyle ? 0.0175 : 0.0145, 0.0068, t), Math.pow(t, 1.38) * 0.68, pSeed, hue);
       }
     }
   };
 
   // ===========================================================================
-  // 2. FIVE SCULPTED ULTRA-HYPER-REALISTIC TALL UMBEL & SPIKE SPECIES!
+  // 2. FIVE SCULPTED ULTRA-HYPER-REALISTIC TALL UMBEL & SPIKE SPECIES (v2!)
   // ===========================================================================
 
-  // 2A. COW PARSLEY / QUEEN ANNE'S LACE (Anthriscus sylvestris / Daucus carota — 9337, 9338.jpg!)
-  //     Tall hollow branching green stems (0.62–1.20 m) with lacy fern-like lower leaves, splitting into
-  //     2–3 airy radiating compound umbrella sprays with visible spoke-like rays & delicate white umbelets!
+  // 2A. COW PARSLEY / QUEEN ANNE'S LACE (Anthriscus sylvestris — 9337, 9338.jpg!)
+  //     Sturdy 22-segment hollow grooved emerald stems (0.62–1.18 m), lush feathery fern foliage,
+  //     14-segment branching peduncles & visible 6-segment radiating green umbrella spokes holding lacy white umbelets!
   const emitCowParsley = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     spikeCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
-    const totalH = rRange(0.62, 1.16) * hScale;
+    const totalH = rRange(0.60, 1.16) * hScale;
     const leanX = Math.cos(az) * rRange(0.05, 0.18) + 0.05;
     const leanZ = Math.sin(az) * rRange(0.05, 0.18) + 0.02;
-    const forkFrac = 0.60;
-    const segs = 16;
+    const forkFrac = 0.56;
+    const segs = 22;
 
-    // 1. Hollow grooved emerald lower stem + lacy fern-like basal/lower leaves (9337, 9338.jpg!)
+    // 1. Sturdy continuous 22-segment hollow emerald lower stem + lush lacy fern-like fronds (9337, 9338.jpg!)
     let fx = wx, fy = gy, fz = wz;
     for (let k = 0; k < segs; k++) {
       const t = (k + 0.10) / segs;
@@ -290,51 +276,51 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
       const px = wx + leanX * Math.pow(frac, 1.40);
       const py = gy + 0.002 + frac * totalH;
       const pz = wz + leanZ * Math.pow(frac, 1.40);
-      const sh = mix(0.28, 1.08, t) * sunMix;
+      const sh = mix(0.32, 1.12, t) * sunMix;
       pushPt(px, py, pz, 0.18, 0.96, 0.18,
-        mix(0.03, 0.11, t) * sh, mix(0.13, 0.37, t) * sh, mix(0.02, 0.055, t) * sh,
-        1, 7, mix(0.015, 0.010, t), Math.pow(frac, 1.38) * 0.78, pSeed, hue);
+        mix(0.032, 0.125, t) * sh, mix(0.15, 0.42, t) * sh, mix(0.022, 0.065, t) * sh,
+        1, 7, mix(0.017, 0.0115, t), Math.pow(frac, 1.38) * 0.78, pSeed, hue);
       fx = px; fy = py; fz = pz;
 
-      // Airy feathery fern-like Cow Parsley foliage radiating from lower stem nodes
-      if (k === 3 || k === 7 || k === 11) {
-        const nFronds = (k === 3) ? 3 : 2;
+      // Lush feathery fern-like Cow Parsley foliage filling the mid-height so umbels never float!
+      if (k === 5 || k === 10 || k === 15 || k === 19) {
+        const nFronds = (k <= 10) ? 3 : 2;
         for (let fr = 0; fr < nFronds; fr++) {
-          const fa = az + k * 1.9 + fr * 2.1 + rRange(-0.3, 0.3);
+          const fa = az + k * 1.85 + fr * 2.1 + rRange(-0.3, 0.3);
           const fdx = Math.cos(fa), fdz = Math.sin(fa);
-          const fLen = mix(0.18, 0.09, k / 12) * hScale;
-          for (let m = 1; m <= 5; m++) {
-            const mt = m / 5;
-            pushPt(px + fdx * (mt * fLen), py + Math.sin(mt * Math.PI * 0.72) * 0.038 - mt * mt * 0.018,
+          const fLen = mix(0.22, 0.10, k / 20) * hScale;
+          for (let m = 1; m <= 8; m++) {
+            const mt = m / 8;
+            pushPt(px + fdx * (mt * fLen), py + Math.sin(mt * Math.PI * 0.72) * 0.044 - mt * mt * 0.020,
               pz + fdz * (mt * fLen), fdx * 0.28, 0.92, fdz * 0.28,
-              0.048 * sh, 0.28 * sh, 0.038 * sh,
-              0, 8, mix(0.016, 0.010, mt), Math.pow(frac, 1.38) * 0.75, pSeed, 0.35);
+              0.052 * sh, 0.32 * sh, 0.042 * sh,
+              0, 8, mix(0.017, 0.010, mt), Math.pow(frac, 1.38) * 0.75, pSeed, 0.35);
           }
         }
       }
     }
 
-    // 2. 2-to-3 Branching Upper Peduncles -> Iconic Radiating Spoke-Like Compound Umbrellas (exact 9338.jpg!)
-    const nUmbels = rng() < 0.62 ? 3 : 2;
+    // 2. 2-to-3 Visible Branching Upper Peduncles -> Iconic Radiating Green Spoke Chandeliers (exact 9338.jpg!)
+    const nUmbels = rng() < 0.65 ? 3 : 2;
     for (let u = 0; u < nUmbels; u++) {
-      const ua = az + u * 2.25 + rRange(-0.35, 0.35);
-      const uReach = (u === 0) ? rRange(0.02, 0.08) : rRange(0.11, 0.22) * hScale;
-      const uH = totalH * (u === 0 ? 1.0 : rRange(0.78, 0.94));
+      const ua = az + u * 2.20 + rRange(-0.35, 0.35);
+      const uReach = (u === 0) ? rRange(0.02, 0.09) : rRange(0.12, 0.24) * hScale;
+      const uH = totalH * (u === 0 ? 1.0 : rRange(0.76, 0.94));
       const ux = fx + Math.cos(ua) * uReach;
       const uy = gy + 0.002 + uH;
       const uz = fz + Math.sin(ua) * uReach;
       const uFlex = clamp((uH / 1.20) * 0.88, 0.45, 0.92);
 
-      // Branching green upper stalk (10 unbroken segments)
-      for (let k = 1; k <= 10; k++) {
-        const t = k / 10;
-        const sh = mix(0.72, 1.12, t) * sunMix;
+      // Continuous visible 14-segment branching green peduncle (ZERO floating white clouds!)
+      for (let k = 1; k <= 14; k++) {
+        const t = k / 14;
+        const sh = mix(0.78, 1.14, t) * sunMix;
         pushPt(mix(fx, ux, t), mix(fy, uy, t), mix(fz, uz, t),
-          0.18, 0.96, 0.18, 0.065 * sh, 0.33 * sh, 0.045 * sh,
-          1, 7, mix(0.0095, 0.0072, t), mix(0.42, uFlex, t), pSeed, hue);
+          0.18, 0.96, 0.18, 0.075 * sh, 0.38 * sh, 0.055 * sh,
+          1, 7, mix(0.0115, 0.0085, t), mix(0.42, uFlex, t), pSeed, hue);
       }
 
-      // Signature Cow Parsley Radiating Green Umbrella Spokes (8 spokes -> lacy white micro-floret umbelets — 9338.jpg!)
+      // Radiating Green Umbrella Spokes (6 continuous segments/spoke -> lacy white umbelet cushions!)
       const umbelRad = (u === 0 ? rRange(0.068, 0.105) : rRange(0.048, 0.078)) * hScale;
       const nSpokes = (u === 0) ? 9 : 7;
       const spRot = rng() * Math.PI * 2;
@@ -344,20 +330,18 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
         const isCenterSpoke = (sp === 0);
         const sa = spRot + (sp / Math.max(1, nSpokes - 1)) * Math.PI * 2 + rRange(-0.14, 0.14);
         const sRad = isCenterSpoke ? umbelRad * 0.18 : umbelRad * rRange(0.76, 1.08);
-        const liftY = isCenterSpoke ? umbelRad * 0.42 : umbelRad * rRange(0.28, 0.42);
+        const liftY = isCenterSpoke ? umbelRad * 0.46 : umbelRad * rRange(0.32, 0.46);
         const tipX = ux + Math.cos(sa) * sRad;
         const tipY = uy + liftY;
         const tipZ = uz + Math.sin(sa) * sRad;
 
-        // Visible delicate pale-green radiating umbrella spoke (4 continuous tiny points — signature 9338.jpg detail!)
-        for (let m = 1; m <= 4; m++) {
-          const mt = m / 5;
-          pushPt(mix(ux, tipX, mt), mix(uy, tipY, mt) - Math.sin(mt * Math.PI) * 0.006, mix(uz, tipZ, mt),
-            0.12, 0.96, 0.12, 0.12 * sunMix, 0.38 * sunMix, 0.09 * sunMix,
-            1, 7, 0.0055, uFlex, pSeed, hue);
+        for (let m = 1; m <= 6; m++) {
+          const mt = m / 7;
+          pushPt(mix(ux, tipX, mt), mix(uy, tipY, mt) - Math.sin(mt * Math.PI) * 0.008, mix(uz, tipZ, mt),
+            0.12, 0.96, 0.12, 0.12 * sunMix, 0.42 * sunMix, 0.08 * sunMix,
+            1, 7, 0.0072, uFlex, pSeed, hue);
         }
 
-        // Delicate Lacy White Umbelet Cushion Perched on Each Spoke Tip (7 airy micro-florets!)
         const subRad = umbelRad * 0.22;
         for (let fl = 0; fl < 7; fl++) {
           const frf = Math.sqrt((fl + 0.2) / 7);
@@ -366,78 +350,76 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
           const py = tipY + (1.0 - frf * frf) * 0.008;
           const pz = tipZ + Math.sin(fa) * subRad * frf;
           const isBudEye = (fl === 0 && rng() < 0.35);
-          // Crisp lacy sunlit white petals + faint pale lime-cream floret center (9338.jpg!)
           pushPt(px, py, pz, Math.cos(fa) * 0.25, 0.95, Math.sin(fa) * 0.25,
-            isBudEye ? 0.86 : 0.99,
+            isBudEye ? 0.84 : 0.99,
             isBudEye ? 0.93 : 0.99,
-            isBudEye ? 0.78 : 0.96,
-            2, (fl === 0 ? 11 : 8), rRange(0.0075, 0.0105), uFlex, pSeed, isBudEye ? 0.30 : 0.85);
+            isBudEye ? 0.74 : 0.95,
+            2, (fl === 0 ? 11 : 8), rRange(0.0072, 0.0100), uFlex, pSeed, isBudEye ? 0.30 : 0.85);
         }
       }
     }
   };
 
   // 2B. FOXGLOVE SPIRE (Digitalis purpurea — 9339, 9340.jpg!)
-  //     Large velvety ovate basal leaf rosette + stately unbroken 26-segment upright spire (0.85–1.55 m)
-  //     lined ONE-SIDEDLY with 16–22 drooping tubular magenta-purple (or rare 12% creamy-white!) bells
-  //     featuring speckled crimson/white-ringed interior throats & tightly packed tapering buds at the apex!
-  const emitFoxgloveSpire = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
+  //     Lush broad velvety basal rosettes & leafy lower stems rising into stately 0.72–1.56 m spires
+  //     lined ONE-SIDEDLY with sculpted 4-ring drooping DEEP MAGENTA-PURPLE (or rare ivory-white)
+  //     tubular bells featuring green calyx caps & crisp crimson/white-ringed speckled lower throats!
+  const emitFoxgloveSpire = (wx: number, gy: number, wz: number, hScale: number, sunMix: number, isHeroTall = true) => {
     spikeCount++;
     const pSeed = rng();
     const hue = rng();
-    const isAlbaWhite = rng() < 0.12; // Authentic rare wild white Foxglove spire (exact 9339.jpg left!)
-    const faceAz = rng() * Math.PI * 2; // One-sided bell display faces sunlit clearing!
+    const isAlbaWhite = rng() < 0.11;
+    const faceAz = rng() * Math.PI * 2;
     const fdx = Math.cos(faceAz), fdz = Math.sin(faceAz);
     const sideX = -fdz, sideZ = fdx;
 
-    const spireH = rRange(0.86, 1.52) * hScale;
+    const spireH = (isHeroTall ? rRange(1.02, 1.56) : rRange(0.68, 1.04)) * hScale;
     const bowX = fdx * rRange(0.04, 0.14) + 0.03;
     const bowZ = fdz * rRange(0.04, 0.14) + 0.01;
 
-    // 1. Broad Velvety Ovate-Lanceolate Basal Rosette Leaves (7 lush ribbed leaves — 9339.jpg!)
-    for (let l = 0; l < 7; l++) {
-      const la = (l / 7) * Math.PI * 2 + rRange(-0.22, 0.22);
+    // 1. Lush Broad Velvety Ovate Basal Rosette Leaves (9 ribbed leaves — 9339.jpg!)
+    for (let l = 0; l < 9; l++) {
+      const la = (l / 9) * Math.PI * 2 + rRange(-0.22, 0.22);
       const ca = Math.cos(la), sa = Math.sin(la);
-      const lLen = rRange(0.16, 0.28) * hScale;
-      for (let k = 1; k <= 6; k++) {
-        const t = k / 6;
+      const lLen = rRange(0.18, 0.32) * hScale;
+      for (let k = 1; k <= 7; k++) {
+        const t = k / 7;
         const wFactor = Math.sin(Math.pow(t, 0.72) * Math.PI);
         const lx = wx + ca * (t * lLen);
-        const ly = gy + 0.015 + Math.sin(t * Math.PI * 0.74) * 0.11;
+        const ly = gy + 0.015 + Math.sin(t * Math.PI * 0.74) * 0.13;
         const lz = wz + sa * (t * lLen);
-        const sh = mix(0.45, 1.08, t) * sunMix;
+        const sh = mix(0.45, 1.10, t) * sunMix;
         pushPt(lx, ly, lz, ca * 0.28, 0.92, sa * 0.28,
-          0.042 * sh, 0.265 * sh, 0.036 * sh,
-          0, 3, (0.018 + 0.022 * wFactor) * hScale, t * 0.22, pSeed, 0.42);
+          0.038 * sh, 0.275 * sh, 0.034 * sh,
+          0, 3, (0.019 + 0.024 * wFactor) * hScale, t * 0.22, pSeed, 0.42);
       }
     }
 
-    // 2. Stately Unbroken 26-Segment Upright Green Foxglove Stem + Ascending Clasping Stem Leaves
-    const segs = 26;
+    // 2. Stately Unbroken 28-Segment Upright Green Stem + Leafy Lower Stalk
+    const segs = 28;
     for (let k = 0; k < segs; k++) {
       const t = (k + 0.10) / segs;
       const px = wx + bowX * Math.pow(t, 1.55);
       const py = gy + 0.002 + t * spireH;
       const pz = wz + bowZ * Math.pow(t, 1.55);
-      const sh = mix(0.28, 1.08, t) * sunMix;
+      const sh = mix(0.30, 1.10, t) * sunMix;
       pushPt(px, py, pz, 0.15, 0.96, 0.15,
-        mix(0.035, 0.095, t) * sh, mix(0.14, 0.34, t) * sh, mix(0.025, 0.055, t) * sh,
-        1, 7, mix(0.020, 0.0085, t), Math.pow(t, 1.42) * 0.78, pSeed, hue);
+        mix(0.032, 0.095, t) * sh, mix(0.15, 0.36, t) * sh, mix(0.024, 0.052, t) * sh,
+        1, 7, mix(0.022, 0.009, t), Math.pow(t, 1.42) * 0.78, pSeed, hue);
 
-      // Clasping stem leaves along lower 42% of spire
-      if (k === 3 || k === 6 || k === 9) {
+      if (k === 3 || k === 6 || k === 9 || k === 12) {
         const la = faceAz + k * 2.1;
-        for (let m = 1; m <= 4; m++) {
-          const mt = m / 4;
-          pushPt(px + Math.cos(la) * mt * 0.11, py + Math.sin(mt * Math.PI * 0.7) * 0.03, pz + Math.sin(la) * mt * 0.11,
+        for (let m = 1; m <= 5; m++) {
+          const mt = m / 5;
+          pushPt(px + Math.cos(la) * mt * 0.13, py + Math.sin(mt * Math.PI * 0.7) * 0.035, pz + Math.sin(la) * mt * 0.13,
             Math.cos(la) * 0.3, 0.92, Math.sin(la) * 0.3,
-            0.048 * sh, 0.28 * sh, 0.038 * sh, 0, 3, 0.018, Math.pow(t, 1.42) * 0.72, pSeed, 0.45);
+            0.044 * sh, 0.295 * sh, 0.036 * sh, 0, 3, 0.020, Math.pow(t, 1.42) * 0.72, pSeed, 0.45);
         }
       }
     }
 
-    // 3. Iconic One-Sided Column of 18 Drooping Tubular Foxglove Bells + Tapering Apical Buds (exact 9339, 9340.jpg!)
-    const nBells = 18;
+    // 3. Sculpted One-Sided Column of 16 Distinct Drooping Tubular Foxglove Bells (exact 9339, 9340.jpg!)
+    const nBells = isHeroTall ? 16 : 12;
     for (let b = 0; b < nBells; b++) {
       const bf = b / (nBells - 1);
       const stemT = mix(0.42, 0.98, bf);
@@ -446,81 +428,78 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
       const sz = wz + bowZ * Math.pow(stemT, 1.55);
       const bFlex = Math.pow(stemT, 1.42) * 0.80;
 
-      // Alternate slightly left/right on the sunlit face side of the spire (classic Digitalis one-sided raceme — 9340.jpg!)
-      const sideBias = ((b & 1) ? 1.0 : -1.0) * rRange(0.28, 0.72);
-      const outDirX = fdx * 0.86 + sideX * sideBias * 0.52;
-      const outDirZ = fdz * 0.86 + sideZ * sideBias * 0.52;
+      const sideBias = ((b & 1) ? 1.0 : -1.0) * rRange(0.32, 0.76);
+      const outDirX = fdx * 0.86 + sideX * sideBias * 0.54;
+      const outDirZ = fdz * 0.86 + sideZ * sideBias * 0.54;
       const ol = Math.hypot(outDirX, outDirZ) || 1;
       const bdx = outDirX / ol, bdz = outDirZ / ol;
 
-      // Top 4 nodes are tightly closed upright pinkish-green buds; lower 14 are open drooping tubular bells!
       const isBud = (bf > 0.78);
-      const bellLen = mix(0.056, 0.022, Math.pow(bf, 1.25)) * hScale;
-      const bellRad = mix(0.019, 0.008, Math.pow(bf, 1.25)) * hScale;
+      const bellLen = mix(0.062, 0.024, Math.pow(bf, 1.25)) * hScale;
+      const bellRad = mix(0.021, 0.009, Math.pow(bf, 1.25)) * hScale;
 
-      // Small pointed green bract & short pedicel at bell attachment
-      const attachX = sx + bdx * 0.018;
+      // Prominent leafy green calyx cap & bract at top of every single drooping bell (creates crisp bell separation — 9340.jpg!)
+      const attachX = sx + bdx * 0.022;
       const attachY = sy;
-      const attachZ = sz + bdz * 0.018;
-      pushPt(attachX, attachY + 0.004, attachZ, bdx * 0.4, 0.88, bdz * 0.4,
-        0.07, 0.29, 0.05, 1, 14, 0.010, bFlex, pSeed, 0.5);
+      const attachZ = sz + bdz * 0.022;
+      pushPt(attachX, attachY + 0.006, attachZ, bdx * 0.4, 0.90, bdz * 0.4,
+        0.06, 0.30, 0.04, 1, 3, 0.013, bFlex, pSeed, 0.5);
+      pushPt(attachX + bdx * 0.014, attachY + 0.002, attachZ + bdz * 0.014, bdx * 0.4, 0.88, bdz * 0.4,
+        0.07, 0.32, 0.05, 1, 14, 0.011, bFlex, pSeed, 0.5);
 
       if (isBud) {
-        // Closed pale green-rose apical bud (9340.jpg top!)
         for (let m = 0; m < 4; m++) {
           const mt = m / 3;
-          pushPt(attachX + bdx * (0.010 + mt * bellLen * 0.55), attachY - mt * bellLen * 0.45,
-            attachZ + bdz * (0.010 + mt * bellLen * 0.55), bdx * 0.5, 0.75, bdz * 0.5,
-            isAlbaWhite ? 0.88 : mix(0.76, 0.88, mt),
-            isAlbaWhite ? 0.92 : mix(0.54, 0.34, mt),
-            isAlbaWhite ? 0.82 : mix(0.68, 0.72, mt),
+          pushPt(attachX + bdx * (0.010 + mt * bellLen * 0.52), attachY - mt * bellLen * 0.48,
+            attachZ + bdz * (0.010 + mt * bellLen * 0.52), bdx * 0.5, 0.75, bdz * 0.5,
+            isAlbaWhite ? 0.88 : mix(0.58, 0.78, mt),
+            isAlbaWhite ? 0.92 : mix(0.42, 0.16, mt),
+            isAlbaWhite ? 0.82 : mix(0.56, 0.68, mt),
             3, 3, bellRad * 1.15, bFlex, pSeed, isAlbaWhite ? 0.15 : 0.72);
         }
       } else {
-        // Sculpted Hollow Drooping Tubular Foxglove Bell (3 axial rings x 5 perimeter points + speckled throat!)
-        const bxAxis = bdx * 0.46, byAxis = -0.88, bzAxis = bdz * 0.46; // Droops downward & outward!
+        // 4-ring x 6-point sculpted hollow drooping Digitalis thimble bell (deep saturated magenta-purple + speckled mouth!)
+        const bxAxis = bdx * 0.44, byAxis = -0.90, bzAxis = bdz * 0.44;
         const [perp1X, perp1Y, perp1Z] = normalize3(-bdz, 0.0, bdx);
         const perp2X = byAxis * perp1Z - bzAxis * perp1Y;
         const perp2Y = bzAxis * perp1X - bxAxis * perp1Z;
         const perp2Z = bxAxis * perp1Y - byAxis * perp1X;
 
-        for (let ring = 0; ring < 3; ring++) {
-          const rf = ring / 2;
-          // Bell flares wider toward the open lip (narrow calyx throat -> flared drooping mouth — 9340.jpg!)
-          const rRing = bellRad * mix(0.58, 1.12, rf);
+        for (let ring = 0; ring < 4; ring++) {
+          const rf = ring / 3;
+          const rRing = bellRad * mix(0.54, 1.14, rf);
           const cx = attachX + bxAxis * (rf * bellLen);
           const cy = attachY + byAxis * (rf * bellLen);
           const cz = attachZ + bzAxis * (rf * bellLen);
 
-          for (let seg = 0; seg < 5; seg++) {
-            const sa = (seg / 5) * Math.PI * 2 + ring * 0.4;
+          for (let seg = 0; seg < 6; seg++) {
+            const sa = (seg / 6) * Math.PI * 2 + ring * 0.35;
             const csa = Math.cos(sa), ssa = Math.sin(sa);
             const px = cx + (perp1X * csa + perp2X * ssa) * rRing;
             const py = cy + (perp1Y * csa + perp2Y * ssa) * rRing;
             const pz = cz + (perp1Z * csa + perp2Z * ssa) * rRing;
             const [pnx, pny, pnz] = normalize3(perp1X * csa + perp2X * ssa, 0.42, perp1Z * csa + perp2Z * ssa);
 
-            // Signature Foxglove purple-magenta outside + pale white-ringed & deep crimson-speckled lower inner lip (9340.jpg!)
-            const isSpeckledMouth = (ring === 2 && (seg === 1 || seg === 2));
+            const isSpeckledMouth = (ring === 3 && (seg === 1 || seg === 2));
             let r: number, g: number, bCol: number;
             if (isAlbaWhite) {
-              r = isSpeckledMouth ? 0.88 : 0.99;
-              g = isSpeckledMouth ? 0.72 : 0.98;
-              bCol = isSpeckledMouth ? 0.76 : 0.94;
+              r = isSpeckledMouth ? 0.82 : 0.99;
+              g = isSpeckledMouth ? 0.64 : 0.98;
+              bCol = isSpeckledMouth ? 0.70 : 0.93;
             } else if (isSpeckledMouth) {
-              // Deep burgundy speckles ringed in pale lilac-white inside the lower throat!
+              // Deep burgundy spot ringed in bright white inside the drooping throat (exact 9340.jpg!)
               const spot = (seg === 1);
-              r = spot ? 0.56 : 0.98;
-              g = spot ? 0.08 : 0.86;
-              bCol = spot ? 0.34 : 0.94;
+              r = spot ? 0.44 : 0.98;
+              g = spot ? 0.03 : 0.84;
+              bCol = spot ? 0.26 : 0.92;
             } else {
-              // Rich vivid Foxglove purple-magenta tubular corolla!
-              r = mix(0.70, 0.92, rf) * (0.90 + hue * 0.14);
-              g = mix(0.14, 0.28, rf);
-              bCol = mix(0.62, 0.84, rf);
+              // Rich saturated wild Foxglove magenta-purple (fixing pale washed-out pink!)
+              r = mix(0.56, 0.84, rf) * (0.90 + hue * 0.14);
+              g = mix(0.06, 0.16, rf);
+              bCol = mix(0.54, 0.78, rf);
             }
             pushPt(px, py, pz, pnx, pny, pnz, r, g, bCol,
-              3, (isSpeckledMouth ? 11 : 0), bellRad * mix(0.82, 0.94, rf), bFlex, pSeed, isAlbaWhite ? 0.18 : 0.82);
+              3, (isSpeckledMouth ? 11 : 0), bellRad * mix(0.76, 0.88, rf), bFlex, pSeed, isAlbaWhite ? 0.18 : 0.82);
           }
         }
       }
@@ -528,85 +507,81 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
   };
 
   // 2C. MEADOW CRANESBILL (Geranium pratense — 9341, 9342.jpg!)
-  //     Deeply palmate-lobed jagged emerald leaf clump (0.42–0.74 m) with forked stems carrying luminous
-  //     translucent veined violet-blue 5-petal saucer cups, pale eyes, dark-tipped stamens & nodding buds!
+  //     Deeply palmate 5-lobed emerald mound + visible forked stems carrying crisp V-notched 5-petal
+  //     ROYAL VIOLET-BLUE saucer cups with bright white star eyes & dark indigo anthers!
   const emitMeadowCranesbillClump = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     const pSeed = rng();
     const hue = rng();
 
-    // 1. Deeply divided palmate 5-lobed emerald Cranesbill foliage mound (9342.jpg!)
     const nLeaves = 9;
     for (let l = 0; l < nLeaves; l++) {
       const la = (l / nLeaves) * Math.PI * 2 + rRange(-0.25, 0.25);
       const ca = Math.cos(la), sa = Math.sin(la);
       const reach = rRange(0.08, 0.22) * hScale;
       const lh = rRange(0.14, 0.30) * hScale;
-      // Petiole stem to palmate leaf hub
       const hubX = wx + ca * reach, hubY = gy + lh, hubZ = wz + sa * reach;
-      for (let k = 1; k <= 4; k++) {
-        const t = k / 4;
+      for (let k = 1; k <= 5; k++) {
+        const t = k / 5;
         pushPt(mix(wx, hubX, t), gy + 0.004 + t * lh, mix(wz, hubZ, t),
-          0.1, 0.96, 0.1, 0.04 * sunMix, 0.24 * sunMix, 0.03 * sunMix, 1, 7, 0.007, t * 0.32, pSeed, hue);
+          0.1, 0.96, 0.1, 0.04 * sunMix, 0.26 * sunMix, 0.03 * sunMix, 1, 7, 0.008, t * 0.32, pSeed, hue);
       }
-      // 5 radiating jagged palmate leaf lobes
       for (let lb = 0; lb < 5; lb++) {
         const lba = la + (lb - 2) * 0.56;
-        const lLen = rRange(0.045, 0.072) * hScale;
-        for (let m = 1; m <= 2; m++) {
-          const mt = m / 2;
+        const lLen = rRange(0.048, 0.078) * hScale;
+        for (let m = 1; m <= 3; m++) {
+          const mt = m / 3;
           pushPt(hubX + Math.cos(lba) * mt * lLen, hubY + (1 - mt) * 0.008, hubZ + Math.sin(lba) * mt * lLen,
             Math.cos(lba) * 0.25, 0.94, Math.sin(lba) * 0.25,
-            0.055 * sunMix, 0.32 * sunMix, 0.038 * sunMix, 0, 14, 0.015, 0.35, pSeed, 0.48);
+            0.052 * sunMix, 0.33 * sunMix, 0.036 * sunMix, 0, 14, 0.015, 0.35, pSeed, 0.48);
         }
       }
     }
 
-    // 2. 4-to-6 Forked Upright Flowering Stems -> Rich Veined Violet-Blue 5-Petal Saucer Cups (exact 9341, 9342.jpg!)
-    const nBlooms = rng() < 0.55 ? 6 : 4;
+    const nBlooms = rng() < 0.58 ? 6 : 5;
     for (let b = 0; b < nBlooms; b++) {
       spikeCount++;
       const ba = (b / nBlooms) * Math.PI * 2 + rRange(-0.35, 0.35);
-      const bReach = rRange(0.08, 0.26) * hScale;
-      const cupH = rRange(0.38, 0.72) * hScale;
+      const bReach = rRange(0.08, 0.28) * hScale;
+      const cupH = rRange(0.42, 0.78) * hScale;
       const cx = wx + Math.cos(ba) * bReach;
       const cy = gy + 0.002 + cupH;
       const cz = wz + Math.sin(ba) * bReach;
-      const cFlex = clamp((cupH / 0.75) * 0.78, 0.38, 0.84);
+      const cFlex = clamp((cupH / 0.80) * 0.78, 0.38, 0.84);
 
-      // Unbroken 14-segment flowering stem
-      for (let k = 0; k < 14; k++) {
-        const t = (k + 0.12) / 14;
+      for (let k = 0; k < 16; k++) {
+        const t = (k + 0.10) / 16;
         pushPt(mix(wx, cx, Math.pow(t, 1.32)), gy + 0.002 + t * cupH, mix(wz, cz, Math.pow(t, 1.32)),
-          0.16, 0.96, 0.16, 0.048 * sunMix, 0.29 * sunMix, 0.038 * sunMix,
-          1, 7, mix(0.010, 0.0068, t), Math.pow(t, 1.35) * cFlex, pSeed, hue);
+          0.16, 0.96, 0.16, 0.048 * sunMix, 0.31 * sunMix, 0.038 * sunMix,
+          1, 7, mix(0.011, 0.0075, t), Math.pow(t, 1.35) * cFlex, pSeed, hue);
       }
 
-      // Small nodding bronze-green calyx bud tucked just below the open Cranesbill flower (9341, 9342.jpg!)
-      pushPt(cx - Math.cos(ba) * 0.025, cy - 0.028, cz - Math.sin(ba) * 0.025,
-        0.2, 0.9, 0.2, 0.22, 0.26, 0.10, 1, 3, 0.010, cFlex, pSeed, 0.5);
+      // Nodding bronze-green calyx bud tucked below the open Cranesbill flower (9341, 9342.jpg!)
+      pushPt(cx - Math.cos(ba) * 0.026, cy - 0.028, cz - Math.sin(ba) * 0.026,
+        0.2, 0.9, 0.2, 0.20, 0.26, 0.09, 1, 3, 0.011, cFlex, pSeed, 0.5);
 
-      const { ux, uy, uz } = makeTiltBasis(Math.cos(ba) * 0.52, Math.sin(ba) * 0.52);
-      const cupRad = rRange(0.022, 0.032) * mix(0.88, 1.12, hScale);
+      const { ux, uy, uz } = makeTiltBasis(Math.cos(ba) * 0.55, Math.sin(ba) * 0.55);
+      const cupRad = rRange(0.024, 0.034) * mix(0.88, 1.12, hScale);
 
-      // Pale creamy-white eye & dark-purple protruding anther tips in center (exact 9341, 9342.jpg!)
+      // Bright white star center eye + dark indigo protruding anthers (exact 9341, 9342.jpg!)
       pushPt(cx + uy[0] * 0.003, cy + uy[1] * 0.003, cz + uy[2] * 0.003,
-        uy[0], uy[1], uy[2], 0.92, 0.92, 0.96, 4, 0, cupRad * 0.34, cFlex, pSeed, 0.18);
-      for (let st = 0; st < 4; st++) {
-        const sa = st * 1.57;
-        const sx = Math.cos(sa) * cupRad * 0.26, sz = Math.sin(sa) * cupRad * 0.26;
+        uy[0], uy[1], uy[2], 0.96, 0.96, 1.00, 4, 0, cupRad * 0.32, cFlex, pSeed, 0.18);
+      for (let st = 0; st < 5; st++) {
+        const sa = st * 1.2566;
+        const sx = Math.cos(sa) * cupRad * 0.25, sz = Math.sin(sa) * cupRad * 0.25;
         pushPt(cx + ux[0] * sx + uy[0] * 0.009 + uz[0] * sz,
           cy + ux[1] * sx + uy[1] * 0.009 + uz[1] * sz,
           cz + ux[2] * sx + uy[2] * 0.009 + uz[2] * sz,
-          uy[0], uy[1], uy[2], 0.16, 0.12, 0.32, 4, 11, cupRad * 0.22, cFlex, pSeed, 0.24);
+          uy[0], uy[1], uy[2], 0.10, 0.08, 0.26, 4, 11, cupRad * 0.20, cFlex, pSeed, 0.24);
       }
 
-      // Five Luminous Translucent Rich Violet-Blue Rounded Petals with Delicate Lighter Veins (9341, 9342.jpg!)
+      // Five Crisp Separated V-Notched Rich Royal Violet-Blue Petals (fixing flat lavender hexagons!)
       const pRot = rng() * Math.PI * 2;
       const pPts: Array<[number, number, number, number]> = [
-        [0.44,  0.00, 0.002, 0.54],
-        [0.76, -0.25, 0.006, 0.52],
-        [0.76,  0.25, 0.006, 0.52],
-        [0.98,  0.00, 0.009, 0.50],
+        [0.42,  0.00, 0.002, 0.44],
+        [0.72, -0.22, 0.006, 0.46],
+        [0.72,  0.22, 0.006, 0.46],
+        [0.98, -0.14, 0.010, 0.42],
+        [0.98,  0.14, 0.010, 0.42],
       ];
       for (let p = 0; p < 5; p++) {
         const pa = pRot + (p / 5) * Math.PI * 2;
@@ -619,12 +594,12 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
           const px = cx + ux[0] * lx + uy[0] * liftY + uz[0] * lz;
           const py = cy + ux[1] * lx + uy[1] * liftY + uz[1] * lz;
           const pz = cz + ux[2] * lx + uy[2] * liftY + uz[2] * lz;
-          const [pnx, pny, pnz] = normalize3(uy[0] - (ux[0] * cpa + uz[0] * spa) * 0.25,
-            uy[1] + 0.35, uy[2] - (ux[2] * cpa + uz[2] * spa) * 0.25);
-          // Rich saturated Meadow Cranesbill periwinkle-violet-blue with translucent pale inner base!
-          const r = mix(0.56, 0.38, radF) * (0.90 + hue * 0.16);
-          const g = mix(0.58, 0.38, radF);
-          const bl = mix(0.98, 0.96, radF);
+          const [pnx, pny, pnz] = normalize3(uy[0] - (ux[0] * cpa + uz[0] * spa) * 0.28,
+            uy[1] + 0.35, uy[2] - (ux[2] * cpa + uz[2] * spa) * 0.28);
+          // Deep saturated royal violet-blue outer petals + luminous periwinkle inner veins!
+          const r = mix(0.46, 0.28, radF) * (0.90 + hue * 0.16);
+          const g = mix(0.46, 0.26, radF);
+          const bl = mix(1.00, 0.96, radF);
           pushPt(px, py, pz, pnx, pny, pnz, r, g, bl,
             4, 0, cupRad * sc, cFlex, pSeed, 0.85);
         }
@@ -633,36 +608,36 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
   };
 
   // 2D. WILD LUPINE SPIRE (Lupinus perennis — 9343, 9344.jpg!)
-  //     Radial palmate 7-leaflet emerald fans sending up dense conical tapering upright spires (0.50–0.92 m)
-  //     packed with whorled periwinkle-blue, lavender-violet & creamy-white pea-like florets!
+  //     Rich SAPPHIRE-PERIWINKLE & ROYAL LAVENDER-VIOLET conical tapering spires (0.52–0.96 m)
+  //     with subtle 14% creamy-white keel highlights above lush radial 7-leaflet palmate leaf fans!
   const emitWildLupineSpire = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     spikeCount++;
     const pSeed = rng();
-    const hue = rng(); // 0 = cool sapphire-periwinkle (9343.jpg), 1 = rich lavender-violet (9344.jpg!)
+    const hue = rng();
     const az = rng() * Math.PI * 2;
-    const totalH = rRange(0.50, 0.92) * hScale;
+    const totalH = rRange(0.52, 0.96) * hScale;
     const leanX = Math.cos(az) * rRange(0.02, 0.08) + 0.02;
     const leanZ = Math.sin(az) * rRange(0.02, 0.08) + 0.01;
 
-    // 1. Iconic Radial Palmate 7-Leaflet Lupine Leaf Fans at Base (9343.jpg!)
+    // 1. Lush Radial 7-Leaflet Palmate Lupine Leaf Fans
     for (let f = 0; f < 3; f++) {
       const fa = az + f * 2.1 + rng() * 0.4;
-      const hubX = wx + Math.cos(fa) * 0.09, hubY = gy + rRange(0.10, 0.18), hubZ = wz + Math.sin(fa) * 0.09;
-      for (let k = 1; k <= 3; k++) {
-        pushPt(mix(wx, hubX, k / 3), mix(gy + 0.004, hubY, k / 3), mix(wz, hubZ, k / 3),
-          0.1, 0.96, 0.1, 0.05 * sunMix, 0.28 * sunMix, 0.04 * sunMix, 1, 7, 0.007, 0.25, pSeed, hue);
+      const hubX = wx + Math.cos(fa) * 0.10, hubY = gy + rRange(0.11, 0.20), hubZ = wz + Math.sin(fa) * 0.10;
+      for (let k = 1; k <= 4; k++) {
+        pushPt(mix(wx, hubX, k / 4), mix(gy + 0.004, hubY, k / 4), mix(wz, hubZ, k / 4),
+          0.1, 0.96, 0.1, 0.048 * sunMix, 0.29 * sunMix, 0.040 * sunMix, 1, 7, 0.008, 0.25, pSeed, hue);
       }
       for (let lf = 0; lf < 7; lf++) {
         const lfa = (lf / 7) * Math.PI * 2 + fa;
-        const lLen = 0.052 * hScale;
+        const lLen = 0.056 * hScale;
         pushPt(hubX + Math.cos(lfa) * lLen * 0.65, hubY + 0.004, hubZ + Math.sin(lfa) * lLen * 0.65,
           Math.cos(lfa) * 0.25, 0.94, Math.sin(lfa) * 0.25,
-          0.055 * sunMix, 0.32 * sunMix, 0.052 * sunMix, 0, 14, 0.014, 0.28, pSeed, 0.48);
+          0.052 * sunMix, 0.34 * sunMix, 0.048 * sunMix, 0, 14, 0.015, 0.28, pSeed, 0.48);
       }
     }
 
-    // 2. Unbroken 18-Segment Upright Green Lupine Stalk
-    const segs = 18;
+    // 2. Unbroken 20-Segment Upright Green Lupine Stalk
+    const segs = 20;
     for (let k = 0; k < segs; k++) {
       const t = (k + 0.10) / segs;
       const px = wx + leanX * Math.pow(t, 1.40);
@@ -670,21 +645,20 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
       const pz = wz + leanZ * Math.pow(t, 1.40);
       const sh = mix(0.32, 1.08, t) * sunMix;
       pushPt(px, py, pz, 0.15, 0.96, 0.15,
-        0.045 * sh, 0.29 * sh, 0.042 * sh, 1, 7, mix(0.014, 0.0075, t), Math.pow(t, 1.38) * 0.72, pSeed, hue);
+        0.044 * sh, 0.30 * sh, 0.040 * sh, 1, 7, mix(0.015, 0.008, t), Math.pow(t, 1.38) * 0.72, pSeed, hue);
     }
 
-    // 3. Dense Conical Tapering Lupine Spire of 60 Whorled Pea-Like Florets (exact 9343, 9344.jpg!)
-    const spireStart = 0.44;
-    const baseRad = rRange(0.030, 0.042) * hScale;
+    // 3. Saturated Sapphire-Periwinkle & Royal Violet Conical Lupine Spire (64 whorled florets — 9343, 9344.jpg!)
+    const spireStart = 0.42;
+    const baseRad = rRange(0.032, 0.044) * hScale;
     const golden = 2.39996323;
-    const nFlorets = 60;
+    const nFlorets = 64;
     for (let i = 0; i < nFlorets; i++) {
       const ff = i / (nFlorets - 1);
       const stT = mix(spireStart, 1.0, ff);
       const ax = wx + leanX * Math.pow(stT, 1.40);
       const ay = gy + 0.002 + stT * totalH;
       const azPos = wz + leanZ * Math.pow(stT, 1.40);
-      // Clean conical spire silhouette: plump lower whorls tapering smoothly to a pointed tip!
       const cone = Math.pow(1.0 - ff * 0.88, 0.72) * (ff < 0.08 ? (0.65 + (ff / 0.08) * 0.35) : 1.0);
       const fa = i * golden + rng() * 0.25;
       const rOut = baseRad * cone * rRange(0.75, 1.08);
@@ -693,59 +667,54 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
       const fz = azPos + Math.sin(fa) * rOut;
       const [fnx, fny, fnz] = normalize3(Math.cos(fa) * 0.78, 0.56, Math.sin(fa) * 0.78);
 
-      // Authentic Wild Lupine palette: periwinkle-indigo & lavender-violet wings + pale cream-white banner highlights!
-      const isCreamBanner = (i % 4 === 0 && ff < 0.86);
+      // Rich saturated sapphire-blue & royal lavender-violet with only subtle 14% creamy-white banners (fixing washed-out grey!)
+      const isCreamBanner = (i % 7 === 0 && ff < 0.84);
       const isApexBud = (ff > 0.88);
-      const r = isCreamBanner ? 0.94 : (isApexBud ? 0.56 : mix(0.36, 0.62, hue));
-      const g = isCreamBanner ? 0.94 : (isApexBud ? 0.64 : mix(0.42, 0.36, hue));
+      const r = isCreamBanner ? 0.90 : (isApexBud ? 0.42 : mix(0.24, 0.50, hue));
+      const g = isCreamBanner ? 0.90 : (isApexBud ? 0.48 : mix(0.26, 0.22, hue));
       const b = isCreamBanner ? 0.98 : (isApexBud ? 0.84 : mix(0.98, 0.94, hue));
       pushPt(fx, fy, fz, fnx, fny, fnz, r, g, b,
-        5, (isApexBud ? 15 : 8), mix(0.015, 0.0085, ff), Math.pow(stT, 1.38) * 0.76, pSeed, hue);
+        5, (isApexBud ? 15 : 8), mix(0.0155, 0.0085, ff), Math.pow(stT, 1.38) * 0.76, pSeed, hue);
     }
   };
 
   // 2E. ENGLISH BLUEBELL (Hyacinthoides non-scripta — 9345, 9346.jpg!)
-  //     Graceful arching shepherd's-crook stem (0.24–0.44 m) hanging ONE-SIDEDLY with 6–8 deep indigo-violet
-  //     tubular bells featuring curled-back tips & pale creamy-blue anthers!
+  //     Graceful arching 16-segment shepherd's-crook stem hanging ONE-SIDEDLY with 7 luminous DEEP INDIGO-COBALT
+  //     tubular bells featuring curled-back tips!
   const emitBluebellStem = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     spikeCount++;
     const pSeed = rng();
     const hue = rng();
     const az = rng() * Math.PI * 2;
     const ca = Math.cos(az), sa = Math.sin(az);
-    const stemH = rRange(0.24, 0.44) * hScale;
-    const crookReach = stemH * rRange(0.34, 0.54);
-    const segs = 14;
+    const stemH = rRange(0.26, 0.46) * hScale;
+    const crookReach = stemH * rRange(0.36, 0.56);
+    const segs = 16;
 
-    // 1. Arching Shepherd's-Crook Stem (rises straight, then hooks gracefully over at the top 35% — 9346.jpg!)
     const spineX: number[] = [];
     const spineY: number[] = [];
     const spineZ: number[] = [];
     for (let k = 0; k < segs; k++) {
-      const t = (k + 0.12) / segs;
+      const t = (k + 0.10) / segs;
       const hook = Math.pow(t, 1.85);
       const px = wx + ca * (hook * crookReach);
-      // Graceful shepherd's crook: peaks at t=0.80 then nods subtly downward at tip!
       const py = gy + 0.002 + Math.sin(t * Math.PI * 0.64) * stemH;
       const pz = wz + sa * (hook * crookReach);
       spineX.push(px); spineY.push(py); spineZ.push(pz);
       const sh = mix(0.30, 1.05, t) * sunMix;
-      // Upper shepherd's-crook stem blushes dark smoky indigo-green (exact 9346.jpg!)
-      const darkTip = clamp((t - 0.55) / 0.45, 0, 1);
+      const darkTip = clamp((t - 0.52) / 0.48, 0, 1);
       pushPt(px, py, pz, ca * 0.25, 0.94, sa * 0.25,
-        mix(0.05, 0.16, darkTip) * sh, mix(0.28, 0.18, darkTip) * sh, mix(0.05, 0.26, darkTip) * sh,
-        1, 7, mix(0.0095, 0.0062, t), Math.pow(t, 1.40) * 0.72, pSeed, hue);
+        mix(0.045, 0.14, darkTip) * sh, mix(0.28, 0.15, darkTip) * sh, mix(0.045, 0.26, darkTip) * sh,
+        1, 7, mix(0.010, 0.0065, t), Math.pow(t, 1.40) * 0.72, pSeed, hue);
     }
 
-    // 2. 6-to-7 One-Sided Hanging Deep Indigo-Violet Tubular Bells with Curled-Back Tips (exact 9345, 9346.jpg!)
-    const nBells = 6;
+    const nBells = 7;
     for (let b = 0; b < nBells; b++) {
       const idx = clamp(Math.floor(mix(7, segs - 1, b / (nBells - 1))), 6, segs - 1);
       const ax = spineX[idx], ay = spineY[idx], azPos = spineZ[idx];
       const bFlex = clamp(0.55 + (b / nBells) * 0.28, 0.50, 0.85);
-      const bellLen = rRange(0.022, 0.030) * hScale;
-      const bellRad = rRange(0.007, 0.0095) * hScale;
-      // Hang downward & slightly forward beneath the shepherd's-crook arch!
+      const bellLen = rRange(0.024, 0.032) * hScale;
+      const bellRad = rRange(0.0075, 0.0102) * hScale;
       const offS = ((b & 1) ? 1 : -1) * 0.006;
       const bx0 = ax - sa * offS + ca * 0.008;
       const by0 = ay - 0.004;
@@ -753,13 +722,13 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
 
       for (let m = 0; m < 5; m++) {
         const mt = m / 4;
-        const flare = (m === 4) ? 1.55 : mix(0.75, 1.05, mt); // Iconic curled-back flared bell tips (9346.jpg!)
+        const flare = (m === 4) ? 1.55 : mix(0.75, 1.05, mt);
         const px = bx0 + ca * (mt * 0.008);
         const py = by0 - mt * bellLen;
         const pz = bz0 + sa * (mt * 0.008);
-        // Deep luminous violet-indigo tube -> lighter periwinkle-lavender curled petal tips!
-        const r = mix(0.28, 0.54, mt) * (0.90 + hue * 0.16);
-        const g = mix(0.18, 0.44, mt);
+        // Deep luminous indigo-cobalt tubular bell -> periwinkle curled lip (exact 9345, 9346.jpg!)
+        const r = mix(0.18, 0.42, mt) * (0.90 + hue * 0.16);
+        const g = mix(0.12, 0.34, mt);
         const bl = mix(0.92, 1.00, mt);
         pushPt(px, py, pz, ca * 0.35, 0.78, sa * 0.35, r, g, bl,
           6, (m === 4 ? 14 : 0), bellRad * flare, bFlex, pSeed, hue);
@@ -768,17 +737,16 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
   };
 
   // ===========================================================================
-  // 3. ASSEMBLE THE 4 DISTINCT ECOLOGICAL TALL UMBEL & SPIKE FORMS!
+  // 3. ASSEMBLE THE 4 ORGANIC WOODLAND-MARGIN & DRIFT FORMS (v2!)
   // ===========================================================================
   const buildWoodlandVergePatch = (cx: number, cz: number, rad: number) => {
-    // Rich woodland-margin footpath edge weaving all 5 tall umbel & spike species beside mossy rocks!
-    emitMossyMarginBoulder(cx - 0.88, -0.005, cz + 0.72, 0.36, 0.18, 0.28,  0.38, 2800);
-    emitMossyMarginBoulder(cx - 0.56, -0.005, cz + 0.86, 0.22, 0.11, 0.18, -0.42, 1400);
-    emitUnderstoryGrass(cx, cz, rad, 11800, false);
+    emitMossyMarginBoulder(cx - 0.88, -0.005, cz + 0.70, 0.36, 0.17, 0.28,  0.38, 3200);
+    emitMossyMarginBoulder(cx - 0.56, -0.005, cz + 0.84, 0.22, 0.11, 0.18, -0.42, 1600);
+    emitUnderstoryGrass(cx, cz, rad, 11200, false);
     const golden = 2.39996323;
 
-    // 1. Airy white Cow Parsley umbrellas along the sunlit footpath verge (0.62-1.16 m!)
-    const nParsley = Math.round(48 * dens);
+    // 1. Grounded Cow Parsley umbrella chandeliers along sunlit verge
+    const nParsley = Math.round(44 * dens);
     for (let i = 0; i < nParsley; i++) {
       const rf = Math.sqrt((i + rng()) / nParsley);
       const a = i * golden + (rng() - 0.5) * 0.65;
@@ -790,19 +758,25 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
       emitCowParsley(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.76, 1.12, ef), rRange(0.76, 1.0));
     }
 
-    // 2. Stately magenta-purple (and rare white) Foxglove spires rising near the mossy rocks (0.86-1.52 m!)
-    const nFox = Math.round(28 * dens);
-    for (let i = 0; i < nFox; i++) {
-      const rf = Math.sqrt((i + rng()) / nFox);
+    // 2. Organic multi-spire Foxglove clusters (1 tall hero + 1 shorter companion) near the mossy boulders!
+    const nFoxClumps = Math.round(14 * dens);
+    for (let i = 0; i < nFoxClumps; i++) {
+      const rf = Math.sqrt((i + rng()) / Math.max(1, nFoxClumps));
       const a = i * golden + 1.6 + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 0.88;
-      const wz = cz + Math.sin(a) * rad * rf * 0.88;
+      const wx = cx + Math.cos(a) * rad * rf * 0.86;
+      const wz = cz + Math.sin(a) * rad * rf * 0.86;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.18) continue;
-      emitFoxgloveSpire(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.80, 1.10, ef), rRange(0.76, 1.0));
+      const gy = microY(wx, wz, cx, cz, rad);
+      emitFoxgloveSpire(wx, gy, wz, mix(0.82, 1.12, ef), rRange(0.76, 1.0), true);
+      if (rng() < 0.72) {
+        const ca = rng() * Math.PI * 2;
+        emitFoxgloveSpire(wx + Math.cos(ca) * 0.18, gy, wz + Math.sin(ca) * 0.18,
+          mix(0.76, 1.02, ef), rRange(0.76, 1.0), false);
+      }
     }
 
-    // 3. Rich violet-blue Meadow Cranesbill clumps weaving at mid-height (0.42-0.72 m!)
+    // 3. Rich violet-blue Meadow Cranesbill clumps
     const nCrane = Math.round(24 * dens);
     for (let i = 0; i < nCrane; i++) {
       const rf = Math.sqrt((i + rng()) / nCrane);
@@ -814,7 +788,7 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
       emitMeadowCranesbillClump(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.76, 1.10, ef), rRange(0.78, 1.0));
     }
 
-    // 4. Conical Wild Lupine spires & nodding indigo Bluebells carpeting the lower woodland margin
+    // 4. Sapphire Wild Lupine spires & deep indigo Bluebells
     const nLup = Math.round(42 * dens);
     for (let i = 0; i < nLup; i++) {
       const rf = Math.sqrt((i + rng()) / nLup);
@@ -827,12 +801,12 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
       emitWildLupineSpire(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.78, 1.12, ef), rRange(0.76, 1.0));
     }
 
-    const nBlue = Math.round(130 * dens);
+    const nBlue = Math.round(135 * dens);
     for (let i = 0; i < nBlue; i++) {
       const rf = Math.sqrt((i + rng()) / nBlue);
       const a = i * golden + 5.2 + (rng() - 0.5) * 0.65;
-      const wx = cx + Math.cos(a) * rad * rf * 1.02;
-      const wz = cz + Math.sin(a) * rad * rf * 1.02;
+      const wx = cx + Math.cos(a) * rad * rf * 1.04;
+      const wz = cz + Math.sin(a) * rad * rf * 1.04;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.08) continue;
       emitBluebellStem(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.78, 1.12, ef), rRange(0.76, 1.0));
@@ -840,14 +814,13 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
   };
 
   const buildParsleyCranesbillPatch = (cx: number, cz: number, rad: number) => {
-    // Footpath-edge Cow Parsley lacy white umbrella clouds paired with luminous violet-blue Meadow Cranesbill cups (9337, 9338, 9341, 9342.jpg!)
-    emitUnderstoryGrass(cx, cz, rad, 12500, false);
+    emitUnderstoryGrass(cx, cz, rad, 11800, false);
     const golden = 2.39996323;
 
-    const nParsley = Math.round(88 * dens);
+    const nParsley = Math.round(74 * dens);
     for (let i = 0; i < nParsley; i++) {
       const rf = Math.sqrt((i + rng()) / nParsley);
-      const a = i * golden + (rng() - 0.5) * 0.62;
+      const a = i * golden + (rng() - 0.5) * 0.64;
       const wx = cx + Math.cos(a) * rad * rf * 0.98;
       const wz = cz + Math.sin(a) * rad * rf * 0.98;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
@@ -858,7 +831,7 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
     const nCrane = Math.round(52 * dens);
     for (let i = 0; i < nCrane; i++) {
       const rf = Math.sqrt((i + rng()) / nCrane);
-      const a = i * golden + 2.4 + (rng() - 0.5) * 0.62;
+      const a = i * golden + 2.4 + (rng() - 0.5) * 0.64;
       const wx = cx + Math.cos(a) * rad * rf * 0.98;
       const wz = cz + Math.sin(a) * rad * rf * 0.98;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
@@ -868,33 +841,41 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
   };
 
   const buildFoxglovePatch = (cx: number, cz: number, rad: number) => {
-    // Stately purple-pink (and rare white) Foxglove spires emerging beside mossy woodland margin rocks (9339, 9340.jpg!)
-    emitMossyMarginBoulder(cx - 0.62, -0.005, cz + 0.62, 0.42, 0.22, 0.34,  0.32, 3400);
-    emitMossyMarginBoulder(cx + 0.68, -0.005, cz + 0.54, 0.30, 0.15, 0.24, -0.48, 2200);
-    emitUnderstoryGrass(cx, cz, rad, 11800, false);
+    // Organic multi-spire Foxglove colonies beside velvety mossy woodland boulders (NO uniform pin-cushion!)
+    emitMossyMarginBoulder(cx - 0.60, -0.005, cz + 0.60, 0.42, 0.21, 0.34,  0.32, 3600);
+    emitMossyMarginBoulder(cx + 0.68, -0.005, cz + 0.52, 0.30, 0.15, 0.24, -0.48, 2400);
+    emitUnderstoryGrass(cx, cz, rad, 11400, false);
     const golden = 2.39996323;
 
-    const nFox = Math.round(82 * dens);
-    for (let i = 0; i < nFox; i++) {
-      const rf = Math.sqrt((i + rng()) / nFox);
-      const a = i * golden + (rng() - 0.5) * 0.62;
+    const nClumps = Math.round(28 * dens);
+    for (let i = 0; i < nClumps; i++) {
+      const rf = Math.sqrt((i + rng()) / Math.max(1, nClumps));
+      const a = i * golden + (rng() - 0.5) * 0.68;
       const wx = cx + Math.cos(a) * rad * rf * 0.94;
       const wz = cz + Math.sin(a) * rad * rf * 0.94;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.12) continue;
-      emitFoxgloveSpire(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.72, 1.14, ef), rRange(0.76, 1.0));
+      const gy = microY(wx, wz, cx, cz, rad);
+      // Natural cluster of 1 stately hero spire + 1-2 shorter companions around its leafy basal rosette!
+      emitFoxgloveSpire(wx, gy, wz, mix(0.76, 1.16, ef), rRange(0.76, 1.0), true);
+      const nSide = rng() < 0.55 ? 2 : 1;
+      for (let s = 0; s < nSide; s++) {
+        const sa = rng() * Math.PI * 2;
+        const sr = rRange(0.14, 0.32);
+        emitFoxgloveSpire(wx + Math.cos(sa) * sr, gy, wz + Math.sin(sa) * sr,
+          mix(0.72, 1.06, ef), rRange(0.76, 1.0), false);
+      }
     }
   };
 
   const buildLupineBluebellPatch = (cx: number, cz: number, rad: number) => {
-    // Sweeping periwinkle-violet Wild Lupine spires towering above a lush English Bluebell woodland carpet (9343-9346.jpg!)
-    emitUnderstoryGrass(cx, cz, rad, 13200, true); // Glossy arching bluebell strap leaves!
+    emitUnderstoryGrass(cx, cz, rad, 12200, true);
     const golden = 2.39996323;
 
-    const nLup = Math.round(135 * dens);
+    const nLup = Math.round(128 * dens);
     for (let i = 0; i < nLup; i++) {
       const rf = Math.sqrt((i + rng()) / nLup);
-      const a = i * golden + (rng() - 0.5) * 0.62;
+      const a = i * golden + (rng() - 0.5) * 0.64;
       const wx = cx + Math.cos(a) * rad * rf * 0.96;
       const wz = cz + Math.sin(a) * rad * rf * 0.96;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
@@ -902,12 +883,12 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
       emitWildLupineSpire(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.72, 1.16, ef), rRange(0.76, 1.0));
     }
 
-    const nBlue = Math.round(320 * dens);
+    const nBlue = Math.round(330 * dens);
     for (let i = 0; i < nBlue; i++) {
       const rf = Math.sqrt((i + rng()) / nBlue);
       const a = i * golden + 1.9 + (rng() - 0.5) * 0.64;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+      const wx = cx + Math.cos(a) * rad * rf * 1.06;
+      const wz = cz + Math.sin(a) * rad * rf * 1.06;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.06) continue;
       emitBluebellStem(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.76, 1.14, ef), rRange(0.76, 1.0));
@@ -954,12 +935,8 @@ export function generateTallUmbelsAndSpikes(seed: number, view: TallUmbelView): 
   };
 }
 
-function stdSin(x: number): number {
-  return Math.sin(x);
-}
-
 // ==============================================================================
-// Shaders — Pixel-ASCII Woodland-Margin Sky, Dappled Ground & Pure 3D ASCII Tall Umbels & Spikes!
+// Shaders — Pixel-ASCII Woodland-Margin Sky, Dappled Ground & Pure 3D ASCII Tall Umbels & Spikes v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -1162,7 +1139,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Tall Delicate Umbels & Spikes Shader (Unified Growth + Luminous Backlit Petals!) ---
+// --- 100% Pure 3D ASCII Tall Delicate Umbels & Spikes Shader v2 (Rich Jewel Saturation + Grounded Stems!) ---
 const PURE_TALL_UMBELS_VS = `#version 300 es
 precision highp float;
 
@@ -1213,7 +1190,7 @@ void main() {
   float aut = smoothstep(0.68 + pSeed * 0.06, 0.84 + pSeed * 0.06, uSeason);
   float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.07, uSeason)), 0.0, 1.0);
 
-  // Unified seasonal height curve across stems, spokes AND blooms (ZERO floating detached flowers!)
+  // Unified seasonal height curve across stems, spokes AND blooms
   float springGrow = mix(0.62, 1.0, smoothstep(0.04, 0.24, uSeason));
   float winterMat  = 1.0 - win * 0.34;
   if (kind > 0.5) {
@@ -1226,32 +1203,32 @@ void main() {
     }
 
     if (kind > 5.5) {
-      // kind=6: English Bluebells (classic Spring -> Early Summer woodland carpets 0.10..0.58!)
+      // kind=6: English Bluebells (Spring -> Early Summer 0.09..0.60)
       float open = smoothstep(0.09 + pSeed * 0.05, 0.17 + pSeed * 0.05, uSeason);
       float fade = 1.0 - smoothstep(0.48 + pSeed * 0.06, 0.60 + pSeed * 0.05, uSeason);
       sizeScale = open * fade;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind < 2.5) {
-      // kind=2: Cow Parsley / Queen Anne's Lace (peaks May -> Mid Summer, dries into lacey bronze umbels!)
+      // kind=2: Cow Parsley / Queen Anne's Lace (peaks May -> Mid Summer, dries into rich sepia-bronze autumn umbels!)
       float open = smoothstep(0.18 + pSeed * 0.05, 0.27 + pSeed * 0.05, uSeason);
       float hold = 1.0 - smoothstep(0.82 + pSeed * 0.05, 0.94, uSeason) * 0.68;
       sizeScale = open * hold;
-      albedo = mix(albedo, vec3(0.46, 0.34, 0.16), smoothstep(0.62, 0.78, uSeason) * 0.88);
+      albedo = mix(albedo, vec3(0.40, 0.26, 0.10), smoothstep(0.60, 0.76, uSeason) * 0.92);
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind < 3.5) {
-      // kind=3: Foxglove spires (peaks Late Spring -> Summer 0.24..0.74!)
+      // kind=3: Foxglove spires (Late Spring -> Summer 0.22..0.76)
       float open = smoothstep(0.22 + pSeed * 0.05, 0.32 + pSeed * 0.05, uSeason);
       float fade = 1.0 - smoothstep(0.64 + pSeed * 0.06, 0.76 + pSeed * 0.05, uSeason);
       sizeScale = open * fade;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind < 4.5) {
-      // kind=4: Meadow Cranesbill violet-blue cups (June -> Late Summer 0.28..0.80!)
+      // kind=4: Meadow Cranesbill violet-blue cups (June -> Late Summer 0.26..0.82)
       float open = smoothstep(0.26 + pSeed * 0.06, 0.35 + pSeed * 0.06, uSeason);
       float fade = 1.0 - smoothstep(0.70 + pSeed * 0.06, 0.82 + pSeed * 0.05, uSeason);
       sizeScale = open * fade;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else {
-      // kind=5: Wild Lupine spires (Late Spring -> Mid Summer 0.22..0.72!)
+      // kind=5: Wild Lupine spires (Late Spring -> Mid Summer 0.20..0.74)
       float open = smoothstep(0.20 + pSeed * 0.05, 0.30 + pSeed * 0.05, uSeason);
       float fade = 1.0 - smoothstep(0.62 + pSeed * 0.06, 0.74 + pSeed * 0.05, uSeason);
       sizeScale = open * fade;
@@ -1280,28 +1257,29 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.34, 0.78, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.84);
 
-  // --- 3. LUMINOUS TRANSLUCENT PETAL BACKLIGHTING & MOSSY ROCK SHADING ---
+  // --- 3. RICH JEWEL-TONED PETAL SHADING (preserving deep magenta, sapphire & indigo!) ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.58) / 1.58, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.54) / 1.54, 0.0, 1.0);
   float isGreen = (kind < 1.5 && isRock < 0.5) ? 1.0 : 0.0;
   float isBloom = (kind > 1.5) ? 1.0 : 0.0;
 
-  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.2);
+  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.3);
   float rimGlow   = pow(1.0 - abs(dot(N, V)), 2.0) * max(L.y + 0.25, 0.0);
-  float sss = (isGreen * 0.76 + isBloom * 1.15) * (backLight * (0.24 + 0.32 * flex) + rimGlow * 0.14) * max(L.y + 0.26, 0.0);
+  float sss = (isGreen * 0.74 + isBloom * 1.00) * (backLight * (0.22 + 0.28 * flex) + rimGlow * 0.12) * max(L.y + 0.26, 0.0);
 
-  vec3 foliHemi  = mix(vec3(0.010, 0.028, 0.008), uSkyCol * 0.36 + vec3(0.035, 0.08, 0.02), N.y * 0.5 + 0.5) * 0.40;
-  vec3 bloomHemi = mix(vec3(0.20, 0.18, 0.22), uSkyCol * 0.52 + vec3(0.24, 0.22, 0.26), N.y * 0.5 + 0.5) * 0.64;
-  vec3 rockHemi  = mix(vec3(0.03, 0.035, 0.03), uSkyCol * 0.34 + vec3(0.05, 0.055, 0.05), N.y * 0.5 + 0.5) * 0.46;
+  vec3 foliHemi  = mix(vec3(0.010, 0.028, 0.008), uSkyCol * 0.35 + vec3(0.035, 0.08, 0.02), N.y * 0.5 + 0.5) * 0.38;
+  // Lower ambient wash on blooms so Foxglove magenta, Cranesbill violet-blue & Bluebell indigo stay deeply saturated!
+  vec3 bloomHemi = mix(vec3(0.14, 0.12, 0.16), uSkyCol * 0.44 + vec3(0.16, 0.14, 0.18), N.y * 0.5 + 0.5) * 0.52;
+  vec3 rockHemi  = mix(vec3(0.04, 0.045, 0.04), uSkyCol * 0.36 + vec3(0.06, 0.065, 0.06), N.y * 0.5 + 0.5) * 0.48;
   vec3 hemi = mix(mix(foliHemi, bloomHemi, isBloom), rockHemi, isRock);
-  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.16, ndl * 0.76 + wrapNdl * 0.30, isBloom);
-  vec3 sssTint = mix(vec3(0.32, 0.66, 0.12), vec3(0.92, 0.86, 0.98), isBloom);
+  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.16, ndl * 0.78 + wrapNdl * 0.26, isBloom);
+  vec3 sssTint = mix(vec3(0.30, 0.64, 0.12), vec3(0.88, 0.80, 0.96), isBloom);
   vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol;
 
-  lit = lit / (lit + vec3(0.80));
+  lit = lit / (lit + vec3(0.82));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
@@ -1310,7 +1288,7 @@ void main() {
   gl_Position = clip;
   float dist = max(clip.w, 0.18);
   float isLacyUmbel = (kind > 1.5 && kind < 2.5) ? 1.0 : 0.0;
-  float maxPx = (isRock > 0.5) ? 12.0 : ((isLacyUmbel > 0.5) ? 9.0 : ((kind < 1.5) ? 11.5 : 13.0));
+  float maxPx = (isRock > 0.5) ? 11.5 : ((isLacyUmbel > 0.5) ? 8.8 : ((kind < 1.5) ? 11.5 : 12.8));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1350,29 +1328,24 @@ void main() {
     if (vKind < 0.5) {
       vec2 c = gl_PointCoord - 0.5;
       if (vVariant >= 0.72) {
-        // Solid opaque satin-aware mossy woodland rocks
         if (dot(c, c) > 0.42) discard;
-        outColor = vec4(mix(vColor * 0.72, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
+        outColor = vec4(mix(vColor * 0.74, min(vColor * 1.10 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
       } else {
-        // Broad velvety Foxglove rosettes, Cranesbill & Lupine palmate leaves
         if (dot(c, c) > 0.28 && ink < 0.30) discard;
         outColor = vec4(mix(vColor * 0.78, min(vColor * 1.16 + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.74, ink)), 1.0);
       }
     } else if (vKind < 1.5) {
-      // Unbroken slender flower stems, umbel spokes & strap leaves
       vec2 c = gl_PointCoord - 0.5;
-      if (abs(c.x) > 0.095 && ink < 0.34) discard;
+      if (abs(c.x) > 0.098 && ink < 0.34) discard;
       outColor = vec4(mix(vColor * 0.80, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.30, 0.74, ink)), 1.0);
     } else if (vKind < 2.5) {
-      // Airy lacy Cow Parsley white umbelet micro-florets
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.20 && ink < 0.34) discard;
       outColor = vec4(mix(vColor * 0.86, min(vColor * 1.14 + vec3(0.02), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     } else {
-      // Foxglove bells, Cranesbill saucer cups, Lupine florets & Bluebell tubular bells
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.29 && ink < 0.28) discard;
-      vec3 bgFl = vColor * 0.85;
+      if (dot(c, c) > 0.28 && ink < 0.28) discard;
+      vec3 bgFl = vColor * 0.84;
       vec3 fgFl = min(vColor * 1.14 + vec3(0.02), vec3(1.0));
       outColor = vec4(mix(bgFl, fgFl, smoothstep(0.24, 0.70, ink)), 1.0);
     }
@@ -1401,7 +1374,6 @@ void main() {
   vec3 p = aSeed.xyz;
   float ph = aSeed.w;
   if (uMode < 1.5) {
-    // Sunlit woodland-margin pollen & floating white umbel motes
     float t = fract(ph + uTime * 0.075);
     p.y = 0.45 + sin(uTime * 1.1 + ph * 16.0) * 0.32 + t * 1.55;
     p.x += sin(uTime * 1.3 + ph * 20.0) * 0.55 + t * (0.8 + uWind * 2.2);
@@ -1609,7 +1581,7 @@ export class TallUmbelsSpikesLab {
   public state: TallUmbelLabState = {
     seed: 20261215,
     view: 'verge',
-    seasonPhase: 0.42, // Late Spring / June Verge: Cow Parsley umbrellas, Foxglove bells, Cranesbill cups, Lupine spires & Bluebell drifts all glowing together!
+    seasonPhase: 0.42,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',

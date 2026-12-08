@@ -1,11 +1,11 @@
 import {
-  TallSeedHeadsLab,
-  type TallSeedAsciiMode,
-  type TallSeedCamPreset,
-  type TallSeedTimePreset,
-  type TallSeedView,
-  type TallSeedWeather,
-} from './tallSeedHeadsLab';
+  DampSedgeLab,
+  type DampSedgeAsciiMode,
+  type DampSedgeCamPreset,
+  type DampSedgeTimePreset,
+  type DampSedgeView,
+  type DampSedgeWeather,
+} from './dampSedgeLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,16 +23,15 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.28) return 'SPRING STALKS';
-  if (phase < 0.52) return 'JUNE PLUMES';
-  if (phase < 0.72) return 'GOLDEN RIPEN';
-  if (phase < 0.88) return 'AUTUMN PARCHMENT';
-  return 'WINTER STRAW';
+  if (phase < 0.34) return 'SPRING SHOOTS';
+  if (phase < 0.62) return 'HIGH SUMMER';
+  if (phase < 0.86) return 'BRONZE AUTUMN';
+  return 'WINTER MARSH';
 }
 
-const lab = new TallSeedHeadsLab(canvas, (s) => {
+const lab = new DampSedgeLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `TIER 3 SEED-HEADS · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `TIER 4 SEDGES · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -40,7 +39,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as TallSeedView) || 'margin';
+    const v = (btn.dataset.view as DampSedgeView) || 'stream';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -48,7 +47,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as TallSeedAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as DampSedgeAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -62,7 +61,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.40');
+    const phase = parseFloat(btn.dataset.season || '0.48');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -71,7 +70,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as TallSeedWeather) || 'breeze';
+    const w = (btn.dataset.weather as DampSedgeWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -79,7 +78,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as TallSeedTimePreset) || 'noon';
+    const t = (btn.dataset.time as DampSedgeTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -87,15 +86,15 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as TallSeedCamPreset) || 'hero';
+    const c = (btn.dataset.cam as DampSedgeCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
 bareBtn?.addEventListener('click', () => {
-  lab.toggleBareStalks();
-  bareBtn.classList.toggle('active', lab.state.bareStalks);
+  lab.toggleBareSkirts();
+  bareBtn.classList.toggle('active', lab.state.bareSkirts);
 });
 
 lab.start();

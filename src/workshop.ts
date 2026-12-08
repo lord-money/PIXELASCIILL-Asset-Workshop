@@ -1,11 +1,11 @@
 import {
-  LadyMaleFernLab,
-  type LadyMaleFernAsciiMode,
-  type LadyMaleFernCamPreset,
-  type LadyMaleFernTimePreset,
-  type LadyMaleFernView,
-  type LadyMaleFernWeather,
-} from './ladyMaleFernLab';
+  HartsTongueFernLab,
+  type HartsTongueAsciiMode,
+  type HartsTongueCamPreset,
+  type HartsTongueTimePreset,
+  type HartsTongueView,
+  type HartsTongueWeather,
+} from './hartsTongueFernLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -24,14 +24,14 @@ const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
   if (phase < 0.28) return 'SPRING CROZIERS';
-  if (phase < 0.58) return 'SHADED EMERALD';
-  if (phase < 0.84) return 'GOLDEN AUTUMN';
+  if (phase < 0.58) return 'GLOSSY EMERALD';
+  if (phase < 0.84) return 'AUTUMN SORI';
   return 'WINTER EVERGREEN';
 }
 
-const lab = new LadyMaleFernLab(canvas, (s) => {
+const lab = new HartsTongueFernLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `WOODLAND FERNS · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `HART'S-TONGUE · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -39,15 +39,22 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as LadyMaleFernView) || 'root';
+    const v = (btn.dataset.view as HartsTongueView) || 'crevice';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    if (v === 'croziers') {
+      cycleBtn?.classList.remove('active');
+      seasonBtns.forEach((b) => b.classList.toggle('active', b.dataset.season === '0.16'));
+    } else if (v === 'wall') {
+      cycleBtn?.classList.remove('active');
+      seasonBtns.forEach((b) => b.classList.toggle('active', b.dataset.season === '0.74'));
+    }
   });
 });
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as LadyMaleFernAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as HartsTongueAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -61,7 +68,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.42');
+    const phase = parseFloat(btn.dataset.season || '0.44');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -70,7 +77,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as LadyMaleFernWeather) || 'breeze';
+    const w = (btn.dataset.weather as HartsTongueWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -78,7 +85,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as LadyMaleFernTimePreset) || 'noon';
+    const t = (btn.dataset.time as HartsTongueTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -86,7 +93,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as LadyMaleFernCamPreset) || 'hero';
+    const c = (btn.dataset.cam as HartsTongueCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

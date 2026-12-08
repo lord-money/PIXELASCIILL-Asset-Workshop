@@ -155,8 +155,8 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
   const buf: number[] = [];
   let stemCount = 0;
 
-  // High detail solo (~185k-250k pts), locked 60 FPS in All 4 Glade (~440k pts)
-  const dens = view === 'all' ? 0.40 : (view === 'understory' ? 0.72 : 1.0);
+  // High detail solo (~200k-265k pts), smooth mobile 60 FPS in All 4 Glade (~470k pts)
+  const dens = view === 'all' ? 0.42 : (view === 'understory' ? 0.72 : 1.0);
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -180,6 +180,7 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
     isHazel: boolean;
     isOuter: boolean;
     isUpper: boolean;
+    subClusterBias: number; // Per-bough lighting variation so crown breaks into rich 3D leafy sub-crowns!
     clumpCx: number; clumpCy: number; clumpCz: number;
     clumpRx: number; clumpRy: number; clumpRz: number;
   }
@@ -187,17 +188,14 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
   const anchors: ShootAnchor[] = [];
 
   // ===========================================================================
-  // 1. SPECIES-ACCURATE BARK & STEM SPINES:
-  //    - Elderberry (Sambucus nigra): Corky pale grey-brown deeply furrowed bark (9113.jpg)
-  //    - Hazel (Corylus avellana): Smooth gleaming copper-bronze / grey-olive coppice poles
-  //      with pale horizontal lenticel bands & soft mossy bases (9108, 9112.jpg)
+  // 1. SPECIES-ACCURATE BARK & STEM SPINES
   // ===========================================================================
-  const emitWoodSpine = (nodes: SpineNode[], order: number, isHazel: boolean) => {
+  const emitWoodSpine = (nodes: SpineNode[], order: number, isHazel: boolean, mossyRoot = false) => {
     if (nodes.length < 2) return;
     stemCount++;
 
     const invDens = 1.0 / Math.sqrt(Math.max(0.42, dens));
-    const stepL = (order === 0 ? 0.028 : order === 1 ? 0.036 : 0.048) * invDens;
+    const stepL = (order === 0 ? 0.026 : order === 1 ? 0.036 : 0.048) * invDens;
     const ptSize = order === 0 ? 0.042 : order === 1 ? 0.030 : 0.020;
     const stepC = (order === 0 ? 0.028 : order === 1 ? 0.036 : 0.046) * invDens;
     const baseFlex = order === 0 ? 0.02 : order === 1 ? 0.14 : 0.34;
@@ -232,30 +230,54 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
           const ny = u[1] * ca + v[1] * sa;
           const nz = u[2] * ca + v[2] * sa;
 
+          const px = cx + dx * axJ + nx * rad;
+          const py = cy + dy * axJ + ny * rad;
+          const pz = cz + dz * axJ + nz * rad;
+          if (py < -0.04) continue;
+
           const n = 0.88 + rng() * 0.20;
-          let localR = rad;
           let r: number, g: number, bCol: number, glyphId: number, satinFlag: number;
 
-          if (isHazel) {
+          if (mossyRoot) {
+            // Gnarled moss-draped surface root hugging the woodland floor (9112.jpg!)
+            const n3 = fbm3(px * 1.8, py * 1.8, pz * 1.8);
+            const isMossTop = ny > 0.28 && n3 > 0.36;
+            if (isMossTop) {
+              const lush = clamp((n3 - 0.32) * 1.4, 0.2, 0.95);
+              r = mix(0.032, 0.13, lush) * n;
+              g = mix(0.14, 0.31, lush) * n;
+              bCol = 0.022 * n;
+              glyphId = 3;
+              satinFlag = 0.60;
+            } else {
+              const ridge = clamp(Math.abs(Math.sin(ang * 7.0 + n3 * 3.0)) / 0.42, 0, 1);
+              r = mix(0.06, 0.22, ridge) * n;
+              g = mix(0.048, 0.17, ridge) * n;
+              bCol = mix(0.034, 0.12, ridge) * n;
+              glyphId = ridge < 0.38 ? 7 : 3;
+              satinFlag = mix(0.32, 0.62, ridge);
+            }
+          } else if (isHazel) {
+            // Smooth gleaming bronze-brown / copper-olive Hazel coppice poles with pale horizontal lenticels (9108, 9112.jpg!)
             const lenticel = Math.sin((vCoord + axJ) * 34.0 + Math.sin(ang * 2.0) * 1.4) > 0.88;
-            const mossBase = (order === 0 && cy < 0.72) ? clamp((0.72 - cy) * 0.85, 0, 0.58) : 0.0;
+            const mossBase = (order === 0 && cy < 0.85) ? clamp((0.85 - cy) * 0.72 * fbm3(px * 2.0, py * 2.0, pz * 2.0), 0, 0.65) : 0.0;
             const sheen = 0.5 + 0.5 * Math.sin(ang * 3.0 + vCoord * 2.0);
             if (lenticel && order <= 1) {
               r = 0.54 * n; g = 0.44 * n; bCol = 0.30 * n;
               glyphId = 10;
               satinFlag = 0.80;
             } else {
-              r = mix(mix(0.18, 0.38, sheen), 0.10, mossBase) * n;
-              g = mix(mix(0.14, 0.30, sheen), 0.24, mossBase) * n;
-              bCol = mix(mix(0.09, 0.18, sheen), 0.05, mossBase) * n;
+              r = mix(mix(0.17, 0.37, sheen), 0.09, mossBase) * n;
+              g = mix(mix(0.13, 0.29, sheen), 0.24, mossBase) * n;
+              bCol = mix(mix(0.085, 0.17, sheen), 0.045, mossBase) * n;
               glyphId = 3;
               satinFlag = 0.76;
             }
           } else {
+            // Deeply furrowed pale corky grey-brown Elderberry bark (9113.jpg!)
             const w1 = Math.sin((vCoord + axJ) * 2.4 + ang * 2.0) * 0.55;
             const crack = Math.abs(Math.sin(ang * 6.5 + w1)) * 0.72 + Math.abs(Math.cos((vCoord + axJ) * 4.5 + ang)) * 0.28;
             const ridge = clamp(crack / 0.36, 0, 1);
-            localR = rad * (0.91 + 0.16 * ridge);
             const greenTwig = order === 2 ? 0.45 : 0.0;
             r = mix(mix(0.08, 0.36, ridge), 0.16, greenTwig) * n;
             g = mix(mix(0.07, 0.32, ridge), 0.28, greenTwig) * n;
@@ -264,18 +286,18 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
             satinFlag = mix(0.32, 0.68, ridge);
           }
 
-          pushPt(cx + dx * axJ + nx * localR, cy + dy * axJ + ny * localR, cz + dz * axJ + nz * localR,
-            nx, ny, nz, r, g, bCol, 0, glyphId, ptSize, clamp(flex, 0, 1), rng(), satinFlag);
+          pushPt(px, py, pz, nx, ny, nz, r, g, bCol, 0, glyphId, ptSize, clamp(flex, 0, 1), rng(), satinFlag);
         }
       }
     }
   };
 
   // ===========================================================================
-  // 2. DEEP-CONTRAST FOLIAGE, LUMINOUS FLAT UMBELS, GLOSSY BERRIES, SLENDER CATKINS & NUTS!
+  // 2. LAYERED SCULPTED FOLIAGE, OUTWARD-TILTED LACY ELDERFLOWER UMBELS,
+  //    GLOSSY ELDERBERRIES, SLENDER CATKINS & HAZELNUTS
   // ===========================================================================
 
-  // 2A. Elderberry Compound Pinnate Frond (deep forest shadows -> sunlit serrated leaflets, 9113.jpg!)
+  // 2A. Elderberry Compound Pinnate Frond (deep interior shadows -> crisp serrated emerald leaflets)
   const emitElderberryPinnateLeaf = (
     ox: number, oy: number, oz: number,
     outDx: number, outDy: number, outDz: number,
@@ -288,13 +310,12 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
     const tipGlyphs = [8, 9, 12, 14, 15];
     const [fx, fy, fz] = normalize3(outDx + (rng() - 0.5) * 0.4, clamp(outDy * 0.5 - 0.12, -0.45, 0.35), outDz + (rng() - 0.5) * 0.4);
     const { u } = tangentFrame(fx, fy, fz);
-    const [fnx, fny, fnz] = normalize3(cloudNx * 0.55 + (rng() - 0.5) * 0.25, Math.max(0.35, cloudNy * 0.55 + 0.52), cloudNz * 0.55 + (rng() - 0.5) * 0.25);
+    const [fnx, fny, fnz] = normalize3(cloudNx * 0.55 + (rng() - 0.5) * 0.25, Math.max(0.32, cloudNy * 0.55 + 0.50), cloudNz * 0.55 + (rng() - 0.5) * 0.25);
 
-    // Rich deep shadowed interior hub leaf backing (creates authentic 3D leafy clumping contrast!)
-    const coreT = clamp(Math.pow(lightMix, 2.05) * 0.45, 0, 1);
+    const coreT = clamp(Math.pow(lightMix, 2.20) * 0.42, 0, 1);
     pushPt(ox, oy, oz, fnx, fny, fnz,
-      mix(0.004, 0.044, coreT), mix(0.016, 0.118, coreT), mix(0.003, 0.024, coreT),
-      1, 0, 0.124 * rRange(0.88, 1.12), flex, pSeed, variant);
+      mix(0.003, 0.038, coreT), mix(0.012, 0.105, coreT), mix(0.003, 0.020, coreT),
+      1, 0, 0.116 * rRange(0.88, 1.12), flex, pSeed, variant);
 
     for (let pair = 0; pair < 2; pair++) {
       const along = (pair === 0 ? 0.36 : 0.68) * frondLen;
@@ -305,30 +326,30 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
         const [ldx, ldy, ldz] = normalize3(fx * 0.38 + u[0] * side * 0.92, fy * 0.3 - 0.15, fz * 0.38 + u[2] * side * 0.92);
         for (let m = 0; m < 2; m++) {
           const tm = (m + 0.45) / 2.0;
-          const shadeT = clamp(Math.pow(lightMix, 1.72) * (0.56 + 0.44 * tm), 0, 1);
-          const lr = mix(0.006, 0.095, shadeT) * (0.86 + hueVar * 0.24);
-          const lg = mix(0.022, 0.238, shadeT) * (0.88 + hueVar * 0.22);
-          const lb = mix(0.005, 0.038, shadeT) * (0.86 + hueVar * 0.24);
+          const shadeT = clamp(Math.pow(lightMix, 1.82) * (0.52 + 0.48 * tm), 0, 1);
+          const lr = mix(0.005, 0.095, shadeT) * (0.86 + hueVar * 0.24);
+          const lg = mix(0.018, 0.242, shadeT) * (0.88 + hueVar * 0.22);
+          const lb = mix(0.004, 0.036, shadeT) * (0.86 + hueVar * 0.24);
           pushPt(rx + ldx * (tm * latLen), ry + ldy * (tm * latLen), rz + ldz * (tm * latLen),
             fnx, fny, fnz, lr, lg, lb,
             1, m === 1 ? tipGlyphs[Math.floor(rng() * tipGlyphs.length)] : leafGlyphs[Math.floor(rng() * leafGlyphs.length)],
-            m === 0 ? 0.106 : 0.082, flex, pSeed, variant);
+            m === 0 ? 0.102 : 0.078, flex, pSeed, variant);
         }
       }
     }
     for (let m = 0; m < 2; m++) {
       const along = (0.88 + m * 0.22) * frondLen;
-      const shadeT = clamp(Math.pow(lightMix, 1.65) * (0.68 + 0.32 * m), 0, 1);
+      const shadeT = clamp(Math.pow(lightMix, 1.72) * (0.64 + 0.36 * m), 0, 1);
       pushPt(ox + fx * along, oy + fy * along - along * along * 0.18, oz + fz * along,
         fnx, fny, fnz,
-        mix(0.008, 0.105, shadeT) * (0.86 + hueVar * 0.24),
-        mix(0.028, 0.255, shadeT) * (0.88 + hueVar * 0.22),
-        mix(0.006, 0.042, shadeT) * (0.86 + hueVar * 0.24),
-        1, m === 1 ? 14 : 3, m === 0 ? 0.106 : 0.080, flex, pSeed, variant);
+        mix(0.006, 0.105, shadeT) * (0.86 + hueVar * 0.24),
+        mix(0.024, 0.260, shadeT) * (0.88 + hueVar * 0.22),
+        mix(0.005, 0.040, shadeT) * (0.86 + hueVar * 0.24),
+        1, m === 1 ? 14 : 3, m === 0 ? 0.102 : 0.076, flex, pSeed, variant);
     }
   };
 
-  // 2B. Hazel Broad Rounded Pleated Leaves (rich woodland shadow pockets -> warm luminous green, 9110, 9114.jpg!)
+  // 2B. Sculpted Layered Hazel Leaf Spray (rich dark shadow crevices between sub-crowns, ZERO flat green broccoli ball!)
   const emitHazelLeafSpray = (
     ox: number, oy: number, oz: number,
     cloudNx: number, cloudNy: number, cloudNz: number,
@@ -339,15 +360,15 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
     const leafGlyphs = [0, 1, 2, 3, 4, 5, 8, 9];
     const tipGlyphs = [8, 9, 12, 14, 15];
 
-    const [fnx, fny, fnz] = normalize3(cloudNx * 0.58 + (rng() - 0.5) * 0.25, Math.max(0.32, cloudNy * 0.58 + 0.48), cloudNz * 0.58 + (rng() - 0.5) * 0.25);
+    const [fnx, fny, fnz] = normalize3(cloudNx * 0.62 + (rng() - 0.5) * 0.25, Math.max(0.28, cloudNy * 0.62 + 0.44), cloudNz * 0.62 + (rng() - 0.5) * 0.25);
     const { u, v } = tangentFrame(fnx, fny, fnz);
     const rot = rng() * Math.PI * 2;
 
-    // Deep dark emerald shadow core prevents flat uniform wallpaper look!
-    const coreT = clamp(Math.pow(lightMix, 2.05) * 0.46, 0, 1);
+    // Deep forest-shadow core inside each sub-spray creates dramatic 3D leafy depth!
+    const coreT = clamp(Math.pow(lightMix, 2.35) * 0.40, 0, 1);
     pushPt(ox, oy, oz, fnx, fny, fnz,
-      mix(0.004, 0.056, coreT), mix(0.018, 0.140, coreT), mix(0.003, 0.026, coreT),
-      2, 0, 0.130 * rRange(0.90, 1.14), flex, pSeed, variant);
+      mix(0.003, 0.048, coreT), mix(0.012, 0.125, coreT), mix(0.002, 0.022, coreT),
+      2, 0, 0.114 * rRange(0.88, 1.12), flex, pSeed, variant);
 
     for (let l = 0; l < 4; l++) {
       const ang = rot + l * 1.5708 + (rng() - 0.5) * 0.35;
@@ -363,107 +384,117 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
         const py = oy + ldy * (tm * sprayRad) - tm * tm * 0.05;
         const pz = oz + ldz * (tm * sprayRad);
 
-        const shadeT = clamp(Math.pow(lightMix, 1.70) * (0.56 + 0.44 * tm), 0, 1);
-        let lr = mix(0.008, 0.135, shadeT) * (0.86 + hueVar * 0.24);
-        let lg = mix(0.028, 0.295, shadeT) * (0.88 + hueVar * 0.22);
-        let lb = mix(0.006, 0.048, shadeT) * (0.86 + hueVar * 0.24);
+        // Wide dynamic luminance range: shadowed recesses stay deep pine-green, sunlit outer leaves pop fresh Hazel emerald (9110, 9114.jpg!)
+        const shadeT = clamp(Math.pow(lightMix, 1.92) * (0.50 + 0.50 * tm), 0, 1);
+        let lr = mix(0.005, 0.150, shadeT) * (0.85 + hueVar * 0.26);
+        let lg = mix(0.020, 0.325, shadeT) * (0.86 + hueVar * 0.24);
+        let lb = mix(0.004, 0.048, shadeT) * (0.85 + hueVar * 0.26);
         if (isRosyTip) {
-          lr = mix(lr, 0.26, 0.45);
-          lg = mix(lg, 0.19, 0.36);
+          lr = mix(lr, 0.28, 0.46);
+          lg = mix(lg, 0.19, 0.38);
           lb = mix(lb, 0.11, 0.36);
         }
 
         pushPt(px, py, pz, fnx, fny, fnz, lr, lg, lb,
           2, m === 1 ? tipGlyphs[Math.floor(rng() * tipGlyphs.length)] : leafGlyphs[Math.floor(rng() * leafGlyphs.length)],
-          m === 0 ? 0.120 : 0.092, flex, pSeed, variant);
+          m === 0 ? 0.106 : 0.082, flex, pSeed, variant);
       }
     }
   };
 
-  // 2C. LUMINOUS FLAT HORIZONTAL CREAMY-WHITE ELDERFLOWER UMBEL SAUCER (9107, 9109, 9111.jpg!)
-  //     Profuse, glowing warm ivory-cream lacy horizontal saucers (NEVER dull cold grey discs!)
+  // 2C. DELICATE LACY OUTWARD-TILTED CREAMY-WHITE ELDERFLOWER UMBEL CUSHION (9107, 9109, 9111.jpg!)
+  //     Tilted gently outward along the crown surface (NO horizontal white bar stripes!) with fine starry lace florets!
   const emitElderflowerUmbelPlate = (
     ox: number, oy: number, oz: number,
     outNx: number, outNy: number, outNz: number,
     plateRad: number, flex: number, lightMix: number, pSeed: number
   ) => {
-    const ux0 = ox + outNx * 0.12;
-    const uy0 = oy + 0.10 + Math.max(0.0, outNy * 0.08);
-    const uz0 = oz + outNz * 0.12;
+    // Tilt plate normal gently between straight-up and outward crown normal -> looks like natural flowering cushions from side & top!
+    const [pnx, pny, pnz] = normalize3(outNx * 0.44, Math.max(0.58, outNy * 0.44 + 0.78), outNz * 0.44);
+    const { u, v } = tangentFrame(pnx, pny, pnz);
 
-    // 4 delicate green pedicel spokes supporting the saucer cleanly from below
+    const ux0 = ox + pnx * 0.11;
+    const uy0 = oy + pny * 0.11;
+    const uz0 = oz + pnz * 0.11;
+
+    // 4 slender green umbel spoke pedicels lifting the floral cushion cleanly off the stem
     for (let sp = 0; sp < 4; sp++) {
       const a = sp * 1.5708 + rng() * 0.4;
-      const mx = mix(ox, ux0 + Math.cos(a) * plateRad * 0.50, 0.55);
-      const my = mix(oy, uy0 - 0.018, 0.55);
-      const mz = mix(oz, uz0 + Math.sin(a) * plateRad * 0.50, 0.55);
-      pushPt(mx, my, mz, 0, 0.85, 0.2, 0.14, 0.36, 0.07, 3, 7, 0.020, flex, pSeed, 0.15);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const tipX = ux0 + (u[0] * ca + v[0] * sa) * plateRad * 0.45 - pnx * 0.02;
+      const tipY = uy0 + (u[1] * ca + v[1] * sa) * plateRad * 0.45 - pny * 0.02;
+      const tipZ = uz0 + (u[2] * ca + v[2] * sa) * plateRad * 0.45 - pnz * 0.02;
+      pushPt(mix(ox, tipX, 0.58), mix(oy, tipY, 0.58), mix(oz, tipZ, 0.58),
+        pnx, pny, pnz, 0.14, 0.36, 0.07, 3, 7, 0.018, flex, pSeed, 0.15);
     }
 
-    // 22-point lush lacy flat saucer of tiny starry creamy-ivory elderflower florets!
-    const nFlorets = 22;
+    // 26 delicate airy creamy-ivory starry florets forming a gently domed lacy umbel (NO flat solid white bricks!)
+    const nFlorets = 26;
     const glyphPool = [8, 9, 14, 15, 4];
     for (let k = 0; k < nFlorets; k++) {
       const rf = Math.sqrt((k + 0.5) / nFlorets);
-      const ang = k * 2.39996323 + rng() * 0.22;
+      const ang = k * 2.39996323 + rng() * 0.25;
       const dist = rf * plateRad;
-      const saucerY = (1.0 - rf * rf) * 0.026 + (rng() - 0.5) * 0.016;
-      const px = ux0 + Math.cos(ang) * dist;
-      const py = uy0 + saucerY;
-      const pz = uz0 + Math.sin(ang) * dist;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      // Soft pillowy 4.5cm floral lace dome instead of razor-flat pancake!
+      const domeLift = (1.0 - rf * rf) * 0.046 + (rng() - 0.5) * 0.018;
+      const px = ux0 + (u[0] * ca + v[0] * sa) * dist + pnx * domeLift;
+      const py = uy0 + (u[1] * ca + v[1] * sa) * dist + pny * domeLift;
+      const pz = uz0 + (u[2] * ca + v[2] * sa) * dist + pnz * domeLift;
 
-      const shade = mix(0.84, 1.06, clamp(lightMix * 0.60 + (1.0 - rf * 0.20) * 0.42, 0, 1));
+      const shade = mix(0.84, 1.06, clamp(lightMix * 0.58 + (1.0 - rf * 0.22) * 0.44, 0, 1));
       const isWarmPollen = (k % 3 === 0);
-      // Warm luminous ivory-white & soft butter-cream pollen (never cold grey!)
-      const r = (isWarmPollen ? 1.00 : 1.00) * shade;
+      const r = 1.00 * shade;
       const g = (isWarmPollen ? 0.96 : 0.98) * shade;
-      const b = (isWarmPollen ? 0.72 : 0.86) * shade;
-      const [fnx, fny, fnz] = normalize3(Math.cos(ang) * rf * 0.18, 0.98, Math.sin(ang) * rf * 0.18);
+      const b = (isWarmPollen ? 0.72 : 0.85) * shade;
+      const [fnx, fny, fnz] = normalize3(
+        pnx * 0.82 + (u[0] * ca + v[0] * sa) * rf * 0.30,
+        Math.max(0.35, pny * 0.82 + (u[1] * ca + v[1] * sa) * rf * 0.30),
+        pnz * 0.82 + (u[2] * ca + v[2] * sa) * rf * 0.30
+      );
       pushPt(px, py, pz, fnx, fny, fnz, r, g, b,
         3, glyphPool[k % glyphPool.length],
-        rf < 0.74 ? rRange(0.056, 0.074) : rRange(0.046, 0.060), flex, pSeed, 0.85);
+        rf < 0.72 ? rRange(0.042, 0.056) : rRange(0.034, 0.046), flex, pSeed, 0.85);
     }
   };
 
-  // 2D. HEAVY DROOPING GLOSSY JET-BLACK ELDERBERRY FRUIT UMBRELLA ON CRIMSON STALKS (9115.jpg!)
+  // 2D. HEAVY DROOPING GLOSSY JET-BLACK ELDERBERRY UMBRELLAS ON CRIMSON STALKS (9115.jpg!)
   const emitElderberryFruitCluster = (
     ox: number, oy: number, oz: number,
     outNx: number, outNy: number, outNz: number,
     clusterRad: number, flex: number, pSeed: number
   ) => {
-    const bx0 = ox + outNx * 0.14;
+    const bx0 = ox + outNx * 0.16;
     const by0 = oy - 0.04;
-    const bz0 = oz + outNz * 0.14;
+    const bz0 = oz + outNz * 0.16;
 
-    // 5 bright wine-crimson branched berry stalks arcing downward from the shoot!
     for (let st = 0; st < 5; st++) {
       const a = st * 1.2566 + rng() * 0.35;
-      const ex = bx0 + Math.cos(a) * clusterRad * 0.78;
+      const ex = bx0 + Math.cos(a) * clusterRad * 0.80;
       const ey = by0 - 0.11 - (st % 2) * 0.03;
-      const ez = bz0 + Math.sin(a) * clusterRad * 0.78;
+      const ez = bz0 + Math.sin(a) * clusterRad * 0.80;
       for (let m = 1; m <= 2; m++) {
         const tm = m / 2;
         pushPt(mix(ox, ex, tm), mix(oy, ey, tm), mix(oz, ez, tm),
           Math.cos(a) * 0.3, 0.8, Math.sin(a) * 0.3,
-          0.62, 0.06, 0.14, 5, 7, 0.022, flex, pSeed, 0.15);
+          0.66, 0.06, 0.15, 5, 7, 0.022, flex, pSeed, 0.15);
       }
     }
 
-    // 18 plump glossy deep indigo-black elderberries hanging in a heavy downturned umbrella (9115.jpg!)
-    for (let k = 0; k < 18; k++) {
-      const rf = Math.sqrt((k + 0.5) / 18);
+    for (let k = 0; k < 20; k++) {
+      const rf = Math.sqrt((k + 0.5) / 20);
       const a = k * 2.39996 + rng() * 0.25;
       const dist = rf * clusterRad;
       const px = bx0 + Math.cos(a) * dist;
-      const py = by0 - 0.10 - (1.0 - rf * rf) * 0.065 + (rng() - 0.5) * 0.028;
+      const py = by0 - 0.10 - (1.0 - rf * rf) * 0.070 + (rng() - 0.5) * 0.028;
       const pz = bz0 + Math.sin(a) * dist;
-      const [bnx, bny, bnz] = normalize3(Math.cos(a) * 0.45, 0.68, Math.sin(a) * 0.45);
-      pushPt(px, py, pz, bnx, bny, bnz, 0.030, 0.018, 0.056,
-        5, 0, rRange(0.036, 0.046), clamp(flex + 0.08, 0.12, 0.95), pSeed, 0.90);
+      const [bnx, bny, bnz] = normalize3(Math.cos(a) * 0.45, 0.70, Math.sin(a) * 0.45);
+      pushPt(px, py, pz, bnx, bny, bnz, 0.028, 0.016, 0.055,
+        5, 0, rRange(0.038, 0.048), clamp(flex + 0.08, 0.12, 0.95), pSeed, 0.90);
     }
   };
 
-  // 2E. SLENDER PENDULOUS GOLDEN-YELLOW HAZEL CATKINS ("LAMB'S TAILS") — Delicate & graceful!
+  // 2E. SLENDER PENDULOUS GOLDEN-YELLOW HAZEL CATKINS ("LAMB'S TAILS")
   const emitHazelCatkins = (ox: number, oy: number, oz: number, flex: number) => {
     const pSeed = rng();
     const nTails = rng() < 0.55 ? 3 : 2;
@@ -483,7 +514,7 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
     }
   };
 
-  // 2F. Clustered Green-Husked Hazelnuts (Corylus avellana)
+  // 2F. Clustered Green-Husked Hazelnuts
   const emitHazelnutCluster = (ox: number, oy: number, oz: number, flex: number) => {
     const pSeed = rng();
     const nNuts = rng() < 0.55 ? 3 : 2;
@@ -501,88 +532,97 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
   };
 
   // ===========================================================================
-  // 3. SOLID GNARLED VELVET-MOSS ANCIENT COPPICE STOOL & ROOT COLLAR FERNS (9112.jpg!)
+  // 3. ORGANIC GNARLED ANCIENT COPPICE STOOL (9112.jpg — ZERO CYLINDER WALL,
+  //    ZERO STRAIGHT SPIDER-SPIKE LEGS, ZERO VERTICAL COLOR SEAM!)
   // ===========================================================================
   const emitAncientCoppiceStool = (cx: number, cz: number, rad: number, height: number) => {
-    // Pass 1: 100% solid gnarled furrowed root-buttressed woody stool mound (ZERO pinholes!)
-    const nPts = Math.round(7800 * dens);
+    // Organic undulating gnarled mossy hummock + fluted woody stool built via continuous 3D fBm (NO harsh seam!)
+    const nPts = Math.round(9200 * dens);
     for (let i = 0; i < nPts; i++) {
-      const ang = rng() * Math.PI * 2;
-      const yf = rng();
-      let da = Math.abs(ang - 0.34);
-      while (da > Math.PI) da = Math.abs(da - Math.PI * 2);
-      const inHollow = (yf < 0.52 && da < 0.36 * Math.sqrt(Math.max(0, 1.0 - (yf / 0.52) * (yf / 0.52))));
+      // Fibonacci-biased dome-and-flank distribution so the stool swells naturally out of the ground!
+      const rf = Math.sqrt((i + rng()) / nPts);
+      const ang = i * 2.39996323 + (rng() - 0.5) * 0.08;
+      const ca = Math.cos(ang), sa = Math.sin(ang);
 
-      const n3 = fbm3(cx + Math.cos(ang) * 1.6, yf * 2.0, cz + Math.sin(ang) * 1.6);
-      const flute = Math.pow(0.5 + 0.5 * Math.cos(ang * 7.0 + n3 * 2.2), 1.6);
-      const rBase = rad * mix(1.24, 0.78, Math.pow(yf, 0.72)) * (0.82 + 0.32 * flute + 0.14 * n3);
-      const rCur = inHollow ? rBase * 0.54 : rBase;
-      const lx = cx + Math.cos(ang) * rCur;
-      const ly = yf * height * (0.88 + 0.24 * n3);
-      const lz = cz + Math.sin(ang) * rCur;
-      const [nx, ny, nz] = normalize3(Math.cos(ang) * (inHollow ? -0.5 : 1.0), mix(0.24, 0.82, yf), Math.sin(ang) * (inHollow ? -0.5 : 1.0));
+      // Irregular multi-lobed gnarled stool footprint (never a neat circle!)
+      const lobe = 1.0 + 0.22 * Math.sin(ang * 3.0 + 0.7) + 0.15 * Math.cos(ang * 5.0 - 1.1);
+      const n3 = fbm3(cx + ca * rf * 2.1, rf * 1.6, cz + sa * rf * 2.1);
+
+      // Sheltered dark root-arch hollow tucked on the front-lower shoulder (9112.jpg!)
+      let da = Math.abs(ang - 0.38);
+      while (da > Math.PI) da = Math.abs(da - Math.PI * 2);
+      const inHollow = (rf > 0.55 && rf < 0.94 && da < 0.38 * (1.0 - Math.abs(rf - 0.74) * 3.2));
+
+      const rWorld = rad * lobe * rf * (0.88 + 0.26 * n3);
+      // Smooth irregular domed coppice mound tapering cleanly to ground at rf = 1.0!
+      let ly = Math.pow(Math.max(0, Math.cos(rf * Math.PI * 0.5)), 0.82) * height * (0.76 + 0.44 * n3);
+      if (inHollow) ly *= 0.45;
+      const lx = cx + ca * (inHollow ? rWorld * 0.68 : rWorld);
+      const lz = cz + sa * (inHollow ? rWorld * 0.68 : rWorld);
+      if (ly < -0.03) continue;
+
+      const [nx, ny, nz] = normalize3(ca * rf * (inHollow ? -0.5 : 0.9), mix(0.95, 0.26, rf), sa * rf * (inHollow ? -0.5 : 0.9));
       const n = 0.85 + rng() * 0.22;
 
       if (inHollow) {
-        pushPt(lx, ly, lz, nx, ny, nz, 0.04 * n, 0.03 * n, 0.02 * n, 0, 7, 0.072, 0, rng(), 0.38);
+        pushPt(lx, ly, lz, nx, ny, nz, 0.035 * n, 0.025 * n, 0.018 * n, 0, 7, 0.068, 0, rng(), 0.36);
       } else {
-        const crack = Math.abs(Math.sin(ang * 12.0 + n3 * 3.5));
-        const ridge = clamp(crack / 0.38, 0, 1);
-        pushPt(lx, ly, lz, nx, ny, nz,
-          mix(0.06, 0.26, ridge) * n, mix(0.048, 0.21, ridge) * n, mix(0.036, 0.15, ridge) * n,
-          0, ridge < 0.36 ? 7 : 3, 0.066, 0, rng(), mix(0.32, 0.66, ridge));
-
-        // Coherent rich dark forest velvet sheet moss blanket (NO neon-green sticker spots!)
-        const mossField = fbm3(lx * 1.15, ly * 1.15, lz * 1.15);
-        if (mossField > 0.44 && (yf > 0.35 || flute > 0.55) && rng() < 0.62) {
-          const lush = clamp((mossField - 0.44) * 1.6 + yf * 0.3, 0.2, 0.95);
-          pushPt(lx + nx * 0.025, ly + ny * 0.025, lz + nz * 0.025, nx, Math.max(0.45, ny), nz,
-            mix(0.03, 0.14, lush) * n, mix(0.14, 0.32, lush) * n, 0.02 * n,
-            0, 3, 0.064, 0, rng(), 0.64);
-        }
+        // Smooth organic 3D fBm transition between dark gnarled weathered bark & deep forest velvet moss (ZERO hard vertical seam!)
+        const mossBlend = clamp((fbm3(lx * 1.15 + 3.4, ly * 1.15, lz * 1.15 - 2.1) - 0.36) * 2.2 + ny * 0.35, 0, 1);
+        const ridge = clamp(Math.abs(Math.sin(ang * 11.0 + n3 * 3.8)) / 0.40, 0, 1);
+        const barkR = mix(0.065, 0.24, ridge);
+        const barkG = mix(0.052, 0.19, ridge);
+        const barkB = mix(0.038, 0.13, ridge);
+        const mossR = mix(0.030, 0.125, n3);
+        const mossG = mix(0.135, 0.295, n3);
+        const mossB = 0.022;
+        const r = mix(barkR, mossR, mossBlend) * n;
+        const g = mix(barkG, mossG, mossBlend) * n;
+        const b = mix(barkB, mossB, mossBlend) * n;
+        pushPt(lx, ly, lz, nx, ny, nz, r, g, b, 0, mossBlend > 0.55 ? 3 : (ridge < 0.38 ? 7 : 3), 0.064, 0, rng(), mix(0.36, 0.64, mossBlend));
       }
     }
 
-    // Pass 2: Solid mossy top crown cap + 6 gnarled moss-draped surface root legs gripping the forest floor!
-    for (let ir = 0; ir <= 14; ir++) {
-      const rf = ir / 14;
-      const rr = rf * rad * 0.88;
-      const nArc = Math.max(1, Math.ceil((2 * Math.PI * rr) / 0.048));
-      for (let j = 0; j < nArc; j++) {
-        const a = (j / nArc) * Math.PI * 2 + ir * 0.4;
-        const wx = cx + Math.cos(a) * rr, wz = cz + Math.sin(a) * rr;
-        const wy = height * (0.86 + (1.0 - rf * rf) * 0.18);
-        const n3 = fbm3(wx * 1.4, wy, wz * 1.4);
-        const isMoss = n3 > 0.34;
-        pushPt(wx, wy, wz, 0, 1, 0,
-          isMoss ? mix(0.04, 0.14, n3) : 0.15,
-          isMoss ? mix(0.15, 0.32, n3) : 0.11,
-          isMoss ? 0.02 : 0.06,
-          0, 3, 0.072, 0, rng(), 0.62);
-      }
-    }
-    for (let r = 0; r < 6; r++) {
-      const a = (r / 6) * Math.PI * 2 + 0.9;
-      const rLen = rRange(0.75, 1.35);
-      const ca = Math.cos(a), sa = Math.sin(a);
+    // 7 Crooked, Organic, Ground-Hugging Mossy Root Buttresses curving asymmetrically into the forest floor (NO straight cone spikes!)
+    for (let r = 0; r < 7; r++) {
+      const a0 = (r / 7) * Math.PI * 2 + rRange(-0.28, 0.28);
+      const a1 = a0 + rRange(-0.34, 0.34);
+      const a2 = a1 + rRange(-0.38, 0.38);
+      const rLen = rRange(0.55, 1.25);
+      const startR = rad * rRange(0.52, 0.76);
       emitWoodSpine([
-        { x: cx + ca * rad * 0.72, y: height * 0.48, z: cz + sa * rad * 0.72, r: 0.14, flex: 0, v: 0 },
-        { x: cx + ca * (rad + rLen * 0.45), y: height * 0.18, z: cz + sa * (rad + rLen * 0.45), r: 0.09, flex: 0, v: 0.5 },
-        { x: cx + ca * (rad + rLen), y: -0.04, z: cz + sa * (rad + rLen), r: 0.03, flex: 0, v: 1.0 },
-      ], 0, true);
+        { x: cx + Math.cos(a0) * startR, y: height * rRange(0.28, 0.46), z: cz + Math.sin(a0) * startR, r: rRange(0.10, 0.15), flex: 0, v: 0 },
+        { x: cx + Math.cos(a1) * (rad + rLen * 0.38), y: rRange(0.12, 0.22), z: cz + Math.sin(a1) * (rad + rLen * 0.38), r: rRange(0.065, 0.095), flex: 0, v: 0.4 },
+        { x: cx + Math.cos(a2) * (rad + rLen * 0.78), y: 0.04, z: cz + Math.sin(a2) * (rad + rLen * 0.78), r: 0.038, flex: 0, v: 0.8 },
+        { x: cx + Math.cos(a2) * (rad + rLen), y: -0.04, z: cz + Math.sin(a2) * (rad + rLen), r: 0.018, flex: 0, v: 1.1 },
+      ], 0, true, true);
+    }
+
+    // Soft leaf-litter & mossy woodland duff collar melting the stool seamlessly into the ground!
+    const nDuff = Math.round(620 * dens);
+    for (let i = 0; i < nDuff; i++) {
+      const rf = rRange(0.75, 1.55);
+      const a = rng() * Math.PI * 2;
+      const wx = cx + Math.cos(a) * rad * rf;
+      const wz = cz + Math.sin(a) * rad * rf;
+      const n3 = fbm3(wx * 1.4, 0.2, wz * 1.4);
+      const isMoss = n3 > 0.50;
+      pushPt(wx, 0.02 + (1.55 - rf) * 0.04 * n3, wz, 0, 1, 0,
+        isMoss ? 0.06 : 0.18 * n3, isMoss ? 0.22 : 0.12 * n3, isMoss ? 0.025 : 0.06 * n3,
+        0, 3, 0.068, 0, rng(), 0.52);
     }
   };
 
-  // Coherent woodland collar fern/moss tufts tightly hugging the base (ZERO spaced polka-dot ground rings!)
+  // Compact collar fern tufts hugging the root base
   const emitCollarFerns = (cx: number, cz: number, rad: number, count: number) => {
     for (let f = 0; f < count; f++) {
       const a = (f / count) * Math.PI * 2 + rRange(-0.35, 0.35);
-      const dist = rad * rRange(0.65, 1.05);
+      const dist = rad * rRange(0.65, 1.02);
       const ox = cx + Math.cos(a) * dist;
       const oz = cz + Math.sin(a) * dist;
       for (let fr = 0; fr < 5; fr++) {
         const fa = a + (fr - 2) * 0.65 + rRange(-0.2, 0.2);
-        const len = rRange(0.32, 0.58);
+        const len = rRange(0.32, 0.56);
         const ca = Math.cos(fa), sa = Math.sin(fa);
         for (let s = 1; s <= 7; s++) {
           const t = s / 7;
@@ -591,16 +631,14 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
           const pz = oz + sa * (t * len);
           const sh = mix(0.55, 1.08, t);
           pushPt(px, Math.max(0.03, py), pz, ca * 0.2, 0.94, sa * 0.2,
-            0.032 * sh, 0.22 * sh, 0.028 * sh, 1, s === 7 ? 14 : 3, 0.046, t * 0.45, rng(), 0.85);
+            0.032 * sh, 0.22 * sh, 0.028 * sh, 1, s === 7 ? 14 : 3, 0.044, t * 0.45, rng(), 0.85);
         }
       }
     }
   };
 
   // ===========================================================================
-  // 4. REBUILT NATURAL SILHOUETTES:
-  //    A. Billowing Multi-Tiered Elderberry Bush (9107, 9109, 9111.jpg — ZERO flat pancake!)
-  //    B. Full-Crowned V-Fountain Hazel Coppice (9108, 9110, 9112, 9114.jpg — ZERO bald donut crater!)
+  // 4. ASYMMETRIC BILLOWING ELDERBERRY DOME & MULTI-LOBED HAZEL COPPICE CROWN
   // ===========================================================================
   const buildElderberryBush = (ox: number, oz: number, rad: number, height: number, mainStems: number) => {
     const clumpCy = height * 0.48;
@@ -611,7 +649,7 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
       dx: number, dy: number, dz: number,
       length: number, radius: number,
       order: number, flexStart: number,
-      isLowerSkirt: boolean
+      isLowerSkirt: boolean, boughShade: number
     ) => {
       const segs = order === 0 ? 6 : (order === 1 ? 4 : 3);
       const segLen = length / segs;
@@ -626,11 +664,11 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
         const t = s / segs;
         cdx += (rng() - 0.5) * 0.22;
         cdz += (rng() - 0.5) * 0.22;
-        cdy += (order === 0 ? (isLowerSkirt ? -0.18 : (t > 0.58 ? -0.14 : 0.08)) : -0.14) + (rng() - 0.5) * 0.16;
-        [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.45, 0.92), cdz);
+        cdy += (order === 0 ? (isLowerSkirt ? -0.18 : (t > 0.58 ? -0.14 : 0.09)) : -0.13) + (rng() - 0.5) * 0.16;
+        [cdx, cdy, cdz] = normalize3(cdx, clamp(cdy, -0.45, 0.94), cdz);
 
         cx += cdx * segLen;
-        cy = Math.max(0.24, cy + cdy * segLen);
+        cy = Math.max(0.20, cy + cdy * segLen);
         cz += cdz * segLen;
         vDist += segLen;
 
@@ -645,24 +683,24 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
             const ca = Math.cos(sideAng), sa = Math.sin(sideAng);
             const [udx, udy, udz] = normalize3(
               cdx * ca - cdz * sa,
-              clamp(cdy * 0.58 + rRange(-0.10, 0.42), -0.30, 0.86),
+              clamp(cdy * 0.58 + rRange(-0.10, 0.44), -0.30, 0.88),
               cdx * sa + cdz * ca
             );
             growElderLimb(cx, cy, cz, udx, udy, udz,
               length * rRange(0.46, 0.66),
               Math.max(0.010, rCur * rRange(0.50, 0.66)),
-              order + 1, fCur, isLowerSkirt);
+              order + 1, fCur, isLowerSkirt, boughShade);
           }
         }
 
-        // Emit anchors across BOTH upper crown tips and lower cascading skirts!
         if ((order === 2 && s >= 1) || (order === 1 && s >= 2) || (order === 0 && s >= segs - 1)) {
           const dNorm = Math.hypot((cx - ox) / Math.max(0.6, rad), (cy - clumpCy) / Math.max(0.5, clumpRy), (cz - oz) / Math.max(0.6, rad));
           anchors.push({
             x: cx, y: cy, z: cz, dx: cdx, dy: cdy, dz: cdz, flex: fCur,
             isHazel: false,
-            isOuter: dNorm > 0.50 || s === segs,
-            isUpper: cy > height * 0.22, // Elderflower umbels cover BOTH top dome & lower sunlit flanks (9107, 9111.jpg!)
+            isOuter: dNorm > 0.52 || s === segs,
+            isUpper: cy > height * 0.22,
+            subClusterBias: boughShade,
             clumpCx: ox, clumpCy, clumpCz: oz,
             clumpRx: rad, clumpRy, clumpRz: rad,
           });
@@ -675,44 +713,43 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
     const azBase = rng() * Math.PI * 2;
     for (let i = 0; i < mainStems; i++) {
       const az = azBase + (i / mainStems) * Math.PI * 2 + rRange(-0.28, 0.28);
-      // 3 stepped height tiers -> lush tall billowing Elderberry dome (9107, 9109.jpg) instead of flat pancake!
       const tier = i % 3;
       const isCrownLeader = tier === 0;
       const isLowerSkirt = tier === 2;
-      const pitch = isCrownLeader ? rRange(1.02, 1.38) : (isLowerSkirt ? rRange(0.28, 0.56) : rRange(0.62, 0.96));
+      const pitch = isCrownLeader ? rRange(1.06, 1.42) : (isLowerSkirt ? rRange(0.26, 0.54) : rRange(0.64, 0.98));
       const rootR = rRange(0.05, 0.34);
       const sx = ox + Math.cos(az) * rootR;
       const sz = oz + Math.sin(az) * rootR;
       const [dx, dy, dz] = normalize3(Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch));
-      const stemLen = isCrownLeader ? height * rRange(0.92, 1.15)
-                    : (isLowerSkirt ? rad * rRange(0.76, 0.96) : height * rRange(0.72, 0.90));
-      growElderLimb(sx, -0.05, sz, dx, dy, dz, stemLen, rRange(0.044, 0.076), 0, 0.02, isLowerSkirt);
+      const stemLen = isCrownLeader ? height * rRange(0.95, 1.18)
+                    : (isLowerSkirt ? rad * rRange(0.74, 0.94) : height * rRange(0.72, 0.92));
+      growElderLimb(sx, -0.05, sz, dx, dy, dz, stemLen, rRange(0.044, 0.076), 0, 0.02, isLowerSkirt, rRange(-0.16, 0.16));
     }
     emitCollarFerns(ox, oz, rad * 0.65, 5);
   };
 
-  // Full-Crowned V-Fountain Hazel Coppice (ZERO bald center donut crater, ZERO flat mushroom ceiling — 9108, 9112, 9114.jpg!)
+  // Multi-Lobed Airy V-Fountain Hazel Coppice (NO smooth spherical broccoli ball — authentic layered sub-crowns like 9114.jpg!)
   const buildHazelCoppice = (
     ox: number, oz: number,
     rad: number, height: number,
     poleCount: number,
     ancientStool: boolean
   ) => {
-    const stoolH = ancientStool ? 0.92 : 0.22;
-    const stoolR = ancientStool ? 0.94 : 0.36;
+    const stoolH = ancientStool ? 0.86 : 0.22;
+    const stoolR = ancientStool ? 0.96 : 0.36;
     if (ancientStool) {
       emitAncientCoppiceStool(ox, oz, stoolR, stoolH);
     }
 
     const clumpCy = height * 0.60;
-    const clumpRy = height * 0.48;
+    const clumpRy = height * 0.50;
 
     const growHazelPole = (
       sx: number, sy: number, sz: number,
       dx: number, dy: number, dz: number,
       length: number, radius: number,
       order: number, flexStart: number,
-      isCentralDome: boolean
+      isCentralDome: boolean, boughShade: number
     ) => {
       const segs = order === 0 ? 7 : (order === 1 ? 4 : 3);
       const segLen = length / segs;
@@ -729,13 +766,12 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
         cdx += (rng() - 0.5) * wiggle;
         cdz += (rng() - 0.5) * wiggle;
         if (order === 0) {
-          // Outer poles arch gently outward; central dome poles rise gracefully to close the top crown (ZERO bald crater!)
           if (!isCentralDome && t > 0.52) {
             const outX = cx - ox, outZ = cz - oz;
             const ol = Math.hypot(outX, outZ) || 1;
-            cdx += (outX / ol) * 0.08;
-            cdz += (outZ / ol) * 0.08;
-            cdy -= 0.05;
+            cdx += (outX / ol) * 0.085;
+            cdz += (outZ / ol) * 0.085;
+            cdy -= 0.055;
           }
         } else {
           cdy += (isCentralDome ? 0.02 : -0.10) + (rng() - 0.5) * 0.16;
@@ -751,12 +787,9 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
         const fCur = mix(flexStart, flexEnd, t);
         nodes.push({ x: cx, y: cy, z: cz, r: rCur, flex: fCur, v: vDist });
 
-        // Lower 36% of poles stay cleanly open so the signature V-shaped coppice trunk vase shines (9108, 9112, 9114.jpg!)
         if (order === 0 && s >= 3) {
-          const nForks = s === segs ? 3 : (rng() < 0.76 ? 2 : 1);
+          const nForks = s === segs ? 3 : (rng() < 0.72 ? 2 : 1);
           for (let f = 0; f < nForks; f++) {
-            // KEY FIX: Central poles & top forks branch in ALL 360° (including INWARD across the crown center!)
-            // eliminating the bald donut crater completely!
             let forkAng: number;
             if (isCentralDome || (s >= segs - 1 && f === 0)) {
               forkAng = rng() * Math.PI * 2;
@@ -768,29 +801,30 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
             growHazelPole(cx, cy, cz, udx, udy, udz,
               length * mix(0.46, 0.30, t) * rRange(0.84, 1.18),
               Math.max(0.010, rCur * rRange(0.48, 0.62)),
-              1, fCur, isCentralDome);
+              1, fCur, isCentralDome, boughShade + rRange(-0.10, 0.10));
           }
         } else if (order === 1 && s >= 2) {
           for (const side of [-1, 1]) {
-            if (s === 2 && rng() < 0.42) continue;
+            if (s === 2 && rng() < 0.45) continue;
             const sideAng = side * rRange(0.55, 0.98);
             const ca = Math.cos(sideAng), sa = Math.sin(sideAng);
             const [udx, udy, udz] = normalize3(cdx * ca - cdz * sa, clamp(cdy * 0.55 + rRange(-0.12, 0.34), -0.3, 0.80), cdx * sa + cdz * ca);
             growHazelPole(cx, cy, cz, udx, udy, udz,
               length * rRange(0.42, 0.64),
               Math.max(0.007, rCur * 0.50),
-              2, fCur, isCentralDome);
+              2, fCur, isCentralDome, boughShade);
           }
         }
 
-        // CRITICAL FIX: Include apical tips of order 0 poles (`s >= segs - 1`) so ZERO bare brown sticks poke through top center!
-        if ((order === 2 && s >= 1) || (order === 1 && s >= 2) || (order === 0 && s >= segs - 1)) {
+        // Only emit foliage on outer twigs & upper shoots (skipping inner lower segments so airy dappled sky gaps & bronze twigs show through!)
+        if ((order === 2 && s >= 1) || (order === 1 && s >= 3) || (order === 0 && s === segs)) {
           const dNorm = Math.hypot((cx - ox) / Math.max(0.6, rad), (cy - clumpCy) / Math.max(0.5, clumpRy), (cz - oz) / Math.max(0.6, rad));
           anchors.push({
             x: cx, y: cy, z: cz, dx: cdx, dy: cdy, dz: cdz, flex: fCur,
             isHazel: true,
             isOuter: dNorm > 0.48 || s === segs,
-            isUpper: cy > height * 0.58,
+            isUpper: cy > height * 0.56,
+            subClusterBias: boughShade,
             clumpCx: ox, clumpCy, clumpCz: oz,
             clumpRx: rad, clumpRy, clumpRz: rad,
           });
@@ -803,92 +837,92 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
     const azBase = rng() * Math.PI * 2;
     for (let i = 0; i < poleCount; i++) {
       const f = i / Math.max(1, poleCount);
-      const az = azBase + f * Math.PI * 2 + rRange(-0.24, 0.24);
-      // 3 Natural height/angle tiers -> full billowing rounded dome crown (9114.jpg) above V-shaped coppice vase!
+      const az = azBase + f * Math.PI * 2 + rRange(-0.28, 0.28);
       const isCentralDome = (i % 4 === 0);
       const isOuterWand = (i % 4 === 2);
       const ringR = ancientStool
-        ? (isCentralDome ? rRange(0.08, stoolR * 0.38) : rRange(0.35, stoolR * 0.84))
+        ? (isCentralDome ? rRange(0.10, stoolR * 0.42) : rRange(0.32, stoolR * 0.78))
         : (isCentralDome ? rRange(0.02, 0.14) : rRange(0.08, 0.26));
       const sx = ox + Math.cos(az) * ringR;
       const sz = oz + Math.sin(az) * ringR;
-      const sy = ancientStool ? stoolH * rRange(0.62, 0.92) : -0.05;
+      // Poles emerge naturally from inside the mossy stool shoulders rather than sitting on top like pegs!
+      const sy = ancientStool ? stoolH * rRange(0.28, 0.74) : -0.05;
 
+      // Stronger organic variation in pole lengths -> multi-lobed billowy crown silhouette (9114.jpg — ZERO round sphere!)
+      const lobeMod = 0.84 + 0.34 * Math.sin(az * 3.0 + 0.5) * 0.5 + rRange(-0.10, 0.14);
       const pitch = isCentralDome
-        ? rRange(1.34, 1.53) // Tall nearly-vertical central crown poles filling the top dome cleanly!
-        : (isOuterWand ? rRange(0.86, 1.12) : rRange(1.08, 1.32));
+        ? rRange(1.30, 1.52)
+        : (isOuterWand ? rRange(0.84, 1.12) : rRange(1.06, 1.32));
       const [dx, dy, dz] = normalize3(Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch));
-      const poleLen = isCentralDome
-        ? height * rRange(0.96, 1.16)
-        : (isOuterWand ? height * rRange(0.68, 0.86) : height * rRange(0.82, 0.98));
-      const poleRad = ancientStool ? rRange(0.024, 0.048) : rRange(0.030, 0.056);
-      growHazelPole(sx, sy, sz, dx, dy, dz, poleLen, poleRad, 0, 0.02, isCentralDome);
+      const poleLen = height * lobeMod * (isCentralDome ? rRange(0.94, 1.18) : (isOuterWand ? rRange(0.64, 0.88) : rRange(0.78, 1.00)));
+      const poleRad = ancientStool ? rRange(0.024, 0.046) : rRange(0.030, 0.054);
+      growHazelPole(sx, sy, sz, dx, dy, dz, poleLen, poleRad, 0, 0.02, isCentralDome, rRange(-0.20, 0.20));
     }
 
-    // Add 6 slender whip sucker rods hugging the ancient coppice stool (signature 9112.jpg detail!)
+    // Slender whip sucker rods sprouting directly out of the ancient mossy stool flanks (9112.jpg!)
     if (ancientStool) {
-      for (let w = 0; w < 6; w++) {
-        const a = w * 1.05 + rng() * 0.5;
-        const sx = ox + Math.cos(a) * stoolR * rRange(0.62, 0.92);
-        const sz = oz + Math.sin(a) * stoolR * rRange(0.62, 0.92);
-        const hW = rRange(1.6, 2.5);
+      for (let w = 0; w < 8; w++) {
+        const a = w * 0.78 + rng() * 0.4;
+        const sx = ox + Math.cos(a) * stoolR * rRange(0.55, 0.86);
+        const sz = oz + Math.sin(a) * stoolR * rRange(0.55, 0.86);
+        const hW = rRange(1.4, 2.5);
         emitWoodSpine([
-          { x: sx, y: stoolH * 0.45, z: sz, r: 0.015, flex: 0.05, v: 0 },
-          { x: sx + Math.cos(a) * 0.25, y: stoolH * 0.45 + hW * 0.55, z: sz + Math.sin(a) * 0.25, r: 0.011, flex: 0.22, v: hW * 0.55 },
-          { x: sx + Math.cos(a) * 0.48, y: stoolH * 0.45 + hW, z: sz + Math.sin(a) * 0.48, r: 0.007, flex: 0.45, v: hW },
+          { x: sx, y: stoolH * 0.22, z: sz, r: 0.015, flex: 0.04, v: 0 },
+          { x: sx + Math.cos(a) * 0.22, y: stoolH * 0.22 + hW * 0.55, z: sz + Math.sin(a) * 0.22, r: 0.010, flex: 0.22, v: hW * 0.55 },
+          { x: sx + Math.cos(a) * 0.45, y: stoolH * 0.22 + hW, z: sz + Math.sin(a) * 0.45, r: 0.006, flex: 0.45, v: hW },
         ], 1, true);
       }
     }
 
-    emitCollarFerns(ox, oz, stoolR + 0.55, ancientStool ? 7 : 5);
+    emitCollarFerns(ox, oz, stoolR + 0.50, ancientStool ? 6 : 5);
   };
 
   // ===========================================================================
   // 5. ASSEMBLE THE 4 DISTINCT STRUCTURAL FORMS (+ CLEANLY SPACED ALL 4 GLADE!)
   // ===========================================================================
-  let centerX = 0, centerY = 1.68, centerZ = 0, radius = 3.5;
+  let centerX = 0, centerY = 1.72, centerZ = 0, radius = 3.5;
   let umbelTarget: [number, number, number] = [0.65, 1.85, 1.05];
   let stemTarget: [number, number, number] = [0.0, 0.85, 0.45];
 
   if (view === 'elderberry') {
-    buildElderberryBush(0, 0, 2.05, 3.45, 12);
-    centerX = 0; centerY = 1.72; centerZ = 0; radius = 3.45;
-    umbelTarget = [0.85, 2.05, 1.15];
+    buildElderberryBush(0, 0, 2.05, 3.65, 12);
+    centerX = 0; centerY = 1.82; centerZ = 0; radius = 3.55;
+    umbelTarget = [0.85, 2.10, 1.15];
     stemTarget = [0.15, 0.72, 0.65];
   } else if (view === 'hazel') {
-    buildHazelCoppice(0, 0, 2.40, 4.10, 16, false);
-    centerX = 0; centerY = 2.05; centerZ = 0; radius = 4.05;
-    umbelTarget = [0.95, 2.35, 1.15];
+    buildHazelCoppice(0, 0, 2.45, 4.15, 16, false);
+    centerX = 0; centerY = 2.08; centerZ = 0; radius = 4.10;
+    umbelTarget = [0.95, 2.38, 1.15];
     stemTarget = [0.0, 0.92, 0.42];
   } else if (view === 'stool') {
     buildHazelCoppice(0, 0, 2.50, 4.30, 22, true);
-    centerX = 0; centerY = 1.95; centerZ = 0; radius = 4.20;
+    centerX = 0; centerY = 1.98; centerZ = 0; radius = 4.20;
     umbelTarget = [0.95, 2.45, 1.18];
-    stemTarget = [0.08, 0.72, 0.85];
+    stemTarget = [0.08, 0.68, 0.85];
   } else if (view === 'understory') {
-    buildElderberryBush(-1.75, 0.45, 1.88, 3.25, 10);
-    buildHazelCoppice(1.85, -0.35, 2.20, 3.85, 14, false);
-    centerX = 0.05; centerY = 1.85; centerZ = 0.05; radius = 4.85;
-    umbelTarget = [-0.95, 1.92, 1.48];
-    stemTarget = [1.85, 0.88, 0.12];
+    buildElderberryBush(-1.82, 0.45, 1.92, 3.45, 10);
+    buildHazelCoppice(1.92, -0.35, 2.25, 3.95, 14, false);
+    centerX = 0.05; centerY = 1.90; centerZ = 0.05; radius = 4.95;
+    umbelTarget = [-0.95, 1.98, 1.48];
+    stemTarget = [1.92, 0.88, 0.12];
   } else {
-    buildElderberryBush(-4.65, 2.75, 1.90, 3.25, 10);
-    buildHazelCoppice(4.65, 2.75, 2.20, 3.85, 14, false);
-    buildHazelCoppice(-4.55, -3.45, 2.30, 4.10, 18, true);
-    buildElderberryBush(3.45, -3.35, 1.72, 2.95, 9);
-    buildHazelCoppice(5.75, -3.75, 1.95, 3.45, 12, false);
-    centerX = 0.25; centerY = 1.85; centerZ = -0.35; radius = 8.8;
-    umbelTarget = [-3.85, 1.95, 3.75];
-    stemTarget = [-4.50, 0.74, -2.55];
+    buildElderberryBush(-4.75, 2.85, 1.92, 3.45, 10);
+    buildHazelCoppice(4.75, 2.85, 2.25, 3.95, 14, false);
+    buildHazelCoppice(-4.65, -3.55, 2.35, 4.15, 18, true);
+    buildElderberryBush(3.55, -3.45, 1.78, 3.15, 9);
+    buildHazelCoppice(5.85, -3.85, 2.00, 3.55, 12, false);
+    centerX = 0.25; centerY = 1.90; centerZ = -0.35; radius = 8.9;
+    umbelTarget = [-3.95, 2.02, 3.85];
+    stemTarget = [-4.60, 0.72, -2.65];
   }
 
   // ===========================================================================
-  // 6. POPULATE PINNATE ELDERBERRY LEAVES, PROFUSE FLAT CREAMY UMBELS, GLOSSY
-  //    ELDERBERRIES, BROAD HAZEL LEAVES, DELICATE CATKINS & HAZELNUTS!
+  // 6. POPULATE CLUSTERED FOLIAGE SUB-CROWNS, LACY OUTWARD-TILTED ELDERFLOWER
+  //    UMBELS, GLOSSY ELDERBERRIES, SLENDER CATKINS & HAZELNUTS
   // ===========================================================================
   const aCount = Math.max(1, anchors.length);
-  const targetLeafPts = view === 'all' ? 235000 : (view === 'understory' ? 168000 : 132000);
-  const spraysPerAnchor = clamp(Math.round(targetLeafPts / (aCount * 9.5)), 2, 8);
+  const targetLeafPts = view === 'all' ? 225000 : (view === 'understory' ? 162000 : 126000);
+  const spraysPerAnchor = clamp(Math.round(targetLeafPts / (aCount * 9.5)), 2, 7);
   const golden = 2.39996323;
 
   for (let i = 0; i < anchors.length; i++) {
@@ -896,8 +930,9 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
 
     for (let f = 0; f < spraysPerAnchor; f++) {
       const ang = f * golden + rng() * 0.65;
-      const distR = rRange(0.04, 0.36);
-      const liftY = (rng() - 0.40) * 0.30;
+      // Tighter twig-hugging distribution on Hazel (0.02..0.24) creates natural sculpted sub-crowns & dappled sky gaps!
+      const distR = sh.isHazel ? rRange(0.02, 0.24) : rRange(0.04, 0.32);
+      const liftY = (rng() - 0.42) * (sh.isHazel ? 0.22 : 0.28);
       const ox = sh.x + Math.cos(ang) * distR;
       const oy = Math.max(0.24, sh.y + liftY);
       const oz = sh.z + Math.sin(ang) * distR;
@@ -913,15 +948,15 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
                    (oz - sh.clumpCz) / Math.max(0.6, sh.clumpRz)),
         0, 1.0
       );
-      const heightShade = clamp(oy / 3.4, 0, 1);
-      // Stronger 3D canopy AO contrast so leaves read as rich overlapping clusters, not flat green walls!
-      const lightMix = clamp(0.08 + 0.50 * crownDist + 0.42 * heightShade, 0.06, 0.98);
+      const heightShade = clamp(oy / 3.5, 0, 1);
+      // Combine crown radius + height + per-bough subClusterBias -> dramatic 3D foliage clumping contrast!
+      const lightMix = clamp(0.06 + 0.50 * crownDist + 0.44 * heightShade + sh.subClusterBias, 0.04, 0.99);
       const pSeed = clamp(lightMix * 0.45 + rng() * 0.55, 0, 1);
 
       if (sh.isHazel) {
-        emitHazelLeafSpray(ox, oy, oz, cNx, cNy, cNz, rRange(0.22, 0.34), sh.flex, lightMix, sh.isUpper, pSeed, rng());
+        emitHazelLeafSpray(ox, oy, oz, cNx, cNy, cNz, rRange(0.20, 0.31), sh.flex, lightMix, sh.isUpper, pSeed, rng());
       } else {
-        emitElderberryPinnateLeaf(ox, oy, oz, sh.dx, sh.dy, sh.dz, cNx, cNy, cNz, rRange(0.26, 0.40), sh.flex, lightMix, pSeed, rng());
+        emitElderberryPinnateLeaf(ox, oy, oz, sh.dx, sh.dy, sh.dz, cNx, cNy, cNz, rRange(0.26, 0.38), sh.flex, lightMix, pSeed, rng());
       }
     }
 
@@ -932,17 +967,15 @@ export function generateElderberryHazel(seed: number, view: ElderHazelView): Gen
         (sh.z - sh.clumpCz) / Math.max(0.5, sh.clumpRz)
       );
       if (!sh.isHazel) {
-        // Profuse flat creamy-white elderflower umbel plates across dome & flanks (9107, 9109, 9111.jpg!)
-        if (sh.isUpper && rng() < 0.62) {
+        if (sh.isUpper && rng() < 0.64) {
           const pSeed = rng();
-          const umbelRad = rRange(0.15, 0.24);
+          const umbelRad = rRange(0.15, 0.23);
           emitElderflowerUmbelPlate(sh.x, sh.y, sh.z, cNx, cNy, cNz, umbelRad, sh.flex, 0.88, pSeed);
-          emitElderberryFruitCluster(sh.x, sh.y, sh.z, cNx, cNy, cNz, umbelRad * 0.82, sh.flex, pSeed);
+          emitElderberryFruitCluster(sh.x, sh.y, sh.z, cNx, cNy, cNz, umbelRad * 0.84, sh.flex, pSeed);
         }
       } else {
-        // Delicate golden Hazel catkins + clustered green-husked hazelnuts
-        if (rng() < 0.30) emitHazelCatkins(sh.x, sh.y, sh.z, sh.flex);
-        if (rng() < 0.26) emitHazelnutCluster(sh.x, sh.y, sh.z, sh.flex);
+        if (rng() < 0.32) emitHazelCatkins(sh.x, sh.y, sh.z, sh.flex);
+        if (rng() < 0.28) emitHazelnutCluster(sh.x, sh.y, sh.z, sh.flex);
       }
     }
   }
@@ -1373,10 +1406,11 @@ void main() {
       vec3 fgCell = min(vColor * fgMult + vec3(0.015), vec3(1.0));
       outColor = vec4(mix(bgCell, fgCell, smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind > 2.5 && vKind < 3.5) {
+      // Airy starry lacy elderflower floret: crisp petal cutout with tiny glowing ivory center!
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.34 && ink < 0.34) discard;
-      vec3 bgPetal = vColor * 0.86;
-      vec3 fgPetal = min(vColor * 1.12 + vec3(0.02), vec3(1.0));
+      if (dot(c, c) > 0.16 && ink < 0.32) discard;
+      vec3 bgPetal = vColor * 0.88;
+      vec3 fgPetal = min(vColor * 1.14 + vec3(0.02), vec3(1.0));
       outColor = vec4(mix(bgPetal, fgPetal, smoothstep(0.24, 0.70, ink)), 1.0);
     } else if (vKind > 3.5) {
       vec2 c = gl_PointCoord - 0.5;

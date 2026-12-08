@@ -1,11 +1,11 @@
 import {
-  CushionMossLab,
-  type CushionMossAsciiMode,
-  type CushionMossCamPreset,
-  type CushionMossTimePreset,
-  type CushionMossView,
-  type CushionMossWeather,
-} from './cushionMossLab';
+  SheetCarpetMossLab,
+  type SheetMossAsciiMode,
+  type SheetMossCamPreset,
+  type SheetMossTimePreset,
+  type SheetMossView,
+  type SheetMossWeather,
+} from './sheetCarpetMossLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,15 +23,15 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.30) return 'SPRING SPORES';
-  if (phase < 0.58) return 'LUSH LIME';
-  if (phase < 0.84) return 'AUTUMN OLIVE';
+  if (phase < 0.30) return 'SPRING FLUSH';
+  if (phase < 0.58) return 'EMERALD BLANKET';
+  if (phase < 0.84) return 'AUTUMN GOLD';
   return 'WINTER FROST';
 }
 
-const lab = new CushionMossLab(canvas, (s) => {
+const lab = new SheetCarpetMossLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `CUSHION MOSS · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `SHEET MOSS · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -39,19 +39,15 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as CushionMossView) || 'soil';
+    const v = (btn.dataset.view as SheetMossView) || 'log';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
-    if (v === 'spores') {
-      cycleBtn?.classList.remove('active');
-      seasonBtns.forEach((b) => b.classList.toggle('active', b.dataset.season === '0.22'));
-    }
   });
 });
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as CushionMossAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as SheetMossAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -74,7 +70,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as CushionMossWeather) || 'clear';
+    const w = (btn.dataset.weather as SheetMossWeather) || 'clear';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -82,7 +78,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as CushionMossTimePreset) || 'noon';
+    const t = (btn.dataset.time as SheetMossTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -90,7 +86,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as CushionMossCamPreset) || 'hero';
+    const c = (btn.dataset.cam as SheetMossCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

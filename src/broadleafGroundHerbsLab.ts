@@ -1,33 +1,33 @@
-// PIXELASCIILL Asset Workshop — 4. Wildflowers, Forbs & Broadleaf Meadow Herbs — 4. Broadleaf Ground Herbs
+// PIXELASCIILL Asset Workshop — 4. Wildflowers, Forbs & Broadleaf Meadow Herbs — 4. Broadleaf Ground Herbs (v2 Ultra-Hyper-Realistic)
 // Broad-Leaved Dock (Rumex obtusifolius), Ribwort Plantain (Plantago lanceolata), Wild Sorrel (Rumex acetosa),
 // Stinging Nettle (Urtica dioica) & Wild Garlic / Ramsons (Allium ursinum)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Ground-Herb Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on soil/leaves/midribs/stems/spikes/tassels/umbels:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), richly sculpted 2D parametric broad leaf blades with crisp pale midribs,
-//     parallel ribs, serrated margins & waxy specular sheen (breaking up fine grass uniformity!),
-//     unbroken 14-to-22 segment stems, and unified seasonal phenology!
-//   - Five Iconic Broadleaf Ground-Herb Species (matching reference photos 9390-9399.jpg):
-//       * Broad-Leaved Dock (Rumex obtusifolius): Wide rosette of huge paddle/heart-shaped rumpled
-//         emerald leaves (0.22–0.36 m) with bold pale-cream midribs & wavy edges, sending up tall
-//         rusty-mahogany tiered seed panicle spires (0.55–0.96 m — 9390, 9391.jpg).
-//       * Ribwort Plantain (Plantago lanceolata): Ground-hugging rosette of narrow lance-shaped dark
-//         emerald leaves etched with bold pale parallel longitudinal ribs, plus slender upright stalks
-//         (0.24–0.46 m) crowned with dark umber cylindrical spikes ringed by a delicate halo of
-//         protruding creamy-white stamens (9392, 9393.jpg).
-//       * Wild Sorrel (Rumex acetosa): Loose tufts of fresh apple-green arrow-shaped (hastate) leaves
-//         with unmistakable backward-pointing basal lobes & slender reddish-bronze panicles (9394.jpg).
-//       * Stinging Nettle (Urtica dioica): Dense upright rich-hollow clusters (0.45–0.92 m) with
-//         decussate (90° alternating) opposite pairs of deeply serrated, pointed heart-based emerald
-//         leaves & subtle hanging pale-green flower tassels (9395, 9398.jpg).
-//       * Wild Garlic / Ramsons (Allium ursinum): Lush shaded woodland carpets of broad, glossy, smooth
-//         lance-elliptic emerald leaves erupting in Spring into starry 6-petal pure-white spherical
-//         umbel clusters on slender stalks (0.24–0.44 m — 9396, 9397, 9398, 9399.jpg).
-//   - 4 Distinct Ecological Ground-Herb Forms (+ Cleanly Spaced All 4 Herbs Showcase):
-//       1. Herb Verge (Default): Meadow-margin & hollow edge uniting Dock, Plantain, Sorrel, Nettle & Wild Garlic.
-//       2. Dock & Plantain: Bold paddle-leafed Dock rosettes with rusty spires, ribbed Plantain & arrow-leafed Sorrel.
-//       3. Nettle Hollow: Dense upright serrated Stinging Nettle stand in a rich damp woodland hollow.
-//       4. Wild Garlic Carpet: Lush glossy shaded Ramsons carpet bursting with starry white spring umbels.
+//     ('@#WM%&H|*+~:INv^'), richly sculpted 2D parametric broad leaf blades with organic micro-jitter
+//     (eliminating pegboard grid dots even at extreme macro!), deep forest-emerald crown-to-tip AO,
+//     silky satin leaf sheen, unbroken 20-to-26 segment stems & spires, and authentic seasonal phenology!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9390-9399.jpg):
+//       1. Solid Continuous Organic Broad Leaves — ZERO Pegboard Grid Dots (00:02, 00:07, 00:12):
+//          upgraded blade tessellation (Dock 14x9, Plantain 13x6, Sorrel 10x6, Nettle 8x6, Ramsons 13x7)
+//          with organic per-point micro-jitter, wider overlapping lamina discs & maxPx=20.0 so every
+//          Dock paddle, Plantain lance, Sorrel arrow, Nettle leaf & glossy Ramsons blade fuses into a
+//          100% solid rumpled veined leaf surface even in macro close-up!
+//       2. Unbroken 20-to-26 Segment Spires & Stalks (00:02, 00:12, 00:15):
+//          eliminated dotted vertical gaps on tall rusty Dock seed spires (26-seg stalks + 74 dense
+//          whorled mahogany seed clusters), Plantain stalks (22 segs), Sorrel panicles (22 segs),
+//          Nettle stems (24 segs) & Ramsons flower scapes (20 segs).
+//       3. Deep Lush Woodland-Emerald Saturation & Silky Satin Sheen (00:07, 00:17, 00:20):
+//          eliminated washed-out sage/chalky green & pinpoint white specular dots by deepening base
+//          chlorophyll, adding dramatic rosette-crown ambient occlusion, and softening waxy sheen
+//          into a smooth satin curve across glossy Ramsons & rumpled Dock leaves (9390, 9395, 9396.jpg!).
+//       4. Layered Stinging Nettle Canopy & Iconic Dock/Garlic Contrast (00:05, 00:15, 00:17, 00:20):
+//          sculpted deeper inner-canopy shadow + fresh chartreuse growing tips on Stinging Nettle,
+//          bolder pale-cream Dock midribs, and crisp pure-white 6-petal starry Ramsons umbels popping
+//          above lush deep-emerald foliage.
+//       5. Rich Autumn/Winter Russet-Bronze & Evergreen Phenology (00:37-00:50):
+//          replaced pale bleached grey-white die-back with warm ochre-gold Ramsons senescence,
+//          deep russet-copper Dock margins, persistent dark mahogany Dock plumes & deep olive Plantain.
 
 export type BroadleafHerbView = 'all' | 'verge' | 'dock' | 'nettle' | 'garlic';
 export type BroadleafHerbWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -50,23 +50,6 @@ export interface BroadleafHerbLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind:
-//                          0 = Broad-Leaved Dock, Ribwort Plantain & Wild Sorrel broad veined rosette leaves
-//                              (variant >= 0.72 marks pale midrib/parallel rib veins!)
-//                          1 = unbroken slender herb stalks, nettle square stems & sparse background grass blades
-//                          2 = Stinging Nettle deeply serrated decussate dark-emerald leaf pairs & pale green tassels
-//                          3 = Wild Garlic / Ramsons glossy broad lance-elliptic emerald shade leaves (waxy sheen!)
-//                          4 = Wild Garlic starry 6-petal pure-white spring umbel clusters
-//                          5 = Broad-Leaved Dock rusty-mahogany tiered seed spires (variant >= 0.45) &
-//                              Wild Sorrel airy reddish-bronze flowering panicles (variant < 0.45)
-//                          6 = Ribwort Plantain dark umber cylindrical spikes (variant < 0.45) &
-//                              delicate protruding creamy-white stamen rings (variant >= 0.45)
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const BROADLEAF_HERBS_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -140,8 +123,8 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
   const buf: number[] = [];
   let clumpCount = 0;
 
-  // Plush tactile broad leaves solo (~115k-140k pts), buttery mobile 60 FPS in All 4 Herbs (~135k pts)
-  const dens = view === 'all' ? 0.27 : 1.0;
+  // Plush solid broad leaves solo (~105k-130k pts), buttery mobile 60 FPS in All 4 Herbs (~115k pts)
+  const dens = view === 'all' ? 0.25 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -153,7 +136,6 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
     buf.push(x, y, z, nx, ny, nz, r, g, b, kind, glyphId, size, flex, phenoSeed, variant);
   };
 
-  // Multi-lobed organic ground-herb drift mask
   const patchEdgeFactor = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const dx = wx - cx, dz = wz - cz;
     const dist = Math.hypot(dx, dz);
@@ -170,7 +152,6 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
     return h * ef;
   };
 
-  // Sparse low accent grass wisps so broadleaf rosettes remain the unmistakable visual stars!
   const emitSparseAccentGrass = (cx: number, cz: number, rad: number, bladeBudget: number) => {
     const nBlades = Math.round(bladeBudget * dens);
     const golden = 2.39996323;
@@ -185,211 +166,202 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       const az = rng() * Math.PI * 2;
       const lx = Math.cos(az), lz = Math.sin(az);
       const bH = rRange(0.10, 0.24) * mix(0.40, 1.05, ef);
-      const arch = bH * rRange(0.55, 1.05);
+      const arch = bH * rRange(0.50, 0.96);
       const hue = rng();
       const pSeed = rng();
-      const segs = 10;
+      const segs = 12;
       for (let k = 0; k < segs; k++) {
         const t = (k + 0.12) / segs;
-        const sh = mix(0.24, 1.10, Math.pow(t, 0.74));
+        const sh = mix(0.24, 1.08, Math.pow(t, 0.74));
         pushPt(wx + lx * (Math.pow(t, 1.45) * arch), gy + 0.002 + Math.sin(t * Math.PI * 0.62) * bH,
           wz + lz * (Math.pow(t, 1.45) * arch),
           lx * 0.24, 0.94, lz * 0.24,
-          mix(0.02, 0.15, t) * (0.86 + hue * 0.22) * sh,
-          mix(0.08, 0.36, t) * (0.88 + hue * 0.22) * sh,
-          mix(0.015, 0.04, t) * sh,
-          1, (k === segs - 1 ? 15 : 12), mix(0.011, 0.0055, t), Math.pow(t, 1.38) * 0.58, pSeed, hue);
+          mix(0.015, 0.12, t) * (0.86 + hue * 0.22) * sh,
+          mix(0.065, 0.32, t) * (0.88 + hue * 0.22) * sh,
+          mix(0.012, 0.035, t) * sh,
+          1, (k === segs - 1 ? 15 : 12), mix(0.0115, 0.0058, t), Math.pow(t, 1.38) * 0.58, pSeed, hue);
       }
     }
   };
 
   // ===========================================================================
-  // 1. FIVE SCULPTED BROADLEAF GROUND HERB SPECIES (matching photos 9390-9399.jpg!)
+  // 1. FIVE SCULPTED SOLID-LEAF BROADLEAF GROUND HERB SPECIES (v2!)
   // ===========================================================================
 
   // 1A. BROAD-LEAVED DOCK (Rumex obtusifolius — 9390, 9391.jpg!)
-  //     Wide rosette of 10-12 HUGE broad paddle/heart-shaped rumpled emerald leaves (0.20-0.36 m long,
-  //     0.10-0.17 m wide) with bold pale-cream central midribs & wavy edges, plus 1-2 tall upright
-  //     branching rusty-mahogany tiered seed panicle spires (0.55-0.96 m)!
+  //     14x9 micro-jittered solid rumpled emerald paddles with bold pale-cream midribs, deep crown AO
+  //     & continuous 26-seg rusty-mahogany tiered seed spires (74 dense seed whorls)!
   const emitBroadLeavedDock = (wx: number, gy: number, wz: number, hScale: number, hasSeedSpire: boolean) => {
     clumpCount++;
     const pSeed = rng();
     const hue = rng();
-    const nLeaves = Math.floor(rRange(9, 13));
+    const nLeaves = Math.floor(rRange(9, 12));
     const baseAz = rng() * Math.PI * 2;
 
-    // 1. Sculpted 2D Parametric Paddle/Heart-Shaped Rumpled Dock Leaves (exact 9390.jpg!)
     for (let l = 0; l < nLeaves; l++) {
       const isInner = (l < 4);
       const la = baseAz + (l / nLeaves) * Math.PI * 2 + rRange(-0.24, 0.24);
       const ca = Math.cos(la), sa = Math.sin(la);
       const sideX = -sa, sideZ = ca;
-      const petioleLen = rRange(0.045, 0.095) * hScale;
-      const bladeLen = (isInner ? rRange(0.15, 0.23) : rRange(0.22, 0.35)) * hScale;
-      const maxHalfW = bladeLen * rRange(0.26, 0.34); // Wide unmistakable Dock paddle!
+      const petioleLen = rRange(0.042, 0.088) * hScale;
+      const bladeLen = (isInner ? rRange(0.16, 0.25) : rRange(0.24, 0.38)) * hScale;
+      const maxHalfW = bladeLen * rRange(0.28, 0.36);
       const pitchLift = isInner ? rRange(0.14, 0.24) : rRange(0.06, 0.14);
       const leafHue = rng();
 
-      // Sturdy grooved petiole stalk from crown to heart-shaped blade base
       const b0x = wx + ca * petioleLen, b0y = gy + 0.015 + pitchLift * 0.42, b0z = wz + sa * petioleLen;
-      for (let pk = 0; pk < 5; pk++) {
-        const pt = pk / 4;
+      for (let pk = 0; pk < 6; pk++) {
+        const pt = pk / 5;
         pushPt(mix(wx, b0x, pt), mix(gy + 0.008, b0y, pt), mix(wz, b0z, pt),
-          ca * 0.2, 0.96, sa * 0.2, 0.14, 0.34, 0.05, 1, 7, 0.011 * hScale, pt * 0.16, pSeed, hue);
+          ca * 0.2, 0.96, sa * 0.2, 0.12, 0.30, 0.04, 1, 7, 0.013 * hScale, pt * 0.16, pSeed, hue);
       }
 
-      // 11 longitudinal x 7 transverse sculpted leaf surface points (solid velvety rumpled paddle with bold pale midrib!)
-      const nU = 11;
-      const nV = 7;
+      const nU = 14;
+      const nV = 9;
       for (let iu = 0; iu < nU; iu++) {
-        const u = iu / (nU - 1);
-        // Classic Broad-Leaved Dock silhouette: rounded heart-lobed base -> broad belly -> blunt rounded paddle tip!
-        const wEnv = Math.sin(Math.pow(u, 0.62) * Math.PI) * (u < 0.18 ? (0.72 + (u / 0.18) * 0.28) : 1.0);
-        const archY = Math.sin(u * Math.PI * 0.72) * pitchLift - u * u * (isInner ? 0.03 : 0.08);
-        const fwdDist = u * bladeLen;
-
+        const uBase = iu / (nU - 1);
         for (let iv = 0; iv < nV; iv++) {
-          const v = (iv / (nV - 1)) * 2.0 - 1.0; // -1..+1 across leaf width
+          const isMidrib = (iv === 4 && uBase < 0.88);
+          // Organic micro-jitter on lamina breaks pegboard alignment completely!
+          const u = clamp(uBase + (isMidrib ? 0.0 : (rng() - 0.5) * (0.62 / nU)), 0.0, 1.0);
+          const vBase = (iv / (nV - 1)) * 2.0 - 1.0;
+          const v = clamp(vBase + (isMidrib ? 0.0 : (rng() - 0.5) * (0.58 / nV)), -1.0, 1.0);
           const absV = Math.abs(v);
+
+          const wEnv = Math.sin(Math.pow(u, 0.62) * Math.PI) * (u < 0.18 ? (0.74 + (u / 0.18) * 0.26) : 1.0);
+          const archY = Math.sin(u * Math.PI * 0.72) * pitchLift - u * u * (isInner ? 0.03 : 0.08);
+          const fwdDist = u * bladeLen;
           const lat = v * maxHalfW * wEnv;
-          // Subtle natural rumpled waves along blade margin & gentle V-trough cross-section (9390.jpg!)
-          const rumple = Math.sin(u * 14.0 + iv * 1.4 + l * 2.3) * 0.006 * absV;
-          const vTrough = absV * absV * 0.016;
+          const rumple = Math.sin(u * 15.0 + v * 5.2 + l * 2.3) * 0.007 * absV;
+          const vTrough = absV * absV * 0.018;
           const px = b0x + ca * fwdDist + sideX * lat;
           const py = Math.max(gy + 0.008, b0y + archY + vTrough + rumple);
           const pz = b0z + sa * fwdDist + sideZ * lat;
 
           const [nx, ny, nz] = normalize3(
-            ca * (u - 0.35) * 0.42 + sideX * (-v * 0.32),
-            0.92,
-            sa * (u - 0.35) * 0.42 + sideZ * (-v * 0.32)
+            ca * (u - 0.35) * 0.42 + sideX * (-v * 0.34),
+            0.91,
+            sa * (u - 0.35) * 0.42 + sideZ * (-v * 0.34)
           );
 
-          const isMidrib = (iv === 3 && u < 0.88);
-          const isSideVein = (!isMidrib && (iu % 3 === 1) && absV < 0.72);
-          const sh = mix(0.68, 1.12, Math.pow(u, 0.55)) * mix(0.86, 1.06, absV);
+          const isSideVein = (!isMidrib && (iu % 3 === 1) && absV < 0.74);
+          // Dramatic crown-to-tip AO darkening gives rich tactile 3D rosette depth (exact 9390.jpg!)
+          const crownAO = mix(0.42, 1.12, Math.pow(u, 0.52)) * (isInner ? 1.06 : 0.92);
+          const sh = crownAO * mix(0.84, 1.08, absV);
 
           let r: number, g: number, b: number;
           if (isMidrib) {
-            // Signature pale cream-chartreuse raised central Dock midrib (exact 9390.jpg!)
-            r = 0.48 * sh; g = 0.64 * sh; b = 0.22 * sh;
+            r = 0.50 * sh; g = 0.66 * sh; b = 0.20 * sh;
           } else if (isSideVein) {
-            r = 0.18 * sh; g = 0.46 * sh; b = 0.09 * sh;
+            r = 0.14 * sh; g = 0.42 * sh; b = 0.06 * sh;
           } else {
-            // Rich lush rumpled broad Dock emerald green
-            r = mix(0.045, 0.125, leafHue) * sh;
-            g = mix(0.26, 0.42, leafHue) * sh;
-            b = mix(0.032, 0.068, leafHue) * sh;
+            r = mix(0.025, 0.082, leafHue) * sh;
+            g = mix(0.22, 0.38, leafHue) * sh;
+            b = mix(0.018, 0.045, leafHue) * sh;
           }
           pushPt(px, py, pz, nx, ny, nz, r, g, b,
-            0, isMidrib ? 7 : 3, (0.017 + 0.008 * wEnv) * hScale,
-            u * (isInner ? 0.26 : 0.18), pSeed, isMidrib ? 0.84 : 0.35);
+            0, isMidrib ? 7 : 3, (0.024 + 0.010 * wEnv) * hScale,
+            u * (isInner ? 0.24 : 0.16), pSeed, isMidrib ? 0.84 : 0.35);
         }
       }
     }
 
-    // 2. Tall Upright Rusty-Mahogany Tiered Dock Seed Panicle Spires (exact 9391.jpg!)
     if (hasSeedSpire) {
-      const nSpires = rng() < 0.55 ? 2 : 1;
+      const nSpires = rng() < 0.52 ? 2 : 1;
       const golden = 2.39996323;
       for (let sp = 0; sp < nSpires; sp++) {
         const spH = rRange(0.56, 0.96) * hScale;
         const sa = baseAz + sp * 2.5 + rng() * 0.6;
         const leanX = Math.cos(sa) * rRange(0.03, 0.10);
         const leanZ = Math.sin(sa) * rRange(0.03, 0.10);
-        const segs = 20;
+        const segs = 26; // Continuous unbroken spire stalk!
 
-        // Sturdy reddish-green grooved upright Dock flower stalk
         for (let k = 0; k < segs; k++) {
           const t = (k + 0.10) / segs;
           const px = wx + leanX * Math.pow(t, 1.35);
           const py = gy + 0.004 + t * spH;
           const pz = wz + leanZ * Math.pow(t, 1.35);
           pushPt(px, py, pz, 0.15, 0.96, 0.15,
-            mix(0.22, 0.34, t), mix(0.24, 0.14, t), mix(0.06, 0.05, t),
-            1, 7, mix(0.015, 0.0075, t), Math.pow(t, 1.40) * 0.68, pSeed, hue);
+            mix(0.20, 0.34, t), mix(0.22, 0.12, t), mix(0.05, 0.04, t),
+            1, 7, mix(0.017, 0.0085, t), Math.pow(t, 1.40) * 0.68, pSeed, hue);
         }
 
-        // Dense Whorled Rusty-Mahogany & Chestnut Papery Seed Clusters Along Upper 62% (9391.jpg!)
-        const nClusters = 52;
+        const nClusters = 74;
         for (let c = 0; c < nClusters; c++) {
           const cf = c / (nClusters - 1);
-          const stT = mix(0.38, 1.0, cf);
+          const stT = mix(0.36, 1.0, cf);
           const ax = wx + leanX * Math.pow(stT, 1.35);
           const ay = gy + 0.004 + stT * spH;
           const azPos = wz + leanZ * Math.pow(stT, 1.35);
           const ca = c * golden + rng() * 0.4;
-          const rOut = mix(0.048, 0.008, Math.pow(cf, 0.85)) * rRange(0.55, 1.15) * hScale;
+          const rOut = mix(0.050, 0.008, Math.pow(cf, 0.85)) * rRange(0.45, 1.15) * hScale;
           const px = ax + Math.cos(ca) * rOut;
           const pz = azPos + Math.sin(ca) * rOut;
           const isBrightRust = (c % 3 === 0);
           pushPt(px, ay, pz, Math.cos(ca) * 0.6, 0.78, Math.sin(ca) * 0.6,
-            isBrightRust ? 0.56 : 0.34,
-            isBrightRust ? 0.22 : 0.12,
-            isBrightRust ? 0.08 : 0.05,
-            5, 8, mix(0.013, 0.0075, cf), Math.pow(stT, 1.40) * 0.72, pSeed, 0.82); // variant >= 0.45 -> Dock seed spire!
+            isBrightRust ? 0.56 : 0.32,
+            isBrightRust ? 0.20 : 0.10,
+            isBrightRust ? 0.06 : 0.04,
+            5, 8, mix(0.0145, 0.0085, cf), Math.pow(stT, 1.40) * 0.72, pSeed, 0.82);
         }
       }
     }
   };
 
   // 1B. RIBWORT PLANTAIN (Plantago lanceolata — 9392, 9393.jpg!)
-  //     Flat radiating rosette of 12 narrow lance-shaped dark-emerald leaves etched with bold pale parallel
-  //     longitudinal ribs, sending up 4-6 slender upright stalks (0.24-0.46 m) topped with dark umber-brown
-  //     cylindrical flower spikes ringed by a delicate halo of creamy-white stamens!
+  //     13x6 solid ribbed deep forest-emerald lance rosettes + unbroken 22-seg stalks with white-haloed spikes!
   const emitRibwortPlantain = (wx: number, gy: number, wz: number, hScale: number) => {
     clumpCount++;
     const pSeed = rng();
     const hue = rng();
-    const nLeaves = 12;
+    const nLeaves = 11;
     const baseAz = rng() * Math.PI * 2;
 
-    // 1. Radiating Lance-Shaped Ribbed Rosette Leaves (exact 9392.jpg!)
     for (let l = 0; l < nLeaves; l++) {
       const isInner = (l < 4);
       const la = baseAz + (l / nLeaves) * Math.PI * 2 + rRange(-0.18, 0.18);
       const ca = Math.cos(la), sa = Math.sin(la);
       const sideX = -sa, sideZ = ca;
       const leafLen = (isInner ? rRange(0.11, 0.17) : rRange(0.17, 0.28)) * hScale;
-      const maxHalfW = leafLen * 0.135; // Narrow pointed Plantain lance!
+      const maxHalfW = leafLen * 0.145;
       const lift = isInner ? rRange(0.07, 0.13) : rRange(0.025, 0.055);
 
-      const nU = 10;
-      const nV = 5;
+      const nU = 13;
+      const nV = 6;
       for (let iu = 0; iu < nU; iu++) {
-        const u = (iu + 0.2) / nU;
-        const wEnv = Math.sin(Math.pow(u, 0.78) * Math.PI);
-        const archY = Math.sin(u * Math.PI * 0.70) * lift;
-        const fwd = u * leafLen;
+        const uBase = (iu + 0.2) / nU;
         for (let iv = 0; iv < nV; iv++) {
-          const v = (iv / (nV - 1)) * 2.0 - 1.0;
+          const isRib = (iv === 2 || iv === 3) && (uBase < 0.90);
+          const u = clamp(uBase + (isRib ? 0.0 : (rng() - 0.5) * (0.55 / nU)), 0.02, 1.0);
+          const vBase = (iv / (nV - 1)) * 2.0 - 1.0;
+          const v = clamp(vBase + (isRib ? 0.0 : (rng() - 0.5) * (0.48 / nV)), -1.0, 1.0);
+          const wEnv = Math.sin(Math.pow(u, 0.78) * Math.PI);
+          const archY = Math.sin(u * Math.PI * 0.70) * lift;
+          const fwd = u * leafLen;
           const lat = v * maxHalfW * wEnv;
-          // Iconic parallel longitudinal ribs (center iv=2 + flanking ribs iv=1,3!)
-          const isParallelRib = (iv === 2 || iv === 1 || iv === 3) && (u < 0.90);
-          const ribBump = (iv === 2 ? 0.004 : (isParallelRib ? 0.0025 : 0.0));
+          const ribBump = isRib ? 0.004 : 0.0;
           const px = wx + ca * fwd + sideX * lat;
           const py = gy + 0.006 + archY + ribBump;
           const pz = wz + sa * fwd + sideZ * lat;
-          const sh = mix(0.62, 1.10, u);
-          const r = isParallelRib ? 0.26 * sh : 0.036 * sh;
-          const g = isParallelRib ? 0.48 * sh : 0.235 * sh;
-          const b = isParallelRib ? 0.14 * sh : 0.032 * sh;
+          const sh = mix(0.45, 1.10, Math.pow(u, 0.55));
+          const r = isRib ? 0.22 * sh : 0.022 * sh;
+          const g = isRib ? 0.44 * sh : 0.205 * sh;
+          const b = isRib ? 0.10 * sh : 0.022 * sh;
           pushPt(px, py, pz, ca * 0.18, 0.96, sa * 0.18, r, g, b,
-            0, isParallelRib ? 7 : 12, (0.0105 + 0.004 * wEnv) * hScale,
-            u * 0.16, pSeed, isParallelRib ? 0.80 : 0.30);
+            0, isRib ? 7 : 3, (0.0155 + 0.005 * wEnv) * hScale,
+            u * 0.16, pSeed, isRib ? 0.80 : 0.30);
         }
       }
     }
 
-    // 2. 4-to-6 Slender Upright Stalks -> Dark Umber-Brown Spikes Ringed with Delicate Creamy-White Stamens (exact 9393.jpg!)
-    const nSpikes = Math.floor(rRange(4, 7));
+    const nSpikes = Math.floor(rRange(3, 6));
     const golden = 2.39996323;
     for (let s = 0; s < nSpikes; s++) {
       const sa = baseAz + s * 1.45 + rng() * 0.5;
       const stalkH = rRange(0.24, 0.46) * hScale;
       const leanX = Math.cos(sa) * rRange(0.03, 0.10);
       const leanZ = Math.sin(sa) * rRange(0.03, 0.10);
-      const segs = 16;
+      const segs = 22;
 
       let hx = wx, hy = gy, hz = wz;
       for (let k = 0; k < segs; k++) {
@@ -398,44 +370,41 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
         hy = gy + 0.004 + t * stalkH;
         hz = wz + leanZ * Math.pow(t, 1.38);
         pushPt(hx, hy, hz, 0.15, 0.96, 0.15,
-          0.08, 0.28, 0.05, 1, 7, mix(0.0085, 0.0062, t), Math.pow(t, 1.38) * 0.72, pSeed, hue);
+          0.07, 0.26, 0.04, 1, 7, mix(0.010, 0.0072, t), Math.pow(t, 1.38) * 0.72, pSeed, hue);
       }
 
-      // Dark Umber-Brown Oval-Cylindrical Plantain Seed Head (2-4 cm tall — 9393.jpg!)
-      const headH = rRange(0.022, 0.042) * hScale;
-      const headRad = 0.0075 * hScale;
+      const headH = rRange(0.024, 0.044) * hScale;
+      const headRad = 0.0085 * hScale;
       const flex = clamp((stalkH / 0.48) * 0.76, 0.35, 0.80);
-      for (let m = 0; m < 16; m++) {
-        const mf = m / 15;
+      for (let m = 0; m < 18; m++) {
+        const mf = m / 17;
         const ma = m * golden;
         const rH = headRad * Math.sin(Math.pow(mf, 0.72) * Math.PI * 0.92 + 0.12);
         const isDarkBract = (m % 2 === 0);
         pushPt(hx + Math.cos(ma) * rH, hy + mf * headH, hz + Math.sin(ma) * rH,
           Math.cos(ma) * 0.65, 0.74, Math.sin(ma) * 0.65,
-          isDarkBract ? 0.24 : 0.42, isDarkBract ? 0.16 : 0.28, isDarkBract ? 0.10 : 0.16,
-          6, 3, 0.0085 * hScale, flex, pSeed, 0.22); // variant < 0.45 -> dark umber spike core!
+          isDarkBract ? 0.22 : 0.40, isDarkBract ? 0.14 : 0.26, isDarkBract ? 0.08 : 0.14,
+          6, 3, 0.0098 * hScale, flex, pSeed, 0.22);
       }
 
-      // Signature Delicate Halo Ring of Protruding Creamy-White Plantain Stamens (exact 9393.jpg!)
       const ringElev = rRange(0.35, 0.75) * headH;
       for (let st = 0; st < 12; st++) {
         const sta = (st / 12) * Math.PI * 2 + rng() * 0.3;
         const rHalo = headRad * rRange(1.75, 2.55);
         pushPt(hx + Math.cos(sta) * rHalo, hy + ringElev + rRange(-0.004, 0.007), hz + Math.sin(sta) * rHalo,
           Math.cos(sta) * 0.5, 0.85, Math.sin(sta) * 0.5,
-          0.98, 0.97, 0.88, 6, 8, 0.0068 * hScale, flex + 0.04, pSeed, 0.85); // variant >= 0.45 -> white stamen halo!
+          0.98, 0.97, 0.88, 6, 8, 0.0072 * hScale, flex + 0.04, pSeed, 0.85);
       }
     }
   };
 
   // 1C. WILD SORREL (Rumex acetosa — 9394.jpg!)
-  //     Tufts of 8-10 fresh bright apple-green ARROW-SHAPED (hastate) leaves with unmistakable
-  //     backward-pointing basal lobes & slender airy reddish-bronze flowering panicles!
+  //     10x6 solid bright apple-green hastate arrow leaves + unbroken 22-seg reddish-bronze panicles!
   const emitWildSorrel = (wx: number, gy: number, wz: number, hScale: number) => {
     clumpCount++;
     const pSeed = rng();
     const hue = rng();
-    const nLeaves = 9;
+    const nLeaves = 8;
     const baseAz = rng() * Math.PI * 2;
 
     for (let l = 0; l < nLeaves; l++) {
@@ -444,77 +413,78 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       const sideX = -sa, sideZ = ca;
       const petLen = rRange(0.05, 0.10) * hScale;
       const bladeLen = rRange(0.11, 0.18) * hScale;
-      const maxHalfW = bladeLen * 0.28;
+      const maxHalfW = bladeLen * 0.30;
       const lift = rRange(0.08, 0.17);
       const b0x = wx + ca * petLen, b0y = gy + lift * 0.60, b0z = wz + sa * petLen;
 
-      for (let pk = 0; pk < 4; pk++) {
-        const pt = pk / 3;
+      for (let pk = 0; pk < 5; pk++) {
+        const pt = pk / 4;
         pushPt(mix(wx, b0x, pt), mix(gy + 0.006, b0y, pt), mix(wz, b0z, pt),
-          ca * 0.2, 0.96, sa * 0.2, 0.16, 0.40, 0.06, 1, 7, 0.008 * hScale, pt * 0.18, pSeed, hue);
+          ca * 0.2, 0.96, sa * 0.2, 0.14, 0.36, 0.05, 1, 7, 0.0095 * hScale, pt * 0.18, pSeed, hue);
       }
 
-      // Iconic Backward-Pointing Arrowhead (Hastate) Basal Lobes (exact 9394.jpg!)
       for (const side of [-1, 1]) {
-        for (let lb = 1; lb <= 3; lb++) {
-          const lt = lb / 3;
-          const lx = b0x - ca * (lt * bladeLen * 0.24) + sideX * (side * maxHalfW * mix(0.45, 0.92, lt));
+        for (let lb = 1; lb <= 4; lb++) {
+          const lt = lb / 4;
+          const lx = b0x - ca * (lt * bladeLen * 0.25) + sideX * (side * maxHalfW * mix(0.45, 0.94, lt));
           const ly = b0y - lt * 0.008;
-          const lz = b0z - sa * (lt * bladeLen * 0.24) + sideZ * (side * maxHalfW * mix(0.45, 0.92, lt));
+          const lz = b0z - sa * (lt * bladeLen * 0.25) + sideZ * (side * maxHalfW * mix(0.45, 0.94, lt));
           pushPt(lx, ly, lz, ca * 0.1, 0.96, sa * 0.1,
-            0.16, 0.46, 0.07, 0, 3, 0.011 * hScale, 0.20, pSeed, 0.42);
+            0.12, 0.42, 0.055, 0, 3, 0.0155 * hScale, 0.20, pSeed, 0.42);
         }
       }
 
-      // Bright Fresh Apple-Green Arrow Blade (8 x 5 sculpted grid)
-      for (let iu = 0; iu < 8; iu++) {
-        const u = iu / 7;
-        const wEnv = Math.pow(1.0 - u * 0.92, 0.65);
-        const archY = Math.sin(u * Math.PI * 0.68) * (lift * 0.45);
-        const fwd = u * bladeLen;
-        for (let iv = 0; iv < 5; iv++) {
-          const v = (iv / 4) * 2.0 - 1.0;
+      const nU = 10;
+      const nV = 6;
+      for (let iu = 0; iu < nU; iu++) {
+        const uBase = iu / (nU - 1);
+        for (let iv = 0; iv < nV; iv++) {
+          const isMid = (iv === 2 || iv === 3) && uBase < 0.85;
+          const u = clamp(uBase + (isMid ? 0.0 : (rng() - 0.5) * (0.55 / nU)), 0.0, 1.0);
+          const vBase = (iv / (nV - 1)) * 2.0 - 1.0;
+          const v = clamp(vBase + (isMid ? 0.0 : (rng() - 0.5) * (0.50 / nV)), -1.0, 1.0);
+          const wEnv = Math.pow(1.0 - u * 0.92, 0.65);
+          const archY = Math.sin(u * Math.PI * 0.68) * (lift * 0.45);
+          const fwd = u * bladeLen;
           const lat = v * maxHalfW * wEnv;
-          const isMid = (iv === 2 && u < 0.85);
-          const sh = mix(0.76, 1.12, u);
+          const sh = mix(0.58, 1.10, Math.pow(u, 0.55));
           pushPt(b0x + ca * fwd + sideX * lat, Math.max(gy + 0.008, b0y + archY), b0z + sa * fwd + sideZ * lat,
             ca * 0.18, 0.96, sa * 0.18,
-            isMid ? 0.44 * sh : 0.15 * sh,
-            isMid ? 0.62 * sh : 0.45 * sh,
-            isMid ? 0.20 * sh : 0.075 * sh,
-            0, isMid ? 7 : 3, (0.011 + 0.004 * wEnv) * hScale, u * 0.24, pSeed, isMid ? 0.80 : 0.42);
+            isMid ? 0.36 * sh : 0.11 * sh,
+            isMid ? 0.56 * sh : 0.40 * sh,
+            isMid ? 0.14 * sh : 0.055 * sh,
+            0, isMid ? 7 : 3, (0.0155 + 0.005 * wEnv) * hScale, u * 0.24, pSeed, isMid ? 0.80 : 0.42);
         }
       }
     }
 
-    // Slender Airy Reddish-Bronze Wild Sorrel Flower Panicle (0.38-0.66 m)
-    if (rng() < 0.72) {
+    if (rng() < 0.70) {
       const spH = rRange(0.38, 0.66) * hScale;
       const leanX = Math.cos(baseAz) * 0.07, leanZ = Math.sin(baseAz) * 0.07;
-      for (let k = 0; k < 16; k++) {
-        const t = (k + 0.10) / 16;
+      for (let k = 0; k < 22; k++) {
+        const t = (k + 0.10) / 22;
         pushPt(wx + leanX * Math.pow(t, 1.35), gy + 0.004 + t * spH, wz + leanZ * Math.pow(t, 1.35),
-          0.15, 0.96, 0.15, mix(0.18, 0.42, t), mix(0.30, 0.16, t), 0.07,
-          1, 7, 0.0075, Math.pow(t, 1.38) * 0.74, pSeed, hue);
+          0.15, 0.96, 0.15, mix(0.16, 0.40, t), mix(0.28, 0.14, t), 0.06,
+          1, 7, 0.009, Math.pow(t, 1.38) * 0.74, pSeed, hue);
       }
       const golden = 2.39996323;
-      for (let m = 0; m < 28; m++) {
-        const mf = m / 27;
-        const stT = mix(0.48, 1.0, mf);
+      for (let m = 0; m < 34; m++) {
+        const mf = m / 33;
+        const stT = mix(0.46, 1.0, mf);
         const ma = m * golden;
         const rOut = mix(0.042, 0.006, mf) * rRange(0.45, 1.15) * hScale;
         pushPt(wx + leanX * Math.pow(stT, 1.35) + Math.cos(ma) * rOut,
           gy + 0.004 + stT * spH,
           wz + leanZ * Math.pow(stT, 1.35) + Math.sin(ma) * rOut,
           Math.cos(ma) * 0.5, 0.82, Math.sin(ma) * 0.5,
-          0.62, 0.24, 0.16, 5, 9, 0.0085, Math.pow(stT, 1.38) * 0.78, pSeed, 0.25); // variant < 0.45 -> Sorrel panicle!
+          0.58, 0.20, 0.14, 5, 9, 0.0098, Math.pow(stT, 1.38) * 0.78, pSeed, 0.25);
       }
     }
   };
 
   // 1D. STINGING NETTLE (Urtica dioica — 9395, 9398.jpg!)
-  //     Upright square stem (0.45-0.92 m) clothed from bottom to top in DECUSSATE (90° alternating)
-  //     opposite pairs of deeply serrated, pointed ovate-cordate quilted dark-emerald leaves + hanging catkins!
+  //     24-seg upright stems with 8x6 micro-jittered deeply serrated opposite leaf pairs, rich
+  //     forest-emerald lower-canopy AO & vibrant fresh lime-emerald crown stars!
   const emitStingingNettleStalk = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     clumpCount++;
     const pSeed = rng();
@@ -523,18 +493,16 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
     const stalkH = rRange(0.44, 0.90) * hScale;
     const leanX = Math.cos(az0) * rRange(0.02, 0.09) + 0.02;
     const leanZ = Math.sin(az0) * rRange(0.02, 0.09) + 0.01;
-    const segs = 18;
+    const segs = 24;
 
-    // 1. Unbroken 18-Segment Upright Square Nettle Stem
     for (let k = 0; k < segs; k++) {
       const t = (k + 0.10) / segs;
-      const sh = mix(0.32, 1.08, t) * sunMix;
+      const sh = mix(0.28, 1.06, t) * sunMix;
       pushPt(wx + leanX * Math.pow(t, 1.35), gy + 0.002 + t * stalkH, wz + leanZ * Math.pow(t, 1.35),
-        0.15, 0.96, 0.15, 0.045 * sh, 0.24 * sh, 0.038 * sh,
-        1, 7, mix(0.012, 0.0072, t), Math.pow(t, 1.38) * 0.68, pSeed, hue);
+        0.15, 0.96, 0.15, 0.032 * sh, 0.22 * sh, 0.028 * sh,
+        1, 7, mix(0.014, 0.0082, t), Math.pow(t, 1.38) * 0.68, pSeed, hue);
     }
 
-    // 2. 6-to-7 Decussate (90° Alternating) Opposite Pairs of Serrated Pointed Quilted Nettle Leaves (exact 9395.jpg!)
     const nNodes = 7;
     for (let nd = 0; nd < nNodes; nd++) {
       const nf = nd / (nNodes - 1);
@@ -543,60 +511,59 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       const ny0 = gy + 0.002 + stT * stalkH;
       const nz0 = wz + leanZ * Math.pow(stT, 1.35);
       const nFlex = Math.pow(stT, 1.38) * 0.70;
-      const nodeAz = az0 + nd * (Math.PI * 0.5) + rRange(-0.14, 0.14); // Signature 90° decussate cross!
-      const leafLen = mix(0.115, 0.042, Math.pow(nf, 1.15)) * hScale;
-      const maxHalfW = leafLen * 0.42;
+      const nodeAz = az0 + nd * (Math.PI * 0.5) + rRange(-0.14, 0.14);
+      const leafLen = mix(0.120, 0.044, Math.pow(nf, 1.15)) * hScale;
+      const maxHalfW = leafLen * 0.44;
 
       for (const side of [-1, 1]) {
         const la = nodeAz + (side < 0 ? Math.PI : 0.0);
         const ca = Math.cos(la), sa = Math.sin(la);
         const perpX = -sa, perpZ = ca;
-        const droop = mix(-0.025, 0.028, nf); // Lower leaves droop slightly; crown leaves lift into a sharp rosette star!
+        const droop = mix(-0.026, 0.030, nf);
 
-        // 6 longitudinal x 5 transverse sculpted serrated ovate-pointed leaf blade
-        for (let iu = 0; iu < 6; iu++) {
-          const u = (iu + 0.15) / 6;
-          // Broad heart-ovate base tapering to a sharp pointed acuminate tip + sawtooth margin!
-          const sawTooth = (iu % 2 === 0) ? 1.14 : 0.88;
-          const wEnv = Math.sin(Math.pow(u, 0.58) * Math.PI) * sawTooth;
-          const fwd = 0.012 + u * leafLen;
-          const yOff = droop * u - u * u * 0.014;
-
-          for (let iv = 0; iv < 5; iv++) {
-            const v = (iv / 4) * 2.0 - 1.0;
+        const nU = 8;
+        const nV = 6;
+        for (let iu = 0; iu < nU; iu++) {
+          const uBase = (iu + 0.15) / nU;
+          for (let iv = 0; iv < nV; iv++) {
+            const u = clamp(uBase + (rng() - 0.5) * (0.52 / nU), 0.02, 1.0);
+            const vBase = (iv / (nV - 1)) * 2.0 - 1.0;
+            const v = clamp(vBase + (rng() - 0.5) * (0.48 / nV), -1.0, 1.0);
             const absV = Math.abs(v);
+            const sawTooth = (iu % 2 === 0) ? 1.18 : 0.84;
+            const wEnv = Math.sin(Math.pow(u, 0.58) * Math.PI) * sawTooth;
+            const fwd = 0.012 + u * leafLen;
+            const yOff = droop * u - u * u * 0.014;
             const lat = v * maxHalfW * wEnv;
-            const isEdgeTooth = (absV > 0.75);
+            const isEdgeTooth = (absV > 0.72);
             const px = nx0 + ca * fwd + perpX * lat;
-            const py = ny0 + yOff + absV * 0.004;
+            const py = ny0 + yOff + absV * 0.005;
             const pz = nz0 + sa * fwd + perpZ * lat;
-            const sh = mix(0.55, 1.15, nf * 0.65 + u * 0.35) * sunMix;
-            // Rich authentic Stinging Nettle blue-emerald / fresh chartreuse crown (exact 9395.jpg!)
-            const r = mix(0.028, isEdgeTooth ? 0.16 : 0.095, nf) * sh;
-            const g = mix(0.22, isEdgeTooth ? 0.48 : 0.42, nf) * sh;
-            const b = mix(0.055, 0.095, nf) * sh;
+            // Rich forest-emerald lower canopy -> vibrant fresh sunlit crown leaves (exact 9395.jpg!)
+            const canopyAO = mix(0.36, 1.18, Math.pow(nf, 0.82)) * mix(0.84, 1.08, u) * sunMix;
+            const r = mix(0.016, isEdgeTooth ? 0.13 : 0.075, nf) * canopyAO;
+            const g = mix(0.18, isEdgeTooth ? 0.48 : 0.42, nf) * canopyAO;
+            const b = mix(0.032, 0.068, nf) * canopyAO;
             pushPt(px, py, pz, ca * 0.25, 0.94, sa * 0.25, r, g, b,
-              2, isEdgeTooth ? 14 : 3, (0.012 + 0.005 * wEnv) * hScale, nFlex, pSeed, isEdgeTooth ? 0.80 : 0.40);
+              2, isEdgeTooth ? 14 : 3, (0.0165 + 0.006 * wEnv) * hScale, nFlex, pSeed, isEdgeTooth ? 0.80 : 0.40);
           }
         }
       }
 
-      // Subtle hanging pale-chartreuse Nettle catkin tassels from upper leaf axils (nodes 3..5)
       if (nd >= 3 && nd <= 5 && rng() < 0.60) {
         const ta = nodeAz + 0.78;
-        for (let m = 1; m <= 4; m++) {
-          const mt = m / 4;
+        for (let m = 1; m <= 5; m++) {
+          const mt = m / 5;
           pushPt(nx0 + Math.cos(ta) * (0.015 + mt * 0.032), ny0 - mt * 0.036, nz0 + Math.sin(ta) * (0.015 + mt * 0.032),
-            0.2, 0.85, 0.2, 0.34, 0.48, 0.16, 2, 10, 0.007, nFlex, pSeed, 0.15); // variant < 0.25 -> catkin tassel!
+            0.2, 0.85, 0.2, 0.30, 0.44, 0.14, 2, 10, 0.008, nFlex, pSeed, 0.15);
         }
       }
     }
   };
 
   // 1E. WILD GARLIC / RAMSONS (Allium ursinum — 9396, 9397, 9398, 9399.jpg!)
-  //     Lush arching cluster of 5-7 broad, smooth, glossy lance-elliptic emerald leaves (0.18-0.30 m long)
-  //     catching waxy shade-canopy sheen, plus 1-2 slender stalks (0.24-0.44 m) crowned with starry 6-petal
-  //     pure-white spherical umbel clusters!
+  //     13x7 micro-jittered solid glossy deep-emerald arching lance leaves + unbroken 20-seg stalks
+  //     crowned with crisp starry 6-petal pure-white umbel bouquets!
   const emitWildGarlicClump = (wx: number, gy: number, wz: number, hScale: number, sunMix: number) => {
     clumpCount++;
     const pSeed = rng();
@@ -604,44 +571,43 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
     const nLeaves = Math.floor(rRange(5, 8));
     const baseAz = rng() * Math.PI * 2;
 
-    // 1. Broad Smooth Glossy Arching Lance-Elliptic Ramsons Leaves (exact 9396, 9397.jpg!)
     for (let l = 0; l < nLeaves; l++) {
       const la = baseAz + (l / nLeaves) * Math.PI * 2 + rRange(-0.28, 0.28);
       const ca = Math.cos(la), sa = Math.sin(la);
       const sideX = -sa, sideZ = ca;
-      const leafLen = rRange(0.18, 0.30) * hScale;
-      const maxHalfW = leafLen * rRange(0.20, 0.27); // Broad smooth pointed ellipse!
+      const leafLen = rRange(0.19, 0.31) * hScale;
+      const maxHalfW = leafLen * rRange(0.22, 0.29);
       const archH = rRange(0.11, 0.20) * hScale;
       const leafHue = rng();
 
-      const nU = 10;
-      const nV = 5;
+      const nU = 13;
+      const nV = 7;
       for (let iu = 0; iu < nU; iu++) {
-        const u = (iu + 0.15) / nU;
-        const wEnv = Math.sin(Math.pow(u, 0.72) * Math.PI);
-        const fwd = u * leafLen;
-        // Graceful arching Ramsons ribbon: rises steeply from bulb, curves smoothly outward & down at tip!
-        const pyBase = gy + 0.008 + Math.sin(u * Math.PI * 0.78) * archH;
+        const uBase = (iu + 0.15) / nU;
         for (let iv = 0; iv < nV; iv++) {
-          const v = (iv / (nV - 1)) * 2.0 - 1.0;
+          const isMid = (iv === 3);
+          const u = clamp(uBase + (isMid ? 0.0 : (rng() - 0.5) * (0.58 / nU)), 0.02, 1.0);
+          const vBase = (iv / (nV - 1)) * 2.0 - 1.0;
+          const v = clamp(vBase + (isMid ? 0.0 : (rng() - 0.5) * (0.54 / nV)), -1.0, 1.0);
+          const wEnv = Math.sin(Math.pow(u, 0.72) * Math.PI);
+          const fwd = u * leafLen;
+          const pyBase = gy + 0.008 + Math.sin(u * Math.PI * 0.78) * archH;
           const lat = v * maxHalfW * wEnv;
           const px = wx + ca * fwd + sideX * lat;
           const py = Math.max(gy + 0.006, pyBase + v * v * 0.008);
           const pz = wz + sa * fwd + sideZ * lat;
           const [nx, ny, nz] = normalize3(ca * (u - 0.38) * 0.55 + sideX * (-v * 0.28), 0.90, sa * (u - 0.38) * 0.55 + sideZ * (-v * 0.28));
-          const isMid = (iv === 2);
-          const sh = mix(0.45, 1.15, Math.pow(u, 0.60)) * sunMix;
-          // Rich saturated glossy woodland Ramsons emerald green (9396, 9397.jpg!)
-          const r = (isMid ? 0.16 : mix(0.042, 0.105, leafHue)) * sh;
-          const g = (isMid ? 0.48 : mix(0.28, 0.44, leafHue)) * sh;
-          const b = (isMid ? 0.06 : mix(0.032, 0.062, leafHue)) * sh;
+          // Deep shaded base -> rich luminous glossy woodland emerald arch (exact 9396, 9397.jpg!)
+          const sh = mix(0.36, 1.14, Math.pow(u, 0.56)) * sunMix;
+          const r = (isMid ? 0.12 : mix(0.022, 0.075, leafHue)) * sh;
+          const g = (isMid ? 0.44 : mix(0.24, 0.40, leafHue)) * sh;
+          const b = (isMid ? 0.04 : mix(0.018, 0.045, leafHue)) * sh;
           pushPt(px, py, pz, nx, ny, nz, r, g, b,
-            3, isMid ? 7 : 3, (0.015 + 0.007 * wEnv) * hScale, u * 0.28, pSeed, isMid ? 0.78 : 0.45);
+            3, isMid ? 7 : 3, (0.021 + 0.008 * wEnv) * hScale, u * 0.28, pSeed, isMid ? 0.78 : 0.45);
         }
       }
     }
 
-    // 2. 1-to-2 Slender Stalks Crowned with Starry 6-Petal Pure-White Ramsons Umbels (exact 9397, 9398, 9399.jpg!)
     const nUmbels = rng() < 0.58 ? 2 : 1;
     const golden = 2.39996323;
     for (let uIdx = 0; uIdx < nUmbels; uIdx++) {
@@ -649,7 +615,7 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       const stalkH = rRange(0.24, 0.44) * hScale;
       const leanX = Math.cos(ua) * rRange(0.03, 0.10);
       const leanZ = Math.sin(ua) * rRange(0.03, 0.10);
-      const segs = 14;
+      const segs = 20;
 
       let hx = wx, hy = gy, hz = wz;
       for (let k = 0; k < segs; k++) {
@@ -658,13 +624,12 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
         hy = gy + 0.004 + t * stalkH;
         hz = wz + leanZ * Math.pow(t, 1.38);
         pushPt(hx, hy, hz, 0.15, 0.96, 0.15,
-          0.06, 0.30, 0.04, 1, 7, mix(0.009, 0.0065, t), Math.pow(t, 1.38) * 0.66, pSeed, hue);
+          0.05, 0.28, 0.03, 1, 7, mix(0.0105, 0.0075, t), Math.pow(t, 1.38) * 0.66, pSeed, hue);
       }
 
       const flex = clamp((stalkH / 0.46) * 0.70, 0.32, 0.74);
       const umbRad = rRange(0.026, 0.038) * hScale;
-      // 11 starry pure-white 6-petal florets radiating in a hemispherical bouquet (9397.jpg!)
-      const nStars = 11;
+      const nStars = 12;
       for (let st = 0; st < nStars; st++) {
         const sf = (st + 0.5) / nStars;
         const elev = mix(0.10, 0.98, sf);
@@ -674,30 +639,27 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
         const fy = hy + elev * umbRad * 0.85;
         const fz = hz + Math.sin(sa) * rXZ;
 
-        // Pale green-white ovary center + 3 pointed starry white petal rays per floret!
         pushPt(fx, fy, fz, Math.cos(sa) * 0.4, 0.90, Math.sin(sa) * 0.4,
-          0.86, 0.94, 0.80, 4, 8, 0.0072 * hScale, flex, pSeed, 0.25);
+          0.84, 0.94, 0.76, 4, 8, 0.0078 * hScale, flex, pSeed, 0.25);
         for (let p = 0; p < 3; p++) {
           const pa = sa + p * 2.094 + rng() * 0.2;
-          const pLen = 0.0095 * hScale;
+          const pLen = 0.0098 * hScale;
           pushPt(fx + Math.cos(pa) * pLen, fy + 0.003, fz + Math.sin(pa) * pLen,
             Math.cos(pa) * 0.4, 0.92, Math.sin(pa) * 0.4,
-            1.00, 1.00, 0.98, 4, 15, 0.0078 * hScale, flex, pSeed, 0.88);
+            1.00, 1.00, 0.98, 4, 15, 0.0082 * hScale, flex, pSeed, 0.88);
         }
       }
     }
   };
 
   // ===========================================================================
-  // 2. ASSEMBLE THE 4 DISTINCT ECOLOGICAL BROADLEAF GROUND HERB FORMS!
+  // 2. ASSEMBLE THE 4 DISTINCT ECOLOGICAL BROADLEAF GROUND HERB FORMS (v2!)
   // ===========================================================================
   const buildHerbVergePatch = (cx: number, cz: number, rad: number) => {
-    // Rich meadow-margin & damp hollow edge uniting all 5 broadleaf ground herbs!
-    emitSparseAccentGrass(cx, cz, rad, 3400);
+    emitSparseAccentGrass(cx, cz, rad, 2400);
     const golden = 2.39996323;
 
-    // 1. Broad-Leaved Dock hero rosettes (left-back)
-    const nDock = Math.round(14 * dens);
+    const nDock = Math.round(13 * dens);
     for (let i = 0; i < nDock; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nDock));
       const a = i * golden + (rng() - 0.5) * 0.6;
@@ -705,11 +667,10 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       const wz = cz - 0.25 + Math.sin(a) * rad * rf * 0.72;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.14) continue;
-      emitBroadLeavedDock(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.76, 1.12, ef), rng() < 0.65);
+      emitBroadLeavedDock(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.76, 1.14, ef), rng() < 0.65);
     }
 
-    // 2. Ribwort Plantain rosettes with white-haloed dark spikes (front-center)
-    const nPlantain = Math.round(20 * dens);
+    const nPlantain = Math.round(18 * dens);
     for (let i = 0; i < nPlantain; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nPlantain));
       const a = i * golden + 1.5 + (rng() - 0.5) * 0.6;
@@ -720,8 +681,7 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       emitRibwortPlantain(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.78, 1.12, ef));
     }
 
-    // 3. Wild Sorrel arrow-leafed tufts scattered through the verge
-    const nSorrel = Math.round(18 * dens);
+    const nSorrel = Math.round(15 * dens);
     for (let i = 0; i < nSorrel; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nSorrel));
       const a = i * golden + 3.0 + (rng() - 0.5) * 0.6;
@@ -732,8 +692,7 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       emitWildSorrel(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.78, 1.12, ef));
     }
 
-    // 4. Stinging Nettle pocket (back-right rich hollow)
-    const nNettle = Math.round(46 * dens);
+    const nNettle = Math.round(42 * dens);
     for (let i = 0; i < nNettle; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nNettle));
       const a = i * golden + 4.2;
@@ -744,8 +703,7 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       emitStingingNettleStalk(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.76, 1.10, ef), rRange(0.78, 1.0));
     }
 
-    // 5. Wild Garlic / Ramsons glossy carpet with starry white umbels (front-right shaded edge)
-    const nGarlic = Math.round(32 * dens);
+    const nGarlic = Math.round(30 * dens);
     for (let i = 0; i < nGarlic; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nGarlic));
       const a = i * golden + 5.1;
@@ -758,11 +716,10 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
   };
 
   const buildDockPlantainPatch = (cx: number, cz: number, rad: number) => {
-    // Classic pasture broadleaf weed-herb patch: Broad-Leaved Dock, Ribwort Plantain & Wild Sorrel (9390-9394.jpg!)
-    emitSparseAccentGrass(cx, cz, rad, 3600);
+    emitSparseAccentGrass(cx, cz, rad, 2400);
     const golden = 2.39996323;
 
-    const nDock = Math.round(28 * dens);
+    const nDock = Math.round(25 * dens);
     for (let i = 0; i < nDock; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nDock));
       const a = i * golden + (rng() - 0.5) * 0.62;
@@ -770,10 +727,10 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       const wz = cz + Math.sin(a) * rad * rf * 0.90;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.12) continue;
-      emitBroadLeavedDock(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.74, 1.14, ef), rng() < 0.68);
+      emitBroadLeavedDock(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.74, 1.16, ef), rng() < 0.68);
     }
 
-    const nPlantain = Math.round(42 * dens);
+    const nPlantain = Math.round(34 * dens);
     for (let i = 0; i < nPlantain; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nPlantain));
       const a = i * golden + 1.8 + (rng() - 0.5) * 0.62;
@@ -784,7 +741,7 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       emitRibwortPlantain(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.76, 1.14, ef));
     }
 
-    const nSorrel = Math.round(34 * dens);
+    const nSorrel = Math.round(26 * dens);
     for (let i = 0; i < nSorrel; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nSorrel));
       const a = i * golden + 3.6 + (rng() - 0.5) * 0.62;
@@ -797,11 +754,10 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
   };
 
   const buildNettleHollowPatch = (cx: number, cz: number, rad: number) => {
-    // Lush dense Stinging Nettle stand in a rich damp woodland hollow (exact 9395.jpg!)
-    emitSparseAccentGrass(cx, cz, rad, 2800);
+    emitSparseAccentGrass(cx, cz, rad, 2000);
     const golden = 2.39996323;
 
-    const nNettle = Math.round(165 * dens);
+    const nNettle = Math.round(135 * dens);
     for (let i = 0; i < nNettle; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nNettle));
       const a = i * golden + (rng() - 0.5) * 0.62;
@@ -812,8 +768,7 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       emitStingingNettleStalk(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.68, 1.16, ef), rRange(0.76, 1.0));
     }
 
-    // Occasional Broad-Leaved Dock growing right beside Stinging Nettle (classic folk-ecology pairing!)
-    const nDock = Math.round(7 * dens);
+    const nDock = Math.round(6 * dens);
     for (let i = 0; i < nDock; i++) {
       const a = i * golden + 1.2;
       const wx = cx + Math.cos(a) * rad * rRange(0.55, 0.88);
@@ -825,11 +780,10 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
   };
 
   const buildWildGarlicCarpetPatch = (cx: number, cz: number, rad: number) => {
-    // Shaded oak/birch woodland carpet of glossy broad Wild Garlic / Ramsons leaves + starry white umbels (9396-9399.jpg!)
-    emitSparseAccentGrass(cx, cz, rad, 2200);
+    emitSparseAccentGrass(cx, cz, rad, 1600);
     const golden = 2.39996323;
 
-    const nGarlic = Math.round(155 * dens);
+    const nGarlic = Math.round(125 * dens);
     for (let i = 0; i < nGarlic; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nGarlic));
       const a = i * golden + (rng() - 0.5) * 0.64;
@@ -840,8 +794,7 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
       emitWildGarlicClump(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.74, 1.16, ef), rRange(0.78, 1.0));
     }
 
-    // Subtle woodland Stinging Nettle stems peeking through the Ramsons carpet (exact 9398.jpg!)
-    const nNettle = Math.round(16 * dens);
+    const nNettle = Math.round(14 * dens);
     for (let i = 0; i < nNettle; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nNettle));
       const a = i * golden + 2.4;
@@ -894,7 +847,7 @@ export function generateBroadleafGroundHerbs(seed: number, view: BroadleafHerbVi
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Woodland-Edge Sky, Humus Ground & Pure 3D ASCII Broadleaf Ground Herbs!
+// Shaders — Pixel-ASCII Woodland-Edge Sky, Humus Ground & Pure 3D ASCII Broadleaf Ground Herbs v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -1073,15 +1026,14 @@ void main() {
   float n2 = noise2(vWorldPos.xz * 2.6);
   float grit = noise2(vWorldPos.xz * 20.0);
 
-  // Rich damp woodland humus & dark emerald verge moss (makes bright broadleaf herbs pop!)
-  vec3 dampTurf  = mix(vec3(0.038, 0.155, 0.028), vec3(0.115, 0.255, 0.042), n1 * 0.6 + grit * 0.4);
-  vec3 richHumus = mix(vec3(0.050, 0.038, 0.020), vec3(0.110, 0.082, 0.040), n2 * 0.55 + grit * 0.45);
-  vec3 col = mix(dampTurf, richHumus, smoothstep(0.38, 0.78, n2) * 0.42);
+  vec3 dampTurf  = mix(vec3(0.036, 0.145, 0.026), vec3(0.105, 0.240, 0.038), n1 * 0.6 + grit * 0.4);
+  vec3 richHumus = mix(vec3(0.048, 0.036, 0.018), vec3(0.105, 0.078, 0.036), n2 * 0.55 + grit * 0.45);
+  vec3 col = mix(dampTurf, richHumus, smoothstep(0.38, 0.78, n2) * 0.44);
 
   float aut = smoothstep(0.66, 0.84, uSeason) * (1.0 - smoothstep(0.92, 0.98, uSeason));
   float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  col = mix(col, mix(vec3(0.16, 0.12, 0.045), vec3(0.26, 0.19, 0.060), n2), aut * 0.60);
-  col = mix(col, vec3(0.11, 0.11, 0.070), win * 0.52);
+  col = mix(col, mix(vec3(0.15, 0.11, 0.042), vec3(0.24, 0.18, 0.056), n2), aut * 0.60);
+  col = mix(col, vec3(0.10, 0.10, 0.064), win * 0.52);
 
   col = mix(col, vec3(0.86, 0.91, 0.98), uSnow * smoothstep(0.24, 0.82, n1 * 0.5 + 0.45) * 0.85);
   col *= mix(1.0, 0.72, uWet * 0.55);
@@ -1098,7 +1050,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Broadleaf Ground Herbs Shader (Glossy Ramsons Sheen + Rich Seasonal Phenology!) ---
+// --- 100% Pure 3D ASCII Broadleaf Ground Herbs Shader v2 (Solid Satin Foliage + Rich Russet Autumn!) ---
 const PURE_BROADLEAF_HERBS_VS = `#version 300 es
 precision highp float;
 
@@ -1147,7 +1099,6 @@ void main() {
   float aut = smoothstep(0.64 + pSeed * 0.06, 0.82 + pSeed * 0.06, uSeason);
   float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.07, uSeason)), 0.0, 1.0);
 
-  // Unified seasonal vertical growth (keeps spikes, umbels & leaves seated cleanly!)
   float springGrow = mix(0.68, 1.0, smoothstep(0.04, 0.22, uSeason));
   float winterMat  = 1.0 - win * 0.30;
   if (kind > 0.5) {
@@ -1160,20 +1111,19 @@ void main() {
     }
 
     if (kind < 4.5) {
-      // kind=4: Wild Garlic / Ramsons starry white spring umbels (peak Spring -> Early Summer 0.14..0.54!)
+      // kind=4: Wild Garlic / Ramsons starry white spring umbels (0.12..0.58)
       float open = smoothstep(0.12 + pSeed * 0.05, 0.20 + pSeed * 0.05, uSeason);
       float fade = 1.0 - smoothstep(0.46 + pSeed * 0.06, 0.58 + pSeed * 0.05, uSeason);
       sizeScale = open * fade;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind < 5.5) {
-      // kind=5: Broad-Leaved Dock rusty seed spires (>=0.45) & Wild Sorrel panicles (<0.45)
       if (variant >= 0.45) {
-        // Dock spires emerge green-russet in Summer & persist as rich rusty-mahogany spires into Winter!
+        // Broad-Leaved Dock rusty-mahogany seed spires persist deep into Autumn/Winter!
         float open = smoothstep(0.28 + pSeed * 0.06, 0.38 + pSeed * 0.06, uSeason);
         float hold = 1.0 - smoothstep(0.90 + pSeed * 0.04, 0.98, uSeason) * 0.45;
         sizeScale = open * hold;
-        albedo = mix(vec3(0.24, 0.36, 0.10), aColor, smoothstep(0.36, 0.56, uSeason));
-        albedo = mix(albedo, vec3(0.32, 0.14, 0.06), aut * 0.65);
+        albedo = mix(vec3(0.22, 0.34, 0.08), aColor, smoothstep(0.36, 0.56, uSeason));
+        albedo = mix(albedo, vec3(0.30, 0.12, 0.045), aut * 0.65);
       } else {
         float open = smoothstep(0.24 + pSeed * 0.05, 0.34 + pSeed * 0.05, uSeason);
         float fade = 1.0 - smoothstep(0.68 + pSeed * 0.06, 0.80 + pSeed * 0.05, uSeason);
@@ -1181,7 +1131,6 @@ void main() {
       }
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else {
-      // kind=6: Ribwort Plantain dark umber spikes (<0.45) & white stamen halos (>=0.45)
       if (variant >= 0.45) {
         float open = smoothstep(0.20 + pSeed * 0.05, 0.28 + pSeed * 0.05, uSeason);
         float fade = 1.0 - smoothstep(0.58 + pSeed * 0.06, 0.70 + pSeed * 0.05, uSeason);
@@ -1194,19 +1143,18 @@ void main() {
       if (sizeScale < 0.08) vDiscard = 1.0;
     }
   } else {
-    // Broadleaf foliage phenology (Dock/Plantain/Sorrel stay semi-evergreen; Ramsons die back late summer!)
     if (kind > 2.5 && kind < 3.5) {
-      // Wild Garlic / Ramsons leaves flourish Spring -> Early Summer, then yellow & die back in High Summer
-      float garlicDie = smoothstep(0.54 + pSeed * 0.06, 0.72 + pSeed * 0.06, uSeason);
-      albedo = mix(albedo, vec3(0.46, 0.44, 0.12), garlicDie * 0.82);
-      sizeScale = 1.0 - smoothstep(0.68 + pSeed * 0.06, 0.84, uSeason) * 0.72;
-      if (sizeScale < 0.12) vDiscard = 1.0;
+      // Wild Garlic / Ramsons leaves turn rich golden-ochre before dying back cleanly in Late Summer
+      float garlicDie = smoothstep(0.54 + pSeed * 0.06, 0.70 + pSeed * 0.06, uSeason);
+      albedo = mix(albedo, vec3(0.38, 0.34, 0.07), garlicDie * 0.84);
+      sizeScale = 1.0 - smoothstep(0.66 + pSeed * 0.06, 0.80, uSeason) * 0.82;
+      if (sizeScale < 0.14) vDiscard = 1.0;
     } else {
-      albedo = mix(albedo, vec3(0.12, 0.44, 0.06), spr * 0.18);
-      // Dock & Sorrel rosettes flush warm russet-red/amber edges in Autumn!
-      vec3 autCol = (kind < 0.5) ? vec3(0.42, 0.22, 0.08) : vec3(0.32, 0.26, 0.08);
-      albedo = mix(albedo, autCol, aut * 0.52);
-      albedo = mix(albedo, vec3(0.16, 0.20, 0.08), win * 0.58);
+      albedo = mix(albedo, vec3(0.08, 0.38, 0.04), spr * 0.18);
+      // Rich copper-russet Dock/Sorrel margins & deep olive-umber Nettle in Autumn (never bleached grey!)
+      vec3 autCol = (kind < 0.5) ? vec3(0.36, 0.16, 0.05) : vec3(0.22, 0.20, 0.05);
+      albedo = mix(albedo, autCol, aut * 0.56);
+      albedo = mix(albedo, vec3(0.12, 0.16, 0.05), win * 0.62);
     }
   }
 
@@ -1227,30 +1175,30 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.34, 0.78, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.84);
 
-  // --- 3. TACTILE BROADLEAF VEIN RELIEF, GLOSSY RAMSONS SHEEN & TRANSLUCENT LEAVES ---
+  // --- 3. RICH FOREST-EMERALD BROADLEAF SHADING & SMOOTH SILKY SATIN SHEEN ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.56) / 1.56, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
   float isLeaf   = (kind < 3.5) ? 1.0 : 0.0;
   float isGarlicLeaf = (kind > 2.5 && kind < 3.5) ? 1.0 : 0.0;
   float isBloom  = (kind > 3.5) ? 1.0 : 0.0;
 
-  // Signature smooth waxy specular sheen on Wild Garlic / Ramsons leaves & Dock blades (9390, 9396, 9397.jpg!)
-  float waxySpec = (isGarlicLeaf * 0.55 + (kind < 0.5 ? 0.24 : 0.0)) * pow(max(dot(N, H), 0.0), 18.0) * (1.0 - snowCoat);
-  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.2);
-  float sss = (isLeaf * 0.85 + isBloom * 0.90) * (backLight * (0.20 + 0.28 * flex) + (1.0 - ndl) * 0.10) * max(L.y + 0.25, 0.0);
+  // Smooth broad satin sheen across glossy Ramsons & Dock leaf curves (no pinpoint white dots!)
+  float waxySpec = (isGarlicLeaf * 0.26 + (kind < 0.5 ? 0.12 : 0.0)) * pow(max(dot(N, H), 0.0), 12.0) * (1.0 - snowCoat);
+  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.3);
+  float sss = (isLeaf * 0.72 + isBloom * 0.88) * (backLight * (0.18 + 0.24 * flex) + (1.0 - ndl) * 0.08) * max(L.y + 0.25, 0.0);
 
-  vec3 foliHemi  = mix(vec3(0.010, 0.028, 0.008), uSkyCol * 0.36 + vec3(0.035, 0.08, 0.02), N.y * 0.5 + 0.5) * 0.40;
-  vec3 bloomHemi = mix(vec3(0.18, 0.18, 0.16), uSkyCol * 0.48 + vec3(0.22, 0.22, 0.18), N.y * 0.5 + 0.5) * 0.58;
+  vec3 foliHemi  = mix(vec3(0.008, 0.022, 0.006), uSkyCol * 0.30 + vec3(0.024, 0.062, 0.014), N.y * 0.5 + 0.5) * 0.36;
+  vec3 bloomHemi = mix(vec3(0.16, 0.16, 0.14), uSkyCol * 0.44 + vec3(0.20, 0.20, 0.16), N.y * 0.5 + 0.5) * 0.54;
   vec3 hemi = mix(foliHemi, bloomHemi, isBloom);
-  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.16, ndl * 0.78 + wrapNdl * 0.26, isBloom);
-  vec3 sssTint = mix(vec3(0.32, 0.68, 0.12), vec3(0.92, 0.90, 0.80), isBloom);
-  vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol + vec3(0.86, 0.96, 0.84) * waxySpec * uSunCol;
+  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.14, ndl * 0.78 + wrapNdl * 0.24, isBloom);
+  vec3 sssTint = mix(vec3(0.24, 0.62, 0.08), vec3(0.92, 0.90, 0.80), isBloom);
+  vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol + vec3(0.68, 0.84, 0.60) * waxySpec * uSunCol;
 
-  lit = lit / (lit + vec3(0.82));
+  lit = lit / (lit + vec3(0.84));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
@@ -1259,7 +1207,8 @@ void main() {
   gl_Position = clip;
   float dist = max(clip.w, 0.16);
   float isBroadLeaf = (kind < 0.5 || (kind > 1.5 && kind < 3.5)) ? 1.0 : 0.0;
-  float maxPx = (isBroadLeaf > 0.5) ? 14.0 : ((kind < 1.5) ? 11.0 : 11.5);
+  // Generous 20 px cap on broad leaves guarantees solid continuous leaf surfaces even at extreme macro!
+  float maxPx = (isBroadLeaf > 0.5) ? 20.0 : ((kind < 1.5) ? 11.5 : 12.0);
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1297,19 +1246,17 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind < 0.5 || (vKind > 1.5 && vKind < 3.5)) {
-      // Solid lush overlapping broad leaf cells (Dock, Plantain, Sorrel, Nettle & glossy Wild Garlic!)
+      // Solid plush overlapping broad leaf lamina (0.44 disc eliminates pegboard gaps!)
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.36) discard;
-      outColor = vec4(mix(vColor * 0.78, min(vColor * 1.14 + vec3(0.014), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
+      if (dot(c, c) > 0.44) discard;
+      outColor = vec4(mix(vColor * 0.84, min(vColor * 1.10 + vec3(0.010), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind < 1.5) {
-      // Slender unbroken herb stalks & sparse grass blades
       vec2 c = gl_PointCoord - 0.5;
-      if (abs(c.x) > 0.098 && ink < 0.34) discard;
-      outColor = vec4(mix(vColor * 0.80, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.30, 0.74, ink)), 1.0);
+      if (abs(c.x) > 0.11 && ink < 0.34) discard;
+      outColor = vec4(mix(vColor * 0.80, min(vColor * 1.16 + vec3(0.014), vec3(1.0)), smoothstep(0.30, 0.74, ink)), 1.0);
     } else {
-      // Starry Wild Garlic umbels, rusty Dock seed spires & white-haloed Plantain spikes
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.25 && ink < 0.30) discard;
+      if (dot(c, c) > 0.26 && ink < 0.30) discard;
       vec3 bgFl = vColor * 0.84;
       vec3 fgFl = min(vColor * 1.14 + vec3(0.02), vec3(1.0));
       outColor = vec4(mix(bgFl, fgFl, smoothstep(0.26, 0.72, ink)), 1.0);
@@ -1538,7 +1485,7 @@ export class BroadleafGroundHerbsLab {
   public state: BroadleafHerbLabState = {
     seed: 20261217,
     view: 'verge',
-    seasonPhase: 0.38, // Late Spring Lushness: Wild Garlic starry umbels, white-haloed Plantain spikes, Dock & Sorrel rosettes + lush Nettle!
+    seasonPhase: 0.38,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',

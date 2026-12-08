@@ -1,27 +1,24 @@
-// PIXELASCIILL Asset Workshop — 3. Grasses, Sedges & Meadow Turf (4 Vertical Tiers) — Tier 2: Mid Meadow
+// PIXELASCIILL Asset Workshop — 3. Grasses, Sedges & Meadow Turf (4 Vertical Tiers) — Tier 2: Mid Meadow (v2 Ultra-Hyper-Realistic)
 // Meadow Fescue (Festuca pratensis), Sweet Vernal Grass (Anthoxanthum odoratum) & Cocksfoot (Dactylis glomerata)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Pasture Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on humus/thatch/culms/blades/spikelets/panicles:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), ground-flush feathered dark humus & dry lower sheath thatch (ZERO floating
-//     sod-pancake lips or boxy soil tiles!), continuous unbroken 8-to-10 segment arched blades & culms
-//     anchored into the root crown, and explicitly sculpted species-accurate seedhead architectures!
-//   - Authentic Tier 2 Height (0.20 – 0.45 m), Raking Backlight & Sweeping Wind Ripples (9237-9246.jpg):
-//       * Meadow Fescue (Festuca pratensis): Graceful fine arching emerald blades (0.20–0.42 m) and
-//         slender upright culms branching into airy loose panicles bearing pointed lance-shaped
-//         olive-green & plum-purple spikelets (9238, 9239.jpg).
-//       * Sweet Vernal Grass (Anthoxanthum odoratum): Fine tufted upright yellow-green meadow blades
-//         sending up wiry stems topped with dense, bristling, pointed cylindrical golden-wheat /
-//         amber-straw flower spikes (9240, 9245.jpg).
-//       * Cocksfoot / Orchard Grass (Dactylis glomerata): Vigorous blue-green / deep-emerald fountain
-//         tussocks (0.24–0.45 m) with broad folded arching blades and tall stems crowned by unmistakable
-//         one-sided crowded triangular "cock's foot" lobed clusters glowing chartreuse-cream with dusty
-//         rose-plum anthers in raking sunlight (9241, 9242, 9243.jpg).
-//   - 4 Distinct Ecological Mid-Meadow Forms (+ Cleanly Spaced All 4 Pasture Showcase):
-//       1. Open Pasture (Default): Rolling sunlit swell weaving Fescue, Sweet Vernal & Cocksfoot in wind ripples.
-//       2. Meadow Fescue: Airy emerald stand with loose branched purplish-olive & golden lance-spikelet panicles.
-//       3. Sweet Vernal: Fragrant pasture stand bristling with pointed golden-wheat cylindrical flower spikes.
-//       4. Cocksfoot Tussock: Dense cascading blue-green tussock crowned with crowded one-sided lobed panicles.
+//     ('@#WM%&H|*+~:INv^'), ground-flush buried root thatch, continuous 10-to-12 segment razor-slender
+//     arched emerald & chartreuse grass ribbons (ZERO boxy rectangular brick blades!), and distinct
+//     delicate species-accurate seedheads rising gracefully above the sweeping pasture waves!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9237-9246.jpg):
+//       1. Silky Needle-Thin Arched Grass Ribbons (eliminating dark vertical brick bars!): tightened
+//          fragment blade core (abs(c.x) <= 0.085), slimmer tapered widths (0.012 -> 0.006 m), 10-12
+//          tightly overlapping segments, longer wind-swept parabolic ribbons & radiant emerald/chartreuse tips!
+//       2. Fixed Cocksfoot Hollow Donut Rings: blades & culms distribute uniformly across the ENTIRE
+//          tussock core + edges with coherent wind-flow lean (ZERO hollow white rings!), and panicles
+//          render as crisp airy chartreuse-green & cream-tipped one-sided sprays (9241, 9242, 9243.jpg!).
+//       3. Authentic 80% Lush Grass / 20% Airy Seedheads Balance: calibrated Fescue (~9%), Sweet Vernal
+//          (~12%) & Cocksfoot (~16%) flowering ratios so sunlit arched emerald waves lead visually instead
+//          of a solid cotton-ball carpet, and fixed Fescue spikelets to true olive-gold & deep wine-bronze
+//          (eliminating pastel pink lavender fuzz — matching 9237, 9238, 9239, 9240, 9244, 9245.jpg!).
+//       4. Organic Multi-Lobed Windswept Pasture Drifts (no hard circular doormat outline!) + buried
+//          fine root thatch (no dark spring specks) + vivid sunlit Noon default & glowing Golden sunset!
 
 export type MidMeadowView = 'all' | 'pasture' | 'fescue' | 'vernal' | 'cocksfoot';
 export type MidMeadowWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -49,13 +46,13 @@ export interface MidMeadowLabState {
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = flush granular dark humus crumbs (variant < 0.50) & dry basal thatch/sheaths (variant >= 0.50)
+//                          0 = buried fine dark humus & dry basal grass thatch (maxPx <= 7 px)
 //                          1 = Meadow Fescue fine arching emerald blades & slender flowering culms (0.20-0.42 m)
-//                          2 = Cocksfoot broad folded blue-green / deep-emerald tussock blades & tall stems (0.22-0.45 m)
-//                          3 = Sweet Vernal Grass fine upright yellow-green blades & wiry golden-green stalks (0.18-0.38 m)
-//                          4 = Meadow Fescue airy branched panicles (elongated pointed plum-purple & olive lance spikelets)
-//                          5 = Sweet Vernal Grass dense pointed cylindrical golden-wheat / amber-straw flower spikes
-//                          6 = Cocksfoot crowded one-sided lobed "cock's foot" panicle clusters (chartreuse-cream + rose-plum)
+//                          2 = Cocksfoot broad cascading blue-green / emerald tussock blades & tall stems (0.22-0.45 m)
+//                          3 = Sweet Vernal Grass fine upright-arching yellow-green blades & wiry stalks (0.18-0.38 m)
+//                          4 = Meadow Fescue airy branched panicles (pointed olive-gold & deep bronze-plum lance spikelets)
+//                          5 = Sweet Vernal Grass slender pointed cylindrical golden-wheat / amber-honey flower spikes
+//                          6 = Cocksfoot airy one-sided lobed "cock's foot" panicle clusters (chartreuse-cream + subtle plum)
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const MID_MEADOW_STRIDE = 15;
@@ -131,8 +128,8 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
   const buf: number[] = [];
   let culmCount = 0;
 
-  // Plush lush detail solo (~155k-195k pts), smooth mobile 60 FPS in All 4 Pasture (~245k pts)
-  const dens = view === 'all' ? 0.32 : 1.0;
+  // Plush silky detail solo (~160k-210k pts), buttery mobile 60 FPS in All 4 Pasture (~235k pts)
+  const dens = view === 'all' ? 0.34 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -144,94 +141,93 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
     buf.push(x, y, z, nx, ny, nz, r, g, b, kind, glyphId, size, flex, phenoSeed, variant);
   };
 
-  // Organic feathered patch boundary (ZERO hard disc wall or protruding dirt lips!)
+  // Multi-lobed organic windswept pasture drift mask (eliminates neat round doormat edges!)
   const patchEdgeFactor = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
-    const dist = Math.hypot(wx - cx, wz - cz);
-    const nEdge = (fbm3(wx * 1.15 + 3.1, 0.2, wz * 1.15 - 2.7) - 0.5) * 0.34;
+    const dx = wx - cx, dz = wz - cz;
+    const dist = Math.hypot(dx, dz);
+    const ang = Math.atan2(dz, dx);
+    const harmonic = 0.18 * Math.sin(ang * 2.0 + cx * 0.7) + 0.13 * Math.cos(ang * 3.0 - cz * 0.8);
+    const nEdge = (fbm3(wx * 1.1 + 3.1, 0.2, wz * 1.1 - 2.7) - 0.5) * 0.42 + harmonic;
     const normD = dist / Math.max(0.35, rad * (1.0 + nEdge));
-    return clamp(1.0 - Math.max(0, (normD - 0.60) / 0.44), 0, 1);
+    return clamp(1.0 - Math.max(0, (normD - 0.46) / 0.58), 0, 1);
   };
 
-  // Subtle ground-flush rolling swell micro-relief (0..2.4 cm max)
   const microY = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-    const h = Math.max(0, fbm3(wx * 1.2 + 2.1, 0.3, wz * 1.2 - 1.7) - 0.30) * 0.026;
+    const h = Math.max(0, fbm3(wx * 1.2 + 2.1, 0.3, wz * 1.2 - 1.7) - 0.32) * 0.020;
     return h * ef;
   };
 
   // ===========================================================================
-  // 1. GROUND-FLUSH DARK HUMUS & GOLDEN BASAL GRASS THATCH (tucked strictly under roots!)
+  // 1. BURIED FINE ROOT THATCH & OLIVE-LOAM CROWN (strictly inside root base -> zero spring specks!)
   // ===========================================================================
   const emitRootThatchBed = (cx: number, cz: number, rad: number, budget: number) => {
     const nPts = Math.round(budget * dens);
     const golden = 2.39996323;
-    const soilGlyphs = [1, 10, 11, 8]; // # ~ : * (fine earth & straw litter)
     for (let i = 0; i < nPts; i++) {
       const rf = Math.sqrt((i + rng()) / nPts);
       const a = i * golden + (rng() - 0.5) * 0.55;
-      const wx = cx + Math.cos(a) * rad * rf * 0.94;
-      const wz = cz + Math.sin(a) * rad * rf * 0.94;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.92);
-      if (ef <= 0.06 || rng() > ef * 1.15) continue;
+      const wx = cx + Math.cos(a) * rad * rf * 0.86;
+      const wz = cz + Math.sin(a) * rad * rf * 0.86;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.84);
+      if (ef <= 0.12 || rng() > ef * 1.1) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const n = fbm3(wx * 4.2, 0.5, wz * 4.2);
-      const grain = 0.80 + rng() * 0.30;
-      const isDryThatch = n > 0.56 && rng() < 0.42;
-      const r = (isDryThatch ? 0.22 : mix(0.026, 0.075, n)) * grain;
-      const g = (isDryThatch ? 0.17 : mix(0.020, 0.056, n)) * grain;
-      const b = (isDryThatch ? 0.07 : mix(0.012, 0.032, n)) * grain;
-      pushPt(wx, gy + 0.002 + rng() * 0.006, wz,
-        (rng() - 0.5) * 0.22, 0.97, (rng() - 0.5) * 0.22,
-        r, g, b, 0, isDryThatch ? 10 : soilGlyphs[i & 3],
-        rRange(0.012, 0.019), 0.0, rng(), isDryThatch ? 0.58 : 0.28);
+      const grain = 0.84 + rng() * 0.24;
+      const isDryThatch = n > 0.52 && rng() < 0.55;
+      const r = (isDryThatch ? 0.16 : mix(0.036, 0.085, n)) * grain;
+      const g = (isDryThatch ? 0.16 : mix(0.042, 0.095, n)) * grain;
+      const b = (isDryThatch ? 0.055 : mix(0.016, 0.036, n)) * grain;
+      pushPt(wx, gy + 0.002 + rng() * 0.004, wz,
+        (rng() - 0.5) * 0.20, 0.98, (rng() - 0.5) * 0.20,
+        r, g, b, 0, isDryThatch ? 10 : 11,
+        rRange(0.009, 0.014), 0.0, rng(), isDryThatch ? 0.58 : 0.28);
     }
   };
 
   // ===========================================================================
-  // 2. SPECIES-ACCURATE TIER 2 MID-MEADOW BUILDERS (0.20 – 0.45 m!)
+  // 2. RAZOR-SLENDER CONTINUOUS ARCHING GRASS RIBBONS (10-12 SEGMENTS — ZERO BRICK BARS!)
   // ===========================================================================
-
-  // Shared helper: emit a continuous unbroken arched blade anchored at y = gy + 0.002 m!
   const emitArchedBlade = (
     bx: number, gy: number, bz: number,
     az: number, bladeH: number, archReach: number,
     baseWidth: number, kind: number,
     colBase: [number, number, number], colTip: [number, number, number],
-    sunMix: number, pSeed: number, variant: number, segs = 9
+    sunMix: number, pSeed: number, variant: number, segs = 10, windFlowBias = 0.42
   ) => {
     const ca = Math.cos(az), sa = Math.sin(az);
-    // Natural wind-swept lean bias (+X slightly) so blades flow organically in pastures (9244, 9246.jpg!)
-    const dirX = ca * 0.82 + 0.18;
-    const dirZ = sa * 0.82 + 0.06;
+    // Coherent windswept pasture drift (+X/+Z flow like 9237, 9244, 9246.jpg!) while preserving natural organic splay!
+    const dirX = ca * (1.0 - windFlowBias) + windFlowBias * 0.94;
+    const dirZ = sa * (1.0 - windFlowBias) + windFlowBias * 0.34;
     const dLen = Math.hypot(dirX, dirZ) || 1;
     const lx = dirX / dLen, lz = dirZ / dLen;
 
     for (let k = 0; k < segs; k++) {
-      const t = (k + 0.18) / segs;
-      const bendCurve = Math.pow(t, 1.55);
+      const t = (k + 0.14) / segs;
+      const bendCurve = Math.pow(t, 1.52);
       const px = bx + lx * (bendCurve * archReach);
-      // Graceful parabolic arch: rises steeply through lower 60%, curves over gently at sunlit tip!
-      const py = gy + 0.002 + Math.sin(t * Math.PI * 0.62) * bladeH;
+      // Graceful long arching ribbon: rises cleanly, arcs over smoothly at 65% height so tips catch raking sunlight!
+      const py = gy + 0.002 + Math.sin(t * Math.PI * 0.64) * bladeH;
       const pz = bz + lz * (bendCurve * archReach);
 
-      // Blade normal tilts subtly skyward along the arch so raking sunlight catches the outer crest!
-      const [nx, ny, nz] = normalize3(lx * (0.22 + 0.35 * t), mix(0.82, 0.96, t), lz * (0.22 + 0.35 * t));
-      const sh = clamp(Math.pow(sunMix, 1.20) * mix(0.14, 1.18, Math.pow(t, 0.78)), 0.06, 1.24);
-      const r = mix(colBase[0], colTip[0], t) * sh;
-      const g = mix(colBase[1], colTip[1], t) * sh;
-      const b = mix(colBase[2], colTip[2], t) * sh;
+      // Blade arch normal tilts up along the sweeping curve -> luminous sunlit wave crest highlights!
+      const [nx, ny, nz] = normalize3(lx * (0.18 + 0.32 * t), mix(0.76, 0.98, t), lz * (0.18 + 0.32 * t));
+      // Deep shadowed pasture base -> radiant vibrant sunlit emerald-chartreuse blade tip!
+      const sh = clamp(Math.pow(sunMix, 1.15) * mix(0.18, 1.24, Math.pow(t, 0.72)), 0.08, 1.28);
+      const r = mix(colBase[0], colTip[0], Math.pow(t, 0.85)) * sh;
+      const g = mix(colBase[1], colTip[1], Math.pow(t, 0.78)) * sh;
+      const b = mix(colBase[2], colTip[2], Math.pow(t, 0.90)) * sh;
 
-      // Crisp tapered slender ASCII blade glyphs ('|', 'I', '^', 'v')
+      // Slender blade glyphs ('|', 'I', '^', 'v')
       const gId = (k === segs - 1) ? 15 : (k <= 2 ? 7 : 12);
-      const flex = Math.pow(t, 1.42) * 0.95;
+      const flex = Math.pow(t, 1.38) * 0.96;
       pushPt(px, py, pz, nx, ny, nz, r, g, b,
-        kind, gId, mix(baseWidth, baseWidth * 0.56, t), flex, pSeed, variant);
+        kind, gId, mix(baseWidth, baseWidth * 0.46, t), flex, pSeed, variant);
     }
   };
 
   // 2A. MEADOW FESCUE (Festuca pratensis — 9238, 9239, 9246.jpg!)
-  //     Fine arched emerald blades (0.18–0.36 m) + tall slender culm (0.30–0.45 m) topped with airy
-  //     branched loose panicles carrying pointed lance-shaped olive-green & plum-purple spikelets!
+  //     Lush fine sweeping emerald blades + slender tall culms carrying airy branched olive-gold & deep bronze-plum lance spikelets!
   const emitMeadowFescueClump = (
     wx: number, gy: number, wz: number,
     heightScale: number, sunMix: number, withPanicle: boolean, bladeCount: number
@@ -240,268 +236,257 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
     const pSeed = rng();
     const hue = rng();
 
-    // 1. Fine slender arching emerald basal blades
+    // 1. Silky slender sweeping emerald & chartreuse blades (0.18-0.36 m)
     for (let b = 0; b < bladeCount; b++) {
-      const az = (b / Math.max(1, bladeCount)) * Math.PI * 2 + rRange(-0.45, 0.45);
-      const ox = wx + Math.cos(az) * rRange(0.004, 0.036);
-      const oz = wz + Math.sin(az) * rRange(0.004, 0.036);
-      const bH = rRange(0.18, 0.34) * heightScale;
-      const arch = bH * rRange(0.45, 0.95);
+      const az = (b / Math.max(1, bladeCount)) * Math.PI * 2 + rRange(-0.48, 0.48);
+      const ox = wx + Math.cos(az) * rRange(0.004, 0.042);
+      const oz = wz + Math.sin(az) * rRange(0.004, 0.042);
+      const bH = rRange(0.19, 0.35) * heightScale;
+      const arch = bH * rRange(0.68, 1.28);
       emitArchedBlade(
-        ox, gy, oz, az, bH, arch, 0.019, 1,
-        [0.012 * (0.85 + hue * 0.26), 0.052 * (0.88 + hue * 0.22), 0.007],
-        [0.165 * (0.85 + hue * 0.26), 0.415 * (0.88 + hue * 0.22), 0.044],
-        sunMix, pSeed, hue, 8
+        ox, gy, oz, az, bH, arch, 0.0135, 1,
+        [0.014 * (0.86 + hue * 0.24), 0.068 * (0.88 + hue * 0.22), 0.008],
+        [0.205 * (0.86 + hue * 0.24), 0.495 * (0.88 + hue * 0.22), 0.046],
+        sunMix, pSeed, hue, 10, 0.44
       );
     }
 
-    // 2. Slender flowering culm + Airy Branched Meadow Fescue Panicle with pointed lance spikelets (9238, 9239.jpg!)
+    // 2. Slender Upright Flowering Culm + Delicate Airy Olive-Gold & Bronze-Plum Panicle (9238, 9239.jpg!)
     if (withPanicle) {
-      const az = rRange(-0.6, 0.6) + rng() * Math.PI * 2;
+      const az = rng() * Math.PI * 2;
       const ca = Math.cos(az), sa = Math.sin(az);
-      // Slight graceful natural wind-bow (+X/+Z)
-      const lx = ca * 0.45 + 0.55, lz = sa * 0.45 + 0.15;
+      const lx = ca * 0.38 + 0.62, lz = sa * 0.38 + 0.20;
       const ll = Math.hypot(lx, lz) || 1;
       const dirX = lx / ll, dirZ = lz / ll;
 
-      const culmH = rRange(0.30, 0.45) * heightScale;
-      const bow = culmH * rRange(0.28, 0.52);
-      const segs = 10;
+      const culmH = rRange(0.32, 0.46) * heightScale;
+      const bow = culmH * rRange(0.34, 0.62);
+      const segs = 12;
 
-      // Stem culm up to panicle base (0..72% height)
-      let topX = wx, topY = gy, topZ = wz;
       for (let k = 0; k < segs; k++) {
-        const t = (k + 0.2) / segs;
-        const frac = t * 0.72;
-        const px = wx + dirX * (Math.pow(frac, 1.5) * bow);
+        const t = (k + 0.15) / segs;
+        const frac = t * 0.70;
+        const px = wx + dirX * (Math.pow(frac, 1.48) * bow);
         const py = gy + 0.002 + frac * culmH;
-        const pz = wz + dirZ * (Math.pow(frac, 1.5) * bow);
-        const sh = mix(0.20, 1.05, t) * sunMix;
-        pushPt(px, py, pz, dirX * 0.25, 0.94, dirZ * 0.25,
-          mix(0.02, 0.18, t) * sh, mix(0.08, 0.36, t) * sh, mix(0.01, 0.06, t) * sh,
-          1, 7, mix(0.015, 0.010, t), Math.pow(frac, 1.4) * 0.96, pSeed, hue);
-        topX = px; topY = py; topZ = pz;
+        const pz = wz + dirZ * (Math.pow(frac, 1.48) * bow);
+        const sh = mix(0.22, 1.10, t) * sunMix;
+        pushPt(px, py, pz, dirX * 0.22, 0.95, dirZ * 0.22,
+          mix(0.02, 0.22, t) * sh, mix(0.09, 0.44, t) * sh, mix(0.01, 0.05, t) * sh,
+          1, 7, mix(0.011, 0.007, t), Math.pow(frac, 1.38) * 0.96, pSeed, hue);
       }
 
-      // Panicle rachis + 5 alternating airy delicate hair-like branches bearing elongated lance spikelets (9239.jpg!)
-      const panLen = culmH * 0.32;
-      const purpleTint = rng(); // 0..1 natural variation from olive-gold to rich plum-bronze spikelets (9239.jpg!)
+      // Airy branched panicle with elongated pointed olive-green & bronze-wine lance spikelets (NEVER pink cotton!)
+      const panLen = culmH * 0.34;
+      const bronzeTone = rng(); // 0 = olive-chartreuse-gold (9238.jpg), 1 = olive-bronze with subtle wine glume keel (9239.jpg!)
       for (let node = 0; node < 5; node++) {
         const nf = node / 4;
-        const nFrac = 0.72 + nf * 0.28;
-        const nx0 = wx + dirX * (Math.pow(nFrac, 1.5) * bow);
+        const nFrac = 0.70 + nf * 0.30;
+        const nx0 = wx + dirX * (Math.pow(nFrac, 1.48) * bow);
         const ny0 = gy + 0.002 + nFrac * culmH;
-        const nz0 = wz + dirZ * (Math.pow(nFrac, 1.5) * bow);
-        const nFlex = Math.pow(nFrac, 1.4) * 0.98;
+        const nz0 = wz + dirZ * (Math.pow(nFrac, 1.48) * bow);
+        const nFlex = Math.pow(nFrac, 1.38) * 0.98;
 
-        // Main panicle axis point
-        pushPt(nx0, ny0, nz0, dirX * 0.3, 0.94, dirZ * 0.3,
-          0.22, 0.34, 0.08, 4, 7, 0.009, nFlex, pSeed, 0.15);
+        pushPt(nx0, ny0, nz0, dirX * 0.25, 0.95, dirZ * 0.25,
+          0.18, 0.36, 0.07, 4, 7, 0.007, nFlex, pSeed, 0.15);
 
-        // 2 delicate spreading branchlets at lower nodes, 1 at apex
         const nBranches = node < 3 ? 2 : 1;
         for (let br = 0; br < nBranches; br++) {
           const ba = az + (node * 2.2 + br * 2.8) + rng() * 0.5;
-          const bLen = panLen * mix(0.46, 0.14, nf) * rRange(0.75, 1.20);
-          const bdx = Math.cos(ba) * 0.72 + dirX * 0.38;
-          const bdz = Math.sin(ba) * 0.72 + dirZ * 0.38;
+          const bLen = panLen * mix(0.42, 0.12, nf) * rRange(0.75, 1.22);
+          const bdx = Math.cos(ba) * 0.62 + dirX * 0.48;
+          const bdz = Math.sin(ba) * 0.62 + dirZ * 0.48;
           const bx1 = nx0 + bdx * bLen;
-          const by1 = ny0 + bLen * rRange(0.28, 0.62);
+          const by1 = ny0 + bLen * rRange(0.24, 0.56);
           const bz1 = nz0 + bdz * bLen;
 
-          // Elongated pointed lance-shaped spikelet (3 overlapping glume points — 9239.jpg!)
           for (let sp = 0; sp < 3; sp++) {
             const sf = sp / 2;
-            const sx = mix(nx0, bx1, 0.55 + sf * 0.45);
-            const sy = mix(ny0, by1, 0.55 + sf * 0.45) + sf * 0.012;
-            const sz = mix(nz0, bz1, 0.55 + sf * 0.45);
-            // Authentic olive-gold + plum-purple glume sheen + silvery papery edge (9238, 9239.jpg!)
-            const r = mix(0.42, 0.58, purpleTint) * mix(0.80, 1.12, sf);
-            const g = mix(0.46, 0.28, purpleTint) * mix(0.80, 1.10, sf);
-            const b = mix(0.16, 0.34, purpleTint) * mix(0.80, 1.15, sf);
-            pushPt(sx, sy, sz, bdx * 0.4, 0.88, bdz * 0.4,
-              r, g, b, 4, sp === 2 ? 15 : 14, mix(0.018, 0.011, sf), nFlex, pSeed, 0.75);
+            const sx = mix(nx0, bx1, 0.52 + sf * 0.48);
+            const sy = mix(ny0, by1, 0.52 + sf * 0.48) + sf * 0.011;
+            const sz = mix(nz0, bz1, 0.52 + sf * 0.48);
+            // Authentic Meadow Fescue palette: olive-chartreuse & golden-bronze with deep wine-plum keel (9238, 9239.jpg!)
+            const r = mix(0.32, 0.46, bronzeTone) * mix(0.78, 1.10, sf);
+            const g = mix(0.46, 0.34, bronzeTone) * mix(0.78, 1.08, sf);
+            const b = mix(0.08, 0.16, bronzeTone) * mix(0.78, 1.10, sf);
+            pushPt(sx, sy, sz, bdx * 0.35, 0.90, bdz * 0.35,
+              r, g, b, 4, sp === 2 ? 15 : 14, mix(0.013, 0.008, sf), nFlex, pSeed, bronzeTone);
           }
         }
       }
-      void topX; void topY; void topZ;
     }
   };
 
   // 2B. SWEET VERNAL GRASS (Anthoxanthum odoratum — 9240, 9245.jpg!)
-  //     Compact fine yellow-green blades (0.16–0.30 m) + wiry upright stems (0.24–0.40 m) topped with
-  //     dense, bristling, pointed cylindrical GOLDEN-WHEAT / AMBER-STRAW flower spikes!
+  //     Vibrant slender emerald-yellow-green blades + distinct pointed cylindrical GOLDEN-WHEAT spikes rising cleanly above!
   const emitSweetVernalClump = (
     wx: number, gy: number, wz: number,
-    heightScale: number, sunMix: number, spikeCount: number, bladeCount: number
+    heightScale: number, sunMix: number, withSpike: boolean, bladeCount: number
   ) => {
     culmCount++;
     const pSeed = rng();
     const hue = rng();
 
-    // 1. Fine upright-to-gently-arching yellow-green blades
+    // 1. Vibrant fine sweeping emerald-to-chartreuse meadow blades
     for (let b = 0; b < bladeCount; b++) {
-      const az = (b / Math.max(1, bladeCount)) * Math.PI * 2 + rRange(-0.45, 0.45);
-      const ox = wx + Math.cos(az) * rRange(0.004, 0.032);
-      const oz = wz + Math.sin(az) * rRange(0.004, 0.032);
-      const bH = rRange(0.15, 0.28) * heightScale;
-      const arch = bH * rRange(0.32, 0.68);
+      const az = (b / Math.max(1, bladeCount)) * Math.PI * 2 + rRange(-0.48, 0.48);
+      const ox = wx + Math.cos(az) * rRange(0.004, 0.036);
+      const oz = wz + Math.sin(az) * rRange(0.004, 0.036);
+      const bH = rRange(0.16, 0.29) * heightScale;
+      const arch = bH * rRange(0.50, 0.96);
       emitArchedBlade(
-        ox, gy, oz, az, bH, arch, 0.017, 3,
-        [0.018 * (0.86 + hue * 0.24), 0.062 * (0.88 + hue * 0.22), 0.008],
-        [0.215 * (0.86 + hue * 0.24), 0.435 * (0.88 + hue * 0.22), 0.048],
-        sunMix, pSeed, hue, 7
+        ox, gy, oz, az, bH, arch, 0.0125, 3,
+        [0.018 * (0.86 + hue * 0.24), 0.078 * (0.88 + hue * 0.22), 0.008],
+        [0.235 * (0.86 + hue * 0.24), 0.510 * (0.88 + hue * 0.22), 0.048],
+        sunMix, pSeed, hue, 9, 0.40
       );
     }
 
-    // 2. Iconic Pointed Cylindrical Golden-Wheat / Amber-Straw Sweet Vernal Spikes (exact 9240, 9245.jpg!)
-    for (let s = 0; s < spikeCount; s++) {
+    // 2. Distinct Slender Pointed Cylindrical Golden-Wheat / Amber-Honey Spike (exact 9240, 9245.jpg!)
+    if (withSpike) {
       const az = rng() * Math.PI * 2;
-      const sx0 = wx + Math.cos(az) * rRange(0.005, 0.038);
-      const sz0 = wz + Math.sin(az) * rRange(0.005, 0.038);
-      const stemH = rRange(0.24, 0.39) * heightScale;
-      const leanX = Math.cos(az) * 0.045 + 0.045;
-      const leanZ = Math.sin(az) * 0.045 + 0.015;
-      const segs = 8;
+      const sx0 = wx + Math.cos(az) * rRange(0.004, 0.030);
+      const sz0 = wz + Math.sin(az) * rRange(0.004, 0.030);
+      const stemH = rRange(0.26, 0.41) * heightScale;
+      const leanX = Math.cos(az) * 0.035 + 0.075;
+      const leanZ = Math.sin(az) * 0.035 + 0.025;
+      const segs = 10;
 
       let hx = sx0, hy = gy, hz = sz0;
       for (let k = 0; k < segs; k++) {
-        const t = (k + 0.2) / segs;
-        const px = sx0 + leanX * Math.pow(t, 1.4);
+        const t = (k + 0.15) / segs;
+        const px = sx0 + leanX * Math.pow(t, 1.42);
         const py = gy + 0.002 + t * stemH;
-        const pz = sz0 + leanZ * Math.pow(t, 1.4);
-        const sh = mix(0.22, 1.05, t) * sunMix;
-        pushPt(px, py, pz, 0.2, 0.96, 0.2,
-          mix(0.03, 0.26, t) * sh, mix(0.10, 0.38, t) * sh, mix(0.01, 0.07, t) * sh,
-          3, 7, mix(0.013, 0.009, t), Math.pow(t, 1.4) * 0.90, pSeed, hue);
+        const pz = sz0 + leanZ * Math.pow(t, 1.42);
+        const sh = mix(0.24, 1.08, t) * sunMix;
+        pushPt(px, py, pz, 0.18, 0.96, 0.18,
+          mix(0.03, 0.28, t) * sh, mix(0.11, 0.44, t) * sh, mix(0.01, 0.06, t) * sh,
+          3, 7, mix(0.0095, 0.0065, t), Math.pow(t, 1.38) * 0.92, pSeed, hue);
         hx = px; hy = py; hz = pz;
       }
 
-      // Sculpted bristling pointed cylindrical golden-wheat spike (4.5-6.5 cm long, 14 bristling glume points — 9240.jpg!)
-      const spikeLen = rRange(0.048, 0.068) * heightScale;
-      const spikeRad = rRange(0.010, 0.014);
-      const goldTone = rng(); // warm honey-gold -> toasted wheat amber
-      const sFlex = 0.92;
-      for (let f = 0; f < 14; f++) {
-        const tf = f / 13;
-        // Tapered pointed spindle silhouette: narrower base -> plump middle -> sharp pointed wheat tip!
+      // Slimmer, sharper bristling golden-wheat spindle (4.2-6.2 cm long, 12 crisp glumes — 9240.jpg!)
+      const spikeLen = rRange(0.044, 0.064) * heightScale;
+      const spikeRad = rRange(0.007, 0.010);
+      const goldTone = rng();
+      const sFlex = 0.94;
+      for (let f = 0; f < 12; f++) {
+        const tf = f / 11;
         const profile = Math.sin(Math.pow(tf, 0.78) * Math.PI);
         const fa = f * 2.39996 + rng() * 0.3;
-        const rOut = spikeRad * (0.28 + 0.78 * profile);
+        const rOut = spikeRad * (0.24 + 0.78 * profile);
         const fx = hx + leanX * (tf * 0.35) + Math.cos(fa) * rOut;
         const fy = hy + tf * spikeLen;
         const fz = hz + leanZ * (tf * 0.35) + Math.sin(fa) * rOut;
-        const [fnx, fny, fnz] = normalize3(Math.cos(fa) * 0.55, 0.80, Math.sin(fa) * 0.55);
+        const [fnx, fny, fnz] = normalize3(Math.cos(fa) * 0.50, 0.84, Math.sin(fa) * 0.50);
 
-        // Luminous warm honey-gold & toasted amber glumes with bright pale-wheat awned tips (9240.jpg!)
-        const tipGlow = mix(0.76, 1.14, tf);
+        const tipGlow = mix(0.76, 1.12, tf);
         const r = mix(0.84, 0.98, goldTone) * tipGlow;
-        const g = mix(0.56, 0.76, goldTone) * tipGlow;
-        const b = mix(0.14, 0.28, goldTone) * tipGlow;
+        const g = mix(0.58, 0.76, goldTone) * tipGlow;
+        const b = mix(0.11, 0.22, goldTone) * tipGlow;
         pushPt(fx, fy, fz, fnx, fny, fnz, r, g, b,
-          5, tf > 0.78 ? 15 : ((f & 1) ? 14 : 8),
-          mix(0.016, 0.010, tf) * (0.75 + 0.35 * profile), sFlex, pSeed, goldTone);
+          5, tf > 0.76 ? 15 : ((f & 1) ? 14 : 8),
+          mix(0.012, 0.008, tf) * (0.75 + 0.35 * profile), sFlex, pSeed, goldTone);
       }
     }
   };
 
-  // 2C. COCKSFOOT / ORCHARD GRASS TUSSOCK (Dactylis glomerata — 9241, 9242, 9243.jpg!)
-  //     Vigorous dense blue-green / deep-emerald fountain clump (0.24–0.45 m) with broad cascading blades
-  //     and tall stems crowned by crowded one-sided triangular lobed "cock's foot" spikelet clusters!
+  // 2C. COCKSFOOT / ORCHARD GRASS FOUNTAIN TUSSOCK (Dactylis glomerata — 9241, 9242, 9243.jpg!)
+  //     SOLID lush cascading emerald/blue-green fountain (NO hollow center donut rings!) crowned with
+  //     delicate airy one-sided chartreuse-green & cream-tipped "cock's foot" lobed spikelet sprays!
   const emitCocksfootTussock = (
     cx: number, gy: number, cz: number,
-    heightScale: number, sunMix: number, bladeCount: number, stemCount: number
+    clumpRad: number, heightScale: number, sunMix: number, bladeCount: number, stemCount: number
   ) => {
     culmCount += stemCount;
     const pSeed = rng();
     const hue = rng();
 
-    // 1. Dense cascading broad blue-green / rich-emerald fountain blades (9241.jpg!)
+    // 1. Solid uniform-disk cascading emerald/blue-green fountain blades (center rises upright, outer cascades gracefully — 9241.jpg!)
     for (let b = 0; b < bladeCount; b++) {
-      const az = (b / Math.max(1, bladeCount)) * Math.PI * 2 + rRange(-0.35, 0.35);
-      const isOuter = (b % 3 !== 0);
-      const r0 = isOuter ? rRange(0.04, 0.14) : rRange(0.005, 0.06);
-      const bx = cx + Math.cos(az) * r0;
-      const bz = cz + Math.sin(az) * r0;
-      const bH = (isOuter ? rRange(0.20, 0.34) : rRange(0.28, 0.42)) * heightScale;
-      const arch = bH * (isOuter ? rRange(0.75, 1.25) : rRange(0.42, 0.75));
+      const rf = Math.sqrt(rng());
+      const az = rng() * Math.PI * 2;
+      const bx = cx + Math.cos(az) * clumpRad * rf;
+      const bz = cz + Math.sin(az) * clumpRad * rf;
+      const bH = mix(rRange(0.28, 0.42), rRange(0.18, 0.30), rf) * heightScale;
+      const arch = bH * mix(rRange(0.36, 0.68), rRange(0.82, 1.32), rf);
+      // Slight glaucous emerald-blue-green Cocksfoot sheen
       emitArchedBlade(
-        bx, gy, bz, az, bH, arch, 0.023, 2,
-        [0.010 * (0.86 + hue * 0.24), 0.048 * (0.88 + hue * 0.22), 0.018],
-        [0.105 * (0.86 + hue * 0.24), 0.345 * (0.88 + hue * 0.22), 0.095], // signature slightly glaucous blue-green cocksfoot sheen!
-        sunMix, pSeed, hue, 9
+        bx, gy, bz, az, bH, arch, 0.0155, 2,
+        [0.012 * (0.86 + hue * 0.24), 0.064 * (0.88 + hue * 0.22), 0.018],
+        [0.135 * (0.86 + hue * 0.24), 0.425 * (0.88 + hue * 0.22), 0.092],
+        sunMix, pSeed, hue, 10, 0.32
       );
     }
 
-    // 2. Tall Flowering Stems Crowned with Unmistakable One-Sided Lobed "Cock's Foot" Panicle Clusters (9242, 9243.jpg!)
+    // 2. Tall Upright-to-Gently-Sweeping Flowering Culms Distributed Across the WHOLE Clump (ZERO donut ring!)
     for (let s = 0; s < stemCount; s++) {
-      const az = (s / Math.max(1, stemCount)) * Math.PI * 2 + rRange(-0.38, 0.38);
-      const sx0 = cx + Math.cos(az) * rRange(0.01, 0.09);
-      const sz0 = cz + Math.sin(az) * rRange(0.01, 0.09);
-      const dirX = Math.cos(az) * 0.55 + 0.45;
-      const dirZ = Math.sin(az) * 0.55 + 0.12;
-      const dl = Math.hypot(dirX, dirZ) || 1;
-      const lx = dirX / dl, lz = dirZ / dl;
+      const rf = Math.sqrt(rng()); // Uniform across center AND rim!
+      const az = rng() * Math.PI * 2;
+      const sx0 = cx + Math.cos(az) * clumpRad * rf * 0.88;
+      const sz0 = cz + Math.sin(az) * clumpRad * rf * 0.88;
+      // Coherent wind-swept direction with gentle organic spread (NOT radiating away from the center!)
+      const leanAngle = rRange(-0.55, 0.55) + 0.34; // leans predominantly downwind + gentle natural jitter
+      const lx = Math.cos(leanAngle) * 0.72 + Math.cos(az) * (0.28 * rf);
+      const lz = Math.sin(leanAngle) * 0.72 + Math.sin(az) * (0.28 * rf);
+      const dl = Math.hypot(lx, lz) || 1;
+      const dirX = lx / dl, dirZ = lz / dl;
 
-      const stemH = rRange(0.32, 0.46) * heightScale;
-      const bow = stemH * rRange(0.26, 0.48);
-      const segs = 10;
+      const stemH = mix(rRange(0.36, 0.48), rRange(0.28, 0.40), rf) * heightScale;
+      const bow = stemH * rRange(0.20, 0.42);
+      const segs = 11;
 
       for (let k = 0; k < segs; k++) {
-        const t = (k + 0.2) / segs;
-        const frac = t * 0.74;
-        const px = sx0 + lx * (Math.pow(frac, 1.45) * bow);
+        const t = (k + 0.15) / segs;
+        const frac = t * 0.73;
+        const px = sx0 + dirX * (Math.pow(frac, 1.45) * bow);
         const py = gy + 0.002 + frac * stemH;
-        const pz = sz0 + lz * (Math.pow(frac, 1.45) * bow);
-        const sh = mix(0.20, 1.02, t) * sunMix;
-        pushPt(px, py, pz, lx * 0.25, 0.94, lz * 0.25,
-          mix(0.018, 0.12, t) * sh, mix(0.075, 0.32, t) * sh, mix(0.02, 0.08, t) * sh,
-          2, 7, mix(0.017, 0.011, t), Math.pow(frac, 1.4) * 0.94, pSeed, hue);
+        const pz = sz0 + dirZ * (Math.pow(frac, 1.45) * bow);
+        const sh = mix(0.22, 1.06, t) * sunMix;
+        pushPt(px, py, pz, dirX * 0.22, 0.95, dirZ * 0.22,
+          mix(0.018, 0.14, t) * sh, mix(0.08, 0.38, t) * sh, mix(0.02, 0.08, t) * sh,
+          2, 7, mix(0.012, 0.008, t), Math.pow(frac, 1.38) * 0.94, pSeed, hue);
       }
 
-      // Signature Cocksfoot 3-to-4 Crowded One-Sided Triangular Lobed Spikelet Clusters ("toes" of a cock's foot — 9242, 9243.jpg!)
-      const hasRoseAnthers = rng() < 0.48; // 48% carry dusty rose-plum flowering blush like 9243.jpg; 52% backlit chartreuse-cream like 9242.jpg!
+      // Airy One-Sided Lobed "Cock's Foot" Panicle: glowing chartreuse-green glumes + pale cream rim + subtle plum anthers (9242, 9243.jpg!)
+      const hasRoseAnthers = rng() < 0.32;
       const lobeCount = 4;
       for (let lb = 0; lb < lobeCount; lb++) {
         const lf = lb / (lobeCount - 1);
-        const nFrac = 0.73 + lf * 0.27;
-        const ax = sx0 + lx * (Math.pow(nFrac, 1.45) * bow);
+        const nFrac = 0.72 + lf * 0.28;
+        const ax = sx0 + dirX * (Math.pow(nFrac, 1.45) * bow);
         const ay = gy + 0.002 + nFrac * stemH;
-        const azPos = sz0 + lz * (Math.pow(nFrac, 1.45) * bow);
-        const lFlex = Math.pow(nFrac, 1.4) * 0.96;
+        const azPos = sz0 + dirZ * (Math.pow(nFrac, 1.45) * bow);
+        const lFlex = Math.pow(nFrac, 1.38) * 0.96;
 
-        // Lower lobe sticks farthest out on a distinct side stalk (forming the classic "cock's foot" silhouette — 9242.jpg!)
-        const sideReach = mix(0.052, 0.008, lf) * heightScale;
-        const sideAz = az + (lb === 0 ? 0.45 : (lb === 1 ? -0.35 : 0.15));
+        const sideReach = mix(0.044, 0.007, lf) * heightScale;
+        const sideAz = leanAngle + (lb === 0 ? 0.55 : (lb === 1 ? -0.45 : 0.18));
         const lobeCx = ax + Math.cos(sideAz) * sideReach;
-        const lobeCy = ay + (lb === lobeCount - 1 ? 0.014 : 0.004);
+        const lobeCy = ay + (lb === lobeCount - 1 ? 0.012 : 0.003);
         const lobeCz = azPos + Math.sin(sideAz) * sideReach;
 
-        // Thin connecting side branchlet for lower lobes
-        if (sideReach > 0.016) {
+        if (sideReach > 0.014) {
           pushPt(mix(ax, lobeCx, 0.5), mix(ay, lobeCy, 0.5), mix(azPos, lobeCz, 0.5),
-            0.2, 0.95, 0.2, 0.14, 0.30, 0.08, 6, 7, 0.009, lFlex, pSeed, 0.10);
+            0.2, 0.95, 0.2, 0.12, 0.34, 0.07, 6, 7, 0.007, lFlex, pSeed, 0.10);
         }
 
-        // Dense lumpy triangular cluster of 7 crowded glumes per lobe (9242, 9243.jpg!)
-        const lobeRad = mix(0.024, 0.015, lf);
-        for (let g = 0; g < 7; g++) {
+        // Crisp 6-point triangular lobe — true backlit chartreuse-green & pale lime-cream (NEVER solid white cauliflower!)
+        const lobeRad = mix(0.018, 0.011, lf);
+        for (let g = 0; g < 6; g++) {
           const ga = g * 2.39996 + rng() * 0.4;
-          const gr = (g === 0) ? 0.0 : lobeRad * rRange(0.45, 1.0);
+          const gr = (g === 0) ? 0.0 : lobeRad * rRange(0.42, 1.0);
           const gx = lobeCx + Math.cos(ga) * gr;
-          const gyPt = lobeCy + ((g === 0 ? 0.012 : (g / 6 - 0.35) * lobeRad * 1.4));
+          const gyPt = lobeCy + (g === 0 ? 0.009 : (g / 5 - 0.35) * lobeRad * 1.35);
           const gz = lobeCz + Math.sin(ga) * gr;
-          const [gnx, gny, gnz] = normalize3(Math.cos(ga) * 0.45, 0.86, Math.sin(ga) * 0.45);
+          const [gnx, gny, gnz] = normalize3(Math.cos(ga) * 0.42, 0.88, Math.sin(ga) * 0.42);
 
           const isPlumTip = hasRoseAnthers && (g >= 4);
-          const isCreamRim = !isPlumTip && (g <= 2);
-          // Luminous backlit pale chartreuse-cream glumes + dusty plum-crimson flowering blush!
-          const r = isPlumTip ? 0.56 : (isCreamRim ? 0.84 : 0.48);
-          const grn = isPlumTip ? 0.24 : (isCreamRim ? 0.88 : 0.62);
-          const b = isPlumTip ? 0.34 : (isCreamRim ? 0.60 : 0.26);
+          const isSunlitRim = !isPlumTip && (g <= 1);
+          const r = isPlumTip ? 0.48 : (isSunlitRim ? 0.64 : 0.32);
+          const grn = isPlumTip ? 0.24 : (isSunlitRim ? 0.76 : 0.54);
+          const b = isPlumTip ? 0.28 : (isSunlitRim ? 0.34 : 0.16);
           pushPt(gx, gyPt, gz, gnx, gny, gnz, r, grn, b,
-            6, (g === 0 || g === 6) ? 15 : 8,
-            mix(0.019, 0.013, lf), lFlex, pSeed, isPlumTip ? 0.85 : 0.45);
+            6, (g === 0 || g === 5) ? 15 : 8,
+            mix(0.013, 0.009, lf), lFlex, pSeed, isPlumTip ? 0.85 : 0.42);
         }
       }
     }
@@ -511,141 +496,150 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
   // 3. ASSEMBLE THE 4 DISTINCT ECOLOGICAL TIER 2 MID-MEADOW PASTURE FORMS
   // ===========================================================================
   const buildOpenPasturePatch = (cx: number, cz: number, rad: number) => {
-    // Sweeping backlit open pasture swell weaving Meadow Fescue, Sweet Vernal & Cocksfoot (9237, 9244, 9246.jpg!)
-    emitRootThatchBed(cx, cz, rad, 11000);
+    // Rolling backlit emerald pasture swell: 80% sweeping emerald blades + delicate airy Fescue, Sweet Vernal & Cocksfoot seedheads!
+    emitRootThatchBed(cx, cz, rad, 7000);
     const golden = 2.39996323;
 
-    // 1. Flowing Meadow Fescue matrix (dominant fine arched emerald blades & airy purplish-olive panicles)
-    const nFescue = Math.round(2850 * dens);
+    // 1. Dominant flowing Meadow Fescue emerald carpet (airy olive-bronze panicles on ~8% of clumps)
+    const nFescue = Math.round(2950 * dens);
     for (let i = 0; i < nFescue; i++) {
       const rf = Math.sqrt((i + rng()) / nFescue);
-      const a = i * golden + (rng() - 0.5) * 0.52;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+      const a = i * golden + (rng() - 0.5) * 0.58;
+      const wx = cx + Math.cos(a) * rad * rf * 1.12;
+      const wz = cz + Math.sin(a) * rad * rf * 1.12;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.05 || rng() > ef * 1.25) continue;
+      if (ef <= 0.04 || rng() > ef * 1.25) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      const swell = fbm3(wx * 1.6, 0.3, wz * 1.6);
-      const hScale = mix(0.62, 1.06, ef) * mix(0.84, 1.14, swell);
-      emitMeadowFescueClump(wx, gy, wz, hScale, clamp(0.48 + 0.52 * swell, 0.34, 1.0), rng() < 0.24, rng() < 0.55 ? 5 : 4);
+      const swell = fbm3(wx * 1.5, 0.3, wz * 1.5);
+      const hScale = mix(0.50, 1.08, ef) * mix(0.84, 1.16, swell);
+      emitMeadowFescueClump(wx, gy, wz, hScale, clamp(0.48 + 0.52 * swell, 0.35, 1.0), rng() < 0.075, rng() < 0.55 ? 4 : 3);
     }
 
-    // 2. Fragrant Sweet Vernal Grass drifts with gleaming golden-wheat cylindrical spikes (9240, 9245.jpg!)
-    const nVernal = Math.round(1150 * dens);
+    // 2. Natural drifts of Sweet Vernal Grass with crisp golden-wheat spikes (~10% spike ratio)
+    const nVernal = Math.round(1350 * dens);
     for (let i = 0; i < nVernal; i++) {
       const rf = Math.sqrt((i + rng()) / nVernal);
-      const a = i * golden + (rng() - 0.5) * 0.55;
-      const wx = cx + Math.cos(a) * rad * rf * 0.96;
-      const wz = cz + Math.sin(a) * rad * rf * 0.96;
-      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.94);
-      if (ef <= 0.08) continue;
-      const drift = fbm3(wx * 1.7 + 4.4, 0.4, wz * 1.7 - 3.1);
-      if (drift < 0.32) continue;
+      const a = i * golden + (rng() - 0.5) * 0.58;
+      const wx = cx + Math.cos(a) * rad * rf * 1.02;
+      const wz = cz + Math.sin(a) * rad * rf * 1.02;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.96);
+      if (ef <= 0.06) continue;
+      const drift = fbm3(wx * 1.6 + 4.4, 0.4, wz * 1.6 - 3.1);
+      if (drift < 0.30) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitSweetVernalClump(wx, gy, wz, mix(0.72, 1.08, ef), clamp(0.55 + 0.45 * drift, 0.40, 1.0), rng() < 0.42 ? 2 : 1, 3);
+      emitSweetVernalClump(wx, gy, wz, mix(0.58, 1.08, ef), clamp(0.54 + 0.46 * drift, 0.40, 1.0), rng() < 0.11, 3);
     }
 
-    // 3. Vigorous Cocksfoot fountain tussocks anchoring the rolling pasture swells (9241, 9242, 9243.jpg!)
-    const nCocks = Math.max(6, Math.round(24 * dens));
+    // 3. Irregular organic Cocksfoot fountain tussocks embedded across the pasture swell (NO hollow donuts!)
+    const nCocks = Math.max(4, Math.round(10 * Math.sqrt(dens)));
     for (let i = 0; i < nCocks; i++) {
-      const a = (i / nCocks) * Math.PI * 2 + rng() * 0.5;
-      const rf = rRange(0.18, 0.72);
+      const a = i * golden + rng() * 0.6;
+      const rf = Math.sqrt((i + 0.4) / nCocks) * 0.72;
       const wx = cx + Math.cos(a) * rad * rf;
       const wz = cz + Math.sin(a) * rad * rf;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitCocksfootTussock(wx, gy, wz, rRange(0.86, 1.12), rRange(0.68, 1.0), Math.round(62 * Math.sqrt(dens)), Math.round(16 * Math.sqrt(dens)));
+      emitCocksfootTussock(wx, gy, wz, rRange(0.22, 0.34), rRange(0.86, 1.12), rRange(0.72, 1.0),
+        Math.round(85 * Math.sqrt(dens)), Math.round(10 * Math.sqrt(dens)));
     }
   };
 
   const buildMeadowFescuePatch = (cx: number, cz: number, rad: number) => {
-    // Dedicated Meadow Fescue stand: fine sweeping emerald blades + abundant airy plum-olive panicles (9238, 9239, 9246.jpg!)
-    emitRootThatchBed(cx, cz, rad, 10000);
+    // Sweeping sunlit Meadow Fescue pasture: rich emerald arched ribbons + airy olive-gold & bronze-plum panicles (9238, 9239, 9246.jpg!)
+    emitRootThatchBed(cx, cz, rad, 6500);
     const golden = 2.39996323;
-    const nFescue = Math.round(4500 * dens);
+    const nFescue = Math.round(4150 * dens);
     for (let i = 0; i < nFescue; i++) {
       const rf = Math.sqrt((i + rng()) / nFescue);
-      const a = i * golden + (rng() - 0.5) * 0.52;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+      const a = i * golden + (rng() - 0.5) * 0.58;
+      const wx = cx + Math.cos(a) * rad * rf * 1.12;
+      const wz = cz + Math.sin(a) * rad * rf * 1.12;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.05 || rng() > ef * 1.25) continue;
+      if (ef <= 0.04 || rng() > ef * 1.25) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      const swell = fbm3(wx * 1.5, 0.3, wz * 1.5);
-      emitMeadowFescueClump(wx, gy, wz, mix(0.64, 1.12, ef) * mix(0.86, 1.14, swell),
-        clamp(0.50 + 0.50 * swell, 0.35, 1.0), rng() < 0.34, rng() < 0.60 ? 5 : 4);
+      const swell = fbm3(wx * 1.45, 0.3, wz * 1.45);
+      emitMeadowFescueClump(wx, gy, wz, mix(0.52, 1.12, ef) * mix(0.85, 1.16, swell),
+        clamp(0.50 + 0.50 * swell, 0.36, 1.0), rng() < 0.095, rng() < 0.58 ? 4 : 3);
     }
   };
 
   const buildSweetVernalPatch = (cx: number, cz: number, rad: number) => {
-    // Dedicated Sweet Vernal Grass pasture: sunlit golden-wheat cylindrical flower spikes swaying over emerald tufts (9240, 9245.jpg!)
-    emitRootThatchBed(cx, cz, rad, 10000);
+    // Fragrant Sweet Vernal stand: lush emerald-lime blades studded with distinct golden-wheat spikes (9240, 9245.jpg!)
+    emitRootThatchBed(cx, cz, rad, 6500);
     const golden = 2.39996323;
-    const nVernal = Math.round(3350 * dens);
+    const nVernal = Math.round(3650 * dens);
     for (let i = 0; i < nVernal; i++) {
       const rf = Math.sqrt((i + rng()) / nVernal);
-      const a = i * golden + (rng() - 0.5) * 0.52;
-      const wx = cx + Math.cos(a) * rad * rf * 1.04;
-      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+      const a = i * golden + (rng() - 0.5) * 0.58;
+      const wx = cx + Math.cos(a) * rad * rf * 1.12;
+      const wz = cz + Math.sin(a) * rad * rf * 1.12;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.05 || rng() > ef * 1.25) continue;
+      if (ef <= 0.04 || rng() > ef * 1.25) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      const swell = fbm3(wx * 1.6 - 2.2, 0.4, wz * 1.6 + 1.8);
-      emitSweetVernalClump(wx, gy, wz, mix(0.65, 1.10, ef) * mix(0.85, 1.12, swell),
-        clamp(0.52 + 0.48 * swell, 0.36, 1.0), rng() < 0.48 ? 2 : 1, 5);
+      const swell = fbm3(wx * 1.55 - 2.2, 0.4, wz * 1.55 + 1.8);
+      emitSweetVernalClump(wx, gy, wz, mix(0.52, 1.10, ef) * mix(0.84, 1.14, swell),
+        clamp(0.52 + 0.48 * swell, 0.38, 1.0), rng() < 0.14, 4);
     }
   };
 
   const buildCocksfootPatch = (cx: number, cz: number, rad: number) => {
-    // Vigorous cascading Cocksfoot tussock cluster with bold crowded one-sided chartreuse/rose-plum panicles (9241, 9242, 9243.jpg!)
-    emitRootThatchBed(cx, cz, rad * 0.92, 9500);
-    // Hero central tussock + 6 interlocking satellite tussocks forming a lush irregular pasture clump!
-    emitCocksfootTussock(cx, microY(cx, cz, cx, cz, rad), cz, 1.12, 0.96, Math.round(820 * dens), Math.round(170 * dens));
-    const satCount = 7;
-    for (let i = 0; i < satCount; i++) {
-      const a = (i / satCount) * Math.PI * 2 + rng() * 0.45;
-      const dist = rad * rRange(0.28, 0.58);
-      const sx = cx + Math.cos(a) * dist;
-      const sz = cz + Math.sin(a) * dist;
+    // Vigorous solid Cocksfoot fountain clump: organic asymmetric tussocks (NO hollow white donuts!) + airy chartreuse/plum sprays (9241, 9242, 9243.jpg!)
+    emitRootThatchBed(cx, cz, rad * 0.90, 6000);
+    // Main hero tussock + 5 organic irregular staggered tussocks overlapping seamlessly into one living meadow clump!
+    emitCocksfootTussock(cx - 0.06, microY(cx - 0.06, cz + 0.04, cx, cz, rad), cz + 0.04, 0.48, 1.12, 0.96,
+      Math.round(920 * dens), Math.round(78 * dens));
+    const offsets: Array<[number, number, number, number]> = [
+      [ 0.46,  0.22, 0.36, 0.96],
+      [-0.48,  0.28, 0.34, 0.90],
+      [ 0.32, -0.44, 0.38, 0.98],
+      [-0.42, -0.36, 0.35, 0.92],
+      [ 0.05,  0.56, 0.30, 0.84],
+    ];
+    for (let i = 0; i < offsets.length; i++) {
+      const [ox, oz, cRad, hS] = offsets[i];
+      const sx = cx + ox * (rad / 1.42);
+      const sz = cz + oz * (rad / 1.42);
       const gy = microY(sx, sz, cx, cz, rad);
-      emitCocksfootTussock(sx, gy, sz, rRange(0.76, 1.04), rRange(0.72, 1.0), Math.round(460 * dens), Math.round(92 * dens));
+      emitCocksfootTussock(sx, gy, sz, cRad, hS, rRange(0.76, 1.0),
+        Math.round(480 * dens), Math.round(36 * dens));
     }
-    // Fine surrounding meadow grass blades softening the tussock skirt naturally into the turf
+    // Fine natural pasture grass blades feathering organically around the Cocksfoot base
     const nEdge = Math.round(1450 * dens);
+    const golden = 2.39996323;
     for (let i = 0; i < nEdge; i++) {
-      const a = rng() * Math.PI * 2;
-      const rf = rRange(0.55, 0.96);
-      const wx = cx + Math.cos(a) * rad * rf;
-      const wz = cz + Math.sin(a) * rad * rf;
+      const rf = Math.sqrt((i + rng()) / nEdge);
+      const a = i * golden + (rng() - 0.5) * 0.55;
+      const wx = cx + Math.cos(a) * rad * rf * 1.10;
+      const wz = cz + Math.sin(a) * rad * rf * 1.10;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
-      if (ef <= 0.06) continue;
-      emitMeadowFescueClump(wx, microY(wx, wz, cx, cz, rad), wz, rRange(0.58, 0.85) * ef, 0.78, false, 3);
+      if (ef <= 0.05) continue;
+      emitMeadowFescueClump(wx, microY(wx, wz, cx, cz, rad), wz, rRange(0.46, 0.80) * mix(0.55, 1.0, ef), 0.80, false, 3);
     }
   };
 
   let centerX = 0, centerY = 0.22, centerZ = 0, radius = 1.65;
-  let headTarget: [number, number, number] = [0.28, 0.34, 0.24];
+  let headTarget: [number, number, number] = [0.24, 0.34, 0.20];
 
   if (view === 'pasture') {
     buildOpenPasturePatch(0, 0, 1.55);
-    centerX = 0; centerY = 0.22; centerZ = 0; radius = 1.62;
-    headTarget = [0.28, 0.34, 0.22];
+    centerX = 0; centerY = 0.22; centerZ = 0; radius = 1.64;
+    headTarget = [0.24, 0.34, 0.20];
   } else if (view === 'fescue') {
     buildMeadowFescuePatch(0, 0, 1.50);
-    centerX = 0; centerY = 0.22; centerZ = 0; radius = 1.58;
+    centerX = 0; centerY = 0.22; centerZ = 0; radius = 1.60;
     headTarget = [0.22, 0.36, 0.20];
   } else if (view === 'vernal') {
     buildSweetVernalPatch(0, 0, 1.48);
-    centerX = 0; centerY = 0.20; centerZ = 0; radius = 1.55;
+    centerX = 0; centerY = 0.20; centerZ = 0; radius = 1.56;
     headTarget = [0.18, 0.33, 0.22];
   } else if (view === 'cocksfoot') {
     buildCocksfootPatch(0, 0, 1.42);
     centerX = 0; centerY = 0.24; centerZ = 0; radius = 1.52;
-    headTarget = [0.16, 0.38, 0.18];
+    headTarget = [0.14, 0.38, 0.16];
   } else {
-    buildOpenPasturePatch(-1.95,  1.65, 1.40);
-    buildMeadowFescuePatch( 1.95,  1.65, 1.38);
-    buildSweetVernalPatch(-1.95, -1.65, 1.38);
-    buildCocksfootPatch(   1.95, -1.65, 1.32);
+    buildOpenPasturePatch(-1.95,  1.65, 1.42);
+    buildMeadowFescuePatch( 1.95,  1.65, 1.40);
+    buildSweetVernalPatch(-1.95, -1.65, 1.40);
+    buildCocksfootPatch(   1.95, -1.65, 1.34);
     centerX = 0; centerY = 0.22; centerZ = 0; radius = 3.55;
     headTarget = [-1.65, 0.34, 1.85];
   }
@@ -663,7 +657,7 @@ export function generateTier2MidMeadow(seed: number, view: MidMeadowView): Gener
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Pasture Sky, Rolling Meadow Ground & Pure 3D ASCII Tier 2 Mid Meadow!
+// Shaders — Pixel-ASCII Pasture Sky, Rolling Meadow Ground & Pure 3D ASCII Tier 2 Mid Meadow v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -764,20 +758,20 @@ void main() {
   vec2 ndc = vUv * 2.0 - 1.0;
   vec3 rd = normalize(uCamFwd + uCamRight * (ndc.x * uAspect * uTanHalf) + uCamUp * (ndc.y * uTanHalf));
   float up = clamp(rd.y, 0.0, 1.0);
-  vec3 sky = mix(uHorizonCol, uZenithCol, pow(up, 0.55));
+  vec3 sky = mix(uHorizonCol, uZenithCol, pow(up, 0.52));
 
   if (rd.y > 0.03) {
     vec2 cp = rd.xz / (rd.y + 0.18) * 0.85 + vec2(uTime * 0.012, uTime * 0.004);
     float c = noise2(cp) * 0.62 + noise2(cp * 2.3 + vec2(4.1, 7.3)) * 0.38;
     float cov = smoothstep(mix(0.56, 0.32, uStorm), 0.82, c) * smoothstep(0.03, 0.22, rd.y);
-    vec3 cloudCol = mix(vec3(0.95, 0.96, 0.99), vec3(0.32, 0.36, 0.44), uStorm * 0.8) * (0.25 + 0.75 * max(uSunDir.y + 0.25, 0.15));
+    vec3 cloudCol = mix(vec3(0.96, 0.97, 1.00), vec3(0.32, 0.36, 0.44), uStorm * 0.8) * (0.25 + 0.75 * max(uSunDir.y + 0.25, 0.15));
     sky = mix(sky, cloudCol, cov * 0.72);
   }
 
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
-  sky += uSunCol * (pow(sunDot, 22.0) * 0.34 + pow(sunDot, 260.0) * 1.5) * (1.0 - uStorm * 0.7);
+  sky += uSunCol * (pow(sunDot, 20.0) * 0.34 + pow(sunDot, 240.0) * 1.5) * (1.0 - uStorm * 0.7);
   if (rd.y < 0.0) {
-    sky = mix(uHorizonCol * 0.75, vec3(0.06, 0.09, 0.03), clamp(-rd.y * 4.0, 0.0, 1.0));
+    sky = mix(uHorizonCol * 0.75, vec3(0.06, 0.10, 0.03), clamp(-rd.y * 4.0, 0.0, 1.0));
   }
 
   sky = sky / (sky + vec3(0.85));
@@ -838,18 +832,18 @@ void main() {
   float r = length(vWorldPos.xz);
   if (r > 24.0) discard;
 
-  float n1 = noise2(vWorldPos.xz * 0.65);
-  float n2 = noise2(vWorldPos.xz * 3.2);
+  float n1 = noise2(vWorldPos.xz * 0.55);
+  float n2 = noise2(vWorldPos.xz * 2.8);
   float grit = noise2(vWorldPos.xz * 22.0);
 
-  vec3 pastureTurf = mix(vec3(0.055, 0.21, 0.036), vec3(0.165, 0.33, 0.056), n1 * 0.6 + grit * 0.4);
-  vec3 earthPocket = mix(vec3(0.042, 0.034, 0.020), vec3(0.095, 0.075, 0.040), n2 * 0.55 + grit * 0.45);
-  vec3 col = mix(pastureTurf, earthPocket, smoothstep(0.46, 0.80, n2) * 0.28);
+  vec3 pastureTurf = mix(vec3(0.055, 0.22, 0.036), vec3(0.165, 0.36, 0.055), n1 * 0.6 + grit * 0.4);
+  vec3 earthPocket = mix(vec3(0.042, 0.036, 0.020), vec3(0.092, 0.078, 0.038), n2 * 0.55 + grit * 0.45);
+  vec3 col = mix(pastureTurf, earthPocket, smoothstep(0.48, 0.82, n2) * 0.24);
 
   float hay = smoothstep(0.52, 0.72, uSeason) * (1.0 - smoothstep(0.86, 0.96, uSeason));
   float win = clamp(smoothstep(0.82, 0.94, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  col = mix(col, mix(vec3(0.20, 0.17, 0.055), vec3(0.36, 0.28, 0.08), n2), hay * 0.62);
-  col = mix(col, vec3(0.13, 0.12, 0.075), win * 0.55);
+  col = mix(col, mix(vec3(0.20, 0.18, 0.055), vec3(0.36, 0.29, 0.08), n2), hay * 0.60);
+  col = mix(col, vec3(0.13, 0.125, 0.075), win * 0.55);
 
   col = mix(col, vec3(0.86, 0.91, 0.98), uSnow * smoothstep(0.24, 0.82, n1 * 0.5 + 0.45) * 0.85);
   col *= mix(1.0, 0.72, uWet * 0.55);
@@ -866,7 +860,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Tier 2: Mid Meadow Shader (Sweeping Wind Ripples + Luminous Raking Sunlight!) ---
+// --- 100% Pure 3D ASCII Tier 2: Mid Meadow Shader v2 (Silky Ribbons + Sweeping Wind Ripples!) ---
 const PURE_MID_MEADOW_VS = `#version 300 es
 precision highp float;
 
@@ -922,35 +916,31 @@ void main() {
     float win = clamp(smoothstep(0.84, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
     if (kind > 3.5) {
-      // Seedheads & Panicles (kind=4 Fescue, kind=5 Sweet Vernal, kind=6 Cocksfoot):
-      // Sweet Vernal emerges earliest in Spring (0.12), Fescue & Cocksfoot peak in June Swell -> Golden Hay!
+      // Seedheads & Panicles (kind=4 Fescue, kind=5 Sweet Vernal, kind=6 Cocksfoot)
       float isVernalHead = (kind > 4.5 && kind < 5.5) ? 1.0 : 0.0;
       float startEmerge = mix(0.22, 0.11, isVernalHead);
       float emerge = smoothstep(startEmerge + pSeed * 0.05, startEmerge + 0.11 + pSeed * 0.05, uSeason);
       float winterShatter = 1.0 - smoothstep(0.86 + pSeed * 0.06, 0.96 + pSeed * 0.03, uSeason) * 0.72;
       sizeScale = emerge * winterShatter;
 
-      // Ripen into luminous pale honey-wheat & warm straw in Golden Hay / Autumn!
-      vec3 ripeWheat = mix(vec3(0.82, 0.66, 0.24), vec3(0.66, 0.52, 0.22), variant);
-      albedo = mix(albedo, ripeWheat, hay * 0.72);
-      albedo = mix(albedo, vec3(0.42, 0.33, 0.18), win * 0.65);
+      vec3 ripeWheat = mix(vec3(0.82, 0.66, 0.22), vec3(0.66, 0.50, 0.20), variant);
+      albedo = mix(albedo, ripeWheat, hay * 0.74);
+      albedo = mix(albedo, vec3(0.42, 0.33, 0.16), win * 0.65);
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else {
-      // Mid-Meadow Blades (kind=1 Fescue, kind=2 Cocksfoot, kind=3 Sweet Vernal):
-      // Fresh luminous emerald Spring -> peak sunlit pasture -> honey-gold hay -> russet/buff winter thatch!
-      float springGrow = mix(0.62, 1.0, smoothstep(0.04, 0.22, uSeason));
+      // Silky Mid-Meadow Blades (kind=1 Fescue, kind=2 Cocksfoot, kind=3 Sweet Vernal)
+      float springGrow = mix(0.64, 1.0, smoothstep(0.04, 0.22, uSeason));
       float winterMat  = 1.0 - win * 0.26;
       pos.y *= springGrow * winterMat;
-      albedo = mix(albedo, vec3(0.14, 0.44, 0.05), spr * 0.24);
-      vec3 hayGold = mix(vec3(0.46, 0.42, 0.10), vec3(0.56, 0.44, 0.12), variant);
-      albedo = mix(albedo, hayGold, hay * 0.56 * (0.45 + 0.55 * flex));
-      albedo = mix(albedo, vec3(0.38, 0.26, 0.09), aut * 0.62);
-      albedo = mix(albedo, vec3(0.24, 0.20, 0.10), win * 0.68);
+      albedo = mix(albedo, vec3(0.14, 0.48, 0.05), spr * 0.24);
+      vec3 hayGold = mix(vec3(0.48, 0.44, 0.09), vec3(0.58, 0.46, 0.11), variant);
+      albedo = mix(albedo, hayGold, hay * 0.58 * (0.45 + 0.55 * flex));
+      albedo = mix(albedo, vec3(0.40, 0.28, 0.09), aut * 0.62);
+      albedo = mix(albedo, vec3(0.24, 0.21, 0.10), win * 0.68);
     }
   }
 
-  // --- 2. SWEEPING TRAVELING WIND RIPPLES ACROSS THE 0.20-0.45 m PASTURE (9244, 9246.jpg!) ---
-  // Coherent rolling wind fronts visibly sweep across arched blades & nodding seedheads!
+  // --- 2. SWEEPING TRAVELING WIND RIPPLES ACROSS THE 0.20-0.45 m PASTURE (9237, 9244, 9246.jpg!) ---
   float rippleCrest = 0.0;
   if (flex > 0.001) {
     float waveCoord = pos.x * 1.95 + pos.z * 0.85;
@@ -959,10 +949,10 @@ void main() {
     float gustEnv     = 0.22 + 0.78 * (0.5 + 0.5 * (primaryWave * 0.68 + crossGust * 0.32));
     rippleCrest = clamp(0.5 + 0.5 * primaryWave, 0.0, 1.0) * flex;
 
-    float bend = (0.016 + uWind * 0.145) * flex * gustEnv;
+    float bend = (0.016 + uWind * 0.148) * flex * gustEnv;
     pos.x += bend;
     pos.z += bend * 0.38;
-    pos.y -= min(pos.y * 0.32, bend * bend * 1.45);
+    pos.y -= min(pos.y * 0.32, bend * bend * 1.40);
   }
 
   albedo *= mix(1.0, (kind < 0.5 ? 0.65 : 0.82), uWet * 0.55);
@@ -970,30 +960,29 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.32, 0.78, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.86);
 
-  // --- 3. LUMINOUS RAKING SUNLIGHT + TRANSLUCENT BACKLIT RIM GLOW (9237, 9242, 9246.jpg!) ---
+  // --- 3. LUMINOUS RAKING SUNLIGHT + SILKY WAVE-CREST SHEEN (9237, 9244, 9246.jpg!) ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.58) / 1.58, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.56) / 1.56, 0.0, 1.0);
   float isBlade = (kind > 0.5 && kind < 3.5) ? 1.0 : 0.0;
   float isHead  = (kind > 3.5) ? 1.0 : 0.0;
 
-  // Strong forward-scatter backlit translucency + raking rim sheen on sunlit ripple crests!
-  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.2);
-  float rimSheen  = pow(1.0 - abs(dot(N, V)), 2.0) * max(L.y + 0.25, 0.0);
-  float sss = (isBlade + isHead * 1.15) * (backLight * (0.30 + 0.38 * flex) + rimSheen * (0.14 + 0.20 * rippleCrest)) * max(L.y + 0.26, 0.0);
+  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.3);
+  float rimSheen  = pow(1.0 - abs(dot(N, V)), 2.2) * max(L.y + 0.25, 0.0);
+  // Subtle sunlit shimmer rides right along the bending wind-ripple crests!
+  float sss = (isBlade * 1.05 + isHead * 0.90) * (backLight * (0.28 + 0.34 * flex) + rimSheen * (0.14 + 0.22 * rippleCrest)) * max(L.y + 0.26, 0.0);
 
-  vec3 bladeHemi = mix(vec3(0.008, 0.024, 0.006), uSkyCol * 0.36 + vec3(0.04, 0.08, 0.02), N.y * 0.5 + 0.5) * 0.38;
-  vec3 headHemi  = mix(vec3(0.20, 0.18, 0.12), uSkyCol * 0.50 + vec3(0.24, 0.22, 0.14), N.y * 0.5 + 0.5) * 0.68;
-  vec3 soilHemi  = mix(vec3(0.03, 0.025, 0.018), uSkyCol * 0.32 + vec3(0.04, 0.035, 0.022), N.y * 0.5 + 0.5) * 0.42;
+  vec3 bladeHemi = mix(vec3(0.008, 0.026, 0.006), uSkyCol * 0.36 + vec3(0.04, 0.09, 0.02), N.y * 0.5 + 0.5) * 0.40;
+  vec3 headHemi  = mix(vec3(0.14, 0.14, 0.09), uSkyCol * 0.44 + vec3(0.18, 0.18, 0.11), N.y * 0.5 + 0.5) * 0.58;
+  vec3 soilHemi  = mix(vec3(0.03, 0.028, 0.018), uSkyCol * 0.32 + vec3(0.04, 0.038, 0.022), N.y * 0.5 + 0.5) * 0.42;
   vec3 hemi = mix(mix(bladeHemi, headHemi, isHead), soilHemi, (kind < 0.5) ? 0.85 : 0.0);
-  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.78 + wrapNdl * 0.28, isBlade + isHead);
-  // Warm golden-chartreuse subsurface glow makes sunlit waves shimmer authentically (9237, 9246.jpg!)
-  vec3 sssTint = mix(vec3(0.46, 0.72, 0.12), vec3(0.86, 0.74, 0.36), isHead);
-  vec3 lit = albedo * (hemi + direct) + (albedo * 0.75 + vec3(0.14, 0.16, 0.04)) * sssTint * sss * uSunCol;
+  vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.78 + wrapNdl * 0.26, isBlade + isHead);
+  vec3 sssTint = mix(vec3(0.42, 0.76, 0.10), vec3(0.78, 0.68, 0.28), isHead);
+  vec3 lit = albedo * (hemi + direct) + (albedo * 0.72 + vec3(0.10, 0.15, 0.03) * isBlade) * sssTint * sss * uSunCol;
 
-  lit = lit / (lit + vec3(0.78));
+  lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
   vKind = kind;
@@ -1001,9 +990,9 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.16);
-  float isHumusCrumb = (kind < 0.5 && variant < 0.50) ? 1.0 : 0.0;
-  float maxPx = (isHumusCrumb > 0.5) ? 9.0 : ((kind > 3.5) ? 18.0 : 16.0);
-  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.9, maxPx);
+  // Tight 7px cap on buried root thatch & 13px cap on fine blades keeps every grass ribbon razor-delicate!
+  float maxPx = (kind < 0.5) ? 7.0 : ((kind > 3.5) ? 14.0 : 13.0);
+  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
 
@@ -1040,29 +1029,28 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind < 0.5) {
-      // Subtle flush humus & thatch crumbs
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.40) discard;
-      float bgMult = mix(0.56, 0.86, vSatin);
-      float fgMult = mix(1.16, 1.10, vSatin);
+      if (dot(c, c) > 0.38) discard;
+      float bgMult = mix(0.58, 0.86, vSatin);
+      float fgMult = mix(1.14, 1.08, vSatin);
       outColor = vec4(mix(vColor * bgMult, min(vColor * fgMult + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind > 3.5) {
-      // Feathery Fescue lance spikelets, golden Sweet Vernal spikes & crowded Cocksfoot lobed panicles
+      // Crisp feathery glume cutouts for Fescue lance spikelets, Sweet Vernal wheat spikes & Cocksfoot lobes
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.24 && ink < 0.30) discard;
-      vec3 bgHead = vColor * 0.84;
+      if (dot(c, c) > 0.18 && ink < 0.34) discard;
+      vec3 bgHead = vColor * 0.82;
       vec3 fgHead = min(vColor * 1.15 + vec3(0.02), vec3(1.0));
-      outColor = vec4(mix(bgHead, fgHead, smoothstep(0.24, 0.70, ink)), 1.0);
+      outColor = vec4(mix(bgHead, fgHead, smoothstep(0.26, 0.72, ink)), 1.0);
     } else {
-      // Continuous slender arched mid-meadow grass blades (slender stem continuity prevents floating letter gaps!)
+      // Razor-slender continuous grass ribbon (tight 0.085 filament eliminates boxy vertical brick bars!)
       vec2 c = gl_PointCoord - 0.5;
-      if (abs(c.x) > 0.22 && ink < 0.30) discard;
-      vec3 col = mix(vColor * 0.78, min(vColor * 1.16 + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.74, ink));
+      if (abs(c.x) > 0.085 && ink < 0.36) discard;
+      vec3 col = mix(vColor * 0.80, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.30, 0.74, ink));
       outColor = vec4(col, 1.0);
     }
   } else {
     vec2 c = gl_PointCoord - 0.5;
-    if (dot(c, c) > 0.32) discard;
+    if (dot(c, c) > 0.30) discard;
     outColor = vec4(vColor, 1.0);
   }
 }
@@ -1085,14 +1073,13 @@ void main() {
   vec3 p = aSeed.xyz;
   float ph = aSeed.w;
   if (uMode < 1.5) {
-    // Sunlit drifting meadow pollen motes in June Swell / Golden Hay breeze!
     float t = fract(ph + uTime * 0.09);
     p.y = 0.25 + sin(uTime * 1.2 + ph * 14.0) * 0.25 + t * 1.2;
     p.x += sin(uTime * 1.4 + ph * 20.0) * 0.5 + t * (0.8 + uWind * 2.2);
     p.z += cos(uTime * 1.1 + ph * 16.0) * 0.4;
     vColor = vec3(1.00, 0.94, 0.72);
     vGlyphId = 11.0;
-    gl_PointSize = clamp((0.036 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 1.8, 4.5);
+    gl_PointSize = clamp((0.032 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 0.5), 1.8, 4.0);
   } else if (uMode < 2.5) {
     float t = fract(ph + uTime * 1.35);
     p.y = mix(6.0, 0.0, t);
@@ -1293,10 +1280,10 @@ export class MidMeadowLab {
   public state: MidMeadowLabState = {
     seed: 20261211,
     view: 'pasture',
-    seasonPhase: 0.38, // Peak June Swell: fine emerald blades + Fescue panicles + Golden Sweet Vernal + Cocksfoot lobes!
+    seasonPhase: 0.38,
     autoCycle: false,
     weather: 'breeze',
-    timePreset: 'golden', // Raking golden sunlight showcasing luminous backlit grass ripples (9237, 9246.jpg!)
+    timePreset: 'noon', // Crisp sun-drenched afternoon sky so emerald blades & golden spikes pop vividly!
     camPreset: 'hero',
     asciiMode: 'pixel',
     bareThatch: false,
@@ -1450,25 +1437,23 @@ export class MidMeadowLab {
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.44;
-      this.orbitPitch = 0.26;
-      this.orbitDist = r * 1.85;
+      this.orbitPitch = 0.24;
+      this.orbitDist = r * 1.80;
     } else if (preset === 'heads') {
-      // Close-up macro on Fescue panicles, Golden Sweet Vernal spikes & Cocksfoot lobed clusters!
       this.orbitTarget = [...this.cloud.headTarget];
       this.orbitYaw = 0.30;
       this.orbitPitch = 0.14;
-      this.orbitDist = 0.88;
+      this.orbitDist = 0.85;
     } else if (preset === 'wind') {
-      // Dramatic low raking backlit view straight across the sweeping wind ripples (9237, 9246.jpg!)
       this.orbitTarget = [cx, cy + 0.04, cz];
       this.orbitYaw = 0.96;
-      this.orbitPitch = 0.11;
-      this.orbitDist = r * 1.42;
+      this.orbitPitch = 0.10;
+      this.orbitDist = r * 1.40;
     } else {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.22;
       this.orbitPitch = 1.36;
-      this.orbitDist = r * 1.92;
+      this.orbitDist = r * 1.90;
     }
     this.onUpdate?.(this.state);
   }
@@ -1554,25 +1539,25 @@ export class MidMeadowLab {
 
   private getLighting() {
     const storm = this.state.weather === 'storm' ? 0.85 : this.state.weather === 'rain' ? 0.55 : this.state.weather === 'snow' ? 0.45 : 0.0;
-    let sunDir: [number, number, number] = [0.60, 0.64, -0.48];
-    let sunCol: [number, number, number] = [1.58, 1.50, 1.32];
-    let skyCol: [number, number, number] = [0.42, 0.68, 1.05];
-    let zenithCol: [number, number, number] = [0.16, 0.44, 0.88];
-    let horizonCol: [number, number, number] = [0.68, 0.82, 0.94];
+    // Crisp sunlit afternoon angle: illuminates arched blades & triggers subtle backlit translucency!
+    let sunDir: [number, number, number] = [0.56, 0.58, -0.58];
+    let sunCol: [number, number, number] = [1.60, 1.54, 1.36];
+    let skyCol: [number, number, number] = [0.44, 0.70, 1.08];
+    let zenithCol: [number, number, number] = [0.15, 0.44, 0.90];
+    let horizonCol: [number, number, number] = [0.68, 0.83, 0.96];
 
     if (this.state.timePreset === 'dawn') {
       sunDir = [0.85, 0.24, -0.46];
-      sunCol = [1.65, 0.98, 0.64];
-      skyCol = [0.48, 0.52, 0.84];
-      zenithCol = [0.16, 0.24, 0.54];
-      horizonCol = [0.84, 0.60, 0.50];
+      sunCol = [1.65, 1.04, 0.68];
+      skyCol = [0.48, 0.54, 0.86];
+      zenithCol = [0.16, 0.26, 0.58];
+      horizonCol = [0.86, 0.64, 0.52];
     } else if (this.state.timePreset === 'golden') {
-      // Classic raking golden backlight across the arched meadow blades (9237, 9246.jpg!)
-      sunDir = [-0.68, 0.26, -0.68];
-      sunCol = [1.78, 1.24, 0.66];
-      skyCol = [0.44, 0.60, 0.94];
-      zenithCol = [0.18, 0.36, 0.72];
-      horizonCol = [0.90, 0.74, 0.52];
+      sunDir = [-0.66, 0.24, -0.71];
+      sunCol = [1.84, 1.36, 0.76];
+      skyCol = [0.44, 0.60, 0.96];
+      zenithCol = [0.16, 0.36, 0.76];
+      horizonCol = [0.94, 0.74, 0.48];
     } else if (this.state.timePreset === 'night') {
       sunDir = [-0.42, 0.62, 0.66];
       sunCol = [0.24, 0.34, 0.56];

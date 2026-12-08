@@ -164,7 +164,7 @@ export function generateHartsTongueFern(seed: number, view: HartsTongueView): Ge
     yaw: number, budget: number,
     mossAmount: number, paleKarst: boolean
   ) => {
-    const nPts = Math.max(240, Math.round(budget * dens));
+    const nPts = Math.max(600, Math.round(budget * 3.0 * dens));
     const cyaw = Math.cos(yaw), syaw = stdSin(yaw);
     const golden = 2.39996323;
     for (let i = 0; i < nPts; i++) {
@@ -228,7 +228,7 @@ export function generateHartsTongueFern(seed: number, view: HartsTongueView): Ge
 
   // Small velvety moss cushion pillow perched on limestone rim (exact 9446.jpg!)
   const emitMossPillow = (cx: number, cy: number, cz: number, rx: number, ry: number, rz: number, goldenHue: boolean) => {
-    const nPts = Math.max(45, Math.round(240 * dens));
+    const nPts = Math.max(120, Math.round(620 * dens));
     const golden = 2.39996323;
     for (let i = 0; i < nPts; i++) {
       const u = (i + rng()) / nPts;
@@ -295,8 +295,8 @@ export function generateHartsTongueFern(seed: number, view: HartsTongueView): Ge
     }
 
     // 2. Solid Continuous Micro-Jittered Undivided Strap Blade (16x7 to 20x9 points — ZERO pegboard dots!)
-    const nU = detailHigh ? 20 : 16;
-    const nV = detailHigh ? 9 : 7;
+    const nU = detailHigh ? 28 : 22;
+    const nV = detailHigh ? 11 : 9;
     const midV = (nV - 1) / 2;
 
     for (let iu = 0; iu < nU; iu++) {
@@ -428,8 +428,8 @@ export function generateHartsTongueFern(seed: number, view: HartsTongueView): Ge
     const coilRad = rRange(0.026, 0.040) * scale;
     const width = 0.018 * scale;
 
-    for (let m = 0; m < 26; m++) {
-      const mt = m / 25;
+    for (let m = 0; m < 36; m++) {
+      const mt = m / 35;
       let px: number, py: number, pz: number;
       if (mt < 0.40) {
         const u = mt / 0.40;

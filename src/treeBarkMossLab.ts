@@ -1,38 +1,34 @@
-// PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — Mosses: 3. Tree-Bark Moss
+// PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — Mosses: 3. Tree-Bark Moss (v2 Ultra-Hyper-Realistic)
 // Tree-Bark Moss (Hypnum / Neckera / Orthotrichum — fine vertical green moss streaking the damp/shaded
-// side of mature oak, willow, and alder trunks, plus shaggy hanging epiphytic bark curtains)
+// side of mature oak, willow, and alder trunks, plus closely draped shaggy bark curtains)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Bryophyte Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - Zero polygon meshes on furrowed trunks, root buttresses, forks, burls, moss streaks, hanging curtains,
-//     sporophyte setae, lichen flecks & basal litter:
+//   - Zero polygon meshes on furrowed trunks, asymmetric root buttresses, upper boughs, gnarled scars,
+//     vertical moss streaks, layered bark curtains, sporophyte setae & lichen flecks:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), genuine 3D radial bark-furrow displacement (deep dark vertical crevices &
-//     blocky bark plates!), directional damp/shaded-side moisture gradient (dry grey-brown sunlit bark
-//     transitioning naturally into lush vertical emerald-lime moss streaks!), dual-layer clinging mat +
-//     downward-combed feathery shoots & shaggy curtain strands, delicate outward-pointing coppery-gold
-//     Spring setae bristles, pale sage crustose lichen flecks & evergreen bryophyte phenology!
-//   - Botanical Anatomy (matching reference photos 9491-9500.jpg):
-//       * Directional Shaded-Side vs. Dry-Side Gradient (9493.jpg): Mature trunks display crisp dry
-//         grey-brown deeply ridged bark on their sunlit flank, while their shaded damp north flank
-//         develops lush vertical green moss streaking up along the bark ridges and fissure lips.
-//       * Basal Flare-to-Upper-Trunk Taper (9495.jpg): Thickest plush emerald sleeve wraps the damp
-//         root buttress flare at ground level, thinning organically upward into tapering vertical green
-//         tongues & streaks nestled inside the bark fissures.
-//       * Species-Specific Bark & Epiphyte Patterns:
-//           - Mature Oak (9491, 9493, 9495.jpg): Deep blocky vertical charcoal-brown bark plates with
-//             vivid chartreuse-to-emerald moss streaking vertically along ridges & deep shadowed fissures.
-//           - Knotted Willow (9492, 9496, 9498.jpg): Coarsely braided, twisting bark ridges & gnarly
-//             burls with thick bumpy bright-green moss ribbons, horizontal coppery-tan sporophyte
-//             setae bristles & pale powdery lichen flecks.
-//           - Streamside Alder (9494, 9499, 9500.jpg): Damp dark fissured trunk splitting into a bold
-//             Y-shaped rain-runoff fork with luminous yellow-green moss tracking down the fork crease
-//             and plush layered moss shoulders.
-//           - Shaggy Ravine Bark Curtains (9497, 9499.jpg): Deeply furrowed humid trunk draped in long
-//             vertical downward-combed hanging ribbons of rich olive-emerald moss catching warm rim light.
-//   - 4 Distinct Tree-Bark Moss Forms (+ Cleanly Spaced All 4 Trunks Showcase):
-//       1. Oak Shaded Side (Default): Deeply fissured mature oak trunk with dry grey-brown sunlit side, lush basal flare & vertical emerald moss streaks climbing the damp shaded flank (9491, 9493, 9495.jpg).
-//       2. Willow Knotted Furrows: Twisting coarse willow trunk with gnarled burls, thick bumpy moss ribbons, horizontal coppery-tan Spring setae & pale lichen flecks (9492, 9496, 9498.jpg).
-//       3. Alder Stream Trunk: Damp dark alder trunk with Y-shaped rain-runoff fork, bright chartreuse-lime fork streaks, plush mossy shoulders & wet stream cobbles (9494, 9500.jpg).
-//       4. Shaggy Bark Curtains: Humid ravine trunk draped on its shaded flank in long vertical downward-combed olive-emerald epiphytic moss curtains (9497, 9499.jpg).
+//     ('@#WM%&H|*+~:INv^'), genuine 3D radial bark-furrow displacement, jagged irregular shaded-side
+//     moisture transition (dry grey-brown sunlit bark grading organically into tapering vertical
+//     emerald-lime moss tongues separated by deep dark bark fissures!), branching upper boughs
+//     (ZERO flat sawed-off bullseye stump cuts!), elongated natural weathered willow bark scars
+//     (ZERO circular polka-dot eyes!), closely draped downward-combed olive-emerald waterfall curtains,
+//     delicate coppery-gold Spring setae bristles & evergreen bryophyte phenology!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9491-9500.jpg):
+//       1. Natural Tapering Upper Boughs & Fractured Living Crown — ZERO Flat Sawed-Off Bullseye Stumps (00:04-00:08, 00:16, 00:28-00:34):
+//          replaced flat horizontal concentric-ring stump caps with organically diverging weathered
+//          upper boughs & jagged bark-tapering crowns so every trunk reads as a living mature woodland
+//          tree rather than a chainsawed stump!
+//       2. Jagged Organic Furrow-Following Vertical Moss Streaks — ZERO Straight Vertical Split Line (00:02-00:12, 00:24):
+//          modulated the shaded-side moisture boundary with multi-octave vertical streak noise & bark
+//          furrow depth so lush basal flare moss tapers irregularly upward into finger-like emerald
+//          tongues & mossy ridge islands separated by deep black bark canyons (9491, 9493, 9495.jpg!).
+//       3. Elongated Weathered Willow Bark Scars & Closely Draped Shaggy Curtains (00:14, 00:26):
+//          replaced circular polka-dot knot eyes on Willow with vertically stretched fissured burl
+//          ridges & pale weathered bark splits (9498.jpg), and tightened Shaggy Bark Curtains so
+//          hanging olive-emerald waterfall braids drape closely down trunk ridges instead of sticking
+//          out horizontally (9497, 9499.jpg!).
+//       4. Finer Micro-Sculpted Bark Plates, Asymmetrical Mossy Root Buttresses & Clean Framing (00:02, 00:08, 00:12, 00:18):
+//          refined bark plate density (20k pts solo, 0.015-0.022m) eliminating blocky pixel squares,
+//          asymmetrically curved gnarled roots replacing symmetrical spokes & stray twigs, and tuned
+//          Hero camera distance (2.28x) so full trunks + root flares frame cleanly on portrait mobile!
 
 export type TreeBarkMossView = 'all' | 'oak' | 'willow' | 'alder' | 'curtains';
 export type TreeBarkMossWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -55,20 +51,6 @@ export interface TreeBarkMossLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind:
-//                          0 = 3D deeply furrowed tree bark (variant < 0.45), warm knotwood/wet cobbles
-//                              (0.45..0.68), pale powdery sage crustose lichen flecks & collar litter (>= 0.68)
-//                          1 = solid deep forest-emerald clinging bark-moss mat underlay
-//                          2 = vertical velvety moss streaks, downward-combed feathery shoots & shaggy bark curtains
-//                              (variant: 0=shaded furrow emerald -> 1=sun-grazed luminous lime/chartreuse tip!)
-//                          3 = delicate outward-pointing coppery-gold Spring sporophyte setae & tiny capsules (9492.jpg!)
-//                          4 = glistening bark-runoff micro dew beads
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const TREE_BARK_MOSS_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -147,9 +129,8 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
   const buf: number[] = [];
   let streakCount = 0;
 
-  // Plush solid furrowed bark & moss streaks solo (~75k-96k pts), solid 60 FPS in All 4 Trunks (~125k pts)
   const isAll = (view === 'all');
-  const dens = isAll ? 0.40 : 1.0;
+  const dens = isAll ? 0.38 : 1.0;
   const radComp = isAll ? 1.18 : 1.0;
   const sqrtDens = Math.sqrt(dens);
 
@@ -164,7 +145,7 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
   };
 
   // ===========================================================================
-  // SHARED HELPER: EMIT VERTICAL BARK-MOSS TUFT / DOWNWARD-COMBED CURTAIN STRAND + HORIZONTAL SETAE
+  // SHARED HELPER: VERTICAL BARK-MOSS TUFT / CLOSELY DRAPED WATERFALL CURTAIN + COPPERY SETAE
   // ===========================================================================
   const emitBarkMossTuft = (
     px: number, py: number, pz: number,
@@ -175,84 +156,83 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
     curtainMode: boolean,
     withSeta: boolean
   ) => {
-    // 1. Clinging dark forest-emerald basal moss mat hugging the bark surface
-    const matSh = mix(0.28, 0.82, billow);
+    // 1. Clinging deep forest-emerald basal moss mat hugging the bark groove
+    const matSh = mix(0.24, 0.80, billow);
     pushPt(
-      px + nx * (thickness * 0.38),
-      Math.max(0.008, py + ny * (thickness * 0.38)),
-      pz + nz * (thickness * 0.38),
+      px + nx * (thickness * 0.36),
+      Math.max(0.008, py + ny * (thickness * 0.36)),
+      pz + nz * (thickness * 0.36),
       nx, ny, nz,
-      mix(0.015, 0.036, oliveShift) * matSh,
-      mix(0.18, 0.15, oliveShift) * matSh,
-      0.010 * matSh,
-      1, 0, rRange(0.015, 0.022), 0.0, pSeed, 0.12
+      mix(0.014, 0.034, oliveShift) * matSh,
+      mix(0.175, 0.145, oliveShift) * matSh,
+      0.009 * matSh,
+      1, 0, rRange(0.014, 0.020), 0.0, pSeed, 0.12
     );
 
-    const bx = px + nx * (thickness * 0.72);
-    const by = Math.max(0.010, py + ny * (thickness * 0.72));
-    const bz = pz + nz * (thickness * 0.72);
+    const bx = px + nx * (thickness * 0.68);
+    const by = Math.max(0.010, py + ny * (thickness * 0.68));
+    const bz = pz + nz * (thickness * 0.68);
     const hue = rng();
 
     if (curtainMode) {
-      // Long vertical downward-combed hanging epiphytic moss curtain strand (exact 9497, 9499.jpg!)
-      const strandLen = rRange(0.08, 0.22);
-      const segs = 7;
-      const outPush = rRange(0.012, 0.032);
-      const swayPhase = (rng() - 0.5) * 0.014;
+      // Closely draped vertical downward-combed hanging moss waterfall braid (hugs the bark! ZERO horizontal spiky bulge! 9497, 9499.jpg!)
+      const strandLen = rRange(0.09, 0.24);
+      const segs = 8;
+      const outPush = rRange(0.005, 0.016); // Tightly draped along the trunk contour!
+      const swayLat = (rng() - 0.5) * 0.010;
       for (let k = 0; k < segs; k++) {
         const kt = k / (segs - 1);
-        const bulge = Math.sin(kt * Math.PI * 0.85) * outPush;
-        const wx = bx + nx * bulge + (-nz) * (swayPhase * kt);
+        const bulge = Math.sin(kt * Math.PI * 0.80) * outPush;
+        const wx = bx + nx * bulge + (-nz) * (swayLat * kt);
         const wy = Math.max(0.008, by - kt * strandLen);
-        const wz = bz + nz * bulge + (nx) * (swayPhase * kt);
+        const wz = bz + nz * bulge + (nx) * (swayLat * kt);
 
-        // Rich olive-emerald shaded depth -> luminous golden-lime grazed outer tips (9497.jpg!)
-        const ao = mix(0.42, 1.18, Math.sin(kt * Math.PI * 0.75 + 0.25)) * mix(0.76, 1.22, billow);
-        const tip = smoothstepJS(0.25, 1.0, kt);
-        const r = mix(0.026, mix(0.20, 0.36, limeWarmth), tip * 0.72 + oliveShift * 0.28) * (0.86 + hue * 0.24) * ao;
-        const g = mix(0.19,  mix(0.50, 0.62, limeWarmth), tip * 0.64 + 0.20) * (0.88 + hue * 0.20) * ao;
-        const b = mix(0.012, 0.044, tip * 0.55) * ao;
+        const ao = mix(0.38, 1.18, Math.sin(kt * Math.PI * 0.72 + 0.25)) * mix(0.74, 1.22, billow);
+        const tip = smoothstepJS(0.22, 1.0, kt);
+        const r = mix(0.024, mix(0.19, 0.35, limeWarmth), tip * 0.70 + oliveShift * 0.30) * (0.86 + hue * 0.24) * ao;
+        const g = mix(0.18,  mix(0.49, 0.61, limeWarmth), tip * 0.64 + 0.20) * (0.88 + hue * 0.20) * ao;
+        const b = mix(0.011, 0.042, tip * 0.55) * ao;
 
-        const ptRad = mix(0.0112, 0.0068, kt);
+        const ptRad = mix(0.0105, 0.0064, kt);
         const gId = k === segs - 1 ? 14 : (k % 2 === 0 ? 3 : 15);
-        pushPt(wx, wy, wz, nx * 0.88, mix(0.25, -0.10, kt), nz * 0.88,
-          r, g, b, 2, gId, ptRad, clamp(0.08 + kt * 0.34, 0.05, 0.45), pSeed, clamp(tip * 0.70 + billow * 0.30, 0.0, 1.0));
+        pushPt(wx, wy, wz, nx * 0.90, mix(0.22, -0.10, kt), nz * 0.90,
+          r, g, b, 2, gId, ptRad, clamp(0.06 + kt * 0.26, 0.04, 0.34), pSeed, clamp(tip * 0.70 + billow * 0.30, 0.0, 1.0));
       }
     } else {
-      // Fine velvety downward-and-outward combed vertical bark-moss micro-shoot (exact 9491, 9492, 9496, 9500.jpg!)
-      const sLen = rRange(0.018, 0.036);
-      const jitterSide = (rng() - 0.5) * 0.55;
+      // Fine velvety downward-combed vertical bark-moss micro-shoot (9491, 9492, 9496, 9500.jpg!)
+      const sLen = rRange(0.016, 0.032);
+      const jitterSide = (rng() - 0.5) * 0.48;
       const [shX, shY, shZ] = normalize3(
-        nx * 0.74 + (-nz) * jitterSide,
-        rRange(-0.55, 0.22), // Slightly gravity-combed along vertical bark!
-        nz * 0.74 + (nx) * jitterSide
+        nx * 0.72 + (-nz) * jitterSide,
+        rRange(-0.62, 0.18),
+        nz * 0.72 + (nx) * jitterSide
       );
-      const ridgeAO = mix(0.36, 1.22, billow);
+      const ridgeAO = mix(0.32, 1.24, billow);
       for (let k = 0; k < 3; k++) {
         const kt = k / 2.0;
         const wx = bx + shX * (kt * sLen);
         const wy = Math.max(0.008, by + shY * (kt * sLen));
         const wz = bz + shZ * (kt * sLen);
 
-        const shootAO = mix(0.34, 1.18, Math.pow(kt, 0.72)) * ridgeAO;
+        const shootAO = mix(0.32, 1.20, Math.pow(kt, 0.74)) * ridgeAO;
         const tipGlow = kt * kt;
-        const r = mix(0.018, mix(0.20, 0.40, limeWarmth), tipGlow * 0.78 + oliveShift * 0.18) * (0.86 + hue * 0.24) * shootAO;
-        const g = mix(0.19,  mix(0.58, 0.72, limeWarmth), kt * 0.72 + 0.16) * (0.88 + hue * 0.20) * shootAO;
-        const b = mix(0.010, 0.052, tipGlow * 0.62) * shootAO;
+        const r = mix(0.016, mix(0.20, 0.40, limeWarmth), tipGlow * 0.78 + oliveShift * 0.18) * (0.86 + hue * 0.24) * shootAO;
+        const g = mix(0.18,  mix(0.58, 0.72, limeWarmth), kt * 0.72 + 0.16) * (0.88 + hue * 0.20) * shootAO;
+        const b = mix(0.009, 0.050, tipGlow * 0.62) * shootAO;
 
-        const ptRad = mix(0.0098, 0.0062, kt);
+        const ptRad = mix(0.0092, 0.0058, kt);
         const gId = k === 0 ? 3 : (k === 1 ? 14 : 15);
         pushPt(wx, wy, wz,
           nx * 0.68 + shX * 0.32, clamp(ny * 0.55 + shY * 0.45 + 0.18, -0.2, 0.95), nz * 0.68 + shZ * 0.32,
-          r, g, b, 2, gId, ptRad, kt * 0.10, pSeed, clamp(kt * 0.72 + billow * 0.28, 0.0, 1.0));
+          r, g, b, 2, gId, ptRad, kt * 0.09, pSeed, clamp(kt * 0.72 + billow * 0.28, 0.0, 1.0));
       }
     }
 
-    // Optional delicate horizontal/upward-curving coppery-tan sporophyte seta bristle (exact 9492.jpg!)
+    // Horizontal/upward-curving coppery-gold Spring sporophyte setae bristles (exact 9492.jpg!)
     if (withSeta) {
-      const setaLen = rRange(0.028, 0.052);
-      const segs = 6;
-      const upCurve = rRange(0.18, 0.48);
+      const setaLen = rRange(0.032, 0.060);
+      const segs = 7;
+      const upCurve = rRange(0.20, 0.50);
       for (let k = 0; k < segs; k++) {
         const kt = k / (segs - 1);
         const isTip = (k === segs - 1);
@@ -260,51 +240,41 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
         const sy = by + (kt * kt) * (setaLen * upCurve) + 0.004;
         const sz = bz + nz * (kt * setaLen);
         pushPt(sx, sy, sz, nx * 0.7, 0.7, nz * 0.7,
-          isTip ? 0.78 : mix(0.46, 0.62, kt),
-          isTip ? 0.50 : mix(0.24, 0.34, kt),
+          isTip ? 0.84 : mix(0.50, 0.68, kt),
+          isTip ? 0.54 : mix(0.26, 0.38, kt),
           isTip ? 0.10 : 0.06,
-          3, isTip ? 3 : 7, isTip ? 0.0060 : 0.0030, kt * 0.38, pSeed, isTip ? 0.88 : 0.25);
+          3, isTip ? 3 : 7, isTip ? 0.0064 : 0.0032, kt * 0.36, pSeed, isTip ? 0.88 : 0.25);
       }
     }
   };
 
-  // Compact collar humus twigs & fallen leaves grounding the trunk base cleanly
-  const emitTrunkBaseLitter = (cx: number, cz: number, innerR: number, outerR: number, pSeed: number) => {
-    const nItems = Math.max(30, Math.round(80 * dens));
+  // Compact fallen-leaf & dark humus collar hugging the root forks (ZERO stray floating stick artifacts!)
+  const emitRootCollarMulch = (cx: number, cz: number, innerR: number, outerR: number, pSeed: number) => {
+    const nItems = Math.max(36, Math.round(96 * dens));
     const golden = 2.39996323;
     for (let i = 0; i < nItems; i++) {
       const a = i * golden + rRange(-0.4, 0.4);
-      const r = mix(innerR, outerR, Math.pow(rng(), 0.7));
+      const r = mix(innerR, outerR, Math.pow(rng(), 0.78));
       const wx = cx + Math.cos(a) * r;
       const wz = cz + Math.sin(a) * r;
       const hue = rng();
-      if (i % 5 === 0) {
-        const dir = a + Math.PI * 0.5 + rRange(-0.8, 0.8);
-        const ca = Math.cos(dir), sa = Math.sin(dir);
-        const len = rRange(0.14, 0.28);
-        for (let k = 0; k < 20; k++) {
-          const t = k / 19;
-          pushPt(wx + ca * (t * len), 0.006 + Math.sin(t * Math.PI) * 0.010, wz + sa * (t * len),
-            ca * 0.12, 0.98, sa * 0.12,
-            mix(0.14, 0.24, hue), mix(0.08, 0.14, hue), mix(0.032, 0.056, hue),
-            0, 7, 0.0095, 0.0, pSeed, 0.82);
-        }
-      } else {
-        for (let p = 0; p < 4; p++) {
-          const pa = p * 1.55 + hue * 6.0;
-          const pr = p === 0 ? 0.0 : rRange(0.008, 0.020);
-          pushPt(wx + Math.cos(pa) * pr, 0.005, wz + Math.sin(pa) * pr,
-            0.08, 0.99, 0.08,
-            mix(0.16, 0.28, hue), mix(0.09, 0.16, hue), mix(0.034, 0.062, hue),
-            0, 3, rRange(0.011, 0.017), 0.0, pSeed, 0.80);
-        }
+      const isMossyPocket = (i % 4 === 0);
+      for (let p = 0; p < 4; p++) {
+        const pa = p * 1.55 + hue * 6.0;
+        const pr = p === 0 ? 0.0 : rRange(0.008, 0.020);
+        pushPt(wx + Math.cos(pa) * pr, 0.005 + (isMossyPocket ? 0.004 : 0.0), wz + Math.sin(pa) * pr,
+          0.08, 0.99, 0.08,
+          isMossyPocket ? 0.036 : mix(0.14, 0.26, hue),
+          isMossyPocket ? 0.185 : mix(0.08, 0.14, hue),
+          isMossyPocket ? 0.022 : mix(0.03, 0.056, hue),
+          0, 3, rRange(0.011, 0.017), 0.0, pSeed, 0.80);
       }
     }
   };
 
   // Wet stream cobble nestled near Alder trunk base
   const emitWetCobble = (cx: number, cy: number, cz: number, rx: number, ry: number, rz: number, yaw: number, budget: number, pSeed: number) => {
-    const nPts = Math.max(180, Math.round(budget * dens));
+    const nPts = Math.max(220, Math.round(budget * dens));
     const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
     const golden = 2.39996323;
     for (let i = 0; i < nPts; i++) {
@@ -323,8 +293,67 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
     }
   };
 
+  // Natural tapering upper bough (replaces flat sawed-off tree stump cut with living branching crown limbs!)
+  const emitTaperingUpperBough = (
+    bx: number, by: number, bz: number,
+    az: number, elevRad: number, length: number,
+    rad0: number, rad1: number,
+    barkBase: [number, number, number], barkDry: [number, number, number],
+    shadedAz: number, limeWarmth: number, oliveShift: number,
+    curtainMode: boolean, budget: number, pSeed: number
+  ) => {
+    const golden = 2.39996323;
+    const dirX = Math.cos(az) * Math.cos(elevRad);
+    const dirY = Math.sin(elevRad);
+    const dirZ = Math.sin(az) * Math.cos(elevRad);
+    const [tx, ty, tz] = normalize3(dirX, dirY, dirZ);
+    const [latX, latY, latZ] = normalize3(-tz, 0, tx);
+    let [upX, upY, upZ] = normalize3(latY * tz - latZ * ty, latZ * tx - latX * tz, latX * ty - latY * tx);
+    if (upY < 0) { upX = -upX; upY = -upY; upZ = -upZ; }
+    const shadeDirX = Math.cos(shadedAz), shadeDirZ = Math.sin(shadedAz);
+
+    const nPts = Math.max(480, Math.round(budget * dens));
+    for (let i = 0; i < nPts; i++) {
+      const u = (i + rng()) / nPts;
+      const ang = i * golden * 1.9 + (rng() - 0.5) * 0.35;
+      // Smooth curved taper all the way to a narrow organic point/twig-stub (ZERO flat sawed-off end!)
+      const bow = Math.sin(u * Math.PI) * 0.08;
+      const r = mix(rad0, rad1, Math.pow(u, 0.82)) * (1.0 - smoothstepJS(0.84, 1.0, u) * 0.72);
+      const cx0 = bx + tx * (u * length) + upX * bow;
+      const cy0 = by + ty * (u * length) + upY * bow;
+      const cz0 = bz + tz * (u * length) + upZ * bow;
+
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const nF = fbm3((cx0 + ca * r) * 3.6, cy0 * 2.2, (cz0 + sa * r) * 3.6);
+      const groove = Math.sin(ang * 11.0 + nF * 3.2);
+      const ridge = Math.pow(0.5 + 0.5 * groove, 0.65);
+      const rr = r + (ridge - 0.45) * (rad0 * 0.14);
+
+      const ox = (latX * ca + upX * sa) * rr;
+      const oy = (latY * ca + upY * sa) * rr;
+      const oz = (latZ * ca + upZ * sa) * rr;
+      const [nx, ny, nz] = normalize3(ox, oy, oz);
+
+      const ao = mix(0.24, 1.06, ridge);
+      const shadeDot = nx * shadeDirX + nz * shadeDirZ;
+      const dryMix = clamp(1.0 - smoothstepJS(-0.1, 0.6, shadeDot), 0, 1);
+      pushPt(cx0 + ox, cy0 + oy, cz0 + oz, nx, ny, nz,
+        mix(barkBase[0], barkDry[0], dryMix) * ao,
+        mix(barkBase[1], barkDry[1], dryMix) * ao,
+        mix(barkBase[2], barkDry[2], dryMix) * ao,
+        0, 1, mix(0.017, 0.011, u), 0.0, pSeed, 0.22);
+
+      // Moss trails naturally up the shaded/upper bough spine and fades cleanly toward the upper bark!
+      const mossHere = (shadeDot * 0.55 + ny * 0.45 + (nF - 0.45) * 0.75) * (1.0 - u * 0.55);
+      if (mossHere > 0.46 && (i % 3 === 0)) {
+        emitBarkMossTuft(cx0 + ox, cy0 + oy, cz0 + oz, nx, ny, nz,
+          mix(0.026, 0.012, u), nF, limeWarmth, oliveShift, pSeed, curtainMode && u < 0.40, false);
+      }
+    }
+  };
+
   // ===========================================================================
-  // CORE GENERATOR: SCULPTED 3D FURROWED MATURE TRUNK COLUMN + ROOT FLARES + VERTICAL BARK MOSS!
+  // CORE GENERATOR: SCULPTED 3D FURROWED LIVING TRUNK + ASYMMETRIC ROOTS + UPPER BOUGHS + JAGGED MOSS STREAKS!
   // ===========================================================================
   interface TrunkSpec {
     cx: number;
@@ -339,16 +368,16 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
     twistRate: number;
     barkBaseCol: [number, number, number];
     barkDryCol: [number, number, number];
-    shadedAz: number;        // Azimuth (radians) of the damp/shaded mossy side
-    mossArcWidth: number;    // Angular breadth of the damp mossy flank
-    basalSleeveH: number;    // Height (0..1) of dense mossy basal flare
+    shadedAz: number;
+    mossArcWidth: number;
+    basalSleeveH: number;
     limeWarmth: number;
     oliveShift: number;
-    curtainMode: boolean;    // Shaggy hanging curtains (9497.jpg)
-    withSetae: boolean;      // Horizontal coppery setae bristles (9492.jpg)
-    withBurlsAndKnots: boolean; // Willow knots & pale wood scars (9498.jpg)
-    withLichenFlecks: boolean;  // Pale sage crustose lichen flecks (9496.jpg)
-    withYFork: boolean;      // Alder Y-shaped rain-runoff fork (9494.jpg)
+    curtainMode: boolean;
+    withSetae: boolean;
+    withBurlsAndKnots: boolean;
+    withLichenFlecks: boolean;
+    withYFork: boolean;
   }
 
   const emitMossStreakedTrunk = (sp: TrunkSpec) => {
@@ -358,259 +387,222 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
     const rootPhase = rng() * Math.PI * 2;
     const shadeDirX = Math.cos(sp.shadedAz), shadeDirZ = Math.sin(sp.shadedAz);
 
-    // Optional knots / burls positions for Willow / Alder
-    const burls: Array<{ yFrac: number; ang: number; rad: number; exposedWood: boolean }> = [];
+    // Vertically elongated natural bark scars & gnarled burls for Willow (ZERO round polka-dot eyes! 9498.jpg!)
+    const burls: Array<{ yFrac: number; ang: number; radY: number; radA: number; scarWood: boolean }> = [];
     if (sp.withBurlsAndKnots) {
       burls.push(
-        { yFrac: 0.34, ang: sp.shadedAz + 0.55, rad: 0.14, exposedWood: true },
-        { yFrac: 0.58, ang: sp.shadedAz - 0.65, rad: 0.16, exposedWood: false },
-        { yFrac: 0.72, ang: sp.shadedAz + 0.28, rad: 0.12, exposedWood: true },
-        { yFrac: 0.44, ang: sp.shadedAz + 2.35, rad: 0.15, exposedWood: false }
+        { yFrac: 0.36, ang: sp.shadedAz + 0.45, radY: 0.24, radA: 0.075, scarWood: true },
+        { yFrac: 0.62, ang: sp.shadedAz - 0.58, radY: 0.22, radA: 0.095, scarWood: false },
+        { yFrac: 0.48, ang: sp.shadedAz + 2.25, radY: 0.20, radA: 0.090, scarWood: false }
       );
     }
 
-    // Evaluate sculpted 3D bark cylinder + 5-lobe root buttress flare + deep vertical bark plates/fissures!
     const evalTrunkSurface = (yFrac: number, ang: number) => {
       const y = yFrac * sp.height;
-      // Subtle organic trunk bow & lean
-      const bend = Math.sin(yFrac * Math.PI * 0.9) * 0.06;
+      const bend = Math.sin(yFrac * Math.PI * 0.9) * 0.065;
       const sx0 = sp.cx + sp.leanX * yFrac + Math.cos(sp.shadedAz + 1.2) * bend;
       const sz0 = sp.cz + sp.leanZ * yFrac + Math.sin(sp.shadedAz + 1.2) * bend;
 
-      // 5-lobe flared woodland root buttresses flaring boldly at base (yFrac < 0.28)!
-      const flareEnv = Math.pow(Math.max(0.0, 1.0 - yFrac / 0.30), 2.1);
-      const buttress = 1.0 + flareEnv * (0.48 + 0.36 * Math.sin(ang * 5.0 + rootPhase));
-      const baseR = mix(sp.radBase, sp.radTop, Math.pow(yFrac, 0.75)) * buttress;
+      const flareEnv = Math.pow(Math.max(0.0, 1.0 - yFrac / 0.32), 2.0);
+      // Asymmetrical 5-lobe root buttress flare
+      const buttress = 1.0 + flareEnv * (0.46 + 0.32 * Math.sin(ang * 5.0 + rootPhase) + 0.16 * Math.cos(ang * 3.0 - rootPhase));
+      const baseR = mix(sp.radBase, sp.radTop, Math.pow(yFrac, 0.72)) * buttress;
 
-      // Deep 3D vertical bark furrows & blocky cross-cracked plates (exact 9491, 9493, 9495.jpg!)
       const twistedAng = ang + y * sp.twistRate;
-      const fNoise = fbm3(Math.cos(twistedAng) * 2.4 + sp.cx, y * 1.1, Math.sin(twistedAng) * 2.4 + sp.cz);
-      const fineN  = fbm3(Math.cos(twistedAng) * 6.5 + 3.1, y * 3.8, Math.sin(twistedAng) * 6.5 - 2.3);
-      // Primary deep vertical bark grooves + secondary ridges
-      const grooveWave = Math.sin(twistedAng * sp.furrowFreq + fNoise * 3.4);
-      // Sharpen the valley troughs so vertical bark fissures read as genuine deep dark 3D canyons!
-      const ridgeProfile = Math.pow(0.5 + 0.5 * grooveWave, 0.62); // 0 = deep dark canyon, 1 = raised blocky bark ridge!
-      // Horizontal bark plate cracks (like mature Oak in 9493, 9495.jpg!)
-      const crossCrack = smoothstepJS(0.12, 0.28, Math.abs(Math.sin(y * 9.5 + fNoise * 4.5)));
+      const fNoise = fbm3(Math.cos(twistedAng) * 2.4 + sp.cx, y * 1.05, Math.sin(twistedAng) * 2.4 + sp.cz);
+      const fineN  = fbm3(Math.cos(twistedAng) * 6.8 + 3.1, y * 3.8, Math.sin(twistedAng) * 6.8 - 2.3);
+      const grooveWave = Math.sin(twistedAng * sp.furrowFreq + fNoise * 3.6);
+      const ridgeProfile = Math.pow(0.5 + 0.5 * grooveWave, 0.60);
+      const crossCrack = smoothstepJS(0.10, 0.26, Math.abs(Math.sin(y * 9.8 + fNoise * 4.5)));
 
       let burlBulge = 0.0;
       let isKnotWood = false;
       for (let b = 0; b < burls.length; b++) {
         const bl = burls[b];
-        const dy = (yFrac - bl.yFrac) * sp.height;
-        const dAng = Math.atan2(Math.sin(ang - bl.ang), Math.cos(ang - bl.ang)) * baseR;
-        const dist = Math.hypot(dy, dAng);
-        if (dist < bl.rad) {
-          const bFactor = Math.cos((dist / bl.rad) * Math.PI * 0.5);
-          burlBulge += bFactor * bFactor * 0.075;
-          if (bl.exposedWood && dist < bl.rad * 0.52) isKnotWood = true;
+        const dy = ((yFrac - bl.yFrac) * sp.height) / bl.radY;
+        const dAng = (Math.atan2(Math.sin(ang - bl.ang), Math.cos(ang - bl.ang)) * baseR) / bl.radA;
+        const ellipDist = Math.hypot(dy, dAng);
+        if (ellipDist < 1.0) {
+          const bFactor = Math.cos(ellipDist * Math.PI * 0.5);
+          burlBulge += bFactor * bFactor * 0.055;
+          // Elongated vertical weathered bark split (with bark-grain striations, never a flat circle!)
+          if (bl.scarWood && ellipDist < 0.62 && ridgeProfile > 0.38) isKnotWood = true;
         }
       }
 
       const furrowDisp = (ridgeProfile * crossCrack - 0.45) * sp.furrowDepth;
-      const r = baseR + furrowDisp + burlBulge + (fineN - 0.5) * 0.014;
+      const r = baseR + furrowDisp + burlBulge + (fineN - 0.5) * 0.012;
       const ca = Math.cos(ang), sa = Math.sin(ang);
       const wx = sx0 + ca * r;
       const wz = sz0 + sa * r;
 
-      // Perturb normal slightly into furrow walls so light grazes every vertical bark ridge dramatically!
-      const grooveSlope = Math.cos(twistedAng * sp.furrowFreq + fNoise * 3.4) * 0.36;
+      const grooveSlope = Math.cos(twistedAng * sp.furrowFreq + fNoise * 3.6) * 0.38;
       const [nx, ny, nz] = normalize3(
         ca - sa * grooveSlope,
         flareEnv * 0.45 + (fineN - 0.5) * 0.14,
         sa + ca * grooveSlope
       );
 
-      // Shaded-side alignment (1.0 on damp north flank, 0.0 on dry sunlit flank — exact 9493.jpg!)
-      const shadeDot = ca * shadeDirX + sa * shadeDirZ;
-      const shadeMask = smoothstepJS(Math.cos(sp.mossArcWidth), Math.cos(sp.mossArcWidth * 0.30), shadeDot);
+      // JAGGED multi-octave shaded-side transition (breaks any straight vertical line between dry bark & moss! 9493, 9495.jpg!)
+      const edgeJagged = (fbm3(ca * 2.8 + sp.cx, y * 0.62, sa * 2.8 + sp.cz) - 0.5) * 0.92
+                       + (ridgeProfile - 0.5) * 0.42;
+      const shadeDot = ca * shadeDirX + sa * shadeDirZ + edgeJagged * 0.55;
+      const shadeMask = smoothstepJS(Math.cos(sp.mossArcWidth), Math.cos(sp.mossArcWidth * 0.25), shadeDot);
 
       return { wx, wy: y, wz, nx, ny, nz, ridgeProfile, crossCrack, fNoise, fineN, shadeMask, isKnotWood, flareEnv, burlBulge };
     };
 
-    // 1. Completely Solid 3D Deeply Furrowed Bark Shell (16,000 pts solo!)
-    const nBark = Math.max(4200, Math.round(16500 * dens));
+    // 1. High-Craft 3D Deeply Furrowed Bark Shell (20,500 pts solo, finer plates eliminate blocky squares!)
+    const nBark = Math.max(5200, Math.round(20500 * dens));
     for (let i = 0; i < nBark; i++) {
       const yFrac = (i + rng()) / nBark;
       const ang = i * golden * 2.1 + (rng() - 0.5) * 0.35;
       const s = evalTrunkSurface(yFrac, ang);
 
-      // Deep dark AO inside bark fissures (0.22 canyon floor -> 1.08 raised outer bark plate! 9491, 9493, 9495.jpg!)
-      const fissureAO = mix(0.20, 1.08, s.ridgeProfile * (0.45 + 0.55 * s.crossCrack));
+      const fissureAO = mix(0.18, 1.08, s.ridgeProfile * (0.42 + 0.58 * s.crossCrack));
       const baseAO = mix(0.68, 1.04, smoothstepJS(0.0, 0.25, yFrac));
-      const dampDark = mix(1.0, 0.68, s.shadeMask * 0.72); // Shaded damp bark is noticeably darker & richer than dry grey bark!
+      const dampDark = mix(1.0, 0.66, s.shadeMask * 0.72);
 
       if (s.isKnotWood) {
-        // Warm pale tan/ochre exposed knot scar on gnarled willow trunk (exact 9498.jpg!)
-        const kSh = mix(0.75, 1.15, s.fineN);
+        const kSh = mix(0.65, 1.05, s.fineN) * mix(0.6, 1.0, s.ridgeProfile);
         pushPt(s.wx, s.wy, s.wz, s.nx, s.ny, s.nz,
-          0.42 * kSh, 0.30 * kSh, 0.17 * kSh,
-          0, 2, rRange(0.017, 0.024), 0.0, pSeed, 0.56);
-      } else if (sp.withLichenFlecks && s.ridgeProfile > 0.72 && s.shadeMask > 0.25 && s.shadeMask < 0.75 && s.fineN > 0.68) {
-        // Subtle pale powdery sage-green crustose lichen flecks on outer bark plates (exact 9492, 9496.jpg!)
+          0.36 * kSh, 0.25 * kSh, 0.14 * kSh,
+          0, 1, rRange(0.015, 0.021), 0.0, pSeed, 0.56);
+      } else if (sp.withLichenFlecks && s.ridgeProfile > 0.74 && s.shadeMask > 0.18 && s.shadeMask < 0.72 && s.fineN > 0.68) {
         const lSh = mix(0.76, 1.12, s.fineN);
         pushPt(s.wx + s.nx * 0.004, s.wy, s.wz + s.nz * 0.004, s.nx, s.ny, s.nz,
           0.34 * lSh, 0.44 * lSh, 0.33 * lSh,
-          0, 3, rRange(0.013, 0.020), 0.0, pSeed, 0.76);
+          0, 3, rRange(0.012, 0.018), 0.0, pSeed, 0.76);
       } else {
-        const dryMix = (1.0 - s.shadeMask * 0.85) * smoothstepJS(0.35, 0.90, s.ridgeProfile);
+        const dryMix = (1.0 - s.shadeMask * 0.85) * smoothstepJS(0.32, 0.90, s.ridgeProfile);
         const r = mix(sp.barkBaseCol[0], sp.barkDryCol[0], dryMix) * fissureAO * baseAO * dampDark * (0.90 + s.fineN * 0.20);
         const g = mix(sp.barkBaseCol[1], sp.barkDryCol[1], dryMix) * fissureAO * baseAO * dampDark * (0.90 + s.fineN * 0.20);
         const b = mix(sp.barkBaseCol[2], sp.barkDryCol[2], dryMix) * fissureAO * baseAO * dampDark * (0.90 + s.fineN * 0.20);
         pushPt(s.wx, s.wy, s.wz, s.nx, s.ny, s.nz,
-          r, g, b, 0, s.ridgeProfile > 0.5 ? 1 : 2, rRange(0.019, 0.027), 0.0, pSeed, 0.22);
+          r, g, b, 0, s.ridgeProfile > 0.5 ? 1 : 2, rRange(0.015, 0.022), 0.0, pSeed, 0.22);
       }
     }
 
-    // Natural weathered dark bark top cap (organically domed/broken — zero hollow open cylinder rim!)
-    const topPts = Math.max(120, Math.round(420 * dens));
-    const topBend = Math.sin(0.9 * Math.PI) * 0.06;
+    // 2. Natural Branching Upper Boughs Replacing Flat Sawed-Off Stump Tops (ZERO concentric bullseye rings!)
+    const topBend = Math.sin(0.9 * Math.PI) * 0.065;
     const topCx = sp.cx + sp.leanX + Math.cos(sp.shadedAz + 1.2) * topBend;
     const topCz = sp.cz + sp.leanZ + Math.sin(sp.shadedAz + 1.2) * topBend;
-    for (let i = 0; i < topPts; i++) {
-      const rr = Math.sqrt((i + rng()) / topPts) * sp.radTop * 0.98;
-      const a = i * golden;
-      const wx = topCx + Math.cos(a) * rr;
-      const wz = topCz + Math.sin(a) * rr;
-      const nH = fbm3(wx * 4.0, sp.height, wz * 4.0);
-      const wy = sp.height + (1.0 - rr / Math.max(0.05, sp.radTop)) * 0.05 + (nH - 0.5) * 0.03;
-      const ring = 0.5 + 0.5 * Math.sin(rr * 45.0);
-      const sh = mix(0.09, 0.22, ring * 0.6 + nH * 0.4);
-      pushPt(wx, wy, wz, 0.0, 0.98, 0.0, sh * 1.12, sh * 0.86, sh * 0.56, 0, 2, 0.020, 0.0, pSeed, 0.25);
+
+    if (sp.withYFork) {
+      // Bold Alder Y-shaped rain-runoff upper boughs tapering naturally skyward!
+      const forkY = sp.height * 0.86;
+      emitTaperingUpperBough(topCx, forkY, topCz, sp.shadedAz + 1.48, 0.96, 1.05, sp.radTop * 0.84, 0.05,
+        sp.barkBaseCol, sp.barkDryCol, sp.shadedAz, sp.limeWarmth + 0.12, sp.oliveShift, false, 3200, pSeed);
+      emitTaperingUpperBough(topCx, forkY, topCz, sp.shadedAz - 1.52, 0.92, 0.98, sp.radTop * 0.80, 0.05,
+        sp.barkBaseCol, sp.barkDryCol, sp.shadedAz, sp.limeWarmth + 0.12, sp.oliveShift, false, 3000, pSeed);
+      emitTaperingUpperBough(topCx, forkY + 0.08, topCz, sp.shadedAz + 3.0, 1.05, 0.72, sp.radTop * 0.52, 0.04,
+        sp.barkBaseCol, sp.barkDryCol, sp.shadedAz, sp.limeWarmth, sp.oliveShift, false, 1600, pSeed);
+    } else {
+      // Mature Oak / Willow / Ravine living upper crown boughs (one sturdy main continuation + 2 diverging side limbs!)
+      const boughY = sp.height * 0.90;
+      emitTaperingUpperBough(topCx, boughY, topCz, sp.shadedAz + 0.35, 1.28, 0.88, sp.radTop * 0.88, 0.06,
+        sp.barkBaseCol, sp.barkDryCol, sp.shadedAz, sp.limeWarmth, sp.oliveShift, sp.curtainMode, 2800, pSeed);
+      emitTaperingUpperBough(topCx, boughY - 0.06, topCz, sp.shadedAz - 1.65, 0.84, 0.82, sp.radTop * 0.62, 0.045,
+        sp.barkBaseCol, sp.barkDryCol, sp.shadedAz, sp.limeWarmth, sp.oliveShift, false, 2000, pSeed);
+      emitTaperingUpperBough(topCx, boughY - 0.12, topCz, sp.shadedAz + 2.15, 0.78, 0.72, sp.radTop * 0.54, 0.04,
+        sp.barkBaseCol, sp.barkDryCol, sp.shadedAz, sp.limeWarmth, sp.oliveShift, false, 1600, pSeed);
     }
 
-    // 2. Sculpted 5 Snaking Grounded Buttress Surface Roots anchoring the trunk into woodland floor!
-    for (let rIdx = 0; rIdx < 5; rIdx++) {
-      const ra = rootPhase + (rIdx / 5) * Math.PI * 2 + rRange(-0.18, 0.18);
-      const rLen = rRange(0.42, 0.74);
-      const rRad0 = sp.radBase * rRange(0.24, 0.34);
-      const isMossyRoot = (Math.cos(ra - sp.shadedAz) > -0.25);
-      const segs = Math.max(12, Math.round(24 * sqrtDens));
-      const ringPts = Math.max(5, Math.round(8 * sqrtDens));
+    // 3. Asymmetrical Gnarled Moss-Draped Buttress Surface Roots anchoring cleanly into woodland floor
+    const nRoots = 6;
+    for (let rIdx = 0; rIdx < nRoots; rIdx++) {
+      const ra = rootPhase + (rIdx / nRoots) * Math.PI * 2 + rRange(-0.28, 0.28);
+      const rLen = rRange(0.38, 0.82);
+      const rRad0 = sp.radBase * rRange(0.28, 0.40);
+      const curveSign = (rIdx % 2 === 0 ? 1 : -1) * rRange(0.14, 0.32);
+      const isMossyRoot = (Math.cos(ra - sp.shadedAz) > -0.35);
+      const segs = Math.max(14, Math.round(28 * sqrtDens));
+      const ringPts = Math.max(6, Math.round(9 * sqrtDens));
       for (let k = 0; k < segs; k++) {
         const t = k / Math.max(1, segs - 1);
-        const dist = sp.radBase * 0.72 + t * rLen;
-        const rcx = sp.cx + Math.cos(ra) * dist;
-        const rcz = sp.cz + Math.sin(ra) * dist;
-        const rcy = Math.max(-0.008, 0.11 * (1.0 - t) + Math.sin(t * Math.PI * 1.8) * 0.025);
-        const rad = rRad0 * Math.pow(1.0 - t * 0.76, 0.82);
+        const curA = ra + Math.sin(t * Math.PI * 1.2) * curveSign;
+        const dist = sp.radBase * 0.68 + t * rLen;
+        const rcx = sp.cx + Math.cos(curA) * dist;
+        const rcz = sp.cz + Math.sin(curA) * dist;
+        const rcy = Math.max(-0.008, 0.13 * (1.0 - t) + Math.sin(t * Math.PI * 1.8) * 0.028);
+        const rad = rRad0 * Math.pow(1.0 - t * 0.78, 0.80);
         for (let m = 0; m < ringPts; m++) {
-          const ma = (m / Math.max(1, ringPts - 1)) * Math.PI * 1.3 - Math.PI * 0.15;
-          const ox = -Math.sin(ra) * Math.cos(ma) * rad;
+          const ma = (m / Math.max(1, ringPts - 1)) * Math.PI * 1.35 - Math.PI * 0.175;
+          const ox = -Math.sin(curA) * Math.cos(ma) * rad;
           const oy = Math.sin(ma) * rad * 0.85;
-          const oz = Math.cos(ra) * Math.cos(ma) * rad;
+          const oz = Math.cos(curA) * Math.cos(ma) * rad;
           const py = rcy + oy;
           if (py < -0.01) continue;
           const [nx, ny, nz] = normalize3(ox, Math.max(0.18, oy + 0.02), oz);
           const nTex = fbm3((rcx + ox) * 4.5, py * 4.5, (rcz + oz) * 4.5);
-          if (isMossyRoot && ny > 0.45 && nTex > 0.36) {
-            emitBarkMossTuft(rcx + ox, py, rcz + oz, nx, ny, nz, 0.028, nTex, sp.limeWarmth, sp.oliveShift, pSeed, false, false);
+          if (isMossyRoot && ny > 0.42 && nTex > 0.34) {
+            emitBarkMossTuft(rcx + ox, py, rcz + oz, nx, ny, nz, 0.026, nTex, sp.limeWarmth, sp.oliveShift, pSeed, false, false);
           } else {
             const bk = mix(0.08, 0.22, nTex);
-            pushPt(rcx + ox, py, rcz + oz, nx, ny, nz, bk * 1.12, bk * 0.88, bk * 0.62, 0, 2, 0.019, 0.0, pSeed, 0.22);
+            pushPt(rcx + ox, py, rcz + oz, nx, ny, nz, bk * 1.12, bk * 0.88, bk * 0.62, 0, 2, 0.017, 0.0, pSeed, 0.22);
           }
         }
       }
     }
 
-    // 3. Optional Bold Alder Y-Shaped Rain-Runoff Upper Fork (exact 9494.jpg!)
-    if (sp.withYFork) {
-      const forkStartY = sp.height * 0.56;
-      const forkH = sp.height * 0.52;
-      const forkPts = Math.max(1400, Math.round(5200 * dens));
-      for (const side of [-1, 1]) {
-        const sAng = sp.shadedAz + Math.PI * 0.5 * side;
-        const dirX = Math.cos(sAng) * 0.38;
-        const dirZ = Math.sin(sAng) * 0.38;
-        for (let i = 0; i < forkPts; i++) {
-          const u = (i + rng()) / forkPts;
-          const ang = i * golden * 1.9 + (rng() - 0.5) * 0.3;
-          const fy = forkStartY + u * forkH;
-          const rad = mix(sp.radTop * 0.78, sp.radTop * 0.48, u);
-          const fcx = sp.cx + sp.leanX * (0.56 + u * 0.44) + dirX * (u * 0.95);
-          const fcz = sp.cz + sp.leanZ * (0.56 + u * 0.44) + dirZ * (u * 0.95);
-          const ca = Math.cos(ang), sa = Math.sin(ang);
-          const nF = fbm3((fcx + ca * rad) * 3.8, fy * 2.4, (fcz + sa * rad) * 3.8);
-          const furrow = Math.sin(ang * 12.0 + nF * 3.0);
-          const rr = rad + furrow * 0.016;
-          const wx = fcx + ca * rr, wz = fcz + sa * rr;
-          const [nx, ny, nz] = normalize3(ca, 0.10, sa);
-          const shadeDot = ca * shadeDirX + sa * shadeDirZ;
-          const nearForkCrease = (u < 0.45 && shadeDot > 0.25);
-
-          const bk = mix(0.08, 0.21, nF) * mix(0.45, 1.05, 0.5 + 0.5 * furrow);
-          pushPt(wx, fy, wz, nx, ny, nz, bk * 0.96, bk * 0.92, bk * 0.84, 0, 1, 0.019, 0.0, pSeed, 0.24);
-
-          if ((nearForkCrease && nF > 0.34) || (shadeDot > 0.42 && nF > 0.46)) {
-            if (i % 3 === 0) {
-              emitBarkMossTuft(wx, fy, wz, nx, ny, nz, 0.026, nF, sp.limeWarmth + 0.14, sp.oliveShift, pSeed, false, false);
-            }
-          }
-        }
-      }
-    }
-
-    // 4. Fine Vertical Green Tree-Bark Moss Streaks, Basal Flare Sleeve & Shaggy Curtains!
-    //    (Exact vertical streaking anatomy of 9491, 9492, 9493, 9494, 9495, 9497, 9498, 9499, 9500.jpg!)
-    const nMossSamples = Math.max(3600, Math.round((sp.curtainMode ? 7800 : 12800) * dens));
+    // 4. Organic Furrow-Following Vertical Green Bark-Moss Streaks, Basal Flare Sleeve & Closely Draped Curtains!
+    const nMossSamples = Math.max(3800, Math.round((sp.curtainMode ? 8800 : 14200) * dens));
     for (let i = 0; i < nMossSamples; i++) {
-      // Bias slightly toward lower half for natural basal-flare-to-upper-streak taper (9495.jpg!)
-      const yFrac = Math.pow((i + rng()) / nMossSamples, 0.88);
-      const ang = sp.shadedAz + rRange(-sp.mossArcWidth * 1.15, sp.mossArcWidth * 1.15);
+      // Natural basal-to-upper-trunk vertical taper (thick plush moss collar at roots -> jagged vertical tongues above! 9495.jpg!)
+      const yFrac = Math.pow((i + rng()) / nMossSamples, 0.90);
+      const ang = sp.shadedAz + rRange(-sp.mossArcWidth * 1.25, sp.mossArcWidth * 1.25);
       const s = evalTrunkSurface(yFrac, ang);
       if (s.isKnotWood) continue;
 
-      // Vertical streaking noise: stretched strongly vertically (y * 0.65) & tightly circumferentially (ang * 6.5) ->
-      // creates unmistakable LONG VERTICAL GREEN STREAKS climbing the bark ridges & furrows! (9491, 9493, 9495.jpg!)
-      const streakNoise = fbm3(Math.cos(ang) * 4.2 + sp.cx, s.wy * 0.72, Math.sin(ang) * 4.2 + sp.cz);
-      const billow = fbm3(s.wx * 4.5 + 2.7, s.wy * 3.2, s.wz * 4.5 - 1.9);
+      // Strong vertically stretched streak noise + bark ridge alignment -> unmistakable vertical green moss ribbons with dark bark canyons between! (9491, 9493, 9495, 9497.jpg!)
+      const streakNoise = fbm3(Math.cos(ang) * 5.2 + sp.cx, s.wy * 0.58, Math.sin(ang) * 5.2 + sp.cz);
+      const patchBreak  = fbm3(Math.cos(ang) * 2.4 - 4.1, s.wy * 1.45, Math.sin(ang) * 2.4 + 3.7);
+      const billow      = fbm3(s.wx * 4.5 + 2.7, s.wy * 3.2, s.wz * 4.5 - 1.9);
 
-      // Basal moisture sleeve is thickest at bottom (yFrac < basalSleeveH), tapering into vertical tongues higher up!
-      const basalBoost = smoothstepJS(sp.basalSleeveH + 0.26, 0.0, yFrac) * 0.44;
-      // Moss prefers damp furrow lips & ridge shoulders on the shaded side, plus mossy burl tops!
-      const ridgePrefer = sp.curtainMode
-        ? smoothstepJS(0.18, 0.88, s.ridgeProfile)
-        : smoothstepJS(0.24, 0.92, s.ridgeProfile);
-      const mossScore = s.shadeMask * 0.72 + basalBoost + (streakNoise - 0.44) * 0.82 + ridgePrefer * 0.28 + s.burlBulge * 2.8;
+      const basalBoost  = smoothstepJS(sp.basalSleeveH + 0.28, 0.0, yFrac) * 0.50;
+      const upperTaper  = smoothstepJS(0.35, 1.0, yFrac) * 0.26;
+      // Keep deep dark bark fissure canyons (ridgeProfile < 0.28) peeking cleanly through the vertical streaks!
+      const ridgePrefer = smoothstepJS(0.24, 0.88, s.ridgeProfile);
+      const mossScore   = s.shadeMask * 0.66 + basalBoost - upperTaper
+                        + (streakNoise - 0.46) * 0.92 + (patchBreak - 0.48) * 0.46
+                        + ridgePrefer * 0.36 + s.burlBulge * 2.5;
 
-      // Threshold leaves genuine dark vertical bark crevices & exposed dry bark lanes between green moss streaks!
-      const threshold = sp.curtainMode ? 0.76 : 0.78;
+      const threshold = sp.curtainMode ? 0.74 : 0.82;
       if (mossScore < threshold) continue;
 
-      const thickness = mix(0.014, sp.curtainMode ? 0.048 : 0.038, smoothstepJS(threshold, threshold + 0.42, mossScore))
+      const thickness = mix(0.012, sp.curtainMode ? 0.036 : 0.032, smoothstepJS(threshold, threshold + 0.42, mossScore))
                       * (0.72 + 0.50 * billow);
-      const doSeta = sp.withSetae && (i % 18 === 0) && (mossScore > threshold + 0.16);
+      const doSeta = sp.withSetae && (i % 15 === 0) && (mossScore > threshold + 0.14);
       emitBarkMossTuft(s.wx, s.wy, s.wz, s.nx, s.ny, s.nz, thickness, billow, sp.limeWarmth, sp.oliveShift, pSeed, sp.curtainMode, doSeta);
 
-      if (i % 160 === 0) {
-        pushPt(s.wx + s.nx * (thickness + 0.014), s.wy, s.wz + s.nz * (thickness + 0.014),
-          s.nx, s.ny, s.nz, 0.72, 0.96, 0.70, 4, 0, rRange(0.0045, 0.0075), 0.06, pSeed, rng());
+      if (i % 170 === 0) {
+        pushPt(s.wx + s.nx * (thickness + 0.012), s.wy, s.wz + s.nz * (thickness + 0.012),
+          s.nx, s.ny, s.nz, 0.72, 0.96, 0.70, 4, 0, rRange(0.0045, 0.0072), 0.06, pSeed, rng());
       }
     }
 
-    emitTrunkBaseLitter(sp.cx, sp.cz, sp.radBase * 0.92, sp.radBase * 2.15, pSeed);
+    emitRootCollarMulch(sp.cx, sp.cz, sp.radBase * 0.88, sp.radBase * 1.85, pSeed);
   };
 
   // ===========================================================================
-  // 4 DISTINCT TREE-BARK MOSS MICRO-HABITAT FORMS!
+  // 4 DISTINCT TREE-BARK MOSS MICRO-HABITAT FORMS (v2 Living Branching Trunks!)
   // ===========================================================================
   const buildOakShadedSide = (cx: number, cz: number) => {
-    // Mature deeply fissured Oak trunk: dry grey-brown sunlit flank vs. rich vertical emerald moss streaks climbing from basal flare! (9491, 9493, 9495.jpg!)
     emitMossStreakedTrunk({
       cx, cz,
-      height: 2.35,
+      height: 2.15,
       radBase: 0.42,
-      radTop: 0.30,
+      radTop: 0.28,
       leanX: 0.06,
       leanZ: -0.04,
       furrowFreq: 17.0,
-      furrowDepth: 0.056,
+      furrowDepth: 0.058,
       twistRate: 0.12,
-      barkBaseCol: [0.14, 0.12, 0.10],
+      barkBaseCol: [0.13, 0.11, 0.09],
       barkDryCol:  [0.36, 0.31, 0.25],
-      shadedAz: 0.15,         // Facing front-left toward hero camera so 3/4 view reveals BOTH dry oak bark & lush mossy shaded side!
-      mossArcWidth: 1.55,
-      basalSleeveH: 0.32,
+      shadedAz: 0.18,
+      mossArcWidth: 1.52,
+      basalSleeveH: 0.34,
       limeWarmth: 0.62,
       oliveShift: 0.12,
       curtainMode: false,
@@ -622,83 +614,79 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
   };
 
   const buildWillowKnottedFurrows = (cx: number, cz: number) => {
-    // Twisting coarse mature Willow trunk with gnarled burls, exposed tan wood knots, thick bumpy bright-green moss ribbons, horizontal coppery setae & lichen flecks (9492, 9496, 9498.jpg!)
     emitMossStreakedTrunk({
       cx, cz,
-      height: 2.28,
+      height: 2.10,
       radBase: 0.40,
-      radTop: 0.29,
+      radTop: 0.27,
       leanX: -0.14,
       leanZ: 0.08,
       furrowFreq: 14.0,
-      furrowDepth: 0.062,
-      twistRate: 0.42,        // Classic helical braided willow bark twist!
-      barkBaseCol: [0.16, 0.13, 0.10],
+      furrowDepth: 0.064,
+      twistRate: 0.44,
+      barkBaseCol: [0.15, 0.12, 0.09],
       barkDryCol:  [0.34, 0.28, 0.21],
-      shadedAz: 0.22,
-      mossArcWidth: 1.68,
-      basalSleeveH: 0.36,
+      shadedAz: 0.24,
+      mossArcWidth: 1.64,
+      basalSleeveH: 0.38,
       limeWarmth: 0.74,
       oliveShift: 0.18,
       curtainMode: false,
-      withSetae: true,        // Iconic horizontal coppery-tan sporophyte bristles (9492.jpg!)
-      withBurlsAndKnots: true,// Knotted willow burls & warm tan wood scars (9498.jpg!)
+      withSetae: true,
+      withBurlsAndKnots: true,
       withLichenFlecks: true,
       withYFork: false,
     });
   };
 
   const buildAlderStreamTrunk = (cx: number, cz: number) => {
-    // Damp streamside Black Alder trunk with bold Y-shaped rain-runoff fork, bright chartreuse-lime fork streaks & wet stream cobbles at its base (9494, 9500.jpg!)
     const pSeed = rng();
     emitMossStreakedTrunk({
       cx, cz,
-      height: 2.15,
+      height: 1.88,
       radBase: 0.36,
-      radTop: 0.26,
+      radTop: 0.25,
       leanX: 0.08,
       leanZ: 0.05,
       furrowFreq: 19.0,
-      furrowDepth: 0.044,
+      furrowDepth: 0.046,
       twistRate: 0.08,
-      barkBaseCol: [0.11, 0.10, 0.10],
+      barkBaseCol: [0.10, 0.095, 0.095],
       barkDryCol:  [0.26, 0.24, 0.22],
-      shadedAz: 0.30,
-      mossArcWidth: 1.72,
+      shadedAz: 0.32,
+      mossArcWidth: 1.68,
       basalSleeveH: 0.44,
-      limeWarmth: 0.80,       // Bright chartreuse-lime rain-runoff streaks (9494.jpg!)
+      limeWarmth: 0.80,
       oliveShift: 0.22,
       curtainMode: false,
       withSetae: false,
       withBurlsAndKnots: false,
       withLichenFlecks: false,
-      withYFork: true,        // Bold Y-shaped fork runoff channel (9494.jpg!)
+      withYFork: true,
     });
-    // Wet stream-edge cobbles tucked against the damp Alder roots
-    emitWetCobble(cx + 0.56, -0.01, cz + 0.36, 0.28, 0.14, 0.22,  0.4, 900, pSeed);
-    emitWetCobble(cx - 0.54, -0.01, cz + 0.42, 0.24, 0.12, 0.20, -0.5, 750, pSeed);
+    emitWetCobble(cx + 0.56, -0.01, cz + 0.36, 0.28, 0.14, 0.22,  0.4, 950, pSeed);
+    emitWetCobble(cx - 0.54, -0.01, cz + 0.42, 0.24, 0.12, 0.20, -0.5, 800, pSeed);
   };
 
   const buildShaggyBarkCurtains = (cx: number, cz: number) => {
-    // Humid ravine trunk draped on its shaded flank in long vertical downward-combed hanging curtains of rich olive-emerald moss (exact 9497, 9499.jpg!)
     emitMossStreakedTrunk({
       cx, cz,
-      height: 2.38,
+      height: 2.18,
       radBase: 0.44,
-      radTop: 0.32,
+      radTop: 0.30,
       leanX: -0.05,
       leanZ: -0.04,
       furrowFreq: 15.0,
-      furrowDepth: 0.058,
+      furrowDepth: 0.060,
       twistRate: 0.06,
       barkBaseCol: [0.10, 0.09, 0.08],
       barkDryCol:  [0.28, 0.25, 0.22],
       shadedAz: 0.28,
-      mossArcWidth: 1.85,
-      basalSleeveH: 0.50,
+      mossArcWidth: 1.80,
+      basalSleeveH: 0.48,
       limeWarmth: 0.64,
-      oliveShift: 0.45,       // Rich deep olive-emerald & golden-green ravine curtain sheen (9497.jpg!)
-      curtainMode: true,      // Long downward-combed hanging waterfall moss curtains!
+      oliveShift: 0.46,
+      curtainMode: true,
       withSetae: false,
       withBurlsAndKnots: false,
       withLichenFlecks: false,
@@ -706,32 +694,32 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
     });
   };
 
-  let centerX = 0, centerY = 1.12, centerZ = 0, radius = 1.62;
+  let centerX = 0, centerY = 1.24, centerZ = 0, radius = 1.72;
   let macroTarget: [number, number, number] = [0.34, 1.05, 0.14];
 
   if (view === 'oak') {
     buildOakShadedSide(0, 0);
-    centerX = 0; centerY = 1.12; centerZ = 0; radius = 1.60;
+    centerX = 0; centerY = 1.24; centerZ = 0; radius = 1.72;
     macroTarget = [0.34, 1.02, 0.12];
   } else if (view === 'willow') {
     buildWillowKnottedFurrows(0, 0);
-    centerX = -0.05; centerY = 1.10; centerZ = 0.02; radius = 1.60;
-    macroTarget = [0.28, 1.06, 0.16];
+    centerX = -0.05; centerY = 1.22; centerZ = 0.02; radius = 1.72;
+    macroTarget = [0.28, 1.04, 0.16];
   } else if (view === 'alder') {
     buildAlderStreamTrunk(0, 0);
-    centerX = 0.02; centerY = 1.18; centerZ = 0.02; radius = 1.68;
-    macroTarget = [0.26, 1.24, 0.16];
+    centerX = 0.02; centerY = 1.26; centerZ = 0.02; radius = 1.76;
+    macroTarget = [0.26, 1.26, 0.16];
   } else if (view === 'curtains') {
     buildShaggyBarkCurtains(0, 0);
-    centerX = -0.02; centerY = 1.14; centerZ = -0.02; radius = 1.62;
-    macroTarget = [0.36, 1.10, 0.18];
+    centerX = -0.02; centerY = 1.26; centerZ = -0.02; radius = 1.74;
+    macroTarget = [0.36, 1.08, 0.18];
   } else {
-    buildOakShadedSide(       -1.65,  1.45);
-    buildWillowKnottedFurrows( 1.65,  1.45);
-    buildAlderStreamTrunk(    -1.65, -1.45);
-    buildShaggyBarkCurtains(   1.65, -1.45);
-    centerX = 0; centerY = 1.12; centerZ = 0; radius = 3.35;
-    macroTarget = [-1.32, 1.04, 1.56];
+    buildOakShadedSide(       -1.75,  1.52);
+    buildWillowKnottedFurrows( 1.75,  1.52);
+    buildAlderStreamTrunk(    -1.75, -1.52);
+    buildShaggyBarkCurtains(   1.75, -1.52);
+    centerX = 0; centerY = 1.24; centerZ = 0; radius = 3.55;
+    macroTarget = [-1.42, 1.04, 1.62];
   }
 
   return {
@@ -747,7 +735,7 @@ export function generateTreeBarkMoss(seed: number, view: TreeBarkMossView): Gene
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Woodland Canopy Sky, Damp Floor & Pure 3D ASCII Tree-Bark Moss!
+// Shaders — Pixel-ASCII Woodland Canopy Sky, Damp Floor & Pure 3D ASCII Tree-Bark Moss v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -950,7 +938,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Tree-Bark Moss Shader (Vertical Velvet Rim Sheen + Bark Furrow Contrast + Evergreen Phenology!) ---
+// --- 100% Pure 3D ASCII Tree-Bark Moss Shader v2 ---
 const PURE_BARK_MOSS_VS = `#version 300 es
 precision highp float;
 
@@ -994,13 +982,11 @@ void main() {
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  // --- 1. EVERGREEN EPIPHYTIC TREE-BARK MOSS PHENOLOGY ---
   float springPop = smoothstep(0.06, 0.22, uSeason) * (1.0 - smoothstep(0.42, 0.58, uSeason));
   float autPhase  = smoothstep(0.60 - pSeed * 0.06, 0.80 - pSeed * 0.04, uSeason);
   float win       = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
   if (kind > 2.5 && kind < 3.5) {
-    // kind=3: Horizontal coppery-gold Spring sporophyte bristles (exact 9492.jpg!)
     float emerge = smoothstep(0.06 + pSeed * 0.04, 0.16 + pSeed * 0.04, uSeason);
     float fade   = 1.0 - smoothstep(0.46 + pSeed * 0.06, 0.62 + pSeed * 0.05, uSeason);
     sizeScale = emerge * fade;
@@ -1021,21 +1007,18 @@ void main() {
     }
   }
 
-  // --- 2. SUBTLE HANGING CURTAIN & SETA BREEZE TREMBLE ---
   if (flex > 0.001) {
     float wave = sin(pos.y * 3.5 + pos.x * 2.4 - uTime * (2.0 + uWind * 3.4));
-    float sway = (0.003 + uWind * 0.028) * flex * wave;
+    float sway = (0.003 + uWind * 0.026) * flex * wave;
     pos.x += sway;
     pos.z += sway * 0.45;
   }
 
   albedo *= mix(1.0, (kind < 0.5 ? 0.68 : 0.88), uWet * 0.55);
   vec3 N = normalize(aNormal);
-  // Snow accumulates mainly on upward-facing bark flares, burls & thick moss shelves
   float snowCoat = uSnow * smoothstep(0.28, 0.74, N.y + (kind > 1.5 ? 0.12 : 0.0));
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.86);
 
-  // --- 3. GRAZING VELVET MOSS RIM LIGHT (exact 9499.jpg!) + DEEP FURROW RELIEF ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
@@ -1047,7 +1030,6 @@ void main() {
   float isDew   = (kind > 3.5) ? 1.0 : 0.0;
   float isWetBark = (kind < 0.5 && variant < 0.65) ? 1.0 : 0.0;
 
-  // Grazing-angle velvet rim glow along vertical mossy trunk edges (exact 9499.jpg!)
   float velvetRim = pow(1.0 - abs(dot(N, V)), 2.1) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.0);
   float sss = isShoot * (velvetRim * (0.30 + 0.46 * variant) + backLight * 0.24 * variant) * max(L.y + 0.25, 0.0);
@@ -1069,7 +1051,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.14);
-  float maxPx = (isShoot > 0.5) ? 12.0 : ((kind < 1.5) ? 19.5 : ((kind > 3.5) ? 8.5 : 10.5));
+  float maxPx = (isShoot > 0.5) ? 11.5 : ((kind < 1.5) ? 16.5 : ((kind > 3.5) ? 8.5 : 10.5));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1108,11 +1090,11 @@ void main() {
 
     if (vKind > 1.5 && vKind < 2.5) {
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.36) discard;
+      if (dot(c, c) > 0.35) discard;
       outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     } else if (vKind < 1.5) {
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.46) discard;
+      if (dot(c, c) > 0.45) discard;
       outColor = vec4(mix(vColor * 0.78, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind > 3.5) {
       vec2 c = gl_PointCoord - 0.5;
@@ -1331,9 +1313,9 @@ export class TreeBarkMossLab {
   private cloud: GeneratedTreeBarkMossCloud;
 
   private orbitYaw = 0.88;
-  private orbitPitch = 0.14;
-  private orbitDist = 3.0;
-  private orbitTarget: [number, number, number] = [0, 1.12, 0];
+  private orbitPitch = 0.16;
+  private orbitDist = 3.9;
+  private orbitTarget: [number, number, number] = [0, 1.24, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1465,7 +1447,6 @@ export class TreeBarkMossLab {
   public setView(view: TreeBarkMossView): void {
     this.regenerate(this.state.seed, view);
     if (view === 'willow') {
-      // Cue Spring Spores on Willow so the iconic horizontal coppery setae bristles shine immediately (9492.jpg!)
       this.state.seasonPhase = 0.22;
       this.state.autoCycle = false;
       this.onUpdate?.(this.state);
@@ -1508,29 +1489,25 @@ export class TreeBarkMossLab {
     const cx = this.cloud.centerX, cy = this.cloud.centerY, cz = this.cloud.centerZ;
     const r = this.cloud.radius;
     if (preset === 'hero') {
-      // 3/4 view clearly showcasing the lush vertical moss streaks climbing the shaded flank alongside bare bark!
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.88;
-      this.orbitPitch = 0.14;
-      this.orbitDist = r * 1.88;
+      this.orbitPitch = 0.16;
+      this.orbitDist = r * 2.28;
     } else if (preset === 'macro') {
-      // Close-up macro on the vertical bark ridges, deep dark fissures & mossy streaks (exact 9491, 9492, 9497.jpg!)
       this.orbitTarget = [...this.cloud.macroTarget];
       this.orbitYaw = 1.24;
       this.orbitPitch = 0.06;
-      this.orbitDist = 0.96;
+      this.orbitDist = 0.88;
     } else if (preset === 'shaded') {
-      // Direct head-on view of the lush moss-streaked damp north face
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 1.38;
-      this.orbitPitch = 0.08;
-      this.orbitDist = r * 1.56;
+      this.orbitPitch = 0.10;
+      this.orbitDist = r * 1.98;
     } else {
-      // Split view showing the sharp transition from dry sunlit grey-brown bark into mossy shaded side (exact 9493.jpg!)
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.25;
-      this.orbitPitch = 0.12;
-      this.orbitDist = r * 1.72;
+      this.orbitPitch = 0.14;
+      this.orbitDist = r * 2.12;
     }
     this.onUpdate?.(this.state);
   }

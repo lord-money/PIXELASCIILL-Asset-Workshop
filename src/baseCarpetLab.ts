@@ -1,30 +1,29 @@
-// PIXELASCIILL Asset Workshop — 3. Grasses, Sedges & Meadow Turf (4 Vertical Tiers) — Tier 1: Base Carpet
+// PIXELASCIILL Asset Workshop — 3. Grasses, Sedges & Meadow Turf (4 Vertical Tiers) — Tier 1: Base Carpet (v2 Ultra-Hyper-Realistic)
 // Perennial Ryegrass (Lolium perenne), White/Red Clover Mats (Trifolium repens / T. pratense),
 // Creeping Thyme (Thymus polytrichus) & Wild Strawberry Runners (Fragaria vesca)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Turf Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on humus/runners/blades/clovers/thyme/blossoms/strawberries:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells on dark moist meadow humus soil crumbs,
-//     creeping reddish strawberry stolons, fine woody thyme runners & glossy ruby-red wild strawberries;
-//     crisp slender/leafy ASCII cutouts (ZERO circular '@' bubbles!) on Perennial Ryegrass blades,
-//     trifoliate White/Red Clover rosettes with pale silvery-white V-chevron watermarks, billowing
-//     lime-emerald Creeping Thyme micro-leaves, pleated serrated Wild Strawberry fronds, spherical
-//     white & rosy-magenta clover pom-poms, misty lilac thyme tufts & 5-petal white strawberry flowers!
-//   - Authentic Tier 1 Height (0.05 – 0.15 m) & Traveling Meadow Wind-Wave Motion (9207-9216.jpg):
-//       * Perennial Ryegrass: Dense slender arching emerald blades (0.07–0.15 m) shooting up cleanly
-//         through lower clover mats, rippling in continuous traveling wind waves across the turf!
-//       * White & Red Clover Mats: Overlapping 120° trifoliate rosettes with signature pale V-chevron
-//         leaf markings, topped with spherical creamy-white & rosy-magenta clover pom-pom flower heads!
-//       * Creeping Thyme: Ultra-low (0.03–0.08 m) aromatic cushion of tiny opposite bright yellow-green
-//         oval micro-leaves & woody runners spilling over rich dark humus, bursting with lilac-pink blooms!
-//       * Wild Strawberry Runners: Creeping reddish stolons threading through grass and dark humus,
-//         bearing pleated serrated 3-leaflet fronds, 5-petal pure white blooms with golden centers, and
-//         glossy nodding conical ruby-red wild strawberries dotted with golden achenes!
-//   - 4 Distinct Ecological Turf Patches (+ Cleanly Spaced All 4 Turf Showcase):
-//       1. Mixed Carpet (Default): Authentic 0°–24° meadow base combining Ryegrass, Clover, Thyme & Strawberry.
-//       2. Rye & Clover: Lush emerald Perennial Ryegrass interwoven with White/Red Clover & pom-pom blooms.
-//       3. Creeping Thyme: Billowing lime-emerald thyme mat with tiny woody runners over dark humus & lilac blooms.
-//       4. Wild Strawberry: Creeping stolon runners with white 5-petal blossoms, ruby strawberries & short grass.
+//     ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells on flush granular dark meadow humus
+//     (ZERO floating brown sod-pancake lips & ZERO giant boxy 'M' soil tiles!), creeping reddish
+//     strawberry stolons, fine woody thyme runners & plump glossy ruby-red wild strawberries;
+//     unbroken 7-segment slender ASCII grass blades, readable 120° trifoliate White/Red Clover
+//     rosettes with pale silvery-white V-chevrons, billowing lime-emerald Creeping Thyme micro-leaf
+//     mounds, pleated serrated Wild Strawberry fronds, natural dotted clover pom-poms & 5-petal
+//     white wild strawberry flowers!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9207-9216.jpg):
+//       1. Zero Floating Sod Pancake & Zero Brown Edge Ears: humus sits strictly flush on the ground
+//          (0.001-0.005 m) with feathered organic perimeter tapering (no hard disc wall!), using fine
+//          granular humus crumbs (maxPx <= 10 px, subtle ':'/'~'/'#' glyphs — zero boxy 'M' wall!).
+//       2. Continuous Unbroken 7-Segment Perennial Ryegrass Blades: anchored right into the dark
+//          humus (y=0.002 m) with rich overlapping taper so zero floating 'I' letters appear at grazing angles!
+//       3. Natural Lush Emerald Dominance: calibrated clover flower density (~3.5-5% vs 16% snow-carpet)
+//          so rich sunlit emerald Ryegrass & readable 3-leaflet V-chevron Clovers lead visually, dotted
+//          naturally with crisp creamy-white & fluffy rosy-magenta pom-pom clover heads (9207-9215.jpg!).
+//       4. Organic fBm-Blended Creeping Thyme (no circular cutout crater in Mixed Carpet!) + multi-mounded
+//          billowing lime-emerald Creeping Thyme cushions with delicate woody edge runners (9214.jpg!).
+//       5. Unmistakable Plump Glossy Ruby-Red Wild Strawberries: arching on pink-red pedicels with
+//          golden achenes & green star calyxes alongside clean 5-petal white flowers (9209, 9216.jpg!).
 
 export type BaseCarpetView = 'all' | 'mixed' | 'clover' | 'thyme' | 'strawberry';
 export type BaseCarpetWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -52,13 +51,13 @@ export interface BaseCarpetLabState {
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = dark moist humus soil crumbs, creeping reddish strawberry stolons & woody thyme stems
-//                          1 = Perennial Ryegrass slender emerald blades (0.07-0.15 m) & fine seed spikes
-//                          2 = White/Red Clover trifoliate leaves (with pale V-chevrons) & Creeping Thyme micro-leaves
-//                          3 = Wild Strawberry pleated serrated trifoliate leaves (crimson-bronze in Autumn!)
+//                          0 = flush granular dark humus crumbs (variant < 0.55) / creeping strawberry stolons & thyme woody runners (variant >= 0.55)
+//                          1 = Perennial Ryegrass continuous 7-segment emerald blades (0.06-0.15 m) & fine seed spikes
+//                          2 = White/Red Clover 120° trifoliate leaves (with pale V-chevrons) & Creeping Thyme micro-leaves
+//                          3 = Wild Strawberry pleated serrated trifoliate leaves (crimson-russet in Autumn!)
 //                          4 = White Clover creamy-white pom-poms, Red Clover rosy-magenta heads & lilac Thyme blooms
 //                          5 = Wild Strawberry 5-petal pure white blooms + glowing golden center (Spring/Early Summer)
-//                          6 = Glossy ruby-red nodding Wild Strawberries with tiny golden achenes (Summer)
+//                          6 = Plump glossy ruby-red nodding Wild Strawberries with tiny golden achenes (Summer)
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const BASE_CARPET_STRIDE = 15;
@@ -134,8 +133,8 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
   const buf: number[] = [];
   let tuftCount = 0;
 
-  // High detail solo (~185k-235k pts), buttery mobile 60 FPS in All 4 Turf (~430k pts)
-  const dens = view === 'all' ? 0.38 : 1.0;
+  // Plush solo detail (~185k-235k pts), smooth mobile 60 FPS in All 4 Turf (~275k pts)
+  const dens = view === 'all' ? 0.34 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -147,37 +146,48 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
     buf.push(x, y, z, nx, ny, nz, r, g, b, kind, glyphId, size, flex, phenoSeed, variant);
   };
 
-  // Gentle organic meadow micro-undulation (0°–12° micro-hummocks so turf feels genuinely alive!)
+  // Shared organic patch mask: soft feathered natural boundary (ZERO hard circular wall or sticking-out brown ears!)
+  const patchEdgeFactor = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
+    const dx = wx - cx, dz = wz - cz;
+    const dist = Math.hypot(dx, dz);
+    const nEdge = (fbm3(wx * 1.45 + 3.1, 0.2, wz * 1.45 - 2.7) - 0.5) * 0.34;
+    const normD = dist / Math.max(0.25, rad * (1.0 + nEdge));
+    return clamp(1.0 - Math.max(0, (normD - 0.62) / 0.42), 0, 1);
+  };
+
+  // Very subtle ground-flush micro-relief (0..1.8cm max -> NEVER looks like a floating elevated cake/pancake!)
   const microY = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
-    const dist = Math.hypot(wx - cx, wz - cz) / Math.max(0.4, rad);
-    const edgeFade = clamp(1.0 - Math.pow(dist, 2.6), 0, 1);
-    const h = (fbm3(wx * 1.15 + 2.1, 0.3, wz * 1.15 - 1.7) - 0.35) * 0.055;
-    return Math.max(0.0, h * edgeFade);
+    const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+    const h = Math.max(0, fbm3(wx * 1.6 + 2.1, 0.3, wz * 1.6 - 1.7) - 0.32) * 0.022;
+    return h * ef;
   };
 
   // ===========================================================================
-  // 1. RICH DARK MEADOW HUMUS BED & FINE PEAT CRUMBS (peeking through gaps — 9214, 9216.jpg!)
+  // 1. GROUND-FLUSH GRANULAR DARK MEADOW HUMUS CRUMBS (STRICTLY INSIDE PATCH!)
+  //    Tiny subtle crumbs (0.010-0.016 m, glyphs ':' '~' '#') flush on y=0.001..0.005 m -> ZERO floating lip or boxy 'M' tiles!
   // ===========================================================================
   const emitDarkHumusBed = (cx: number, cz: number, rad: number, budget: number) => {
     const nPts = Math.round(budget * dens);
     const golden = 2.39996323;
+    const soilGlyphs = [1, 10, 11, 8]; // # ~ : * (fine granular earth, NEVER boxy 'M'!)
     for (let i = 0; i < nPts; i++) {
       const rf = Math.sqrt((i + rng()) / nPts);
-      const a = i * golden + (rng() - 0.5) * 0.45;
-      const lobe = 1.0 + 0.14 * Math.sin(a * 3.0 + cx) + 0.08 * Math.cos(a * 5.0 - cz);
-      const wx = cx + Math.cos(a) * rad * rf * lobe;
-      const wz = cz + Math.sin(a) * rad * rf * lobe;
+      const a = i * golden + (rng() - 0.5) * 0.55;
+      const wx = cx + Math.cos(a) * rad * rf * 0.96;
+      const wz = cz + Math.sin(a) * rad * rf * 0.96;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.94);
+      if (ef <= 0.05 || rng() > ef * 1.15) continue; // Feathered humus stays strictly underneath foliage!
       const gy = microY(wx, wz, cx, cz, rad);
-      const n = fbm3(wx * 4.2, 0.5, wz * 4.2);
-      const grain = 0.82 + rng() * 0.28;
-      // Rich moist dark brown-black humus loam with tiny dry root/peat flecks (9214, 9216.jpg!)
-      const isDryLitter = n > 0.66 && rng() < 0.30;
-      const r = (isDryLitter ? 0.17 : mix(0.032, 0.095, n)) * grain;
-      const g = (isDryLitter ? 0.12 : mix(0.024, 0.068, n)) * grain;
-      const b = (isDryLitter ? 0.065 : mix(0.015, 0.042, n)) * grain;
-      pushPt(wx, gy + 0.004 + rng() * 0.008, wz,
-        (rng() - 0.5) * 0.25, 0.96, (rng() - 0.5) * 0.25,
-        r, g, b, 0, isDryLitter ? 7 : 3, rRange(0.022, 0.034), 0.0, rng(), 0.48);
+      const n = fbm3(wx * 4.8, 0.5, wz * 4.8);
+      const grain = 0.80 + rng() * 0.30;
+      const isFineTwig = n > 0.68 && rng() < 0.25;
+      const r = (isFineTwig ? 0.14 : mix(0.024, 0.075, n)) * grain;
+      const g = (isFineTwig ? 0.10 : mix(0.018, 0.054, n)) * grain;
+      const b = (isFineTwig ? 0.055 : mix(0.012, 0.032, n)) * grain;
+      // variant = 0.30 marks ground-flush soil crumb so VS caps its maxPx tightly to 9px!
+      pushPt(wx, gy + 0.001 + rng() * 0.004, wz,
+        (rng() - 0.5) * 0.22, 0.97, (rng() - 0.5) * 0.22,
+        r, g, b, 0, soilGlyphs[i % soilGlyphs.length], rRange(0.010, 0.016), 0.0, rng(), 0.30);
     }
   };
 
@@ -185,219 +195,228 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
   // 2. SPECIES-ACCURATE TIER 1 BOTANICAL EMITTERS (0.05 – 0.15 m EXACT SCALE!)
   // ===========================================================================
 
-  // 2A. PERENNIAL RYEGRASS TUFT (Lolium perenne — 9207, 9211, 9213.jpg!)
-  //     Slender, glossy, sharply pointed emerald blades curving gracefully (0.07 – 0.15 m) with deep shaded bases!
+  // 2A. CONTINUOUS 7-SEGMENT PERENNIAL RYEGRASS TUFT (Lolium perenne — 9207, 9211, 9213.jpg!)
+  //     Anchored right into dark humus (y=0.002 m) with unbroken tapered overlapping blade strokes (ZERO floating 'I' letters!)
   const emitRyegrassTuft = (wx: number, gy: number, wz: number, blades: number, heightScale: number, sunMix: number) => {
     tuftCount++;
     const pSeed = rng();
     const hueShift = rng();
     for (let b = 0; b < blades; b++) {
-      const a = (b / blades) * Math.PI * 2 + rRange(-0.45, 0.45);
+      const a = (b / blades) * Math.PI * 2 + rRange(-0.48, 0.48);
       const ca = Math.cos(a), sa = Math.sin(a);
-      const bx0 = wx + ca * rRange(0.004, 0.028);
-      const bz0 = wz + sa * rRange(0.004, 0.028);
-      const bladeH = rRange(0.068, 0.148) * heightScale;
-      const arch = bladeH * rRange(0.32, 0.82);
-      const isSeedSpike = (b === 0 && heightScale > 0.95 && rng() < 0.05);
-      const segs = 5;
+      const bx0 = wx + ca * rRange(0.003, 0.024);
+      const bz0 = wz + sa * rRange(0.003, 0.024);
+      const bladeH = rRange(0.055, 0.142) * heightScale;
+      const arch = bladeH * rRange(0.32, 0.85);
+      const isSeedSpike = (b === 0 && heightScale > 0.96 && rng() < 0.04);
+      const segs = 7;
 
-      for (let k = 1; k <= segs; k++) {
-        const t = k / segs;
+      for (let k = 0; k < segs; k++) {
+        const t = (k + 0.20) / segs;
         const px = bx0 + ca * (t * t * arch);
-        const py = gy + Math.sin(t * Math.PI * 0.58) * bladeH;
+        const py = gy + 0.002 + Math.sin(t * Math.PI * 0.58) * bladeH;
         const pz = bz0 + sa * (t * t * arch);
-        const [nx, ny, nz] = normalize3(ca * t * 0.45, 0.90, sa * t * 0.45);
-        // Deep dark shadowed humus base -> glossy vibrant emerald ryegrass blade tip (9207, 9213.jpg!)
-        const sh = clamp(Math.pow(sunMix, 1.35) * mix(0.16, 1.14, Math.pow(t, 0.85)), 0.08, 1.18);
-        const r = (isSeedSpike && k >= 4 ? 0.46 : mix(0.014, 0.145, t) * (0.86 + hueShift * 0.26)) * sh;
-        const g = (isSeedSpike && k >= 4 ? 0.48 : mix(0.052, 0.390, t) * (0.88 + hueShift * 0.22)) * sh;
-        const bl = (isSeedSpike && k >= 4 ? 0.10 : mix(0.008, 0.048, t) * (0.86 + hueShift * 0.24)) * sh;
+        const [nx, ny, nz] = normalize3(ca * t * 0.42, 0.91, sa * t * 0.42);
+        // Deep dark shadowed humus rootline -> lush glossy sunlit emerald ryegrass blade tip (9207, 9213.jpg!)
+        const sh = clamp(Math.pow(sunMix, 1.25) * mix(0.14, 1.18, Math.pow(t, 0.82)), 0.06, 1.24);
+        const r = (isSeedSpike && k >= 5 ? 0.46 : mix(0.010, 0.135, t) * (0.86 + hueShift * 0.26)) * sh;
+        const g = (isSeedSpike && k >= 5 ? 0.50 : mix(0.045, 0.425, t) * (0.88 + hueShift * 0.22)) * sh;
+        const bl = (isSeedSpike && k >= 5 ? 0.09 : mix(0.006, 0.042, t) * (0.86 + hueShift * 0.24)) * sh;
 
-        // Crisp vertical/slender blade glyphs ('|', 'I', '^', 'v') — ZERO circular blobs!
-        const gId = isSeedSpike && k >= 4 ? 8 : (k === segs ? 15 : (k <= 2 ? 7 : 12));
+        const gId = isSeedSpike && k >= 5 ? 8 : (k === segs - 1 ? 15 : (k <= 2 ? 7 : 12));
         pushPt(px, py, pz, nx, ny, nz, r, g, bl,
-          1, gId, mix(0.017, 0.010, t), t * t * 0.92, pSeed, isSeedSpike ? 0.92 : hueShift * 0.72);
+          1, gId, mix(0.019, 0.011, t), t * t * 0.92, pSeed, isSeedSpike ? 0.92 : hueShift * 0.72);
       }
     }
   };
 
-  // 2B. TRIFOLIATE WHITE / RED CLOVER ROSETTE + PALE V-CHEVRON MARKINGS + SPHERICAL POM-POM BLOOMS (9207, 9208, 9210, 9212, 9213, 9215.jpg!)
+  // 2B. READABLE 120° TRIFOLIATE WHITE / RED CLOVER ROSETTE + PALE V-CHEVRON + NATURAL DOTTED POM-POMS (9207, 9208, 9210, 9212, 9213, 9215.jpg!)
   const emitCloverRosette = (
     wx: number, gy: number, wz: number,
     isRedClover: boolean,
     withBloom: boolean,
-    sunMix: number
+    sunMix: number,
+    scaleMult = 1.0
   ) => {
     tuftCount++;
     const pSeed = rng();
     const hue = rng();
-    const leafH = gy + (isRedClover ? rRange(0.062, 0.105) : rRange(0.036, 0.074));
-    const leafletR = isRedClover ? rRange(0.022, 0.032) : rRange(0.015, 0.024);
+    const leafH = gy + (isRedClover ? rRange(0.058, 0.102) : rRange(0.032, 0.072)) * scaleMult;
+    const leafletR = (isRedClover ? rRange(0.024, 0.034) : rRange(0.018, 0.027)) * scaleMult;
     const rot0 = rng() * Math.PI * 2;
-    const flex = clamp((leafH - gy) * 4.5, 0.15, 0.65);
+    const flex = clamp((leafH - gy) * 4.5, 0.14, 0.62);
     const leafGlyphs = [2, 3, 4, 8, 9];
 
-    // Slender dark-green petiole stalk rising from the dark humus mat
-    pushPt(wx, mix(gy, leafH, 0.50), wz, 0, 0.85, 0.25,
-      0.018 * sunMix, 0.085 * sunMix, 0.012 * sunMix,
-      2, 7, 0.008, flex * 0.45, pSeed, 0.40);
-
-    // 3 Signature Trifoliate Leaflets at exact 120° spacing (9207, 9212, 9213, 9215.jpg!)
-    for (let l = 0; l < 3; l++) {
-      const la = rot0 + (l / 3) * Math.PI * 2 + (rng() - 0.5) * 0.12;
-      const ca = Math.cos(la), sa = Math.sin(la);
-      const tiltY = rRange(-0.004, 0.008);
-      const [lnx, lny, lnz] = normalize3(ca * 0.26, 0.94, sa * 0.26);
-
-      // Leaflet outer green blade + unmistakable pale silvery-white V-chevron watermark in the middle (9213, 9215.jpg!)
-      const sh = clamp(Math.pow(sunMix, 1.30) * rRange(0.74, 1.08), 0.18, 1.15);
-      const baseR = (isRedClover ? 0.052 : 0.062) * (0.86 + hue * 0.24) * sh;
-      const baseG = (isRedClover ? 0.245 : 0.285) * (0.88 + hue * 0.22) * sh;
-      const baseB = (isRedClover ? 0.042 : 0.044) * (0.86 + hue * 0.24) * sh;
-
-      // Inner pale V-chevron crescent highlight (variant = 0.78 marks chevron!)
-      const cx = wx + ca * (leafletR * 0.52);
-      const cy = leafH + tiltY * 0.5 + 0.002;
-      const cz = wz + sa * (leafletR * 0.52);
-      pushPt(cx, cy, cz, lnx, lny, lnz,
-        mix(baseR, 0.46 * sh, 0.55), mix(baseG, 0.60 * sh, 0.55), mix(baseB, 0.36 * sh, 0.55),
-        2, 15, leafletR * 0.72, flex, pSeed, 0.78);
-
-      // Outer rounded emerald clover leaflet blade
-      const ox = wx + ca * (leafletR * 1.05);
-      const oy = leafH + tiltY;
-      const oz = wz + sa * (leafletR * 1.05);
-      pushPt(ox, oy, oz, lnx, lny, lnz, baseR, baseG, baseB,
-        2, leafGlyphs[(l + Math.floor(hue * 5)) % leafGlyphs.length],
-        leafletR * 1.08, flex, pSeed, 0.50);
+    // Slender dark-emerald petiole stalk anchored straight into humus
+    for (let st = 1; st <= 2; st++) {
+      const tm = st / 3;
+      pushPt(wx, mix(gy + 0.002, leafH, tm), wz, 0, 0.88, 0.22,
+        0.016 * sunMix, 0.095 * sunMix, 0.012 * sunMix,
+        2, 7, 0.010, flex * tm, pSeed, 0.40);
     }
 
-    // Spherical Clover Flower Pom-Pom perched cleanly above the trifoliate mat (9208, 9210, 9212, 9215.jpg!)
+    // 3 Unmistakable Trifoliate Leaflets at exact 120° spacing (9207, 9212, 9213, 9215.jpg!)
+    for (let l = 0; l < 3; l++) {
+      const la = rot0 + (l / 3) * Math.PI * 2 + (rng() - 0.5) * 0.10;
+      const ca = Math.cos(la), sa = Math.sin(la);
+      const tiltY = rRange(-0.003, 0.007);
+      const [lnx, lny, lnz] = normalize3(ca * 0.24, 0.95, sa * 0.24);
+
+      const sh = clamp(Math.pow(sunMix, 1.22) * rRange(0.76, 1.12), 0.20, 1.18);
+      const baseR = (isRedClover ? 0.044 : 0.054) * (0.86 + hue * 0.24) * sh;
+      const baseG = (isRedClover ? 0.265 : 0.325) * (0.88 + hue * 0.22) * sh;
+      const baseB = (isRedClover ? 0.038 : 0.038) * (0.86 + hue * 0.24) * sh;
+
+      // Crisp pale silvery-white V-chevron watermark band across leaflet middle (9213, 9215.jpg!)
+      const cx = wx + ca * (leafletR * 0.54);
+      const cy = leafH + tiltY * 0.5 + 0.0025;
+      const cz = wz + sa * (leafletR * 0.54);
+      pushPt(cx, cy, cz, lnx, lny, lnz,
+        mix(baseR, 0.56 * sh, 0.62), mix(baseG, 0.72 * sh, 0.62), mix(baseB, 0.42 * sh, 0.62),
+        2, 15, leafletR * 0.78, flex, pSeed, 0.78);
+
+      // Rounded rich-emerald clover leaflet blade
+      const ox = wx + ca * (leafletR * 1.06);
+      const oy = leafH + tiltY;
+      const oz = wz + sa * (leafletR * 1.06);
+      pushPt(ox, oy, oz, lnx, lny, lnz, baseR, baseG, baseB,
+        2, leafGlyphs[(l + Math.floor(hue * 5)) % leafGlyphs.length],
+        leafletR * 1.16, flex, pSeed, 0.50);
+    }
+
+    // Crisp Dotted Clover Flower Pom-Pom (natural abundance, never overcrowded snow-carpet!)
     if (withBloom) {
-      const stemLeanX = (rng() - 0.5) * 0.026, stemLeanZ = (rng() - 0.5) * 0.026;
-      const bloomH = leafH + (isRedClover ? rRange(0.032, 0.056) : rRange(0.024, 0.048));
+      const stemLeanX = (rng() - 0.5) * 0.028, stemLeanZ = (rng() - 0.5) * 0.028;
+      const bloomH = leafH + (isRedClover ? rRange(0.030, 0.056) : rRange(0.022, 0.044));
       const bx = wx + stemLeanX, bz = wz + stemLeanZ;
-      const bFlex = clamp((bloomH - gy) * 5.2, 0.28, 0.85);
+      const bFlex = clamp((bloomH - gy) * 5.0, 0.26, 0.82);
 
-      // Thin upright flower stalk
-      pushPt(mix(wx, bx, 0.5), mix(leafH, bloomH, 0.5), mix(wz, bz, 0.5),
-        0, 0.9, 0.2, 0.04 * sunMix, 0.16 * sunMix, 0.025 * sunMix,
-        4, 7, 0.007, bFlex * 0.6, pSeed, isRedClover ? 0.62 : 0.18);
+      // Upright green flower stalk
+      for (let st = 1; st <= 2; st++) {
+        const tm = st / 3;
+        pushPt(mix(wx, bx, tm), mix(leafH, bloomH, tm), mix(wz, bz, tm),
+          0, 0.9, 0.2, 0.04 * sunMix, 0.18 * sunMix, 0.025 * sunMix,
+          4, 7, 0.008, bFlex * tm, pSeed, isRedClover ? 0.62 : 0.18);
+      }
 
-      // 8-point fluffy spherical clover pom-pom head!
-      //   White Clover (Trifolium repens): luminous creamy-white florets with subtle blush-pink/sage base (9208, 9212.jpg!)
-      //   Red Clover (Trifolium pratense): rich fluffy rosy-magenta / violet-pink globular dome (9215.jpg!)
-      const headRad = isRedClover ? rRange(0.016, 0.022) : rRange(0.011, 0.016);
-      const nFl = isRedClover ? 10 : 7;
+      const headRad = isRedClover ? rRange(0.015, 0.021) : rRange(0.010, 0.015);
+      const nFl = isRedClover ? 11 : 8;
       for (let f = 0; f < nFl; f++) {
         const fa = f * 2.39996 + rng() * 0.4;
         const elev = (f === 0) ? 1.0 : mix(-0.15, 0.85, f / nFl);
         const hRad = Math.sqrt(Math.max(0, 1.0 - elev * elev)) * headRad;
         const fx = bx + Math.cos(fa) * hRad;
-        const fy = bloomH + elev * headRad * (isRedClover ? 1.18 : 0.92);
+        const fy = bloomH + elev * headRad * (isRedClover ? 1.18 : 0.90);
         const fz = bz + Math.sin(fa) * hRad;
         const [fnx, fny, fnz] = normalize3(Math.cos(fa) * 0.5, Math.max(0.35, elev), Math.sin(fa) * 0.5);
 
         let r: number, g: number, b: number;
         if (isRedClover) {
-          // Vibrant rosy-magenta -> pale lavender-pink tips (9215.jpg!)
+          // Rich rosy-magenta -> pale blush-lavender tips (9215.jpg!)
           const tip = clamp(elev * 0.6 + 0.4, 0, 1);
-          r = mix(0.66, 0.94, tip);
-          g = mix(0.16, 0.46, tip);
-          b = mix(0.52, 0.78, tip);
+          r = mix(0.68, 0.96, tip);
+          g = mix(0.14, 0.42, tip);
+          b = mix(0.54, 0.80, tip);
         } else {
-          // Creamy ivory-white florets with subtle warm pinkish/sage tint at base (9208, 9210, 9212.jpg!)
-          const isBlush = (f >= nFl - 2 && rng() < 0.55);
-          r = isBlush ? 0.94 : 0.99;
-          g = isBlush ? 0.78 : 0.97;
-          b = isBlush ? 0.78 : 0.88;
+          // Crisp warm ivory-cream clover florets with subtle sage-cream center & occasional rosy-blush petal (9208, 9210, 9212.jpg!)
+          const isCenter = (f === 0);
+          const isBlush = (!isCenter && f >= nFl - 2 && rng() < 0.45);
+          r = isCenter ? 0.94 : (isBlush ? 0.96 : 1.00);
+          g = isCenter ? 0.93 : (isBlush ? 0.78 : 0.98);
+          b = isCenter ? 0.76 : (isBlush ? 0.80 : 0.88);
         }
         pushPt(fx, fy, fz, fnx, fny, fnz, r, g, b,
-          4, (f === 0 ? 8 : 9), headRad * 0.98, bFlex, pSeed, isRedClover ? 0.68 : 0.25);
+          4, (f === 0 ? 8 : 9), headRad * 0.92, bFlex, pSeed, isRedClover ? 0.68 : 0.25);
       }
     }
   };
 
-  // 2C. BILLOWING CREEPING THYME MICRO-LEAF MAT (Thymus polytrichus — 9214.jpg!)
-  //     Ultra-low (0.025 – 0.085 m) aromatic cushion of tiny opposite bright yellow-green oval micro-leaves
-  //     & threadlike woody creeping runners spilling over dark moist humus, dotted with misty lilac blooms!
-  const emitCreepingThymePatch = (cx: number, cz: number, radX: number, radZ: number, patchCenterX: number, patchCenterZ: number, patchRad: number, densityMult = 1.0) => {
-    const nShoots = Math.round(2400 * dens * densityMult * clamp((radX * radZ) / 0.85, 0.35, 1.8));
+  // 2C. BILLOWING LIME-EMERALD CREEPING THYME MICRO-LEAF CUSHION (Thymus polytrichus — 9214.jpg!)
+  //     Multi-mounded aromatic cushion (0.02-0.095 m) with deep dark shadow crevices, opposite bright yellow-green
+  //     oval micro-leaves, delicate woody edge runners & soft lilac blooms (ZERO sunken crater or floating brown lip!)
+  const emitCreepingThymeRegion = (
+    cx: number, cz: number, radX: number, radZ: number,
+    patchCx: number, patchCz: number, patchRad: number,
+    shootCount: number, isSolo: boolean
+  ) => {
+    const nShoots = Math.round(shootCount * dens);
     const golden = 2.39996323;
     const microGlyphs = [2, 3, 4, 8, 9, 14, 15];
 
-    // Fine threadlike woody creeping thyme runners visible at the dark humus perimeter (exact 9214.jpg edge detail!)
-    const nRunners = Math.round(18 * Math.sqrt(dens));
-    for (let r = 0; r < nRunners; r++) {
-      const a = (r / nRunners) * Math.PI * 2 + rng() * 0.4;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const len = rRange(0.88, 1.18);
-      for (let k = 0; k <= 6; k++) {
-        const t = k / 6;
-        const rx = cx + ca * radX * (0.45 + 0.68 * t * len) + Math.sin(t * 5.0 + r) * 0.03;
-        const rz = cz + sa * radZ * (0.45 + 0.68 * t * len) + Math.cos(t * 4.5 + r) * 0.03;
-        const gy = microY(rx, rz, patchCenterX, patchCenterZ, patchRad);
-        pushPt(rx, gy + 0.010, rz, 0, 0.95, 0.1, 0.20, 0.14, 0.10, 0, 7, 0.008, 0.0, rng(), 0.56);
+    // Fine threadlike woody creeping thyme runners extending gently onto dark humus at the edge (9214.jpg!)
+    if (isSolo) {
+      const nRunners = Math.round(28 * Math.sqrt(dens));
+      for (let r = 0; r < nRunners; r++) {
+        const a = (r / nRunners) * Math.PI * 2 + rng() * 0.4;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const len = rRange(0.82, 1.06);
+        for (let k = 0; k <= 7; k++) {
+          const t = k / 7;
+          const rx = cx + ca * radX * (0.55 + 0.50 * t * len) + Math.sin(t * 5.0 + r) * 0.03;
+          const rz = cz + sa * radZ * (0.55 + 0.50 * t * len) + Math.cos(t * 4.5 + r) * 0.03;
+          const gy = microY(rx, rz, patchCx, patchCz, patchRad);
+          pushPt(rx, gy + 0.008, rz, 0, 0.95, 0.1, 0.20, 0.14, 0.095, 0, 7, 0.007, 0.0, rng(), 0.65);
+        }
       }
     }
 
     for (let i = 0; i < nShoots; i++) {
       const rf = Math.sqrt((i + rng()) / nShoots);
-      const a = i * golden + (rng() - 0.5) * 0.48;
+      const a = i * golden + (rng() - 0.5) * 0.52;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const lobe = 1.0 + 0.22 * Math.sin(a * 3.0 + cx * 2.1) + 0.14 * Math.cos(a * 5.0 - cz * 1.9);
-      const wx = cx + ca * radX * rf * lobe;
-      const wz = cz + sa * radZ * rf * lobe;
-      const gy = microY(wx, wz, patchCenterX, patchCenterZ, patchRad);
+      const wx = cx + ca * radX * rf;
+      const wz = cz + sa * radZ * rf;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, Math.max(radX, radZ));
+      if (ef <= 0.04) continue;
 
-      const pillow = fbm3(wx * 4.2 + 1.3, 0.4, wz * 4.2 - 2.1);
-      const dome = Math.pow(Math.max(0, Math.cos(rf * Math.PI * 0.5)), 0.68);
-      const topY = gy + 0.018 + dome * 0.056 * (0.62 + 0.55 * pillow);
-      const [nx, ny, nz] = normalize3(ca * rf * 0.45, mix(0.96, 0.48, rf), sa * rf * 0.45);
-      const ao = clamp(0.14 + 0.48 * pillow + 0.38 * dome, 0.10, 0.98);
+      const gy = microY(wx, wz, patchCx, patchCz, patchRad);
+      // Multi-mounded billowing thyme pillows with distinct deep shadowed crevices between cushions (9214.jpg!)
+      const mound = fbm3(wx * 3.8 + 1.3, 0.4, wz * 3.8 - 2.1);
+      const micro = fbm3(wx * 9.5 - 4.2, 0.8, wz * 9.5 + 3.1);
+      const dome = Math.pow(ef, 0.58);
+      const topY = gy + 0.014 + dome * 0.068 * (0.48 + 0.68 * mound) + (micro - 0.5) * 0.012;
+      const [nx, ny, nz] = normalize3(ca * rf * 0.48 + (micro - 0.5) * 0.35, mix(0.95, 0.45, rf), sa * rf * 0.48 + (mound - 0.5) * 0.35);
+      const ao = clamp(0.08 + 0.52 * mound + 0.40 * dome * micro, 0.06, 0.99);
       const pSeed = rng();
       const hue = rng();
-      const flex = clamp(0.08 + 0.24 * dome, 0.06, 0.32);
+      const flex = clamp(0.08 + 0.22 * dome, 0.06, 0.30);
 
-      // Deep shaded under-foliage core (hides gaps in the thick thyme cushion)
-      const coreT = clamp(Math.pow(ao, 2.15) * 0.42, 0, 1);
-      pushPt(wx, topY - 0.012, wz, nx, ny, nz,
-        mix(0.012, 0.065, coreT), mix(0.032, 0.135, coreT), mix(0.005, 0.020, coreT),
-        2, 3, 0.022, flex * 0.6, pSeed, 0.12);
+      // Deep shaded olive-pine underbelly (creates authentic dark crevices between thyme sprigs!)
+      const coreT = clamp(Math.pow(ao, 2.30) * 0.40, 0, 1);
+      pushPt(wx, Math.max(0.004, topY - 0.014), wz, nx, ny, nz,
+        mix(0.008, 0.052, coreT), mix(0.024, 0.115, coreT), mix(0.004, 0.016, coreT),
+        2, 3, 0.022, flex * 0.55, pSeed, 0.12);
 
-      // 4 tiny crisp opposite oval bright lime-to-emerald thyme micro-leaves (exact 9214.jpg foliage!)
+      // 4 crisp opposite oval bright yellow-green / lime-emerald thyme micro-leaves (9214.jpg!)
       const rot = rng() * Math.PI;
       for (let m = 0; m < 4; m++) {
         const ma = rot + m * 1.5708 + (rng() - 0.5) * 0.25;
-        const md = rRange(0.007, 0.017);
+        const md = rRange(0.007, 0.018);
         const mx = wx + Math.cos(ma) * md;
-        const my = topY + (m >= 2 ? 0.008 : 0.002) + rng() * 0.006;
+        const my = topY + (m >= 2 ? 0.010 : 0.002) + rng() * 0.006;
         const mz = wz + Math.sin(ma) * md;
-        const sh = clamp(Math.pow(ao, 1.55) * (m >= 2 ? 1.04 : 0.78), 0.15, 1.15);
-        // Signature bright fresh yellow-green / lime-emerald thyme leaf palette (9214.jpg!)
-        const r = mix(0.045, 0.245, sh) * (0.86 + hue * 0.24);
-        const g = mix(0.115, 0.445, sh) * (0.88 + hue * 0.22);
-        const b = mix(0.012, 0.055, sh) * (0.86 + hue * 0.24);
+        const sh = clamp(Math.pow(ao, 1.55) * (m >= 2 ? 1.10 : 0.74), 0.12, 1.22);
+        const r = mix(0.042, 0.265, sh) * (0.86 + hue * 0.24);
+        const g = mix(0.115, 0.485, sh) * (0.88 + hue * 0.22);
+        const b = mix(0.010, 0.052, sh) * (0.86 + hue * 0.24);
         pushPt(mx, my, mz, nx, ny, nz, r, g, b,
-          2, microGlyphs[(i + m) % microGlyphs.length], rRange(0.012, 0.017), flex, pSeed, 0.16);
+          2, microGlyphs[(i + m) % microGlyphs.length], rRange(0.012, 0.018), flex, pSeed, 0.16);
       }
 
-      // Misty lilac-pink summer Creeping Thyme flower clusters dotting the sunlit crests (variant = 0.88 marks thyme bloom!)
-      if (pillow > 0.52 && dome > 0.35 && rng() < 0.14) {
+      // Soft misty lilac-pink summer Creeping Thyme flower tufts dotting sunlit crests!
+      if (mound > 0.54 && dome > 0.38 && rng() < 0.085) {
         for (let tf = 0; tf < 3; tf++) {
           const ta = tf * 2.1 + rng() * 0.6;
-          pushPt(wx + Math.cos(ta) * 0.009, topY + 0.016 + (tf === 0 ? 0.005 : 0.0), wz + Math.sin(ta) * 0.009,
+          pushPt(wx + Math.cos(ta) * 0.009, topY + 0.016 + (tf === 0 ? 0.006 : 0.0), wz + Math.sin(ta) * 0.009,
             nx * 0.4, 0.94, nz * 0.4,
-            mix(0.76, 0.92, hue), mix(0.32, 0.54, hue), mix(0.68, 0.88, hue),
+            mix(0.76, 0.94, hue), mix(0.30, 0.52, hue), mix(0.70, 0.90, hue),
             4, 9, 0.012, flex + 0.12, pSeed, 0.88);
         }
       }
     }
   };
 
-  // 2D. WILD STRAWBERRY RUNNER PLANTLET (Fragaria vesca — 9209, 9216.jpg!)
-  //     Reddish creeping stolon runners, pleated finely-serrated bright-green 3-leaflet fronds,
-  //     5-petal pure white saucer blooms with glowing golden centers & glossy ruby-red wild strawberries!
+  // 2D. WILD STRAWBERRY RUNNER PLANTLET WITH PLUMP GLOSSY RUBY-RED STRAWBERRIES (Fragaria vesca — 9209, 9216.jpg!)
   const emitWildStrawberryPlant = (
     wx: number, gy: number, wz: number,
     sunMix: number,
@@ -411,99 +430,93 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
     const nFronds = rng() < 0.6 ? 5 : 4;
     const rotBase = rng() * Math.PI * 2;
 
-    // 1. 4-to-5 Pleated Serrated Trifoliate Wild Strawberry Fronds (0.05 – 0.13 m tall — 9209, 9216.jpg!)
+    // 1. 4-to-5 Pleated Broad Serrated Trifoliate Wild Strawberry Fronds (0.05 – 0.14 m — 9209, 9216.jpg!)
     for (let f = 0; f < nFronds; f++) {
       const fa = rotBase + (f / nFronds) * Math.PI * 2 + rRange(-0.28, 0.28);
       const ca = Math.cos(fa), sa = Math.sin(fa);
-      const reach = rRange(0.055, 0.105);
-      const fH = gy + rRange(0.048, 0.118);
+      const reach = rRange(0.055, 0.112);
+      const fH = gy + rRange(0.052, 0.128);
       const hubX = wx + ca * reach, hubZ = wz + sa * reach;
-      const flex = clamp((fH - gy) * 4.2, 0.18, 0.68);
+      const flex = clamp((fH - gy) * 4.0, 0.18, 0.65);
 
-      // Slender reddish-green strawberry petiole stem
       for (let st = 1; st <= 2; st++) {
         const tm = st / 3;
-        pushPt(mix(wx, hubX, tm), mix(gy + 0.008, fH, tm), mix(wz, hubZ, tm),
-          0, 0.9, 0.2, 0.16, 0.20, 0.07, 0, 7, 0.007, flex * tm, pSeed, 0.62);
+        pushPt(mix(wx, hubX, tm), mix(gy + 0.004, fH, tm), mix(wz, hubZ, tm),
+          0, 0.9, 0.2, 0.18, 0.22, 0.07, 0, 7, 0.008, flex * tm, pSeed, 0.66);
       }
 
-      // 3 Pleated Broadly Oval Serrated Leaflets per frond (middle + left + right — 9216.jpg!)
       const sideX = -sa, sideZ = ca;
       const leafletDirs: Array<[number, number, number]> = [
-        [ca, sa, 0.036],
-        [ca * 0.25 + sideX * 0.96, sa * 0.25 + sideZ * 0.96, 0.032],
-        [ca * 0.25 - sideX * 0.96, sa * 0.25 - sideZ * 0.96, 0.032],
+        [ca, sa, 0.042],
+        [ca * 0.25 + sideX * 0.96, sa * 0.25 + sideZ * 0.96, 0.036],
+        [ca * 0.25 - sideX * 0.96, sa * 0.25 - sideZ * 0.96, 0.036],
       ];
       for (let l = 0; l < 3; l++) {
         const [ldx, ldz, lLen] = leafletDirs[l];
         const [lnx, lny, lnz] = normalize3(ldx * 0.28, 0.92, ldz * 0.28);
         for (let m = 0; m < 2; m++) {
           const tm = (m + 0.45) / 2;
-          const sh = clamp(Math.pow(sunMix, 1.35) * mix(0.68, 1.08, tm), 0.18, 1.15);
-          // Fresh bright yellow-emerald pleated strawberry leaf (9209, 9216.jpg!)
-          const r = mix(0.042, 0.155, tm) * (0.86 + hue * 0.24) * sh;
-          const g = mix(0.145, 0.365, tm) * (0.88 + hue * 0.22) * sh;
-          const b = mix(0.018, 0.052, tm) * (0.86 + hue * 0.24) * sh;
-          pushPt(hubX + ldx * (tm * lLen), fH + (m === 0 ? 0.003 : -0.004), hubZ + ldz * (tm * lLen),
+          const sh = clamp(Math.pow(sunMix, 1.28) * mix(0.68, 1.12, tm), 0.20, 1.18);
+          const r = mix(0.040, 0.165, tm) * (0.86 + hue * 0.24) * sh;
+          const g = mix(0.155, 0.405, tm) * (0.88 + hue * 0.22) * sh;
+          const b = mix(0.016, 0.048, tm) * (0.86 + hue * 0.24) * sh;
+          pushPt(hubX + ldx * (tm * lLen), fH + (m === 0 ? 0.004 : -0.004), hubZ + ldz * (tm * lLen),
             lnx, lny, lnz, r, g, b,
             3, m === 1 ? 14 : leafGlyphs[(f + l) % leafGlyphs.length],
-            m === 0 ? 0.025 : 0.019, flex, pSeed, hue);
+            m === 0 ? 0.030 : 0.022, flex, pSeed, hue);
         }
       }
     }
 
-    // 2. Signature 5-Petal Pure White Wild Strawberry Blooms with Glowing Golden Centers (9216.jpg!)
+    // 2. Crisp 5-Petal Pure White Wild Strawberry Flower with Glowing Golden Center (9216.jpg!)
     if (withBloom) {
-      const nBlooms = rng() < 0.55 ? 2 : 1;
-      for (let bl = 0; bl < nBlooms; bl++) {
-        const ba = rng() * Math.PI * 2;
-        const bx = wx + Math.cos(ba) * rRange(0.03, 0.085);
-        const bz = wz + Math.sin(ba) * rRange(0.03, 0.085);
-        const by = gy + rRange(0.082, 0.132);
-        const bFlex = 0.65;
-        const bRad = rRange(0.016, 0.022);
-        // Flower stalk
-        pushPt(mix(wx, bx, 0.5), mix(gy + 0.02, by, 0.5), mix(wz, bz, 0.5),
-          0, 0.9, 0.2, 0.10, 0.24, 0.05, 5, 7, 0.007, 0.35, pSeed, 0.10);
-        // Bright sunny golden-yellow central boss (variant = 0.18 marks gold center!)
-        pushPt(bx, by + 0.003, bz, 0, 1, 0, 1.00, 0.80, 0.04, 5, 0, 0.012, bFlex, pSeed, 0.18);
-        // 5 distinct pure-white saucer petals at exact 72° spacing!
-        const r0 = rng() * Math.PI * 2;
-        for (let p = 0; p < 5; p++) {
-          const pa = r0 + (p / 5) * Math.PI * 2;
-          pushPt(bx + Math.cos(pa) * bRad, by + 0.001, bz + Math.sin(pa) * bRad,
-            Math.cos(pa) * 0.22, 0.96, Math.sin(pa) * 0.22,
-            1.00, 0.99, 0.96, 5, 8, 0.014, bFlex, pSeed, 0.88);
-        }
+      const ba = rng() * Math.PI * 2;
+      const bx = wx + Math.cos(ba) * rRange(0.03, 0.09);
+      const bz = wz + Math.sin(ba) * rRange(0.03, 0.09);
+      const by = gy + rRange(0.088, 0.138);
+      const bFlex = 0.62;
+      const bRad = rRange(0.018, 0.024);
+      pushPt(mix(wx, bx, 0.5), mix(gy + 0.02, by, 0.5), mix(wz, bz, 0.5),
+        0, 0.9, 0.2, 0.10, 0.24, 0.05, 5, 7, 0.008, 0.35, pSeed, 0.10);
+      pushPt(bx, by + 0.004, bz, 0, 1, 0, 1.00, 0.78, 0.02, 5, 0, 0.014, bFlex, pSeed, 0.18);
+      const r0 = rng() * Math.PI * 2;
+      for (let p = 0; p < 5; p++) {
+        const pa = r0 + (p / 5) * Math.PI * 2;
+        pushPt(bx + Math.cos(pa) * bRad, by + 0.001, bz + Math.sin(pa) * bRad,
+          Math.cos(pa) * 0.22, 0.96, Math.sin(pa) * 0.22,
+          1.00, 0.99, 0.96, 5, 8, 0.016, bFlex, pSeed, 0.88);
       }
     }
 
-    // 3. Nodding Glossy Conical Ruby-Red Wild Strawberries on Arching Pink-Red Pedicels (exact 9209.jpg detail!)
+    // 3. UNMISTAKABLE PLUMP GLOSSY RUBY-RED WILD STRAWBERRIES ARCHING PROUDLY OVER FOLIAGE (exact 9209.jpg highlight!)
     if (withBerry) {
-      const nBerries = rng() < 0.60 ? 2 : 1;
+      const nBerries = rng() < 0.65 ? 2 : 1;
       for (let br = 0; br < nBerries; br++) {
         const ba = rng() * Math.PI * 2;
         const ca = Math.cos(ba), sa = Math.sin(ba);
-        const dist = rRange(0.055, 0.115);
+        const dist = rRange(0.065, 0.135);
         const bx = wx + ca * dist;
         const bz = wz + sa * dist;
-        const topY = gy + rRange(0.052, 0.088);
+        // Held high enough in the sunlit upper foliage (0.065-0.115 m) so ruby berries gleam immediately from hero & macro!
+        const topY = gy + rRange(0.065, 0.112);
         const bFlex = 0.50;
-        // Arching reddish fruit pedicel
-        pushPt(mix(wx, bx, 0.55), topY + 0.018, mix(wz, bz, 0.55),
-          0, 0.9, 0.2, 0.42, 0.14, 0.10, 6, 7, 0.007, 0.30, pSeed, 0.12);
-        // Tiny green star calyx cap on top of berry
-        pushPt(bx, topY + 0.008, bz, 0, 1, 0, 0.12, 0.34, 0.06, 6, 8, 0.012, bFlex, pSeed, 0.18);
-        // 4-point plump glossy conical ruby-red wild strawberry (9209.jpg!)
-        for (let k = 0; k < 4; k++) {
-          const tf = k / 3;
-          const isSeed = (k === 1 && rng() < 0.45);
-          pushPt(bx + (k === 1 ? 0.004 : (k === 2 ? -0.004 : 0.0)), topY - tf * 0.022, bz,
+        // Arching reddish strawberry fruit stalk
+        pushPt(mix(wx, bx, 0.55), topY + 0.022, mix(wz, bz, 0.55),
+          0, 0.9, 0.2, 0.48, 0.14, 0.10, 6, 7, 0.008, 0.30, pSeed, 0.12);
+        // Star green calyx hull crowning the ruby berry
+        pushPt(bx, topY + 0.010, bz, 0, 1, 0, 0.12, 0.38, 0.06, 6, 8, 0.016, bFlex, pSeed, 0.18);
+        // 5-point plump glossy conical ruby-red wild strawberry with warm golden achenes!
+        for (let k = 0; k < 5; k++) {
+          const tf = k / 4;
+          const ox = (k === 1 ? 0.006 : (k === 2 ? -0.006 : 0.0));
+          const oz = (k === 3 ? 0.004 : 0.0);
+          const isAchene = (k === 1 && rng() < 0.40);
+          pushPt(bx + ox, topY - tf * 0.030, bz + oz,
             ca * 0.45, 0.72, sa * 0.45,
-            isSeed ? 0.96 : 0.96,
-            isSeed ? 0.72 : mix(0.10, 0.04, tf),
-            isSeed ? 0.14 : 0.06,
-            6, 0, mix(0.016, 0.009, tf), bFlex, pSeed, 0.92);
+            isAchene ? 1.00 : 0.98,
+            isAchene ? 0.74 : mix(0.08, 0.02, tf),
+            isAchene ? 0.10 : 0.05,
+            6, 0, mix(0.022, 0.011, tf), bFlex, pSeed, 0.92);
         }
       }
     }
@@ -516,8 +529,8 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
       const t = k / steps;
       const rx = mix(x0, x1, t) + Math.sin(t * Math.PI) * (rng() - 0.5) * 0.04;
       const rz = mix(z0, z1, t) + Math.sin(t * Math.PI) * (rng() - 0.5) * 0.04;
-      const gy = microY(rx, rz, cx, cz, rad) + 0.014 + Math.sin(t * Math.PI) * 0.016;
-      pushPt(rx, gy, rz, 0, 0.95, 0.2, 0.44, 0.14, 0.12, 0, 7, 0.008, 0.10, rng(), 0.72);
+      const gy = microY(rx, rz, cx, cz, rad) + 0.012 + Math.sin(t * Math.PI) * 0.014;
+      pushPt(rx, gy, rz, 0, 0.95, 0.2, 0.48, 0.14, 0.12, 0, 7, 0.008, 0.10, rng(), 0.72);
     }
   };
 
@@ -525,55 +538,62 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
   // 3. ASSEMBLE THE 4 DISTINCT ECOLOGICAL TIER 1 TURF PATCHES (+ ALL 4 TURF!)
   // ===========================================================================
   const buildMixedCarpetPatch = (cx: number, cz: number, rad: number) => {
-    // Rich living 0°–24° meadow base carpet: dark humus bed + Perennial Ryegrass + White/Red Clover + Creeping Thyme + Wild Strawberry!
-    emitDarkHumusBed(cx, cz, rad, 24000);
+    emitDarkHumusBed(cx, cz, rad, 14000);
     const golden = 2.39996323;
 
-    // 1. Dense Perennial Ryegrass emerald matrix with subtle organic gaps where clover & thyme shine!
-    const nGrass = Math.round(6200 * dens);
+    // 1. Lush emerald Perennial Ryegrass carpet tapering organically at the perimeter!
+    const nGrass = Math.round(5400 * dens);
     for (let i = 0; i < nGrass; i++) {
       const rf = Math.sqrt((i + rng()) / nGrass);
-      const a = i * golden + (rng() - 0.5) * 0.45;
-      const lobe = 1.0 + 0.12 * Math.sin(a * 3.0 + cx) + 0.07 * Math.cos(a * 5.0 - cz);
-      const wx = cx + Math.cos(a) * rad * rf * lobe;
-      const wz = cz + Math.sin(a) * rad * rf * lobe;
-      const thymeZone = Math.hypot(wx - (cx - rad * 0.44), wz - (cz + rad * 0.34));
-      if (thymeZone < rad * 0.36 && rng() < 0.78) continue; // Let the Creeping Thyme cushion breathe cleanly!
+      const a = i * golden + (rng() - 0.5) * 0.52;
+      const wx = cx + Math.cos(a) * rad * rf * 1.05;
+      const wz = cz + Math.sin(a) * rad * rf * 1.05;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.04 || rng() > ef * 1.25) continue;
+
+      // Organic fBm drift for Creeping Thyme (NO hard circular cutout hole!)
+      const thymeDrift = fbm3((wx - cx) * 1.65 - 1.4, 0.3, (wz - cz) * 1.65 + 1.1);
+      const inThymeDrift = (wx < cx + rad * 0.05 && wz > cz - rad * 0.10 && thymeDrift > 0.58);
+      if (inThymeDrift && rng() < 0.72) continue;
+
       const gy = microY(wx, wz, cx, cz, rad);
-      const patchNoise = fbm3(wx * 2.2, 0.4, wz * 2.2);
-      const sunMix = clamp(0.45 + 0.55 * patchNoise, 0.28, 1.0);
-      emitRyegrassTuft(wx, gy, wz, rng() < 0.55 ? 4 : 3, mix(0.76, 1.12, patchNoise), sunMix);
+      const pNoise = fbm3(wx * 2.2, 0.4, wz * 2.2);
+      const edgeShorten = mix(0.58, 1.0, ef);
+      emitRyegrassTuft(wx, gy, wz, rng() < 0.55 ? 4 : 3, mix(0.76, 1.12, pNoise) * edgeShorten, clamp(0.45 + 0.55 * pNoise, 0.30, 1.0));
     }
 
-    // 2. Lush interlocking White & Red Clover mat woven right through the ryegrass (9207, 9208, 9210.jpg!)
-    const nClover = Math.round(4800 * dens);
+    // 2. Interlocking trifoliate White & Red Clover mat dotted naturally with crisp blooms (~4% bloom rate!)
+    const nClover = Math.round(4200 * dens);
     for (let i = 0; i < nClover; i++) {
       const rf = Math.sqrt((i + rng()) / nClover);
-      const a = i * golden + (rng() - 0.5) * 0.50;
-      const wx = cx + Math.cos(a) * rad * rf * 0.96;
-      const wz = cz + Math.sin(a) * rad * rf * 0.96;
-      const thymeZone = Math.hypot(wx - (cx - rad * 0.44), wz - (cz + rad * 0.34));
-      if (thymeZone < rad * 0.34) continue;
+      const a = i * golden + (rng() - 0.5) * 0.55;
+      const wx = cx + Math.cos(a) * rad * rf * 0.98;
+      const wz = cz + Math.sin(a) * rad * rf * 0.98;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.96);
+      if (ef <= 0.08 || rng() > ef * 1.2) continue;
+
       const cloverDrift = fbm3(wx * 1.9 + 4.1, 0.5, wz * 1.9 - 3.2);
-      if (cloverDrift < 0.26) continue;
+      if (cloverDrift < 0.24) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const isRed = cloverDrift > 0.64 && rng() < 0.45;
-      emitCloverRosette(wx, gy, wz, isRed, rng() < (isRed ? 0.16 : 0.14), clamp(0.55 + 0.45 * cloverDrift, 0.4, 1.0));
+      // Natural dotted clover blooms (4.2% red, 3.6% white -> lush emerald dominates like 9207, 9208, 9212.jpg!)
+      emitCloverRosette(wx, gy, wz, isRed, rng() < (isRed ? 0.044 : 0.036), clamp(0.55 + 0.45 * cloverDrift, 0.42, 1.0), mix(0.75, 1.05, ef));
     }
 
-    // 3. Aromatic Creeping Thyme cushion spilling over a dark humus pocket on the front-left shoulder (9214.jpg!)
-    emitCreepingThymePatch(cx - rad * 0.44, cz + rad * 0.34, rad * 0.44, rad * 0.38, cx, cz, rad, 2.85);
+    // 3. Organic Creeping Thyme drift weaving naturally through the front-left shoulder
+    emitCreepingThymeRegion(cx - rad * 0.36, cz + rad * 0.28, rad * 0.46, rad * 0.40, cx, cz, rad, 5600, false);
 
-    // 4. Creeping Wild Strawberry runner colony threading through the front-right turf (9209, 9216.jpg!)
-    const nStraw = Math.round(110 * dens);
-    let prevX = cx + rad * 0.38, prevZ = cz + rad * 0.22;
+    // 4. Wild Strawberry runner colony with gleaming ruby-red strawberries on the front-right shoulder!
+    const nStraw = Math.round(88 * dens);
+    let prevX = cx + rad * 0.34, prevZ = cz + rad * 0.18;
     for (let i = 0; i < nStraw; i++) {
-      const a = (i / nStraw) * Math.PI * 2 + rng() * 0.5;
+      const a = (i / Math.max(1, nStraw)) * Math.PI * 2 + rng() * 0.5;
       const dist = Math.sqrt(rng()) * rad * 0.46;
-      const sx = cx + rad * 0.36 + Math.cos(a) * dist;
-      const sz = cz + rad * 0.18 + Math.sin(a) * dist;
+      const sx = cx + rad * 0.32 + Math.cos(a) * dist;
+      const sz = cz + rad * 0.16 + Math.sin(a) * dist;
+      if (patchEdgeFactor(sx, sz, cx, cz, rad * 0.92) < 0.15) continue;
       const gy = microY(sx, sz, cx, cz, rad);
-      emitWildStrawberryPlant(sx, gy, sz, rRange(0.72, 1.0), rng() < 0.65, rng() < 0.72);
+      emitWildStrawberryPlant(sx, gy, sz, rRange(0.75, 1.0), rng() < 0.34, rng() < 0.72);
       if (i > 0 && Math.hypot(sx - prevX, sz - prevZ) < 0.42) {
         emitStrawberryRunnerLine(prevX, prevZ, sx, sz, cx, cz, rad);
       }
@@ -582,121 +602,129 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
   };
 
   const buildRyeCloverPatch = (cx: number, cz: number, rad: number) => {
-    // Classic Perennial Ryegrass + White & Red Clover tapestry (9207, 9208, 9210, 9211, 9213, 9215.jpg!)
-    emitDarkHumusBed(cx, cz, rad, 22000);
+    emitDarkHumusBed(cx, cz, rad, 13000);
     const golden = 2.39996323;
 
-    const nGrass = Math.round(6800 * dens);
+    const nGrass = Math.round(5800 * dens);
     for (let i = 0; i < nGrass; i++) {
       const rf = Math.sqrt((i + rng()) / nGrass);
-      const a = i * golden + (rng() - 0.5) * 0.45;
-      const lobe = 1.0 + 0.11 * Math.sin(a * 3.0 + cx) + 0.06 * Math.cos(a * 5.0 - cz);
-      const wx = cx + Math.cos(a) * rad * rf * lobe;
-      const wz = cz + Math.sin(a) * rad * rf * lobe;
+      const a = i * golden + (rng() - 0.5) * 0.52;
+      const wx = cx + Math.cos(a) * rad * rf * 1.05;
+      const wz = cz + Math.sin(a) * rad * rf * 1.05;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.04 || rng() > ef * 1.25) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const pNoise = fbm3(wx * 2.1, 0.3, wz * 2.1);
-      emitRyegrassTuft(wx, gy, wz, rng() < 0.60 ? 4 : 3, mix(0.80, 1.15, pNoise), clamp(0.48 + 0.52 * pNoise, 0.3, 1.0));
+      emitRyegrassTuft(wx, gy, wz, rng() < 0.60 ? 4 : 3, mix(0.80, 1.15, pNoise) * mix(0.60, 1.0, ef), clamp(0.48 + 0.52 * pNoise, 0.32, 1.0));
     }
 
-    const nClover = Math.round(6200 * dens);
+    const nClover = Math.round(5200 * dens);
     for (let i = 0; i < nClover; i++) {
       const rf = Math.sqrt((i + rng()) / nClover);
-      const a = i * golden + (rng() - 0.5) * 0.50;
-      const wx = cx + Math.cos(a) * rad * rf * 0.98;
-      const wz = cz + Math.sin(a) * rad * rf * 0.98;
+      const a = i * golden + (rng() - 0.5) * 0.55;
+      const wx = cx + Math.cos(a) * rad * rf * 1.0;
+      const wz = cz + Math.sin(a) * rad * rf * 1.0;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.96);
+      if (ef <= 0.06 || rng() > ef * 1.2) continue;
       const gy = microY(wx, wz, cx, cz, rad);
       const cNoise = fbm3(wx * 1.8 - 2.4, 0.5, wz * 1.8 + 3.1);
       const isRed = cNoise > 0.56 && rng() < 0.48;
-      emitCloverRosette(wx, gy, wz, isRed, rng() < (isRed ? 0.18 : 0.16), clamp(0.55 + 0.45 * cNoise, 0.4, 1.0));
+      // Crisp dotted White & Red Clover blooms (~4.5%) across lush emerald V-chevron foliage (9208, 9210, 9212, 9215.jpg!)
+      emitCloverRosette(wx, gy, wz, isRed, rng() < (isRed ? 0.048 : 0.042), clamp(0.55 + 0.45 * cNoise, 0.42, 1.0), mix(0.78, 1.08, ef));
     }
   };
 
   const buildCreepingThymePatch = (cx: number, cz: number, rad: number) => {
-    // Aromatic Creeping Thyme mat spilling over rich dark brown humus with fine woody edge runners (exact 9214.jpg!)
-    emitDarkHumusBed(cx, cz, rad * 1.06, 36000);
-    emitCreepingThymePatch(cx - rad * 0.08, cz - rad * 0.06, rad * 0.88, rad * 0.78, cx, cz, rad, 6.80);
-    emitCreepingThymePatch(cx + rad * 0.34, cz + rad * 0.24, rad * 0.56, rad * 0.52, cx, cz, rad, 4.20);
-    // Occasional fine meadow grass blades poking naturally around the dark humus perimeter
-    const nEdgeGrass = Math.round(920 * dens);
+    emitDarkHumusBed(cx, cz, rad * 1.02, 18000);
+    // Multi-mounded billowing lime-emerald Creeping Thyme cushions (matching 9214.jpg!)
+    emitCreepingThymeRegion(cx - rad * 0.06, cz - rad * 0.04, rad * 0.96, rad * 0.88, cx, cz, rad, 19500, true);
+    emitCreepingThymeRegion(cx + rad * 0.28, cz + rad * 0.22, rad * 0.62, rad * 0.56, cx, cz, rad, 9500, false);
+    // Soft meadow ryegrass blades feathering the outer edge naturally into the turf
+    const nEdgeGrass = Math.round(950 * dens);
     for (let i = 0; i < nEdgeGrass; i++) {
       const a = rng() * Math.PI * 2;
-      const rf = rRange(0.76, 1.04);
+      const rf = rRange(0.72, 1.04);
       const wx = cx + Math.cos(a) * rad * rf;
       const wz = cz + Math.sin(a) * rad * rf;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.05) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitRyegrassTuft(wx, gy, wz, 3, rRange(0.65, 0.95), rRange(0.65, 0.95));
+      emitRyegrassTuft(wx, gy, wz, 3, rRange(0.58, 0.92) * mix(0.6, 1.0, ef), rRange(0.65, 0.95));
     }
   };
 
   const buildWildStrawberryPatch = (cx: number, cz: number, rad: number) => {
-    // Creeping Wild Strawberry colony with reddish stolons, white 5-petal flowers, ruby berries & short grass (9209, 9216.jpg!)
-    emitDarkHumusBed(cx, cz, rad * 1.02, 32000);
+    emitDarkHumusBed(cx, cz, rad, 16000);
     const golden = 2.39996323;
 
-    // Short airy Perennial Ryegrass & clover understory
-    const nGrass = Math.round(4400 * dens);
+    // Short lush Perennial Ryegrass & clover understory
+    const nGrass = Math.round(4200 * dens);
     for (let i = 0; i < nGrass; i++) {
       const rf = Math.sqrt((i + rng()) / nGrass);
-      const a = i * golden + (rng() - 0.5) * 0.45;
-      const wx = cx + Math.cos(a) * rad * rf;
-      const wz = cz + Math.sin(a) * rad * rf;
+      const a = i * golden + (rng() - 0.5) * 0.52;
+      const wx = cx + Math.cos(a) * rad * rf * 1.04;
+      const wz = cz + Math.sin(a) * rad * rf * 1.04;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
+      if (ef <= 0.05 || rng() > ef * 1.2) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitRyegrassTuft(wx, gy, wz, 3, rRange(0.62, 0.96), rRange(0.50, 0.92));
+      emitRyegrassTuft(wx, gy, wz, 3, rRange(0.58, 0.92) * mix(0.58, 1.0, ef), rRange(0.52, 0.95));
     }
-    const nClover = Math.round(1800 * dens);
+    const nClover = Math.round(1600 * dens);
     for (let i = 0; i < nClover; i++) {
       const rf = Math.sqrt((i + rng()) / nClover);
-      const a = i * golden + (rng() - 0.5) * 0.5;
-      const wx = cx + Math.cos(a) * rad * rf;
-      const wz = cz + Math.sin(a) * rad * rf;
+      const a = i * golden + (rng() - 0.5) * 0.52;
+      const wx = cx + Math.cos(a) * rad * rf * 0.98;
+      const wz = cz + Math.sin(a) * rad * rf * 0.98;
+      const ef = patchEdgeFactor(wx, wz, cx, cz, rad * 0.96);
+      if (ef <= 0.08) continue;
       const gy = microY(wx, wz, cx, cz, rad);
-      emitCloverRosette(wx, gy, wz, false, rng() < 0.14, rRange(0.55, 0.95));
+      emitCloverRosette(wx, gy, wz, false, rng() < 0.032, rRange(0.55, 0.95), mix(0.75, 1.0, ef));
     }
 
-    // Lush interconnected Wild Strawberry runner colony (9209, 9216.jpg!)
-    const nPlants = Math.round(460 * dens);
+    // Lush Wild Strawberry runner colony: pleated fronds, crisp dotted 5-petal white flowers & gleaming ruby-red berries (9209, 9216.jpg!)
+    const nPlants = Math.round(320 * dens);
     let prevX = cx, prevZ = cz;
     for (let i = 0; i < nPlants; i++) {
       const rf = Math.sqrt((i + rng()) / nPlants);
       const a = i * golden + (rng() - 0.5) * 0.55;
       const sx = cx + Math.cos(a) * rad * rf * 0.92;
       const sz = cz + Math.sin(a) * rad * rf * 0.92;
+      if (patchEdgeFactor(sx, sz, cx, cz, rad * 0.92) < 0.14) continue;
       const gy = microY(sx, sz, cx, cz, rad);
-      emitWildStrawberryPlant(sx, gy, sz, rRange(0.70, 1.0), rng() < 0.72, rng() < 0.78);
-      if (i > 0 && Math.hypot(sx - prevX, sz - prevZ) < 0.48) {
+      emitWildStrawberryPlant(sx, gy, sz, rRange(0.72, 1.0), rng() < 0.32, rng() < 0.78);
+      if (i > 0 && Math.hypot(sx - prevX, sz - prevZ) < 0.45) {
         emitStrawberryRunnerLine(prevX, prevZ, sx, sz, cx, cz, rad);
       }
       prevX = sx; prevZ = sz;
     }
   };
 
-  let centerX = 0, centerY = 0.08, centerZ = 0, radius = 1.25;
-  let macroTarget: [number, number, number] = [0.22, 0.08, 0.25];
+  let centerX = 0, centerY = 0.07, centerZ = 0, radius = 1.20;
+  let macroTarget: [number, number, number] = [0.24, 0.07, 0.22];
 
   if (view === 'mixed') {
     buildMixedCarpetPatch(0, 0, 1.15);
-    centerX = 0; centerY = 0.08; centerZ = 0; radius = 1.20;
-    macroTarget = [0.26, 0.08, 0.22];
+    centerX = 0; centerY = 0.07; centerZ = 0; radius = 1.18;
+    macroTarget = [0.26, 0.07, 0.20];
   } else if (view === 'clover') {
     buildRyeCloverPatch(0, 0, 1.15);
-    centerX = 0; centerY = 0.08; centerZ = 0; radius = 1.20;
-    macroTarget = [0.18, 0.08, 0.22];
+    centerX = 0; centerY = 0.07; centerZ = 0; radius = 1.18;
+    macroTarget = [0.18, 0.07, 0.20];
   } else if (view === 'thyme') {
     buildCreepingThymePatch(0, 0, 1.08);
-    centerX = 0; centerY = 0.06; centerZ = 0; radius = 1.14;
-    macroTarget = [-0.28, 0.06, 0.48];
+    centerX = 0; centerY = 0.05; centerZ = 0; radius = 1.12;
+    macroTarget = [-0.22, 0.05, 0.36];
   } else if (view === 'strawberry') {
     buildWildStrawberryPatch(0, 0, 1.12);
-    centerX = 0; centerY = 0.08; centerZ = 0; radius = 1.18;
-    macroTarget = [0.22, 0.08, 0.24];
+    centerX = 0; centerY = 0.07; centerZ = 0; radius = 1.16;
+    macroTarget = [0.22, 0.07, 0.22];
   } else {
-    // Cleanly spaced All 4 Turf 2x2 showcase
-    buildMixedCarpetPatch(-1.45,  1.25, 1.05);
-    buildRyeCloverPatch(   1.45,  1.25, 1.05);
-    buildCreepingThymePatch(-1.45, -1.25, 1.02);
-    buildWildStrawberryPatch(1.45, -1.25, 1.05);
-    centerX = 0; centerY = 0.08; centerZ = 0; radius = 2.65;
-    macroTarget = [-1.25, 0.08, 1.45];
+    buildMixedCarpetPatch(-1.42,  1.22, 1.05);
+    buildRyeCloverPatch(   1.42,  1.22, 1.05);
+    buildCreepingThymePatch(-1.42, -1.22, 1.02);
+    buildWildStrawberryPatch(1.42, -1.22, 1.05);
+    centerX = 0; centerY = 0.07; centerZ = 0; radius = 2.60;
+    macroTarget = [-1.20, 0.07, 1.40];
   }
 
   return {
@@ -712,7 +740,7 @@ export function generateTier1BaseCarpet(seed: number, view: BaseCarpetView): Gen
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Sunny Meadow Sky, Dark Humus Ground & Pure 3D ASCII Tier 1 Carpet!
+// Shaders — Pixel-ASCII Sunny Meadow Sky, Seamless Meadow Ground & Pure 3D ASCII Tier 1 Carpet!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -887,27 +915,26 @@ void main() {
   float r = length(vWorldPos.xz);
   if (r > 18.0) discard;
 
-  float n1 = noise2(vWorldPos.xz * 0.9);
-  float n2 = noise2(vWorldPos.xz * 4.5);
+  float n1 = noise2(vWorldPos.xz * 0.85);
+  float n2 = noise2(vWorldPos.xz * 3.8);
   float grit = noise2(vWorldPos.xz * 26.0);
 
-  // Rich dark meadow humus beneath the Tier 1 patch transitioning into sunny emerald meadow beyond!
-  float inPatch = 1.0 - smoothstep(1.15, 3.25, r);
-  vec3 darkHumus = mix(vec3(0.042, 0.032, 0.020), vec3(0.115, 0.082, 0.048), n2 * 0.55 + grit * 0.45);
-  vec3 outerMeadow = mix(vec3(0.055, 0.22, 0.040), vec3(0.16, 0.34, 0.062), n1 * 0.6 + grit * 0.4);
-  vec3 col = mix(outerMeadow, darkHumus, inPatch * 0.85);
+  // Subtle dark shadowed soil right under turf, seamlessly blending into sunlit emerald meadow turf!
+  vec3 darkHumus = mix(vec3(0.036, 0.030, 0.018), vec3(0.088, 0.068, 0.038), n2 * 0.55 + grit * 0.45);
+  vec3 outerMeadow = mix(vec3(0.055, 0.22, 0.038), vec3(0.155, 0.34, 0.058), n1 * 0.6 + grit * 0.4);
+  float soilPocket = smoothstep(0.42, 0.78, n2) * 0.35;
+  vec3 col = mix(outerMeadow, darkHumus, soilPocket);
 
   float aut = smoothstep(0.60, 0.82, uSeason) * (1.0 - smoothstep(0.90, 0.98, uSeason));
   float win = clamp(smoothstep(0.84, 0.95, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  col = mix(col, mix(vec3(0.14, 0.11, 0.04), vec3(0.26, 0.19, 0.06), n2), aut * (1.0 - inPatch * 0.5) * 0.65);
-  col = mix(col, vec3(0.10, 0.10, 0.065), win * (1.0 - inPatch * 0.4) * 0.55);
+  col = mix(col, mix(vec3(0.14, 0.12, 0.04), vec3(0.26, 0.20, 0.06), n2), aut * 0.55);
+  col = mix(col, vec3(0.10, 0.11, 0.065), win * 0.50);
 
   col = mix(col, vec3(0.86, 0.91, 0.98), uSnow * smoothstep(0.24, 0.82, n1 * 0.5 + 0.45) * 0.85);
   col *= mix(1.0, 0.72, uWet * 0.55);
 
   vec3 L = normalize(uSunDir);
-  float contactAo = 1.0 - inPatch * 0.35;
-  vec3 lit = col * (uSkyCol * 0.42 * contactAo + uSunCol * max(L.y, 0.0) * 0.94);
+  vec3 lit = col * (uSkyCol * 0.42 + uSunCol * max(L.y, 0.0) * 0.94);
   float edgeFade = smoothstep(9.0, 17.5, r);
   lit = mix(lit, uHorizonCol, edgeFade);
 
@@ -918,7 +945,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Tier 1 Base Carpet Shader (with Traveling Wind Waves!) ---
+// --- 100% Pure 3D ASCII Tier 1 Base Carpet Shader v2 (Continuous Blades + Traveling Wind Waves!) ---
 const PURE_BASE_CARPET_VS = `#version 300 es
 precision highp float;
 
@@ -969,62 +996,60 @@ void main() {
     }
 
     if (kind > 5.5) {
-      // kind=6: Glossy Ruby-Red Wild Strawberries (ripen Early Summer -> Late Summer 0.30..0.74!)
-      float grow = smoothstep(0.28 + pSeed * 0.05, 0.38 + pSeed * 0.05, uSeason);
+      // kind=6: Plump Glossy Ruby-Red Wild Strawberries (Early Summer -> Late Summer 0.28..0.76!)
+      float grow = smoothstep(0.26 + pSeed * 0.05, 0.35 + pSeed * 0.05, uSeason);
       float fade = 1.0 - smoothstep(0.66 + pSeed * 0.06, 0.76 + pSeed * 0.06, uSeason);
       sizeScale = grow * fade;
       if (variant > 0.50) {
-        float ripen = smoothstep(0.32 + pSeed * 0.05, 0.44 + pSeed * 0.05, uSeason);
-        vec3 paleUnripe = vec3(0.68, 0.78, 0.42);
+        float ripen = smoothstep(0.30 + pSeed * 0.05, 0.40 + pSeed * 0.05, uSeason);
+        vec3 paleUnripe = vec3(0.70, 0.80, 0.42);
         albedo = mix(paleUnripe, aColor, ripen);
       }
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind > 4.5) {
-      // kind=5: Wild Strawberry 5-Petal Pure White Blooms (Spring -> Early Summer 0.12..0.48!)
+      // kind=5: Wild Strawberry 5-Petal Pure White Blooms (Spring -> Early Summer 0.10..0.50!)
       float open = smoothstep(0.10 + pSeed * 0.05, 0.19 + pSeed * 0.05, uSeason);
-      float drop = 1.0 - smoothstep(0.40 + pSeed * 0.07, 0.50 + pSeed * 0.07, uSeason);
+      float drop = 1.0 - smoothstep(0.42 + pSeed * 0.07, 0.52 + pSeed * 0.07, uSeason);
       sizeScale = open * drop;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind > 3.5) {
-      // kind=4: White/Red Clover Pom-Poms (0.20..0.72) & Misty Lilac Creeping Thyme Blooms (0.36..0.74)!
+      // kind=4: White/Red Clover Pom-Poms (0.18..0.74) & Misty Lilac Creeping Thyme Blooms (0.34..0.76)!
       float isThymeBloom = step(0.80, variant);
       float startB = mix(0.18, 0.34, isThymeBloom);
-      float endB   = mix(0.66, 0.70, isThymeBloom);
+      float endB   = mix(0.68, 0.72, isThymeBloom);
       float open = smoothstep(startB + pSeed * 0.05, startB + 0.09 + pSeed * 0.05, uSeason);
       float fade = 1.0 - smoothstep(endB + pSeed * 0.06, endB + 0.12 + pSeed * 0.06, uSeason);
       sizeScale = open * fade;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind > 2.5) {
-      // kind=3: Wild Strawberry Pleated Serrated Leaves (fresh spring emerald -> crimson-russet Autumn!)
+      // kind=3: Wild Strawberry Pleated Serrated Leaves (emerald -> crimson-russet Autumn!)
       float flush = smoothstep(0.05 + pSeed * 0.04, 0.14 + pSeed * 0.04, uSeason);
       float winDie = 1.0 - smoothstep(0.84 + pSeed * 0.05, 0.94 + pSeed * 0.05, uSeason) * 0.55;
       sizeScale = clamp(flush * winDie, 0.25, 1.0);
       float autRed = smoothstep(0.62 + pSeed * 0.06, 0.80 + pSeed * 0.06, uSeason);
-      vec3 strawAut = mix(vec3(0.58, 0.14, 0.06), vec3(0.44, 0.24, 0.05), variant);
+      vec3 strawAut = mix(vec3(0.60, 0.14, 0.06), vec3(0.44, 0.24, 0.05), variant);
       albedo = mix(albedo, strawAut, autRed * 0.82);
     } else if (kind > 1.5) {
       // kind=2: Trifoliate White/Red Clover & Evergreen Creeping Thyme Cushion
       float aut = smoothstep(0.64, 0.84, uSeason);
       float win = clamp(smoothstep(0.84, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
       float isThyme = 1.0 - step(0.28, variant);
-      // Clover shrinks slightly & mellows olive-bronze in Winter; Thyme stays evergreen with warm purple-bronze winter tips!
       sizeScale = mix(1.0 - win * 0.28, 1.0, isThyme);
-      albedo = mix(albedo, mix(vec3(0.22, 0.24, 0.07), vec3(0.16, 0.18, 0.09), isThyme), aut * 0.42);
-      albedo = mix(albedo, mix(vec3(0.11, 0.16, 0.06), vec3(0.16, 0.14, 0.10), isThyme), win * 0.52);
+      albedo = mix(albedo, mix(vec3(0.22, 0.24, 0.07), vec3(0.16, 0.18, 0.09), isThyme), aut * 0.40);
+      albedo = mix(albedo, mix(vec3(0.11, 0.16, 0.06), vec3(0.16, 0.14, 0.10), isThyme), win * 0.50);
     } else {
-      // kind=1: Perennial Ryegrass Emerald Blades (lush Spring/Summer -> golden-olive Autumn -> compact frost Winter!)
+      // kind=1: Perennial Ryegrass Emerald Blades (vibrant emerald Spring/Summer -> warm olive-gold Autumn -> compact frost Winter!)
       float spr = smoothstep(0.08, 0.22, uSeason) * (1.0 - smoothstep(0.32, 0.48, uSeason));
       float aut = smoothstep(0.62 + pSeed * 0.06, 0.80 + pSeed * 0.06, uSeason);
       float win = clamp(smoothstep(0.85, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-      sizeScale = 1.0 - win * 0.22;
-      albedo = mix(albedo, vec3(0.14, 0.42, 0.05), spr * 0.22);
-      albedo = mix(albedo, vec3(0.36, 0.32, 0.08), aut * 0.48);
-      albedo = mix(albedo, vec3(0.14, 0.19, 0.08), win * 0.54);
+      sizeScale = 1.0 - win * 0.20;
+      albedo = mix(albedo, vec3(0.14, 0.46, 0.05), spr * 0.24);
+      albedo = mix(albedo, vec3(0.38, 0.34, 0.08), aut * 0.46);
+      albedo = mix(albedo, vec3(0.14, 0.20, 0.08), win * 0.52);
     }
   }
 
   // --- 2. CONTINUOUS TRAVELING MEADOW WIND-WAVE MOTION ---
-  // Creates realistic shimmering emerald gusts rolling smoothly across the ankle-high grass & clover!
   if (flex > 0.001) {
     float waveCoord = pos.x * 2.8 + pos.z * 1.4;
     float travelingWave = sin(waveCoord - uTime * (2.2 + uWind * 3.8)) * 0.65
@@ -1041,7 +1066,7 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.30, 0.78, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.88);
 
-  // --- 3. SUNNY MEADOW LIGHTING + SUBSURFACE BLADE GLOW + GLOSSY RUBY STRAWBERRIES ---
+  // --- 3. SUNNY MEADOW LIGHTING + SUBSURFACE EMERALD GLOW + GLOSSY RUBY STRAWBERRIES ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
@@ -1052,15 +1077,16 @@ void main() {
   float isFlower = (kind > 3.5 && kind < 5.5) ? 1.0 : 0.0;
   float isBerry  = (kind > 5.5 && variant > 0.5) ? 1.0 : 0.0;
 
-  float sss = (isGreen + isFlower) * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.4) * (0.20 + 0.26 * flex) + (1.0 - ndl) * 0.14) * max(L.y + 0.24, 0.0);
-  float berrySpec = isBerry * pow(max(dot(N, H), 0.0), 22.0) * 1.35 * (1.0 - snowCoat);
+  float sss = (isGreen + isFlower) * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.4) * (0.22 + 0.26 * flex) + (1.0 - ndl) * 0.14) * max(L.y + 0.24, 0.0);
+  float berrySpec = isBerry * pow(max(dot(N, H), 0.0), 20.0) * 1.45 * (1.0 - snowCoat);
 
-  vec3 greenHemi  = mix(vec3(0.008, 0.024, 0.006), uSkyCol * 0.36 + vec3(0.03, 0.06, 0.02), N.y * 0.5 + 0.5) * 0.38;
-  vec3 flowerHemi = mix(vec3(0.28, 0.24, 0.26), uSkyCol * 0.54 + vec3(0.30, 0.26, 0.28), N.y * 0.5 + 0.5) * 0.74;
-  vec3 soilHemi   = mix(vec3(0.03, 0.025, 0.02), uSkyCol * 0.34 + vec3(0.05, 0.04, 0.03), N.y * 0.5 + 0.5) * 0.44;
-  vec3 hemi = mix(mix(greenHemi, flowerHemi, isFlower), soilHemi, (kind < 0.5 || kind > 5.5) ? 0.80 : 0.0);
+  vec3 greenHemi  = mix(vec3(0.008, 0.026, 0.006), uSkyCol * 0.36 + vec3(0.03, 0.07, 0.02), N.y * 0.5 + 0.5) * 0.38;
+  vec3 flowerHemi = mix(vec3(0.30, 0.26, 0.28), uSkyCol * 0.54 + vec3(0.32, 0.28, 0.30), N.y * 0.5 + 0.5) * 0.76;
+  vec3 berryHemi  = mix(vec3(0.28, 0.04, 0.04), uSkyCol * 0.38 + vec3(0.32, 0.06, 0.06), N.y * 0.5 + 0.5) * 0.68;
+  vec3 soilHemi   = mix(vec3(0.03, 0.025, 0.02), uSkyCol * 0.32 + vec3(0.04, 0.035, 0.025), N.y * 0.5 + 0.5) * 0.42;
+  vec3 hemi = mix(mix(greenHemi, flowerHemi, isFlower), mix(soilHemi, berryHemi, isBerry), (kind < 0.5 || kind > 5.5) ? 0.85 : 0.0);
   vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.78 + wrapNdl * 0.26, isGreen + isFlower);
-  vec3 sssTint = mix(vec3(0.28, 0.56, 0.10), vec3(0.74, 0.62, 0.66), isFlower);
+  vec3 sssTint = mix(vec3(0.26, 0.60, 0.09), vec3(0.76, 0.66, 0.70), isFlower);
   vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol + vec3(1.0, 0.95, 0.92) * berrySpec * uSunCol;
 
   lit = lit / (lit + vec3(0.80));
@@ -1071,7 +1097,9 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.14);
-  float maxPx = (kind < 0.5 || kind > 5.5) ? 20.0 : 18.0;
+  // CRITICAL: Tight cap (9 px) on dark humus crumbs prevents giant boxy 'M' soil squares in macro close-ups!
+  float isHumusCrumb = (kind < 0.5 && variant < 0.50) ? 1.0 : 0.0;
+  float maxPx = (isHumusCrumb > 0.5) ? 9.0 : ((kind > 5.5) ? 20.0 : 17.0);
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 2.0, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1109,11 +1137,11 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind < 0.5 || vKind > 5.5) {
-      // Solid opaque satin-aware cells on rich dark humus crumbs, creeping runners & glossy ruby wild strawberries!
+      // Soft rounded granular soil crumbs, creeping runners & glossy ruby wild strawberries!
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.44) discard;
-      float bgMult = mix(0.50, 0.86, vSatin);
-      float fgMult = mix(1.20, 1.12, vSatin);
+      if (dot(c, c) > 0.40) discard;
+      float bgMult = mix(0.56, 0.88, vSatin);
+      float fgMult = mix(1.16, 1.10, vSatin);
       vec3 bgCell = vColor * bgMult;
       vec3 fgCell = min(vColor * fgMult + vec3(0.015), vec3(1.0));
       outColor = vec4(mix(bgCell, fgCell, smoothstep(0.28, 0.72, ink)), 1.0);
@@ -1121,16 +1149,17 @@ void main() {
       // Creamy-white & rosy-magenta Clover pom-poms, lilac Thyme tufts & 5-petal white Wild Strawberry flowers!
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.28 && ink < 0.30) discard;
-      vec3 bgFl = vColor * 0.86;
-      vec3 fgFl = min(vColor * 1.14 + vec3(0.02), vec3(1.0));
+      vec3 bgFl = vColor * 0.88;
+      vec3 fgFl = min(vColor * 1.12 + vec3(0.02), vec3(1.0));
       outColor = vec4(mix(bgFl, fgFl, smoothstep(0.24, 0.70, ink)), 1.0);
     } else if (vKind < 1.5) {
-      // Ultra-crisp slender Perennial Ryegrass blades: strictly glyph-shaped with NO circular blob fallback!
-      if (ink < 0.30) discard;
-      vec3 col = mix(vColor * 0.76, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.30, 0.74, ink));
+      // Continuous slender Perennial Ryegrass blades (crisp blade stroke with tiny core stem to eliminate mid-blade gaps!)
+      vec2 c = gl_PointCoord - 0.5;
+      if (abs(c.x) > 0.22 && ink < 0.30) discard;
+      vec3 col = mix(vColor * 0.78, min(vColor * 1.16 + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.74, ink));
       outColor = vec4(col, 1.0);
     } else {
-      // Trifoliate Clover leaflets, Creeping Thyme micro-leaves & pleated Strawberry fronds (crisp leafy cutout!)
+      // Trifoliate Clover leaflets, Creeping Thyme micro-leaves & pleated Strawberry fronds
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.16 && ink < 0.32) discard;
       vec3 col = mix(vColor * 0.76, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.74, ink));
@@ -1346,7 +1375,7 @@ export class BaseCarpetLab {
   private orbitYaw = 0.36;
   private orbitPitch = 0.38;
   private orbitDist = 2.15;
-  private orbitTarget: [number, number, number] = [0, 0.08, 0];
+  private orbitTarget: [number, number, number] = [0, 0.07, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1360,7 +1389,7 @@ export class BaseCarpetLab {
   public state: BaseCarpetLabState = {
     seed: 20261210,
     view: 'mixed',
-    seasonPhase: 0.40, // Peak June Meadow: lush Ryegrass + White/Red Clover pom-poms + Thyme + Strawberry blooms & berries!
+    seasonPhase: 0.42, // Peak June Meadow: lush emerald Ryegrass + V-chevron Clover + gleaming Ruby Strawberries!
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1520,19 +1549,16 @@ export class BaseCarpetLab {
       this.orbitPitch = 0.40;
       this.orbitDist = r * 1.82;
     } else if (preset === 'macro') {
-      // Eye-level blade-skimming close-up like 9207.jpg & 9209.jpg!
       this.orbitTarget = [...this.cloud.macroTarget];
       this.orbitYaw = 0.28;
       this.orbitPitch = 0.16;
-      this.orbitDist = 0.68;
+      this.orbitDist = 0.66;
     } else if (preset === 'top') {
-      // Exact top-down botanical tapestry inspection like 9208.jpg & 9210.jpg!
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.18;
       this.orbitPitch = 1.38;
       this.orbitDist = r * 1.78;
     } else {
-      // Low grazing wind-wave view across the rippling emerald carpet!
       this.orbitTarget = [cx, cy + 0.02, cz];
       this.orbitYaw = 0.85;
       this.orbitPitch = 0.14;
@@ -1731,7 +1757,7 @@ export class BaseCarpetLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. Dark Humus & Meadow Ground Disc
+    // 2. Meadow Ground Disc
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.groundProg);

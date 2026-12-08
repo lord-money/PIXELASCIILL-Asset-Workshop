@@ -1,31 +1,30 @@
-// PIXELASCIILL Asset Workshop — Shrubs, Thickets & Woody Understory #4:
+// PIXELASCIILL Asset Workshop — Shrubs, Thickets & Woody Understory #4 (v2 Ultra-Hyper-Realistic):
 // Wild Dog Rose (Rosa canina)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on canes/thorns/leaves/petals/buds/rose hips:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells on smooth flexible green arching canes,
-//     hooked crimson-brown rose prickles, deep-rose pointed buds & glossy scarlet oval rose hips;
-//     opaque-hearted crisp-edged ASCII cutouts on airy 5-to-7 leaflet odd-pinnate rose fronds
-//     and sculptural 5-petal cup-shaped pale-pink / blush-white wild rose blooms with glowing
-//     golden-yellow central stamen tufts!
-//   - Authentic Rosa canina Architecture & Annual Lifecycle (matching photos 9163-9172.jpg):
-//       * Sprawling Green Fountain Canes: Slender, flexible emerald-to-olive green canes shooting
-//         upward and arcing gracefully outward/downward with wild airy flowering leader whips
-//         extending cleanly above the leafy dome (9163, 9164, 9165, 9170, 9171.jpg).
-//       * Hooked Rose Prickles: Broad-based curved rose-crimson to chestnut thorns with pale tips.
-//       * Airy Odd-Pinnate Foliage: 5-to-7 small glossy finely serrated oval leaflets along slender
-//         red-tinted petioles — light, lacy, deeply shadowed interior to sunlit emerald exterior.
-//       * Iconic 5-Petal Wild Rose Blooms (June Rose Bloom 0.22..0.52): Explicitly sculpted 5-petal
-//         notched blush-pink to creamy-white star cups with vibrant golden-yellow stamen centers,
-//         dotted individually across the sprawling green canes alongside pointed deep-pink buds!
-//       * Glossy Oval Scarlet Rose Hips (Late Summer -> Winter 0.50..0.06): Swollen elongated bright
-//         orange-scarlet hips hanging cleanly on arching canes as pinnate leaves turn butter-gold
-//         and russet in Autumn, persisting into Winter snow!
+//     ('@#WM%&H|*+~:INv^'), satin-aware solid opaque cells on smooth sprawling green arching canes,
+//     hooked crimson-brown rose prickles, deep-rose pointed buds & plump glossy scarlet oval rose hips;
+//     crisp serrated leafy ASCII cutouts on airy 5-to-7 leaflet odd-pinnate rose fronds (ZERO circular
+//     bubble artifacts!) and sculptural 5-petal cup-shaped rosy shell-pink / blush-white wild rose
+//     blooms with vibrant golden-yellow stamen centers!
+//   - Authentic Rosa canina Sprawling Briar Architecture & Annual Lifecycle (9163-9172.jpg):
+//       * Sprawling Multi-Directional Arching Green Canes: Wide crisscrossing woody-olive bases
+//         arching outward and cascading right down into the meadow grass (ZERO parallel vertical
+//         bamboo-clump look & ZERO bare mini-tree undercut!) plus wild skyward flowering leader whips.
+//       * Hooked Curved Rose Prickles: Broad-based crimson-to-chestnut thorns with sharp amber hooks.
+//       * Airy Odd-Pinnate Glossy Foliage: 5-to-7 finely serrated oval emerald leaflets with deep
+//         shadowed interior contrast and crisp feathery leaf edges.
+//       * Prominent Rosy Shell-Pink 5-Petal Wild Rose Blooms (June Rose 0.20..0.52): Generously dotted
+//         across sunlit canes & whips — 5 heart-notched silky blush-pink petals fading to creamy ivory
+//         throats around glowing golden-yellow stamen tufts, paired with deep-pink pointed buds!
+//       * Plump Glossy Scarlet-Crimson Oval Rose Hips (Autumn -> Winter 0.48..0.07): Luminous ovoid
+//         scarlet hips gleaming along bare sprawling winter canes!
 //   - 4 Distinct Ecological Forms (+ Cleanly Spaced All 4 Meadow Showcase):
-//       1. Meadow Fountain: Classic sprawling sunny meadow-border dog-rose mound with cascading canes.
-//       2. Hillside Rambler: Asymmetric airy upland-slope wild rose with tall leaping flowering whips.
-//       3. Hedgerow Cascade: Elongated country-lane sprawling dog-rose curtain spilling onto grass.
-//       4. Briar Arch: Graceful twin-clump rambling bower throwing interlocking flowering cane arches.
+//       1. Meadow Fountain: Classic billowing sprawling sunny meadow-border dog-rose mound spilling to grass.
+//       2. Hillside Rambler: Asymmetric airy upland-slope wild rose throwing sweeping flowering whip-canes.
+//       3. Hedgerow Cascade: Elongated country-lane sprawling dog-rose curtain cascading onto the verge.
+//       4. Briar Arch: Unmistakable twin-clump rambling rose bower framing an open airy flowering archway!
 
 export type DogRoseView = 'all' | 'meadow' | 'hillside' | 'cascade' | 'arch';
 export type DogRoseWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -56,8 +55,8 @@ export interface DogRoseLabState {
 //                          0 = flexible green/olive arching canes & curved hooked rose prickles
 //                          1 = odd-pinnate 5-to-7 leaflet glossy serrated rose leaves & meadow grass fringe
 //                          2 = tightly furled deep rose-pink pointed flower buds (Spring -> Early Summer)
-//                          3 = 5-petal blush-pink / creamy-white blooms + glowing golden stamen tuft (0.20..0.52)
-//                          4 = glossy oval scarlet-orange rose hips (Late Summer -> Winter 0.48..0.06)
+//                          3 = 5-petal rosy blush-pink / creamy-white blooms + glowing golden stamen tuft (0.20..0.52)
+//                          4 = plump glossy oval scarlet-crimson rose hips (Late Summer -> Winter 0.48..0.07)
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const DOG_ROSE_ASCII_STRIDE = 15;
@@ -122,7 +121,7 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
   const buf: number[] = [];
   let caneCount = 0;
 
-  // High detail solo (~180k-245k pts), smooth mobile 60 FPS in All 4 Meadow (~470k pts)
+  // High detail solo (~165k-235k pts), buttery mobile 60 FPS in All 4 Meadow (~450k pts)
   const dens = view === 'all' ? 0.42 : (view === 'cascade' ? 0.80 : 1.0);
 
   const pushPt = (
@@ -154,17 +153,17 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
   const anchors: RoseShootAnchor[] = [];
 
   // ===========================================================================
-  // 1. SPRAWLING FLEXIBLE GREEN DOG-ROSE CANES + HOOKED CRIMSON-BROWN PRICKLES
-  //    (Distinct smooth bright-to-olive green canes, 9165, 9166, 9170.jpg!)
+  // 1. CONTINUOUS SPRAWLING GREEN DOG-ROSE CANES + HOOKED CRIMSON-BROWN PRICKLES
+  //    (Tight stepL eliminates dotted/beaded chains in Winter & Skeleton views!)
   // ===========================================================================
   const emitDogRoseCane = (nodes: CaneNode[], isWoodyBase: boolean, isWhip: boolean) => {
     if (nodes.length < 2) return;
     caneCount++;
 
-    const invDens = 1.0 / Math.sqrt(Math.max(0.42, dens));
-    const stepL = (isWhip ? 0.025 : 0.032) * invDens;
-    const ptSize = isWhip ? 0.025 : 0.029;
-    const stepC = 0.026 * invDens;
+    const invDens = 1.0 / Math.sqrt(Math.max(0.45, dens));
+    const stepL = (isWhip ? 0.019 : 0.023) * invDens;
+    const ptSize = isWhip ? 0.026 : 0.031;
+    const stepC = 0.024 * invDens;
 
     for (let s = 0; s < nodes.length - 1; s++) {
       const a = nodes[s], b = nodes[s + 1];
@@ -190,24 +189,24 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
 
         for (let j = 0; j < around; j++) {
           const ang = (j / around) * Math.PI * 2 + ringPhase + (rng() - 0.5) * 0.14;
-          const axJ = (rng() - 0.5) * stepL * 0.88;
+          const axJ = (rng() - 0.5) * stepL * 0.85;
           const ca = Math.cos(ang), sa = Math.sin(ang);
           const nx = u[0] * ca + v[0] * sa;
           const ny = u[1] * ca + v[1] * sa;
           const nz = u[2] * ca + v[2] * sa;
 
           const n = 0.88 + rng() * 0.20;
-          const sunRed = (ny > 0.20 && !isWoodyBase) ? 0.26 : 0.0;
+          const sunRed = (ny > 0.18 && !isWoodyBase) ? 0.30 : 0.0;
           let r: number, g: number, bCol: number;
-          if (isWoodyBase && cy < 0.85) {
-            // Mature lower woody olive-brown / corky-grey stem base
-            const barkBlend = clamp((0.85 - cy) * 1.1, 0, 1);
-            r = mix(0.14, 0.28, barkBlend) * n;
+          if (isWoodyBase && cy < 0.95) {
+            // Mature lower woody olive-brown / corky-grey rambling briar base
+            const barkBlend = clamp((0.95 - cy) * 1.05, 0, 1);
+            r = mix(0.14, 0.30, barkBlend) * n;
             g = mix(0.28, 0.23, barkBlend) * n;
-            bCol = mix(0.08, 0.14, barkBlend) * n;
+            bCol = mix(0.08, 0.13, barkBlend) * n;
           } else {
-            // Iconic smooth fresh emerald-olive green Dog Rose arching cane (9165, 9166, 9170.jpg!)
-            r = mix(0.11, 0.34, sunRed) * n;
+            // Smooth fresh emerald-olive green Dog Rose arching cane with warm sun-flushed ridge (9165, 9166, 9170.jpg!)
+            r = mix(0.11, 0.36, sunRed) * n;
             g = mix(0.32, 0.24, sunRed) * n;
             bCol = mix(0.06, 0.09, sunRed) * n;
           }
@@ -218,7 +217,7 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
       }
 
       // Hooked curved broad-based Rosa canina prickles (crimson-brown base -> sharp pale amber hook, 9166.jpg!)
-      const prickleProb = (isWhip ? 0.62 : 0.44) * Math.sqrt(dens);
+      const prickleProb = (isWhip ? 0.60 : 0.42) * Math.sqrt(dens);
       if (rng() < prickleProb) {
         const tP = rng();
         const px0 = mix(a.x, b.x, tP), py0 = mix(a.y, b.y, tP), pz0 = mix(a.z, b.z, tP);
@@ -230,7 +229,7 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
         const ry = u[1] * ca + v[1] * sa;
         const rz = u[2] * ca + v[2] * sa;
 
-        const pLen = rRange(0.036, 0.062);
+        const pLen = rRange(0.038, 0.065);
         for (let k = 0; k < 3; k++) {
           const kf = k / 2;
           const hook = -0.16 - kf * kf * 0.56;
@@ -238,16 +237,16 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
           const ty = py0 + ry * (rad0 + pLen * kf) + dy * (pLen * kf * hook);
           const tz = pz0 + rz * (rad0 + pLen * kf) + dz * (pLen * kf * hook);
           pushPt(tx, ty, tz, rx, Math.max(0.2, ry), rz,
-            mix(0.46, 0.68, kf), mix(0.14, 0.42, kf * kf), mix(0.14, 0.16, kf),
-            0, k === 2 ? 15 : 4, mix(0.020, 0.009, kf), pFlex, rng(), 0.78);
+            mix(0.52, 0.74, kf), mix(0.14, 0.44, kf * kf), mix(0.14, 0.16, kf),
+            0, k === 2 ? 15 : 4, mix(0.021, 0.009, kf), pFlex, rng(), 0.80);
         }
       }
     }
   };
 
   // ===========================================================================
-  // 2. AIRY 5-TO-7 LEAFLET ROSE FRONDS, SCULPTURAL 5-PETAL BLUSH BLOOMS,
-  //    POINTED ROSE BUDS & GLOSSY SCARLET OVAL ROSE HIPS!
+  // 2. CRISP FEATHERY ODD-PINNATE ROSE FRONDS (ZERO CIRCULAR BUBBLES!),
+  //    ROSY SHELL-PINK 5-PETAL BLOOMS, DEEP-PINK BUDS & PLUMP SCARLET ROSE HIPS!
   // ===========================================================================
 
   // 2A. Lacy Glossy 5-to-7 Leaflet Odd-Pinnate Dog Rose Leaf Frond (9165, 9166, 9169.jpg!)
@@ -259,20 +258,21 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
     pSeed: number, variant: number
   ) => {
     const hueVar = rng();
-    const leafGlyphs = [0, 1, 2, 3, 4, 5, 8, 9];
+    // EXCLUDE glyph 0 ('@') from rose leaflets so leaves NEVER look like circular green bubbles!
+    const leafGlyphs = [1, 2, 3, 4, 5, 8, 9];
     const tipGlyphs = [8, 9, 12, 14, 15];
 
     const [fx, fy, fz] = normalize3(outDx + (rng() - 0.5) * 0.55, clamp(outDy * 0.45 - 0.14, -0.45, 0.40), outDz + (rng() - 0.5) * 0.55);
     const { u } = tangentFrame(fx, fy, fz);
     const [fnx, fny, fnz] = normalize3(cloudNx * 0.58 + (rng() - 0.5) * 0.25, Math.max(0.32, cloudNy * 0.58 + 0.48), cloudNz * 0.58 + (rng() - 0.5) * 0.25);
 
-    // Shadowed petiole core gives crisp depth without creating a heavy solid wall
-    const coreT = clamp(Math.pow(lightMix, 2.05) * 0.45, 0, 1);
+    // Deep pine-shadowed interior core uses glyph 3 ('M') instead of '@' circle!
+    const coreT = clamp(Math.pow(lightMix, 2.25) * 0.42, 0, 1);
     pushPt(ox, oy, oz, fnx, fny, fnz,
-      mix(0.004, 0.048, coreT), mix(0.018, 0.135, coreT), mix(0.004, 0.024, coreT),
-      1, 0, 0.092 * rRange(0.88, 1.12), flex, pSeed, variant);
+      mix(0.003, 0.040, coreT), mix(0.014, 0.115, coreT), mix(0.003, 0.020, coreT),
+      1, 3, 0.088 * rRange(0.88, 1.12), flex, pSeed, variant);
 
-    // 2 opposite leaflet pairs + 1 terminal leaflet (delicate oval-serrated glossy emerald leaflets, 9166, 9169.jpg!)
+    // 2 opposite leaflet pairs + 1 terminal leaflet (finely serrated glossy emerald leaflets)
     for (let pair = 0; pair < 2; pair++) {
       const along = (pair === 0 ? 0.36 : 0.68) * frondLen;
       const droop = -along * along * 0.20;
@@ -282,36 +282,34 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
         const [ldx, ldy, ldz] = normalize3(fx * 0.35 + u[0] * side * 0.94, fy * 0.3 - 0.12, fz * 0.35 + u[2] * side * 0.94);
         for (let m = 0; m < 2; m++) {
           const tm = (m + 0.45) / 2.0;
-          const shadeT = clamp(Math.pow(lightMix, 1.72) * (0.56 + 0.44 * tm), 0, 1);
-          const lr = mix(0.008, 0.125, shadeT) * (0.86 + hueVar * 0.24);
-          const lg = mix(0.028, 0.305, shadeT) * (0.88 + hueVar * 0.22);
-          const lb = mix(0.006, 0.046, shadeT) * (0.86 + hueVar * 0.24);
+          const shadeT = clamp(Math.pow(lightMix, 1.85) * (0.52 + 0.48 * tm), 0, 1);
+          const lr = mix(0.006, 0.118, shadeT) * (0.86 + hueVar * 0.24);
+          const lg = mix(0.022, 0.295, shadeT) * (0.88 + hueVar * 0.22);
+          const lb = mix(0.005, 0.042, shadeT) * (0.86 + hueVar * 0.24);
           pushPt(rx + ldx * (tm * latLen), ry + ldy * (tm * latLen), rz + ldz * (tm * latLen),
             fnx, fny, fnz, lr, lg, lb,
             1, m === 1 ? tipGlyphs[Math.floor(rng() * tipGlyphs.length)] : leafGlyphs[Math.floor(rng() * leafGlyphs.length)],
-            m === 0 ? 0.088 : 0.068, flex, pSeed, variant);
+            m === 0 ? 0.084 : 0.066, flex, pSeed, variant);
         }
       }
     }
-    // Terminal serrated oval leaflet
     const tAlong = frondLen * 0.96;
-    const tShade = clamp(Math.pow(lightMix, 1.62) * 0.90, 0, 1);
+    const tShade = clamp(Math.pow(lightMix, 1.72) * 0.88, 0, 1);
     pushPt(ox + fx * tAlong, oy + fy * tAlong - tAlong * tAlong * 0.20, oz + fz * tAlong,
       fnx, fny, fnz,
-      mix(0.010, 0.138, tShade) * (0.86 + hueVar * 0.24),
-      mix(0.034, 0.325, tShade) * (0.88 + hueVar * 0.22),
-      mix(0.008, 0.052, tShade) * (0.86 + hueVar * 0.24),
-      1, 14, 0.080, flex, pSeed, variant);
+      mix(0.008, 0.132, tShade) * (0.86 + hueVar * 0.24),
+      mix(0.028, 0.315, tShade) * (0.88 + hueVar * 0.22),
+      mix(0.006, 0.046, tShade) * (0.86 + hueVar * 0.24),
+      1, 14, 0.078, flex, pSeed, variant);
   };
 
-  // 2B. SIGNATURE SCULPTURAL 5-PETAL WILD DOG ROSE BLOOM (9166, 9168, 9169, 9172.jpg!)
-  //     Explicit 5 heart-notched pale-pink/blush-white petals + glowing golden-yellow stamen boss!
+  // 2B. SIGNATURE SCULPTURAL 5-PETAL ROSY BLUSH-PINK WILD DOG ROSE BLOOM (9163, 9164, 9166, 9169, 9172.jpg!)
+  //     Richer true soft shell-pink chroma (survives tonemapping without washing out to grey-white!) + glowing gold stamens!
   const emitDogRoseBloom = (
     ox: number, oy: number, oz: number,
     outNx: number, outNy: number, outNz: number,
     bloomRad: number, flex: number, lightMix: number, pSeed: number
   ) => {
-    // Face bloom gracefully outward & slightly skyward to catch sunlight (9163, 9164, 9166.jpg!)
     const [fnx, fny, fnz] = normalize3(
       outNx * 0.72 + (rng() - 0.5) * 0.35,
       Math.max(0.28, outNy * 0.58 + 0.45),
@@ -319,40 +317,34 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
     );
     const { u, v } = tangentFrame(fnx, fny, fnz);
 
-    // Push bloom cleanly proud of the foliage so every single 5-petal star pops unmistakably!
-    const bx = ox + fnx * 0.10;
-    const by = oy + fny * 0.10;
-    const bz = oz + fnz * 0.10;
+    // Push bloom proudly outside the emerald foliage so every 5-petal rose star reads cleanly from hero & close-up!
+    const bx = ox + fnx * 0.12;
+    const by = oy + fny * 0.12;
+    const bz = oz + fnz * 0.12;
 
-    // Subtle green calyx receptacle behind bloom
-    pushPt(bx - fnx * 0.025, by - fny * 0.025, bz - fnz * 0.025,
-      -fnx, -fny, -fnz, 0.12, 0.34, 0.06, 3, 0, 0.038, flex, pSeed, 0.05);
-
-    // 1. Glowing Golden-Yellow Central Stamen Tuft (4 tight warm-gold points, 9166, 9169.jpg!)
-    const sh = mix(0.84, 1.06, lightMix);
-    for (let st = 0; st < 4; st++) {
+    // 1. Vibrant Glowing Golden-Yellow Central Stamen Boss (5 warm sunlit gold stamen points, 9166, 9169.jpg!)
+    const sh = mix(0.86, 1.08, lightMix);
+    for (let st = 0; st < 5; st++) {
       const sa = st * 1.5708 + rng() * 0.5;
-      const sr = st === 0 ? 0.0 : bloomRad * 0.16;
+      const sr = st === 0 ? 0.0 : bloomRad * 0.19;
       const ca = Math.cos(sa), saS = Math.sin(sa);
-      const sx = bx + (u[0] * ca + v[0] * saS) * sr + fnx * 0.018;
-      const sy = by + (u[1] * ca + v[1] * saS) * sr + fny * 0.018;
-      const sz = bz + (u[2] * ca + v[2] * saS) * sr + fnz * 0.018;
-      // Warm vibrant golden-amber stamens (variant = 0.12 identifies stamen center!)
+      const sx = bx + (u[0] * ca + v[0] * saS) * sr + fnx * 0.022;
+      const sy = by + (u[1] * ca + v[1] * saS) * sr + fny * 0.022;
+      const sz = bz + (u[2] * ca + v[2] * saS) * sr + fnz * 0.022;
       pushPt(sx, sy, sz, fnx, fny, fnz,
-        1.00 * sh, 0.84 * sh, 0.14 * sh,
-        3, st === 0 ? 0 : 8, st === 0 ? 0.038 : 0.030, flex, pSeed, 0.12);
+        1.00 * sh, 0.78 * sh, 0.04 * sh,
+        3, st === 0 ? 0 : 8, st === 0 ? 0.044 : 0.034, flex, pSeed, 0.12);
     }
 
-    // 2. Five Distinct Cup-Shaped Heart-Notched Petals (72° spacing — signature Rosa canina silhouette!)
-    //    Natural per-flower color spectrum: 45% soft blush pink, 35% pale shell pink, 20% creamy pink-edged white (9168, 9172.jpg!)
-    const pinkRichness = rng();
+    // 2. Five Distinct Cup-Shaped Heart-Notched Petals (72° spacing — authentic rosy shell-pink to pale blush-white!)
+    //    Richer pre-tonemap pink saturation ensures soft warm blush-pink reads clearly at EVERY camera distance!
+    const pinkRichness = rng(); // 0..1 natural variation from creamy shell-pink to sweet wild-rose pink (9166, 9172.jpg!)
     const rot0 = rng() * Math.PI * 2;
-    const petalGlyphs = [0, 4, 8, 9];
+    const petalGlyphs = [4, 8, 9, 14];
 
     for (let p = 0; p < 5; p++) {
-      const pa = rot0 + (p / 5) * Math.PI * 2 + (rng() - 0.5) * 0.06;
+      const pa = rot0 + (p / 5) * Math.PI * 2 + (rng() - 0.5) * 0.05;
       const ca = Math.cos(pa), sa = Math.sin(pa);
-      // Petal radial direction & side width vector
       const pxDir = u[0] * ca + v[0] * sa;
       const pyDir = u[1] * ca + v[1] * sa;
       const pzDir = u[2] * ca + v[2] * sa;
@@ -360,11 +352,10 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
       const sideY = -u[1] * sa + v[1] * ca;
       const sideZ = -u[2] * sa + v[2] * ca;
 
-      // Inner pale ivory-white petal throat + twin outer blush-pink heart-lobes (forming the authentic notched rose petal!)
       const subOffsets: Array<[number, number, number, number]> = [
-        [0.44,  0.00, 0.012, 0.052], // inner silky cream-blush throat
-        [0.86, -0.22, 0.028, 0.048], // left notched blush-pink outer lobe
-        [0.86,  0.22, 0.028, 0.048], // right notched blush-pink outer lobe
+        [0.44,  0.00, 0.014, 0.056], // inner silky warm ivory-blush throat
+        [0.86, -0.23, 0.030, 0.052], // left notched shell-pink outer lobe
+        [0.86,  0.23, 0.030, 0.052], // right notched shell-pink outer lobe
       ];
       for (let m = 0; m < subOffsets.length; m++) {
         const [rFrac, sFrac, cupLift, basePt] = subOffsets[m];
@@ -374,16 +365,16 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
         const wy = by + pyDir * dist + sideY * sideD + fny * cupLift;
         const wz = bz + pzDir * dist + sideZ * sideD + fnz * cupLift;
 
-        // Real dog rose gradient: creamy pale throat -> soft translucent blush-pink outer edge!
-        const edgePink = (m === 0 ? 0.18 : 0.85) * mix(0.28, 1.0, pinkRichness);
-        const r = mix(1.00, 0.99, edgePink) * sh;
-        const g = mix(0.98, 0.72, edgePink) * sh;
-        const b = mix(0.95, 0.84, edgePink) * sh;
+        // Linear-space rosy shell-pink gradient (deeper pink before gamma so sRGB renders as authentic soft pastel rose-pink!)
+        const edgePink = (m === 0 ? 0.25 : 0.94) * mix(0.45, 1.0, pinkRichness);
+        const r = mix(1.00, 1.00, edgePink) * sh;
+        const g = mix(0.92, 0.44, edgePink) * sh;
+        const b = mix(0.90, 0.66, edgePink) * sh;
 
         const [pnx, pny, pnz] = normalize3(fnx * 0.85 + pxDir * 0.25, Math.max(0.25, fny * 0.85 + pyDir * 0.25), fnz * 0.85 + pzDir * 0.25);
         pushPt(wx, wy, wz, pnx, pny, pnz, r, g, b,
           3, petalGlyphs[(p + m) % petalGlyphs.length],
-          basePt * (bloomRad / 0.095), flex, pSeed, 0.85);
+          basePt * (bloomRad / 0.105), flex, pSeed, 0.85);
       }
     }
   };
@@ -394,65 +385,67 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
     outNx: number, outNy: number, outNz: number,
     flex: number, pSeed: number
   ) => {
-    const bx = ox + outNx * 0.09, by = oy + outNy * 0.09 + 0.02, bz = oz + outNz * 0.09;
-    // Green calyx cup + deeper rose-pink furled tip
+    const bx = ox + outNx * 0.10, by = oy + outNy * 0.10 + 0.02, bz = oz + outNz * 0.10;
     pushPt(bx, by, bz, outNx, Math.max(0.3, outNy), outNz, 0.14, 0.36, 0.07, 2, 3, 0.036, flex, pSeed, 0.25);
-    pushPt(bx + outNx * 0.025, by + outNy * 0.025 + 0.025, bz + outNz * 0.025,
-      outNx, Math.max(0.4, outNy), outNz, 0.96, 0.44, 0.62, 2, 15, 0.044, flex, pSeed, 0.90);
+    pushPt(bx + outNx * 0.028, by + outNy * 0.028 + 0.028, bz + outNz * 0.028,
+      outNx, Math.max(0.4, outNy), outNz, 0.98, 0.28, 0.50, 2, 15, 0.048, flex, pSeed, 0.90);
   };
 
-  // 2D. Glossy Oval Scarlet-Orange Wild Rose Hips (Autumn -> Winter persistence!)
+  // 2D. PLUMP GLOSSY OVAL SCARLET-CRIMSON WILD ROSE HIPS (Autumn -> Winter highlight!)
+  //     Sculpted plump bright scarlet ovoids gleaming clearly on sprawling winter green/olive canes!
   const emitRoseHipCluster = (
     ox: number, oy: number, oz: number,
     outNx: number, outNy: number, outNz: number,
     flex: number, pSeed: number
   ) => {
-    const nHips = rng() < 0.58 ? 3 : 2;
+    const nHips = rng() < 0.62 ? 3 : 2;
     const { u, v } = tangentFrame(outNx, outNy, outNz);
     for (let h = 0; h < nHips; h++) {
       const a = h * 2.15 + rng() * 0.5;
-      const dist = 0.04 + h * 0.022;
-      const hx = ox + outNx * 0.08 + (u[0] * Math.cos(a) + v[0] * Math.sin(a)) * dist;
-      const hy = oy + outNy * 0.04 - 0.02 - h * 0.020;
-      const hz = oz + outNz * 0.08 + (u[2] * Math.cos(a) + v[2] * Math.sin(a)) * dist;
-      // Elongated 3-point glossy oval rose hip + tiny dark calyx beak at bottom tip!
-      for (let m = 0; m < 3; m++) {
-        const tm = m / 2;
-        const py = hy - tm * 0.056;
-        const isTip = (m === 2);
+      const dist = 0.045 + h * 0.026;
+      const hx = ox + outNx * 0.10 + (u[0] * Math.cos(a) + v[0] * Math.sin(a)) * dist;
+      const hy = oy + outNy * 0.04 - 0.02 - h * 0.024;
+      const hz = oz + outNz * 0.10 + (u[2] * Math.cos(a) + v[2] * Math.sin(a)) * dist;
+      // 4-point plump glossy elongated oval scarlet rose hip + subtle tiny dark calyx crown!
+      for (let m = 0; m < 4; m++) {
+        const tm = m / 3;
+        const py = hy - tm * 0.076;
+        const isTip = (m === 3);
+        const swell = Math.sin(clamp(tm * 1.15, 0.15, 0.95) * Math.PI);
         pushPt(hx, py, hz, outNx * 0.5, 0.72, outNz * 0.5,
-          isTip ? 0.14 : 0.88,
-          isTip ? 0.10 : mix(0.22, 0.10, tm),
-          isTip ? 0.06 : 0.05,
-          4, isTip ? 15 : 0, isTip ? 0.020 : mix(0.034, 0.040, Math.sin(tm * Math.PI)),
-          clamp(flex + 0.06, 0.10, 0.95), pSeed, isTip ? 0.30 : 0.90);
+          isTip ? 0.14 : 0.96,
+          isTip ? 0.08 : mix(0.16, 0.06, tm),
+          isTip ? 0.05 : 0.03,
+          4, isTip ? 15 : 0, isTip ? 0.022 : mix(0.036, 0.050, swell),
+          clamp(flex + 0.06, 0.10, 0.95), pSeed, isTip ? 0.25 : 0.92);
       }
     }
   };
 
   // ===========================================================================
-  // 3. DELICATE SUNNY MEADOW GRASS FRINGE (ALL kind=1 slender cutouts — ZERO brown blocks!)
+  // 3. DELICATE SUNNY MEADOW GRASS FRINGE (grounded softly around the base!)
   // ===========================================================================
   const emitMeadowGrassSkirt = (cx: number, cz: number, radX: number, radZ: number, count: number) => {
     const nTufts = Math.round(count * dens);
     for (let i = 0; i < nTufts; i++) {
       const a = rng() * Math.PI * 2;
-      const rf = rRange(0.58, 1.15);
+      const rf = rRange(0.55, 1.12);
       const wx = cx + Math.cos(a) * radX * rf;
       const wz = cz + Math.sin(a) * radZ * rf;
-      const h = rRange(0.26, 0.64);
+      const h = rRange(0.24, 0.56);
       const leanX = rRange(-0.18, 0.18), leanZ = rRange(-0.18, 0.18);
       for (let k = 1; k <= 5; k++) {
         const t = k / 5;
-        const sh = mix(0.55, 1.16, t);
+        const sh = mix(0.55, 1.14, t);
         pushPt(wx + leanX * t * t, t * h, wz + leanZ * t * t, 0, 0.92, 0.22,
-          0.042 * sh, 0.26 * sh, 0.032 * sh, 1, 7, 0.024, t * 0.50, rng(), 0.86);
+          0.038 * sh, 0.24 * sh, 0.030 * sh, 1, 7, 0.022, t * 0.50, rng(), 0.86);
       }
     }
   };
 
   // ===========================================================================
-  // 4. SPRAWLING ARCHING FOUNTAIN DOG-ROSE CLUMP BUILDER (9163, 9164, 9170, 9171.jpg!)
+  // 4. TRUE SPRAWLING CRISSCROSSING BRIAR FOUNTAIN BUILDER
+  //    (Eliminates vertical bamboo-stalk winter look & bare mini-tree undercut!)
   // ===========================================================================
   const buildDogRoseFountain = (
     ox: number, oz: number,
@@ -461,35 +454,39 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
     windLeanX = 0.0, windLeanZ = 0.0,
     cascadeFrontZ = 0.0
   ) => {
-    const clumpCy = peakH * 0.46;
+    const clumpCy = peakH * 0.44;
     const clumpRy = peakH * 0.56;
 
     for (let c = 0; c < caneTotal; c++) {
-      // 3 Natural Rosa canina Cane Tiers:
-      //   - 22% Wild High-Arching Leader Whips leaping gracefully above the dome (9163, 9164, 9170.jpg!)
-      //   - 48% Mid Arching Fountain Canes forming the billowing leafy flowering dome
-      //   - 30% Low Cascading Skirt Canes spilling right down into the sunny meadow grass (9171.jpg!)
-      const mod = c % 10;
-      const isWhip = mod < 2;
-      const isSkirt = mod >= 7;
+      // 3 Natural Sprawling Rosa canina Cane Tiers:
+      //   - 20% Wild Sweeping Flowering Whips leaping outward/upward above the dome (9163, 9164, 9170.jpg)
+      //   - 45% Mid Crisscrossing Arching Canes building irregular billowing rose volume
+      //   - 35% Low Ground-Hugging Cascading Skirt Canes sprawling diagonally right down to the grass!
+      const mod = c % 20;
+      const isWhip = mod < 4;
+      const isSkirt = mod >= 13;
 
-      const az = (c / caneTotal) * Math.PI * 2 + rRange(-0.34, 0.34);
-      const startR = rRange(0.04, 0.32);
+      const az = (c / caneTotal) * Math.PI * 2 + rRange(-0.40, 0.40);
+      // Wide, irregular rootstock scatter + tangential diagonal lean -> natural tangled briar in Winter (ZERO vertical bamboo!)
+      const startR = isSkirt ? rRange(0.18, 0.62) : rRange(0.06, 0.44);
       const sx = ox + Math.cos(az) * radX * startR;
       const sz = oz + Math.sin(az) * radZ * startR;
 
-      const span = isWhip ? rRange(1.02, 1.38) : (isSkirt ? rRange(0.88, 1.18) : rRange(0.68, 1.02));
-      const endX = ox + Math.cos(az) * radX * span + windLeanX * rRange(0.4, 1.0);
-      const endZ = oz + Math.sin(az) * radZ * span + windLeanZ * rRange(0.4, 1.0) + cascadeFrontZ * rRange(0.2, 0.9);
-      const archH = isWhip
-        ? peakH * rRange(1.02, 1.34)
-        : (isSkirt ? peakH * rRange(0.44, 0.72) : peakH * rRange(0.68, 1.02));
-      const endY = isWhip ? peakH * rRange(0.48, 0.86) : (isSkirt ? rRange(0.08, 0.36) : peakH * rRange(0.24, 0.56));
+      // Cross-directional travel angle so canes weave diagonally instead of radially straight out!
+      const travelAz = az + (isSkirt ? rRange(-0.85, 0.85) : rRange(-0.42, 0.42));
+      const span = isWhip ? rRange(1.08, 1.44) : (isSkirt ? rRange(0.95, 1.28) : rRange(0.72, 1.08));
+      const endX = ox + Math.cos(travelAz) * radX * span + windLeanX * rRange(0.4, 1.1);
+      const endZ = oz + Math.sin(travelAz) * radZ * span + windLeanZ * rRange(0.4, 1.1) + cascadeFrontZ * rRange(0.25, 0.95);
 
-      const sideWave = rRange(-0.32, 0.32);
+      const archH = isWhip
+        ? peakH * rRange(0.98, 1.32)
+        : (isSkirt ? peakH * rRange(0.26, 0.56) : peakH * rRange(0.58, 0.96));
+      const endY = isWhip ? peakH * rRange(0.42, 0.82) : (isSkirt ? rRange(0.05, 0.24) : peakH * rRange(0.16, 0.48));
+
+      const sideWave = rRange(-0.38, 0.38);
       const segs = isWhip ? 11 : 8;
       const boughBias = rRange(-0.18, 0.18);
-      const baseRad = isWhip ? rRange(0.015, 0.022) : rRange(0.017, 0.028);
+      const baseRad = isWhip ? rRange(0.015, 0.022) : (isSkirt ? rRange(0.013, 0.020) : rRange(0.017, 0.027));
 
       const nodes: CaneNode[] = [];
       let vDist = 0;
@@ -498,39 +495,40 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
       for (let s = 0; s <= segs; s++) {
         const t = s / segs;
         const bend = Math.sin(t * Math.PI) * sideWave;
-        const cx = mix(sx, endX, t) - Math.sin(az) * bend;
-        const cz = mix(sz, endZ, t) + Math.cos(az) * bend;
-        // Graceful fountain arch: climbs steeply at base, curves over, drapes down gracefully at tip!
-        const cy = mix(-0.04, endY, Math.pow(t, 1.15)) + Math.sin(Math.pow(t, 0.78) * Math.PI) * archH;
+        const cx = mix(sx, endX, t) - Math.sin(travelAz) * bend;
+        const cz = mix(sz, endZ, t) + Math.cos(travelAz) * bend;
+        // Smoother, lower-leaning sprawling curve (pow(t, 0.92) avoids vertical bamboo-pole launches at t=0..0.3!)
+        const cy = mix(-0.04, endY, Math.pow(t, 1.10)) + Math.sin(Math.pow(t, 0.92) * Math.PI) * archH;
 
         if (s > 0) vDist += Math.hypot(cx - prevX, cy - prevY, cz - prevZ);
         const rCur = mix(baseRad, 0.006, Math.pow(t, 1.15));
         const flex = Math.pow(t, 0.90) * (isWhip ? 0.88 : 0.65);
         nodes.push({ x: cx, y: Math.max(0.02, cy), z: cz, r: rCur, flex, v: vDist });
 
-        if (s >= 2) {
+        // Start leaf & lateral anchors right from s >= 1 on low skirt canes so foliage hugs right down to the meadow grass!
+        if (s >= (isSkirt ? 1 : 2)) {
           const [tdx, tdy, tdz] = normalize3(cx - prevX, cy - prevY, cz - prevZ);
           const dNorm = Math.hypot((cx - ox) / Math.max(0.6, radX), (cy - clumpCy) / Math.max(0.5, clumpRy), (cz - oz) / Math.max(0.6, radZ));
           anchors.push({
-            x: cx, y: Math.max(0.14, cy), z: cz,
+            x: cx, y: Math.max(0.08, cy), z: cz,
             dx: tdx, dy: tdy, dz: tdz,
             flex, isWhip,
-            isOuter: dNorm > 0.48 || isWhip || s >= segs - 1,
+            isOuter: dNorm > 0.45 || isWhip || s >= segs - 1,
             boughBias,
             clumpCx: ox, clumpCy, clumpCz: oz,
             clumpRx: radX, clumpRy, clumpRz: radZ,
           });
 
-          // Fork short graceful lateral flowering side-shoots along the arching cane (9165.jpg!)
-          if (s <= segs - 1 && rng() < (isWhip ? 0.44 : 0.60)) {
+          // Fork graceful arching lateral flowering side-shoots along the sprawling cane (9165.jpg!)
+          if (s <= segs - 1 && rng() < (isWhip ? 0.46 : 0.60)) {
             const side = rng() < 0.5 ? 1 : -1;
-            const latAz = az + side * rRange(0.58, 1.25);
-            const latLen = rRange(0.28, 0.62);
+            const latAz = travelAz + side * rRange(0.58, 1.28);
+            const latLen = rRange(0.30, 0.66);
             const latNodes: CaneNode[] = [];
             for (let ls = 0; ls <= 3; ls++) {
               const lf = ls / 3;
               const lx = cx + Math.cos(latAz) * (lf * latLen);
-              const ly = Math.max(0.12, cy + Math.sin(lf * Math.PI) * 0.16 - lf * 0.14);
+              const ly = Math.max(0.08, cy + Math.sin(lf * Math.PI) * 0.16 - lf * 0.15);
               const lz = cz + Math.sin(latAz) * (lf * latLen);
               latNodes.push({ x: lx, y: ly, z: lz, r: mix(rCur * 0.68, 0.005, lf), flex: clamp(flex + lf * 0.20, 0, 0.95), v: lf * latLen });
               if (ls >= 1) {
@@ -559,120 +557,120 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
   // ===========================================================================
   // 5. ASSEMBLE THE 4 DISTINCT ECOLOGICAL FORMS (+ CLEANLY SPACED ALL 4 MEADOW!)
   // ===========================================================================
-  let centerX = 0, centerY = 1.25, centerZ = 0, radius = 3.6;
-  let bloomTarget: [number, number, number] = [0.75, 1.48, 1.15];
+  let centerX = 0, centerY = 1.22, centerZ = 0, radius = 3.6;
+  let bloomTarget: [number, number, number] = [0.75, 1.45, 1.20];
   let caneTarget: [number, number, number] = [-0.45, 1.15, 0.75];
 
   const buildMeadowFountain = (cx: number, cz: number) => {
-    // Classic billowing sprawling sunny meadow-border wild dog rose (9163, 9170, 9172.jpg!)
-    buildDogRoseFountain(cx, cz, 1.95, 1.85, 2.35, 34, 0.08, 0.04, 0.15);
-    buildDogRoseFountain(cx - 0.85, cz + 0.35, 1.25, 1.18, 1.75, 16, -0.06, 0.06, 0.10);
-    buildDogRoseFountain(cx + 0.92, cz - 0.28, 1.28, 1.15, 1.88, 16, 0.10, -0.04, 0.10);
-    emitMeadowGrassSkirt(cx, cz, 2.55, 2.15, 68);
+    buildDogRoseFountain(cx, cz, 2.05, 1.90, 2.25, 34, 0.08, 0.04, 0.15);
+    buildDogRoseFountain(cx - 0.92, cz + 0.35, 1.32, 1.22, 1.65, 16, -0.08, 0.06, 0.10);
+    buildDogRoseFountain(cx + 0.95, cz - 0.28, 1.35, 1.20, 1.78, 16, 0.10, -0.04, 0.10);
+    emitMeadowGrassSkirt(cx, cz, 2.55, 2.15, 62);
   };
 
   const buildHillsideRambler = (cx: number, cz: number) => {
-    // Asymmetric airy mountain-meadow rambler with dramatic skyward arching whip-canes (9164.jpg!)
-    buildDogRoseFountain(cx, cz, 1.85, 1.65, 2.65, 30, 0.36, 0.14, 0.30);
-    buildDogRoseFountain(cx + 0.98, cz + 0.38, 1.32, 1.18, 1.82, 18, 0.32, 0.16, 0.25);
-    emitMeadowGrassSkirt(cx + 0.25, cz + 0.15, 2.55, 1.95, 58);
+    // Sweeping asymmetric upland-slope wild rose with dramatic diagonal flowering whips (9164.jpg!)
+    buildDogRoseFountain(cx, cz, 1.95, 1.70, 2.65, 30, 0.44, 0.18, 0.35);
+    buildDogRoseFountain(cx + 1.05, cz + 0.38, 1.38, 1.22, 1.72, 18, 0.36, 0.18, 0.25);
+    emitMeadowGrassSkirt(cx + 0.30, cz + 0.15, 2.55, 1.95, 52);
   };
 
   const buildHedgerowCascade = (cx: number, cz: number) => {
-    // Elongated country-lane sprawling dog-rose border spilling blooming green canes down onto the grass (9167, 9171.jpg!)
-    buildDogRoseFountain(cx - 2.15, cz, 1.38, 1.22, 2.25, 20, 0.05, 0.12, 0.55);
-    buildDogRoseFountain(cx - 0.72, cz + 0.08, 1.48, 1.28, 2.52, 22, 0.02, 0.14, 0.62);
-    buildDogRoseFountain(cx + 0.78, cz - 0.06, 1.44, 1.26, 2.42, 22, -0.03, 0.12, 0.58);
-    buildDogRoseFountain(cx + 2.18, cz + 0.04, 1.36, 1.20, 2.15, 20, 0.06, 0.10, 0.52);
-    emitMeadowGrassSkirt(cx, cz + 0.25, 3.75, 1.65, 72);
+    // Elongated country-lane sprawling dog-rose border cascading blooms down onto the grass (9167, 9171.jpg!)
+    buildDogRoseFountain(cx - 2.15, cz, 1.42, 1.25, 2.18, 20, 0.05, 0.12, 0.62);
+    buildDogRoseFountain(cx - 0.72, cz + 0.08, 1.52, 1.32, 2.48, 22, 0.02, 0.14, 0.68);
+    buildDogRoseFountain(cx + 0.78, cz - 0.06, 1.48, 1.28, 2.38, 22, -0.03, 0.12, 0.64);
+    buildDogRoseFountain(cx + 2.18, cz + 0.04, 1.40, 1.22, 2.08, 20, 0.06, 0.10, 0.58);
+    emitMeadowGrassSkirt(cx, cz + 0.25, 3.75, 1.65, 68);
   };
 
   const buildBriarArch = (cx: number, cz: number) => {
-    // Graceful twin-clump rambling dog rose throwing long interlocking flowering green cane arches overhead (9165, 9170.jpg!)
-    buildDogRoseFountain(cx - 1.22, cz, 1.45, 1.35, 2.38, 24, 0.42, 0.04, 0.0);
-    buildDogRoseFountain(cx + 1.22, cz, 1.45, 1.35, 2.32, 24, -0.42, -0.04, 0.0);
-    // 6 sweeping flowering bridge-canes arching cleanly over the center gap!
-    for (let a = 0; a < 6; a++) {
+    // True unmistakable OPEN rambling wild-rose archway! Wide 3.5m twin pillars framing a clear airy flowering bower overhead!
+    buildDogRoseFountain(cx - 1.78, cz, 1.22, 1.15, 1.95, 22, 0.28, 0.04, 0.0);
+    buildDogRoseFountain(cx + 1.78, cz, 1.22, 1.15, 1.92, 22, -0.28, -0.04, 0.0);
+    // 10 sweeping flowering bridge-canes arcing gracefully across the open 3.5m span!
+    for (let a = 0; a < 10; a++) {
       const side = (a % 2 === 0) ? -1 : 1;
-      const sx = cx + side * rRange(1.05, 1.45);
-      const ex = cx - side * rRange(0.75, 1.35);
-      const zOff = rRange(-0.55, 0.55);
-      const hPeak = rRange(2.15, 2.75);
+      const sx = cx + side * rRange(1.55, 2.05);
+      const ex = cx - side * rRange(1.25, 1.95);
+      const zOff = rRange(-0.62, 0.62);
+      const hPeak = rRange(2.35, 2.95);
       const nodes: CaneNode[] = [];
       let prevX = sx, prevY = 0.05, prevZ = cz + zOff, vDist = 0;
-      for (let s = 0; s <= 10; s++) {
-        const t = s / 10;
+      for (let s = 0; s <= 12; s++) {
+        const t = s / 12;
         const bx = mix(sx, ex, t);
-        const bz = cz + zOff + Math.sin(t * Math.PI) * rRange(-0.22, 0.22);
+        const bz = cz + zOff + Math.sin(t * Math.PI) * rRange(-0.24, 0.24);
         const by = 0.05 + Math.sin(t * Math.PI) * hPeak;
         if (s > 0) vDist += Math.hypot(bx - prevX, by - prevY, bz - prevZ);
-        nodes.push({ x: bx, y: by, z: bz, r: mix(0.018, 0.008, t), flex: Math.sin(t * Math.PI) * 0.65, v: vDist });
-        if (s >= 2 && s <= 8) {
+        nodes.push({ x: bx, y: by, z: bz, r: mix(0.019, 0.008, t), flex: Math.sin(t * Math.PI) * 0.65, v: vDist });
+        if (s >= 2 && s <= 10) {
           const [tdx, tdy, tdz] = normalize3(bx - prevX, by - prevY, bz - prevZ);
           anchors.push({
             x: bx, y: by, z: bz, dx: tdx, dy: tdy, dz: tdz,
             flex: Math.sin(t * Math.PI) * 0.65,
-            isWhip: true, isOuter: true, boughBias: 0.12,
-            clumpCx: cx, clumpCy: 1.35, clumpCz: cz,
-            clumpRx: 2.3, clumpRy: 1.5, clumpRz: 1.4,
+            isWhip: true, isOuter: true, boughBias: 0.14,
+            clumpCx: cx, clumpCy: 1.45, clumpCz: cz,
+            clumpRx: 2.6, clumpRy: 1.6, clumpRz: 1.4,
           });
         }
         prevX = bx; prevY = by; prevZ = bz;
       }
       emitDogRoseCane(nodes, false, true);
     }
-    emitMeadowGrassSkirt(cx, cz, 2.75, 1.85, 58);
+    emitMeadowGrassSkirt(cx - 1.75, cz, 1.35, 1.25, 28);
+    emitMeadowGrassSkirt(cx + 1.75, cz, 1.35, 1.25, 28);
   };
 
   if (view === 'meadow') {
     buildMeadowFountain(0, 0);
-    centerX = 0; centerY = 1.25; centerZ = 0.08; radius = 3.55;
-    bloomTarget = [0.85, 1.45, 1.25];
+    centerX = 0; centerY = 1.22; centerZ = 0.08; radius = 3.55;
+    bloomTarget = [0.85, 1.42, 1.25];
     caneTarget = [-0.55, 1.05, 0.85];
   } else if (view === 'hillside') {
     buildHillsideRambler(0, 0);
-    centerX = 0.35; centerY = 1.38; centerZ = 0.15; radius = 3.65;
+    centerX = 0.35; centerY = 1.35; centerZ = 0.15; radius = 3.65;
     bloomTarget = [0.95, 1.65, 1.15];
     caneTarget = [-0.25, 1.22, 0.65];
   } else if (view === 'cascade') {
     buildHedgerowCascade(0, 0);
-    centerX = 0; centerY = 1.32; centerZ = 0.25; radius = 4.45;
-    bloomTarget = [0.55, 1.48, 1.35];
+    centerX = 0; centerY = 1.30; centerZ = 0.25; radius = 4.45;
+    bloomTarget = [0.55, 1.45, 1.35];
     caneTarget = [-1.25, 1.12, 0.95];
   } else if (view === 'arch') {
     buildBriarArch(0, 0);
-    centerX = 0; centerY = 1.32; centerZ = 0; radius = 3.85;
-    bloomTarget = [0.15, 2.15, 0.45];
-    caneTarget = [-0.85, 1.15, 0.55];
+    centerX = 0; centerY = 1.38; centerZ = 0; radius = 4.15;
+    bloomTarget = [0.15, 2.35, 0.45];
+    caneTarget = [-1.45, 1.25, 0.55];
   } else {
-    buildMeadowFountain(-4.75, 2.65);
-    buildHillsideRambler(4.65, 2.55);
-    buildHedgerowCascade(2.55, -3.95);
-    buildBriarArch(-4.65, -3.65);
-    centerX = 0.0; centerY = 1.32; centerZ = -0.55; radius = 8.4;
-    bloomTarget = [-3.90, 1.45, 3.85];
-    caneTarget = [-4.50, 2.10, -3.20];
+    buildMeadowFountain(-4.85, 2.75);
+    buildHillsideRambler(4.75, 2.65);
+    buildHedgerowCascade(2.65, -4.05);
+    buildBriarArch(-4.75, -3.75);
+    centerX = 0.0; centerY = 1.32; centerZ = -0.55; radius = 8.6;
+    bloomTarget = [-4.00, 1.42, 3.95];
+    caneTarget = [-4.50, 2.35, -3.30];
   }
 
   // ===========================================================================
-  // 6. POPULATE LACY ODD-PINNATE ROSE FOLIAGE, INDIVIDUAL 5-PETAL BLUSH BLOOMS,
-  //    DEEP-PINK POINTED BUDS & GLOSSY SCARLET OVAL ROSE HIPS!
+  // 6. POPULATE LACY ODD-PINNATE ROSE FOLIAGE, GENEROUS ROSY 5-PETAL BLOOMS,
+  //    DEEP-PINK POINTED BUDS & PLUMP GLOSSY SCARLET ROSE HIPS!
   // ===========================================================================
   const aCount = Math.max(1, anchors.length);
-  const targetLeafPts = view === 'all' ? 230000 : (view === 'cascade' ? 148000 : 122000);
+  const targetLeafPts = view === 'all' ? 225000 : (view === 'cascade' ? 145000 : 118000);
   const frondsPerAnchor = clamp(Math.round(targetLeafPts / (aCount * 10.0)), 2, 7);
   const golden = 2.39996323;
 
   for (let i = 0; i < anchors.length; i++) {
     const sh = anchors[i];
-    const nFronds = sh.isWhip ? Math.max(1, Math.floor(frondsPerAnchor * 0.58)) : frondsPerAnchor;
+    const nFronds = sh.isWhip ? Math.max(1, Math.floor(frondsPerAnchor * 0.52)) : frondsPerAnchor;
 
     for (let f = 0; f < nFronds; f++) {
       const ang = f * golden + rng() * 0.65;
-      const distR = rRange(0.02, sh.isWhip ? 0.16 : 0.28);
-      const liftY = (rng() - 0.44) * (sh.isWhip ? 0.16 : 0.24);
+      const distR = rRange(0.02, sh.isWhip ? 0.14 : 0.26);
+      const liftY = (rng() - 0.44) * (sh.isWhip ? 0.14 : 0.22);
       const ox = sh.x + Math.cos(ang) * distR;
-      const oy = Math.max(0.14, sh.y + liftY);
+      const oy = Math.max(0.10, sh.y + liftY);
       const oz = sh.z + Math.sin(ang) * distR;
 
       const [cNx, cNy, cNz] = normalize3(
@@ -686,35 +684,32 @@ export function generateWildDogRose(seed: number, view: DogRoseView): GeneratedD
                    (oz - sh.clumpCz) / Math.max(0.6, sh.clumpRz)),
         0, 1.0
       );
-      const heightShade = clamp(oy / 2.6, 0, 1);
-      const lightMix = clamp(0.08 + 0.48 * crownDist + 0.44 * heightShade + sh.boughBias, 0.05, 0.99);
+      const heightShade = clamp(oy / 2.5, 0, 1);
+      const lightMix = clamp(0.06 + 0.50 * crownDist + 0.44 * heightShade + sh.boughBias, 0.04, 0.99);
       const pSeed = clamp(lightMix * 0.45 + rng() * 0.55, 0, 1);
 
       emitDogRosePinnateLeaf(ox, oy, oz, sh.dx, sh.dy, sh.dz, cNx, cNy, cNz, rRange(0.20, 0.32), sh.flex, lightMix, pSeed, rng());
     }
 
-    // Dotted individual 5-petal blush-pink blooms, deep-pink pointed buds & Autumn scarlet rose hips!
+    // Generously dotted individual 5-petal rosy blush-pink blooms, deep-pink pointed buds & plump scarlet rose hips!
     if (sh.isOuter) {
       const [cNx, cNy, cNz] = normalize3(
         (sh.x - sh.clumpCx) / Math.max(0.5, sh.clumpRx),
         (sh.y - sh.clumpCy) / Math.max(0.5, sh.clumpRy) + 0.42,
         (sh.z - sh.clumpCz) / Math.max(0.5, sh.clumpRz)
       );
-      const bloomChance = sh.isWhip ? 0.34 : 0.30;
+      const bloomChance = sh.isWhip ? 0.46 : 0.42;
       if (rng() < bloomChance) {
         const pSeed = rng();
-        // Individual 5-petal wild rose (occasionally paired with a second bloom on a short twin stalk!)
-        emitDogRoseBloom(sh.x, sh.y, sh.z, cNx, cNy, cNz, rRange(0.082, 0.116), sh.flex, 0.88, pSeed);
-        if (rng() < 0.28) {
+        emitDogRoseBloom(sh.x, sh.y, sh.z, cNx, cNy, cNz, rRange(0.094, 0.132), sh.flex, 0.90, pSeed);
+        if (rng() < 0.34) {
           emitDogRoseBloom(
-            sh.x + (rng() - 0.5) * 0.20, sh.y + (rng() - 0.3) * 0.16, sh.z + (rng() - 0.5) * 0.20,
-            cNx, cNy, cNz, rRange(0.074, 0.104), sh.flex, 0.86, rng()
+            sh.x + (rng() - 0.5) * 0.22, sh.y + (rng() - 0.3) * 0.18, sh.z + (rng() - 0.5) * 0.22,
+            cNx, cNy, cNz, rRange(0.084, 0.118), sh.flex, 0.88, rng()
           );
         }
-        // Matching Autumn/Winter glossy scarlet rose hip cluster forming after petals fall!
         emitRoseHipCluster(sh.x, sh.y, sh.z, cNx, cNy, cNz, sh.flex, pSeed);
-      } else if (rng() < 0.20) {
-        // Pointed deep rose-pink flower buds (9164, 9172.jpg!)
+      } else if (rng() < 0.26) {
         emitDogRoseBud(sh.x, sh.y, sh.z, cNx, cNy, cNz, sh.flex, rng());
       }
     }
@@ -941,7 +936,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Wild Dog Rose (Rosa canina) Shader ---
+// --- 100% Pure 3D ASCII Wild Dog Rose (Rosa canina) Shader v2 ---
 const PURE_DOG_ROSE_VS = `#version 300 es
 precision highp float;
 
@@ -980,7 +975,7 @@ void main() {
   float variant = aLife.y;
 
   vDiscard = 0.0;
-  vSatin = (kind < 0.5 || kind > 3.5 || (kind > 1.5 && kind < 2.5)) ? clamp(variant, 0.44, 0.90) : 0.52;
+  vSatin = (kind < 0.5 || kind > 3.5 || (kind > 1.5 && kind < 2.5)) ? clamp(variant, 0.44, 0.92) : 0.52;
   float sizeScale = 1.0;
   vec3 albedo = aColor;
   vec3 pos = aPos;
@@ -992,30 +987,29 @@ void main() {
     }
 
     if (kind > 3.5) {
-      // kind=4: Glossy Oval Scarlet-Orange Rose Hips (ripen Late Summer -> persist through Winter!)
-      float grow = smoothstep(0.46 + pSeed * 0.05, 0.56 + pSeed * 0.05, uSeason);
-      float drop = 1.0 - smoothstep(0.03 + pSeed * 0.03, 0.09 + pSeed * 0.03, uSeason);
-      float winHold = step(0.45, uSeason);
-      sizeScale = mix(drop, grow, winHold);
-      float ripen = smoothstep(0.52 + pSeed * 0.05, 0.68 + pSeed * 0.05, uSeason);
-      if (uSeason < 0.15) ripen = 1.0; // Deep glossy scarlet-crimson through Winter!
+      // kind=4: Plump Glossy Oval Scarlet-Crimson Rose Hips (ripen Late Summer -> persist vividly through Winter!)
+      float grow = smoothstep(0.46 + pSeed * 0.05, 0.55 + pSeed * 0.05, uSeason);
+      float drop = 1.0 - smoothstep(0.04 + pSeed * 0.03, 0.10 + pSeed * 0.03, uSeason);
+      float inLateYear = step(0.44, uSeason);
+      sizeScale = mix(drop, grow, inLateYear);
+      float ripen = (inLateYear < 0.5) ? 1.0 : smoothstep(0.50 + pSeed * 0.05, 0.65 + pSeed * 0.05, uSeason);
       if (variant > 0.45) {
         vec3 greenHip  = vec3(0.28, 0.48, 0.12);
-        vec3 orangeHip = vec3(0.92, 0.36, 0.06);
-        albedo = mix(greenHip, orangeHip, smoothstep(0.0, 0.55, ripen));
-        albedo = mix(albedo, aColor, smoothstep(0.45, 1.0, ripen));
+        vec3 orangeHip = vec3(0.96, 0.34, 0.05);
+        albedo = mix(greenHip, orangeHip, smoothstep(0.0, 0.50, ripen));
+        albedo = mix(albedo, aColor, smoothstep(0.42, 1.0, ripen));
       }
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (kind > 2.5) {
-      // kind=3: Sculptural 5-Petal Soft Pale-Pink Wild Rose Blooms (peak June Rose Bloom 0.20..0.52!)
+      // kind=3: Sculptural 5-Petal Soft Shell-Pink Wild Rose Blooms (peak June Rose Bloom 0.20..0.52!)
       float bloom = smoothstep(0.18 + pSeed * 0.05, 0.25 + pSeed * 0.05, uSeason);
       float fade  = 1.0 - smoothstep(0.44 + pSeed * 0.07, 0.53 + pSeed * 0.07, uSeason);
       sizeScale = bloom * fade;
       if (sizeScale < 0.06) vDiscard = 1.0;
     } else if (kind > 1.5) {
-      // kind=2: Tightly Furled Deep Rose-Pink Pointed Flower Buds (Spring -> Early Summer 0.12..0.42!)
-      float swell = smoothstep(0.12 + pSeed * 0.04, 0.19 + pSeed * 0.04, uSeason);
-      float open  = 1.0 - smoothstep(0.34 + pSeed * 0.06, 0.44 + pSeed * 0.06, uSeason);
+      // kind=2: Tightly Furled Deep Rose-Pink Pointed Flower Buds (Spring -> Early Summer 0.12..0.44!)
+      float swell = smoothstep(0.11 + pSeed * 0.04, 0.18 + pSeed * 0.04, uSeason);
+      float open  = 1.0 - smoothstep(0.36 + pSeed * 0.06, 0.46 + pSeed * 0.06, uSeason);
       sizeScale = swell * open;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else {
@@ -1025,7 +1019,6 @@ void main() {
       sizeScale = flush * fall;
       float youngCopper = smoothstep(0.06, 0.14, uSeason) * (1.0 - smoothstep(0.20, 0.30, uSeason));
       float autColor = smoothstep(0.58 + pSeed * 0.06, 0.74 + pSeed * 0.06, uSeason);
-      // Young dog rose spring shoots have a delicate fresh emerald & subtle bronze-red tint
       albedo = mix(albedo, vec3(0.18, 0.38, 0.07), youngCopper * 0.34);
       vec3 autCol = mix(vec3(0.78, 0.58, 0.07), vec3(0.62, 0.18, 0.06), variant);
       albedo = mix(albedo, autCol, autColor * 0.88);
@@ -1049,7 +1042,7 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.26, 0.74, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.90);
 
-  // --- 3. SUNNY MEADOW LIGHTING + TRANSLUCENT BLUSH PETAL GLOW + GLOSSY ROSE HIPS ---
+  // --- 3. SUNNY MEADOW LIGHTING + TRANSLUCENT ROSY PETAL GLOW + LUMINOUS SCARLET ROSE HIPS ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
@@ -1061,15 +1054,17 @@ void main() {
   float isHip = (kind > 3.5 && variant > 0.45) ? 1.0 : 0.0;
 
   float sss = (isLeaf + isBloom) * (pow(clamp(dot(-L, V), 0.0, 1.0), 2.5) * (0.20 + 0.24 * flex) + (1.0 - ndl) * 0.14) * max(L.y + 0.22, 0.0);
-  float hipSpec = isHip * pow(max(dot(N, H), 0.0), 24.0) * 1.25 * (1.0 - snowCoat);
+  float hipSpec = isHip * pow(max(dot(N, H), 0.0), 22.0) * 1.35 * (1.0 - snowCoat);
 
-  vec3 leafHemi  = mix(vec3(0.010, 0.028, 0.008), uSkyCol * 0.36 + vec3(0.03, 0.06, 0.02), N.y * 0.5 + 0.5) * 0.38;
-  vec3 bloomHemi = mix(vec3(0.32, 0.26, 0.30), uSkyCol * 0.58 + vec3(0.34, 0.28, 0.32), N.y * 0.5 + 0.5) * 0.78;
-  vec3 caneHemi  = mix(vec3(0.04, 0.06, 0.03), uSkyCol * 0.40 + vec3(0.06, 0.09, 0.04), N.y * 0.5 + 0.5) * 0.48;
-  vec3 hemi = mix(mix(leafHemi, bloomHemi, isBloom), caneHemi, (kind < 0.5 || kind > 3.5) ? 0.80 : 0.0);
+  vec3 leafHemi  = mix(vec3(0.008, 0.024, 0.007), uSkyCol * 0.34 + vec3(0.03, 0.06, 0.02), N.y * 0.5 + 0.5) * 0.36;
+  // Warm rosy-tinted ambient for blooms so soft pink petals NEVER wash out cold grey!
+  vec3 bloomHemi = mix(vec3(0.36, 0.22, 0.28), uSkyCol * 0.46 + vec3(0.38, 0.24, 0.30), N.y * 0.5 + 0.5) * 0.74;
+  vec3 hipHemi   = mix(vec3(0.24, 0.06, 0.04), uSkyCol * 0.42 + vec3(0.28, 0.10, 0.06), N.y * 0.5 + 0.5) * 0.65;
+  vec3 caneHemi  = mix(vec3(0.04, 0.06, 0.03), uSkyCol * 0.38 + vec3(0.06, 0.09, 0.04), N.y * 0.5 + 0.5) * 0.46;
+  vec3 hemi = mix(mix(leafHemi, bloomHemi, isBloom), mix(caneHemi, hipHemi, isHip), (kind < 0.5 || kind > 3.5) ? 0.85 : 0.0);
   vec3 direct = uSunCol * mix(ndl * 0.90 + wrapNdl * 0.18, ndl * 0.80 + wrapNdl * 0.26, isLeaf + isBloom);
-  vec3 sssTint = mix(vec3(0.24, 0.52, 0.10), vec3(0.76, 0.54, 0.62), isBloom);
-  vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol + vec3(1.0, 0.96, 0.92) * hipSpec * uSunCol;
+  vec3 sssTint = mix(vec3(0.24, 0.52, 0.10), vec3(0.84, 0.42, 0.58), isBloom);
+  vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol + vec3(1.0, 0.96, 0.90) * hipSpec * uSunCol;
 
   lit = lit / (lit + vec3(0.80));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -1117,7 +1112,6 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind < 0.5 || vKind > 3.5 || (vKind > 1.5 && vKind < 2.5)) {
-      // Satin-aware solid opaque cells for green canes, curved thorns, rose buds & glossy scarlet rose hips!
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.42) discard;
       float bgMult = mix(0.48, 0.84, vSatin);
@@ -1126,17 +1120,16 @@ void main() {
       vec3 fgCell = min(vColor * fgMult + vec3(0.015), vec3(1.0));
       outColor = vec4(mix(bgCell, fgCell, smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind > 2.5) {
-      // Silky 5-petal Dog Rose petal & golden stamen center: soft rounded translucent petal backing + luminous highlight!
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.36 && ink < 0.32) discard;
+      if (dot(c, c) > 0.34 && ink < 0.32) discard;
       vec3 bgPetal = vColor * 0.88;
       vec3 fgPetal = min(vColor * 1.12 + vec3(0.02), vec3(1.0));
       outColor = vec4(mix(bgPetal, fgPetal, smoothstep(0.24, 0.70, ink)), 1.0);
     } else {
-      // Glossy serrated odd-pinnate rose leaflet: opaque core + crisp ASCII serrated rim!
+      // Crisp feathery serrated rose leaflet cutout (tight r2 <= 0.10 fallback prevents circular green bubbles!)
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.22 && ink < 0.32) discard;
-      vec3 col = mix(vColor * 0.76, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.28, 0.74, ink));
+      if (dot(c, c) > 0.10 && ink < 0.34) discard;
+      vec3 col = mix(vColor * 0.74, min(vColor * 1.18 + vec3(0.015), vec3(1.0)), smoothstep(0.30, 0.74, ink));
       outColor = vec4(col, 1.0);
     }
   } else {
@@ -1164,12 +1157,11 @@ void main() {
   vec3 p = aSeed.xyz;
   float ph = aSeed.w;
   if (uMode < 1.5) {
-    // Drifting soft pale-pink wild rose petals in sunny meadow breeze!
     float t = fract(ph + uTime * 0.13);
     p.y = mix(3.4, 0.0, t);
     p.x += sin(uTime * 1.6 + ph * 22.0) * 0.8 + t * (0.9 + uWind * 2.4);
     p.z += cos(uTime * 1.3 + ph * 16.0) * 0.6;
-    vColor = vec3(0.99, 0.84, 0.90);
+    vColor = vec3(1.00, 0.76, 0.86);
     vGlyphId = 9.0;
     gl_PointSize = clamp((0.072 * uProjScale) / max((uViewProj * vec4(p, 1.0)).w, 1.0), 2.0, 6.5);
   } else if (uMode < 2.5) {
@@ -1358,7 +1350,7 @@ export class WildDogRoseLab {
   private orbitYaw = 0.36;
   private orbitPitch = 0.18;
   private orbitDist = 7.0;
-  private orbitTarget: [number, number, number] = [0, 1.25, 0.08];
+  private orbitTarget: [number, number, number] = [0, 1.22, 0.08];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1372,7 +1364,7 @@ export class WildDogRoseLab {
   public state: DogRoseLabState = {
     seed: 20261208,
     view: 'meadow',
-    seasonPhase: 0.34, // Peak June Wild Rose Bloom (soft pale-pink 5-petal stars + deep-pink buds!)
+    seasonPhase: 0.34,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1528,8 +1520,8 @@ export class WildDogRoseLab {
     const r = this.cloud.radius;
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
-      this.orbitYaw = this.state.view === 'cascade' ? 0.52 : 0.36;
-      this.orbitPitch = 0.18;
+      this.orbitYaw = this.state.view === 'cascade' ? 0.52 : (this.state.view === 'arch' ? 0.14 : 0.36);
+      this.orbitPitch = this.state.view === 'arch' ? 0.10 : 0.18;
       this.orbitDist = r * 1.92;
     } else if (preset === 'blooms') {
       this.orbitTarget = [...this.cloud.bloomTarget];
@@ -1780,7 +1772,7 @@ export class WildDogRoseLab {
     gl.bindVertexArray(this.roseVao);
     gl.drawArrays(gl.POINTS, 0, this.cloud.pointCount);
 
-    // 4. Drifting Blush Rose Petals OR Rain / Snow Particles
+    // 4. Drifting Rosy Blush Petals OR Rain / Snow Particles
     let pMode = 0.0;
     if (this.state.weather === 'rain' || this.state.weather === 'storm') pMode = 2.0;
     else if (this.state.weather === 'snow') pMode = 3.0;

@@ -1,11 +1,11 @@
 import {
-  MidMeadowLab,
-  type MidMeadowAsciiMode,
-  type MidMeadowCamPreset,
-  type MidMeadowTimePreset,
-  type MidMeadowView,
-  type MidMeadowWeather,
-} from './midMeadowLab';
+  TallSeedHeadsLab,
+  type TallSeedAsciiMode,
+  type TallSeedCamPreset,
+  type TallSeedTimePreset,
+  type TallSeedView,
+  type TallSeedWeather,
+} from './tallSeedHeadsLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,16 +23,16 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.28) return 'SPRING FLUSH';
-  if (phase < 0.50) return 'JUNE SWELL';
-  if (phase < 0.72) return 'GOLDEN HAY';
-  if (phase < 0.88) return 'AUTUMN STRAW';
-  return 'WINTER THATCH';
+  if (phase < 0.28) return 'SPRING STALKS';
+  if (phase < 0.52) return 'JUNE PLUMES';
+  if (phase < 0.72) return 'GOLDEN RIPEN';
+  if (phase < 0.88) return 'AUTUMN PARCHMENT';
+  return 'WINTER STRAW';
 }
 
-const lab = new MidMeadowLab(canvas, (s) => {
+const lab = new TallSeedHeadsLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `TIER 2 MID MEADOW · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `TIER 3 SEED-HEADS · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -40,7 +40,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as MidMeadowView) || 'pasture';
+    const v = (btn.dataset.view as TallSeedView) || 'margin';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -48,7 +48,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as MidMeadowAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as TallSeedAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -62,7 +62,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.38');
+    const phase = parseFloat(btn.dataset.season || '0.40');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -71,7 +71,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as MidMeadowWeather) || 'breeze';
+    const w = (btn.dataset.weather as TallSeedWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -79,7 +79,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as MidMeadowTimePreset) || 'golden';
+    const t = (btn.dataset.time as TallSeedTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -87,15 +87,15 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as MidMeadowCamPreset) || 'hero';
+    const c = (btn.dataset.cam as TallSeedCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
 bareBtn?.addEventListener('click', () => {
-  lab.toggleBareThatch();
-  bareBtn.classList.toggle('active', lab.state.bareThatch);
+  lab.toggleBareStalks();
+  bareBtn.classList.toggle('active', lab.state.bareStalks);
 });
 
 lab.start();

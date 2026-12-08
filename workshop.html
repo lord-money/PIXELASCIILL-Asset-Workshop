@@ -4,22 +4,22 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Tier 2: Mid Meadow (Meadow Fescue, Sweet Vernal &amp; Cocksfoot) Pure 3D ASCII Lab</title>
+  <title>PIXELASCIILL Workshop — Tier 3: Tall Seed-Heads (Timothy, Foxtail, Quaking &amp; Feather Oat-Grass) Pure 3D ASCII Lab</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Tier 2 Mid Meadow Pure 3D ASCII Botanical Lab"></canvas>
+  <canvas id="skyCanvas" aria-label="Tier 3 Tall Seed-Heads Pure 3D ASCII Botanical Lab"></canvas>
 
-  <nav id="chipBar" aria-label="Tier 2 Mid Meadow Controls">
-    <span id="statusChip" class="chip chip-status">TIER 2 MID MEADOW · PASTURE · JUNE SWELL · 60 FPS</span>
+  <nav id="chipBar" aria-label="Tier 3 Tall Seed-Heads Controls">
+    <span id="statusChip" class="chip chip-status">TIER 3 SEED-HEADS · MARGIN · JUNE PLUMES · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="dnaBtn" class="chip" type="button">New DNA</button>
-    <button class="chip active" data-view="pasture" type="button">Open Pasture</button>
-    <button class="chip" data-view="fescue" type="button">Meadow Fescue</button>
-    <button class="chip" data-view="vernal" type="button">Sweet Vernal</button>
-    <button class="chip" data-view="cocksfoot" type="button">Cocksfoot Tussock</button>
-    <button class="chip" data-view="all" type="button">All 4 Pasture</button>
+    <button class="chip active" data-view="margin" type="button">Sunlit Margin</button>
+    <button class="chip" data-view="timothy" type="button">Timothy &amp; Foxtail</button>
+    <button class="chip" data-view="quaking" type="button">Quaking Grass</button>
+    <button class="chip" data-view="oatgrass" type="button">Feather Oat-Grass</button>
+    <button class="chip" data-view="all" type="button">All 4 Margin</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -30,11 +30,11 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="cycleBtn" class="chip" type="button">Auto Cycle</button>
-    <button class="chip" data-season="0.18" type="button">Spring Flush</button>
-    <button class="chip active" data-season="0.38" type="button">June Swell</button>
-    <button class="chip" data-season="0.60" type="button">Golden Hay</button>
-    <button class="chip" data-season="0.80" type="button">Autumn Straw</button>
-    <button class="chip" data-season="0.96" type="button">Winter Thatch</button>
+    <button class="chip" data-season="0.18" type="button">Spring Stalks</button>
+    <button class="chip active" data-season="0.40" type="button">June Plumes</button>
+    <button class="chip" data-season="0.62" type="button">Golden Ripen</button>
+    <button class="chip" data-season="0.80" type="button">Autumn Parchment</button>
+    <button class="chip" data-season="0.96" type="button">Winter Straw</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -54,10 +54,10 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip active" data-cam="hero" type="button">Hero</button>
-    <button class="chip" data-cam="heads" type="button">Seedheads</button>
-    <button class="chip" data-cam="wind" type="button">Wind Ripple</button>
+    <button class="chip" data-cam="plumes" type="button">Plume Macro</button>
+    <button class="chip" data-cam="wind" type="button">Hillside Sway</button>
     <button class="chip" data-cam="top" type="button">Top Down</button>
-    <button id="bareBtn" class="chip" type="button">Root Thatch</button>
+    <button id="bareBtn" class="chip" type="button">Stalks Only</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

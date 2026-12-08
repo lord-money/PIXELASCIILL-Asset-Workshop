@@ -136,7 +136,7 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
   let stalkCount = 0;
 
   // Plush silky detail solo (~145k-175k pts), smooth mobile 60 FPS in All 4 Margin (~195k pts)
-  const dens = view === 'all' ? 0.32 : 1.0;
+  const dens = view === 'all' ? 0.30 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -631,10 +631,10 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
   const buildSunlitMarginPatch = (cx: number, cz: number, rad: number) => {
     // Rich unwalked hill-slope margin weaving ALL 4 Tier 3 tall seed-head species (0.50-1.05 m!)
     emitRootThatchBed(cx, cz, rad, 5500);
-    emitBasalMeadowSkirt(cx, cz, rad, 9200, 0.35);
+    emitBasalMeadowSkirt(cx, cz, rad, 16800, 0.35);
     const golden = 2.39996323;
 
-    const nStalks = Math.round(620 * dens);
+    const nStalks = Math.round(980 * dens);
     for (let i = 0; i < nStalks; i++) {
       const rf = Math.sqrt((i + rng()) / nStalks);
       const a = i * golden + (rng() - 0.5) * 0.60;
@@ -664,10 +664,10 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
   const buildTimothyFoxtailPatch = (cx: number, cz: number, rad: number) => {
     // Stately stand of upright Timothy bottle-brush spikes & velvety backlit Meadow Foxtail plumes (9255, 9256, 9260, 9261, 9263.jpg!)
     emitRootThatchBed(cx, cz, rad, 5500);
-    emitBasalMeadowSkirt(cx, cz, rad, 9500, 0.45);
+    emitBasalMeadowSkirt(cx, cz, rad, 17400, 0.45);
     const golden = 2.39996323;
 
-    const nStalks = Math.round(640 * dens);
+    const nStalks = Math.round(980 * dens);
     for (let i = 0; i < nStalks; i++) {
       const rf = Math.sqrt((i + rng()) / nStalks);
       const a = i * golden + (rng() - 0.5) * 0.60;
@@ -687,10 +687,10 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
   const buildQuakingGrassPatch = (cx: number, cz: number, rad: number) => {
     // Shimmering airy cloud of trembling heart-shaped purplish-cream & champagne-parchment Quaking Grass lockets (9257, 9259.jpg!)
     emitRootThatchBed(cx, cz, rad, 5000);
-    emitBasalMeadowSkirt(cx, cz, rad, 8800, 0.25);
+    emitBasalMeadowSkirt(cx, cz, rad, 16200, 0.25);
     const golden = 2.39996323;
 
-    const nStalks = Math.round(480 * dens);
+    const nStalks = Math.round(740 * dens);
     for (let i = 0; i < nStalks; i++) {
       const rf = Math.sqrt((i + rng()) / nStalks);
       const a = i * golden + (rng() - 0.5) * 0.60;
@@ -707,10 +707,10 @@ export function generateTier3TallSeedHeads(seed: number, view: TallSeedView): Ge
   const buildFeatherOatPatch = (cx: number, cz: number, rad: number) => {
     // Dramatic windswept hill slope of Tall Oat-Grass silver-ivory flags & sweeping silky feather plumes (9258, 9262, 9264.jpg!)
     emitRootThatchBed(cx, cz, rad, 5500);
-    emitBasalMeadowSkirt(cx, cz, rad, 9200, 0.28);
+    emitBasalMeadowSkirt(cx, cz, rad, 16800, 0.28);
     const golden = 2.39996323;
 
-    const nStalks = Math.round(580 * dens);
+    const nStalks = Math.round(920 * dens);
     for (let i = 0; i < nStalks; i++) {
       const rf = Math.sqrt((i + rng()) / nStalks);
       const a = i * golden + (rng() - 0.5) * 0.60;

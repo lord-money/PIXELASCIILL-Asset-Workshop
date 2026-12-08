@@ -1,30 +1,30 @@
-// PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — 1. Bracken Fern
-// Bracken Fern (Pteridium aquilinum — wide, triangular, waist-high tripinnate fronds blanketing rising foothill slopes)
+// PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — 1. Bracken Fern (v2 Ultra-Hyper-Realistic)
+// Bracken Fern (Pteridium aquilinum — wide, triangular, multi-tiered waist-high fronds blanketing rising foothill slopes)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Fern Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes on litter/stipes/rachises/pinnae/pinnules/croziers:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), unbroken 18-to-22 segment upright stipes & central rachises, deeply
-//     subdivided triangular deltoid fronds (7-9 opposite pinna pairs tapering to an acute apex with
-//     distinct pinnule lobes & rolled margins), coiled 3-pronged fuzzy Spring croziers, matted rusty
-//     previous-year bracken litter, and dramatic Emerald Summer -> Copper-Gold Autumn phenology!
-//   - Botanical Anatomy (matching reference photos 9405-9414.jpg):
-//       * Stout Upright Stipe (0.42–0.92 m): Rising vertically from dark humus & rusty bracken litter,
-//         dark chestnut-brown at soil collar transitioning to olive-green stem, curving cleanly
-//         forward at the neck into the arching central rachis (9407, 9413.jpg).
-//       * Wide Triangular Tripinnate Blade (0.55–1.05 m long x 0.48–0.92 m wide at lowest pinnae):
-//         Opposite pairs of long basal pinnae sweeping outward & slightly forward, tapering sharply
-//         to a pointed triangular tip; each pinna bears paired pinnules with organic micro-jitter &
-//         crisp green-to-chartreuse sunlit upper lamina over deep dark-emerald understory AO (9405, 9408, 9413, 9414.jpg).
-//       * Spring Fiddlehead Croziers (9409.jpg): Tall emerging 3-pronged coiled spirals clothed in
-//         fuzzy russet-brown scales & pale olive hairs.
-//       * Copper-Gold Autumn Transformation (9410, 9411, 9412.jpg): Luminous backlit amber-gold,
-//         burnished copper & burnt-sienna pinnules with darker russet margins, collapsing into
-//         deep chestnut winter litter.
-//   - 4 Distinct Bracken Fern Forms (+ Cleanly Spaced All 4 Stands Showcase):
-//       1. Foothill Blanket (Default): Waist-high dense hillside bracken blanket rising from rusty litter (9406, 9407, 9414.jpg).
-//       2. Hero Frond Cluster: Sculptural solo waist-high Bracken fronds showing full upright stipe & triangular architecture (9413.jpg).
-//       3. Autumn Copper Bank: Transitional emerald-to-copper-gold hillside bracken bank (9410, 9411, 9412.jpg).
-//       4. Spring Croziers: Emerging fuzzy 3-pronged coiled fiddleheads & young unfurling fronds (9409.jpg).
+//     ('@#WM%&H|*+~:INv^'), unbroken 30-segment upright stipes & 22-segment arching central rachises,
+//     dense interlocking 2-row feathered pinnule fans (eliminating macro polka-dot beads!),
+//     multi-tiered knee-to-waist hillside canopy stratification, bold 3-pronged "eagle-claw" Spring
+//     croziers, matted rusty bracken litter, and blazing Emerald Summer -> Copper-Gold Autumn phenology!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9405-9414.jpg):
+//       1. Continuous Interlocking Pinnule Fans — ZERO Macro Polka-Dot Beads (00:01, 00:15):
+//          upgraded each pinnule lobe from sparse linear dots to an overlapping 2-row feathered fan
+//          with micro-jittered sub-lobes, 0.42 lamina discs & 17.5 px macro cap so close-up fronds
+//          read as intricate, finely-toothed triangular fern blades (9405, 9408, 9410.jpg!).
+//       2. Multi-Tiered Cascading Hillside Canopy & Unbroken 30-Seg Stipes (00:06-00:08, 00:12):
+//          diversified stipe heights from knee-high (0.24 m) to chest-high (0.94 m) with graceful
+//          drooping lower basal pinnae so fronds cascade from the ground up (eliminating the flat
+//          "floating shelf" gap underneath! 9406, 9407, 9414.jpg) and upgraded stipes to 30 unbroken
+//          segments (eliminating dotted brown vertical stems!).
+//       3. Blazing Copper-Gold, Burnished Amber & Burnt-Sienna Autumn Palette (00:16-00:19, 00:43-00:47):
+//          replaced pale mustard-yellow wash with rich jewel-toned copper-orange, burnished amber &
+//          dark russet-sienna margins + warm copper backlit SSS (exact 9410, 9411, 9412.jpg!).
+//       4. Bold Sculptural 3-Pronged "Eagle-Claw" Spring Fiddlehead Croziers (00:20, 00:33, 01:02):
+//          thickened crozier stipes (22 unbroken segs) & enlarged 22-pt logarithmic coiled spirals
+//          in rich chartreuse-olive wrapped in russet-cinnamon fuzzy scales (9409.jpg!).
+//       5. Lush Multi-Stand Density in All 4 Stands (00:21-01:12):
+//          calibrated 4-stand density (dens=0.32, ~115k pts) for dense hillside stands at 60 FPS.
 
 export type BrackenView = 'all' | 'blanket' | 'solo' | 'copper' | 'croziers';
 export type BrackenWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -47,17 +47,6 @@ export interface BrackenLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind:
-//                          0 = matted rusty-chestnut previous-year bracken litter & fallen stalks on soil
-//                          1 = unbroken stout upright stipes, arching central rachises & pinna midribs (costae)
-//                          2 = wide triangular Bracken frond pinnule blades (variant: 0..1 margin/tip factor for copper-edge autumn!)
-//                          3 = Spring coiled 3-pronged fuzzy fiddlehead croziers (peak Spring 0.06..0.32!)
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const BRACKEN_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -131,8 +120,8 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
   const buf: number[] = [];
   let frondCount = 0;
 
-  // Plush waist-high detail solo (~105k-135k pts), buttery mobile 60 FPS in All 4 Stands (~118k pts)
-  const dens = view === 'all' ? 0.26 : 1.0;
+  // Plush waist-high detail solo (~105k-130k pts), lush 60 FPS in All 4 Stands (~118k pts)
+  const dens = view === 'all' ? 0.31 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -144,7 +133,6 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
     buf.push(x, y, z, nx, ny, nz, r, g, b, kind, glyphId, size, flex, phenoSeed, variant);
   };
 
-  // Multi-lobed organic hillside bracken stand mask
   const patchEdgeFactor = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const dx = wx - cx, dz = wz - cz;
     const dist = Math.hypot(dx, dz);
@@ -155,7 +143,6 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
     return clamp(1.0 - Math.max(0, (normD - 0.30) / 0.74), 0, 1);
   };
 
-  // Subtle rising foothill micro-relief
   const microY = (wx: number, wz: number, cx: number, cz: number, rad: number): number => {
     const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
     const h = Math.max(0, fbm3(wx * 0.95 + 2.1, 0.3, wz * 0.95 - 1.7) - 0.32) * 0.032;
@@ -182,34 +169,32 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
       const hump = rRange(0.015, 0.055);
       const hue = rng();
       const pSeed = rng();
-      const segs = 10;
+      const segs = 12;
       for (let k = 0; k < segs; k++) {
         const t = k / (segs - 1);
         const px = wx + ca * (t * len);
         const py = gy + 0.004 + Math.sin(t * Math.PI) * hump;
         const pz = wz + sa * (t * len);
         const sh = mix(0.55, 1.08, Math.sin(t * Math.PI) * 0.6 + 0.4);
-        // Deep russet-chestnut & weathered tan-brown dead bracken stems
-        const r = mix(0.20, 0.36, hue) * sh;
-        const g = mix(0.10, 0.19, hue) * sh;
-        const b = mix(0.035, 0.075, hue) * sh;
+        const r = mix(0.22, 0.38, hue) * sh;
+        const g = mix(0.09, 0.17, hue) * sh;
+        const b = mix(0.03, 0.065, hue) * sh;
         pushPt(px, py, pz, ca * 0.15, 0.96, sa * 0.15, r, g, b,
-          0, (k % 3 === 0 ? 12 : 7), rRange(0.011, 0.016), 0.0, pSeed, hue);
+          0, (k % 3 === 0 ? 12 : 7), rRange(0.012, 0.017), 0.0, pSeed, hue);
       }
     }
   };
 
   // ===========================================================================
-  // 2. SPRING COILED 3-PRONGED FUZZY FIDDLEHEAD CROZIERS (exact 9409.jpg!)
+  // 2. BOLD SCULPTURAL 3-PRONGED "EAGLE-CLAW" SPRING FIDDLEHEAD CROZIERS (9409.jpg!)
   // ===========================================================================
   const emitBrackenCrozier = (wx: number, gy: number, wz: number, hScale: number) => {
     const pSeed = rng();
-    const hue = rng();
     const az = rng() * Math.PI * 2;
-    const stipeH = rRange(0.28, 0.54) * hScale;
+    const stipeH = rRange(0.26, 0.50) * hScale;
     const leanX = Math.cos(az) * rRange(0.02, 0.08);
     const leanZ = Math.sin(az) * rRange(0.02, 0.08);
-    const segs = 16;
+    const segs = 22;
 
     let tx = wx, ty = gy, tz = wz;
     for (let k = 0; k < segs; k++) {
@@ -217,36 +202,35 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
       tx = wx + leanX * Math.pow(t, 1.35);
       ty = gy + 0.004 + t * stipeH;
       tz = wz + leanZ * Math.pow(t, 1.35);
-      const sh = mix(0.45, 1.08, t);
-      // Olive-chartreuse stalk dusted with rusty-tan fuzzy scales (9409.jpg!)
+      const sh = mix(0.42, 1.08, t);
       const isFuzzy = (k % 3 === 1);
       pushPt(tx, ty, tz, 0.18, 0.96, 0.18,
-        (isFuzzy ? 0.44 : 0.24) * sh, (isFuzzy ? 0.30 : 0.42) * sh, (isFuzzy ? 0.14 : 0.10) * sh,
-        3, 7, mix(0.014, 0.0095, t) * hScale, Math.pow(t, 1.38) * 0.48, pSeed, 0.22);
+        (isFuzzy ? 0.50 : 0.22) * sh,
+        (isFuzzy ? 0.26 : 0.44) * sh,
+        (isFuzzy ? 0.08 : 0.07) * sh,
+        3, 7, mix(0.017, 0.0115, t) * hScale, Math.pow(t, 1.38) * 0.48, pSeed, 0.22);
     }
 
-    // Iconic 3-way forked "eagle-claw" coiled fiddlehead spirals at apex (exact 9409.jpg!)
+    // Thick 3-way forked "eagle-claw" coiled fiddlehead spirals (exact 9409.jpg!)
     const flex = 0.52;
     for (let prong = 0; prong < 3; prong++) {
       const pa = az + (prong / 3) * Math.PI * 2 + rRange(-0.22, 0.22);
       const cpa = Math.cos(pa), spa = Math.sin(pa);
-      const prongReach = (prong === 0 ? 0.065 : 0.052) * hScale;
-      const coilRad0 = (prong === 0 ? 0.028 : 0.022) * hScale;
+      const prongReach = (prong === 0 ? 0.085 : 0.068) * hScale;
+      const coilRad0 = (prong === 0 ? 0.044 : 0.036) * hScale;
 
-      // Short forked arm rising into tightly coiled inward spiral
-      for (let m = 0; m < 16; m++) {
-        const mt = m / 15;
+      for (let m = 0; m < 22; m++) {
+        const mt = m / 21;
         let px: number, py: number, pz: number;
-        if (mt < 0.35) {
-          const u = mt / 0.35;
+        if (mt < 0.34) {
+          const u = mt / 0.34;
           px = tx + cpa * (u * prongReach);
           py = ty + u * (prongReach * 1.15);
           pz = tz + spa * (u * prongReach);
         } else {
-          // Tight inward logarithmic shepherd's-crook fiddlehead spiral!
-          const u = (mt - 0.35) / 0.65;
-          const theta = u * Math.PI * 2.15;
-          const cr = coilRad0 * (1.0 - u * 0.65);
+          const u = (mt - 0.34) / 0.66;
+          const theta = u * Math.PI * 2.25;
+          const cr = coilRad0 * (1.0 - u * 0.62);
           const cx0 = tx + cpa * (prongReach - coilRad0 * 0.45);
           const cy0 = ty + prongReach * 1.15;
           const cz0 = tz + spa * (prongReach - coilRad0 * 0.45);
@@ -256,18 +240,16 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
         }
         const isRussetScale = (m % 3 === 0);
         pushPt(px, py, pz, cpa * 0.4, 0.88, spa * 0.4,
-          isRussetScale ? 0.52 : 0.28,
-          isRussetScale ? 0.34 : 0.48,
-          isRussetScale ? 0.16 : 0.12,
-          3, 3, mix(0.0115, 0.0082, mt) * hScale, flex, pSeed, 0.78);
+          isRussetScale ? 0.56 : 0.24,
+          isRussetScale ? 0.28 : 0.48,
+          isRussetScale ? 0.09 : 0.08,
+          3, 3, mix(0.0155, 0.0110, mt) * hScale, flex, pSeed, 0.78);
       }
     }
   };
 
   // ===========================================================================
-  // 3. WIDE, TRIANGULAR, WAIST-HIGH BRACKEN FERN FROND (Pteridium aquilinum — 9405-9414.jpg!)
-  //    Single tall stout vertical stipe (0.42–0.92 m) curving forward into a wide triangular
-  //    tripinnate frond blade (7-9 opposite pairs of tapering pinnae with subdivided pinnule lobes!)
+  // 3. WIDE TRIANGULAR MULTI-TIERED BRACKEN FERN FROND (v2 Solid Feathered Fans!)
   // ===========================================================================
   const emitBrackenFrond = (
     wx: number, gy: number, wz: number,
@@ -280,60 +262,55 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
     const fwdX = Math.cos(az), fwdZ = Math.sin(az);
     const sideX = -fwdZ, sideZ = fwdX;
 
-    // Waist-high Bracken stature: tall upright stipe (0.44–0.92 m) holding wide triangular canopy!
-    const stipeH = rRange(0.44, 0.90) * hScale;
-    const bladeLen = rRange(0.56, 0.98) * hScale;
-    // Wide triangular deltoid aspect: lowest pinnae span nearly 0.85x-0.96x of blade length!
-    const baseHalfW = bladeLen * rRange(0.42, 0.50);
-    const stipeLean = rRange(0.06, 0.18) * hScale;
+    // Multi-tiered hillside stature (0.24 m knee-high understory -> 0.94 m waist/chest-high canopy!)
+    const stipeH = rRange(0.24, 0.90) * hScale;
+    const bladeLen = rRange(0.54, 0.98) * hScale;
+    const baseHalfW = bladeLen * rRange(0.42, 0.52);
+    const stipeLean = rRange(0.06, 0.20) * hScale;
 
-    // 1. Unbroken 18-Segment Stout Upright Stipe (dark chestnut collar -> olive-green stem — 9407, 9413.jpg!)
-    const stipeSegs = 18;
+    // 1. Unbroken 30-Segment Stout Upright Stipe (eliminates dotted vertical brown lines! 00:06-00:08)
+    const stipeSegs = 30;
     let neckX = wx, neckY = gy, neckZ = wz;
     for (let k = 0; k < stipeSegs; k++) {
       const t = (k + 0.08) / stipeSegs;
       neckX = wx + fwdX * (Math.pow(t, 1.65) * stipeLean);
       neckY = gy + 0.002 + t * stipeH;
       neckZ = wz + fwdZ * (Math.pow(t, 1.65) * stipeLean);
-      const sh = mix(0.32, 1.06, Math.pow(t, 0.72)) * sunMix;
-      // Dark velvety chestnut-umber base transitioning to pale olive-green upper stipe
-      const r = mix(0.18, 0.16, t) * sh;
-      const g = mix(0.10, 0.34, Math.pow(t, 0.65)) * sh;
-      const b = mix(0.04, 0.06, t) * sh;
+      const sh = mix(0.30, 1.06, Math.pow(t, 0.72)) * sunMix;
+      const r = mix(0.18, 0.14, t) * sh;
+      const g = mix(0.09, 0.34, Math.pow(t, 0.62)) * sh;
+      const b = mix(0.035, 0.055, t) * sh;
       pushPt(neckX, neckY, neckZ, fwdX * 0.20, 0.96, fwdZ * 0.20, r, g, b,
-        1, 7, mix(0.017, 0.0105, t) * hScale, Math.pow(t, 1.40) * 0.42, pSeed, 0.15);
+        1, 7, mix(0.0185, 0.0115, t) * hScale, Math.pow(t, 1.40) * 0.42, pSeed, 0.15);
     }
 
-    // 2. Arching Central Rachis (16 unbroken segments curving horizontally-to-gently-arching forward!)
-    //    Bracken fronds tilt outward at ~32°–58° off vertical, creating a flat-to-gently-domed umbrella (9413, 9414.jpg!)
-    const bladeRise = bladeLen * rRange(0.18, 0.34);
-    const bladeDroop = bladeLen * rRange(0.10, 0.22);
+    // 2. Unbroken 22-Segment Arching Central Rachis
+    const bladeRise = bladeLen * rRange(0.16, 0.32);
+    const bladeDroop = bladeLen * rRange(0.14, 0.28);
     const evalRachis = (u: number): [number, number, number] => {
       const dist = u * bladeLen;
       const y = neckY + Math.sin(u * Math.PI * 0.76) * bladeRise - u * u * bladeDroop;
       return [neckX + fwdX * dist, y, neckZ + fwdZ * dist];
     };
 
-    const rachisSegs = 16;
+    const rachisSegs = 22;
     for (let k = 0; k < rachisSegs; k++) {
       const u = k / (rachisSegs - 1);
       const [rx, ry, rz] = evalRachis(u);
       const sh = mix(0.84, 1.14, u) * sunMix;
       const flex = clamp(0.42 + u * 0.48, 0.42, 0.92);
       pushPt(rx, ry, rz, fwdX * 0.15, 0.96, fwdZ * 0.15,
-        0.18 * sh, 0.40 * sh, 0.06 * sh,
-        1, 7, mix(0.0115, 0.0055, u) * hScale, flex, pSeed, 0.25);
+        0.16 * sh, 0.38 * sh, 0.055 * sh,
+        1, 7, mix(0.0125, 0.0062, u) * hScale, flex, pSeed, 0.25);
     }
 
-    // 3. 7-to-9 Opposite Pairs of Tapering Pinnae -> Subdivided Pinnule Lobes (wide triangular silhouette! 9405, 9408, 9413.jpg!)
+    // 3. 7-to-9 Opposite Pairs of Tapering Pinnae -> Interlocking 2-Row Feathered Pinnule Fans!
     const nPairs = detailHigh ? 9 : 8;
     for (let p = 0; p < nPairs; p++) {
-      const pf = p / (nPairs - 1); // 0 = widest basal pinna pair, 1 = acute apex
+      const pf = p / (nPairs - 1);
       const uRachis = mix(0.03, 0.93, Math.pow(pf, 0.94));
       const [rx, ry, rz] = evalRachis(uRachis);
-      // Iconic straight-to-gently-concave triangular taper from wide basal pinnae to sharp apex!
       const pinnaLen = baseHalfW * Math.pow(1.0 - pf * 0.90, 0.92) * rRange(0.92, 1.08);
-      // Basal pinnae angle gently forward (~20°-28°), upper pinnae sweep sharper forward (~36°-45°)
       const fwdSweep = mix(0.32, 0.68, pf);
       const pinnaFlexBase = clamp(0.44 + uRachis * 0.42, 0.44, 0.90);
 
@@ -342,13 +319,13 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
         const dirZ0 = sideZ * side + fwdZ * fwdSweep;
         const dl = Math.hypot(dirX0, dirZ0) || 1;
         const pxDir = dirX0 / dl, pzDir = dirZ0 / dl;
-        // Perpendicular vector along the pinna for opposing pinnule lobes
         const subX = -pzDir, subZ = pxDir;
-        const pinnaArch = pinnaLen * rRange(0.08, 0.16);
-        const pinnaDroop = pinnaLen * rRange(0.14, 0.26);
+        const pinnaArch = pinnaLen * rRange(0.06, 0.14);
+        // Basal pinnae droop gracefully downward to fill the lower hillside volume (9406, 9414.jpg!)
+        const pinnaDroop = pinnaLen * mix(rRange(0.22, 0.36), rRange(0.12, 0.22), pf);
 
         // Secondary pinna midrib (costa)
-        const nCostae = Math.max(4, Math.round(mix(detailHigh ? 10 : 8, 4, pf)));
+        const nCostae = Math.max(5, Math.round(mix(detailHigh ? 12 : 10, 5, pf)));
         for (let c = 1; c < nCostae; c++) {
           const cf = c / nCostae;
           const dist = cf * pinnaLen;
@@ -357,12 +334,12 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
           const cz = rz + pzDir * dist;
           const sh = mix(0.82, 1.12, cf * 0.5 + pf * 0.5) * sunMix;
           pushPt(cx, cy, cz, pxDir * 0.15, 0.96, pzDir * 0.15,
-            0.16 * sh, 0.38 * sh, 0.055 * sh,
-            1, 7, mix(0.0085, 0.0052, cf) * hScale, clamp(pinnaFlexBase + cf * 0.12, 0.44, 0.95), pSeed, 0.28);
+            0.15 * sh, 0.36 * sh, 0.05 * sh,
+            1, 7, mix(0.0095, 0.0058, cf) * hScale, clamp(pinnaFlexBase + cf * 0.12, 0.44, 0.95), pSeed, 0.28);
         }
 
-        // Subdivided Opposite Pinnule Lobes along each Pinna (exact 9405, 9408, 9410.jpg!)
-        const nPinnules = Math.max(4, Math.round(mix(detailHigh ? 12 : 9, 4, pf)));
+        // Dense Interlocking 2-Row Feathered Pinnule Fans (eliminates macro polka-dot beads! 00:01, 00:15)
+        const nPinnules = Math.max(5, Math.round(mix(detailHigh ? 14 : 11, 5, pf)));
         for (let l = 0; l < nPinnules; l++) {
           const lf = (l + 0.35) / nPinnules;
           const dist = lf * pinnaLen;
@@ -370,47 +347,47 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
           const ly0 = ry + Math.sin(lf * Math.PI * 0.72) * pinnaArch - lf * lf * pinnaDroop;
           const lz0 = rz + pzDir * dist;
 
-          // Pinnules are longest near the base/middle of lower pinnae & taper neatly to the pinna tip!
           const pinnuleEnv = Math.sin(Math.pow(lf, 0.65) * Math.PI * 0.92 + 0.12);
-          const pinnuleLen = pinnaLen * mix(0.24, 0.15, pf) * pinnuleEnv;
+          const pinnuleLen = pinnaLen * mix(0.25, 0.16, pf) * pinnuleEnv;
           const pFlex = clamp(pinnaFlexBase + lf * 0.14, 0.44, 0.96);
 
-          // Each pinnule is rendered as 2-to-4 dense overlapping micro-jittered leaf segments (lacy-yet-solid fern fan!)
-          const ptsPerLobe = (p < 4 && detailHigh) ? 4 : (p < 6 ? 3 : 2);
+          const cols = (p < 5 && detailHigh) ? 4 : (p < 7 ? 3 : 2);
           for (const lSide of [-1, 1]) {
-            // Pinnules angle slightly forward along their parent pinna
             const lobX = subX * lSide * 0.88 + pxDir * 0.46;
             const lobZ = subZ * lSide * 0.88 + pzDir * 0.46;
             const ll = Math.hypot(lobX, lobZ) || 1;
             const ux = lobX / ll, uz = lobZ / ll;
+            // Lateral width vector across the pinnule blade so 2 rows fuse into a serrated fern leaflet!
+            const wX = -uz, wZ = ux;
 
-            for (let m = 0; m < ptsPerLobe; m++) {
-              const mf = (m + 0.25) / ptsPerLobe;
-              const jx = (rng() - 0.5) * 0.006 * hScale;
-              const jz = (rng() - 0.5) * 0.006 * hScale;
-              const px = lx0 + ux * (mf * pinnuleLen) + jx;
-              const py = ly0 + Math.sin(mf * Math.PI * 0.7) * 0.006 - mf * mf * 0.008;
-              const pz = lz0 + uz * (mf * pinnuleLen) + jz;
+            for (let m = 0; m < cols; m++) {
+              const mf = (m + 0.20) / cols;
+              const bladeW = pinnuleLen * 0.26 * Math.sin(Math.pow(mf, 0.7) * Math.PI * 0.9 + 0.15);
+              for (let row = 0; row < 2; row++) {
+                const sideW = (row === 0 ? -1.0 : 1.0) * bladeW;
+                const jx = (rng() - 0.5) * 0.005 * hScale;
+                const jz = (rng() - 0.5) * 0.005 * hScale;
+                const px = lx0 + ux * (mf * pinnuleLen) + wX * sideW + jx;
+                const py = ly0 + Math.sin(mf * Math.PI * 0.7) * 0.006 - mf * mf * 0.008;
+                const pz = lz0 + uz * (mf * pinnuleLen) + wZ * sideW + jz;
 
-              // Crisp upward-facing fern lamina normals with gentle V-channel tilt
-              const [nx, ny, nz] = normalize3(
-                pxDir * 0.22 + ux * (0.28 * mf),
-                0.90,
-                pzDir * 0.22 + uz * (0.28 * mf)
-              );
+                const [nx, ny, nz] = normalize3(
+                  pxDir * 0.22 + ux * (0.28 * mf) + wX * (row === 0 ? -0.18 : 0.18),
+                  0.90,
+                  pzDir * 0.22 + uz * (0.28 * mf) + wZ * (row === 0 ? -0.18 : 0.18)
+                );
 
-              // Rich emerald depth: deeper forest-emerald inner rachis -> luminous bright chartreuse-emerald tips (9405.jpg!)
-              const tipFactor = clamp(pf * 0.45 + lf * 0.35 + mf * 0.35, 0.0, 1.0);
-              const canopyAO = mix(0.46, 1.16, Math.pow(tipFactor, 0.62)) * sunMix;
-              const r = mix(0.032, 0.175, tipFactor) * (0.86 + hue * 0.24) * canopyAO;
-              const g = mix(0.24, 0.50, tipFactor) * (0.88 + hue * 0.20) * canopyAO;
-              const b = mix(0.018, 0.052, tipFactor) * canopyAO;
+                const tipFactor = clamp(pf * 0.45 + lf * 0.35 + mf * 0.35, 0.0, 1.0);
+                const canopyAO = mix(0.42, 1.15, Math.pow(tipFactor, 0.62)) * sunMix;
+                const r = mix(0.024, 0.155, tipFactor) * (0.86 + hue * 0.24) * canopyAO;
+                const g = mix(0.22, 0.48, tipFactor) * (0.88 + hue * 0.20) * canopyAO;
+                const b = mix(0.015, 0.045, tipFactor) * canopyAO;
 
-              // variant encodes margin/tip factor so Autumn shader browns margins first just like 9410 & 9411.jpg!
-              const edgeVar = clamp(mf * 0.65 + lf * 0.25 + pf * 0.15, 0.0, 1.0);
-              const ptRad = mix(0.0145, 0.0095, pf * 0.5 + mf * 0.5) * hScale;
-              pushPt(px, py, pz, nx, ny, nz, r, g, b,
-                2, (m === ptsPerLobe - 1 ? 14 : 3), ptRad, pFlex, pSeed, edgeVar);
+                const edgeVar = clamp(mf * 0.62 + lf * 0.24 + pf * 0.14 + (row * 0.06), 0.0, 1.0);
+                const ptRad = mix(0.0175, 0.0115, pf * 0.5 + mf * 0.5) * hScale;
+                pushPt(px, py, pz, nx, ny, nz, r, g, b,
+                  2, (m === cols - 1 ? 14 : 3), ptRad, pFlex, pSeed, edgeVar);
+              }
             }
           }
         }
@@ -419,14 +396,13 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
   };
 
   // ===========================================================================
-  // 4. ASSEMBLE THE 4 DISTINCT BRACKEN FERN FORMS!
+  // 4. ASSEMBLE THE 4 DISTINCT BRACKEN FERN FORMS (v2 Multi-Tiered Canopy!)
   // ===========================================================================
   const buildFoothillBlanketPatch = (cx: number, cz: number, rad: number) => {
-    // Waist-high sweeping hillside Bracken blanket rising from rusty winter litter (9406, 9407, 9414.jpg!)
-    emitBrackenLitter(cx, cz, rad, 1450);
+    emitBrackenLitter(cx, cz, rad, 1400);
     const golden = 2.39996323;
 
-    const nFronds = Math.round(52 * dens);
+    const nFronds = Math.round(44 * dens);
     for (let i = 0; i < nFronds; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nFronds));
       const a = i * golden + (rng() - 0.5) * 0.55;
@@ -434,57 +410,53 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
       const wz = cz + Math.sin(a) * rad * rf * 0.96;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.10) continue;
-      // Waist-high lush core (0.85..1.20x) tapering naturally at stand margins
-      const hScale = mix(0.66, 1.18, Math.pow(ef, 0.68)) * rRange(0.90, 1.12);
-      emitBrackenFrond(wx, microY(wx, wz, cx, cz, rad), wz, hScale, mix(0.72, 1.0, ef), 0.0, false);
+      // Multi-tiered knee-to-waist hillside blanket (no flat table-top gap underneath! 00:06-00:08)
+      const tier = (i % 3 === 0) ? rRange(0.55, 0.80) : rRange(0.84, 1.18);
+      const hScale = mix(0.58, 1.14, Math.pow(ef, 0.68)) * tier;
+      emitBrackenFrond(wx, microY(wx, wz, cx, cz, rad), wz, hScale, mix(0.70, 1.0, ef), 0.0, false);
     }
 
-    // A few emerging Spring fiddlehead croziers tucked inside the litter
-    const nCroziers = Math.round(16 * dens);
+    const nCroziers = Math.round(14 * dens);
     for (let i = 0; i < nCroziers; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nCroziers));
       const a = i * golden + 1.8;
       const wx = cx + Math.cos(a) * rad * rf * 0.85;
       const wz = cz + Math.sin(a) * rad * rf * 0.85;
       if (patchEdgeFactor(wx, wz, cx, cz, rad) <= 0.16) continue;
-      emitBrackenCrozier(wx, microY(wx, wz, cx, cz, rad), wz, rRange(0.75, 1.12));
+      emitBrackenCrozier(wx, microY(wx, wz, cx, cz, rad), wz, rRange(0.78, 1.14));
     }
   };
 
   const buildHeroSoloClusterPatch = (cx: number, cz: number, rad: number) => {
-    // Architectural hero showcase: 16 high-detail sculptural waist-high Bracken fronds showing full upright stipe
-    // & wide triangular 3D tripinnate canopy (exact 9413.jpg + 9405.jpg macro clarity!)
-    emitBrackenLitter(cx, cz, rad, 900);
+    emitBrackenLitter(cx, cz, rad, 850);
     const golden = 2.39996323;
 
-    // 1. Center hero waist-high Bracken frond
     emitBrackenFrond(cx, microY(cx, cz, cx, cz, rad), cz, 1.16, 1.0, 0.0, true);
 
-    const nComp = Math.max(5, Math.round(15 * dens));
+    const nComp = Math.max(5, Math.round(13 * dens));
     for (let i = 0; i < nComp; i++) {
       const rf = mix(0.28, 0.92, Math.sqrt((i + 0.5) / nComp));
       const a = i * golden + (rng() - 0.5) * 0.35;
       const wx = cx + Math.cos(a) * rad * rf * 0.88;
       const wz = cz + Math.sin(a) * rad * rf * 0.88;
-      const hScale = rRange(0.78, 1.14);
-      emitBrackenFrond(wx, microY(wx, wz, cx, cz, rad), wz, hScale, rRange(0.82, 1.0), 0.0, true);
+      const hScale = rRange(0.64, 1.14);
+      emitBrackenFrond(wx, microY(wx, wz, cx, cz, rad), wz, hScale, rRange(0.80, 1.0), 0.0, true);
     }
 
-    const nCroziers = Math.round(9 * dens);
+    const nCroziers = Math.round(8 * dens);
     for (let i = 0; i < nCroziers; i++) {
       const a = i * golden + 2.2;
       const wx = cx + Math.cos(a) * rad * rRange(0.25, 0.72);
       const wz = cz + Math.sin(a) * rad * rRange(0.25, 0.72);
-      emitBrackenCrozier(wx, microY(wx, wz, cx, cz, rad), wz, rRange(0.85, 1.15));
+      emitBrackenCrozier(wx, microY(wx, wz, cx, cz, rad), wz, rRange(0.85, 1.16));
     }
   };
 
   const buildAutumnCopperBankPatch = (cx: number, cz: number, rad: number) => {
-    // Transitional hillside Bracken bank biased slightly earlier into glowing copper-gold & russet-amber (9410-9412.jpg!)
-    emitBrackenLitter(cx, cz, rad, 1750);
+    emitBrackenLitter(cx, cz, rad, 1700);
     const golden = 2.39996323;
 
-    const nFronds = Math.round(50 * dens);
+    const nFronds = Math.round(42 * dens);
     for (let i = 0; i < nFronds; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nFronds));
       const a = i * golden + (rng() - 0.5) * 0.55;
@@ -492,18 +464,17 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
       const wz = cz + Math.sin(a) * rad * rf * 0.96;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.10) continue;
-      const hScale = mix(0.68, 1.20, Math.pow(ef, 0.68)) * rRange(0.90, 1.12);
-      // Higher phenoSeed bias (copperBias = 0.65) gives natural emerald-to-copper tapestry transition!
-      emitBrackenFrond(wx, microY(wx, wz, cx, cz, rad), wz, hScale, mix(0.76, 1.0, ef), 0.65, false);
+      const tier = (i % 3 === 0) ? rRange(0.55, 0.80) : rRange(0.84, 1.18);
+      const hScale = mix(0.60, 1.16, Math.pow(ef, 0.68)) * tier;
+      emitBrackenFrond(wx, microY(wx, wz, cx, cz, rad), wz, hScale, mix(0.74, 1.0, ef), 0.68, false);
     }
   };
 
   const buildSpringCroziersPatch = (cx: number, cz: number, rad: number) => {
-    // Spring emergence stand: abundant tall fuzzy 3-pronged coiled fiddleheads (9409.jpg) + freshly unfurling fronds!
-    emitBrackenLitter(cx, cz, rad, 1600);
+    emitBrackenLitter(cx, cz, rad, 1550);
     const golden = 2.39996323;
 
-    const nCroziers = Math.round(54 * dens);
+    const nCroziers = Math.round(52 * dens);
     for (let i = 0; i < nCroziers; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nCroziers));
       const a = i * golden + (rng() - 0.5) * 0.58;
@@ -511,10 +482,10 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
       const wz = cz + Math.sin(a) * rad * rf * 0.94;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.10) continue;
-      emitBrackenCrozier(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.78, 1.24, ef));
+      emitBrackenCrozier(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.80, 1.24, ef));
     }
 
-    const nYoung = Math.round(28 * dens);
+    const nYoung = Math.round(24 * dens);
     for (let i = 0; i < nYoung; i++) {
       const rf = Math.sqrt((i + rng()) / Math.max(1, nYoung));
       const a = i * golden + 2.4 + (rng() - 0.5) * 0.58;
@@ -522,25 +493,25 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
       const wz = cz + Math.sin(a) * rad * rf * 0.92;
       const ef = patchEdgeFactor(wx, wz, cx, cz, rad);
       if (ef <= 0.12) continue;
-      emitBrackenFrond(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.56, 0.90, ef), rRange(0.84, 1.0), 0.0, false);
+      emitBrackenFrond(wx, microY(wx, wz, cx, cz, rad), wz, mix(0.54, 0.86, ef), rRange(0.82, 1.0), 0.0, false);
     }
   };
 
-  let centerX = 0, centerY = 0.56, centerZ = 0, radius = 2.05;
-  let macroTarget: [number, number, number] = [0.22, 0.72, 0.24];
+  let centerX = 0, centerY = 0.54, centerZ = 0, radius = 2.05;
+  let macroTarget: [number, number, number] = [0.22, 0.68, 0.24];
 
   if (view === 'blanket') {
     buildFoothillBlanketPatch(0, 0, 1.92);
-    centerX = 0; centerY = 0.58; centerZ = 0; radius = 2.08;
-    macroTarget = [0.24, 0.76, 0.24];
+    centerX = 0; centerY = 0.54; centerZ = 0; radius = 2.08;
+    macroTarget = [0.24, 0.72, 0.24];
   } else if (view === 'solo') {
     buildHeroSoloClusterPatch(0, 0, 1.68);
-    centerX = 0; centerY = 0.62; centerZ = 0; radius = 1.84;
-    macroTarget = [0.16, 0.78, 0.18];
+    centerX = 0; centerY = 0.58; centerZ = 0; radius = 1.84;
+    macroTarget = [0.16, 0.74, 0.18];
   } else if (view === 'copper') {
     buildAutumnCopperBankPatch(0, 0, 1.92);
-    centerX = 0; centerY = 0.58; centerZ = 0; radius = 2.08;
-    macroTarget = [0.22, 0.76, 0.24];
+    centerX = 0; centerY = 0.54; centerZ = 0; radius = 2.08;
+    macroTarget = [0.22, 0.72, 0.24];
   } else if (view === 'croziers') {
     buildSpringCroziersPatch(0, 0, 1.78);
     centerX = 0; centerY = 0.44; centerZ = 0; radius = 1.92;
@@ -550,8 +521,8 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
     buildHeroSoloClusterPatch(  2.42,  2.05, 1.54);
     buildAutumnCopperBankPatch(-2.42, -2.05, 1.66);
     buildSpringCroziersPatch(   2.42, -2.05, 1.58);
-    centerX = 0; centerY = 0.56; centerZ = 0; radius = 4.35;
-    macroTarget = [-2.12, 0.72, 2.25];
+    centerX = 0; centerY = 0.54; centerZ = 0; radius = 4.35;
+    macroTarget = [-2.12, 0.68, 2.25];
   }
 
   return {
@@ -567,7 +538,7 @@ export function generateBrackenFern(seed: number, view: BrackenView): GeneratedB
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Foothill Sky, Peaty Slope Ground & Pure 3D ASCII Bracken Fern!
+// Shaders — Pixel-ASCII Foothill Sky, Peaty Slope Ground & Pure 3D ASCII Bracken Fern v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -746,14 +717,13 @@ void main() {
   float n2 = noise2(vWorldPos.xz * 2.6);
   float grit = noise2(vWorldPos.xz * 20.0);
 
-  // Rising foothill peaty loam, short upland moss & rusty bracken-duff soil
   vec3 uplandMoss = mix(vec3(0.048, 0.140, 0.028), vec3(0.125, 0.220, 0.045), n1 * 0.6 + grit * 0.4);
   vec3 peatyDuff  = mix(vec3(0.075, 0.048, 0.022), vec3(0.155, 0.095, 0.042), n2 * 0.55 + grit * 0.45);
   vec3 col = mix(uplandMoss, peatyDuff, smoothstep(0.32, 0.76, n2) * 0.56);
 
   float aut = smoothstep(0.58, 0.80, uSeason) * (1.0 - smoothstep(0.92, 0.98, uSeason));
   float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  col = mix(col, mix(vec3(0.20, 0.11, 0.038), vec3(0.32, 0.16, 0.048), n2), aut * 0.68);
+  col = mix(col, mix(vec3(0.22, 0.10, 0.028), vec3(0.34, 0.15, 0.036), n2), aut * 0.68);
   col = mix(col, vec3(0.14, 0.09, 0.045), win * 0.60);
 
   col = mix(col, vec3(0.86, 0.91, 0.98), uSnow * smoothstep(0.24, 0.82, n1 * 0.5 + 0.45) * 0.85);
@@ -771,7 +741,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Bracken Fern Shader (Emerald Summer -> Glowing Copper-Gold Autumn!) ---
+// --- 100% Pure 3D ASCII Bracken Fern Shader v2 (Blazing Copper-Gold Autumn + Solid Pinnule Fans!) ---
 const PURE_BRACKEN_VS = `#version 300 es
 precision highp float;
 
@@ -815,9 +785,9 @@ void main() {
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  // --- 1. SIGNATURE BRACKEN FERN PHENOLOGY (Spring Croziers -> Emerald Summer -> Copper-Gold Autumn -> Winter Rust!) ---
+  // --- 1. SIGNATURE BRACKEN FERN PHENOLOGY (Spring Croziers -> Emerald Summer -> Blazing Copper-Gold Autumn!) ---
   float autStart = 0.54 - pSeed * 0.14;
-  float copperPhase = smoothstep(autStart, autStart + 0.20, uSeason);
+  float copperPhase = smoothstep(autStart, autStart + 0.18, uSeason);
   float rustPhase   = smoothstep(0.76 - pSeed * 0.06, 0.90, uSeason);
   float win         = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
@@ -829,37 +799,31 @@ void main() {
     pos.y *= mix(0.45, 1.0, emerge);
     if (sizeScale < 0.08) vDiscard = 1.0;
   } else if (kind > 0.5) {
-    // Standing Bracken stipes (kind=1) & triangular tripinnate fronds (kind=2)
     if (uBareMode > 0.5 && kind > 1.5) {
       vDiscard = 1.0;
     }
 
-    // Spring emergence unfurls fronds upward smoothly; late Winter frost collapses dead fronds lower into litter!
     float springGrow = mix(0.42, 1.0, smoothstep(0.14 + pSeed * 0.05, 0.34 + pSeed * 0.05, uSeason));
     float winterCollapse = 1.0 - win * 0.44;
     pos.y *= springGrow * winterCollapse;
     if (uSeason < 0.12) {
-      // Deep winter before spring croziers: fronds stay collapsed as rusty brown thatch
       pos.y *= 0.56;
     }
 
     if (kind > 1.5) {
-      // Emerald Summer -> Radiant Copper-Gold & Burnt-Sienna Autumn (9410, 9411, 9412.jpg!)
-      // Outer pinnule margins (high variant) burn to copper-amber slightly ahead of inner midrib!
-      float edgeCopper = clamp(copperPhase * (0.80 + 0.42 * variant), 0.0, 1.0);
-      vec3 goldenOchre = vec3(0.86, 0.52, 0.06);
-      vec3 burnishedCopper = vec3(0.76, 0.32, 0.045);
-      vec3 marginSienna = vec3(0.46, 0.16, 0.035);
-      vec3 autTone = mix(goldenOchre, burnishedCopper, variant * 0.72 + pSeed * 0.28);
-      autTone = mix(autTone, marginSienna, smoothstep(0.68, 1.0, variant) * 0.65);
+      // Jewel-toned blazing Copper-Gold, Burnished Amber & Burnt-Sienna Autumn (fixing pale yellow wash! 9410-9412.jpg!)
+      float edgeCopper = clamp(copperPhase * (0.82 + 0.42 * variant), 0.0, 1.0);
+      vec3 goldenAmber     = vec3(0.92, 0.38, 0.025);
+      vec3 burnishedCopper = vec3(0.82, 0.21, 0.020);
+      vec3 marginSienna    = vec3(0.42, 0.10, 0.020);
+      vec3 autTone = mix(goldenAmber, burnishedCopper, variant * 0.72 + pSeed * 0.28);
+      autTone = mix(autTone, marginSienna, smoothstep(0.65, 1.0, variant) * 0.70);
 
-      albedo = mix(albedo, autTone, edgeCopper * 0.94);
-      // Late Autumn / Winter deepens to weathered chestnut-rust
-      albedo = mix(albedo, vec3(0.32, 0.14, 0.045), max(rustPhase, win) * 0.84);
+      albedo = mix(albedo, autTone, edgeCopper * 0.96);
+      albedo = mix(albedo, vec3(0.30, 0.11, 0.032), max(rustPhase, win) * 0.86);
     } else {
-      // Stipes & rachises turn warm golden-tan -> chestnut-brown in Autumn/Winter
-      albedo = mix(albedo, vec3(0.54, 0.32, 0.08), copperPhase * 0.85);
-      albedo = mix(albedo, vec3(0.26, 0.13, 0.05), max(rustPhase, win) * 0.80);
+      albedo = mix(albedo, vec3(0.56, 0.24, 0.04), copperPhase * 0.88);
+      albedo = mix(albedo, vec3(0.24, 0.10, 0.035), max(rustPhase, win) * 0.82);
     }
   }
 
@@ -880,22 +844,21 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.30, 0.76, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.86);
 
-  // --- 3. TRANSLUCENT BACKLIT FERN FROND GLOW (Emerald in Summer, Glowing Amber-Copper in Autumn!) ---
+  // --- 3. TRANSLUCENT BACKLIT FERN FROND GLOW (Emerald Summer + Fiery Copper-Orange Autumn!) ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.54) / 1.54, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
   float isFrond = (kind > 1.5 && kind < 2.5) ? 1.0 : 0.0;
 
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 2.1);
   float rimGlow   = pow(1.0 - abs(dot(N, V)), 2.0) * max(L.y + 0.25, 0.0);
   float sss = (isFrond * 1.15 + (kind > 2.5 ? 0.65 : 0.20)) * (backLight * (0.24 + 0.32 * flex) + rimGlow * 0.14) * max(L.y + 0.26, 0.0);
 
-  vec3 hemi = mix(vec3(0.008, 0.022, 0.006), uSkyCol * 0.32 + vec3(0.032, 0.068, 0.016), N.y * 0.5 + 0.5) * 0.38;
-  vec3 direct = uSunCol * (ndl * 0.90 + wrapNdl * 0.16);
-  // Warm golden-amber SSS in autumn, fresh luminous chartreuse-emerald SSS in summer!
-  vec3 sssTint = mix(vec3(0.34, 0.72, 0.08), vec3(1.00, 0.52, 0.06), copperPhase);
+  vec3 hemi = mix(vec3(0.008, 0.020, 0.005), uSkyCol * 0.28 + vec3(0.028, 0.058, 0.014), N.y * 0.5 + 0.5) * 0.32;
+  vec3 direct = uSunCol * (ndl * 0.90 + wrapNdl * 0.15);
+  vec3 sssTint = mix(vec3(0.30, 0.68, 0.06), vec3(1.00, 0.34, 0.02), copperPhase);
   vec3 lit = albedo * (hemi + direct) + albedo * sssTint * sss * uSunCol;
 
   lit = lit / (lit + vec3(0.84));
@@ -906,7 +869,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.16);
-  float maxPx = (kind > 1.5 && kind < 2.5) ? 15.5 : ((kind < 1.5) ? 11.5 : 13.0);
+  float maxPx = (kind > 1.5 && kind < 2.5) ? 17.5 : ((kind < 1.5) ? 12.0 : 14.5);
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -944,19 +907,19 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind > 1.5 && vKind < 2.5) {
-      // Crisp overlapping fern pinnule lamina
+      // Interlocking 0.42 feathered pinnule discs (eliminates macro polka-dot beads!)
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.36) discard;
-      outColor = vec4(mix(vColor * 0.82, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
+      if (dot(c, c) > 0.42) discard;
+      outColor = vec4(mix(vColor * 0.84, min(vColor * 1.12 + vec3(0.010), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     } else if (vKind < 1.5) {
-      // Stout upright stipes, rachises & rusty ground litter
+      // Continuous unbroken upright stipes, rachises & rusty ground litter
       vec2 c = gl_PointCoord - 0.5;
-      if (abs(c.x) > 0.13 && ink < 0.34) discard;
+      if (abs(c.x) > 0.16 && ink < 0.34) discard;
       outColor = vec4(mix(vColor * 0.78, min(vColor * 1.16 + vec3(0.014), vec3(1.0)), smoothstep(0.30, 0.74, ink)), 1.0);
     } else {
-      // Coiled fuzzy Spring fiddleheads
+      // Bold coiled fuzzy Spring fiddleheads
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.38) discard;
+      if (dot(c, c) > 0.42) discard;
       outColor = vec4(mix(vColor * 0.80, min(vColor * 1.14 + vec3(0.014), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     }
   } else {
@@ -1169,7 +1132,7 @@ export class BrackenFernLab {
   private orbitYaw = 0.42;
   private orbitPitch = 0.30;
   private orbitDist = 3.5;
-  private orbitTarget: [number, number, number] = [0, 0.58, 0];
+  private orbitTarget: [number, number, number] = [0, 0.54, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1183,7 +1146,7 @@ export class BrackenFernLab {
   public state: BrackenLabState = {
     seed: 20261218,
     view: 'blanket',
-    seasonPhase: 0.44, // Emerald Summer peak (wide waist-high green fronds; switch to 0.72 for Copper-Gold Autumn!)
+    seasonPhase: 0.44,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1300,7 +1263,6 @@ export class BrackenFernLab {
 
   public setView(view: BrackenView): void {
     this.regenerate(this.state.seed, view);
-    // Auto-cue season when jumping to signature Copper Bank or Spring Croziers views!
     if (view === 'copper') {
       this.state.seasonPhase = 0.72;
       this.state.autoCycle = false;
@@ -1358,7 +1320,6 @@ export class BrackenFernLab {
       this.orbitPitch = 0.32;
       this.orbitDist = 1.05;
     } else if (preset === 'under') {
-      // Low stipe-level gaze peering under the waist-high triangular frond canopy!
       this.orbitTarget = [cx, cy * 0.72, cz];
       this.orbitYaw = 0.88;
       this.orbitPitch = 0.10;

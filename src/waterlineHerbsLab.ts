@@ -142,7 +142,7 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
   let clusterCount = 0;
 
   const isAll = (view === 'all');
-  const dens = isAll ? 0.36 : 1.0;
+  const dens = isAll ? 0.44 : 1.0;
   const radComp = isAll ? 1.22 : 1.0;
   const sqrtDens = Math.sqrt(dens);
   const golden = 2.39996323;

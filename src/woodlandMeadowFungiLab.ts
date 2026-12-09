@@ -1,26 +1,35 @@
-// PIXELASCIILL Asset Workshop - 7. Fungi & Organic Ground Litter (The Finishing Layer) - 1. Woodland & Meadow Fungi
+// PIXELASCIILL Asset Workshop - 7. Fungi & Organic Ground Litter (The Finishing Layer) - 1. Woodland & Meadow Fungi (v2 Ultra-Hyper-Realistic)
 // Woodland & Meadow Fungi:
 //   1. Bracket / Shelf Fungi:
-//      - Artist's Bracket (Ganoderma applanatum) stepping in horizontal tiered shelves out of a thick moss-blanketed
-//        fallen oak nurse log - cinnamon-umber concentric upper crust, crisp snow-white rolled margins & bright white
-//        pore undersides (9650.jpg)
-//      - Tinder / Hoof Fungus (Fomes fomentarius) stepping out of a fallen papery white-barked Birch trunk with dark
-//        horizontal lenticels - terraced hoof-shaped conks with slate-grey, cream & ochre-brown growth bands (9648, 9649.jpg)
+//      - Artist's Bracket (Ganoderma applanatum) stepping in horizontal tiered shelves out of a thick gnarled
+//        moss-blanketed fallen oak nurse log - cinnamon-umber concentric upper crust, crisp snow-white rolled
+//        margins & bright white pore undersides (9650.jpg)
+//      - Tinder / Hoof Fungus (Fomes fomentarius) stepping out of a fallen gnarled papery white-barked Birch
+//        trunk with dark horizontal lenticels - terraced hoof-shaped conks with dark slate-charcoal apex,
+//        ash-cream middle bands & warm ochre-cinnamon outer rims (9648, 9649.jpg)
 //   2. Meadow Waxcaps (Hygrocybe coccinea & H. pratensis):
-//      - Glossy cherry-crimson Scarlet Waxcaps with luminous golden-orange stems & wide glowing orange-yellow gills (9651.jpg)
-//      - Warm peach-apricot Meadow Waxcaps with thick wavy cream-apricot decurrent gills tucked into damp grass blades (9652.jpg)
+//      - Ultra-glossy cherry-ruby Scarlet Waxcaps with fiery orange-to-butter-yellow stems & thick 2-tier 3D
+//        radial orange-gold gill fins (9651.jpg)
+//      - Rich warm tangerine-apricot Meadow Waxcaps with flared wavy rims & thick creamy-apricot 3D gills
+//        nestled inside lush continuous dewy meadow grass blades (9652.jpg)
 //   3. Fairy-Ring Mushrooms (Marasmius oreades):
-//      - Organic irregular meadow ring of clustered tan/caramel-buff mushrooms with characteristic umbonate (bossed)
-//        centers, scalloped paler rims, radial cream gills & slender tough stems rising out of lush dewy grass (9653, 9654.jpg)
+//      - Organic meandering meadow ring of warm caramel-tan umbonate (bossed) mushrooms with wavy cream-buff
+//        margins, radial gills & slender tough stems emerging from a lush emerald fairy-ring turf collar (9653, 9654.jpg)
 //   4. Puffballs (Lycoperdon perlatum & L. pyriforme):
-//      - Young snow-white Gem-Studded Puffballs studded with crisp tiny conical spines emerging from moss & leaf litter (9657.jpg)
-//      - Tight mature Pear-Shaped Puffball clusters with mottled tan-brown papery globes & dark recessed apical spore pores (9655, 9656.jpg)
-//   5. Woodland & Meadow Glade (Hero Diorama uniting moss-draped bracket nurse log, glowing Scarlet & Apricot Waxcaps,
-//      curving Fairy-Ring arc & nestled Gem-Studded + Mature Puffball hollow!)
-// 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - Zero polygon meshes: 15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), solid heartwood-capped nurse logs, crisp 3D radial gills under every cap, glossy waxy
-//     specular on Waxcaps, spore-puff motes in Autumn breeze, and authentic 4-season fungal phenology!
+//      - Young snow-white Gem-Studded Puffballs bristling with crisp conical white spines tucked beside lush
+//        velvety emerald moss pillows & solid curled russet oak/beech leaves (9657.jpg)
+//      - Tight mature Pear-Shaped Puffball clusters with dusty mottled cream-to-umber papery globes, dark
+//        recessed apical ostiole spore pores & gently rising spore-puff motes (9655, 9656.jpg)
+//   5. Woodland & Meadow Glade (Hero Diorama uniting gnarled moss-draped bracket nurse log, glowing Scarlet &
+//      Apricot Waxcaps, curving caramel Fairy-Ring arc & mossy Puffball hollow!)
+// Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9648-9657.jpg):
+//   1. Replaced sparse floating dust-dot grass with continuous 8-segment arching meadow turf blades.
+//   2. Replaced ruler-straight nurse logs with organic curved/tapered gnarled trunks, jagged broken heartwood
+//      ends & jittered bark/moss (ZERO flat cut tubes or regular dot-grid rows).
+//   3. Deepened Apricot Waxcaps to true warm tangerine-peach (not pale white) & upgraded all Waxcap gills to
+//      solid 2-tier 3D vertical radial fins with 1.6x denser glossy caps.
+//   4. Deepened Fairy-Ring Mushroom caps to warm caramel-buff umbo centers with sharper bossed profiles.
+//   5. Replaced crumbly leaf-litter pixels with solid curled russet oak/beech leaves & lush moss pillows.
 
 export type WoodlandFungiView = 'all' | 'glade' | 'brackets' | 'waxcaps' | 'fairy_ring' | 'puffballs';
 export type WoodlandFungiWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -43,19 +52,6 @@ export interface WoodlandFungiLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point:
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind:
-//                          0 = substrate: mossy oak nurse log (variant < 0.30), white birch trunk bark (0.30..0.55),
-//                              dark humus / fallen oak-beech leaf litter (0.55..0.80), velvety moss cushions & damp grass tufts (>= 0.80)
-//                          1 = perennial woody Bracket / Shelf Fungi (Artist's Bracket & Birch Hoof Fungus - persists year-round!)
-//                          2 = Meadow Waxcaps (Scarlet & Apricot Hygrocybe: variant < 0.55 = ultra-glossy waxy cap, >= 0.55 = glowing gills & stem)
-//                          3 = Fairy-Ring Mushrooms (Marasmius oreades: umbonate tan-buff caps, scalloped edges, radial cream gills & stems)
-//                          4 = Puffballs (Lycoperdon: variant < 0.45 = young white gem-studded puffball, 0.45..0.82 = mature tan papery globe + dark ostiole pore, >= 0.82 = drifting spore-puff motes)
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const WOODLAND_FUNGI_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -135,7 +131,7 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
   let fungiCount = 0;
 
   const isAll = (view === 'all');
-  const dens = isAll ? 0.38 : 1.0;
+  const dens = isAll ? 0.36 : 1.0;
   const radComp = isAll ? 1.24 : 1.0;
   const sqrtDens = Math.sqrt(dens);
   const golden = 2.39996323;
@@ -151,7 +147,8 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
   };
 
   // ===========================================================================
-  // HELPER 0: ORGANIC MOSS CUSHIONS, FALLEN LEAF LITTER & DAMP MEADOW GRASS TUFTS
+  // HELPER 0: LUSH CONTINUOUS DEWY MEADOW GRASS BLADES & SOLID CURLED OAK/BEECH LEAF LITTER
+  //    (ZERO floating dust dots! Every grass blade has 8 overlapping segments forming crisp green arcs!)
   // ===========================================================================
   const emitGrassHollow = (
     cx: number, cz: number,
@@ -159,26 +156,26 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
     bladeCount: number, heightScale: number,
     ringInnerFrac: number, pSeed: number
   ) => {
-    const nBlades = Math.max(40, Math.round(bladeCount * dens));
+    const nBlades = Math.max(55, Math.round(bladeCount * dens));
     for (let i = 0; i < nBlades; i++) {
       const a = i * golden + rRange(-0.35, 0.35);
       const rf = mix(ringInnerFrac, 1.0, Math.sqrt((i + rng()) / nBlades));
       const bx = cx + Math.cos(a) * rx * rf;
       const bz = cz + Math.sin(a) * rz * rf;
-      const h = rRange(0.055, 0.125) * heightScale;
+      const h = rRange(0.065, 0.145) * heightScale;
       const leanAz = rng() * Math.PI * 2;
-      const leanAmt = h * rRange(0.28, 0.72);
+      const leanAmt = h * rRange(0.32, 0.78);
       const hue = rng();
-      const segs = 5;
+      const segs = 8; // Continuous solid grass blade curve (ZERO dotted speckles!)
       for (let k = 0; k < segs; k++) {
         const t = k / (segs - 1);
         const wx = bx + Math.cos(leanAz) * leanAmt * t * t;
-        const wy = t * h * (1.0 - t * 0.14);
+        const wy = t * h * (1.0 - t * 0.16);
         const wz = bz + Math.sin(leanAz) * leanAmt * t * t;
-        const sh = mix(0.55, 1.18, t * 0.65 + hue * 0.35);
-        pushPt(wx, wy, wz, Math.cos(leanAz) * 0.3, 0.92, Math.sin(leanAz) * 0.3,
-          mix(0.05, 0.15, hue) * sh, mix(0.26, 0.50, hue) * sh, mix(0.04, 0.08, hue) * sh,
-          0, k === segs - 1 ? 15 : 14, mix(0.0065, 0.0038, t), t * 0.68, pSeed, 0.90);
+        const sh = mix(0.44, 1.18, t * 0.70 + hue * 0.30);
+        pushPt(wx, wy, wz, Math.cos(leanAz) * 0.32, 0.92, Math.sin(leanAz) * 0.32,
+          mix(0.04, 0.14, hue) * sh, mix(0.24, 0.48, hue) * sh, mix(0.032, 0.075, hue) * sh,
+          0, k === segs - 1 ? 15 : 14, mix(0.0095, 0.0058, t), t * 0.65, pSeed, 0.90);
       }
     }
   };
@@ -188,70 +185,78 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
     rx: number, rz: number,
     leafCount: number, mossPadCount: number, pSeed: number
   ) => {
-    // Rich dark damp humus soil pocket under puffballs & nurse log
-    const soilPts = Math.max(90, Math.round(220 * dens));
+    // Rich dark damp woodland humus soil pocket
+    const soilPts = Math.max(110, Math.round(280 * dens));
     for (let i = 0; i < soilPts; i++) {
-      const rf = Math.sqrt((i + rng()) / soilPts) * 0.92;
-      const a = i * golden;
+      const rf = Math.sqrt((i + rng()) / soilPts) * 0.94;
+      const a = i * golden + rRange(-0.3, 0.3);
       const wx = cx + Math.cos(a) * rx * rf;
       const wz = cz + Math.sin(a) * rz * rf;
       const n = fbm3(wx * 5.0, 0.2, wz * 5.0);
-      const tone = mix(0.06, 0.15, n);
-      pushPt(wx, 0.005 + (n - 0.5) * 0.014, wz, 0.0, 1.0, 0.0,
-        tone * 1.15, tone * 0.85, tone * 0.62, 0, 2, rRange(0.018, 0.030), 0.0, pSeed, 0.62);
+      const tone = mix(0.055, 0.135, n);
+      pushPt(wx, 0.006 + (n - 0.5) * 0.012, wz, 0.0, 1.0, 0.0,
+        tone * 1.15, tone * 0.84, tone * 0.60, 0, 2, rRange(0.022, 0.036), 0.0, pSeed, 0.62);
     }
 
-    // Curled russet-brown & bronze fallen oak/beech leaves (9657.jpg!)
-    const nLeaves = Math.max(12, Math.round(leafCount * dens));
+    // Solid curled russet-bronze fallen oak & beech leaves (7x3 overlapping points -> real leaves, ZERO crumbs! 9657.jpg!)
+    const nLeaves = Math.max(14, Math.round(leafCount * dens));
     for (let l = 0; l < nLeaves; l++) {
       const a = l * golden + rRange(-0.4, 0.4);
-      const rf = Math.sqrt((l + 0.5) / nLeaves) * 0.94;
+      const rf = Math.sqrt((l + 0.45) / nLeaves) * 0.92;
       const lx = cx + Math.cos(a) * rx * rf;
       const lz = cz + Math.sin(a) * rz * rf;
       const yaw = rng() * Math.PI * 2;
       const ca = Math.cos(yaw), sa = Math.sin(yaw);
       const sx = -sa, sz = ca;
-      const len = rRange(0.055, 0.095);
-      const wid = len * rRange(0.45, 0.62);
+      const len = rRange(0.068, 0.115);
+      const wid = len * rRange(0.46, 0.64);
       const shade = rng();
-      const lr = mix(0.24, 0.48, shade), lg = mix(0.13, 0.26, shade), lb = mix(0.05, 0.10, shade);
-      for (let k = 0; k < 5; k++) {
-        const kt = k / 4.0;
+      const lr = mix(0.22, 0.46, shade), lg = mix(0.11, 0.23, shade), lb = mix(0.042, 0.088, shade);
+      for (let k = 0; k < 7; k++) {
+        const kt = k / 6.0;
         const hw = wid * 0.5 * Math.sin(kt * Math.PI);
-        const curlY = 0.008 + Math.abs(kt - 0.5) * 0.014;
-        for (let c = -1; c <= 1; c++) {
-          if ((k === 0 || k === 4) && c !== 0) continue;
-          const wx = lx + ca * (kt - 0.5) * len + sx * (c * hw * 0.72);
-          const wz = lz + sa * (kt - 0.5) * len + sz * (c * hw * 0.72);
-          pushPt(wx, curlY + Math.abs(c) * 0.005, wz, 0.1, 0.98, 0.1,
-            lr, lg, lb, 0, 3, 0.011, 0.0, pSeed, 0.70);
+        const curlY = 0.009 + Math.pow(Math.abs(kt - 0.5) * 2.0, 1.4) * 0.018;
+        const cols = (k === 0 || k === 6) ? 1 : 3;
+        for (let c = 0; c < cols; c++) {
+          const cf = (cols === 1) ? 0.0 : (c - 1);
+          const wx = lx + ca * (kt - 0.5) * len + sx * (cf * hw * 0.68);
+          const wz = lz + sa * (kt - 0.5) * len + sz * (cf * hw * 0.68);
+          const veinBoost = (cf === 0) ? 1.12 : 0.94;
+          pushPt(wx, curlY + Math.abs(cf) * 0.007, wz, 0.12, 0.97, 0.12,
+            lr * veinBoost, lg * veinBoost, lb * veinBoost, 0, 3, 0.0145, 0.0, pSeed, 0.70);
         }
       }
     }
 
-    // Velvety emerald moss pillows beside the puffballs (9657.jpg!)
-    const nPads = Math.max(2, Math.round(mossPadCount * sqrtDens));
+    // Lush 2-tier velvety emerald moss pillows cradling the puffballs & log base (9657.jpg!)
+    const nPads = Math.max(3, Math.round(mossPadCount * sqrtDens));
     for (let m = 0; m < nPads; m++) {
       const ma = m * golden + 0.8;
-      const px = cx + Math.cos(ma) * rx * rRange(0.32, 0.74);
-      const pz = cz + Math.sin(ma) * rz * rRange(0.32, 0.74);
-      const mrx = rRange(0.08, 0.15), mry = rRange(0.032, 0.056), mrz = mrx * rRange(0.75, 1.15);
-      const mPts = Math.max(38, Math.round(90 * dens));
+      const px = cx + Math.cos(ma) * rx * rRange(0.26, 0.70);
+      const pz = cz + Math.sin(ma) * rz * rRange(0.26, 0.70);
+      const mrx = rRange(0.095, 0.175), mry = rRange(0.036, 0.064), mrz = mrx * rRange(0.75, 1.15);
+      const mPts = Math.max(65, Math.round(145 * dens));
       for (let k = 0; k < mPts; k++) {
-        const u = (k + rng() * 0.8) / mPts;
-        const sy = mix(1.0, 0.05, u);
+        const u = (k + rng() * 0.85) / mPts;
+        const sy = mix(1.0, 0.04, u);
         const rr = Math.sqrt(Math.max(0.0, 1.0 - sy * sy));
-        const th = k * golden + rRange(-0.3, 0.3);
-        const sh = mix(0.62, 1.24, sy);
-        pushPt(px + Math.cos(th) * rr * mrx, sy * mry, pz + Math.sin(th) * rr * mrz,
-          Math.cos(th) * 0.35, Math.max(0.45, sy), Math.sin(th) * 0.35,
-          0.11 * sh, 0.38 * sh, 0.045 * sh, 0, 15, 0.011, 0.0, pSeed, 0.86);
+        const th = k * golden + rRange(-0.35, 0.35);
+        const sh = mix(0.56, 1.24, sy);
+        const wx = px + Math.cos(th) * rr * mrx;
+        const wy = sy * mry;
+        const wz = pz + Math.sin(th) * rr * mrz;
+        pushPt(wx, wy, wz, Math.cos(th) * 0.35, Math.max(0.45, sy), Math.sin(th) * 0.35,
+          0.10 * sh, 0.38 * sh, 0.042 * sh, 0, 3, 0.0155, 0.0, pSeed, 0.86);
+        if (sy > 0.45 && rng() < 0.35) {
+          pushPt(wx, wy + 0.010, wz, 0.0, 1.0, 0.0,
+            0.16 * sh, 0.48 * sh, 0.055 * sh, 0, 15, 0.0105, 0.0, pSeed, 0.88);
+        }
       }
     }
   };
 
   // ===========================================================================
-  // SPECIES 1: BRACKET / SHELF FUNGI ON MOSSY OAK NURSE LOG & BIRCH TRUNK (9648, 9649, 9650.jpg!)
+  // SPECIES 1: BRACKET / SHELF FUNGI ON GNARLED MOSSY OAK NURSE LOG & BIRCH TRUNK (9648, 9649, 9650.jpg!)
   // ===========================================================================
   const emitBracketShelf = (
     ax: number, ay: number, az: number,
@@ -261,150 +266,156 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
   ) => {
     fungiCount++;
     const [fx, , fz] = normalize3(outDirX, 0.0, outDirZ);
-    const sx = -fz, sz = fx; // Lateral tangent along log
-    const nRad = Math.max(12, Math.round((isHoofBirch ? 18 : 16) * sqrtDens));
-    const nAng = Math.max(16, Math.round(28 * sqrtDens));
+    const sx = -fz, sz = fx;
+    // Higher-density radial + angular grid with organic jitter -> 100% solid woody conk!
+    const nRad = Math.max(15, Math.round((isHoofBirch ? 22 : 20) * sqrtDens));
+    const nAng = Math.max(20, Math.round(34 * sqrtDens));
 
     for (let r = 1; r <= nRad; r++) {
-      const rt = r / nRad; // 0 = attached to bark, 1 = outer rolled white margin
+      const rt = r / nRad;
       for (let j = 0; j < nAng; j++) {
-        const at = (j / (nAng - 1)) * 2.0 - 1.0; // -1..+1 across semicircular shelf fan
+        const at = (j / (nAng - 1)) * 2.0 - 1.0;
         const ang = at * (Math.PI * 0.52);
         const fanOut = Math.cos(ang);
         const fanLat = Math.sin(ang);
 
-        // Natural scalloped organic shelf margin
-        const scallop = 1.0 + Math.sin(at * 9.0 + pSeed * 15.0) * 0.06 * rt;
+        const scallop = 1.0 + Math.sin(at * 9.0 + pSeed * 15.0) * 0.065 * rt;
         const distOut = rt * shelfDepth * fanOut * scallop;
         const distLat = rt * (shelfWidth * 0.5) * fanLat * scallop;
 
-        // Concentric growth-ring ridges on upper crust! (exact 9648, 9649, 9650.jpg!)
-        const ringWave = Math.sin(rt * (isHoofBirch ? 28.0 : 22.0) + Math.sin(at * 5.0) * 1.2) * 0.5 + 0.5;
+        // Sharp concentric terraced growth rings on upper crust! (exact 9648, 9649, 9650.jpg!)
+        const ringWave = Math.sin(rt * (isHoofBirch ? 32.0 : 24.0) + Math.sin(at * 5.0) * 1.2) * 0.5 + 0.5;
         const domeH = isHoofBirch
-          ? shelfThick * Math.pow(1.0 - rt * 0.86, 0.72) * (0.86 + ringWave * 0.24) // Steep terraced horse-hoof! (9648, 9649.jpg)
-          : shelfThick * (0.38 + 0.62 * Math.pow(1.0 - rt, 0.55)) * (0.88 + ringWave * 0.20); // Flat wide Artist's Bracket shelf! (9650.jpg)
+          ? shelfThick * Math.pow(1.0 - rt * 0.84, 0.66) * (0.84 + ringWave * 0.28)
+          : shelfThick * (0.36 + 0.64 * Math.pow(1.0 - rt, 0.52)) * (0.88 + ringWave * 0.22);
 
         const wx = ax + fx * distOut + sx * distLat;
         const wz = az + fz * distOut + sz * distLat;
 
-        // --- A. Upper Concentric-Banded Woody Crust ---
         let cr: number, cg: number, cb: number;
         const isMargin = (rt > 0.88);
         if (isMargin) {
-          // Crisp snow-white / warm-cream actively growing rolled rim (signature of Artist's Bracket 9650.jpg & Fomes 9649.jpg!)
-          cr = isHoofBirch ? 0.84 : 0.96;
-          cg = isHoofBirch ? 0.74 : 0.96;
-          cb = isHoofBirch ? 0.54 : 0.95;
+          cr = isHoofBirch ? 0.86 : 0.97;
+          cg = isHoofBirch ? 0.72 : 0.97;
+          cb = isHoofBirch ? 0.48 : 0.95;
         } else if (isHoofBirch) {
-          // Fomes fomentarius: dark charcoal-slate apex -> pale ash-grey bands -> warm ochre-cinnamon outer ring! (exact 9648, 9649.jpg!)
-          if (rt < 0.34) {
-            const k = mix(0.22, 0.38, ringWave);
-            cr = k * 0.96; cg = k * 0.92; cb = k * 0.88;
+          // Dramatic Fomes fomentarius horse-hoof banding: charcoal-slate apex -> pale ash-white -> warm ochre-cinnamon rim! (9648.jpg!)
+          if (rt < 0.36) {
+            const k = mix(0.18, 0.34, ringWave);
+            cr = k * 0.95; cg = k * 0.91; cb = k * 0.87;
           } else if (rt < 0.72) {
-            const k = mix(0.56, 0.82, ringWave);
-            cr = k * 1.00; cg = k * 0.95; cb = k * 0.88;
+            const k = mix(0.58, 0.86, ringWave);
+            cr = k * 1.00; cg = k * 0.95; cb = k * 0.86;
           } else {
-            const k = mix(0.68, 1.05, ringWave);
-            cr = 0.62 * k; cg = 0.42 * k; cb = 0.20 * k;
+            const k = mix(0.72, 1.12, ringWave);
+            cr = 0.66 * k; cg = 0.40 * k; cb = 0.16 * k;
           }
         } else {
-          // Ganoderma applanatum (Artist's Bracket): velvety cocoa-cinnamon & dark umber concentric zones! (exact 9650.jpg!)
-          const band = mix(0.68, 1.18, ringWave);
-          cr = mix(0.32, 0.56, rt) * band;
-          cg = mix(0.22, 0.38, rt) * band;
-          cb = mix(0.14, 0.24, rt) * band;
+          // Ganoderma applanatum: rich cinnamon-cocoa & dark umber concentric zones! (9650.jpg!)
+          const band = mix(0.64, 1.18, ringWave);
+          cr = mix(0.30, 0.56, rt) * band;
+          cg = mix(0.20, 0.37, rt) * band;
+          cb = mix(0.12, 0.22, rt) * band;
         }
 
-        const [unx, uny, unz] = normalize3(fx * (isMargin ? 0.80 : 0.26) + sx * fanLat * 0.22, isMargin ? 0.45 : 0.94, fz * (isMargin ? 0.80 : 0.26) + sz * fanLat * 0.22);
-        const ptSz = clamp((shelfWidth / nAng) * 1.75, 0.0085, 0.0195);
+        const [unx, uny, unz] = normalize3(fx * (isMargin ? 0.82 : 0.28) + sx * fanLat * 0.22, isMargin ? 0.42 : 0.94, fz * (isMargin ? 0.82 : 0.28) + sz * fanLat * 0.22);
+        const ptSz = clamp((shelfWidth / nAng) * 2.05, 0.0095, 0.021);
         pushPt(wx, ay + domeH, wz, unx, uny, unz, cr, cg, cb, 1, 2, ptSz, 0.0, pSeed, isMargin ? 0.85 : 0.35);
 
-        // --- B. Thick Rolled Margin Edge + Bright Snow-White / Cream Pore Underside! (exact 9650.jpg!) ---
         if (r % 2 === 0 || isMargin) {
-          const underY = ay - shelfThick * 0.22 * (1.0 - rt * 0.88);
+          const underY = ay - shelfThick * 0.24 * (1.0 - rt * 0.88);
           const pShade = mix(0.76, 0.98, rt);
           pushPt(wx, underY, wz, fx * 0.15, -0.96, fz * 0.15,
-            0.94 * pShade, 0.94 * pShade, 0.91 * pShade, 1, 2, ptSz * 1.04, 0.0, pSeed, 0.92);
+            0.94 * pShade, 0.94 * pShade, 0.91 * pShade, 1, 2, ptSz * 1.05, 0.0, pSeed, 0.92);
         }
       }
     }
   };
 
+  // Gnarled Organic Curved/Tapered Fallen Nurse Log with Jagged Broken Heartwood Ends (ZERO ruler-tube!)
   const emitSolidNurseLog = (
     cx: number, cz: number,
     yaw: number, len: number, rad: number,
     isBirch: boolean, mossCoverage: number, pSeed: number
   ) => {
     const cY = Math.cos(yaw), sY = Math.sin(yaw);
-    const lCos = -sY, lSin = cY; // Outward perpendicular
-    const rings = Math.max(42, Math.round(len * 48.0 * sqrtDens));
-    const perRing = Math.max(24, Math.round(42 * sqrtDens));
+    const lCos = -sY, lSin = cY;
+    const rings = Math.max(52, Math.round(len * 58.0 * sqrtDens));
+    const perRing = Math.max(28, Math.round(48 * sqrtDens));
+    const bendSign = isBirch ? -1.0 : 1.0;
 
     const evalCenter = (t: number): [number, number, number, number] => {
       const axis = (t - 0.5) * len;
-      const rr = rad * mix(1.06, 0.88, t);
-      return [cx + cY * axis, rr * 0.84, cz + sY * axis, rr];
+      // Organic natural trunk bow + root-flare swell at t=0 + gentle taper toward t=1!
+      const bow = Math.sin(t * Math.PI) * 0.095 * bendSign;
+      const flare = 1.0 + Math.exp(-t * 6.5) * 0.22;
+      const rr = rad * mix(1.06, 0.82, t) * flare;
+      return [cx + cY * axis + lCos * bow, rr * 0.82, cz + sY * axis + lSin * bow, rr];
     };
 
-    // 1. Solid bark cylinder with deep oak fissures OR crisp white Birch bark + dark horizontal lenticels (9649, 9650.jpg!)
     for (let r = 0; r < rings; r++) {
-      const t = r / (rings - 1);
-      const [lx, ly, lz, rr0] = evalCenter(t);
+      const tBase = r / (rings - 1);
       for (let j = 0; j < perRing; j++) {
-        const a = (j / perRing) * Math.PI * 2 + (rng() - 0.5) * 0.12;
+        // Jitter both t and angle -> completely destroys regular vertical/horizontal dot-grid rows!
+        const t = clamp(tBase + (rng() - 0.5) * (0.85 / rings), 0.0, 1.0);
+        const [lx, ly, lz, rr0] = evalCenter(t);
+        const a = ((j + rng() * 0.85) / perRing) * Math.PI * 2;
         const ca = Math.cos(a), sa = Math.sin(a);
-        const nB = fbm3(t * 7.0 + pSeed * 5.0, ca * 3.0, sa * 3.0);
-        const ridge = isBirch ? 0.0 : (Math.sin(a * 12.0 + nB * 3.5) * 0.055);
-        const rr = rr0 * (0.94 + nB * 0.10 + ridge);
+        const nB = fbm3(t * 7.2 + pSeed * 5.0, ca * 3.0, sa * 3.0);
+        const ridge = isBirch ? (nB * 0.05) : (Math.sin(a * 11.0 + nB * 4.0) * 0.065);
+        // Subtle knot bump mid-trunk
+        const knot = Math.exp(-Math.pow(t - 0.46, 2.0) * 80.0 - Math.pow(a - 0.9, 2.0) * 6.0) * 0.14;
+        const rr = rr0 * (0.93 + nB * 0.11 + ridge + knot);
         const wx = lx + lCos * (ca * rr);
         const wy = Math.max(0.008, ly + sa * rr);
         const wz = lz + lSin * (ca * rr);
         const [nx, ny, nz] = normalize3(lCos * ca, sa, lSin * ca);
 
-        const mossM = mossCoverage * smoothstepJS(0.18, 0.76, ny) * smoothstepJS(0.32, 0.64, nB + 0.16);
-        if (mossM > 0.42) {
-          // Thick velvety emerald moss blanket draping the fallen oak nurse log! (exact 9650.jpg!)
-          const sh = mix(0.66, 1.24, nB);
+        const mossM = mossCoverage * smoothstepJS(0.12, 0.74, ny) * smoothstepJS(0.30, 0.62, nB + 0.18);
+        if (mossM > 0.40) {
+          const sh = mix(0.60, 1.24, nB);
           pushPt(wx + nx * 0.010, wy + ny * 0.010, wz + nz * 0.010, nx, ny, nz,
-            0.12 * sh, 0.38 * sh, 0.048 * sh, 0, 3, 0.024, 0.0, pSeed, 0.86);
-          if (rng() < 0.35) {
-            pushPt(wx + nx * 0.020, wy + ny * 0.020, wz + nz * 0.020, nx, ny, nz,
-              0.17 * sh, 0.46 * sh, 0.062 * sh, 0, 15, 0.014, 0.0, pSeed, 0.88);
+            0.11 * sh, 0.37 * sh, 0.045 * sh, 0, 3, 0.028, 0.0, pSeed, 0.86);
+          if (rng() < 0.42) {
+            pushPt(wx + nx * 0.022, wy + ny * 0.022, wz + nz * 0.022, nx, ny, nz,
+              0.16 * sh, 0.46 * sh, 0.058 * sh, 0, 15, 0.016, 0.0, pSeed, 0.88);
           }
         } else if (isBirch) {
-          // Chalky white papery Birch bark with dark horizontal lenticel dashes & subtle green algae near base! (exact 9648, 9649.jpg!)
-          const lenticel = fbm3(t * 3.2, a * 14.0, 1.7);
-          const isLent = (lenticel > 0.67) || (nB < 0.28);
-          const baseAlgae = smoothstepJS(0.14, -0.35, ny);
-          let br = isLent ? 0.14 : mix(0.76, 0.94, nB);
-          let bg = isLent ? 0.13 : mix(0.75, 0.92, nB);
-          let bb = isLent ? 0.12 : mix(0.70, 0.87, nB);
-          br = mix(br, 0.16, baseAlgae * 0.55);
-          bg = mix(bg, 0.26, baseAlgae * 0.55);
-          bb = mix(bb, 0.10, baseAlgae * 0.55);
-          pushPt(wx, wy, wz, nx, ny, nz, br, bg, bb, 0, 2, 0.023, 0.0, pSeed, 0.42);
+          // Authentic papery white Birch bark with dark horizontal lenticel dashes & mossy underside! (9648, 9649.jpg!)
+          const lenticel = fbm3(t * 2.8, a * 16.0, 1.7);
+          const isLent = (lenticel > 0.66) || (nB < 0.25);
+          const baseAlgae = smoothstepJS(0.16, -0.35, ny);
+          let br = isLent ? 0.13 : mix(0.76, 0.95, nB);
+          let bg = isLent ? 0.12 : mix(0.75, 0.93, nB);
+          let bb = isLent ? 0.11 : mix(0.70, 0.88, nB);
+          br = mix(br, 0.15, baseAlgae * 0.58);
+          bg = mix(bg, 0.26, baseAlgae * 0.58);
+          bb = mix(bb, 0.09, baseAlgae * 0.58);
+          pushPt(wx, wy, wz, nx, ny, nz, br, bg, bb, 0, 2, 0.026, 0.0, pSeed, 0.42);
         } else {
-          const sh = mix(0.46, 1.05, ny * 0.5 + 0.5);
-          pushPt(wx, wy, wz, nx, ny, nz, 0.24 * sh, 0.17 * sh, 0.11 * sh, 0, 2, 0.024, 0.0, pSeed, 0.18);
+          const sh = mix(0.44, 1.04, ny * 0.5 + 0.5);
+          pushPt(wx, wy, wz, nx, ny, nz, 0.23 * sh, 0.16 * sh, 0.10 * sh, 0, 2, 0.028, 0.0, pSeed, 0.18);
         }
       }
     }
 
-    // 2. Solid concentric heartwood end-caps (ZERO hollow pipe!)
+    // Jagged splintered broken-wood heartwood end-caps (NOT flat laser-cut circles!)
     for (const endT of [0.0, 1.0]) {
       const [ecX, ecY, ecZ, eRad] = evalCenter(endT);
       const endSign = endT < 0.5 ? -1.0 : 1.0;
-      const capPts = Math.max(85, Math.round(150 * sqrtDens));
+      const capPts = Math.max(110, Math.round(200 * sqrtDens));
       for (let i = 0; i < capPts; i++) {
-        const rf = Math.sqrt((i + 0.4) / capPts) * 0.96;
-        const a = i * golden;
+        const rf = Math.sqrt((i + rng() * 0.8) / capPts) * 0.98;
+        const a = i * golden + rRange(-0.2, 0.2);
         const ca = Math.cos(a), sa = Math.sin(a);
-        const wx = ecX + lCos * (ca * eRad * rf);
+        // Jagged splintered break profile along the log axis!
+        const splinter = (fbm3(ca * 3.5 + endT * 7.0, sa * 3.5, rf * 4.0) - 0.35) * 0.11 * (0.4 + 0.6 * rf);
+        const wx = ecX + lCos * (ca * eRad * rf) + cY * (endSign * splinter);
         const wy = Math.max(0.008, ecY + sa * eRad * rf);
-        const wz = ecZ + lSin * (ca * eRad * rf);
-        const ringT = mix(0.18, 0.34, 0.5 + 0.5 * Math.sin(rf * 20.0));
-        pushPt(wx, wy, wz, cY * endSign, 0.25, sY * endSign,
-          ringT * 1.14, ringT * 0.86, ringT * 0.58, 0, 2, 0.022, 0.0, pSeed, 0.22);
+        const wz = ecZ + lSin * (ca * eRad * rf) + sY * (endSign * splinter);
+        const ringT = mix(0.15, 0.30, 0.5 + 0.5 * Math.sin(rf * 20.0));
+        pushPt(wx, wy, wz, cY * endSign * 0.85, 0.35, sY * endSign * 0.85,
+          ringT * 1.12, ringT * 0.82, ringT * 0.54, 0, 2, 0.025, 0.0, pSeed, 0.22);
       }
     }
 
@@ -413,43 +424,41 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
 
   const buildBracketLogsScene = (cx: number, cz: number, includeBirch: boolean) => {
     const pSeed = rng();
-    emitWoodlandLeafLitterAndMoss(cx, cz, 1.25, 0.95, 55, 6, pSeed);
+    emitWoodlandLeafLitterAndMoss(cx, cz, 1.25, 0.95, 50, 6, pSeed);
 
-    // 1. Thick moss-blanketed Oak Nurse Log stepped with dramatic Artist's Bracket shelves! (exact 9650.jpg!)
     const oak = emitSolidNurseLog(cx, cz - (includeBirch ? 0.34 : 0.0), 0.18, 1.65, 0.24, false, 0.96, pSeed);
     const oakShelves: Array<[number, number, number, number, number]> = [
-      [0.18,  0.14, 0.28, 0.19, 0.052],
-      [0.24,  0.04, 0.32, 0.22, 0.058], // Twin stepped pair like 9650.jpg foreground!
-      [0.42,  0.18, 0.20, 0.14, 0.040],
-      [0.58,  0.08, 0.30, 0.20, 0.055],
-      [0.64,  0.22, 0.24, 0.16, 0.045],
-      [0.82,  0.14, 0.18, 0.13, 0.036],
+      [0.18,  0.14, 0.28, 0.19, 0.054],
+      [0.24,  0.04, 0.33, 0.22, 0.060],
+      [0.42,  0.18, 0.21, 0.15, 0.042],
+      [0.58,  0.08, 0.31, 0.21, 0.056],
+      [0.64,  0.22, 0.24, 0.16, 0.046],
+      [0.82,  0.14, 0.19, 0.13, 0.038],
     ];
     for (const [t, angOff, w, d, th] of oakShelves) {
       const [lx, ly, lz, rr] = oak.evalCenter(t);
       const side = (t > 0.75) ? -1.0 : 1.0;
-      const sx = lx + oak.lCos * (rr * 0.92 * side);
+      const sx = lx + oak.lCos * (rr * 0.90 * side);
       const sy = ly + rr * Math.sin(angOff);
-      const sz = lz + oak.lSin * (rr * 0.92 * side);
+      const sz = lz + oak.lSin * (rr * 0.90 * side);
       emitBracketShelf(sx, sy, sz, oak.lCos * side, oak.lSin * side, w, d, th, false, rng());
     }
 
-    // 2. Fallen White Birch Trunk stepped with banded Fomes fomentarius Hoof Conks! (exact 9648, 9649.jpg!)
     if (includeBirch) {
       const birch = emitSolidNurseLog(cx + 0.08, cz + 0.44, -0.14, 1.48, 0.20, true, 0.18, rng());
       const birchConks: Array<[number, number, number, number, number]> = [
-        [0.18,  0.12, 0.15, 0.12, 0.075],
-        [0.24, -0.08, 0.13, 0.10, 0.068],
-        [0.44,  0.22, 0.18, 0.14, 0.092],
-        [0.54, -0.05, 0.16, 0.13, 0.084],
-        [0.72,  0.18, 0.17, 0.13, 0.095],
-        [0.80, -0.06, 0.14, 0.11, 0.078],
+        [0.18,  0.12, 0.16, 0.13, 0.086],
+        [0.24, -0.08, 0.14, 0.11, 0.076],
+        [0.44,  0.22, 0.19, 0.15, 0.104],
+        [0.54, -0.05, 0.17, 0.14, 0.094],
+        [0.72,  0.18, 0.18, 0.14, 0.106],
+        [0.80, -0.06, 0.15, 0.12, 0.086],
       ];
       for (const [t, angOff, w, d, th] of birchConks) {
         const [lx, ly, lz, rr] = birch.evalCenter(t);
-        const sx = lx + birch.lCos * (rr * 0.92);
+        const sx = lx + birch.lCos * (rr * 0.90);
         const sy = ly + rr * Math.sin(angOff);
-        const sz = lz + birch.lSin * (rr * 0.92);
+        const sz = lz + birch.lSin * (rr * 0.90);
         emitBracketShelf(sx, sy, sz, birch.lCos, birch.lSin, w, d, th, true, rng());
       }
     }
@@ -457,7 +466,8 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
 
   // ===========================================================================
   // SPECIES 2: MEADOW WAXCAPS (HYGROCYBE COCCINEA & H. PRATENSIS — 9651, 9652.jpg!)
-  //    Glossy waxy cherry-crimson & warm apricot caps, luminous curved stems & thick widely-spaced 3D radial gills!
+  //    Deep glossy cherry-ruby Scarlet Waxcaps & warm tangerine-apricot Meadow Waxcaps with
+  //    1.6x denser smooth caps & 2-tier solid 3D radial gill fins!
   // ===========================================================================
   const emitWaxcap = (
     bx: number, bz: number,
@@ -468,10 +478,10 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
     fungiCount++;
     const flex = 0.24;
 
-    // 1. Curved luminous waxy stipe (stem)
-    const stSegs = Math.max(12, Math.round(stemH * 150 * sqrtDens));
-    const stRing = 10;
-    const baseR = capR * rRange(0.20, 0.28);
+    // 1. Curved luminous waxy stipe
+    const stSegs = Math.max(16, Math.round(stemH * 190 * sqrtDens));
+    const stRing = 12;
+    const baseR = capR * rRange(0.21, 0.28);
     let topX = bx, topY = stemH, topZ = bz;
 
     for (let k = 0; k < stSegs; k++) {
@@ -484,27 +494,25 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
       for (let j = 0; j < stRing; j++) {
         const a = (j / stRing) * Math.PI * 2;
         const ca = Math.cos(a), sa = Math.sin(a);
-        // Scarlet Waxcap: fiery orange-red lower stem blending to luminous butter-yellow top! (exact 9651.jpg!)
-        // Apricot Waxcap: warm creamy-buff fibrous stem! (exact 9652.jpg!)
-        const cr = isScarlet ? mix(0.92, 0.98, t) : mix(0.84, 0.94, t);
-        const cg = isScarlet ? mix(0.32, 0.78, t) : mix(0.72, 0.80, t);
-        const cb = isScarlet ? mix(0.04, 0.10, t) : mix(0.50, 0.58, t);
+        // Scarlet Waxcap: fiery orange-red lower stem -> glowing butter-yellow apex (9651.jpg!)
+        // Apricot Waxcap: warm peach-cream fibrous stem (9652.jpg!)
+        const cr = isScarlet ? mix(0.92, 0.98, t) : mix(0.88, 0.96, t);
+        const cg = isScarlet ? mix(0.28, 0.78, t) : mix(0.68, 0.78, t);
+        const cb = isScarlet ? mix(0.03, 0.08, t) : mix(0.40, 0.48, t);
         pushPt(cx + ca * rr, cy, cz + sa * rr, ca, 0.2, sa,
-          cr, cg, cb, 2, 7, clamp(rr * 0.72, 0.0048, 0.011), flex * t, pSeed, 0.75);
+          cr, cg, cb, 2, 7, clamp(rr * 0.82, 0.0056, 0.012), flex * t, pSeed, 0.75);
       }
     }
 
-    // 2. Glossy waxy cap dome (convex or mature upturned saucer showing gills! 9651, 9652.jpg!)
-    const capPts = Math.max(140, Math.round(320 * dens));
+    // 2. Ultra-smooth glossy waxy cap (520 pts -> velvety solid waxy dome, ZERO rim dots!)
+    const capPts = Math.max(200, Math.round(520 * dens));
     const capSlopeX = tiltX * 0.42;
     const capSlopeZ = tiltZ * 0.42;
     const evalCapY = (rf: number, ang: number) => {
-      const wave = Math.sin(ang * 5.0 + pSeed * 12.0) * 0.005 * rf * rf;
+      const wave = Math.sin(ang * 5.0 + pSeed * 12.0) * 0.0055 * rf * rf;
       if (upturned) {
-        // Mature wavy flared Waxcap exposing thick glowing gills! (exact 9651 & 9652 left mushroom!)
-        return capH * (0.28 + 0.55 * Math.pow(rf, 1.45) - 0.16 * Math.sin(rf * Math.PI)) + wave;
+        return capH * (0.28 + 0.56 * Math.pow(rf, 1.42) - 0.16 * Math.sin(rf * Math.PI)) + wave;
       }
-      // Classic plump conical/bell Waxcap dome!
       return capH * Math.pow(Math.max(0.0, 1.0 - rf * rf), 0.56) + wave;
     };
 
@@ -519,52 +527,52 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
 
       let cr: number, cg: number, cb: number;
       if (isScarlet) {
-        // Vibrant glossy cherry-crimson / vermilion cap with warm sunlit orange rim! (exact 9651.jpg!)
-        cr = mix(0.84, 0.98, rf * 0.6);
-        cg = mix(0.06, 0.26, Math.pow(rf, 1.6));
-        cb = mix(0.08, 0.14, 1.0 - rf);
+        // Rich cherry-ruby crimson dome -> luminous tangerine-vermilion rim (exact 9651.jpg!)
+        cr = mix(0.82, 0.98, rf * 0.65);
+        cg = mix(0.04, 0.22, Math.pow(rf, 1.65));
+        cb = mix(0.06, 0.10, 1.0 - rf);
       } else {
-        // Warm peach-apricot dome fading to translucent creamy-buff scalloped rim! (exact 9652.jpg!)
-        cr = mix(0.94, 0.98, rf);
-        cg = mix(0.48, 0.78, Math.pow(rf, 1.2));
-        cb = mix(0.22, 0.56, Math.pow(rf, 1.4));
+        // Rich warm tangerine-apricot dome -> peach-cream translucent edge (FIXED: NOT pale white! exact 9652.jpg!)
+        cr = mix(0.92, 0.98, rf * 0.5);
+        cg = mix(0.38, 0.66, Math.pow(rf, 1.35));
+        cb = mix(0.12, 0.38, Math.pow(rf, 1.55));
       }
       pushPt(topX + lx, topY + ly, topZ + lz, nx, ny, nz,
-        cr, cg, cb, 2, 3, clamp((capR / Math.sqrt(capPts)) * 3.1, 0.0055, 0.0135), flex, pSeed, 0.28);
+        cr, cg, cb, 2, 3, clamp((capR / Math.sqrt(capPts)) * 3.8, 0.0065, 0.0145), flex, pSeed, 0.28);
     }
 
-    // 3. Thick, Widely-Spaced Luminous 3D Radial Waxy Gills under the cap! (signature of Hygrocybe 9651, 9652.jpg!)
-    const nGills = isScarlet ? 22 : 26;
-    const gSteps = 7;
+    // 3. Thick, Continuous 2-Tier 3D Radial Waxy Gill Fins under the cap! (exact 9651, 9652.jpg!)
+    const nGills = isScarlet ? 24 : 28;
+    const gSteps = 10;
     for (let g = 0; g < nGills; g++) {
       const a = (g / nGills) * Math.PI * 2;
       const ca = Math.cos(a), sa = Math.sin(a);
       for (let k = 1; k <= gSteps; k++) {
-        const rf = mix(0.18, 0.98, k / gSteps);
+        const rf = mix(0.16, 0.98, k / gSteps);
         const lx = ca * capR * rf;
         const lz = sa * capR * rf;
         const capTop = evalCapY(rf, a);
-        const gillDrop = capH * (upturned ? 0.36 : 0.22) * Math.sin(rf * Math.PI * 0.88);
-        const ly = capTop - gillDrop + lx * capSlopeX + lz * capSlopeZ;
-        const cr = isScarlet ? 0.98 : 0.98;
-        const cg = isScarlet ? mix(0.38, 0.72, rf) : mix(0.72, 0.88, rf);
-        const cb = isScarlet ? 0.08 : mix(0.46, 0.68, rf);
-        pushPt(topX + lx, topY + ly, topZ + lz, ca * 0.3, -0.92, sa * 0.3,
-          cr, cg, cb, 2, 14, clamp(capR * 0.11, 0.0046, 0.0095), flex, pSeed, 0.78);
+        const gillDepth = capH * (upturned ? 0.38 : 0.24) * Math.sin(rf * Math.PI * 0.88);
+        for (let tier = 0; tier < 2; tier++) {
+          const ly = capTop - gillDepth * (tier === 0 ? 0.55 : 1.0) + lx * capSlopeX + lz * capSlopeZ;
+          const cr = isScarlet ? 0.98 : 0.97;
+          const cg = isScarlet ? mix(0.36, 0.74, rf) : mix(0.62, 0.82, rf);
+          const cb = isScarlet ? 0.06 : mix(0.32, 0.56, rf);
+          pushPt(topX + lx, topY + ly, topZ + lz, ca * 0.3, -0.92, sa * 0.3,
+            cr, cg, cb, 2, 14, clamp(capR * 0.12, 0.0052, 0.0102), flex, pSeed, 0.78);
+        }
       }
     }
   };
 
   const buildWaxcapsCluster = (cx: number, cz: number) => {
     const pSeed = rng();
-    emitGrassHollow(cx, cz, 0.62, 0.56, 360, 1.15, 0.0, pSeed);
+    emitGrassHollow(cx, cz, 0.62, 0.56, 320, 1.15, 0.0, pSeed);
 
-    // Pair of iconic Scarlet Waxcaps (one large upturned exposing glowing orange gills, one plump crimson bell — exact 9651.jpg!)
     emitWaxcap(cx - 0.14, cz + 0.06, 0.135, 0.072, 0.042, -0.18,  0.14, true,  true,  rng());
     emitWaxcap(cx - 0.02, cz + 0.14, 0.095, 0.056, 0.044,  0.22,  0.10, true,  false, rng());
     emitWaxcap(cx - 0.24, cz - 0.06, 0.078, 0.040, 0.034, -0.14, -0.12, true,  false, rng());
 
-    // Trio of warm Apricot Meadow Waxcaps (one dramatically flared showing thick cream-peach gills — exact 9652.jpg!)
     emitWaxcap(cx + 0.18, cz - 0.06, 0.120, 0.068, 0.040,  0.24, -0.14, false, true,  rng());
     emitWaxcap(cx + 0.28, cz + 0.04, 0.092, 0.054, 0.036,  0.16,  0.16, false, false, rng());
     emitWaxcap(cx + 0.10, cz - 0.18, 0.074, 0.042, 0.032, -0.12, -0.18, false, false, rng());
@@ -573,8 +581,7 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
 
   // ===========================================================================
   // SPECIES 3: FAIRY-RING MUSHROOMS (MARASMIUS OREADES — 9653, 9654.jpg!)
-  //    Organic irregular ring of clustered tan/caramel-buff mushrooms with bossed/umbonate centers,
-  //    scalloped paler rims, radial cream gills & slender stems in lush dewy meadow turf!
+  //    Warm toasted caramel-tan umbonate (bossed) centers fading to wavy cream-buff rims in lush emerald turf!
   // ===========================================================================
   const emitFairyRingMushroom = (
     bx: number, bz: number,
@@ -584,11 +591,10 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
   ) => {
     fungiCount++;
     const flex = 0.28;
-    const stSegs = 9;
+    const stSegs = 11;
     const baseR = capR * 0.14;
     let topX = bx, topY = stemH, topZ = bz;
 
-    // 1. Slender tough cream-buff stem (9654.jpg!)
     for (let k = 0; k < stSegs; k++) {
       const t = k / (stSegs - 1);
       const cx = bx + tiltX * t * t * stemH;
@@ -599,18 +605,17 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
         const a = (j / 6.0) * Math.PI * 2;
         pushPt(cx + Math.cos(a) * baseR, cy, cz + Math.sin(a) * baseR,
           Math.cos(a), 0.15, Math.sin(a),
-          0.86, 0.80, 0.66, 3, 7, clamp(baseR * 1.15, 0.0038, 0.0068), flex * t, pSeed, 0.72);
+          0.84, 0.74, 0.56, 3, 7, clamp(baseR * 1.25, 0.0044, 0.0074), flex * t, pSeed, 0.72);
       }
     }
 
-    // 2. Characteristic Umbonate (nippled/bossed center) Tan-Buff Cap with Scalloped Paler Edge! (exact 9654.jpg!)
-    const capPts = Math.max(64, Math.round(135 * dens));
+    const capPts = Math.max(96, Math.round(210 * dens));
     const evalUmboY = (rf: number, ang: number) => {
-      // Raised central umbo boss + gentle upturned wavy margin on mature caps!
-      const umbo = Math.exp(-rf * rf * 7.5) * (capR * 0.34);
+      // Crisp raised central caramel umbo boss + scalloped wavy upturned rim on mature caps (9654.jpg!)
+      const umbo = Math.exp(-rf * rf * 8.5) * (capR * 0.42);
       const skirt = isMatureFlat
-        ? (capR * 0.14 * Math.pow(rf, 2.2) * Math.sin(ang * 4.0 + pSeed * 9.0))
-        : (capR * 0.36 * (1.0 - rf * rf));
+        ? (capR * 0.16 * Math.pow(rf, 2.0) * (0.45 + 0.55 * Math.sin(ang * 4.0 + pSeed * 9.0)))
+        : (capR * 0.34 * (1.0 - rf * rf));
       return umbo + skirt;
     };
 
@@ -623,38 +628,38 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
       const ly = evalUmboY(rf, a);
       const [nx, ny, nz] = normalize3(ca * rf * 0.5, 0.88, sa * rf * 0.5);
 
-      // Warm caramel-tan umbo center fading to creamy-tan scalloped margin (9653, 9654.jpg!)
-      const cr = mix(0.68, 0.88, rf);
-      const cg = mix(0.46, 0.74, rf);
-      const cb = mix(0.32, 0.58, rf);
+      // Rich toasted caramel-cinnamon umbo center -> warm buff-cream scalloped margin! (FIXED: NOT grey-white! 9653, 9654.jpg!)
+      const umboMix = smoothstepJS(0.18, 0.88, rf);
+      const cr = mix(0.56, 0.86, umboMix);
+      const cg = mix(0.32, 0.68, umboMix);
+      const cb = mix(0.18, 0.46, umboMix);
       pushPt(topX + lx, topY + ly, topZ + lz, nx, ny, nz,
-        cr, cg, cb, 3, 3, clamp((capR / Math.sqrt(capPts)) * 3.0, 0.0046, 0.0098), flex, pSeed, 0.28);
+        cr, cg, cb, 3, 3, clamp((capR / Math.sqrt(capPts)) * 3.5, 0.0054, 0.0108), flex, pSeed, 0.28);
     }
 
-    // 3. Radial pale-cream gills underneath (visible on mature upturned rims in 9654.jpg!)
-    const nGills = 14;
+    const nGills = 16;
     for (let g = 0; g < nGills; g++) {
       const a = (g / nGills) * Math.PI * 2;
       const ca = Math.cos(a), sa = Math.sin(a);
-      for (let k = 1; k <= 4; k++) {
-        const rf = mix(0.24, 0.94, k / 4.0);
+      for (let k = 1; k <= 5; k++) {
+        const rf = mix(0.22, 0.94, k / 5.0);
         pushPt(topX + ca * capR * rf, topY + evalUmboY(rf, a) - capR * 0.14, topZ + sa * capR * rf,
-          ca * 0.2, -0.95, sa * 0.2, 0.90, 0.84, 0.70, 3, 14, 0.0048, flex, pSeed, 0.80);
+          ca * 0.2, -0.95, sa * 0.2, 0.88, 0.78, 0.60, 3, 14, 0.0054, flex, pSeed, 0.80);
       }
     }
   };
 
   const buildFairyRingScene = (cx: number, cz: number, ringRadius: number, fullCircle: boolean) => {
     const pSeed = rng();
-    // Lush darker-emerald fairy-ring meadow turf! (exact 9653.jpg!)
-    emitGrassHollow(cx, cz, ringRadius * 1.24, ringRadius * 1.18, fullCircle ? 650 : 340, 0.85, 0.0, pSeed);
+    // Lush dark-emerald fairy-ring grass collar directly along the mycelium ring + soft meadow interior! (9653.jpg!)
+    emitGrassHollow(cx, cz, ringRadius * 1.22, ringRadius * 1.16, fullCircle ? 480 : 260, 0.92, 0.55, pSeed);
+    emitGrassHollow(cx, cz, ringRadius * 0.72, ringRadius * 0.68, fullCircle ? 180 : 100, 0.70, 0.0, pSeed);
 
     const nClusters = fullCircle ? 18 : 9;
     const startA = fullCircle ? 0.0 : -0.65;
     const spanA = fullCircle ? Math.PI * 2 : 2.35;
     for (let c = 0; c < nClusters; c++) {
       const ang = startA + (c / nClusters) * spanA + rRange(-0.10, 0.10);
-      // Organic slightly wobbling fairy ring radius (NOT a rigid geometric circle — exact 9653.jpg!)
       const wobble = 1.0 + Math.sin(ang * 3.0 + pSeed * 7.0) * 0.10 + Math.cos(ang * 5.0) * 0.06;
       const rx = cx + Math.cos(ang) * ringRadius * wobble;
       const rz = cz + Math.sin(ang) * ringRadius * 0.92 * wobble;
@@ -673,8 +678,6 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
 
   // ===========================================================================
   // SPECIES 4: PUFFBALLS (LYCOPERDON PERLATUM & L. PYRIFORME — 9655, 9656, 9657.jpg!)
-  //    Young snow-white Gem-Studded Puffballs with tiny conical spines + Mature clustered tan-brown
-  //    Pear-Shaped Puffballs with dark recessed apical ostiole spore pores & drifting spore motes!
   // ===========================================================================
   const emitPuffball = (
     bx: number, bz: number,
@@ -682,63 +685,55 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
     isYoungGemStudded: boolean, pSeed: number
   ) => {
     fungiCount++;
-    const nPts = Math.max(150, Math.round((isYoungGemStudded ? 340 : 300) * dens));
+    const nPts = Math.max(190, Math.round((isYoungGemStudded ? 420 : 380) * dens));
 
-    // Pear-shaped / globose fruiting body (narrower stalk base swelling into plump upper globe — 9655, 9656, 9657.jpg!)
     for (let i = 0; i < nPts; i++) {
       const u = clamp((i + rng() * 0.85) / nPts, 0.005, 0.995);
-      const yt = 1.0 - u; // 1 = top apex, 0 = soil base
+      const yt = 1.0 - u;
       const th = i * golden + rRange(-0.25, 0.25);
       const ca = Math.cos(th), sa = Math.sin(th);
 
-      // Pear profile: plump globe in upper 68%, pinched cylindrical stalk in lower 32%! (exact 9657.jpg!)
       let rProf: number;
       if (yt > 0.32) {
-        const gt = (yt - 0.32) / 0.68; // 0..1 along upper bulb
+        const gt = (yt - 0.32) / 0.68;
         rProf = rad * Math.sqrt(Math.max(0.0, 1.0 - Math.pow(gt * 2.0 - 0.85, 2.0) * 0.88));
       } else {
         const st = yt / 0.32;
         rProf = rad * mix(0.46, 0.56, st);
       }
 
-      // Mature Puffballs have a dark recessed apical ostiole (spore-vent hole) right at the apex! (exact 9655, 9656.jpg!)
-      const isPore = (!isYoungGemStudded && yt > 0.945);
-      const isPoreRim = (!isYoungGemStudded && yt > 0.90 && yt <= 0.945);
+      const isPore = (!isYoungGemStudded && yt > 0.942);
+      const isPoreRim = (!isYoungGemStudded && yt > 0.895 && yt <= 0.942);
       const wx = bx + ca * rProf;
-      const wy = isPore ? (height * 0.91) : (yt * height);
+      const wy = isPore ? (height * 0.90) : (yt * height);
       const wz = bz + sa * rProf;
       const [nx, ny, nz] = normalize3(ca * 0.72, (yt - 0.45) * 1.15, sa * 0.72);
 
       const nM = fbm3(wx * 22.0 + pSeed * 7.0, wy * 22.0, wz * 22.0);
-      const ptSz = clamp((rad / Math.sqrt(nPts)) * 4.2, 0.0052, 0.0125);
+      const ptSz = clamp((rad / Math.sqrt(nPts)) * 4.6, 0.0058, 0.0135);
 
       if (isPore) {
-        // Dark hollow spore chamber inside the apical vent (exact 9655, 9656.jpg!)
-        pushPt(wx, wy, wz, 0.0, 1.0, 0.0, 0.04, 0.035, 0.028, 4, 0, ptSz * 1.15, 0.0, pSeed, 0.62);
+        pushPt(wx, wy, wz, 0.0, 1.0, 0.0, 0.035, 0.030, 0.024, 4, 0, ptSz * 1.20, 0.0, pSeed, 0.62);
       } else if (isYoungGemStudded) {
-        // Luminous creamy-white Gem-Studded Puffball body (9657.jpg!)
         const sh = mix(0.84, 1.02, yt * 0.6 + nM * 0.4);
         pushPt(wx, wy, wz, nx, ny, nz, 0.94 * sh, 0.93 * sh, 0.86 * sh,
           4, 2, ptSz, 0.0, pSeed, 0.22);
-        // Signature crisp tiny white conical gem-stud spines peppering the upper dome! (exact 9657.jpg!)
-        if (yt > 0.44 && (i % 3 === 0)) {
-          const spLen = rad * rRange(0.08, 0.14);
+        if (yt > 0.42 && (i % 3 === 0)) {
+          const spLen = rad * rRange(0.09, 0.16);
           pushPt(wx + nx * spLen, wy + ny * spLen, wz + nz * spLen, nx, ny, nz,
-            0.99, 0.98, 0.94, 4, 15, ptSz * 0.56, 0.0, pSeed, 0.18);
+            0.99, 0.98, 0.94, 4, 15, ptSz * 0.58, 0.0, pSeed, 0.18);
         }
       } else {
-        // Mature Pear-Shaped Puffball: dusty mottled cream-to-umber-brown papery skin, darker grainy base & tattered rim! (exact 9655, 9656.jpg!)
         const baseDark = smoothstepJS(0.55, 0.08, yt);
-        const mottle = mix(0.68, 1.16, nM);
-        let cr = mix(0.76, 0.34, baseDark) * mottle;
-        let cg = mix(0.68, 0.26, baseDark) * mottle;
-        let cb = mix(0.56, 0.18, baseDark) * mottle;
-        if (isPoreRim) { cr *= 0.68; cg *= 0.60; cb *= 0.52; }
+        const mottle = mix(0.66, 1.16, nM);
+        let cr = mix(0.76, 0.32, baseDark) * mottle;
+        let cg = mix(0.66, 0.24, baseDark) * mottle;
+        let cb = mix(0.54, 0.16, baseDark) * mottle;
+        if (isPoreRim) { cr *= 0.64; cg *= 0.56; cb *= 0.48; }
         pushPt(wx, wy, wz, nx, ny, nz, cr, cg, cb, 4, 2, ptSz, 0.0, pSeed, 0.62);
       }
     }
 
-    // Subtle rising olive-gold spore-puff motes hovering right above mature puffball ostioles!
     if (!isYoungGemStudded) {
       for (let s = 0; s < 10; s++) {
         const st = (s + rng()) / 10.0;
@@ -752,9 +747,8 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
 
   const buildPuffballsHollow = (cx: number, cz: number) => {
     const pSeed = rng();
-    emitWoodlandLeafLitterAndMoss(cx, cz, 0.68, 0.62, 42, 4, pSeed);
+    emitWoodlandLeafLitterAndMoss(cx, cz, 0.68, 0.62, 34, 5, pSeed);
 
-    // Tight mature cluster of 7 mottled Pear-Shaped Puffballs with dark apical spore pores! (exact 9655, 9656.jpg!)
     const matureCluster: Array<[number, number, number, number]> = [
       [ 0.04,  0.02, 0.056, 0.095],
       [ 0.13,  0.07, 0.052, 0.088],
@@ -768,28 +762,17 @@ export function generateWoodlandMeadowFungi(seed: number, view: WoodlandFungiVie
       emitPuffball(cx + ox, cz + oz, rad, h, false, rng());
     }
 
-    // Pair of fresh snow-white Gem-Studded Puffballs nestled into the bright emerald moss edge! (exact 9657.jpg!)
-    emitPuffball(cx - 0.24, cz + 0.12, 0.050, 0.105, true, rng());
-    emitPuffball(cx - 0.17, cz + 0.22, 0.036, 0.078, true, rng());
+    emitPuffball(cx - 0.24, cz + 0.12, 0.052, 0.108, true, rng());
+    emitPuffball(cx - 0.17, cz + 0.22, 0.038, 0.080, true, rng());
   };
 
-  // ===========================================================================
-  // VIEW 5: MIXED WOODLAND & MEADOW GLADE (HERO DIORAMA UNITING ALL 4 FUNGAL GROUPS!)
-  // ===========================================================================
   const buildWoodlandMeadowGlade = (cx: number, cz: number) => {
-    // Back-left: Moss-draped Oak Nurse Log with stepped Artist's Bracket shelves
     buildBracketLogsScene(cx - 0.18, cz - 0.42, false);
-    // Front-left damp humus & moss hollow: Gem-Studded & Mature Pear-Shaped Puffball cluster
     buildPuffballsHollow(cx - 0.48, cz + 0.34);
-    // Front-right damp grass hollow: Glowing Scarlet & Apricot Meadow Waxcaps
     buildWaxcapsCluster(cx + 0.44, cz + 0.30);
-    // Sweeping meadow arc around front/right perimeter: Fairy-Ring Mushrooms
     buildFairyRingScene(cx + 0.08, cz + 0.12, 0.88, false);
   };
 
-  // ===========================================================================
-  // ASSEMBLE SELECTED VIEW (+ CLEANLY SPACED ALL 4 GROUPS SHOWCASE!)
-  // ===========================================================================
   let centerX = 0, centerY = 0.16, centerZ = 0, radius = 1.28;
   let macroTarget: [number, number, number] = [0.36, 0.08, 0.28];
 
@@ -958,7 +941,6 @@ void main() {
 }
 `;
 
-// Damp Woodland-Edge Moss & Meadow Turf Floor (y = 0.0)
 const GROUND_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
@@ -1025,7 +1007,6 @@ void main() {
   float snowMask = clamp(uSnow * smoothstep(0.30, 0.72, n1 * 0.6 + n2 * 0.4), 0.0, 0.90);
   albedo = mix(albedo, vec3(0.88, 0.93, 0.98), snowMask);
 
-  // Soft contact AO right under central woodland glade
   float ao = mix(0.68, 1.0, smoothstep(0.4, 2.2, r));
   vec3 L = normalize(uSunDir);
   vec3 lit = albedo * ao * (uSkyCol * 0.42 + uSunCol * max(L.y, 0.0) * 0.88);
@@ -1038,15 +1019,14 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Woodland & Meadow Fungi Shader (Waxy Specular + Spore-Puff Drift + 4-Season Phenology!) ---
 const PURE_FUNGI_VS = `#version 300 es
 precision highp float;
 
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec3 aColor;
-layout(location = 3) in vec4 aAttr; // x=kind(0..4), y=glyphId, z=size, w=flex
-layout(location = 4) in vec2 aLife; // x=phenoSeed, y=variant
+layout(location = 3) in vec4 aAttr;
+layout(location = 4) in vec2 aLife;
 
 uniform mat4 uViewProj;
 uniform vec3 uCamPos;
@@ -1090,32 +1070,25 @@ void main() {
     vDiscard = 1.0;
   }
 
-  // 1. 4-Season Fungal & Woodland Floor Phenology
   if (kind < 0.5) {
-    // Substrate: nurse log, birch bark, leaf litter, moss cushions & damp grass tufts
     if (variant >= 0.80) {
       albedo = mix(albedo, albedo * vec3(1.12, 1.20, 0.84), spr * 0.45);
-      albedo = mix(albedo, vec3(0.28, 0.24, 0.08), aut * 0.42);
+      albedo = mix(albedo, vec3(0.28, 0.24, 0.08), aut * 0.38);
       albedo = mix(albedo, vec3(0.14, 0.22, 0.12), win * 0.60);
     }
   } else if (kind < 1.5) {
-    // Perennial woody Bracket / Shelf Fungi: persist all 4 seasons! Slightly deeper weathered crust in Winter.
     albedo = mix(albedo, albedo * vec3(0.88, 0.86, 0.84), win * 0.45);
   } else if (kind < 2.5) {
-    // Meadow Waxcaps (Hygrocybe): peak in damp late Summer & Autumn Flush (0.42..0.82), shrink in Spring, recede in Winter!
     float flush = smoothstep(0.16 + pSeed * 0.06, 0.48, uSeason) * (1.0 - smoothstep(0.80 + pSeed * 0.05, 0.90, uSeason));
-    sizeScale = mix(0.42, 1.06, flush);
+    sizeScale = mix(0.45, 1.06, flush);
     if (win > 0.45) vDiscard = 1.0;
-    albedo = mix(albedo, albedo * vec3(1.08, 1.04, 0.96), aut * 0.35);
+    albedo = mix(albedo, albedo * vec3(1.06, 1.03, 0.95), aut * 0.30);
   } else if (kind < 3.5) {
-    // Fairy-Ring Mushrooms (Marasmius oreades): fruit from late Spring through Autumn, recede in hard Winter frost!
     float ringFlush = smoothstep(0.12 + pSeed * 0.05, 0.30, uSeason) * (1.0 - smoothstep(0.82 + pSeed * 0.05, 0.91, uSeason));
     sizeScale = mix(0.55, 1.04, ringFlush);
     if (win > 0.48) vDiscard = 1.0;
   } else {
-    // Puffballs (Lycoperdon):
     if (variant >= 0.82) {
-      // Drifting spore-puff motes: active during Autumn Flush & breezy weather!
       float puffOn = smoothstep(0.48, 0.68, uSeason) * (1.0 - win * 0.90);
       if (puffOn < 0.15) vDiscard = 1.0;
       float drift = fract(uTime * (0.28 + uWind * 0.35) + pSeed);
@@ -1124,16 +1097,13 @@ void main() {
       pos.z += cos(uTime * 1.5 + pSeed * 17.0) * 0.04;
       sizeScale = puffOn * (1.0 - drift * 0.65);
     } else if (variant < 0.45) {
-      // Young white Gem-Studded Puffballs: crisp & bright in Spring/Summer/Autumn, weather to tan-brown in Winter!
       albedo = mix(albedo, vec3(0.42, 0.34, 0.24), win * 0.85);
       sizeScale = mix(1.0, 0.80, win);
     } else {
-      // Mature papery Pear-Shaped Puffball husks persist into Winter as dark dried spore sacs!
       albedo = mix(albedo, albedo * vec3(0.70, 0.64, 0.58), win * 0.68);
     }
   }
 
-  // 2. Gentle Meadow Breeze Sway on Grass & Tall Mushroom Stipes
   if (flex > 0.001 && !(kind > 3.5 && variant >= 0.82)) {
     float gust = sin(uTime * (1.6 + uWind * 2.6) + pos.x * 4.5 + pos.z * 3.8);
     float sway = (0.004 + uWind * 0.022) * flex;
@@ -1141,13 +1111,11 @@ void main() {
     pos.z += cos(uTime * (1.3 + uWind * 2.1) + pos.z * 5.0) * sway * 0.65;
   }
 
-  // 3. Frost & Snow Rime on Upper Ledges of Nurse Log & Bracket Shelves
   vec3 L = normalize(uSunDir);
   vec3 N = normalize(aNormal);
   float snowCoat = uSnow * smoothstep(0.52, 0.88, N.y) * smoothstep(0.02, 0.12, pos.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.78);
 
-  // 4. Glossy Waxy Specular on Meadow Waxcaps + Subsurface Translucent Gill Glow!
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
   float rawNdl = dot(N, L);
@@ -1159,10 +1127,8 @@ void main() {
   float rim = pow(1.0 - abs(dot(N, V)), 2.2) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.8);
 
-  // Signature glossy slimy-waxy sheen on Scarlet & Apricot Waxcaps (9651, 9652.jpg!)
-  float waxSpec = (isWaxyCap * (0.62 + uWet * 0.35) + uWet * 0.22) * pow(max(dot(N, H), 0.0), 48.0) * (1.0 - snowCoat);
-  // Warm translucent subsurface glow through mushroom caps & gills!
-  float sssGlow = (isWaxyCap * 0.35 + isGills * 0.55) * (rim * 0.30 + backLight * 0.52) * max(L.y + 0.25, 0.0);
+  float waxSpec = (isWaxyCap * (0.64 + uWet * 0.34) + uWet * 0.20) * pow(max(dot(N, H), 0.0), 56.0) * (1.0 - snowCoat);
+  float sssGlow = (isWaxyCap * 0.32 + isGills * 0.52) * (rim * 0.28 + backLight * 0.50) * max(L.y + 0.25, 0.0);
 
   vec3 hemi = mix(vec3(0.020, 0.026, 0.018), uSkyCol * 0.38 + vec3(0.052, 0.064, 0.044), N.y * 0.5 + 0.5) * 0.52;
   vec3 direct = uSunCol * (ndl * 0.88 + wrapNdl * 0.22);
@@ -1179,7 +1145,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.08);
-  float maxPx = (kind < 0.5) ? 20.0 : 16.5;
+  float maxPx = (kind < 0.5) ? 21.0 : 17.5;
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1217,7 +1183,7 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     vec2 c = gl_PointCoord - 0.5;
-    float maxR2 = (vKind < 0.5) ? 0.46 : 0.42;
+    float maxR2 = (vKind < 0.5) ? 0.47 : 0.43;
     if (dot(c, c) > maxR2) discard;
     outColor = vec4(mix(vColor * 0.85, min(vColor * 1.13 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
   } else {
@@ -1444,7 +1410,7 @@ export class WoodlandMeadowFungiLab {
   public state: WoodlandFungiLabState = {
     seed: 20261231,
     view: 'glade',
-    seasonPhase: 0.72, // Autumn Flush: peak Waxcaps, Fairy-Ring, Puffball spores & Bracket shelves!
+    seasonPhase: 0.72,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'golden',
@@ -1609,7 +1575,6 @@ export class WoodlandMeadowFungiLab {
       this.orbitPitch = 0.28;
       this.orbitDist = 0.44;
     } else if (preset === 'low') {
-      // Forest-floor beetle-eye view looking slightly up under gills & bracket pore undersides!
       this.orbitTarget = [cx, Math.max(0.08, cy), cz];
       this.orbitYaw = 0.58;
       this.orbitPitch = 0.08;
@@ -1833,7 +1798,7 @@ export class WoodlandMeadowFungiLab {
     gl.bindVertexArray(this.groundVao);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
 
-    // 3. 100% Pure 3D ASCII Woodland & Meadow Fungi
+    // 3. 100% Pure 3D ASCII Woodland & Meadow Fungi v2
     gl.useProgram(this.fungiProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.fungiProg, 'uViewProj'), false, vp);
     gl.uniform3fv(gl.getUniformLocation(this.fungiProg, 'uCamPos'), eye);

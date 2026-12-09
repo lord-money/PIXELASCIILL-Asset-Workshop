@@ -253,7 +253,7 @@ export function generateLichensAndVines(seed: number, view: LichenVineView): Gen
       const sy0 = ay + rRange(-0.018, 0.018);
       const sz0 = az + Math.sin(a) * rr;
       const sLen = length * (s === 0 ? 1.0 : rRange(0.48, 1.04));
-      const segs = Math.max(12, Math.round(sLen * 32.0));
+      const segs = Math.max(16, Math.round(sLen * 44.0));
       const driftX = rRange(-0.045, 0.045);
       const driftZ = rRange(-0.045, 0.045);
       const wavePh = rng() * Math.PI * 2;
@@ -577,7 +577,7 @@ export function generateLichensAndVines(seed: number, view: LichenVineView): Gen
         const sp = evalLimb(clamp(t, 0.06, 0.96));
         const len = rRange(0.32, 0.94) * usneaLenScale * (1.0 - Math.abs(t - 0.48) * 0.45);
         const topSpread = clamp(sp.r * 0.95, 0.028, 0.075);
-        emitUsneaBeardCluster(sp.x, sp.y - sp.r * 0.45, sp.z, len, topSpread, Math.round(rRange(10, 18)), pSeed);
+        emitUsneaBeardCluster(sp.x, sp.y - sp.r * 0.45, sp.z, len, topSpread * 1.15, Math.round(rRange(18, 28)), pSeed);
       }
 
       // Small sprays of damp woodland oak/willow leaves sprouting along upper branch twigs (9542, 9544.jpg!)
@@ -669,7 +669,7 @@ export function generateLichensAndVines(seed: number, view: LichenVineView): Gen
     }
 
     // 2. SPIRALING ENGLISH IVY VINES (Hedera helix — woody clinging stems + dense glossy 5-lobed veined leaves! 9545.jpg!)
-    const nIvyRunners = 6;
+    const nIvyRunners = 10;
     for (let v = 0; v < nIvyRunners; v++) {
       const startAng = (v / nIvyRunners) * Math.PI * 2 + rRange(-0.22, 0.22);
       const spiralDir = (v % 2 === 0 ? 1 : -1) * rRange(1.25, 2.35);
@@ -690,8 +690,8 @@ export function generateLichensAndVines(seed: number, view: LichenVineView): Gen
           0.16, 0.15, 0.09, 0, 7, 0.010, 0.0, pSeed, 0.70);
 
         // Emit lush overlapping dark glossy 5-lobed veined English Ivy leaves along the spiraling stem!
-        if (k % 2 === 0) {
-          const leafSide = (k % 4 === 0) ? 1 : -1;
+        if (k % 1 === 0) {
+          const leafSide = (k % 2 === 0) ? 1 : -1;
           const offA = ang + leafSide * rRange(0.10, 0.24);
           const ox = Math.cos(offA), oz = Math.sin(offA);
           const lLen = rRange(0.085, 0.145) * (1.0 - t * 0.20);
@@ -747,9 +747,9 @@ export function generateLichensAndVines(seed: number, view: LichenVineView): Gen
         }
 
         // Airy pinnate Wild Clematis leaves + Summer star flowers + Autumn/Winter silky plumes along the liana loops!
-        if (k > 6 && (k % 11 === 0)) {
+        if (k > 5 && (k % 6 === 0)) {
           emitClematisNode(lx, ly, lz, Math.cos(ang), 0.15, Math.sin(ang),
-            rRange(0.85, 1.25), clamp(0.18 + archOut * 1.4, 0.14, 0.65), pSeed, (k % 22 === 0));
+            rRange(0.85, 1.25), clamp(0.18 + archOut * 1.4, 0.14, 0.65), pSeed, (k % 12 === 0));
         }
       }
     }
@@ -820,12 +820,12 @@ export function generateLichensAndVines(seed: number, view: LichenVineView): Gen
     };
 
     // 3 stacked rugged cliff tiers with bold overhanging brow (exact 9546, 9547.jpg!)
-    emitCliffBlock(cx,        0.00, cz - 0.10, 1.20, 0.62, 0.54,  0.08, 0.08, 5200);
-    emitCliffBlock(cx - 0.06, 0.54, cz - 0.06, 1.14, 0.66, 0.56,  0.04, 0.22, 5400);
-    emitCliffBlock(cx + 0.02, 1.10, cz - 0.02, 1.18, 0.70, 0.48,  0.06, 0.28, 5400);
+    emitCliffBlock(cx,        0.00, cz - 0.10, 1.20, 0.62, 0.54,  0.08, 0.08, 7600);
+    emitCliffBlock(cx - 0.06, 0.54, cz - 0.06, 1.14, 0.66, 0.56,  0.04, 0.22, 7800);
+    emitCliffBlock(cx + 0.02, 1.10, cz - 0.02, 1.18, 0.70, 0.48,  0.06, 0.28, 7800);
 
     // 1. Lush Evergreen English Ivy Crown Blanket draping over the upper cliff lip (9546.jpg!)
-    const nCrownLeaves = Math.max(90, Math.round(240 * dens));
+    const nCrownLeaves = Math.max(150, Math.round(420 * dens));
     for (let i = 0; i < nCrownLeaves; i++) {
       const uX = (rng() * 2 - 1) * 1.12;
       const uZ = mix(-0.42, 0.66, Math.pow(rng(), 0.70));
@@ -837,7 +837,7 @@ export function generateLichensAndVines(seed: number, view: LichenVineView): Gen
     }
 
     // 2. Cascading English Ivy Vine Curtains & Free-Hanging Runners spilling down the limestone face & overhang! (9546, 9547.jpg!)
-    const nRunners = 14;
+    const nRunners = 22;
     for (let r = 0; r < nRunners; r++) {
       const rx0 = cx + mix(-1.05, 1.05, (r + 0.5) / nRunners) + rRange(-0.08, 0.08);
       const isFreeHang = (r % 3 === 1); // Free-hanging curtain runners swaying in front of the overhang (9547.jpg!)
@@ -857,8 +857,8 @@ export function generateLichensAndVines(seed: number, view: LichenVineView): Gen
         // Slender green-brown cascading ivy runner stem
         pushPt(wx, wy, wz, 0.0, 0.2, 0.98, 0.14, 0.18, 0.08, 0, 7, 0.0085, flex, pSeed, 0.72);
 
-        if (k % 2 === 0) {
-          const side = (k % 4 === 0) ? 1 : -1;
+        if (k % 1 === 0) {
+          const side = (k % 2 === 0) ? 1 : -1;
           const lLen = rRange(0.082, 0.142) * mix(1.08, 0.76, kt);
           emitEnglishIvyLeaf(wx + side * 0.018, wy, wz + 0.022, side * 0.35, 0.15, 0.94,
             lLen, clamp(0.18 + kt * 0.45 + rng() * 0.25, 0, 1), flex, pSeed);

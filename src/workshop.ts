@@ -1,11 +1,11 @@
 import {
-  LichensVinesLab,
-  type LichenVineAsciiMode,
-  type LichenVineCamPreset,
-  type LichenVineTimePreset,
-  type LichenVineView,
-  type LichenVineWeather,
-} from './lichensVinesLab';
+  EmergentStreamMarginsLab,
+  type EmergentMarginAsciiMode,
+  type EmergentMarginCamPreset,
+  type EmergentMarginTimePreset,
+  type EmergentMarginView,
+  type EmergentMarginWeather,
+} from './emergentStreamMarginsLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,15 +23,15 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.30) return 'SPRING GROWTH';
-  if (phase < 0.58) return 'SUMMER LUSH';
+  if (phase < 0.30) return 'SPRING SHOOTS';
+  if (phase < 0.58) return 'SUMMER BLOOM';
   if (phase < 0.84) return 'AUTUMN PLUMES';
-  return 'WINTER EVERGREEN';
+  return 'WINTER FLUFF';
 }
 
-const lab = new LichensVinesLab(canvas, (s) => {
+const lab = new EmergentStreamMarginsLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `LICHENS & VINES · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `EMERGENT MARGINS · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -39,7 +39,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as LichenVineView) || 'rock';
+    const v = (btn.dataset.view as EmergentMarginView) || 'pointbar';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -47,7 +47,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as LichenVineAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as EmergentMarginAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -61,7 +61,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.44');
+    const phase = parseFloat(btn.dataset.season || '0.42');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -70,7 +70,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as LichenVineWeather) || 'breeze';
+    const w = (btn.dataset.weather as EmergentMarginWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -78,7 +78,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as LichenVineTimePreset) || 'noon';
+    const t = (btn.dataset.time as EmergentMarginTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -86,7 +86,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as LichenVineCamPreset) || 'hero';
+    const c = (btn.dataset.cam as EmergentMarginCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

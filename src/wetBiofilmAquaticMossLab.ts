@@ -241,7 +241,7 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
     strandCount++;
     const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
     const sCos = -fSin, sSin = fCos;
-    const segs = Math.max(18, Math.round(len * 46.0 * sqrtDens));
+    const segs = Math.max(24, Math.round(len * 62.0 * sqrtDens));
     const sSeed = rng();
     const waveAmp = rRange(0.025, 0.075);
 
@@ -317,7 +317,7 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
       const sLen = len * rRange(0.68, 1.15);
       const waveAmp = rRange(0.045, 0.115);
       const liftY = rRange(-0.04, 0.09); // Buoyant silky algae billows gently upward into sunlit current! (9639, 9640.jpg!)
-      const segs = Math.max(22, Math.round(sLen * 52.0 * sqrtDens));
+      const segs = Math.max(28, Math.round(sLen * 66.0 * sqrtDens));
       const hue = clamp(chartreuseBias + rRange(-0.22, 0.25), 0.0, 1.0);
 
       for (let k = 0; k < segs; k++) {
@@ -396,8 +396,8 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
     // Thick waterlogged mossy driftwood log lying obliquely across the 0.0 m waterline (+0.16 m down to -0.26 m! 9637.jpg!)
     const logLen = 1.18;
     const logRad = 0.145;
-    const rings = Math.max(26, Math.round(48 * sqrtDens));
-    const perRing = Math.max(18, Math.round(30 * sqrtDens));
+    const rings = Math.max(36, Math.round(68 * sqrtDens));
+    const perRing = Math.max(24, Math.round(42 * sqrtDens));
 
     for (let r = 0; r < rings; r++) {
       const t = r / (rings - 1);
@@ -457,7 +457,7 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
 
     if (withDrapes) {
       // Thick glistening wet curtain of dark-emerald braided Willow Moss (Fontinalis) draping straight over the wet log into clear water! (exact 9637.jpg!)
-      const nShoots = Math.max(18, Math.round(34 * dens));
+      const nShoots = Math.max(26, Math.round(52 * dens));
       for (let i = 0; i < nShoots; i++) {
         const t = mix(0.14, 0.78, i / Math.max(1, nShoots - 1)) + rRange(-0.04, 0.04);
         const axis = (t - 0.5) * logLen;
@@ -470,7 +470,7 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
 
       // Fine luminous emerald filamentous algae wisps trailing off the submerged lower root end!
       emitFilamentousAlgaePlume(cx + sCos * 0.44 + fCos * 0.06, -0.22, cz + sSin * 0.44 + fSin * 0.06,
-        flowAz, 0.65, 0.24, 18, 0.58, pSeed);
+        flowAz, 0.72, 0.26, 30, 0.58, pSeed);
     }
   };
 
@@ -490,7 +490,7 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
     emitBiofilmBoulder(cx + fCos * 0.38 - sCos * 0.10, -0.44, cz + fSin * 0.38 - sSin * 0.10, 0.22, 0.13, 0.18, 2.4, 0.0, 0.65, 0.10, 580, pSeed);
 
     // Rich radiating braided cascade of 3-ranked glossy dark-emerald Fontinalis Willow Moss streaming downstream! (exact 9633, 9635, 9636.jpg!)
-    const nShoots = Math.max(20, Math.round(38 * dens));
+    const nShoots = Math.max(28, Math.round(56 * dens));
     for (let i = 0; i < nShoots; i++) {
       const f = (i / Math.max(1, nShoots - 1)) * 2.0 - 1.0;
       const ax = cx - fCos * 0.06 + sCos * (f * 0.32) + fCos * rRange(-0.08, 0.08);
@@ -522,9 +522,9 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
     }
 
     // 3 rich overlapping silky chartreuse-to-emerald combed river-algae curtains billowing 1.3–1.8 m downstream! (9639, 9640, 9642.jpg!)
-    emitFilamentousAlgaePlume(cx - fCos * 0.48, -0.22, cz - fSin * 0.48, flowAz, 1.55, 0.42, 42, 0.72, pSeed);
-    emitFilamentousAlgaePlume(cx - fCos * 0.42 - sCos * 0.36, -0.24, cz - fSin * 0.42 - sSin * 0.36, flowAz - 0.08, 1.38, 0.36, 34, 0.48, pSeed);
-    emitFilamentousAlgaePlume(cx - fCos * 0.36 + sCos * 0.36, -0.20, cz - fSin * 0.36 + sSin * 0.36, flowAz + 0.08, 1.42, 0.36, 34, 0.84, pSeed);
+    emitFilamentousAlgaePlume(cx - fCos * 0.48, -0.22, cz - fSin * 0.48, flowAz, 1.58, 0.44, 72, 0.72, pSeed);
+    emitFilamentousAlgaePlume(cx - fCos * 0.42 - sCos * 0.36, -0.24, cz - fSin * 0.42 - sSin * 0.36, flowAz - 0.08, 1.42, 0.38, 60, 0.48, pSeed);
+    emitFilamentousAlgaePlume(cx - fCos * 0.36 + sCos * 0.36, -0.20, cz - fSin * 0.36 + sSin * 0.36, flowAz + 0.08, 1.46, 0.38, 60, 0.84, pSeed);
   };
 
   const buildCobbleBiofilmSlicks = (cx: number, cz: number, flowAz: number) => {
@@ -541,7 +541,7 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
 
     // Tall slanted mossy stone with fine luminous emerald hair-algae wisps streaming off its crest! (exact 9638.jpg!)
     emitBiofilmBoulder(cx - sCos * 0.38 - fCos * 0.04, -0.22, cz - sSin * 0.38 - fSin * 0.04, 0.16, 0.24, 0.14, flowAz - 0.3, 0.48, 0.96, 0.65, 1000, pSeed);
-    emitFilamentousAlgaePlume(cx - sCos * 0.38 - fCos * 0.04, -0.10, cz - sSin * 0.38 - fSin * 0.04, flowAz, 0.72, 0.18, 28, 0.68, pSeed);
+    emitFilamentousAlgaePlume(cx - sCos * 0.38 - fCos * 0.04, -0.10, cz - sSin * 0.38 - fSin * 0.04, flowAz, 0.78, 0.20, 48, 0.68, pSeed);
 
     // Surrounding submerged smooth stream pebbles
     for (let p = 0; p < 6; p++) {
@@ -561,7 +561,7 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
     // Mid-channel sunlit cobbles: biofilm pelts + silky luminous chartreuse-emerald Filamentous River Algae banners! (9640, 9641, 9642.jpg)
     emitBiofilmBoulder(cx - 0.16, -0.30, cz + 0.02, 0.26, 0.17, 0.22, 0.8, 0.12, 0.94, 0.38, 860, rng());
     emitCobbleMossPelt(cx - 0.16, -0.28, cz + 0.02, 0.25, 0.16, 0.21, flowAz, 58, true, rng());
-    emitFilamentousAlgaePlume(cx - 0.12, -0.22, cz + 0.02, flowAz, 1.48, 0.46, 46, 0.74, rng());
+    emitFilamentousAlgaePlume(cx - 0.12, -0.22, cz + 0.02, flowAz, 1.52, 0.48, 76, 0.74, rng());
   };
 
   // ===========================================================================

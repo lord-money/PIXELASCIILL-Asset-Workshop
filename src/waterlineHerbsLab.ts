@@ -1,21 +1,32 @@
-// PIXELASCIILL Asset Workshop — 6. Aquatic, Amphibious & Riparian Flora (Liquid-Based) — 2. Waterline Herbs
+// PIXELASCIILL Asset Workshop — 6. Aquatic, Amphibious & Riparian Flora (Liquid-Based) — 2. Waterline Herbs (v2 Ultra-Hyper-Realistic)
 // Waterline Herbs (wet darkened silt edges & shallow puddle rims, right at the 0.0 m waterline):
-//   1. Marsh Marigold (Caltha palustris — thick glossy dark-green kidney-shaped reniform leaves on stout
-//      bronze-tinted stalks crowned by bright waxy buttercup-gold 5-petal cupped Spring blooms — 9573, 9574.jpg)
-//   2. Water Mint (Mentha aquatica — billowing riverbank cushions of opposite paired crinkled ovate leaves
-//      with purple-bronze flush on sunlit shoots & upright square stems topped with fuzzy lavender-lilac
-//      pom-pom flower whorls — 9570, 9571, 9572.jpg)
-//   3. Watercress (Nasturtium officinale — glistening sprawling emerald mats of compound pinnate rounded
-//      succulent leaflets trailing over dark wet silt into shallow water, dotted with crisp 4-petal
-//      snow-white crucifer flower clusters — 9575, 9576, 9577.jpg)
-//   4. Brooklime (Veronica beccabunga — fleshy reddish-bronze creeping stems in stony shallows with
-//      ultra-glossy opposite oval leaves & axillary racemes of bright cobalt-blue white-eyed flowers — 9578, 9579.jpg)
-//   5. Mixed Waterline Bank (Natural 0.0 m stream-edge assemblage right on wet darkened silt & river pebbles!)
+//   1. Marsh Marigold (Caltha palustris — lush overlapping dome of BIG glossy dark-green kidney-shaped
+//      reniform leaves completely carpeting the mound, crowned across center & edges with bold waxy
+//      buttercup-gold 5-petal cupped Spring blooms & round green-gold buds — 9573, 9574.jpg)
+//   2. Water Mint (Mentha aquatica — dense, billowing riverbank pillow of tightly shingled opposite
+//      crinkled ovate leaves with authentic burgundy-purple sunlit shoot flush & upright square stems
+//      topped with lush fuzzy lavender-lilac Summer pom-pom whorls — 9570, 9571, 9572.jpg)
+//   3. Watercress (Nasturtium officinale — solid overflowing emerald carpet of multi-layered succulent
+//      rounded pinnate leaflets blanketing the wet bank & spilling right into shallow water, dotted with
+//      crisp snow-white 4-petal crucifer flower clusters — 9575, 9576, 9577.jpg)
+//   4. Brooklime (Veronica beccabunga — dense fleshy reddish-bronze creeping-to-ascending leafy tufts in
+//      stony shallows with large ultra-glossy opposite oval leaves & vivid cobalt-blue white-eyed racemes — 9578, 9579.jpg)
+//   5. Mixed Waterline Bank (Lush, seamless 0.0 m stream-edge promontory where all 4 species weave together!)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - Zero polygon meshes: 15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), wet darkened silt/pebble bank with mossy tuft edges drawn before crisp multi-octave
-//     translucent rippling stream water, dense solid overlapping leaf geometry with glossy specular sheen,
-//     connected continuous fleshy/square stems & full 4-season phenology (Spring Gold -> Summer Mint -> Autumn -> Winter)!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9570-9579.jpg):
+//       1. Eliminated Hollow "Spider-Web / Sea-Urchin" Gaps & Bald Mud Centers (00:01, 00:12-00:17, 00:25, 00:33):
+//          replaced sparse radially-splayed tiny leaves with densely packed, full-coverage overlapping lush
+//          cushions across rf = 0..1 with true-to-photo larger leaves (1.6x–2.0x) so Marsh Marigold, Water Mint,
+//          Watercress & Brooklime form solid organic riverbank mats instead of bare stick spokes!
+//       2. Eliminated Scattered Brown Mud Squares & Fake Water Bullseye Rings (00:14, 00:25, 00:33):
+//          compacted the wet darkened silt/cobble bank tightly under each clump with dense overlapping radii
+//          (ZERO detached brown dots in open water!) and removed the artificial center-origin radial meniscus
+//          bullseye in WATER_FS in favor of natural multi-directional flowing stream ripples!
+//       3. Bolder True-to-Photo Blossoms & Clean Winter Die-Back (00:12, 00:17, 00:26, 00:30-00:33):
+//          scaled Marsh Marigold golden cups (1.45x), Brooklime cobalt-blue white-eyed flowers (1.65x),
+//          Watercress snow-white crosses (1.50x) & Water Mint fuzzy lavender pom-poms (1.35x) so blooms read
+//          clearly from Hero to Macro, and tagged Marigold stems (variant=0.58) to die back cleanly with their
+//          leaves in Winter instead of leaving a bare spiky stem hedgehog!
 
 export type WaterlineHerbView = 'all' | 'bank' | 'marigold' | 'mint' | 'cress' | 'brooklime';
 export type WaterlineHerbWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -38,31 +49,6 @@ export interface WaterlineHerbLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z  (y = 0.0 is the stream waterline; y < 0.0 = wet submerged silt, pebbles & submerged stems!)
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind:
-//                          0 = wet darkened silt/pebble bank & damp mossy rim (variant < 0.45),
-//                              continuous fleshy Brooklime/Watercress/Marigold stalks & square Mint stems (>= 0.45)
-//                          1 = lush glossy waterline herb foliage:
-//                              variant < 0.25  -> Marsh Marigold dark glossy kidney-shaped (reniform) leaves
-//                              0.25..0.50      -> Water Mint crinkled opposite ovate leaves (0.38..0.50 = purple-bronze flush!)
-//                              0.50..0.75      -> Watercress succulent bright-emerald rounded pinnate leaflets
-//                              >= 0.75         -> Brooklime ultra-glossy fleshy oval leaves
-//                          2 = Marsh Marigold bright waxy buttercup-gold 5-petal Spring blooms:
-//                              variant < 0.55  -> Waxy cupped golden petals
-//                              0.55..0.80      -> Dense golden-orange stamen tufts
-//                              >= 0.80         -> Glossy round green-and-gold buds
-//                          3 = Water Mint fuzzy spherical pale lavender-lilac Summer pom-pom whorls:
-//                              variant < 0.74  -> Fluffy lavender-lilac floret bristles
-//                              >= 0.74         -> Tight green-lilac unopened bud spheres
-//                          4 = Watercress & Brooklime delicate blossoms:
-//                              variant < 0.48  -> Watercress crisp 4-petal snow-white crucifer clusters
-//                              0.48..0.78      -> Brooklime vibrant cobalt/sky-blue 4-petal speedwell flowers
-//                              >= 0.78         -> Brooklime crisp bright white eye center + buds
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const WATERLINE_HERB_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -142,8 +128,8 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
   let clusterCount = 0;
 
   const isAll = (view === 'all');
-  const dens = isAll ? 0.44 : 1.0;
-  const radComp = isAll ? 1.22 : 1.0;
+  const dens = isAll ? 0.36 : 1.0;
+  const radComp = isAll ? 1.24 : 1.0;
   const sqrtDens = Math.sqrt(dens);
   const golden = 2.39996323;
 
@@ -158,7 +144,8 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
   };
 
   // ===========================================================================
-  // SHARED HELPER 0: WET DARKENED SILT MARGIN, MOSSY BANK RIM & SUBMERGED RIVER PEBBLES (9573, 9575, 9578.jpg!)
+  // SHARED HELPER 0: COMPACT SOLID WET DARKENED SILT & MOSSY PEBBLE BANK
+  //    (Tightly tucked beneath the herb cushions with dense overlapping points — ZERO scattered floating mud squares!)
   // ===========================================================================
   const emitWetSiltRim = (
     cx: number, cz: number,
@@ -166,45 +153,43 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     crestY: number, subBaseY: number,
     budget: number, cobbleCount: number, withMossEdge: boolean, pSeed: number
   ) => {
-    const nPts = Math.max(500, Math.round(budget * dens));
+    const nPts = Math.max(620, Math.round(budget * dens));
     const phase = rng() * Math.PI * 2;
     for (let i = 0; i < nPts; i++) {
       const f = (i + rng()) / nPts;
       const rf = Math.sqrt(f);
-      const ang = i * golden + (rng() - 0.5) * 0.34;
-      const wobble = 1.0 + 0.16 * Math.sin(ang * 2.0 + phase) + 0.10 * Math.cos(ang * 3.0 - phase);
+      const ang = i * golden + (rng() - 0.5) * 0.30;
+      const wobble = 1.0 + 0.14 * Math.sin(ang * 2.0 + phase) + 0.08 * Math.cos(ang * 3.0 - phase);
       const wx = cx + Math.cos(ang) * rx * wobble * rf;
       const wz = cz + Math.sin(ang) * rz * wobble * rf;
-      const nM = fbm3(wx * 3.2 + 1.9, 0.2, wz * 3.2 - 2.7);
+      const nM = fbm3(wx * 3.4 + 1.9, 0.2, wz * 3.4 - 2.7);
       const nF = fbm3(wx * 12.0 - 3.1, 0.4, wz * 12.0 + 5.3);
-      // Gently raised wet darkened silt cushion at center/back, dipping cleanly below y = 0 into shallow water!
       const bankSlope = smoothstepJS(1.0, 0.0, rf);
-      const wy = mix(subBaseY, crestY, Math.pow(bankSlope, 0.72)) + (nM - 0.5) * 0.042 + (nF - 0.5) * 0.015;
-      const isMossyRim = withMossEdge && wy > 0.025 && nM > 0.54;
+      const wy = mix(subBaseY, crestY, Math.pow(bankSlope, 0.65)) + (nM - 0.5) * 0.032 + (nF - 0.5) * 0.012;
+      const isMossyRim = withMossEdge && wy > 0.012 && nM > 0.46;
       if (isMossyRim) {
-        const sh = mix(0.65, 1.12, nF);
+        const sh = mix(0.60, 1.12, nF);
         pushPt(wx, wy + 0.008, wz, (nF - 0.5) * 0.25, 0.96, (nM - 0.5) * 0.25,
-          0.14 * sh, 0.28 * sh, 0.045 * sh, 0, 3, rRange(0.012, 0.018), 0.0, pSeed, 0.38);
+          0.11 * sh, 0.26 * sh, 0.040 * sh, 0, 3, rRange(0.018, 0.026), 0.0, pSeed, 0.38);
       } else {
-        // Rich darkened wet riparian silt/mud right along the 0.0 m waterline! (9575, 9576.jpg!)
-        const wetDark = wy < 0.045 ? 0.54 : 0.86;
-        const st = mix(0.065, 0.18, nF * 0.50 + nM * 0.50) * wetDark;
+        const wetDark = wy < 0.035 ? 0.50 : 0.82;
+        const st = mix(0.055, 0.16, nF * 0.48 + nM * 0.52) * wetDark;
         pushPt(wx, wy, wz, (nF - 0.5) * 0.28, 0.96, (nM - 0.5) * 0.28,
-          st * 1.14, st * 0.88, st * 0.62, 0, 2, rRange(0.014, 0.021), 0.0, pSeed, wy < 0.0 ? 0.12 : 0.26);
+          st * 1.12, st * 0.88, st * 0.62, 0, 2, rRange(0.020, 0.030), 0.0, pSeed, wy < 0.0 ? 0.12 : 0.26);
       }
     }
 
-    // Smooth wet submerged & waterline stream pebbles (9578.jpg!)
+    // Smooth wet tucked stream pebbles nested right around the waterline rim (9578.jpg!)
     const nCobbles = Math.max(5, Math.round(cobbleCount * sqrtDens));
     for (let c = 0; c < nCobbles; c++) {
-      const ca = c * golden + rRange(-0.4, 0.4);
-      const rf = mix(0.24, 0.86, rng());
+      const ca = c * golden + rRange(-0.35, 0.35);
+      const rf = mix(0.55, 0.96, rng());
       const px = cx + Math.cos(ca) * rx * rf;
       const pz = cz + Math.sin(ca) * rz * rf;
-      const pyBase = mix(crestY * 0.72, -0.055, rf);
-      const crx = rRange(0.038, 0.088), cry = crx * rRange(0.34, 0.54), crz = crx * rRange(0.68, 1.15);
-      const colTone = mix(0.11, 0.28, rng());
-      const cPts = Math.max(18, Math.round(42 * sqrtDens));
+      const pyBase = mix(crestY * 0.45, -0.025, rf);
+      const crx = rRange(0.045, 0.095), cry = crx * rRange(0.36, 0.54), crz = crx * rRange(0.72, 1.15);
+      const colTone = mix(0.11, 0.26, rng());
+      const cPts = Math.max(24, Math.round(52 * sqrtDens));
       for (let k = 0; k < cPts; k++) {
         const u = (k + rng()) / cPts;
         const phi = Math.acos(clamp(1.0 - u, 0, 1));
@@ -212,22 +197,22 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
         const sx = Math.sin(phi) * Math.cos(th), sy = Math.cos(phi), sz = Math.sin(phi) * Math.sin(th);
         const shade = mix(0.58, 1.08, sy);
         pushPt(px + sx * crx, pyBase + sy * cry, pz + sz * crz, sx * 0.55, Math.max(0.45, sy), sz * 0.55,
-          colTone * shade * 1.05, colTone * shade * 0.96, colTone * shade * 0.84,
-          0, 2, rRange(0.0095, 0.0145), 0.0, pSeed, 0.24);
+          colTone * shade * 1.04, colTone * shade * 0.96, colTone * shade * 0.86,
+          0, 2, rRange(0.012, 0.017), 0.0, pSeed, 0.24);
       }
     }
   };
 
-  // Continuous solid stem helper connecting origin to target with natural botanical arch
+  // Continuous solid stem helper with species-specific stem variant (0.58 = Marigold deciduous winter die-back!)
   const emitCurvedStem = (
     x0: number, y0: number, z0: number,
     x1: number, y1: number, z1: number,
     archY: number, rad0: number, rad1: number,
     col0: [number, number, number], col1: [number, number, number],
-    flexTop: number, pSeed: number
+    flexTop: number, pSeed: number, stemVar: number
   ) => {
     const len = Math.hypot(x1 - x0, y1 - y0, z1 - z0);
-    const segs = Math.max(8, Math.round(len * 65.0));
+    const segs = Math.max(7, Math.round(len * 60.0));
     for (let k = 0; k < segs; k++) {
       const t = k / (segs - 1);
       const px = mix(x0, x1, t);
@@ -235,13 +220,14 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
       const pz = mix(z0, z1, t);
       pushPt(px, py, pz, 0.2, 0.94, 0.2,
         mix(col0[0], col1[0], t), mix(col0[1], col1[1], t), mix(col0[2], col1[2], t),
-        0, 7, mix(rad0, rad1, t), flexTop * t * t, pSeed, 0.72);
+        0, 7, mix(rad0, rad1, t), flexTop * t * t, pSeed, stemVar);
     }
   };
 
   // ===========================================================================
   // SPECIES 1: MARSH MARIGOLD (CALTHA PALUSTRIS — 9573, 9574.jpg!)
-  //    Thick glossy dark-green kidney-shaped (reniform) basal leaves + waxy golden 5-petal cupped Spring blooms!
+  //    Lush full-coverage dome of BIG glossy dark-green kidney-shaped leaves completely carpeting
+  //    the mound + bold waxy buttercup-gold 5-petal cupped Spring blooms across center AND rim!
   // ===========================================================================
   const emitMarigoldKidneyLeaf = (
     cx: number, cy: number, cz: number,
@@ -253,31 +239,29 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     const tiltS = Math.sin(tiltUp), tiltC = Math.cos(tiltUp);
     const [nx0, ny0, nz0] = normalize3(-ca * tiltS, tiltC, -sa * tiltS);
 
-    // Classic reniform (heart/kidney) cardioid outline with crisp basal cleft where petiole joins! (9573, 9574.jpg!)
+    // Rich 5-ring solid reniform (kidney/heart) leaf with overlapping basal cleft! (9573, 9574.jpg!)
     const rings = 5;
     for (let rIdx = 0; rIdx <= rings; rIdx++) {
       const rf = rIdx / rings;
-      const nAng = rIdx === 0 ? 1 : (rIdx * 8 + 5);
+      const nAng = rIdx === 0 ? 1 : (rIdx * 7 + 5);
       for (let j = 0; j < nAng; j++) {
-        // Angle around leaf plane: 0 = forward rounded apex, +/-PI = overlapping basal heart lobes!
         const a = (nAng === 1) ? 0.0 : mix(-Math.PI * 0.86, Math.PI * 0.86, j / (nAng - 1));
-        const heartEnv = 0.76 + 0.34 * Math.cos(a) - 0.14 * Math.cos(a * 2.0);
-        const scallop = 1.0 + 0.045 * Math.cos(a * 12.0);
+        const heartEnv = 0.78 + 0.32 * Math.cos(a) - 0.14 * Math.cos(a * 2.0);
+        const scallop = 1.0 + 0.04 * Math.cos(a * 12.0);
         const rr = radius * rf * heartEnv * scallop;
-        const fwd = Math.cos(a) * rr + radius * 0.24 * rf;
+        const fwd = Math.cos(a) * rr + radius * 0.22 * rf;
         const lat = Math.sin(a) * rr;
-        const cupY = (rf * rf) * (radius * 0.16); // Slight glossy upward dish!
+        const cupY = (rf * rf) * (radius * 0.18);
 
         const wx = cx + ca * (fwd * tiltC) + sx * lat;
         const wy = cy + fwd * tiltS + cupY;
         const wz = cz + sa * (fwd * tiltC) + sz * lat;
 
-        // Subtle lighter radiating veins + deep glossy forest-jade blade! (9573, 9574.jpg!)
         const isVein = (rIdx <= 2) || (Math.abs(Math.sin(a * 3.0)) < 0.16 && rIdx === 3);
-        const sh = mix(0.76, 1.14, rf * 0.65 + (isVein ? 0.25 : 0.0));
+        const sh = mix(0.74, 1.15, rf * 0.65 + (isVein ? 0.25 : 0.0));
         pushPt(wx, wy, wz, nx0, ny0, nz0,
-          (isVein ? 0.10 : 0.045) * sh, (isVein ? 0.32 : 0.22) * sh, (isVein ? 0.05 : 0.042) * sh,
-          1, rIdx === rings ? 3 : 2, mix(0.011, 0.0082, rf) * (radius / 0.046), flex, pSeed, 0.14);
+          (isVein ? 0.11 : 0.042) * sh, (isVein ? 0.34 : 0.23) * sh, (isVein ? 0.048 : 0.038) * sh,
+          1, rIdx === rings ? 3 : 2, mix(0.015, 0.011, rf) * (radius / 0.068), flex, pSeed, 0.14);
       }
     }
   };
@@ -287,42 +271,39 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     yaw: number, scale: number, tiltX: number, tiltZ: number,
     flex: number, pSeed: number
   ) => {
-    const sc = scale;
-    // 5-6 broad overlapping waxy buttercup-gold cupped sepal-petals! (exact 9573, 9574.jpg!)
+    const sc = scale * 1.45; // Bold unmistakable waxy buttercup-gold cups (0.055..0.075 m wide — exact 9573, 9574.jpg!)
     const nPetals = (rng() < 0.35) ? 6 : 5;
     for (let p = 0; p < nPetals; p++) {
       const pa = yaw + (p / nPetals) * Math.PI * 2;
       const ca = Math.cos(pa), sa = Math.sin(pa);
       const sx = -sa, sz = ca;
-      const pLen = 0.028 * sc;
-      const pMaxW = 0.024 * sc;
+      const pLen = 0.029 * sc;
+      const pMaxW = 0.025 * sc;
 
       for (let k = 1; k <= 5; k++) {
         const kt = k / 5.0;
         const rOut = kt * pLen;
-        // Classic shallow saucer-cup upward curve of Marsh Marigold blooms (9573.jpg!)
         const cupY = Math.pow(kt, 1.45) * (0.013 * sc) + (ca * tiltX + sa * tiltZ) * rOut;
         const halfW = pMaxW * 0.5 * Math.sin(Math.pow(kt, 0.72) * Math.PI * 0.94);
         const [nx, ny, nz] = normalize3(-ca * 0.35 + tiltX, 0.92, -sa * 0.35 + tiltZ);
         const cols = (k >= 2 && k <= 4) ? 3 : 1;
         for (let c = 0; c < cols; c++) {
-          const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.76);
-          // Rich saturated golden-yellow waxy petals (slightly deeper warm chrome-gold toward center)
+          const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.74);
           pushPt(fx + ca * rOut + sx * lat, fy + cupY, fz + sa * rOut + sz * lat,
             nx, ny, nz,
-            mix(0.96, 1.00, kt), mix(0.72, 0.88, kt), mix(0.01, 0.05, kt),
-            2, 3, clamp(halfW * 1.15, 0.0068, 0.0115) * sc, flex, pSeed, 0.25);
+            mix(0.97, 1.00, kt), mix(0.74, 0.90, kt), mix(0.01, 0.04, kt),
+            2, 3, clamp(halfW * 1.12, 0.0082, 0.0135), flex, pSeed, 0.25);
         }
       }
     }
 
-    // Lush dense tuft of warm golden-amber stamens crowding the flower center (9573, 9574.jpg!)
-    for (let s = 0; s < 10; s++) {
+    // Lush warm golden-orange stamen crown at center
+    for (let s = 0; s < 12; s++) {
       const a = s * golden;
-      const rr = Math.sqrt((s + 0.4) / 10.0) * 0.0095 * sc;
-      pushPt(fx + Math.cos(a) * rr, fy + 0.0065 * sc + (s < 3 ? 0.002 : 0.0), fz + Math.sin(a) * rr,
+      const rr = Math.sqrt((s + 0.35) / 12.0) * 0.010 * sc;
+      pushPt(fx + Math.cos(a) * rr, fy + 0.0068 * sc + (s < 4 ? 0.002 : 0.0), fz + Math.sin(a) * rr,
         Math.cos(a) * 0.3, 0.95, Math.sin(a) * 0.3,
-        0.92, 0.62, 0.02, 2, 8, 0.0052 * sc, flex, pSeed, 0.68);
+        0.95, 0.62, 0.02, 2, 8, 0.0062 * scale, flex, pSeed, 0.68);
     }
   };
 
@@ -334,62 +315,64 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     clusterCount++;
     const pSeed = rng();
     if (withShoal) {
-      emitWetSiltRim(cx, cz, spreadR * 1.35, spreadR * 1.25, 0.055, -0.16, 2800, 12, true, pSeed);
+      // Compact wet mossy silt base tucked strictly inside the clump radius (ZERO scattered outer brown dots!)
+      emitWetSiltRim(cx, cz, spreadR * 0.96, spreadR * 0.92, 0.045, -0.10, 1800, 9, true, pSeed);
     }
 
-    // 1. Dense Mound of Thick Glossy Kidney-Shaped Leaves on Stout Bronze-Green Hollow Petioles (9573, 9574.jpg!)
-    const nLeaves = Math.max(14, Math.round(leafCount * dens));
+    // 1. Dense Full-Coverage Cushion of BIG Glossy Kidney Leaves (uniformly filling center AND rim — ZERO bald hole!)
+    const nLeaves = Math.max(22, Math.round(leafCount * dens));
     for (let i = 0; i < nLeaves; i++) {
       const f = (i + rng()) / nLeaves;
-      const rf = Math.sqrt(f);
-      const a = i * golden + (rng() - 0.5) * 0.42;
-      const bx = cx + Math.cos(a) * spreadR * 0.36 * rf;
-      const bz = cz + Math.sin(a) * spreadR * 0.36 * rf;
-      const by = rRange(-0.04, 0.02);
+      const rf = Math.sqrt(f); // 0..1 uniform area fill across whole cushion!
+      const a = i * golden + (rng() - 0.5) * 0.44;
+      // Short sturdy petioles rooted right underneath each leaf (NO long bare bicycle-wheel spokes!)
+      const bx = cx + Math.cos(a) * spreadR * rf * 0.68;
+      const bz = cz + Math.sin(a) * spreadR * rf * 0.68;
+      const by = mix(0.035, -0.02, rf * rf);
 
-      const reach = spreadR * mix(0.24, 1.02, rf);
-      const lx = cx + Math.cos(a) * reach;
-      const ly = mix(0.20, 0.055, rf * rf) + rRange(-0.025, 0.035);
-      const lz = cz + Math.sin(a) * reach;
+      const lx = cx + Math.cos(a) * spreadR * rf * 0.96;
+      const dome = Math.cos(rf * Math.PI * 0.46);
+      const ly = mix(0.045, 0.19, dome) + rRange(-0.020, 0.030);
+      const lz = cz + Math.sin(a) * spreadR * rf * 0.96;
+      const lSeed = rng();
 
-      emitCurvedStem(bx, by, bz, lx, ly, lz, 0.022, 0.0062, 0.0044,
-        [0.14, 0.18, 0.07], [0.10, 0.28, 0.06], 0.16, pSeed);
-      emitMarigoldKidneyLeaf(lx, ly, lz, a, rRange(0.038, 0.058), rRange(0.10, 0.42), 0.18, pSeed);
+      emitCurvedStem(bx, by, bz, lx, ly, lz, 0.016, 0.0060, 0.0044,
+        [0.14, 0.18, 0.07], [0.10, 0.28, 0.06], 0.14, lSeed, 0.58); // 0.58 => Marigold stem dies back cleanly in Winter!
+      emitMarigoldKidneyLeaf(lx, ly, lz, a + rRange(-0.4, 0.4), rRange(0.056, 0.086), rRange(0.06, 0.34), 0.16, lSeed);
     }
 
-    // 2. Stout Purplish-Bronze Flowering Stems rising above the glossy foliage with Golden 5-Petal Cups & Round Buds! (9573, 9574.jpg!)
-    const nBlooms = Math.max(10, Math.round(bloomCount * dens));
+    // 2. Rich Bouquet of Bold Golden 5-Petal Marsh Marigold Blossoms across the ENTIRE dome (center crown + outer rim! 9573, 9574.jpg!)
+    const nBlooms = Math.max(16, Math.round(bloomCount * dens));
     for (let i = 0; i < nBlooms; i++) {
-      const f = (i + 0.4) / nBlooms;
-      const rf = Math.sqrt(f);
+      const f = (i + 0.35) / nBlooms;
+      const rf = Math.sqrt(f) * 0.94;
       const a = i * golden * 1.3 + (rng() - 0.5) * 0.45;
-      const bx = cx + Math.cos(a) * spreadR * 0.32 * rf;
-      const bz = cz + Math.sin(a) * spreadR * 0.32 * rf;
-      const by = rRange(-0.03, 0.02);
+      const bx = cx + Math.cos(a) * spreadR * rf * 0.62;
+      const bz = cz + Math.sin(a) * spreadR * rf * 0.62;
+      const by = mix(0.04, -0.015, rf * rf);
 
-      const reach = spreadR * mix(0.18, 0.96, rf);
-      const fx = cx + Math.cos(a) * reach;
-      const fy = mix(0.34, 0.14, rf * rf) + rRange(-0.03, 0.05);
-      const fz = cz + Math.sin(a) * reach;
+      const fx = cx + Math.cos(a) * spreadR * rf;
+      const dome = Math.cos(rf * Math.PI * 0.45);
+      const fy = mix(0.14, 0.32, dome) + rRange(-0.025, 0.045);
+      const fz = cz + Math.sin(a) * spreadR * rf;
       const fSeed = rng();
 
-      emitCurvedStem(bx, by, bz, fx, fy, fz, 0.030, 0.0068, 0.0046,
-        [0.18, 0.14, 0.08], [0.16, 0.30, 0.06], 0.28, fSeed);
-      emitMarigoldGoldenBloom(fx, fy, fz, rng() * Math.PI * 2, rRange(0.88, 1.24),
-        Math.cos(a) * 0.22, Math.sin(a) * 0.22, 0.32, fSeed);
+      emitCurvedStem(bx, by, bz, fx, fy, fz, 0.022, 0.0064, 0.0046,
+        [0.18, 0.14, 0.08], [0.15, 0.30, 0.06], 0.24, fSeed, 0.58);
+      emitMarigoldGoldenBloom(fx, fy, fz, rng() * Math.PI * 2, rRange(0.88, 1.20),
+        Math.cos(a) * 0.20 * rf, Math.sin(a) * 0.20 * rf, 0.28, fSeed);
 
-      // Glossy round green-and-gold unopened Marsh Marigold bud sprouting right beside lower bloom forks! (9573, 9574.jpg!)
       if (i % 3 === 0) {
-        const bdx = fx + Math.cos(a + 0.6) * 0.032;
-        const bdy = fy - 0.042;
-        const bdz = fz + Math.sin(a + 0.6) * 0.032;
+        const bdx = fx + Math.cos(a + 0.6) * 0.036;
+        const bdy = fy - 0.040;
+        const bdz = fz + Math.sin(a + 0.6) * 0.036;
         for (let k = 0; k < 6; k++) {
           const ba = k * golden;
           const isTop = k >= 3;
-          pushPt(bdx + Math.cos(ba) * 0.006, bdy + (isTop ? 0.005 : 0.0), bdz + Math.sin(ba) * 0.006,
+          pushPt(bdx + Math.cos(ba) * 0.007, bdy + (isTop ? 0.006 : 0.0), bdz + Math.sin(ba) * 0.007,
             Math.cos(ba) * 0.4, 0.9, Math.sin(ba) * 0.4,
-            isTop ? 0.86 : 0.22, isTop ? 0.72 : 0.44, 0.05,
-            2, 2, 0.0072, 0.25, fSeed, 0.88);
+            isTop ? 0.90 : 0.22, isTop ? 0.76 : 0.46, 0.04,
+            2, 2, 0.0085, 0.22, fSeed, 0.88);
         }
       }
     }
@@ -397,8 +380,8 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
 
   // ===========================================================================
   // SPECIES 2: WATER MINT (MENTHA AQUATICA — 9570, 9571, 9572.jpg!)
-  //    Billowing riverbank mounds of opposite paired crinkled ovate leaves (with purple-bronze flush!)
-  //    & square stems topped with fuzzy spherical lavender-lilac pom-pom flower heads!
+  //    Dense billowing riverbank pillow of tightly shingled broad crinkled ovate leaves (ZERO spiky sea-urchin!)
+  //    with purple-bronze sunlit tips & upright flowering stems crowned in lush lavender-lilac pom-poms!
   // ===========================================================================
   const emitMintOvateLeaf = (
     px: number, py: number, pz: number,
@@ -409,25 +392,23 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     const sx = -sa, sz = ca;
     const steps = 6;
     for (let k = 0; k < steps; k++) {
-      const kt = (k + 0.5) / steps;
+      const kt = (k + 0.45) / steps;
       const outR = kt * len;
-      const archY = Math.sin(kt * Math.PI * 0.85) * (len * 0.16) - kt * kt * (len * 0.22);
-      const halfW = maxW * 0.5 * Math.sin(Math.pow(kt, 0.68) * Math.PI * 0.96);
+      const archY = Math.sin(kt * Math.PI * 0.85) * (len * 0.16) - kt * kt * (len * 0.24);
+      const halfW = maxW * 0.5 * Math.sin(Math.pow(kt, 0.65) * Math.PI * 0.96);
       const cols = (k >= 1 && k <= 4) ? 3 : 1;
       for (let c = 0; c < cols; c++) {
-        const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.78);
-        // Crinkled Mint leaf relief: slight midrib valley + raised vein lobes (9570, 9571.jpg!)
-        const crinkleY = (cols === 3 && c !== 1) ? 0.003 : 0.0;
+        const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.74);
+        const crinkleY = (cols === 3 && c !== 1) ? 0.0035 : 0.0;
         const isVein = (cols === 3 && c === 1);
-        const shade = isVein ? 0.88 : 1.06;
-        // Classic matte mint-green blending into authentic burgundy-purple flush on exposed shoots! (9571.jpg!)
-        const r = mix(mix(0.11, 0.22, kt), mix(0.28, 0.36, kt), purpleFlush) * shade;
-        const g = mix(mix(0.32, 0.50, kt), mix(0.18, 0.24, kt), purpleFlush) * shade;
-        const b = mix(mix(0.08, 0.14, kt), mix(0.22, 0.28, kt), purpleFlush) * shade;
+        const shade = isVein ? 0.86 : 1.08;
+        const r = mix(mix(0.11, 0.23, kt), mix(0.30, 0.38, kt), purpleFlush) * shade;
+        const g = mix(mix(0.34, 0.52, kt), mix(0.18, 0.25, kt), purpleFlush) * shade;
+        const b = mix(mix(0.08, 0.14, kt), mix(0.24, 0.30, kt), purpleFlush) * shade;
         const [nx, ny, nz] = normalize3(ca * 0.22 + sx * (c - 1) * 0.25, 0.94, sa * 0.22 + sz * (c - 1) * 0.25);
         pushPt(px + ca * outR + sx * lat, py + archY + crinkleY, pz + sa * outR + sz * lat,
           nx, ny, nz, r, g, b,
-          1, k === steps - 1 ? 15 : 3, clamp(halfW * 1.15, 0.0062, 0.0115), flex, pSeed,
+          1, k === steps - 1 ? 15 : 3, clamp(halfW * 1.18, 0.0085, 0.0155), flex, pSeed,
           purpleFlush > 0.45 ? 0.44 : 0.32);
       }
     }
@@ -437,22 +418,23 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     fx: number, fy: number, fz: number,
     rad: number, isBudOnly: boolean, flex: number, pSeed: number
   ) => {
-    const nPts = isBudOnly ? 18 : 54;
+    const rSc = rad * 1.35; // Lush unmistakable fuzzy lavender-lilac Water Mint pom-poms! (9572.jpg!)
+    const nPts = isBudOnly ? 20 : 58;
     for (let i = 0; i < nPts; i++) {
       const u = (i + rng()) / nPts;
       const phi = Math.acos(clamp(1.0 - u * 1.75, -0.75, 1.0));
       const th = i * golden * 1.8;
       const sx = Math.sin(phi) * Math.cos(th), sy = Math.cos(phi), sz = Math.sin(phi) * Math.sin(th);
-      const bristle = isBudOnly ? 1.0 : (0.76 + 0.42 * rng()); // Fuzzy protruding lavender stamens! (exact 9572.jpg!)
-      const r = rad * bristle;
+      const bristle = isBudOnly ? 1.0 : (0.76 + 0.42 * rng());
+      const r = rSc * bristle;
       if (isBudOnly) {
         pushPt(fx + sx * r, fy + sy * r * 0.95, fz + sz * r, sx, sy, sz,
-          0.32, 0.50, 0.24, 3, 2, 0.0056, flex, pSeed, 0.86);
+          0.32, 0.52, 0.24, 3, 2, 0.0068, flex, pSeed, 0.86);
       } else {
         const isTip = bristle > 1.04;
         pushPt(fx + sx * r, fy + sy * r * 1.10, fz + sz * r, sx, sy, sz,
-          isTip ? 0.84 : 0.68, isTip ? 0.76 : 0.58, isTip ? 0.94 : 0.84,
-          3, isTip ? 15 : 8, isTip ? 0.0046 : 0.0068, flex, pSeed, 0.35);
+          isTip ? 0.88 : 0.72, isTip ? 0.78 : 0.60, isTip ? 0.98 : 0.88,
+          3, isTip ? 15 : 8, isTip ? 0.0056 : 0.0080, flex, pSeed, 0.35);
       }
     }
   };
@@ -465,56 +447,53 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     clusterCount++;
     const pSeed = rng();
     if (withShoal) {
-      emitWetSiltRim(cx, cz, spreadX * 1.24, spreadZ * 1.24, 0.075, -0.15, 3000, 10, true, pSeed);
+      emitWetSiltRim(cx, cz, spreadX * 0.98, spreadZ * 0.98, 0.060, -0.10, 1900, 9, true, pSeed);
     }
 
-    const nStems = Math.max(18, Math.round(stemCount * dens));
+    const nStems = Math.max(24, Math.round(stemCount * dens));
     for (let i = 0; i < nStems; i++) {
       const f = (i + rng()) / nStems;
       const rf = Math.sqrt(f);
       const a = i * golden + (rng() - 0.5) * 0.48;
-      const bx = cx + Math.cos(a) * spreadX * rf;
-      const bz = cz + Math.sin(a) * spreadZ * rf;
-      const by = mix(0.05, -0.02, rf * rf);
+      const bx = cx + Math.cos(a) * spreadX * rf * 0.92;
+      const bz = cz + Math.sin(a) * spreadZ * rf * 0.92;
+      const by = mix(0.045, -0.015, rf * rf);
 
-      // Billowing riverbank cushion dome: taller flowering stems at center (0.28..0.44 m), sprawling shoots dipping to waterline at rim! (9570.jpg!)
+      // Billowing overlapping mint pillow (upright stems with gentle natural splay — ZERO sea-urchin spikeball! 9570.jpg!)
       const dome = Math.cos(rf * Math.PI * 0.46);
-      const h = mix(0.09, 0.38, dome) * rRange(0.84, 1.18);
-      const lean = mix(0.04, 0.14, rf);
+      const h = mix(0.08, 0.34, dome) * rRange(0.84, 1.16);
+      const lean = mix(0.02, 0.08, rf);
       const tx = bx + Math.cos(a) * lean;
       const ty = by + h;
       const tz = bz + Math.sin(a) * lean;
       const sSeed = rng();
 
-      // Characteristic purple-reddish square Mint stems on ~35% of sunlit shoots (exact 9571.jpg!)
-      const purpleFlush = (rf > 0.52 && (i % 3 === 0)) ? rRange(0.55, 0.92) : rRange(0.0, 0.18);
-      emitCurvedStem(bx, by, bz, tx, ty, tz, 0.014, 0.0052, 0.0038,
+      const purpleFlush = (rf > 0.48 && (i % 3 === 0)) ? rRange(0.55, 0.92) : rRange(0.0, 0.16);
+      emitCurvedStem(bx, by, bz, tx, ty, tz, 0.012, 0.0054, 0.0038,
         purpleFlush > 0.45 ? [0.28, 0.10, 0.14] : [0.16, 0.30, 0.10],
         purpleFlush > 0.45 ? [0.34, 0.14, 0.18] : [0.20, 0.40, 0.12],
-        0.26, sSeed);
+        0.22, sSeed, 0.68); // 0.68 => Mint stem lowers in Winter!
 
-      // Opposite decussate (90-degree alternating) paired crinkled ovate leaves along each Mint stem! (9570, 9571, 9572.jpg!)
-      const nPairs = Math.max(3, Math.round(h * 15.0));
+      // Tightly shingled broad crinkled opposite ovate Mint leaves carpeting the whole billowing mound (exact 9570.jpg!)
+      const nPairs = Math.max(4, Math.round(h * 18.0));
       const baseYaw = rng() * Math.PI * 2;
       for (let p = 0; p < nPairs; p++) {
-        const pt = mix(0.24, 0.94, p / Math.max(1, nPairs - 1));
-        const nx = mix(bx, tx, pt), ny = mix(by, ty, pt) + Math.sin(pt * Math.PI) * 0.014, nz = mix(bz, tz, pt);
+        const pt = mix(0.18, 0.96, p / Math.max(1, nPairs - 1));
+        const nx = mix(bx, tx, pt), ny = mix(by, ty, pt) + Math.sin(pt * Math.PI) * 0.012, nz = mix(bz, tz, pt);
         const pairYaw = baseYaw + p * (Math.PI * 0.5);
-        const leafLen = rRange(0.034, 0.056) * mix(1.08, 0.68, pt);
-        const leafW = leafLen * 0.68;
-        const flex = clamp(pt * 0.28, 0.04, 0.30);
+        const leafLen = rRange(0.048, 0.074) * mix(1.06, 0.72, pt);
+        const leafW = leafLen * 0.72;
+        const flex = clamp(pt * 0.24, 0.04, 0.26);
         emitMintOvateLeaf(nx, ny, nz, pairYaw, leafLen, leafW, purpleFlush * mix(0.4, 1.0, pt), flex, sSeed);
         emitMintOvateLeaf(nx, ny, nz, pairYaw + Math.PI, leafLen, leafW, purpleFlush * mix(0.4, 1.0, pt), flex, sSeed);
       }
 
-      // Fuzzy spherical pale lavender-lilac terminal pom-pom whorl + lower axillary sub-whorl! (exact 9572.jpg!)
-      if (dome > 0.35 && (i % 3 !== 2)) {
+      if (dome > 0.30 && (i % 3 !== 2)) {
         const isBud = (i % 5 === 0);
-        emitMintLavenderPomPom(tx, ty + 0.012, tz, rRange(0.017, 0.025), isBud, 0.34, sSeed);
-        if (!isBud && dome > 0.62) {
-          // Second stacked axillary lavender whorl slightly below apex (signature Water Mint double-tier pom-pom! 9572.jpg!)
-          const mx = mix(bx, tx, 0.80), my = mix(by, ty, 0.80), mz = mix(bz, tz, 0.80);
-          emitMintLavenderPomPom(mx, my, mz, rRange(0.014, 0.019), false, 0.28, sSeed);
+        emitMintLavenderPomPom(tx, ty + 0.014, tz, rRange(0.019, 0.026), isBud, 0.30, sSeed);
+        if (!isBud && dome > 0.58) {
+          const mx = mix(bx, tx, 0.78), my = mix(by, ty, 0.78), mz = mix(bz, tz, 0.78);
+          emitMintLavenderPomPom(mx, my, mz, rRange(0.015, 0.021), false, 0.26, sSeed);
         }
       }
     }
@@ -522,7 +501,8 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
 
   // ===========================================================================
   // SPECIES 3: WATERCRESS (NASTURTIUM OFFICINALE — 9575, 9576, 9577.jpg!)
-  //    Glistening sprawling emerald mats of compound pinnate rounded succulent leaflets + crisp 4-petal white flower clusters!
+  //    Solid overflowing emerald carpet blanketing 100% of the mound (ZERO bald brown mud hole!)
+  //    with glossy succulent rounded pinnate leaflets & crisp 4-petal snow-white crucifer clusters!
   // ===========================================================================
   const emitRoundedGlossyLeaflet = (
     cx: number, cy: number, cz: number,
@@ -532,41 +512,39 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
   ) => {
     const ca = Math.cos(az), sa = Math.sin(az);
     const sx = -sa, sz = ca;
-    // Solid concentric rounded-oval succulent leaflet (ZERO gaps!)
     for (let rIdx = 0; rIdx <= 3; rIdx++) {
       const rf = rIdx / 3.0;
-      const nA = rIdx === 0 ? 1 : (rIdx === 1 ? 6 : (rIdx === 2 ? 10 : 12));
+      const nA = rIdx === 0 ? 1 : (rIdx === 1 ? 6 : (rIdx === 2 ? 9 : 11));
       for (let j = 0; j < nA; j++) {
         const a = (j / nA) * Math.PI * 2;
-        const fwd = (Math.cos(a) * rf + 0.45) * rx;
+        const fwd = (Math.cos(a) * rf + 0.42) * rx;
         const lat = Math.sin(a) * rf * rz;
         const cupY = (rf * rf) * (rx * 0.16);
-        const sh = mix(0.84, 1.14, rf * 0.7 + 0.2);
+        const sh = mix(0.84, 1.15, rf * 0.7 + 0.2);
         pushPt(cx + ca * fwd + sx * lat, cy + cupY, cz + sa * fwd + sz * lat,
           ca * 0.12, 0.98, sa * 0.12,
           mix(colBase[0], colEdge[0], rf) * sh,
           mix(colBase[1], colEdge[1], rf) * sh,
           mix(colBase[2], colEdge[2], rf) * sh,
-          1, rIdx === 2 ? 3 : 2, clamp(rx * 0.46, 0.0054, 0.0096), flex, pSeed, leafVar);
+          1, rIdx === 3 ? 3 : 2, clamp(rx * 0.50, 0.0075, 0.0145), flex, pSeed, leafVar);
       }
     }
   };
 
   const emitWatercressWhiteCluster = (fx: number, fy: number, fz: number, flex: number, pSeed: number) => {
-    // 4-6 crisp snow-white 4-petal cross-shaped (Brassicaceae) blossoms + green central bud head! (exact 9577.jpg!)
-    pushPt(fx, fy + 0.004, fz, 0.0, 1.0, 0.0, 0.24, 0.48, 0.10, 4, 2, 0.0058, flex, pSeed, 0.36);
-    const nFl = 5;
+    const sc = 1.48; // Crisp visible snow-white 4-petal Brassicaceae clusters! (9576, 9577.jpg!)
+    pushPt(fx, fy + 0.005, fz, 0.0, 1.0, 0.0, 0.24, 0.50, 0.10, 4, 2, 0.0072, flex, pSeed, 0.36);
+    const nFl = 6;
     for (let f = 0; f < nFl; f++) {
       const fa = (f / nFl) * Math.PI * 2 + pSeed * 6.0;
-      const fr = 0.011 + (f % 2) * 0.004;
-      const bx = fx + Math.cos(fa) * fr, by = fy + 0.005 + (f % 2) * 0.003, bz = fz + Math.sin(fa) * fr;
-      // 4 crisp white petals arranged in a tiny cross + warm yellow-olive stamen center (9577.jpg!)
-      pushPt(bx, by + 0.001, bz, 0.0, 1.0, 0.0, 0.58, 0.58, 0.16, 4, 0, 0.0032, flex, pSeed, 0.30);
+      const fr = (0.012 + (f % 2) * 0.005) * sc;
+      const bx = fx + Math.cos(fa) * fr, by = fy + 0.006 + (f % 2) * 0.004, bz = fz + Math.sin(fa) * fr;
+      pushPt(bx, by + 0.001, bz, 0.0, 1.0, 0.0, 0.62, 0.60, 0.14, 4, 0, 0.0042, flex, pSeed, 0.30);
       for (let p = 0; p < 4; p++) {
         const pa = fa + p * (Math.PI * 0.5);
-        pushPt(bx + Math.cos(pa) * 0.0048, by, bz + Math.sin(pa) * 0.0048,
+        pushPt(bx + Math.cos(pa) * 0.0058 * sc, by, bz + Math.sin(pa) * 0.0058 * sc,
           Math.cos(pa) * 0.2, 0.98, Math.sin(pa) * 0.2,
-          0.98, 0.99, 0.96, 4, 3, 0.0046, flex, pSeed, 0.20);
+          0.99, 1.00, 0.97, 4, 3, 0.0062, flex, pSeed, 0.20);
       }
     }
   };
@@ -579,70 +557,66 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     clusterCount++;
     const pSeed = rng();
     if (withShoal) {
-      emitWetSiltRim(cx, cz, spreadX * 1.24, spreadZ * 1.24, 0.042, -0.15, 2900, 10, false, pSeed);
+      emitWetSiltRim(cx, cz, spreadX * 0.94, spreadZ * 0.94, 0.042, -0.10, 1800, 9, false, pSeed);
     }
 
-    const nRunners = Math.max(20, Math.round(runnerCount * dens));
+    // Densely packed overlapping Watercress rosettes & trailing runners covering 100% of inner carpet AND spilling over rim! (9575, 9576.jpg!)
+    const nRunners = Math.max(26, Math.round(runnerCount * dens));
     for (let i = 0; i < nRunners; i++) {
       const f = (i + rng()) / nRunners;
-      const rf = Math.sqrt(f);
-      const a = i * golden + (rng() - 0.5) * 0.46;
-      const bx = cx + Math.cos(a) * spreadX * rf * 0.72;
-      const bz = cz + Math.sin(a) * spreadZ * rf * 0.72;
-      const by = mix(0.035, -0.015, rf);
+      const rf = Math.sqrt(f); // Uniform 0..1 coverage -> NO bald mud hole in the middle!
+      const a = i * golden + (rng() - 0.5) * 0.48;
+      const bx = cx + Math.cos(a) * spreadX * rf * 0.88;
+      const bz = cz + Math.sin(a) * spreadZ * rf * 0.88;
+      const dome = Math.cos(rf * Math.PI * 0.46);
+      const by = mix(0.032, -0.012, rf * rf);
 
-      // Trailing succulent hollow stems spilling right out over the 0.0 m water's edge! (exact 9575, 9576.jpg!)
-      const creepLen = rRange(0.14, 0.28);
-      const creepAz = a + rRange(-0.55, 0.55);
+      const creepLen = rRange(0.08, 0.18);
+      const creepAz = a + rRange(-0.65, 0.65);
       const tx = bx + Math.cos(creepAz) * creepLen;
-      const ty = mix(0.14, 0.025, rf * rf) + rRange(0.0, 0.045);
+      const ty = mix(0.025, 0.16, dome) + rRange(0.0, 0.045);
       const tz = bz + Math.sin(creepAz) * creepLen;
       const sSeed = rng();
 
-      emitCurvedStem(bx, by, bz, tx, ty, tz, 0.016, 0.0046, 0.0036,
-        [0.14, 0.34, 0.07], [0.18, 0.44, 0.09], 0.16, sSeed);
+      emitCurvedStem(bx, by, bz, tx, ty, tz, 0.015, 0.0048, 0.0036,
+        [0.14, 0.36, 0.07], [0.18, 0.46, 0.09], 0.14, sSeed, 0.78);
 
-      // Compound pinnate Watercress sprays: 2-3 paired rounded lateral leaflets + 1 larger glossy rounded terminal leaflet! (9575, 9577.jpg!)
-      const nSprays = 3;
-      for (let sp = 0; sp < nSprays; sp++) {
-        const st = mix(0.32, 0.96, sp / (nSprays - 1));
-        const px = mix(bx, tx, st), py = mix(by, ty, st) + Math.sin(st * Math.PI) * 0.016, pz = mix(bz, tz, st);
-        const spAz = creepAz + (sp === 2 ? 0.0 : ((sp % 2 === 0 ? 1 : -1) * 0.85)) + rRange(-0.25, 0.25);
+      // 3 dense compound pinnate succulent emerald leaflet sprays right along each mounded runner! (9575.jpg!)
+      for (let sp = 0; sp < 3; sp++) {
+        const st = mix(0.18, 0.96, sp / 2.0);
+        const px = mix(bx, tx, st), py = mix(by, ty, st) + Math.sin(st * Math.PI) * 0.015, pz = mix(bz, tz, st);
+        const spAz = creepAz + (sp === 2 ? 0.0 : ((sp % 2 === 0 ? 1 : -1) * 0.90)) + rRange(-0.30, 0.30);
         const ca = Math.cos(spAz), sa = Math.sin(spAz);
-        const flex = clamp(st * 0.18, 0.04, 0.22);
+        const flex = clamp(st * 0.16, 0.04, 0.20);
 
-        // Paired lateral rounded leaflets
-        emitRoundedGlossyLeaflet(px + ca * 0.018, py + 0.004, pz + sa * 0.018, spAz + 1.15, 0.013, 0.011,
-          [0.09, 0.34, 0.05], [0.18, 0.54, 0.08], 0.62, flex, sSeed);
-        emitRoundedGlossyLeaflet(px + ca * 0.018, py + 0.004, pz + sa * 0.018, spAz - 1.15, 0.013, 0.011,
-          [0.09, 0.34, 0.05], [0.18, 0.54, 0.08], 0.62, flex, sSeed);
-        // Large glossy vibrant-emerald terminal rounded leaflet! (9575, 9577.jpg!)
-        emitRoundedGlossyLeaflet(px + ca * 0.036, py + 0.008, pz + sa * 0.036, spAz, 0.020, 0.017,
-          [0.10, 0.38, 0.05], [0.22, 0.58, 0.09], 0.65, flex, sSeed);
+        emitRoundedGlossyLeaflet(px + ca * 0.020, py + 0.004, pz + sa * 0.020, spAz + 1.15, 0.020, 0.017,
+          [0.08, 0.35, 0.045], [0.18, 0.56, 0.08], 0.62, flex, sSeed);
+        emitRoundedGlossyLeaflet(px + ca * 0.020, py + 0.004, pz + sa * 0.020, spAz - 1.15, 0.020, 0.017,
+          [0.08, 0.35, 0.045], [0.18, 0.56, 0.08], 0.62, flex, sSeed);
+        emitRoundedGlossyLeaflet(px + ca * 0.042, py + 0.010, pz + sa * 0.042, spAz, 0.028, 0.024,
+          [0.10, 0.40, 0.050], [0.24, 0.62, 0.09], 0.65, flex, sSeed);
       }
 
-      // Crisp 4-petal snow-white Watercress flower clusters dotting upper shoot tips! (9576, 9577.jpg!)
-      if (rf < 0.78 && (i % 3 === 0)) {
-        emitWatercressWhiteCluster(tx, ty + 0.014, tz, 0.22, sSeed);
+      if (rf < 0.86 && (i % 3 === 0)) {
+        emitWatercressWhiteCluster(tx, ty + 0.018, tz, 0.20, sSeed);
       }
     }
   };
 
   // ===========================================================================
   // SPECIES 4: BROOKLIME (VERONICA BECCABUNGA — 9578, 9579.jpg!)
-  //    Fleshy reddish-bronze creeping stems in stony shallows with ultra-glossy opposite oval leaves
-  //    & axillary racemes of bright cobalt/sky-blue 4-petal white-eyed flowers!
+  //    Lush dense succulent leafy tufts in stony shallows with BIG ultra-glossy opposite oval leaves
+  //    & bold bright cobalt-blue 4-petal white-eyed speedwell racemes!
   // ===========================================================================
   const emitBrooklimeBlueFlower = (fx: number, fy: number, fz: number, outAz: number, flex: number, pSeed: number) => {
-    // Crisp bright white eye center (exact 9579.jpg!)
-    pushPt(fx, fy + 0.001, fz, 0.1, 0.99, 0.1, 0.96, 0.98, 1.00, 4, 0, 0.0044, flex, pSeed, 0.86);
-    // 4 vivid cobalt/sky-blue Veronica petals radiating symmetrically!
+    const sc = 1.65; // Vivid unmistakable cobalt-blue white-eyed speedwell flowers! (exact 9579.jpg!)
+    pushPt(fx, fy + 0.002, fz, 0.1, 0.99, 0.1, 0.98, 0.99, 1.00, 4, 0, 0.0062, flex, pSeed, 0.86);
     for (let p = 0; p < 4; p++) {
       const pa = outAz + p * (Math.PI * 0.5);
       const ca = Math.cos(pa), sa = Math.sin(pa);
-      const pr = (p === 2) ? 0.0056 : 0.0072; // Authentic slightly smaller lower Veronica petal!
+      const pr = ((p === 2) ? 0.0062 : 0.0080) * sc;
       pushPt(fx + ca * pr, fy, fz + sa * pr, ca * 0.22, 0.96, sa * 0.22,
-        0.16, 0.36, 0.96, 4, 3, 0.0062, flex, pSeed, 0.62);
+        0.14, 0.36, 0.98, 4, 3, 0.0088, flex, pSeed, 0.62);
     }
   };
 
@@ -654,111 +628,105 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     clusterCount++;
     const pSeed = rng();
     if (withShoal) {
-      emitWetSiltRim(cx, cz, spreadX * 1.24, spreadZ * 1.24, 0.040, -0.15, 2900, 14, true, pSeed);
+      emitWetSiltRim(cx, cz, spreadX * 0.96, spreadZ * 0.96, 0.036, -0.10, 1800, 12, true, pSeed);
     }
 
-    const nStems = Math.max(16, Math.round(stemCount * dens));
+    const nStems = Math.max(20, Math.round(stemCount * dens));
     for (let i = 0; i < nStems; i++) {
       const f = (i + rng()) / nStems;
       const rf = Math.sqrt(f);
-      const a = i * golden + (rng() - 0.5) * 0.45;
-      const bx = cx + Math.cos(a) * spreadX * rf * 0.78;
-      const bz = cz + Math.sin(a) * spreadZ * rf * 0.78;
-      const by = mix(0.025, -0.025, rf);
+      const a = i * golden + (rng() - 0.5) * 0.46;
+      const bx = cx + Math.cos(a) * spreadX * rf * 0.90;
+      const bz = cz + Math.sin(a) * spreadZ * rf * 0.90;
+      const by = mix(0.022, -0.022, rf);
 
-      // Thick succulent reddish-bronze creeping-then-ascending Brooklime stems (exact 9578, 9579.jpg!)
-      const h = rRange(0.11, 0.26) * mix(1.08, 0.68, rf);
-      const lean = rRange(0.07, 0.16);
+      const dome = Math.cos(rf * Math.PI * 0.46);
+      const h = mix(0.09, 0.24, dome) * rRange(0.84, 1.16);
+      const lean = rRange(0.03, 0.09);
       const tx = bx + Math.cos(a) * lean;
       const ty = by + h;
       const tz = bz + Math.sin(a) * lean;
       const sSeed = rng();
 
-      emitCurvedStem(bx, by, bz, tx, ty, tz, 0.018, 0.0066, 0.0046,
-        [0.34, 0.16, 0.10], [0.22, 0.32, 0.10], 0.18, sSeed);
+      emitCurvedStem(bx, by, bz, tx, ty, tz, 0.015, 0.0068, 0.0046,
+        [0.36, 0.16, 0.10], [0.22, 0.32, 0.10], 0.16, sSeed, 0.78);
 
-      // Opposite fleshy ultra-glossy oval-elliptic Brooklime leaves (exact 9578, 9579.jpg!)
+      // Large, juicy, ultra-glossy opposite oval-elliptic Brooklime rosettes covering center & rim richly! (9578, 9579.jpg!)
       const nPairs = 4;
       const baseYaw = rng() * Math.PI * 2;
       for (let p = 0; p < nPairs; p++) {
-        const pt = mix(0.28, 0.96, p / (nPairs - 1));
-        const nx = mix(bx, tx, pt), ny = mix(by, ty, pt) + Math.sin(pt * Math.PI) * 0.018, nz = mix(bz, tz, pt);
+        const pt = mix(0.22, 0.96, p / (nPairs - 1));
+        const nx = mix(bx, tx, pt), ny = mix(by, ty, pt) + Math.sin(pt * Math.PI) * 0.015, nz = mix(bz, tz, pt);
         const pairYaw = baseYaw + p * (Math.PI * 0.5);
-        const rx = rRange(0.020, 0.032) * mix(1.06, 0.76, pt);
-        const rz = rx * 0.66;
-        const flex = clamp(pt * 0.18, 0.04, 0.22);
+        const rx = rRange(0.028, 0.044) * mix(1.06, 0.78, pt);
+        const rz = rx * 0.68;
+        const flex = clamp(pt * 0.16, 0.04, 0.20);
         emitRoundedGlossyLeaflet(nx, ny, nz, pairYaw, rx, rz,
-          [0.08, 0.30, 0.07], [0.16, 0.48, 0.11], 0.88, flex, sSeed);
+          [0.07, 0.30, 0.06], [0.16, 0.50, 0.10], 0.88, flex, sSeed);
         emitRoundedGlossyLeaflet(nx, ny, nz, pairYaw + Math.PI, rx, rz,
-          [0.08, 0.30, 0.07], [0.16, 0.48, 0.11], 0.88, flex, sSeed);
+          [0.07, 0.30, 0.06], [0.16, 0.50, 0.10], 0.88, flex, sSeed);
 
-        // Signature paired axillary flowering racemes emerging from upper leaf axils with cobalt-blue blooms & bud tips! (exact 9579.jpg!)
         if (p >= 2 && (i % 2 === 0)) {
           const racAz = pairYaw + (p === 2 ? 0.5 : -0.5);
-          const racLen = rRange(0.055, 0.095);
-          const rx1 = nx + Math.cos(racAz) * racLen * 0.75;
-          const ry1 = ny + racLen * 0.82;
-          const rz1 = nz + Math.sin(racAz) * racLen * 0.75;
-          emitCurvedStem(nx, ny, nz, rx1, ry1, rz1, 0.008, 0.0032, 0.0022,
-            [0.24, 0.22, 0.12], [0.16, 0.34, 0.10], 0.26, sSeed);
-          // 2 open bright cobalt-blue white-eyed flowers along the mid-raceme + clustered bud spike at apex! (9579.jpg!)
-          emitBrooklimeBlueFlower(mix(nx, rx1, 0.52), mix(ny, ry1, 0.52) + 0.006, mix(nz, rz1, 0.52), racAz, 0.24, sSeed);
-          emitBrooklimeBlueFlower(mix(nx, rx1, 0.78), mix(ny, ry1, 0.78) + 0.006, mix(nz, rz1, 0.78), racAz + 0.8, 0.26, sSeed);
-          pushPt(rx1, ry1 + 0.005, rz1, 0.1, 0.98, 0.1, 0.30, 0.38, 0.46, 4, 2, 0.0052, 0.28, sSeed, 0.90);
+          const racLen = rRange(0.065, 0.110);
+          const rx1 = nx + Math.cos(racAz) * racLen * 0.74;
+          const ry1 = ny + racLen * 0.84;
+          const rz1 = nz + Math.sin(racAz) * racLen * 0.74;
+          emitCurvedStem(nx, ny, nz, rx1, ry1, rz1, 0.008, 0.0034, 0.0024,
+            [0.24, 0.22, 0.12], [0.16, 0.34, 0.10], 0.24, sSeed, 0.78);
+          emitBrooklimeBlueFlower(mix(nx, rx1, 0.48), mix(ny, ry1, 0.48) + 0.008, mix(nz, rz1, 0.48), racAz, 0.22, sSeed);
+          emitBrooklimeBlueFlower(mix(nx, rx1, 0.78), mix(ny, ry1, 0.78) + 0.008, mix(nz, rz1, 0.78), racAz + 0.8, 0.24, sSeed);
+          pushPt(rx1, ry1 + 0.006, rz1, 0.1, 0.98, 0.1, 0.28, 0.38, 0.52, 4, 2, 0.0062, 0.26, sSeed, 0.90);
         }
       }
     }
   };
 
   // ===========================================================================
-  // VIEW 5: MIXED WATERLINE BANK (NATURAL 0.0 m STREAM-EDGE ASSEMBLAGE!)
+  // VIEW 5: MIXED WATERLINE BANK (LUSH OVERFLOWING 0.0 m STREAM-EDGE PROMONTORY!)
   // ===========================================================================
   const buildMixedWaterlineBank = (cx: number, cz: number) => {
     const pSeed = rng();
-    emitWetSiltRim(cx, cz - 0.06, 1.32, 1.04, 0.085, -0.18, 4200, 16, true, pSeed);
-    // Back damp silty bank rim: billowing aromatic Water Mint mound
-    emitWaterMintMound(cx - 0.26, cz - 0.36, 0.62, 0.48, 46, false);
-    // Mossy waterline promontory: blazing golden Marsh Marigold clump right at y = 0.0 m
-    emitMarshMarigoldClump(cx + 0.42, cz - 0.02, 0.48, 32, 26, false);
-    // Shallow dark silt front-left: glistening trailing Watercress mat spilling into stream water
-    emitWatercressBed(cx - 0.40, cz + 0.36, 0.58, 0.44, 38, false);
-    // Clear stony shallow front-right: succulent glossy Brooklime with bright cobalt-blue racemes!
-    emitBrooklimePatch(cx + 0.30, cz + 0.44, 0.52, 0.40, 30, false);
+    emitWetSiltRim(cx, cz - 0.04, 1.06, 0.88, 0.072, -0.12, 2800, 14, true, pSeed);
+    emitWaterMintMound(cx - 0.24, cz - 0.28, 0.54, 0.42, 48, false);
+    emitMarshMarigoldClump(cx + 0.36, cz - 0.04, 0.44, 34, 28, false);
+    emitWatercressBed(cx - 0.34, cz + 0.32, 0.52, 0.40, 44, false);
+    emitBrooklimePatch(cx + 0.28, cz + 0.36, 0.46, 0.36, 34, false);
   };
 
   // ===========================================================================
   // ASSEMBLE SELECTED VIEW (+ CLEANLY SPACED ALL 4 HERBS SHOWCASE!)
   // ===========================================================================
-  let centerX = 0, centerY = 0.16, centerZ = 0, radius = 1.25;
-  let macroTarget: [number, number, number] = [0.34, 0.22, 0.04];
+  let centerX = 0, centerY = 0.16, centerZ = 0, radius = 1.18;
+  let macroTarget: [number, number, number] = [0.30, 0.22, 0.02];
 
   if (view === 'bank') {
     buildMixedWaterlineBank(0, 0);
-    centerX = 0; centerY = 0.16; centerZ = 0.02; radius = 1.36;
-    macroTarget = [0.38, 0.22, 0.02];
+    centerX = 0; centerY = 0.16; centerZ = 0.02; radius = 1.24;
+    macroTarget = [0.32, 0.22, 0.00];
   } else if (view === 'marigold') {
-    emitMarshMarigoldClump(0, 0, 0.64, 52, 42, true);
-    centerX = 0; centerY = 0.18; centerZ = 0; radius = 0.92;
-    macroTarget = [0.06, 0.24, 0.08];
+    emitMarshMarigoldClump(0, 0, 0.54, 54, 42, true);
+    centerX = 0; centerY = 0.18; centerZ = 0; radius = 0.86;
+    macroTarget = [0.05, 0.24, 0.06];
   } else if (view === 'mint') {
-    emitWaterMintMound(0, 0, 0.74, 0.62, 74, true);
-    centerX = 0; centerY = 0.20; centerZ = 0; radius = 1.02;
-    macroTarget = [0.04, 0.30, 0.06];
+    emitWaterMintMound(0, 0, 0.66, 0.54, 72, true);
+    centerX = 0; centerY = 0.19; centerZ = 0; radius = 0.94;
+    macroTarget = [0.04, 0.28, 0.05];
   } else if (view === 'cress') {
-    emitWatercressBed(0, 0, 0.76, 0.62, 62, true);
-    centerX = 0; centerY = 0.10; centerZ = 0; radius = 1.02;
-    macroTarget = [0.06, 0.14, 0.08];
+    emitWatercressBed(0, 0, 0.68, 0.56, 68, true);
+    centerX = 0; centerY = 0.11; centerZ = 0; radius = 0.94;
+    macroTarget = [0.05, 0.14, 0.06];
   } else if (view === 'brooklime') {
-    emitBrooklimePatch(0, 0, 0.74, 0.60, 52, true);
-    centerX = 0; centerY = 0.14; centerZ = 0; radius = 0.98;
-    macroTarget = [0.06, 0.20, 0.08];
+    emitBrooklimePatch(0, 0, 0.64, 0.54, 54, true);
+    centerX = 0; centerY = 0.15; centerZ = 0; radius = 0.90;
+    macroTarget = [0.05, 0.20, 0.06];
   } else {
-    emitMarshMarigoldClump(-1.45,  1.20, 0.52, 26, 22, true);
-    emitWaterMintMound(     1.45,  1.20, 0.60, 0.50, 38, true);
-    emitWatercressBed(     -1.45, -1.20, 0.62, 0.50, 36, true);
-    emitBrooklimePatch(     1.45, -1.20, 0.58, 0.48, 30, true);
-    centerX = 0; centerY = 0.16; centerZ = 0; radius = 2.75;
-    macroTarget = [-1.40, 0.22, 1.24];
+    emitMarshMarigoldClump(-1.28,  1.08, 0.48, 36, 28, true);
+    emitWaterMintMound(     1.28,  1.08, 0.56, 0.46, 52, true);
+    emitWatercressBed(     -1.28, -1.08, 0.56, 0.46, 48, true);
+    emitBrooklimePatch(     1.28, -1.08, 0.52, 0.44, 38, true);
+    centerX = 0; centerY = 0.16; centerZ = 0; radius = 2.48;
+    macroTarget = [-1.24, 0.22, 1.10];
   }
 
   return {
@@ -774,7 +742,7 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Riparian Sky, Crisp Rippling Shallow Stream & Pure 3D ASCII Waterline Herbs!
+// Shaders — Pixel-ASCII Riparian Sky, Natural Flowing Rippling Stream Water & Waterline Herbs v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -898,7 +866,7 @@ void main() {
 }
 `;
 
-// Crisp Clear Shallow Stream Water Surface (y = 0.0) showing darkened silt bed, pebbles & sparkling ripples! (9574, 9575, 9578.jpg!)
+// Natural Flowing Shallow Creek Water Surface (y = 0.0) — ZERO fake bullseye target rings! (9573, 9574, 9570.jpg!)
 const WATER_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
@@ -952,17 +920,17 @@ void main() {
   float r = length(vWorldPos.xz);
   if (r > 29.0) discard;
 
-  vec2 p1 = vWorldPos.xz * vec2(5.0, 7.6) + vec2(uTime * 0.45, uTime * 0.22);
-  vec2 p2 = vWorldPos.xz * vec2(12.0, 9.0) - vec2(uTime * 0.34, -uTime * 0.56);
-  vec2 p3 = vWorldPos.xz * vec2(26.0, 22.0) + vec2(uTime * 0.72, -uTime * 0.48);
+  // Natural flowing directional brook ripples (ZERO artificial concentric bullseye target!)
+  vec2 p1 = vWorldPos.xz * vec2(4.4, 8.2) + vec2(uTime * 0.55, uTime * 0.16);
+  vec2 p2 = vWorldPos.xz * vec2(11.5, 8.8) - vec2(uTime * 0.36, -uTime * 0.52);
+  vec2 p3 = vWorldPos.xz * vec2(24.0, 20.0) + vec2(uTime * 0.80, -uTime * 0.42);
   float w1 = noise2(p1);
   float w2 = noise2(p2);
   float w3 = noise2(p3);
-  float meniscus = sin(r * 18.0 - uTime * 2.5) * exp(-r * 0.72) * 0.13;
 
-  float ripAmp = 0.15 + uWind * 0.17;
-  float nx = ((w1 - 0.5) * 0.45 + (w2 - 0.5) * 0.35 + (w3 - 0.5) * 0.20) * ripAmp + meniscus * (vWorldPos.x / max(r, 0.2));
-  float nz = ((w2 - 0.5) * 0.45 - (w1 - 0.5) * 0.35 + (w3 - 0.5) * 0.20) * ripAmp + meniscus * (vWorldPos.z / max(r, 0.2));
+  float ripAmp = 0.16 + uWind * 0.18;
+  float nx = ((w1 - 0.5) * 0.45 + (w2 - 0.5) * 0.35 + (w3 - 0.5) * 0.20) * ripAmp;
+  float nz = ((w2 - 0.5) * 0.45 - (w1 - 0.5) * 0.35 + (w3 - 0.5) * 0.20) * ripAmp;
   vec3 N = normalize(vec3(nx, 1.0, nz));
 
   vec3 V = normalize(uCamPos - vWorldPos);
@@ -970,19 +938,16 @@ void main() {
   vec3 R = reflect(-V, N);
   float fresnel = clamp(0.14 + 0.86 * pow(1.0 - max(dot(N, V), 0.0), 3.6), 0.0, 0.94);
 
-  // Darkened tannin-rich shallow silt bed near waterline -> clear teal brook further out (exact 9574, 9575.jpg!)
+  // Darkened tannin-rich shallow creek silt & river pebbles -> clear teal brook further out (9574, 9575.jpg!)
   float bedN = noise2(vWorldPos.xz * 7.5);
-  vec3 siltBed   = mix(vec3(0.052, 0.036, 0.022), vec3(0.102, 0.074, 0.044), bedN);
+  vec3 siltBed   = mix(vec3(0.048, 0.034, 0.020), vec3(0.098, 0.070, 0.042), bedN);
   vec3 deepWater = vec3(0.024, 0.072, 0.092);
-  vec3 waterBody = mix(siltBed, deepWater, smoothstep(1.0, 5.8, r)) * (uSkyCol * 0.46 + uSunCol * max(L.y, 0.0) * 0.76);
+  vec3 waterBody = mix(siltBed, deepWater, smoothstep(1.2, 6.2, r)) * (uSkyCol * 0.46 + uSunCol * max(L.y, 0.0) * 0.76);
 
   vec3 skyRefl = mix(uHorizonCol, uZenithCol, clamp(pow(max(R.y, 0.0), 0.52), 0.0, 1.0)) * 0.94;
   float sunGlint = pow(max(dot(R, L), 0.0), 92.0) * 1.90 + pow(max(dot(R, L), 0.0), 18.0) * 0.20;
   float waveSheen = smoothstep(0.60, 0.86, w2 * 0.55 + w3 * 0.45) * 0.16 * max(L.y + 0.2, 0.0);
   vec3 lit = mix(waterBody, skyRefl, fresnel * 0.78) + uSunCol * (sunGlint + waveSheen);
-
-  float clumpRefl = exp(-r * r * 0.55) * 0.30;
-  lit = mix(lit, vec3(0.026, 0.056, 0.028) * (uSkyCol * 0.6 + uSunCol * 0.3), clumpRefl);
 
   if (uSnow > 0.2) {
     float iceMask = uSnow * smoothstep(0.32, 0.78, w1 * 0.55 + w2 * 0.45);
@@ -995,12 +960,12 @@ void main() {
   vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.56, 0.25 + w3 * 0.34, uAtlas, uGlyphCount);
 
-  float alpha = mix(0.56, 0.95, clamp(smoothstep(0.7, 4.4, r) + fresnel * 0.42, 0.0, 1.0)) * (1.0 - edgeFade);
+  float alpha = mix(0.60, 0.95, clamp(smoothstep(0.8, 4.4, r) + fresnel * 0.42, 0.0, 1.0)) * (1.0 - edgeFade);
   outColor = vec4(srgb, alpha);
 }
 `;
 
-// --- 100% Pure 3D ASCII Waterline Herbs Shader (Waxy Glossy Specular + 4-Season Bloom Phenology!) ---
+// --- 100% Pure 3D ASCII Waterline Herbs Shader v2 (Clean Winter Die-Back + Glossy Specular Sheen!) ---
 const PURE_WATERLINE_VS = `#version 300 es
 precision highp float;
 
@@ -1052,59 +1017,68 @@ void main() {
     vDiscard = 1.0;
   }
 
-  // --- 1. 4-SEASON WATERLINE HERB PHENOLOGY ---
-  if (kind > 0.5 && kind < 1.5) {
-    // kind=1: Glossy waterline herb foliage
+  // --- 1. 4-SEASON WATERLINE HERB PHENOLOGY (WITH CLEAN WINTER STEM DIE-BACK!) ---
+  if (kind < 0.5) {
+    // kind=0: Silt/cobbles (< 0.45), Marigold deciduous stems (0.50..0.64), Mint stems (0.64..0.74), evergreen Cress/Brooklime stems (>= 0.74)
+    if (variant >= 0.50 && variant < 0.64) {
+      // Marsh Marigold stems die back cleanly with their leaves in Winter! (ZERO bare spiky hedgehog!)
+      float live = 1.0 - smoothstep(0.82 + pSeed * 0.05, 0.92 + pSeed * 0.04, uSeason);
+      float emerge = smoothstep(0.04 + pSeed * 0.04, 0.14 + pSeed * 0.04, uSeason);
+      sizeScale = emerge * live;
+      if (sizeScale < 0.08) vDiscard = 1.0;
+    } else if (variant >= 0.64 && variant < 0.74) {
+      float live = 1.0 - smoothstep(0.84 + pSeed * 0.04, 0.94, uSeason);
+      float emerge = smoothstep(0.06 + pSeed * 0.04, 0.16 + pSeed * 0.04, uSeason);
+      pos.y = mix(min(pos.y, 0.05), pos.y, emerge * live);
+      sizeScale = mix(0.45, 1.0, emerge * live);
+    }
+  } else if (kind < 1.5) {
     albedo = mix(albedo, albedo * vec3(1.12, 1.18, 0.84), spr * 0.42);
     if (variant < 0.25) {
-      // Marsh Marigold: lush glossy Spring/Summer leaves -> yellow-amber Autumn -> dies back in Winter!
       albedo = mix(albedo, vec3(0.46, 0.36, 0.08), aut * 0.78);
       float live = 1.0 - smoothstep(0.82 + pSeed * 0.05, 0.92 + pSeed * 0.04, uSeason);
       float emerge = smoothstep(0.04 + pSeed * 0.04, 0.14 + pSeed * 0.04, uSeason);
       sizeScale = emerge * live;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else if (variant < 0.50) {
-      // Water Mint: deeper burgundy-purple Autumn flush -> dies down to low winter stolons
-      albedo = mix(albedo, vec3(0.34, 0.16, 0.18), aut * 0.74);
+      albedo = mix(albedo, vec3(0.36, 0.16, 0.18), aut * 0.76);
       float live = 1.0 - smoothstep(0.84 + pSeed * 0.04, 0.94, uSeason);
       float emerge = smoothstep(0.06 + pSeed * 0.04, 0.16 + pSeed * 0.04, uSeason);
-      sizeScale = mix(0.25, 1.0, emerge * live);
-      pos.y = mix(min(pos.y, 0.06), pos.y, emerge * live);
+      sizeScale = mix(0.30, 1.0, emerge * live);
+      pos.y = mix(min(pos.y, 0.05), pos.y, emerge * live);
     } else {
-      // Watercress & Brooklime: hardy semi-evergreen waterline mats persisting into Winter with darker olive-bronze frost tint!
       albedo = mix(albedo, albedo * vec3(1.10, 0.92, 0.74), aut * 0.45);
       albedo = mix(albedo, albedo * vec3(0.76, 0.84, 0.78), win * 0.65);
     }
-  } else if (kind > 1.5 && kind < 2.5) {
-    // kind=2: Marsh Marigold BRIGHT WAXY GOLD SPRING BLOOMS (peak Spring 0.08..0.46!)
+  } else if (kind < 2.5) {
+    // Marsh Marigold BRIGHT WAXY GOLD SPRING BLOOMS (peak Spring 0.06..0.50!)
     float bloomIn  = smoothstep(0.06 + pSeed * 0.05, 0.16 + pSeed * 0.05, uSeason);
     float bloomOut = 1.0 - smoothstep(0.38 + pSeed * 0.06, 0.50 + pSeed * 0.05, uSeason);
     sizeScale = bloomIn * bloomOut;
     if (sizeScale < 0.08) vDiscard = 1.0;
-  } else if (kind > 2.5 && kind < 3.5) {
-    // kind=3: Water Mint FUZZY LAVENDER-LILAC SUMMER POM-POM WHORLS (peak Summer..early Autumn 0.34..0.78!)
+  } else if (kind < 3.5) {
+    // Water Mint FUZZY LAVENDER-LILAC SUMMER POM-POM WHORLS (0.30..0.82!)
     float bloomIn  = smoothstep(0.30 + pSeed * 0.05, 0.42 + pSeed * 0.05, uSeason);
     float bloomOut = 1.0 - smoothstep(0.72 + pSeed * 0.05, 0.82 + pSeed * 0.04, uSeason);
     sizeScale = bloomIn * bloomOut;
     if (sizeScale < 0.08) vDiscard = 1.0;
-  } else if (kind > 3.5) {
-    // kind=4: Watercress 4-petal white clusters (< 0.48) & Brooklime cobalt-blue white-eyed flowers (>= 0.48) — late Spring through Summer (0.18..0.76)!
+  } else {
+    // Watercress white clusters & Brooklime cobalt-blue flowers (0.16..0.76!)
     float bloomIn  = smoothstep(0.16 + pSeed * 0.05, 0.25 + pSeed * 0.05, uSeason);
     float bloomOut = 1.0 - smoothstep(0.66 + pSeed * 0.06, 0.76 + pSeed * 0.04, uSeason);
     sizeScale = bloomIn * bloomOut;
     if (sizeScale < 0.08) vDiscard = 1.0;
   }
 
-  // --- 2. GENTLE WATERLINE BREEZE & CURRENT BOBBING ---
+  // --- 2. GENTLE WATERLINE BREEZE BOBBING ---
   if (flex > 0.001) {
     float wave1 = sin(pos.x * 3.2 + pos.z * 2.6 - uTime * (1.8 + uWind * 3.0));
     float wave2 = cos(pos.x * 5.0 - pos.z * 4.2 - uTime * (2.6 + uWind * 3.4));
-    float sway = (0.004 + uWind * 0.042) * flex * (wave1 * 0.72 + wave2 * 0.28);
+    float sway = (0.004 + uWind * 0.040) * flex * (wave1 * 0.72 + wave2 * 0.28);
     pos.x += sway;
     pos.z += sway * 0.48;
   }
 
-  // --- 3. UNDERWATER ATTENUATION BELOW y = 0.0, RAIN & SNOW ---
   float subDepth = clamp(-pos.y * 5.0, 0.0, 1.0);
   albedo = mix(albedo, albedo * vec3(0.42, 0.50, 0.44), subDepth * 0.68);
   albedo *= mix(1.0, (kind < 0.5 ? 0.74 : 0.92), uWet * 0.45);
@@ -1113,7 +1087,6 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.45, 0.85, N.y) * smoothstep(0.01, 0.10, pos.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.78);
 
-  // --- 4. GLOSSY WATERLINE SPECULAR SHEEN, WAXY MARIGOLD PETALS & BACKLIT LEAVES ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
@@ -1122,18 +1095,17 @@ void main() {
   float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
 
   float isLeaf    = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
-  float isGlossy  = isLeaf * ((variant < 0.25 || variant >= 0.50) ? 1.0 : 0.22); // Marigold, Watercress & Brooklime are ultra-glossy; Mint is softer matte!
+  float isGlossy  = isLeaf * ((variant < 0.25 || variant >= 0.50) ? 1.0 : 0.22);
   float isGold    = (kind > 1.5 && kind < 2.5 && variant < 0.55) ? 1.0 : 0.0;
   float isMintFl  = (kind > 2.5 && kind < 3.5) ? 1.0 : 0.0;
 
   float rim = pow(1.0 - abs(dot(N, V)), 2.0) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.8);
 
-  // Crisp glossy sunlight reflection on wet Brooklime, Watercress & Marsh Marigold leaves (exact 9573, 9575, 9578.jpg!)
-  float glossySpec = (isGlossy * (0.46 + uWet * 0.36) + isGold * 0.52) * pow(max(dot(N, H), 0.0), 22.0) * (1.0 - snowCoat);
+  float glossySpec = (isGlossy * (0.48 + uWet * 0.36) + isGold * 0.54) * pow(max(dot(N, H), 0.0), 22.0) * (1.0 - snowCoat);
   float leafSss    = isLeaf * (rim * 0.18 + backLight * 0.30) * max(L.y + 0.25, 0.0);
-  float goldGlow   = isGold * (rim * 0.26 + backLight * 0.44) * max(L.y + 0.25, 0.0);
-  float mintFuzzy  = isMintFl * (rim * 0.48 + backLight * 0.42) * max(L.y + 0.25, 0.0);
+  float goldGlow   = isGold * (rim * 0.28 + backLight * 0.46) * max(L.y + 0.25, 0.0);
+  float mintFuzzy  = isMintFl * (rim * 0.50 + backLight * 0.44) * max(L.y + 0.25, 0.0);
 
   vec3 hemi = mix(vec3(0.018, 0.030, 0.020), uSkyCol * 0.34 + vec3(0.042, 0.062, 0.040), N.y * 0.5 + 0.5) * 0.44;
   vec3 direct = uSunCol * (ndl * 0.90 + wrapNdl * 0.18);
@@ -1152,7 +1124,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.12);
-  float maxPx = (kind < 0.5) ? 15.5 : ((kind > 2.5) ? 11.5 : 14.0);
+  float maxPx = (kind < 0.5) ? 16.5 : ((kind > 2.5) ? 12.5 : 15.0);
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1195,7 +1167,7 @@ void main() {
       outColor = vec4(mix(vColor * 0.80, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else {
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.41) discard;
+      if (dot(c, c) > 0.42) discard;
       outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     }
   } else {
@@ -1406,8 +1378,8 @@ export class WaterlineHerbsLab {
   private cloud: GeneratedWaterlineHerbCloud;
 
   private orbitYaw = 0.48;
-  private orbitPitch = 0.44;
-  private orbitDist = 3.1;
+  private orbitPitch = 0.46;
+  private orbitDist = 2.9;
   private orbitTarget: [number, number, number] = [0, 0.16, 0.02];
 
   private pointers = new Map<number, { x: number; y: number }>();
@@ -1422,7 +1394,7 @@ export class WaterlineHerbsLab {
   public state: WaterlineHerbLabState = {
     seed: 20261227,
     view: 'bank',
-    seasonPhase: 0.28, // Spring Gold: blazing Marsh Marigold + fresh glossy Watercress, Brooklime & lush Water Mint!
+    seasonPhase: 0.28,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1579,23 +1551,23 @@ export class WaterlineHerbsLab {
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.48;
-      this.orbitPitch = 0.44;
-      this.orbitDist = r * 2.38;
+      this.orbitPitch = 0.46;
+      this.orbitDist = r * 2.34;
     } else if (preset === 'macro') {
       this.orbitTarget = [...this.cloud.macroTarget];
       this.orbitYaw = 0.34;
-      this.orbitPitch = 0.42;
-      this.orbitDist = 0.64;
+      this.orbitPitch = 0.44;
+      this.orbitDist = 0.62;
     } else if (preset === 'water') {
       this.orbitTarget = [cx, cy * 0.72, cz];
       this.orbitYaw = 0.58;
       this.orbitPitch = 0.14;
-      this.orbitDist = r * 1.92;
+      this.orbitDist = r * 1.88;
     } else {
       this.orbitTarget = [cx, cy * 0.5, cz];
       this.orbitYaw = 0.28;
       this.orbitPitch = 1.36;
-      this.orbitDist = r * 2.28;
+      this.orbitDist = r * 2.24;
     }
     this.onUpdate?.(this.state);
   }
@@ -1790,7 +1762,7 @@ export class WaterlineHerbsLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. 100% Pure 3D ASCII Waterline Herbs + Wet Darkened Silt Rim & Submerged Pebbles
+    // 2. 100% Pure 3D ASCII Waterline Herbs + Compact Wet Silt & Cobble Rim
     gl.disable(gl.BLEND);
     gl.useProgram(this.herbProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.herbProg, 'uViewProj'), false, vp);
@@ -1810,7 +1782,7 @@ export class WaterlineHerbsLab {
     gl.bindVertexArray(this.herbVao);
     gl.drawArrays(gl.POINTS, 0, this.cloud.pointCount);
 
-    // 3. Translucent Rippling Shallow Stream Water Surface (y = 0.0)
+    // 3. Natural Flowing Translucent Rippling Shallow Creek Water (y = 0.0)
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);

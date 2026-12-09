@@ -195,7 +195,7 @@ export function generateFloatingSurfacePlants(seed: number, view: FloatingPlantV
     emitSubmergedPetiole(cx, cz, anchorX, anchorZ, rRange(0.28, 0.44), 0.0068,
       isYellowSpecies ? [0.22, 0.16, 0.08] : [0.16, 0.14, 0.09], pSeed);
 
-    const rings = Math.max(6, Math.round((rx > 0.16 ? 10 : 8) * sqrtDens));
+    const rings = Math.max(7, Math.round((rx > 0.16 ? 12 : 10) * sqrtDens));
     const burgundyRim = isYellowSpecies ? rRange(0.0, 0.18) : rRange(0.25, 0.72); // White Water Lily has iconic subtle purple-burgundy outer rim! (9585.jpg)
     const leafVar = isYellowSpecies ? (0.42 + goldenAge * 0.22) : 0.18;
 
@@ -661,9 +661,9 @@ export function generateFloatingSurfacePlants(seed: number, view: FloatingPlantV
     buildWhiteWaterLilyCluster(cx - 0.36, cz - 0.18, 0.62, 11, 3);
     buildYellowWaterLilyCluster(cx + 0.40, cz + 0.10, 0.64, 12, 4);
     // Sheltered quiet cove front-right: linked miniature Frogbit rosettes with delicate white 3-petal blooms
-    emitFrogbitColony(cx - 0.14, cz + 0.62, 0.46, 9);
+    emitFrogbitColony(cx - 0.14, cz + 0.62, 0.50, 13);
     // Still pool margins: vibrant lime-emerald Duckweed micro-film hugging the calm outer edge!
-    emitDuckweedCarpet(cx, cz, 1.32, 1.18, 3400, true);
+    emitDuckweedCarpet(cx, cz, 1.34, 1.20, 11500, true);
   };
 
   // ===========================================================================
@@ -677,26 +677,26 @@ export function generateFloatingSurfacePlants(seed: number, view: FloatingPlantV
     centerX = 0; centerY = 0.04; centerZ = 0.04; radius = 1.48;
     macroTarget = [-0.24, 0.04, -0.10];
   } else if (view === 'white_lily') {
-    buildWhiteWaterLilyCluster(0, 0, 0.88, 17, 5);
+    buildWhiteWaterLilyCluster(0, 0, 0.92, 20, 6);
     centerX = 0; centerY = 0.04; centerZ = 0; radius = 1.16;
     macroTarget = [0.06, 0.04, 0.08];
   } else if (view === 'yellow_lily') {
-    buildYellowWaterLilyCluster(0, 0, 0.90, 18, 6);
+    buildYellowWaterLilyCluster(0, 0, 0.94, 22, 7);
     centerX = 0; centerY = 0.06; centerZ = 0; radius = 1.18;
     macroTarget = [0.08, 0.08, 0.06];
   } else if (view === 'frogbit') {
-    emitFrogbitColony(0, 0, 0.72, 16);
+    emitFrogbitColony(0, 0, 0.82, 26);
     centerX = 0; centerY = 0.02; centerZ = 0; radius = 0.96;
     macroTarget = [0.06, 0.02, 0.08];
   } else if (view === 'duckweed') {
-    emitDuckweedCarpet(0, 0, 1.05, 0.94, 4600, false);
+    emitDuckweedCarpet(0, 0, 1.06, 0.96, 15500, false);
     centerX = 0; centerY = 0.01; centerZ = 0; radius = 1.18;
     macroTarget = [0.16, 0.01, 0.14];
   } else {
     buildWhiteWaterLilyCluster(-1.42,  1.22, 0.68, 12, 3);
     buildYellowWaterLilyCluster(1.42,  1.22, 0.70, 13, 4);
     emitFrogbitColony(         -1.42, -1.22, 0.60, 11);
-    emitDuckweedCarpet(         1.42, -1.22, 0.78, 0.70, 3200, false);
+    emitDuckweedCarpet(         1.42, -1.22, 0.80, 0.72, 10500, false);
     centerX = 0; centerY = 0.04; centerZ = 0; radius = 2.72;
     macroTarget = [-1.36, 0.04, 1.24];
   }

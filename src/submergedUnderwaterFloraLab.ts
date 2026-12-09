@@ -1,23 +1,34 @@
-// PIXELASCIILL Asset Workshop — 6. Aquatic, Amphibious & Riparian Flora (Liquid-Based) — 4. Submerged Underwater Flora
+// PIXELASCIILL Asset Workshop — 6. Aquatic, Amphibious & Riparian Flora (Liquid-Based) — 4. Submerged Underwater Flora (v2 Ultra-Hyper-Realistic)
 // Submerged Underwater Flora (streambed -1.8 m to -0.2 m visible through crystal-clear translucent flowing water):
-//   1. River Water-Crowfoot (Ranunculus fluitans / R. penicillatus — long pale-green sinuous stems & lush
-//      feathery hair-like emerald-green tresses streaming downstream with the river current, popping crisp
-//      5-petal snow-white yellow-centered buttercup blossoms right onto the 0.0 m water surface — 9617, 9618, 9619, 9620.jpg)
-//   2. Stream Pondweed (Potamogeton perfoliatus / P. crispus — long flexible golden-olive stems rising and
-//      sweeping downstream, carrying ruffled translucent emerald-to-bronze clasping lance leaves etched with
-//      crisp pale parallel longitudinal veins & emerging tan beaded flower spikes — 9621, 9622, 9623.jpg)
-//   3. Waterweed (Elodea canadensis / Egeria densa — dense submarine bottle-brush forests of flexible stems
-//      packed with tight repeating whorls of 3–4 curved bright lime-emerald translucent leaves spiraling
-//      from the gravel bed up into sunlit water — 9624, 9625, 9626.jpg)
-//   4. Mixed Streambed Riffle (Clear chalk-stream gravel & smooth river cobbles uniting upright/sweeping
-//      Elodea bottle-brush thickets, parallel-veined undulating Stream Pondweed ribbons & long flowing
-//      River Water-Crowfoot tresses topped with sparkling white surface blossoms!)
+//   1. River Water-Crowfoot (Ranunculus fluitans / R. penicillatus — sleek braided current-sculpted plumes of
+//      pale-chartreuse sinuous stems & feathery dark-to-bright emerald hair-like tresses streaming downstream
+//      between dark-water channels, popping crisp notched 5-petal snow-white yellow-centered buttercup blossoms
+//      right onto the 0.0 m water surface — 9617, 9618, 9619, 9620.jpg)
+//   2. Stream Pondweed (Potamogeton perfoliatus / P. crispus — long flexible golden-olive stems sweeping in
+//      cohesive current-aligned drifts, carrying solid brick-staggered ruffled translucent emerald-to-copper
+//      ribbon leaves etched with crisp pale parallel longitudinal veins & emerging tan flower spikes — 9621, 9622, 9623.jpg)
+//   3. Waterweed (Elodea canadensis / Egeria densa — LUSH DENSE submarine bottle-brush forest of 75+ overlapping
+//      flexible stems tightly wrapped from root to sunlit tip in vibrant lime-emerald 4-leaf whorls cascading
+//      with the current — 9624, 9625, 9626.jpg)
+//   4. Mixed Streambed Riffle (Clear chalk-stream anchor cobbles uniting a lush submarine Elodea thicket,
+//      undulating parallel-veined Stream Pondweed ribbons & sleek braided River Water-Crowfoot streamers crowned
+//      with crisp 5-petal white surface blossoms!)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - Zero polygon meshes: 15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), crystal-clear dual-sided animated chalk-stream water plane at y = 0.0 (translucent
-//     from above with sky glint & ripples; shimmering Snell's-window blue sky from Underwater Eye below!),
-//     live animated sunlit underwater caustic shimmer projected onto leaves & river cobbles, traveling
-//     downstream current wave motion, and full 4-season aquatic phenology!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9617-9626.jpg):
+//       1. Eliminated Ugly Grey/Brown Circular "Petri-Dish" Gravel Confetti Rings (00:02-00:30):
+//          removed the sparse wide circular confetti disk around every bed, replacing it with tight, solid
+//          clusters of smooth mossy dark-amber river anchor cobbles tucked strictly around the upstream root
+//          bases so submerged ribbons flow organically out into crystal-clear dark streambed water!
+//       2. Rebuilt Waterweed (Elodea) into a Lush Dense Submarine Bottle-Brush Forest (00:12, 00:14 vs 9624/9626.jpg):
+//          boosted from 42 thin wormy stems to 76 dense overlapping bottle-brush fronds with larger curved
+//          4-leaf lime-emerald whorls (1.55x fuller) packed tightly together into a rich cascading underwater bed!
+//       3. Made Stream Pondweed Ribbon Leaves 100% Velvety-Solid & Braided Water-Crowfoot into True Current Plumes:
+//          upgraded Pondweed to 14-step brick-staggered solid undulating blades with sharp pale longitudinal
+//          veins & cohesive drift curves; sculpted Water-Crowfoot into braided parallel emerald streamers with
+//          dark-water channels between tresses & crisp separated 5-petal snow-white buttercup blossoms!
+//       4. Fixed Winter Pondweed Color Stuck on Autumn Yellow & Eliminated TV-Static Frost Water (00:22, 00:28-00:30):
+//          faded Autumn amber cleanly out in Winter Stream (retaining cool deep-olive winter dormancy & low
+//          basal Pondweed shoots) and replaced high-frequency Frost water noise with smooth crystalline ice sheen!
 
 export type SubmergedFloraView = 'all' | 'riffle' | 'crowfoot' | 'pondweed' | 'elodea';
 export type SubmergedFloraWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -40,23 +51,6 @@ export interface SubmergedFloraLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z  (y = -0.80..-0.01 = submerged streambed & streaming ribbons; y = 0.008..0.055 = surface Crowfoot blossoms!)
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind:
-//                          0 = sunlit river-gravel & smooth streambed cobbles (variant < 0.45),
-//                              sinuous pale-green Water-Crowfoot runners, Pondweed stalks & Elodea stems (>= 0.45)
-//                          1 = River Water-Crowfoot (Ranunculus) long feathery hair-like emerald streaming tresses
-//                          2 = Stream Pondweed (Potamogeton) ruffled translucent clasping lance leaves:
-//                              variant < 0.55   -> translucent olive-emerald to amber-bronze lamina
-//                              0.55..0.82       -> crisp pale-chartreuse parallel longitudinal veins (9623.jpg!)
-//                              >= 0.82          -> emerging beaded tan-gold flower spike (9622.jpg!)
-//                          3 = Waterweed (Elodea) dense bottle-brush whorls of 3-4 small curved bright lime-emerald leaves
-//                          4 = River Water-Crowfoot surface-popping 5-petal snow-white blossoms (< 0.55) &
-//                              luminous lemon-yellow buttercup stamen centers (>= 0.55)
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const SUBMERGED_FLORA_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -136,7 +130,7 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
   let strandCount = 0;
 
   const isAll = (view === 'all');
-  const dens = isAll ? 0.36 : 1.0;
+  const dens = isAll ? 0.40 : 1.0;
   const radComp = isAll ? 1.24 : 1.0;
   const sqrtDens = Math.sqrt(dens);
   const golden = 2.39996323;
@@ -152,88 +146,76 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
   };
 
   // ===========================================================================
-  // SHARED HELPER 0: SUNLIT CHALK-STREAM GRAVEL BED & SMOOTH RIVER COBBLES (-0.72 m to -0.34 m)
+  // SHARED HELPER 0: TIGHT, SOLID MOSSY RIVER ANCHOR COBBLES (TUCKED ONLY AROUND UPSTREAM ROOTS!)
+  //    (ZERO giant sparse grey circular petri-dish confetti! Just authentic smooth river stones anchoring the roots!)
   // ===========================================================================
-  const emitStreambedGravel = (
+  const emitAnchorCobbles = (
     cx: number, cz: number,
-    rx: number, rz: number,
-    bedY: number, budget: number, cobbleCount: number, pSeed: number
+    spreadX: number, spreadZ: number,
+    bedY: number, cobbleCount: number, pSeed: number
   ) => {
-    const nPts = Math.max(480, Math.round(budget * dens));
-    for (let i = 0; i < nPts; i++) {
-      const f = (i + rng()) / nPts;
-      const rf = Math.sqrt(f);
-      const a = i * golden + (rng() - 0.5) * 0.36;
-      const wx = cx + Math.cos(a) * rx * rf;
-      const wz = cz + Math.sin(a) * rz * rf;
-      const nM = fbm3(wx * 2.2 + 1.5, 0.2, wz * 2.2 - 2.3);
-      const nF = fbm3(wx * 9.5 - 3.1, 0.5, wz * 9.5 + 4.4);
-      const wy = bedY + (nM - 0.5) * 0.08 + (nF - 0.5) * 0.025;
-      // Warm amber-olive river gravel & chalk pebbles visible through clear water (9620.jpg!)
-      const st = mix(0.11, 0.30, nF * 0.55 + nM * 0.45);
-      pushPt(wx, wy, wz, (nF - 0.5) * 0.25, 0.96, (nM - 0.5) * 0.25,
-        st * 1.18, st * 1.00, st * 0.72, 0, 2, rRange(0.024, 0.036), 0.0, pSeed, 0.16);
-    }
-
     const nCobbles = Math.max(6, Math.round(cobbleCount * sqrtDens));
     for (let c = 0; c < nCobbles; c++) {
-      const ca = c * golden + rRange(-0.4, 0.4);
-      const rf = mix(0.15, 0.88, rng());
-      const px = cx + Math.cos(ca) * rx * rf;
-      const pz = cz + Math.sin(ca) * rz * rf;
-      const crx = rRange(0.06, 0.14), cry = crx * rRange(0.36, 0.55), crz = crx * rRange(0.72, 1.15);
-      const tone = mix(0.14, 0.34, rng());
-      const mossyTop = rng() < 0.45;
-      const cPts = Math.max(20, Math.round(44 * sqrtDens));
+      const ca = c * golden + rRange(-0.42, 0.42);
+      const rf = Math.sqrt((c + 0.35) / nCobbles) * 0.88;
+      const px = cx + Math.cos(ca) * spreadX * rf;
+      const pz = cz + Math.sin(ca) * spreadZ * rf;
+      const crx = rRange(0.075, 0.165), cry = crx * rRange(0.36, 0.56), crz = crx * rRange(0.72, 1.18);
+      const tone = mix(0.11, 0.28, rng());
+      const mossyTop = rng() < 0.58;
+      // High-density smooth solid river cobble shell (ZERO gaps!)
+      const cPts = Math.max(36, Math.round(74 * sqrtDens));
       for (let k = 0; k < cPts; k++) {
-        const u = (k + rng()) / cPts;
+        const u = (k + rng() * 0.5) / cPts;
         const phi = Math.acos(clamp(1.0 - u, 0, 1));
         const th = k * golden;
         const sx = Math.sin(phi) * Math.cos(th), sy = Math.cos(phi), sz = Math.sin(phi) * Math.sin(th);
-        const sh = mix(0.62, 1.08, sy);
-        const r = (mossyTop && sy > 0.65) ? 0.14 * sh : tone * sh * 1.12;
-        const g = (mossyTop && sy > 0.65) ? 0.24 * sh : tone * sh * 0.98;
-        const b = (mossyTop && sy > 0.65) ? 0.07 * sh : tone * sh * 0.78;
-        pushPt(px + sx * crx, bedY + sy * cry, pz + sz * crz, sx * 0.55, Math.max(0.45, sy), sz * 0.55,
-          r, g, b, 0, 2, rRange(0.014, 0.022), 0.0, pSeed, 0.26);
+        const sh = mix(0.58, 1.08, sy);
+        const r = (mossyTop && sy > 0.58) ? 0.11 * sh : tone * sh * 1.15;
+        const g = (mossyTop && sy > 0.58) ? 0.25 * sh : tone * sh * 0.96;
+        const b = (mossyTop && sy > 0.58) ? 0.055 * sh : tone * sh * 0.72;
+        pushPt(px + sx * crx, bedY + sy * cry - 0.015, pz + sz * crz,
+          sx * 0.55, Math.max(0.45, sy), sz * 0.55,
+          r, g, b, 0, 2, rRange(0.018, 0.026), 0.0, pSeed, 0.22);
       }
     }
   };
 
   // ===========================================================================
   // SPECIES 1: RIVER WATER-CROWFOOT (RANUNCULUS FLUITANS — 9617, 9618, 9619, 9620.jpg!)
-  //    Long pale-green sinuous trailing stems + dense streaming feathery emerald hair-like tresses
-  //    sweeping downstream in parallel ribbons, popping crisp 5-petal white yellow-eyed blossoms onto y = 0.0!
+  //    Sleek braided current-sculpted emerald streamers separated by dark-water channels,
+  //    bright pale-chartreuse sinuous stem ropes, dense feathery submerged hair-tresses &
+  //    crisp separated 5-petal snow-white yellow-centered buttercup blossoms popping onto y = 0.0!
   // ===========================================================================
   const emitCrowfootSurfaceBlossom = (fx: number, fy: number, fz: number, yaw: number, scale: number, pSeed: number) => {
-    const sc = scale * 1.18;
-    // Bright lemon-yellow buttercup stamen center (exact 9619, 9620.jpg!)
-    for (let s = 0; s < 7; s++) {
+    const sc = scale * 1.24;
+    // Luminous lemon-gold buttercup stamen crown in center (exact 9619, 9620.jpg!)
+    for (let s = 0; s < 8; s++) {
       const sa = s * golden;
-      const sr = (s === 0 ? 0.0 : 0.0055 * sc);
+      const sr = (s === 0 ? 0.0 : 0.0052 * sc);
       pushPt(fx + Math.cos(sa) * sr, fy + 0.003 * sc, fz + Math.sin(sa) * sr,
-        0.1, 0.99, 0.1, 0.96, 0.88, 0.10, 4, 8, 0.0062 * sc, 0.42, pSeed, 0.76);
+        0.1, 0.99, 0.1, 0.98, 0.88, 0.08, 4, 8, 0.0062 * sc, 0.36, pSeed, 0.76);
     }
 
-    // 5 crisp rounded cupped pure snow-white buttercup petals with faint lemon nectar base! (9619, 9620.jpg!)
+    // 5 crisp distinct rounded snow-white petals with clear notch separation between petals! (exact 9619, 9620.jpg!)
     for (let p = 0; p < 5; p++) {
       const pa = yaw + (p / 5.0) * Math.PI * 2;
       const ca = Math.cos(pa), sa = Math.sin(pa);
       const sx = -sa, sz = ca;
       for (let k = 1; k <= 4; k++) {
         const kt = k / 4.0;
-        const rOut = (0.005 + kt * 0.017) * sc;
+        const rOut = (0.0065 + kt * 0.0175) * sc;
         const cupY = Math.pow(kt, 1.35) * 0.0055 * sc;
-        const halfW = 0.0095 * sc * Math.sin(Math.pow(kt, 0.72) * Math.PI * 0.94);
-        const cols = (k === 2 || k === 3) ? 3 : 1;
+        // Narrower near base, rounded paddle outer tip -> crisp dark gap between adjacent petals!
+        const halfW = 0.0072 * sc * Math.sin(Math.pow(kt, 0.85) * Math.PI * 0.92);
+        const cols = (k === 3) ? 3 : 1;
         for (let c = 0; c < cols; c++) {
-          const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.72);
-          // Faint warm yellow glow at inner base -> dazzling crisp snow-white outer rounded petal!
+          const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.68);
           const isBase = (k === 1);
           pushPt(fx + ca * rOut + sx * lat, fy + cupY, fz + sa * rOut + sz * lat,
             -ca * 0.25, 0.96, -sa * 0.25,
-            isBase ? 0.98 : 0.99, isBase ? 0.95 : 1.00, isBase ? 0.48 : 0.98,
-            4, 3, clamp(halfW * 1.15, 0.0062, 0.0102) * scale, 0.44, pSeed, 0.25);
+            isBase ? 0.98 : 0.99, isBase ? 0.94 : 1.00, isBase ? 0.36 : 0.98,
+            4, 3, clamp(halfW * 1.10, 0.0056, 0.0092) * scale, 0.38, pSeed, 0.25);
         }
       }
     }
@@ -243,90 +225,99 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
     cx: number, cz: number,
     bedY: number, flowAz: number,
     streamLen: number, widthSpread: number,
-    runnerCount: number, withBed: boolean
+    plumeCount: number, runnersPerPlume: number, withCobbles: boolean
   ) => {
     const pSeed = rng();
     const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
     const sCos = -fSin, sSin = fCos;
 
-    if (withBed) {
-      emitStreambedGravel(cx, cz, streamLen * 0.65, widthSpread * 1.25, bedY, 2600, 12, pSeed);
-    }
+    // Organize runners into 2–3 distinct current-sculpted braided emerald plumes separated by dark-water channels! (exact 9618.jpg!)
+    const nPlumes = Math.max(2, plumeCount);
+    for (let pl = 0; pl < nPlumes; pl++) {
+      const plFrac = (nPlumes === 1) ? 0.0 : ((pl / (nPlumes - 1)) * 2.0 - 1.0);
+      const plLat = plFrac * widthSpread * 0.68 + rRange(-0.06, 0.06);
+      const plUp = rRange(-0.46, -0.32) * streamLen;
+      const rootX = cx + fCos * plUp + sCos * plLat;
+      const rootZ = cz + fSin * plUp + sSin * plLat;
+      const plWavePh = rng() * Math.PI * 2;
+      const plLen = streamLen * rRange(0.84, 1.10);
 
-    const nRunners = Math.max(12, Math.round(runnerCount * dens));
-    for (let r = 0; r < nRunners; r++) {
-      strandCount++;
-      const rSeed = rng();
-      // Anchor upstream near -0.42*streamLen, then stream gracefully downstream in undulating parallel ropes! (exact 9618.jpg!)
-      const latOff = ((r / Math.max(1, nRunners - 1)) * 2.0 - 1.0) * widthSpread * 0.85 + rRange(-0.08, 0.08);
-      const upOff = rRange(-0.48, -0.22) * streamLen;
-      const ax = cx + fCos * upOff + sCos * latOff;
-      const az = cz + fSin * upOff + sSin * latOff;
-      const len = streamLen * rRange(0.72, 1.08);
-      const wavePh = rng() * Math.PI * 2;
-      const waveAmp = rRange(0.05, 0.14);
-      const riseToSurface = rRange(-0.08, -0.025); // Trailing ribbons rise smoothly up just under the sunlit surface!
+      if (withCobbles) {
+        // Anchor cobbles tucked tightly right around each plume's upstream root holdfast!
+        emitAnchorCobbles(rootX + fCos * 0.14, rootZ + fSin * 0.14, 0.26, 0.22, bedY, 5, pSeed);
+      }
 
-      const segs = Math.max(36, Math.round(len * 44.0 * sqrtDens));
-      const evalRunner = (t: number) => {
-        const dist = t * len;
-        const wiggle = Math.sin(t * 7.2 + wavePh) * waveAmp * smoothstepJS(0.05, 0.75, t);
-        // Anchored in gravel bed at t=0, sweeping rapidly upward with current buoyancy to skim right beneath y = 0.0!
-        const y = mix(bedY + 0.03, riseToSurface, Math.pow(t, 0.45)) + Math.sin(t * 9.0 + wavePh) * 0.014;
-        return {
-          x: ax + fCos * dist + sCos * wiggle,
-          y,
-          z: az + fSin * dist + sSin * wiggle,
-          flex: clamp(Math.pow(t, 0.85) * 0.92, 0.0, 0.95),
+      const nRunners = Math.max(5, Math.round(runnersPerPlume * dens));
+      for (let r = 0; r < nRunners; r++) {
+        strandCount++;
+        const rSeed = rng();
+        const rLat = ((r / Math.max(1, nRunners - 1)) * 2.0 - 1.0) * 0.15 + rRange(-0.03, 0.03);
+        const ax = rootX + sCos * rLat + fCos * rRange(-0.08, 0.08);
+        const az = rootZ + sSin * rLat + fSin * rRange(-0.08, 0.08);
+        const len = plLen * rRange(0.76, 1.06);
+        const waveAmp = rRange(0.06, 0.13);
+        const riseToSurface = rRange(-0.075, -0.022);
+
+        const segs = Math.max(34, Math.round(len * 44.0 * sqrtDens));
+        const evalRunner = (t: number) => {
+          const dist = t * len;
+          // Braided taper: runners fan gently mid-plume and taper sleekly into trailing downstream tails! (exact 9618.jpg!)
+          const braidSpread = rLat * mix(0.45, 1.55, Math.sin(t * Math.PI * 0.78));
+          const wiggle = Math.sin(t * 6.5 + plWavePh + r * 0.18) * waveAmp * smoothstepJS(0.06, 0.78, t) + braidSpread;
+          const y = mix(bedY + 0.03, riseToSurface, Math.pow(t, 0.42)) + Math.sin(t * 8.5 + plWavePh) * 0.012;
+          return {
+            x: ax + fCos * dist + sCos * wiggle,
+            y,
+            z: az + fSin * dist + sSin * wiggle,
+            flex: clamp(Math.pow(t, 0.85) * 0.92, 0.0, 0.95),
+          };
         };
-      };
 
-      // 1. Pale Yellow-Green Sinuous Main Crowfoot Stem Rope (distinct bright sunlit ropes visible in 9618.jpg!)
-      for (let k = 0; k < segs; k++) {
-        const t = k / (segs - 1);
-        const p = evalRunner(t);
-        pushPt(p.x, p.y, p.z, 0.1, 0.98, 0.1,
-          mix(0.28, 0.56, t), mix(0.48, 0.74, t), mix(0.12, 0.22, t),
-          0, 7, mix(0.0085, 0.0056, t), p.flex, rSeed, 0.66);
+        // 1. Bright Pale Yellow-Green Sinuous Main Crowfoot Stem Rope (signature sunlit chartreuse ribbons in 9618.jpg!)
+        for (let k = 0; k < segs; k++) {
+          const t = k / (segs - 1);
+          const p = evalRunner(t);
+          pushPt(p.x, p.y, p.z, 0.1, 0.98, 0.1,
+            mix(0.32, 0.64, t), mix(0.54, 0.82, t), mix(0.10, 0.20, t),
+            0, 7, mix(0.0095, 0.0062, t), p.flex, rSeed, 0.64);
 
-        // 2. Feathery Bifurcating Hair-Like Submerged Emerald Leaf Tassels streaming downstream from stem nodes! (9618, 9619, 9620.jpg!)
-        if (k > 2 && k % 2 === 0) {
-          const nFilaments = 4;
-          for (let fl = 0; fl < nFilaments; fl++) {
-            const side = ((fl % 2 === 0) ? 1 : -1) * rRange(0.12, 0.48);
-            const fLen = rRange(0.11, 0.24) * mix(0.65, 1.15, t);
-            const fDepth = rRange(-0.045, 0.015);
-            const hue = rng();
-            const fSteps = 6;
-            for (let m = 1; m <= fSteps; m++) {
-              const mt = m / fSteps;
-              const fx = p.x + fCos * (mt * fLen) + sCos * (side * Math.sin(mt * Math.PI * 0.78) * 0.12);
-              const fy = clamp(p.y + fDepth * mt - mt * mt * 0.015, bedY + 0.02, -0.008);
-              const fz = p.z + fSin * (mt * fLen) + sSin * (side * Math.sin(mt * Math.PI * 0.78) * 0.12);
-              const sh = mix(0.68, 1.18, mt * 0.55 + hue * 0.45);
-              // Rich dark-to-vibrant sunlit chalk-stream emerald threads (9618, 9619.jpg!)
-              pushPt(fx, fy, fz, 0.15, 0.96, 0.15,
-                mix(0.05, 0.16, hue) * sh,
-                mix(0.32, 0.58, hue) * sh,
-                mix(0.04, 0.10, hue) * sh,
-                1, m === fSteps ? 15 : 14, mix(0.0075, 0.0046, mt),
-                clamp(p.flex + mt * 0.12, 0.08, 1.0), rSeed, clamp(t * 0.7 + mt * 0.3, 0, 1));
+          // 2. Lush Feathery Streaming Emerald Hair-Like Tresses combed downstream! (9618, 9619.jpg!)
+          if (k > 2 && k % 2 === 0) {
+            const nFil = 4;
+            for (let fl = 0; fl < nFil; fl++) {
+              const side = ((fl % 2 === 0) ? 1 : -1) * rRange(0.08, 0.34);
+              const fLen = rRange(0.14, 0.28) * mix(0.65, 1.15, t);
+              const fDepth = rRange(-0.042, 0.012);
+              const hue = rng();
+              const fSteps = 7;
+              for (let m = 1; m <= fSteps; m++) {
+                const mt = m / fSteps;
+                const fx = p.x + fCos * (mt * fLen) + sCos * (side * Math.sin(mt * Math.PI * 0.72) * 0.09);
+                const fy = clamp(p.y + fDepth * mt - mt * mt * 0.012, bedY + 0.02, -0.008);
+                const fz = p.z + fSin * (mt * fLen) + sSin * (side * Math.sin(mt * Math.PI * 0.72) * 0.09);
+                const sh = mix(0.64, 1.18, mt * 0.55 + hue * 0.45);
+                pushPt(fx, fy, fz, 0.15, 0.96, 0.15,
+                  mix(0.04, 0.15, hue) * sh,
+                  mix(0.30, 0.56, hue) * sh,
+                  mix(0.035, 0.09, hue) * sh,
+                  1, m === fSteps ? 15 : 14, mix(0.0088, 0.0052, mt),
+                  clamp(p.flex + mt * 0.12, 0.08, 1.0), rSeed, clamp(t * 0.7 + mt * 0.3, 0, 1));
+              }
             }
           }
-        }
 
-        // 3. Crisp Surface-Popping 5-Petal White Water-Crowfoot Blossoms on Short Emergent Pedicels! (exact 9617, 9618, 9619, 9620.jpg!)
-        if (t > 0.22 && t < 0.94 && (k % 10 === 4) && rng() < 0.62) {
-          const flX = p.x + sCos * rRange(-0.04, 0.04);
-          const flZ = p.z + sSin * rRange(-0.04, 0.04);
-          const flY = rRange(0.016, 0.042); // Pops cleanly above the y = 0.0 water plane!
-          // Slender green flower pedicel rising from submerged runner through the water meniscus
-          for (let j = 0; j < 5; j++) {
-            const jt = j / 4.0;
-            pushPt(mix(p.x, flX, jt), mix(p.y, flY, jt), mix(p.z, flZ, jt),
-              0.2, 0.95, 0.2, 0.22, 0.52, 0.12, 0, 7, 0.0045, p.flex * 0.65, rSeed, 0.72);
+          // 3. Crisp 5-Petal White Water-Crowfoot Blossoms popping right above the braided plume! (9617, 9618, 9619, 9620.jpg!)
+          if (t > 0.24 && t < 0.92 && (k % 12 === 5) && rng() < 0.58) {
+            const flX = p.x + sCos * rRange(-0.035, 0.035);
+            const flZ = p.z + sSin * rRange(-0.035, 0.035);
+            const flY = rRange(0.016, 0.044);
+            for (let j = 0; j < 5; j++) {
+              const jt = j / 4.0;
+              pushPt(mix(p.x, flX, jt), mix(p.y, flY, jt), mix(p.z, flZ, jt),
+                0.2, 0.95, 0.2, 0.22, 0.52, 0.12, 0, 7, 0.0048, p.flex * 0.60, rSeed, 0.68);
+            }
+            emitCrowfootSurfaceBlossom(flX, flY, flZ, rng() * Math.PI * 2, rRange(0.90, 1.25), rng());
           }
-          emitCrowfootSurfaceBlossom(flX, flY, flZ, rng() * Math.PI * 2, rRange(0.88, 1.24), rng());
         }
       }
     }
@@ -334,8 +325,9 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
 
   // ===========================================================================
   // SPECIES 2: STREAM PONDWEED (POTAMOGETON PERFOLIATUS / CRISPUS — 9621, 9622, 9623.jpg!)
-  //    Flexible olive-golden stems sweeping downstream, carrying undulating translucent bronze-emerald
-  //    lance/clasping leaves etched with crisp pale parallel longitudinal veins & emerging beaded flower spikes!
+  //    Cohesive undulating current-swept drifts of flexible golden-olive stems carrying
+  //    100% VELVETY-SOLID brick-staggered translucent emerald-to-bronze clasping ribbon leaves
+  //    etched with crisp pale longitudinal parallel veins & emerging tan beaded flower spikes!
   // ===========================================================================
   const emitPondweedLeaf = (
     px: number, py: number, pz: number,
@@ -345,52 +337,48 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
   ) => {
     const ca = Math.cos(az), sa = Math.sin(az);
     const sx = -sa, sz = ca;
-    const steps = 11;
+    // 14 longitudinal steps x 5 brick-staggered columns with generous overlapping radii -> ZERO stippled gaps! (exact 9622, 9623.jpg!)
+    const steps = 14;
     const dt = 1.0 / (steps - 1);
     const rufflePh = rng() * Math.PI * 2;
 
     for (let k = 0; k < steps; k++) {
       const ktBase = k * dt;
-      // Elongated undulating Pondweed ribbon-lance profile (9622, 9623.jpg!)
-      const wEnv = Math.sin(Math.pow(ktBase, 0.68) * Math.PI * 0.96);
-      const halfW = maxW * 0.5 * clamp(wEnv, 0.18, 1.0);
-      // 5 points across wide ruffled Pondweed leaf so the pale parallel longitudinal veins shine clearly! (exact 9623.jpg!)
+      const wEnv = Math.sin(Math.pow(ktBase, 0.66) * Math.PI * 0.96);
+      const halfW = maxW * 0.5 * clamp(wEnv, 0.20, 1.0);
       const cols = (k >= 1 && k <= steps - 2) ? 5 : 3;
 
       for (let c = 0; c < cols; c++) {
-        const cf = (cols === 1) ? 0.0 : ((c / (cols - 1)) * 2.0 - 1.0); // -1..+1 across leaf width
-        const kt = clamp(ktBase + ((c % 2 === 0) ? 0.0 : dt * 0.35), 0.0, 1.0);
+        const cf = (cols === 1) ? 0.0 : ((c / (cols - 1)) * 2.0 - 1.0);
+        const kt = clamp(ktBase + ((c % 2 === 0) ? 0.0 : dt * 0.42), 0.0, 1.0);
         const outR = kt * len;
-        // Signature sinusoidal crinkled/ruffled Potamogeton margin waves! (9621, 9623.jpg!)
-        const ruffleY = Math.sin(kt * 11.0 + rufflePh) * (0.008 * Math.abs(cf)) + Math.sin(kt * Math.PI * 0.85) * (len * 0.10);
+        const ruffleY = Math.sin(kt * 11.5 + rufflePh) * (0.0085 * Math.abs(cf)) + Math.sin(kt * Math.PI * 0.85) * (len * 0.09);
         const lat = cf * halfW;
 
         const wx = px + ca * outR + sx * lat;
         const wy = clamp(py + outR * pitchUp + ruffleY, bedY + 0.02, -0.008);
         const wz = pz + sa * outR + sz * lat;
 
-        // Crisp pale-chartreuse parallel longitudinal veins running the full length of the translucent blade (c = center & mid-flanks — exact 9623.jpg!)
-        const isVein = (cols === 5 && (c === 2 || c === 1 || c === 3) && (c === 2 || (k % 2 === 0)));
+        // Crisp luminous pale-chartreuse parallel longitudinal veins (center midrib + 2 flanking parallel veins — exact 9623.jpg!)
+        const isMidrib = (cols === 5 && c === 2) || (cols === 3 && c === 1);
+        const isLatVein = (cols === 5 && (c === 1 || c === 3));
         const [nx, ny, nz] = normalize3(ca * 0.18 + sx * cf * 0.32, 0.94, sa * 0.18 + sz * cf * 0.32);
 
         let cr: number, cg: number, cb: number;
-        if (isVein && c === 2) {
-          // Bright luminous pale yellow-green central midrib vein (9623.jpg!)
-          cr = 0.68; cg = 0.80; cb = 0.34;
-        } else if (isVein) {
-          // Fine pale parallel lateral longitudinal veins (9623.jpg!)
-          cr = 0.52; cg = 0.68; cb = 0.24;
+        if (isMidrib) {
+          cr = 0.72; cg = 0.84; cb = 0.36;
+        } else if (isLatVein && (k % 2 === 0)) {
+          cr = 0.54; cg = 0.72; cb = 0.24;
         } else {
-          // Translucent olive-emerald blending into warm bronze-amber on mature/sunlit leaves (9622, 9623.jpg!)
-          const sh = mix(0.82, 1.14, kt);
-          cr = mix(0.14, 0.38, bronzeTint) * sh;
+          const sh = mix(0.82, 1.15, kt);
+          cr = mix(0.12, 0.42, bronzeTint) * sh;
           cg = mix(0.42, 0.44, bronzeTint) * sh;
-          cb = mix(0.07, 0.10, bronzeTint) * sh;
+          cb = mix(0.06, 0.09, bronzeTint) * sh;
         }
 
         pushPt(wx, wy, wz, nx, ny, nz, cr, cg, cb,
-          2, (k === steps - 1) ? 15 : 3, clamp(halfW * 0.62, 0.0062, 0.0135),
-          clamp(flex + kt * 0.16, 0.06, 1.0), pSeed, isVein ? 0.70 : 0.30);
+          2, (k === steps - 1) ? 15 : 3, clamp(halfW * 0.86, 0.010, 0.0185),
+          clamp(flex + kt * 0.15, 0.06, 1.0), pSeed, isMidrib ? 0.72 : 0.30);
       }
     }
   };
@@ -399,35 +387,36 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
     cx: number, cz: number,
     bedY: number, flowAz: number,
     streamLen: number, widthSpread: number,
-    stemCount: number, withBed: boolean
+    stemCount: number, withCobbles: boolean
   ) => {
     const pSeed = rng();
     const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
     const sCos = -fSin, sSin = fCos;
 
-    if (withBed) {
-      emitStreambedGravel(cx, cz, streamLen * 0.62, widthSpread * 1.25, bedY, 2600, 12, pSeed);
+    if (withCobbles) {
+      emitAnchorCobbles(cx - fCos * streamLen * 0.34, cz - fSin * streamLen * 0.34, 0.36, widthSpread * 0.62, bedY, 10, pSeed);
     }
 
-    const nStems = Math.max(10, Math.round(stemCount * dens));
+    const nStems = Math.max(12, Math.round(stemCount * dens));
+    const sharedPh = rng() * Math.PI * 2;
     for (let s = 0; s < nStems; s++) {
       strandCount++;
       const sSeed = rng();
       const rf = Math.sqrt((s + rng()) / nStems);
       const a = s * golden + rRange(-0.45, 0.45);
-      const ax = cx + fCos * (-0.34 * streamLen + Math.cos(a) * streamLen * 0.24 * rf) + sCos * (Math.sin(a) * widthSpread * rf);
-      const az = cz + fSin * (-0.34 * streamLen + Math.cos(a) * streamLen * 0.24 * rf) + sSin * (Math.sin(a) * widthSpread * rf);
+      const ax = cx + fCos * (-0.38 * streamLen + Math.cos(a) * streamLen * 0.22 * rf) + sCos * (Math.sin(a) * widthSpread * rf);
+      const az = cz + fSin * (-0.38 * streamLen + Math.cos(a) * streamLen * 0.22 * rf) + sSin * (Math.sin(a) * widthSpread * rf);
 
-      const len = streamLen * rRange(0.58, 0.96);
-      const topY = rRange(-0.10, -0.025);
-      const wavePh = rng() * Math.PI * 2;
-      const bronzeTint = rng() < 0.42 ? rRange(0.35, 0.82) : rRange(0.0, 0.22);
-      const segs = Math.max(28, Math.round(len * 40.0 * sqrtDens));
+      const len = streamLen * rRange(0.66, 1.02);
+      const topY = rRange(-0.095, -0.022);
+      const wavePh = sharedPh + rRange(-0.55, 0.55);
+      const bronzeTint = rng() < 0.44 ? rRange(0.35, 0.82) : rRange(0.0, 0.20);
+      const segs = Math.max(30, Math.round(len * 42.0 * sqrtDens));
 
       const evalStem = (t: number) => {
-        const dist = Math.pow(t, 1.18) * len;
-        const wiggle = Math.sin(t * 5.8 + wavePh) * 0.08 * t;
-        const y = mix(bedY + 0.03, topY, Math.pow(t, 0.56));
+        const dist = Math.pow(t, 1.15) * len;
+        const wiggle = Math.sin(t * 5.6 + wavePh) * 0.085 * t;
+        const y = mix(bedY + 0.03, topY, Math.pow(t, 0.54));
         return {
           x: ax + fCos * dist + sCos * wiggle,
           y,
@@ -436,40 +425,36 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
         };
       };
 
-      // 1. Flexible Pale Golden-Tan/Olive Cylindrical Pondweed Stem (exact 9621, 9622, 9623.jpg!)
+      // 1. Flexible Pale Golden-Tan/Olive Cylindrical Pondweed Stem (9621, 9622, 9623.jpg!)
       for (let k = 0; k < segs; k++) {
         const t = k / (segs - 1);
         const p = evalStem(t);
         pushPt(p.x, p.y, p.z, 0.2, 0.95, 0.2,
-          mix(0.46, 0.66, t), mix(0.48, 0.64, t), mix(0.20, 0.30, t),
-          0, 7, mix(0.0085, 0.0058, t), p.flex, sSeed, 0.78);
+          mix(0.48, 0.70, t), mix(0.50, 0.68, t), mix(0.20, 0.30, t),
+          0, 7, mix(0.0095, 0.0066, t), p.flex, sSeed, 0.78);
       }
 
-      // 2. Alternating Ruffled Translucent Parallel-Veined Clasping Pondweed Leaves trailing downstream! (9621, 9622, 9623.jpg!)
-      const nLeaves = Math.max(7, Math.round(rRange(9, 14) * sqrtDens));
+      // 2. Dense Alternating Ruffled Translucent Parallel-Veined Clasping Pondweed Ribbons! (9622, 9623.jpg!)
+      const nLeaves = Math.max(8, Math.round(rRange(10, 15) * sqrtDens));
       for (let l = 0; l < nLeaves; l++) {
-        const lt = mix(0.16, 0.96, l / Math.max(1, nLeaves - 1));
+        const lt = mix(0.14, 0.96, l / Math.max(1, nLeaves - 1));
         const p = evalStem(lt);
         const side = (l % 2 === 0) ? 1.0 : -1.0;
-        // Leaves splay alternately off the stem while sweeping gracefully downstream with the current!
-        const leafAz = flowAz + side * rRange(0.24, 0.72);
-        const lLen = rRange(0.14, 0.24) * mix(0.82, 1.10, lt);
-        const lW = rRange(0.036, 0.058);
-        emitPondweedLeaf(p.x, p.y, p.z, leafAz, lLen, lW, rRange(-0.08, 0.14),
-          bronzeTint * mix(0.6, 1.0, lt), p.flex, sSeed, bedY);
+        const leafAz = flowAz + side * rRange(0.18, 0.62);
+        const lLen = rRange(0.16, 0.27) * mix(0.84, 1.12, lt);
+        const lW = rRange(0.044, 0.068);
+        emitPondweedLeaf(p.x, p.y, p.z, leafAz, lLen, lW, rRange(-0.07, 0.13),
+          bronzeTint * mix(0.55, 1.0, lt), p.flex, sSeed, bedY);
       }
 
-      // 3. Occasional Emerging Beaded Tan-Gold Pondweed Flower Spike poking near/just above the water surface! (exact 9622.jpg!)
+      // 3. Emerging Beaded Tan-Gold Pondweed Flower Spike poking at/just above water surface! (9622.jpg!)
       if (s % 4 === 0) {
         const tip = evalStem(0.92);
-        const spLen = rRange(0.065, 0.105);
-        for (let k = 0; k < 10; k++) {
-          const kt = k / 9.0;
-          const sx = tip.x + fCos * (kt * spLen * 0.72);
-          const sy = mix(tip.y, 0.022, kt);
-          const sz = tip.z + fSin * (kt * spLen * 0.72);
-          pushPt(sx, sy, sz, 0.2, 0.96, 0.2,
-            0.70, 0.60, 0.22, 2, 8, (k % 2 === 0) ? 0.0085 : 0.0058, 0.55, sSeed, 0.92);
+        const spLen = rRange(0.075, 0.115);
+        for (let k = 0; k < 12; k++) {
+          const kt = k / 11.0;
+          pushPt(tip.x + fCos * (kt * spLen * 0.74), mix(tip.y, 0.025, kt), tip.z + fSin * (kt * spLen * 0.74),
+            0.2, 0.96, 0.2, 0.72, 0.62, 0.22, 2, 8, (k % 2 === 0) ? 0.0096 : 0.0068, 0.52, sSeed, 0.92);
         }
       }
     }
@@ -477,73 +462,72 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
 
   // ===========================================================================
   // SPECIES 3: WATERWEED (ELODEA CANADENSIS / EGERIA DENSA — 9624, 9625, 9626.jpg!)
-  //    Dense submarine bottle-brush forest of flexible stems tightly wrapped from base to apex
-  //    in repeating whorls of 3–4 small curved bright lime-emerald translucent leaves!
+  //    LUSH DENSE SUBMARINE BOTTLE-BRUSH FOREST (76+ overlapping cascading stems!)
+  //    packed tightly from gravel bed to sunlit upper water in vibrant 4-leaf lime-emerald whorls!
   // ===========================================================================
   const emitElodeaForest = (
     cx: number, cz: number,
     bedY: number, flowAz: number,
     spreadX: number, spreadZ: number,
-    stemCount: number, withBed: boolean
+    stemCount: number, withCobbles: boolean
   ) => {
     const pSeed = rng();
-    const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
-
-    if (withBed) {
-      emitStreambedGravel(cx, cz, spreadX * 1.24, spreadZ * 1.24, bedY, 2600, 12, pSeed);
+    if (withCobbles) {
+      // Compact mossy anchor cobbles nestled directly underneath the dense Elodea forest!
+      emitAnchorCobbles(cx, cz, spreadX * 0.74, spreadZ * 0.74, bedY, 9, pSeed);
     }
 
-    const nStems = Math.max(18, Math.round(stemCount * dens));
+    const nStems = Math.max(32, Math.round(stemCount * dens));
     for (let s = 0; s < nStems; s++) {
       strandCount++;
       const sSeed = rng();
       const rf = Math.sqrt((s + rng()) / nStems);
       const a = s * golden + rRange(-0.45, 0.45);
-      const bx = cx + Math.cos(a) * spreadX * rf;
-      const bz = cz + Math.sin(a) * spreadZ * rf;
+      const bx = cx + Math.cos(a) * spreadX * rf * 0.92;
+      const bz = cz + Math.sin(a) * spreadZ * rf * 0.92;
 
-      // Tall lush Elodea stems rising almost to the water surface and bending smoothly downstream! (9624, 9626.jpg!)
-      const stemH = clamp(Math.abs(bedY) * rRange(0.68, 0.96), 0.34, 0.68);
-      const sweep = stemH * rRange(0.42, 0.95);
-      const driftAz = flowAz + rRange(-0.34, 0.34);
+      // Lush dense sweeping submarine meadow: tall lush fronds arching downstream together! (exact 9624, 9626.jpg!)
+      const dome = Math.cos(rf * Math.PI * 0.44);
+      const stemH = clamp(Math.abs(bedY) * mix(0.62, 0.98, dome) * rRange(0.86, 1.08), 0.34, 0.64);
+      const sweep = stemH * rRange(0.55, 1.15);
+      const driftAz = flowAz + rRange(-0.28, 0.28);
       const dCos = Math.cos(driftAz), dSin = Math.sin(driftAz);
       const wavePh = rng() * Math.PI * 2;
       const hue = rng();
 
-      // Tightly spaced whorls every ~0.017 m along stem -> UNMISTAKABLE Elodea bottle-brush texture! (exact 9624, 9625, 9626.jpg!)
-      const nWhorls = Math.max(16, Math.round((stemH + sweep * 0.45) * 34.0 * sqrtDens));
+      // Tightly packed 4-leaf bottle-brush whorls every ~1.5 cm along every stem! (exact 9624, 9625, 9626.jpg!)
+      const nWhorls = Math.max(18, Math.round((stemH + sweep * 0.48) * 38.0 * sqrtDens));
       for (let w = 0; w < nWhorls; w++) {
         const t = w / Math.max(1, nWhorls - 1);
-        const arc = Math.pow(t, 1.55) * sweep;
+        const arc = Math.pow(t, 1.48) * sweep;
         const wiggle = Math.sin(t * 5.0 + wavePh) * 0.025 * t;
         const wx = bx + dCos * arc - dSin * wiggle;
-        const wy = clamp(bedY + 0.02 + t * stemH * (1.0 - t * 0.14), bedY + 0.02, -0.014);
+        const wy = clamp(bedY + 0.02 + t * stemH * (1.0 - t * 0.12), bedY + 0.02, -0.012);
         const wz = bz + dSin * arc + dCos * wiggle;
-        const flex = clamp(Math.pow(t, 1.15) * 0.84, 0.0, 0.88);
+        const flex = clamp(Math.pow(t, 1.12) * 0.84, 0.0, 0.88);
 
-        // Pale translucent yellow-green central Elodea stem core (9625.jpg!)
+        // Pale yellow-green central stem spine (9625.jpg!)
         pushPt(wx, wy, wz, 0.1, 0.98, 0.1,
-          0.42, 0.62, 0.22, 0, 7, 0.0056, flex, sSeed, 0.86);
+          0.48, 0.68, 0.22, 0, 7, 0.0072, flex, sSeed, 0.86);
 
-        // 4 small curved bright lime-emerald leaves radiating in a crisp tight whorl (rotated 45 deg each node — exact 9625, 9626.jpg!)
+        // 4 curved bright lime-emerald bottle-brush whorl leaves (1.55x fuller & richer than v1 — exact 9624, 9626.jpg!)
         const whorlYaw = w * 0.7854 + sSeed * 6.0;
-        const lLen = rRange(0.020, 0.032) * mix(0.86, 1.12, Math.sin(t * Math.PI * 0.82));
+        const lLen = rRange(0.030, 0.046) * mix(0.88, 1.15, Math.sin(t * Math.PI * 0.82));
         for (let l = 0; l < 4; l++) {
           const la = whorlYaw + (l / 4.0) * Math.PI * 2;
           const ca = Math.cos(la), sa = Math.sin(la);
-          // 2 overlapping points per tiny lance leaf -> lush continuous curved bottle-brush bristle!
           for (let m = 1; m <= 2; m++) {
             const mt = m * 0.5;
             const outR = mt * lLen;
-            // Characteristic slight downward/outward recurve of Elodea whorl leaves (9625.jpg!)
-            const dropY = (m === 2) ? -0.0045 : 0.0025;
-            const sh = mix(0.76, 1.24, t * 0.55 + mt * 0.30 + hue * 0.15);
+            const dropY = (m === 2) ? -0.006 : 0.003;
+            const sh = mix(0.76, 1.26, t * 0.58 + mt * 0.28 + hue * 0.14);
+            // Sunlit golden-lime tips & deep lush emerald shaded lower whorls (exact 9626.jpg!)
             pushPt(wx + ca * outR, wy + dropY, wz + sa * outR,
               ca * 0.45, 0.86, sa * 0.45,
-              mix(0.14, 0.32, t) * sh,
-              mix(0.42, 0.68, t) * sh,
+              mix(0.14, 0.36, t) * sh,
+              mix(0.42, 0.72, t) * sh,
               mix(0.05, 0.12, t) * sh,
-              3, m === 2 ? 15 : 3, m === 2 ? 0.0068 : 0.0082, flex, sSeed, t);
+              3, m === 2 ? 15 : 3, m === 2 ? 0.0092 : 0.0112, flex, sSeed, t);
           }
         }
       }
@@ -551,50 +535,50 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
   };
 
   // ===========================================================================
-  // VIEW 4: MIXED STREAMBED RIFFLE (AUTHENTIC CLEAR-WATER CHALK STREAM ECOLOGY!)
+  // VIEW 4: MIXED STREAMBED RIFFLE (CLEAR CHALK-STREAM RIFFLE ECOLOGY!)
   // ===========================================================================
   const buildMixedStreambedRiffle = (cx: number, cz: number) => {
     const pSeed = rng();
-    const bedY = -0.62;
-    const flowAz = 0.22; // Stream flows smoothly left-to-right / diagonally across frame!
-    emitStreambedGravel(cx, cz, 1.55, 1.20, bedY, 3400, 16, pSeed);
-    // Deep upstream left pocket: dense bottle-brush Elodea forest rising into sunlight
-    emitElodeaForest(cx - 0.52, cz - 0.36, bedY, flowAz, 0.58, 0.46, 26, false);
-    // Mid-channel riffle right: undulating parallel-veined Stream Pondweed ribbons sweeping downstream
-    emitStreamPondweedBed(cx + 0.12, cz + 0.36, bedY, flowAz, 1.52, 0.44, 15, false);
-    // Main central chalk-stream run: long streaming River Water-Crowfoot emerald tresses popping white blossoms onto y = 0.0!
-    emitWaterCrowfootBed(cx + 0.06, cz - 0.06, bedY, flowAz, 1.95, 0.58, 22, false);
+    const bedY = -0.60;
+    const flowAz = 0.22;
+    emitAnchorCobbles(cx - 0.55, cz, 0.55, 0.78, bedY, 12, pSeed);
+    // Upstream left lush bottle-brush Elodea forest arching into sunlit current
+    emitElodeaForest(cx - 0.48, cz - 0.40, bedY, flowAz, 0.56, 0.44, 42, false);
+    // Mid-channel right undulating translucent parallel-veined Stream Pondweed drift
+    emitStreamPondweedBed(cx + 0.08, cz + 0.42, bedY, flowAz, 1.55, 0.40, 14, false);
+    // Main central chalk-stream run: 2 braided River Water-Crowfoot plumes popping crisp white blossoms onto y = 0.0!
+    emitWaterCrowfootBed(cx + 0.06, cz - 0.06, bedY, flowAz, 1.98, 0.48, 2, 11, false);
   };
 
   // ===========================================================================
-  // ASSEMBLE SELECTED VIEW (+ CLEANLY SPACED ALL 3 SPECIES SHOWCASE!)
+  // ASSEMBLE SELECTED VIEW (+ CLEANLY SPACED ALL 4 BEDS SHOWCASE!)
   // ===========================================================================
-  let centerX = 0, centerY = -0.22, centerZ = 0, radius = 1.65;
-  let macroTarget: [number, number, number] = [0.22, -0.02, -0.04];
+  let centerX = 0, centerY = -0.22, centerZ = 0, radius = 1.62;
+  let macroTarget: [number, number, number] = [0.24, -0.02, -0.04];
 
   if (view === 'riffle') {
     buildMixedStreambedRiffle(0, 0);
-    centerX = 0.04; centerY = -0.22; centerZ = 0.0; radius = 1.68;
-    macroTarget = [0.26, -0.02, -0.04];
+    centerX = 0.06; centerY = -0.22; centerZ = 0.0; radius = 1.62;
+    macroTarget = [0.24, -0.02, -0.04];
   } else if (view === 'crowfoot') {
-    emitWaterCrowfootBed(0, 0, -0.58, 0.22, 2.05, 0.72, 28, true);
-    centerX = 0.14; centerY = -0.18; centerZ = 0.04; radius = 1.56;
-    macroTarget = [0.28, 0.00, 0.06];
+    emitWaterCrowfootBed(0, 0, -0.58, 0.22, 2.08, 0.68, 3, 10, true);
+    centerX = 0.14; centerY = -0.18; centerZ = 0.04; radius = 1.54;
+    macroTarget = [0.26, 0.00, 0.06];
   } else if (view === 'pondweed') {
-    emitStreamPondweedBed(0, 0, -0.64, 0.22, 1.75, 0.68, 22, true);
-    centerX = 0.10; centerY = -0.26; centerZ = 0.02; radius = 1.46;
-    macroTarget = [0.18, -0.14, 0.02];
+    emitStreamPondweedBed(0, 0, -0.62, 0.22, 1.80, 0.62, 20, true);
+    centerX = 0.12; centerY = -0.24; centerZ = 0.02; radius = 1.44;
+    macroTarget = [0.20, -0.14, 0.02];
   } else if (view === 'elodea') {
-    emitElodeaForest(0, 0, -0.66, 0.22, 0.86, 0.74, 42, true);
-    centerX = 0.08; centerY = -0.32; centerZ = 0.02; radius = 1.24;
-    macroTarget = [0.10, -0.24, 0.04];
+    emitElodeaForest(0, 0, -0.64, 0.22, 0.84, 0.72, 76, true);
+    centerX = 0.12; centerY = -0.28; centerZ = 0.04; radius = 1.24;
+    macroTarget = [0.14, -0.22, 0.04];
   } else {
-    emitWaterCrowfootBed(-1.55,  1.15, -0.58, 0.22, 1.65, 0.56, 20, true);
-    emitStreamPondweedBed(1.55,  1.15, -0.62, 0.22, 1.50, 0.54, 16, true);
-    emitElodeaForest(    -1.55, -1.15, -0.64, 0.22, 0.74, 0.62, 30, true);
-    buildMixedStreambedRiffle(1.55, -1.15);
-    centerX = 0; centerY = -0.24; centerZ = 0; radius = 3.25;
-    macroTarget = [-1.35, -0.02, 1.18];
+    emitWaterCrowfootBed(-1.42,  1.08, -0.58, 0.22, 1.60, 0.48, 2, 9, true);
+    emitStreamPondweedBed(1.42,  1.08, -0.60, 0.22, 1.48, 0.48, 15, true);
+    emitElodeaForest(    -1.42, -1.08, -0.62, 0.22, 0.72, 0.60, 56, true);
+    buildMixedStreambedRiffle(1.42, -1.08);
+    centerX = 0; centerY = -0.22; centerZ = 0; radius = 3.05;
+    macroTarget = [-1.25, -0.02, 1.10];
   }
 
   return {
@@ -610,7 +594,7 @@ export function generateSubmergedUnderwaterFlora(seed: number, view: SubmergedFl
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Riparian Sky, Dual-Sided Crystal-Clear Chalk Stream Water & Submerged Flora!
+// Shaders — Pixel-ASCII Riparian Sky, Smooth Crystalline Dual-Sided Chalk Stream Water & Submerged Flora v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -712,7 +696,6 @@ void main() {
   vec2 ndc = vUv * 2.0 - 1.0;
   vec3 rd = normalize(uCamFwd + uCamRight * (ndc.x * uAspect * uTanHalf) + uCamUp * (ndc.y * uTanHalf));
 
-  // If camera dives into Underwater Eye (uCamPos.y < 0.0), render rich translucent emerald-teal underwater water column! (9621, 9624.jpg!)
   if (uCamPos.y < 0.0) {
     float up = clamp(rd.y * 0.5 + 0.5, 0.0, 1.0);
     vec3 deepCol = vec3(0.015, 0.062, 0.068);
@@ -740,7 +723,8 @@ void main() {
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
   sky += uSunCol * (pow(sunDot, 20.0) * 0.34 + pow(sunDot, 240.0) * 1.5) * (1.0 - uStorm * 0.7);
   if (rd.y < 0.0) {
-    sky = mix(uHorizonCol, vec3(0.02, 0.05, 0.04), clamp(-rd.y * 5.0, 0.0, 1.0));
+    // Rich dark olive-amber sunlit chalk-stream streambed tone seen through crystal water! (9618, 9620.jpg!)
+    sky = mix(uHorizonCol, vec3(0.014, 0.036, 0.028), clamp(-rd.y * 5.0, 0.0, 1.0));
   }
 
   sky = sky / (sky + vec3(0.85));
@@ -750,9 +734,7 @@ void main() {
 }
 `;
 
-// Crystal-Clear Dual-Sided Flowing Chalk-Stream Surface (y = 0.0)
-//   Above water: ultra-clear sunlit stream (alpha 0.30..0.46 over plants!) with flowing riffle ripples & crisp sun glints (9617, 9618, 9620.jpg!)
-//   Below water: shimmering Snell's window looking up at the bright blue sky through rippling water! (9621.jpg!)
+// Crystal-Clear Dual-Sided Flowing Chalk-Stream Surface (y = 0.0) — Smooth Crystalline Frost, ZERO TV-Static!
 const WATER_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
@@ -806,16 +788,15 @@ void main() {
   float r = length(vWorldPos.xz);
   if (r > 29.0) discard;
 
-  // Flowing directional chalk-stream ripples moving smoothly downstream along (+0.98, +0.22)!
   vec2 flowDir = vec2(0.976, 0.218);
-  vec2 p1 = vWorldPos.xz * vec2(3.6, 6.8) - flowDir * (uTime * (0.65 + uFlow * 1.15));
-  vec2 p2 = vWorldPos.xz * vec2(9.2, 8.0) - flowDir * (uTime * (1.05 + uFlow * 1.65)) + vec2(1.7, -3.1);
-  vec2 p3 = vWorldPos.xz * vec2(21.0, 18.0) - flowDir * (uTime * (1.45 + uFlow * 2.05));
+  vec2 p1 = vWorldPos.xz * vec2(3.2, 6.2) - flowDir * (uTime * (0.65 + uFlow * 1.15));
+  vec2 p2 = vWorldPos.xz * vec2(8.4, 7.6) - flowDir * (uTime * (1.05 + uFlow * 1.65)) + vec2(1.7, -3.1);
+  vec2 p3 = vWorldPos.xz * vec2(18.0, 16.0) - flowDir * (uTime * (1.45 + uFlow * 2.05));
   float w1 = noise2(p1);
   float w2 = noise2(p2);
   float w3 = noise2(p3);
 
-  float ripAmp = 0.14 + uFlow * 0.18;
+  float ripAmp = 0.12 + uFlow * 0.17;
   float nx = ((w1 - 0.5) * 0.45 + (w2 - 0.5) * 0.35 + (w3 - 0.5) * 0.20) * ripAmp;
   float nz = ((w2 - 0.5) * 0.45 - (w1 - 0.5) * 0.35 + (w3 - 0.5) * 0.20) * ripAmp;
   vec3 N = normalize(vec3(nx, 1.0, nz));
@@ -823,7 +804,6 @@ void main() {
   vec3 V = normalize(uCamPos - vWorldPos);
   vec3 L = normalize(uSunDir);
 
-  // UNDERWATER VIEW (uCamPos.y < 0.0): Shimmering Snell's window bright sky overhead! (exact 9621.jpg!)
   if (uCamPos.y < 0.0) {
     vec3 Ndown = normalize(vec3(nx, -1.0, nz));
     float cosTheta = max(dot(Ndown, V), 0.0);
@@ -840,34 +820,35 @@ void main() {
   }
 
   vec3 R = reflect(-V, N);
-  float fresnel = clamp(0.06 + 0.94 * pow(1.0 - max(dot(N, V), 0.0), 4.2), 0.0, 0.90);
+  float fresnel = clamp(0.05 + 0.95 * pow(1.0 - max(dot(N, V), 0.0), 4.4), 0.0, 0.88);
 
-  // Ultra-clear sunlit chalk-stream water so submerged emerald ribbons & river cobbles shine through crisply! (9617, 9618, 9620.jpg!)
-  float bedN = noise2(vWorldPos.xz * 4.5);
-  vec3 streamCol = mix(vec3(0.015, 0.048, 0.044), vec3(0.034, 0.088, 0.078), bedN) * (uSkyCol * 0.45 + uSunCol * max(L.y, 0.0) * 0.65);
-  vec3 skyRefl = mix(uHorizonCol * 0.74, uZenithCol * 0.72, clamp(pow(max(R.y, 0.0), 0.55), 0.0, 1.0));
-  float sunGlint = pow(max(dot(R, L), 0.0), 140.0) * 1.95 + pow(max(dot(R, L), 0.0), 28.0) * 0.10;
-  float rippleSpark = smoothstep(0.66, 0.88, w2 * 0.55 + w3 * 0.45) * 0.14 * max(L.y + 0.2, 0.0);
-  vec3 lit = mix(streamCol, skyRefl, fresnel * 0.68) + uSunCol * (sunGlint + rippleSpark);
+  // Rich clear chalk-stream bed tone with subtle organic warm-pebble/olive current streaks (9618, 9620.jpg!)
+  float bedN = noise2(vWorldPos.xz * 1.8) * 0.65 + noise2(vWorldPos.xz * 4.5) * 0.35;
+  vec3 streamCol = mix(vec3(0.014, 0.038, 0.030), vec3(0.034, 0.068, 0.052), bedN) * (uSkyCol * 0.44 + uSunCol * max(L.y, 0.0) * 0.62);
+  vec3 skyRefl = mix(uHorizonCol * 0.66, uZenithCol * 0.68, clamp(pow(max(R.y, 0.0), 0.55), 0.0, 1.0));
+  float sunGlint = pow(max(dot(R, L), 0.0), 165.0) * 1.75 + pow(max(dot(R, L), 0.0), 36.0) * 0.06;
+  float rippleSpark = smoothstep(0.68, 0.90, w2 * 0.55 + w3 * 0.45) * 0.11 * max(L.y + 0.2, 0.0);
+  vec3 lit = mix(streamCol, skyRefl, fresnel * 0.62) + uSunCol * (sunGlint + rippleSpark);
 
+  // Smooth crystalline winter ice sheen (low-frequency glassy frost shelves, ZERO noisy TV static!)
   if (uSnow > 0.2) {
-    float iceMask = uSnow * smoothstep(0.32, 0.78, w1 * 0.55 + w2 * 0.45);
-    lit = mix(lit, vec3(0.76, 0.86, 0.95) * (uSkyCol * 0.5 + uSunCol * max(L.y, 0.1) * 0.6), iceMask * 0.48);
+    float icePatch = noise2(vWorldPos.xz * 0.48 + vec2(2.4, -1.7));
+    float iceMask = uSnow * smoothstep(0.42, 0.76, icePatch) * smoothstep(1.8, 5.5, r);
+    lit = mix(lit, vec3(0.68, 0.80, 0.92) * (uSkyCol * 0.45 + uSunCol * max(L.y, 0.12) * 0.55), iceMask * 0.46);
   }
 
   float edgeFade = smoothstep(14.5, 28.5, r);
   lit = mix(lit, uHorizonCol, edgeFade);
   lit = lit / (lit + vec3(0.85));
   vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
-  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.46, 0.22 + w3 * 0.30, uAtlas, uGlyphCount);
+  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.44, 0.20 + w3 * 0.26, uAtlas, uGlyphCount);
 
-  // Crystal-clear transparency (0.28 right over the streambed -> 0.88 further out / grazing angles) so underwater flora pops!
-  float alpha = mix(0.28, 0.90, clamp(smoothstep(1.8, 7.2, r) + fresnel * 0.46, 0.0, 1.0)) * (1.0 - edgeFade);
+  float alpha = mix(0.24, 0.88, clamp(smoothstep(2.0, 7.6, r) + fresnel * 0.44, 0.0, 1.0)) * (1.0 - edgeFade);
   outColor = vec4(srgb, alpha);
 }
 `;
 
-// --- 100% Pure 3D ASCII Submerged Underwater Flora Shader (Downstream Current Waves + Live Caustics + 4-Season Phenology!) ---
+// --- 100% Pure 3D ASCII Submerged Underwater Flora Shader v2 (Clean Winter Dormancy + Dancing Caustics!) ---
 const PURE_SUBMERGED_VS = `#version 300 es
 precision highp float;
 
@@ -912,8 +893,9 @@ void main() {
   vec3 pos = aPos;
 
   float spr = smoothstep(0.04, 0.22, uSeason) * (1.0 - smoothstep(0.32, 0.44, uSeason));
-  float aut = smoothstep(0.58 - pSeed * 0.06, 0.78 - pSeed * 0.04, uSeason);
   float win = clamp(smoothstep(0.84, 0.94, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
+  // Autumn peaks cleanly around 0.70..0.82 and fades cleanly into cool Winter dormancy (NO stuck yellow Pondweed in Winter!)
+  float aut = smoothstep(0.56 - pSeed * 0.05, 0.72 - pSeed * 0.04, uSeason) * (1.0 - win * 0.85);
 
   if (kind > 0.5 && uBareMode > 0.5) {
     vDiscard = 1.0;
@@ -921,57 +903,60 @@ void main() {
 
   // --- 1. 4-SEASON SUBMERGED STREAM PHENOLOGY ---
   if (kind < 0.5) {
-    // kind=0: Streambed gravel/cobbles (< 0.45), submerged stems (>= 0.45)
-    if (variant >= 0.45 && win > 0.25) {
-      // Pondweed stalks & Crowfoot runners shorten naturally in Winter cold
-      if (variant >= 0.70 && variant < 0.82) {
-        // Pondweed dies back low to dormant turions in Winter
+    if (variant >= 0.45) {
+      if (variant >= 0.72 && variant < 0.82) {
+        // Pondweed stalks die back low to basal shoots in Winter
         float live = 1.0 - smoothstep(0.82 + pSeed * 0.05, 0.92, uSeason);
-        sizeScale = mix(0.35, 1.0, live);
-        pos.y = mix(pos.y, min(pos.y, -0.45), win * 0.72);
-      } else if (variant < 0.70 && pos.y > -0.10) {
-        // Hide surface flower pedicels in Autumn/Winter
-        float pedLive = smoothstep(0.14, 0.24, uSeason) * (1.0 - smoothstep(0.60, 0.72, uSeason));
+        sizeScale = mix(0.45, 1.0, live);
+        pos.y = mix(pos.y, min(pos.y, -0.44), win * 0.78);
+        albedo = mix(albedo, vec3(0.18, 0.24, 0.12), win * 0.82);
+      } else if (variant >= 0.66 && variant < 0.72) {
+        // Hide surface flower pedicels outside Spring/Summer bloom window
+        float pedLive = smoothstep(0.14, 0.24, uSeason) * (1.0 - smoothstep(0.58, 0.70, uSeason));
         if (pedLive < 0.1) vDiscard = 1.0;
+      } else if (variant < 0.66) {
+        albedo = mix(albedo, vec3(0.14, 0.26, 0.10), win * 0.75);
       }
     }
   } else if (kind < 1.5) {
-    // kind=1: River Water-Crowfoot feathery emerald tresses
+    // River Water-Crowfoot feathery emerald tresses
     albedo = mix(albedo, albedo * vec3(1.12, 1.20, 0.84), spr * 0.45);
-    albedo = mix(albedo, vec3(0.14, 0.28, 0.08), aut * 0.62);
-    albedo = mix(albedo, vec3(0.09, 0.20, 0.07), win * 0.75);
+    albedo = mix(albedo, vec3(0.16, 0.30, 0.08), aut * 0.58);
+    albedo = mix(albedo, vec3(0.08, 0.22, 0.10), win * 0.82);
     if (win > 0.2 && variant > 0.55) {
-      sizeScale = mix(1.0, 0.52, win);
+      sizeScale = mix(1.0, 0.58, win);
     }
   } else if (kind < 2.5) {
-    // kind=2: Stream Pondweed ruffled parallel-veined leaves (< 0.82) & emerging beaded flower spikes (>= 0.82)
+    // Stream Pondweed ruffled parallel-veined ribbons (< 0.82) & emerging beaded flower spikes (>= 0.82)
     if (variant >= 0.82) {
       float spLive = smoothstep(0.26 + pSeed * 0.05, 0.36 + pSeed * 0.05, uSeason)
-                   * (1.0 - smoothstep(0.62 + pSeed * 0.05, 0.72, uSeason));
+                   * (1.0 - smoothstep(0.60 + pSeed * 0.05, 0.70, uSeason));
       sizeScale = spLive;
       if (sizeScale < 0.08) vDiscard = 1.0;
     } else {
       albedo = mix(albedo, albedo * vec3(1.06, 1.16, 0.86), spr * 0.40);
-      // Warm translucent bronze-amber Autumn Pondweed!
-      albedo = mix(albedo, vec3(0.46, 0.32, 0.08), aut * 0.76);
+      // Warm translucent amber-bronze Autumn Pondweed -> cool deep olive-brown dormant basal remnants in Winter!
+      albedo = mix(albedo, vec3(0.52, 0.34, 0.08), aut * 0.82);
+      albedo = mix(albedo, vec3(0.12, 0.20, 0.11), win * 0.88);
       float live = 1.0 - smoothstep(0.82 + pSeed * 0.06, 0.92, uSeason);
-      sizeScale = mix(0.28, 1.0, live);
-      if (sizeScale < 0.32 && pSeed > 0.35) vDiscard = 1.0;
+      sizeScale = mix(0.42, 1.0, live);
+      pos.y = mix(pos.y, min(pos.y, -0.42), win * 0.72);
+      if (win > 0.45 && pSeed > 0.36) vDiscard = 1.0;
     }
   } else if (kind < 3.5) {
-    // kind=3: Waterweed (Elodea) hardy evergreen bottle-brush submarine forest!
+    // Waterweed (Elodea) hardy evergreen submarine bottle-brush forest!
     albedo = mix(albedo, albedo * vec3(1.14, 1.20, 0.82), spr * 0.45);
-    albedo = mix(albedo, vec3(0.18, 0.32, 0.09), aut * 0.50);
-    albedo = mix(albedo, vec3(0.10, 0.26, 0.10), win * 0.65);
+    albedo = mix(albedo, vec3(0.18, 0.34, 0.09), aut * 0.48);
+    albedo = mix(albedo, vec3(0.09, 0.28, 0.14), win * 0.72);
   } else {
-    // kind=4: River Water-Crowfoot 5-petal snow-white surface blossoms (peak late Spring & Summer: 0.16..0.68!)
+    // River Water-Crowfoot 5-petal snow-white surface blossoms (peak late Spring & Summer: 0.16..0.68!)
     float bloomIn  = smoothstep(0.14 + pSeed * 0.05, 0.24 + pSeed * 0.05, uSeason);
     float bloomOut = 1.0 - smoothstep(0.58 + pSeed * 0.06, 0.70 + pSeed * 0.04, uSeason);
     sizeScale = bloomIn * bloomOut;
     if (sizeScale < 0.08) vDiscard = 1.0;
   }
 
-  // --- 2. TRAVELING DOWNSTREAM RIVER-CURRENT UNDULATION (SINUOUS STREAMING MOTION!) ---
+  // --- 2. TRAVELING DOWNSTREAM RIVER-CURRENT UNDULATION ---
   if (flex > 0.001) {
     float flowSpeed = 1.9 + uFlow * 3.4;
     float along = pos.x * 0.976 + pos.z * 0.218;
@@ -982,33 +967,29 @@ void main() {
     float verAmp = (0.008 + uFlow * 0.026) * flex;
 
     if (pos.y > 0.0) {
-      // Surface-popping Crowfoot blossoms bob gently without dipping beneath the surface!
-      pos.x += (-0.218) * (latAmp * 0.36) * w1;
-      pos.z += ( 0.976) * (latAmp * 0.36) * w1;
+      pos.x += (-0.218) * (latAmp * 0.34) * w1;
+      pos.z += ( 0.976) * (latAmp * 0.34) * w1;
       pos.y = max(0.010, pos.y + verAmp * 0.25 * w2);
     } else {
-      // Submerged ribbons stream & whip sinuously in the river current, staying beneath y = -0.006!
       pos.x += (-0.218) * latAmp * (w1 * 0.72 + w2 * 0.28) + 0.976 * (uFlow * 0.035 * flex);
       pos.z += ( 0.976) * latAmp * (w1 * 0.72 + w2 * 0.28) + 0.218 * (uFlow * 0.035 * flex);
       pos.y = min(-0.006, pos.y + verAmp * (w2 * 0.70 + w1 * 0.30));
     }
   }
 
-  // --- 3. SUNLIT UNDERWATER CAUSTICS + DEPTH-BASED AQUATIC ABSORPTION (pos.y < 0.0) ---
+  // --- 3. SUNLIT UNDERWATER CAUSTICS + DEPTH-BASED AQUATIC ABSORPTION ---
   vec3 L = normalize(uSunDir);
   float subDepth = clamp(-pos.y, 0.0, 1.5);
   float isUnderwater = (pos.y < 0.0) ? 1.0 : 0.0;
 
-  // Animated dancing chalk-stream sunlight caustics across river cobbles & submerged emerald ribbons!
   float cFlow = uTime * (0.9 + uFlow * 1.6);
   float caust1 = sin(pos.x * 9.5 + pos.z * 6.0 - cFlow) * sin(pos.x * 6.2 - pos.z * 8.8 - cFlow * 0.85);
   float caust2 = cos(pos.x * 13.0 - pos.z * 11.0 + cFlow * 1.15);
   float caustic = smoothstep(0.18, 0.92, caust1 * 0.65 + caust2 * 0.35 + 0.32)
                 * isUnderwater * max(L.y, 0.0) * exp(-subDepth * 1.35);
 
-  // Realistic red-channel underwater light attenuation (shallow water stays vibrant emerald; deeper bed cools to teal-olive)
-  vec3 waterAbsorb = exp(-subDepth * vec3(1.15, 0.42, 0.56));
-  albedo *= mix(vec3(1.0), waterAbsorb, isUnderwater * 0.78);
+  vec3 waterAbsorb = exp(-subDepth * vec3(1.12, 0.40, 0.54));
+  albedo *= mix(vec3(1.0), waterAbsorb, isUnderwater * 0.76);
 
   vec3 N = normalize(aNormal);
   vec3 V = normalize(uCamPos - pos);
@@ -1021,18 +1002,16 @@ void main() {
   float rim = pow(1.0 - abs(dot(N, V)), 2.0) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.8);
 
-  // Translucent underwater backlit glow on Pondweed, Elodea & Water-Crowfoot ribbons (9621, 9624, 9625.jpg!)
   float leafGlow    = isTranslucent * (rim * 0.26 + backLight * 0.46) * max(L.y + 0.25, 0.0) * exp(-subDepth * 0.9);
   float blossomGlow = isBlossom * (rim * 0.22 + backLight * 0.38) * max(L.y + 0.25, 0.0);
 
   vec3 hemi = mix(vec3(0.016, 0.036, 0.030), uSkyCol * 0.36 + vec3(0.044, 0.072, 0.056), N.y * 0.5 + 0.5) * 0.48;
-  vec3 direct = uSunCol * (ndl * 0.88 + wrapNdl * 0.20 + caustic * 0.62);
+  vec3 direct = uSunCol * (ndl * 0.88 + wrapNdl * 0.20 + caustic * 0.64);
 
   vec3 lit = albedo * (hemi + direct)
-           + vec3(0.32, 0.72, 0.18) * leafGlow * uSunCol
+           + vec3(0.32, 0.74, 0.18) * leafGlow * uSunCol
            + vec3(1.00, 0.98, 0.90) * blossomGlow * uSunCol;
 
-  // Underwater distance visibility tint when camera is submerged in Underwater Eye!
   if (uCamPos.y < 0.0) {
     float uwDist = length(pos - uCamPos);
     float uwFog = 1.0 - exp(-uwDist * 0.34);
@@ -1048,7 +1027,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.12);
-  float maxPx = (kind < 0.5) ? 16.5 : ((kind > 0.5 && kind < 1.5) ? 10.5 : 14.5);
+  float maxPx = (kind < 0.5) ? 17.0 : ((kind > 0.5 && kind < 1.5) ? 11.5 : 15.5);
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1086,7 +1065,6 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind > 0.5 && vKind < 1.5) {
-      // Feathery hair-like Water-Crowfoot filaments
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.36) discard;
       outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.24, 0.70, ink)), 1.0);
@@ -1096,7 +1074,7 @@ void main() {
       outColor = vec4(mix(vColor * 0.80, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else {
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.41) discard;
+      if (dot(c, c) > 0.42) discard;
       outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     }
   } else {
@@ -1308,8 +1286,8 @@ export class SubmergedUnderwaterFloraLab {
 
   private orbitYaw = 0.36;
   private orbitPitch = 0.62;
-  private orbitDist = 3.6;
-  private orbitTarget: [number, number, number] = [0.04, -0.22, 0.0];
+  private orbitDist = 3.5;
+  private orbitTarget: [number, number, number] = [0.06, -0.22, 0.0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1323,7 +1301,7 @@ export class SubmergedUnderwaterFloraLab {
   public state: SubmergedFloraLabState = {
     seed: 20261229,
     view: 'riffle',
-    seasonPhase: 0.46, // Summer Riffle: peak white Water-Crowfoot surface blooms, lush Pondweed & Elodea!
+    seasonPhase: 0.46,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1480,24 +1458,23 @@ export class SubmergedUnderwaterFloraLab {
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.36;
-      this.orbitPitch = 0.62; // Sunlit bank-side view looking down through crystal-clear flowing stream!
-      this.orbitDist = r * 2.18;
+      this.orbitPitch = 0.62;
+      this.orbitDist = r * 2.12;
     } else if (preset === 'macro') {
       this.orbitTarget = [...this.cloud.macroTarget];
       this.orbitYaw = 0.28;
       this.orbitPitch = 0.68;
-      this.orbitDist = 0.72;
+      this.orbitDist = 0.68;
     } else if (preset === 'underwater') {
-      // Dive directly beneath the water surface (negative pitch looking gently UP through swaying Elodea & Pondweed toward Snell's window!)
       this.orbitTarget = [cx, -0.26, cz];
       this.orbitYaw = 0.54;
       this.orbitPitch = -0.14;
-      this.orbitDist = Math.min(1.65, r * 1.15);
+      this.orbitDist = Math.min(1.62, r * 1.12);
     } else {
       this.orbitTarget = [cx, -0.18, cz];
       this.orbitYaw = 0.16;
       this.orbitPitch = 1.44;
-      this.orbitDist = r * 2.16;
+      this.orbitDist = r * 2.12;
     }
     this.onUpdate?.(this.state);
   }
@@ -1532,7 +1509,6 @@ export class SubmergedUnderwaterFloraLab {
       }
 
       this.orbitYaw -= dx * 0.0065;
-      // Allow diving smoothly below the water plane (-0.28 rad) to inspect Underwater Eye!
       this.orbitPitch = clamp(this.orbitPitch + dy * 0.0055, -0.28, 1.52);
     });
 
@@ -1696,7 +1672,7 @@ export class SubmergedUnderwaterFloraLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. 100% Pure 3D ASCII Submerged Underwater Flora + River Cobbles + Surface-Popping Crowfoot Blossoms
+    // 2. 100% Pure 3D ASCII Submerged Underwater Flora v2
     gl.disable(gl.BLEND);
     gl.useProgram(this.floraProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.floraProg, 'uViewProj'), false, vp);

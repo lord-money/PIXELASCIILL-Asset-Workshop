@@ -23,8 +23,8 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.34) return 'SPRING FLUSH';
-  if (phase < 0.62) return 'SUMMER PEAK';
+  if (phase < 0.34) return 'SPRING SURGE';
+  if (phase < 0.62) return 'SUMMER BLOOM';
   if (phase < 0.84) return 'AUTUMN DRIFT';
   return 'WINTER BED';
 }
@@ -39,7 +39,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as SubmergedFloraView) || 'streambed';
+    const v = (btn.dataset.view as SubmergedFloraView) || 'drift';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

@@ -24,14 +24,14 @@ const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
   if (phase < 0.34) return 'SPRING BLOOM';
-  if (phase < 0.64) return 'SUMMER LUSH';
-  if (phase < 0.84) return 'AUTUMN SILT';
-  return 'WINTER COLD';
+  if (phase < 0.64) return 'SUMMER SILK';
+  if (phase < 0.84) return 'AUTUMN OLIVE';
+  return 'WINTER MOSS';
 }
 
 const lab = new WetBiofilmAquaticMossLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `WET BIOFILM & MOSS · ${s.view.replace('_', ' ').toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `BIOFILM & MOSS · ${s.view.replace('_', ' ').toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -39,7 +39,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as WetBiofilmView) || 'cobble_riffle';
+    const v = (btn.dataset.view as WetBiofilmView) || 'riverbed';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -61,7 +61,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.50');
+    const phase = parseFloat(btn.dataset.season || '0.48');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));

@@ -1,23 +1,24 @@
 // PIXELASCIILL Asset Workshop — 6. Aquatic, Amphibious & Riparian Flora (Liquid-Based) — 5. Wet Biofilm & Aquatic Moss
-// Wet Biofilm & Aquatic Moss (coating submerged cobbles, wet bank stones & sunken roots):
-//   1. Willow Moss (Fontinalis antipyretica — dense velvety dark-emerald to deep-olive moss slicks hugging
-//      submerged river cobbles and streaming downstream in lush, forked, tightly-leaved 3-ranked plumes)
-//   2. Filamentous Green River Algae (Cladophora / Spirogyra — silky, glossy bright-emerald to chartreuse-lime
-//      hair-like streaming strands anchored on pebbles & whipping sinuously in the river current, studded with
-//      sparkling trapped photosynthetic oxygen micro-bubbles)
-//   3. Sunken Root Encrustation (Gnarled dark waterlogged streamside driftwood root draped with velvety
-//      emerald Willow Moss cushions, slick olive-amber biofilm & long trailing algae curtains)
-//   4. Wet Bank Stones & Biofilm Slicks (Emergent-to-submerged riverbank boulders spanning -0.36 m to +0.28 m,
-//      glazed with glossy dark-emerald & golden-brown diatom wet biofilm slicks in the splash zone)
-//   5. Cobble Riffle Assemblage (Natural clear-water streambed uniting smooth river cobbles, half-submerged
-//      sunken root wood, glossy epilithic biofilm, velvety Willow Moss plumes & silky green River Algae!)
+// Wet Biofilm & Aquatic Moss (coating submerged cobbles, wet bank stones & sunken roots across y = -0.65 m to +0.28 m):
+//   1. Willow Moss (Fontinalis antipyretica — glossy dark-emerald-to-obsidian braided shoots clothed in 3-ranked
+//      pointed overlapping keeled leaves, draping off velvety moss-capped river boulders & wet bank stones into
+//      clear flowing water — 9633, 9634, 9635, 9636.jpg)
+//   2. Filamentous Green River Algae (Cladophora / Spirogyra — silky hair-like trailing curtains & combed wavy
+//      banners of luminous chartreuse-to-deep-emerald filaments streaming off sunlit submerged cobbles with tiny
+//      trapped oxygen micro-bubbles — 9638, 9639, 9640, 9642.jpg)
+//   3. Sunken Root & Log Moss (Waterlogged fissured riverbank log / sunken root straddling the 0.0 m waterline,
+//      draped in thick glistening wet dark-green Fontinalis cascades dipping straight into clear gravel water — 9637.jpg)
+//   4. Biofilm Cobble Slicks (Sculptural smooth river cobbles coated in velvety dark-olive/emerald algal-moss
+//      pelts, slippery wet biofilm sheen & fine drifting emerald hair-algae wisps — 9638, 9641.jpg)
+//   5. Biofilm & Moss Riffle (Complete natural stream-edge habitat uniting a moss-capped bank boulder, a draped
+//      sunken root/log, biofilm-coated river cobbles & silky trailing Filamentous Green River Algae curtains!)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes: 15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), dual-sided crystal-clear flowing chalk-stream water plane at y = 0.0 (translucent
-//     from above; Snell's window sky from Underwater Eye below), live animated sunlit caustics, crisp wet
-//     biofilm specular sheen, traveling downstream wave undulation & full 4-season aquatic phenology!
+//     ('@#WM%&H|*+~:INv^'), ZERO circular gravel confetti disks — solid sculptural phyllotaxis-packed cobbles &
+//     fissured sunken wood drawn before dual-sided crystal-clear flowing water (supporting Underwater Eye with
+//     Snell's-window sunbeams!), live underwater caustics, wet specular glints & 4-season aquatic phenology!
 
-export type WetBiofilmView = 'all' | 'cobble_riffle' | 'willow_moss' | 'river_algae' | 'sunken_root' | 'bank_biofilm';
+export type WetBiofilmView = 'all' | 'riverbed' | 'willow_moss' | 'river_algae' | 'sunken_root' | 'cobble_biofilm';
 export type WetBiofilmWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
 export type WetBiofilmTimePreset = 'dawn' | 'noon' | 'golden' | 'night';
 export type WetBiofilmCamPreset = 'hero' | 'macro' | 'underwater' | 'top';
@@ -39,20 +40,20 @@ export interface WetBiofilmLabState {
 }
 
 // 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z  (y < 0.0 = submerged cobbles, roots, moss & algae; y >= 0.0 = wet splash-zone bank stones!)
+//   loc0: aPos   (vec3) -> x, y, z  (y = -0.62..+0.26 m; y = 0.0 m is the flowing stream surface!)
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = smooth wet river cobbles (variant < 0.45) & gnarled waterlogged sunken root wood (>= 0.45)
-//                          1 = wet epilithic biofilm slicks:
-//                              variant < 0.48  -> slick dark emerald-teal wet moss-algae biofilm coating
-//                              >= 0.48         -> glistening olive-amber diatom/periphyton wet sheen
-//                          2 = Willow Moss (Fontinalis antipyretica):
-//                              variant < 0.42  -> dense velvety dark-emerald stone-hugging moss slick cushion
-//                              >= 0.42         -> forked streaming 3-ranked keeled dark-olive-to-emerald moss plumes
-//                          3 = Filamentous Green River Algae (Cladophora / Spirogyra) silky trailing emerald-lime hair wisps
-//                          4 = tiny sparkling trapped photosynthetic oxygen micro-bubbles (< 0.65) &
-//                              glistening splash-zone droplets on wet bank stones (>= 0.65)
+//                          0 = smooth river boulders & cobbles (variant < 0.40),
+//                              waterlogged fissured sunken root/log bark (0.40..0.72),
+//                              glossy emerald-olive wet biofilm slick coating on stone (>= 0.72)
+//                          1 = velvety emerald cap moss & dark olive-brown mossy-algal cobble pelts (9633, 9641.jpg)
+//                          2 = Willow Moss (Fontinalis antipyretica) braided dark-emerald shoots:
+//                              variant < 0.35 -> glossy dark wiry branching stem core
+//                              >= 0.35        -> crisp 3-ranked pointed overlapping glossy scaly leaves (9636, 9637.jpg)
+//                          3 = Filamentous Green River Algae silky hair-like trailing curtains & combed banners
+//                              (variant = 0..1 normalized position along strand for luminous chartreuse tips & Winter recession)
+//                          4 = Sparkling trapped oxygen micro-bubbles & wet sunlight glints on submerged algae/moss (9635, 9639, 9640.jpg)
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const WET_BIOFILM_STRIDE = 15;
@@ -128,13 +129,13 @@ export interface GeneratedWetBiofilmCloud {
 }
 
 export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView): GeneratedWetBiofilmCloud {
-  const rng = createRng(seed ^ 0x4b92e371);
+  const rng = createRng(seed ^ 0x84d27e51);
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
   const buf: number[] = [];
   let strandCount = 0;
 
   const isAll = (view === 'all');
-  const dens = isAll ? 0.38 : 1.0;
+  const dens = isAll ? 0.36 : 1.0;
   const radComp = isAll ? 1.24 : 1.0;
   const sqrtDens = Math.sqrt(dens);
   const golden = 2.39996323;
@@ -150,443 +151,452 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
   };
 
   // ===========================================================================
-  // SHARED HELPER 0: ULTRA-SOLID SCULPTED WET RIVER COBBLE WITH EPILITHIC BIOFILM & VELVET MOSS CAP
-  //    (Smooth phyllotaxis-sampled water-worn stone shell — ZERO stippled gaps, rich glossy wet slick!)
+  // SHARED HELPER 0: SOLID SCULPTURAL WET RIVER COBBLE / BOULDER WITH BIOFILM SLICK & MOSS CAP (9633, 9638, 9641.jpg!)
   // ===========================================================================
-  const emitBiofilmCobble = (
+  const emitBiofilmBoulder = (
     cx: number, cy: number, cz: number,
     rx: number, ry: number, rz: number,
-    yaw: number, biofilmCover: number, velvetMossCover: number,
-    withSplashDrops: boolean, pSeed: number
+    yaw: number, tiltZ: number,
+    biofilmCover: number, mossCapCover: number,
+    pointBudget: number, pSeed: number
   ) => {
+    const nPts = Math.max(120, Math.round(pointBudget * dens));
     const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
-    const avgR = (rx + ry + rz) / 3.0;
-    const nPts = Math.max(95, Math.round(avgR * 1850.0 * dens));
-    const stoneTone = rRange(0.11, 0.26);
-    const warmBias = rRange(0.94, 1.18);
-    const ptSz = clamp(avgR * 0.145, 0.014, 0.028);
+    const ct = Math.cos(tiltZ), st = Math.sin(tiltZ);
+    const baseTone = mix(0.14, 0.32, rng());
+    const warmBias = rRange(0.95, 1.24); // Natural warm river-sandstone / granite cobble hues (9635, 9641.jpg!)
 
     for (let i = 0; i < nPts; i++) {
-      // Upper 72% of ellipsoid exposed above gravel bed -> dense solid smooth river stone!
+      // Phyllotaxis Fibonacci dome over upper 78% of stone -> 100% solid rock silhouette, ZERO gaps!
       const u = (i + 0.5) / nPts;
-      const cosPhi = mix(1.0, -0.38, u);
-      const sinPhi = Math.sqrt(Math.max(0.0, 1.0 - cosPhi * cosPhi));
+      const sy0 = mix(1.0, -0.45, u);
+      const rRing = Math.sqrt(Math.max(0.0, 1.0 - sy0 * sy0));
       const th = i * golden;
+      const sx0 = Math.cos(th) * rRing;
+      const sz0 = Math.sin(th) * rRing;
 
-      const lx0 = sinPhi * Math.cos(th);
-      const ly0 = cosPhi;
-      const lz0 = sinPhi * Math.sin(th);
+      // Sculptural river-worn rock irregularity via 3D FBM
+      const nRock = fbm3(sx0 * 2.2 + cx * 3.1, sy0 * 2.2 + 1.4, sz0 * 2.2 - cz * 2.7);
+      const nFine = fbm3(sx0 * 6.5 - 2.3, sy0 * 6.5 + 4.1, sz0 * 6.5 + 1.9);
+      const disp = 0.86 + nRock * 0.28 + (nFine - 0.5) * 0.06;
 
-      // Subtle natural water-worn facet undulation
-      const fN = fbm3(lx0 * 2.4 + cx * 3.1, ly0 * 2.4 + cy * 3.1, lz0 * 2.4 + cz * 3.1);
-      const disp = 0.90 + fN * 0.20;
-      const lx = lx0 * rx * disp;
-      const ly = ly0 * ry * disp;
-      const lz = lz0 * rz * disp;
+      // Apply boulder tilt & yaw
+      const lx0 = sx0 * rx * disp;
+      const ly0 = sy0 * ry * disp;
+      const lz0 = sz0 * rz * disp;
+      const lx1 = lx0 * ct - ly0 * st;
+      const ly1 = lx0 * st + ly0 * ct;
+      const wx = cx + lx1 * cyaw - lz0 * syaw;
+      const wy = cy + ly1;
+      const wz = cz + lx1 * syaw + lz0 * cyaw;
 
-      const wx = cx + lx * cyaw - lz * syaw;
-      const wy = cy + ly;
-      const wz = cz + lx * syaw + lz * cyaw;
+      const nx1 = sx0 * ct - sy0 * st;
+      const ny1 = sx0 * st + sy0 * ct;
+      const [nx, ny, nz] = normalize3(nx1 * cyaw - sz0 * syaw, ny1, nx1 * syaw + sz0 * cyaw);
 
-      const [nx, ny, nz] = normalize3(
-        (lx0 / rx) * cyaw - (lz0 / rz) * syaw,
-        ly0 / ry,
-        (lx0 / rx) * syaw + (lz0 / rz) * cyaw
-      );
+      const ptSz = clamp(((rx + rz) * 0.5) / Math.sqrt(nPts) * 2.65, 0.014, 0.032);
+      const wetZone = smoothstepJS(0.14, -0.02, wy); // Darker glistening wet splash zone below +0.14 m!
 
-      // Biofilm & velvety moss mask: thrives on sunlit upper shoulders & wet waterline splash band!
-      const mTex = fbm3(wx * 6.2 + 2.3, wy * 6.2 - 1.1, wz * 6.2 + 4.7);
-      const fTex = fbm3(wx * 15.0 - 3.7, wy * 15.0 + 2.8, wz * 15.0 - 5.2);
-      const wetZone = smoothstepJS(0.24, -0.02, wy); // Wet splash zone up to +0.24 m, full wet below 0.0!
-      const topBias = smoothstepJS(-0.08, 0.62, ny);
-      const mossScore = topBias * mTex * velvetMossCover * (0.45 + 0.55 * wetZone);
-      const bioScore  = (0.28 + 0.72 * topBias) * (mTex * 0.65 + fTex * 0.35) * biofilmCover * (0.35 + 0.65 * wetZone);
+      // Velvety bright-emerald moss cap on top of moist boulders (exact 9633.jpg right half!)
+      const mossMask = mossCapCover * smoothstepJS(0.32, 0.78, ny) * smoothstepJS(0.38, 0.68, nRock + 0.15);
+      // Slippery emerald-olive wet biofilm slick coating submerged & splash-zone rock faces (9638, 9641.jpg!)
+      const bioMask = biofilmCover * smoothstepJS(0.12, 0.55, ny + 0.22) * smoothstepJS(0.32, 0.65, nFine * 0.55 + nRock * 0.45) * wetZone;
 
-      if (mossScore > 0.36) {
-        // Dense velvety dark-emerald Willow Moss / aquatic moss slick hugging the wet stone contour!
-        const sh = mix(0.68, 1.22, fTex * 0.60 + topBias * 0.40);
-        const lift = 0.008 + fTex * 0.010;
-        pushPt(wx + nx * lift, wy + ny * lift, wz + nz * lift, nx, ny, nz,
-          mix(0.035, 0.095, fTex) * sh,
-          mix(0.22, 0.44, fTex) * sh,
-          mix(0.038, 0.085, fTex) * sh,
-          2, 3, ptSz * 0.94, 0.04, pSeed, 0.24);
-      } else if (bioScore > 0.28) {
-        // Slick glossy wet epilithic biofilm: dark emerald-teal OR warm golden-brown diatom sheen!
-        const isDiatom = (fTex > 0.54 && wy < 0.08);
-        const sh = mix(0.72, 1.18, fTex * 0.5 + topBias * 0.5);
-        if (isDiatom) {
-          pushPt(wx + nx * 0.004, wy + ny * 0.004, wz + nz * 0.004, nx, ny, nz,
-            0.22 * sh, 0.24 * sh, 0.065 * sh, 1, 2, ptSz * 1.02, 0.0, pSeed, 0.72);
-        } else {
-          pushPt(wx + nx * 0.004, wy + ny * 0.004, wz + nz * 0.004, nx, ny, nz,
-            0.045 * sh, 0.175 * sh, 0.075 * sh, 1, 2, ptSz * 1.02, 0.0, pSeed, 0.26);
-        }
-      } else {
-        // Smooth water-darkened wet granite/slate/amber river cobble
-        const wetDark = wy < 0.08 ? 0.64 : mix(0.68, 1.0, smoothstepJS(0.08, 0.24, wy));
-        const sh = mix(0.62, 1.12, fTex * 0.45 + topBias * 0.55) * wetDark;
-        pushPt(wx, wy, wz, nx, ny, nz,
-          stoneTone * sh * warmBias, stoneTone * sh * 0.96, stoneTone * sh * 0.84,
-          0, 2, ptSz, 0.0, pSeed, 0.20);
-      }
-
-      // Glistening splash-zone water beads on emergent wet bank boulders
-      if (withSplashDrops && wy > 0.025 && ny > 0.60 && (i % 29 === 0)) {
+      if (mossMask > 0.46) {
+        const sh = mix(0.66, 1.24, nFine);
+        // Velvety emerald-lime bryophyte cushion cap hugging the top of the stone
         pushPt(wx + nx * 0.008, wy + ny * 0.008, wz + nz * 0.008, nx, ny, nz,
-          0.82, 0.94, 0.96, 4, 0, rRange(0.0055, 0.0090), 0.0, pSeed, 0.86);
+          0.11 * sh, 0.36 * sh, 0.042 * sh, 1, 3, ptSz * 0.92, 0.0, pSeed, 0.25);
+      } else if (bioMask > 0.44) {
+        const sh = mix(0.62, 1.16, nFine);
+        // Glossy wet dark-olive to bright-emerald biofilm slick coating stone grain! (9638, 9641.jpg!)
+        const isOliveBrown = (nRock < 0.48);
+        pushPt(wx + nx * 0.004, wy + ny * 0.004, wz + nz * 0.004, nx, ny, nz,
+          (isOliveBrown ? 0.15 : 0.075) * sh,
+          (isOliveBrown ? 0.24 : 0.30) * sh,
+          (isOliveBrown ? 0.045 : 0.042) * sh,
+          0, 2, ptSz, 0.0, pSeed, 0.86); // variant >= 0.72 -> ultra-glossy wet biofilm specular!
+      } else {
+        const sh = mix(0.55, 1.08, ny * 0.5 + 0.5) * mix(1.0, 0.62, wetZone);
+        const speck = mix(0.84, 1.16, nFine);
+        pushPt(wx, wy, wz, nx, ny, nz,
+          baseTone * warmBias * sh * speck,
+          baseTone * 0.94 * sh * speck,
+          baseTone * 0.76 * sh * speck,
+          0, 2, ptSz, 0.0, pSeed, wetZone > 0.4 ? 0.28 : 0.14);
       }
     }
   };
 
   // ===========================================================================
-  // SPECIES 1: WILLOW MOSS (FONTINALIS ANTIPYRETICA)
-  //    Forked trailing dark-olive-to-emerald stems tightly shingled in 3-ranked keeled boat-shaped
-  //    leaves streaming downstream off submerged river cobbles & sunken roots!
+  // SHARED HELPER 1: WILLOW MOSS (FONTINALIS ANTIPYRETICA — 9633, 9634, 9635, 9636, 9637.jpg!)
+  //    Glossy dark-emerald-to-obsidian braided shoots with crisp 3-ranked pointed overlapping keeled leaves!
   // ===========================================================================
-  const emitWillowMossPlume = (
+  const emitWillowMossShoot = (
     ax: number, ay: number, az: number,
-    flowAz: number, len: number, width: number,
-    bedY: number, pSeed: number
+    flowAz: number, len: number,
+    drapeDrop: number, wavePh: number,
+    isDarkWet: boolean, pSeed: number
   ) => {
     strandCount++;
     const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
     const sCos = -fSin, sSin = fCos;
-    const wavePh = rng() * Math.PI * 2;
-    const hue = rng();
+    const segs = Math.max(18, Math.round(len * 46.0 * sqrtDens));
+    const sSeed = rng();
+    const waveAmp = rRange(0.025, 0.075);
 
-    // Main trailing Fontinalis shoot + 2–3 graceful dichotomous side-forks!
-    const emitBranch = (
-      bx0: number, by0: number, bz0: number,
-      bLen: number, bYawOff: number, flexBase: number, depthDrop: number, isMain: boolean
-    ) => {
-      const bAz = flowAz + bYawOff;
-      const bc = Math.cos(bAz), bs = Math.sin(bAz);
-      const sc = -bs, ss = bc;
-      const segs = Math.max(12, Math.round(bLen * 56.0 * sqrtDens));
+    for (let k = 0; k < segs; k++) {
+      const t = k / (segs - 1);
+      const dist = t * len;
+      const wiggle = Math.sin(t * 6.8 + wavePh) * waveAmp * smoothstepJS(0.10, 0.85, t);
+      // Drapes steeply down off a wet rock/log face, then streams horizontally downstream in the water! (exact 9633, 9637.jpg!)
+      const dropCurve = 1.0 - Math.exp(-t * 3.4);
+      const wx = ax + fCos * (dist * (0.35 + 0.65 * dropCurve)) + sCos * wiggle;
+      const wy = ay - drapeDrop * dropCurve + Math.sin(t * 9.0 + wavePh) * 0.008 * t;
+      const wz = az + fSin * (dist * (0.35 + 0.65 * dropCurve)) + sSin * wiggle;
+      const flex = (wy < 0.01) ? clamp(Math.pow(t, 0.90) * 0.78, 0.04, 0.82) : clamp(t * 0.12, 0.0, 0.15);
 
-      for (let k = 0; k < segs; k++) {
-        const t = k / Math.max(1, segs - 1);
-        const dist = t * bLen;
-        const wiggle = Math.sin(t * 6.4 + wavePh) * (0.028 * t);
-        const px = bx0 + bc * dist + sc * wiggle;
-        // Gently follows current buoyancy while staying submerged below y = -0.012!
-        const py = clamp(by0 + depthDrop * t + Math.sin(t * 5.0 + wavePh) * 0.010, bedY + 0.015, -0.012);
-        const pz = bz0 + bs * dist + ss * wiggle;
-        const flex = clamp(flexBase + Math.pow(t, 0.95) * (isMain ? 0.78 : 0.62), 0.06, 0.94);
+      // Glossy dark wiry Fontinalis central stem core (exact 9636, 9637.jpg!)
+      pushPt(wx, wy, wz, 0.15, 0.95, 0.15,
+        0.04, 0.11, 0.03, 2, 7, mix(0.0068, 0.0044, t), flex, sSeed, 0.22);
 
-        // Dark bronzed-olive central wiry Fontinalis stem spine
-        pushPt(px, py, pz, 0.1, 0.98, 0.1,
-          0.08, 0.18, 0.04, 2, 7, 0.0058, flex, pSeed, 0.56);
+      // 3-ranked pointed overlapping keeled Fontinalis scales fanning tightly forward along the shoot! (exact 9636.jpg!)
+      const scaleYaw = k * 2.0944 + sSeed * 6.0; // 120-degree 3-ranked phyllotaxis (signature of Fontinalis antipyretica!)
+      const leafLen = mix(0.016, 0.024, Math.sin(t * Math.PI * 0.85)) * mix(1.0, 0.72, t * 0.45);
+      for (let r = 0; r < 3; r++) {
+        const ra = scaleYaw + (r / 3.0) * Math.PI * 2;
+        const sideLat = Math.cos(ra) * leafLen * 0.58;
+        const vertOff = Math.sin(ra) * leafLen * 0.42;
+        const fwdOff = leafLen * 0.72; // Pointed forward along stem!
+        const lx = wx + fCos * fwdOff + sCos * sideLat;
+        const ly = wy + vertOff - drapeDrop * 0.02;
+        const lz = wz + fSin * fwdOff + sSin * sideLat;
 
-        // Signature 3-ranked keeled overlapping boat-shaped Willow Moss leaves sheathing the shoot!
-        const rankYaw = k * 2.0944 + wavePh; // 120-degree 3-ranked phyllotaxis!
-        const leafRad = width * mix(0.88, 1.15, Math.sin(t * Math.PI * 0.85)) * mix(1.0, 0.68, t);
-        for (let r = 0; r < 3; r++) {
-          const ra = rankYaw + r * 2.0944;
-          const outLat = Math.cos(ra) * leafRad;
-          const outVer = Math.sin(ra) * leafRad * 0.55;
-          const sh = mix(0.68, 1.24, t * 0.52 + hue * 0.30 + (r === 0 ? 0.18 : 0.0));
-          // Deep lush dark-emerald base -> luminous vibrant fresh-emerald growing tips!
-          const cr = mix(0.030, 0.125, t) * sh;
-          const cg = mix(0.18, 0.44, t) * sh;
-          const cb = mix(0.032, 0.075, t) * sh;
-          const [nx, ny, nz] = normalize3(sc * Math.cos(ra) * 0.45, 0.88, ss * Math.cos(ra) * 0.45);
-          pushPt(px + bc * 0.008 + sc * outLat, clamp(py + outVer, bedY + 0.01, -0.008), pz + bs * 0.008 + ss * outLat,
-            nx, ny, nz, cr, cg, cb,
-            2, (k === segs - 1) ? 15 : 3, clamp(leafRad * 0.92, 0.0068, 0.0115), flex, pSeed, 0.58 + t * 0.38);
-        }
-
-        // Fork secondary Willow Moss plume off mid-stem!
-        if (isMain && (k === Math.floor(segs * 0.34) || k === Math.floor(segs * 0.62))) {
-          const side = (k % 2 === 0 ? 1 : -1) * rRange(0.16, 0.34);
-          emitBranch(px, py, pz, bLen * rRange(0.42, 0.58), side, flex * 0.85, depthDrop * 0.5, false);
-        }
+        // Deep bottle-emerald / obsidian wet inner foliage brightening to translucent sunlit olive-emerald tips! (9633, 9636, 9637.jpg!)
+        const tipGlow = smoothstepJS(0.55, 1.0, t) * 0.45 + (r === 0 ? 0.18 : 0.0);
+        const darkMul = isDarkWet ? mix(0.46, 0.92, t) : mix(0.68, 1.12, t);
+        const cr = mix(0.035, 0.16, tipGlow) * darkMul;
+        const cg = mix(0.18, 0.46, tipGlow) * darkMul;
+        const cb = mix(0.028, 0.065, tipGlow) * darkMul;
+        const [nx, ny, nz] = normalize3(sCos * Math.cos(ra) * 0.45, 0.86, sSin * Math.cos(ra) * 0.45);
+        pushPt(lx, ly, lz, nx, ny, nz, cr, cg, cb,
+          2, 15, mix(0.0085, 0.0062, t), flex, sSeed, 0.65 + t * 0.25);
       }
-    };
 
-    emitBranch(ax, ay, az, len, rRange(-0.14, 0.14), 0.04, rRange(-0.04, 0.06), true);
+      // Occasional sparkling wet sunlight glints & tiny bubbles clinging to glossy Fontinalis fronds! (9635, 9637.jpg!)
+      if (k % 9 === 4 && rng() < 0.26) {
+        pushPt(wx + sCos * 0.006, wy + 0.008, wz + sSin * 0.006, 0.0, 1.0, 0.0,
+          0.92, 0.98, 1.00, 4, 8, 0.0046, flex, sSeed, 0.40);
+      }
+    }
   };
 
   // ===========================================================================
-  // SPECIES 2: FILAMENTOUS GREEN RIVER ALGAE (CLADOPHORA / SPIROGYRA)
-  //    Silky, glossy gossamer-fine bright-emerald to chartreuse-lime streaming hair strands
-  //    combed downstream in shimmering curtains & studded with tiny trapped oxygen micro-bubbles!
+  // SHARED HELPER 2: FILAMENTOUS GREEN RIVER ALGAE SILKY STREAMING CURTAINS (9638, 9639, 9640, 9642.jpg!)
+  //    Ultra-fine silky combed chartreuse-to-emerald hair-like strands billowing downstream off submerged stones!
   // ===========================================================================
-  const emitRiverAlgaeCurtain = (
+  const emitFilamentousAlgaePlume = (
     ax: number, ay: number, az: number,
-    flowAz: number, len: number, fanWidth: number,
-    strandsInTuft: number, bedY: number, pSeed: number
+    flowAz: number, len: number, widthSpread: number,
+    strandBudget: number, chartreuseBias: number, pSeed: number
   ) => {
     const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
     const sCos = -fSin, sSin = fCos;
-    const nStrands = Math.max(5, Math.round(strandsInTuft * dens));
+    const nStrands = Math.max(10, Math.round(strandBudget * dens));
     const sharedPh = rng() * Math.PI * 2;
 
     for (let s = 0; s < nStrands; s++) {
       strandCount++;
       const sSeed = rng();
-      const sLat = ((s / Math.max(1, nStrands - 1)) * 2.0 - 1.0) * fanWidth * 0.5 + rRange(-0.015, 0.015);
-      const sx0 = ax + sCos * sLat * 0.35;
-      const sz0 = az + sSin * sLat * 0.35;
-      const sLen = len * rRange(0.70, 1.12);
-      const waveAmp = rRange(0.025, 0.075);
-      const riseY = rRange(-0.03, 0.12);
-      const hue = rng();
-      const segs = Math.max(22, Math.round(sLen * 58.0 * sqrtDens));
+      const sFrac = (s / Math.max(1, nStrands - 1)) * 2.0 - 1.0;
+      const lat0 = sFrac * widthSpread * 0.55 + rRange(-0.025, 0.025);
+      const sx0 = ax + sCos * lat0 + fCos * rRange(-0.04, 0.04);
+      const sy0 = ay + rRange(-0.02, 0.025);
+      const sz0 = az + sSin * lat0 + fSin * rRange(-0.04, 0.04);
+
+      const sLen = len * rRange(0.68, 1.15);
+      const waveAmp = rRange(0.045, 0.115);
+      const liftY = rRange(-0.04, 0.09); // Buoyant silky algae billows gently upward into sunlit current! (9639, 9640.jpg!)
+      const segs = Math.max(22, Math.round(sLen * 52.0 * sqrtDens));
+      const hue = clamp(chartreuseBias + rRange(-0.22, 0.25), 0.0, 1.0);
 
       for (let k = 0; k < segs; k++) {
-        const t = k / Math.max(1, segs - 1);
+        const t = k / (segs - 1);
         const dist = t * sLen;
-        // Silky braided downstream ribboning: fans gently mid-stream, tapers into gossamer tips!
-        const braid = sLat * mix(0.45, 1.35, Math.sin(t * Math.PI * 0.80));
-        const wiggle = Math.sin(t * 8.2 + sharedPh + s * 0.32) * waveAmp * smoothstepJS(0.05, 0.72, t) + braid;
-        const px = sx0 + fCos * dist + sCos * wiggle;
-        const py = clamp(ay + Math.pow(t, 0.65) * riseY + Math.sin(t * 9.5 + sharedPh) * 0.012, bedY + 0.012, -0.008);
-        const pz = sz0 + fSin * dist + sSin * wiggle;
-        const flex = clamp(Math.pow(t, 0.82) * 0.98, 0.04, 1.0);
+        // Silky combed river-hair ribbons: strands stay cohesively aligned in sleek sinusoidal curtains! (exact 9640, 9642.jpg!)
+        const combWiggle = Math.sin(t * 7.4 + sharedPh + sFrac * 0.75) * waveAmp * smoothstepJS(0.06, 0.72, t);
+        const taperLat = lat0 * mix(0.65, 1.45, Math.sin(t * Math.PI * 0.72));
+        const wx = sx0 + fCos * dist + sCos * (combWiggle + taperLat * 0.45);
+        const wy = clamp(sy0 + Math.sin(t * Math.PI * 0.78) * liftY - t * t * 0.035, -0.58, -0.012);
+        const wz = sz0 + fSin * dist + sSin * (combWiggle + taperLat * 0.45);
+        const flex = clamp(Math.pow(t, 0.80) * 0.96, 0.04, 0.98);
 
-        // Translucent silky bright emerald-green to sunlit golden-chartreuse Spirogyra/Cladophora filaments!
-        const sh = mix(0.72, 1.28, t * 0.52 + hue * 0.48);
-        const cr = mix(0.09, 0.34, hue * 0.55 + t * 0.45) * sh;
-        const cg = mix(0.42, 0.78, hue * 0.45 + t * 0.55) * sh;
-        const cb = mix(0.04, 0.11, hue) * sh;
+        // Luminous silky lime-chartreuse to rich dark-emerald gradient along the combed hair strands (9638, 9639, 9640, 9642.jpg!)
+        const sh = mix(0.62, 1.24, t * 0.62 + hue * 0.38);
+        const cr = mix(0.06, 0.38, hue * 0.7 + t * 0.3) * sh;
+        const cg = mix(0.32, 0.68, hue * 0.5 + t * 0.5) * sh;
+        const cb = mix(0.03, 0.08, hue) * sh;
+        pushPt(wx, wy, wz, 0.12, 0.97, 0.12, cr, cg, cb,
+          3, (k === segs - 1) ? 15 : 14, mix(0.0085, 0.0046, t), flex, sSeed, t);
 
-        pushPt(px, py, pz, 0.12, 0.97, 0.12, cr, cg, cb,
-          3, (k === segs - 1) ? 15 : 14, mix(0.0076, 0.0044, t), flex, sSeed, t);
-
-        // Sparkling trapped photosynthetic oxygen micro-bubbles inside sunlit filamentous algae mats!
-        if (t > 0.18 && t < 0.88 && (k % 15 === 6) && rng() < 0.24) {
-          pushPt(px, py + 0.006, pz, 0.05, 0.99, 0.05,
-            0.88, 0.99, 0.94, 4, 0, rRange(0.0042, 0.0072), flex, sSeed, 0.30);
+        // Tiny sparkling trapped photosynthetic oxygen micro-bubbles clinging to sunlit filamentous algae! (9639, 9640.jpg!)
+        if (k > 3 && k % 11 === 5 && rng() < 0.22) {
+          pushPt(wx, wy + 0.006, wz, 0.0, 1.0, 0.0,
+            0.90, 0.98, 0.95, 4, 8, 0.0042, flex, sSeed, 0.75);
         }
       }
     }
   };
 
   // ===========================================================================
-  // SHARED HELPER 1: GNARLED SUBMERGED DRIFTWOOD ROOT COATED IN BIOFILM, MOSS & ALGAE
+  // SHARED HELPER 3: DARK OLIVE-BROWN & EMERALD TUFTED COBBLE ALGAL-MOSS PELT (exact 9641.jpg!)
   // ===========================================================================
-  const emitSunkenRootSystem = (
-    cx: number, cz: number, bedY: number, flowAz: number,
-    rootLen: number, withCobbles: boolean
+  const emitCobbleMossPelt = (
+    cx: number, cy: number, cz: number,
+    rx: number, ry: number, rz: number,
+    flowAz: number, tuftCount: number, isOliveBrown: boolean, pSeed: number
   ) => {
+    const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
+    const nTufts = Math.max(24, Math.round(tuftCount * dens));
+    for (let i = 0; i < nTufts; i++) {
+      const u = (i + rng()) / nTufts;
+      const sy = mix(0.96, 0.16, u);
+      const rRing = Math.sqrt(Math.max(0.0, 1.0 - sy * sy));
+      const th = i * golden + rRange(-0.3, 0.3);
+      const bx = cx + Math.cos(th) * rRing * rx;
+      const by = cy + sy * ry;
+      const bz = cz + Math.sin(th) * rRing * rz;
+      const tLen = rRange(0.055, 0.135);
+      const tSeed = rng();
+      const hue = rng();
+
+      for (let k = 0; k < 6; k++) {
+        const kt = k / 5.0;
+        const wx = bx + fCos * (kt * tLen);
+        const wy = clamp(by + (1.0 - kt) * 0.012 - kt * 0.018, -0.58, -0.010);
+        const wz = bz + fSin * (kt * tLen) + Math.sin(kt * 4.0 + i) * 0.008;
+        const sh = mix(0.68, 1.18, kt * 0.6 + hue * 0.4);
+        const cr = (isOliveBrown ? mix(0.24, 0.14, kt) : mix(0.05, 0.14, kt)) * sh;
+        const cg = (isOliveBrown ? mix(0.26, 0.34, kt) : mix(0.28, 0.50, kt)) * sh;
+        const cb = 0.04 * sh;
+        pushPt(wx, wy, wz, 0.15, 0.96, 0.15, cr, cg, cb,
+          1, k === 5 ? 15 : 3, mix(0.0105, 0.0064, kt), kt * 0.55, tSeed, 0.68);
+      }
+    }
+  };
+
+  // ===========================================================================
+  // SHARED HELPER 4: WATERLOGGED FISSURED SUNKEN RIVERBANK LOG / ROOT DRAPED IN WILLOW MOSS (exact 9637.jpg!)
+  // ===========================================================================
+  const emitSunkenLogAndRoot = (cx: number, cz: number, flowAz: number, withDrapes: boolean) => {
     const pSeed = rng();
     const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
     const sCos = -fSin, sSin = fCos;
 
-    if (withCobbles) {
-      emitBiofilmCobble(cx - 0.34, bedY + 0.06, cz + 0.24, 0.26, 0.15, 0.20, 0.4, 0.92, 0.78, false, pSeed);
-      emitBiofilmCobble(cx + 0.28, bedY + 0.04, cz - 0.28, 0.22, 0.13, 0.18, 1.5, 0.88, 0.62, false, pSeed);
-      emitBiofilmCobble(cx - 0.12, bedY + 0.03, cz - 0.38, 0.18, 0.10, 0.15, 2.3, 0.84, 0.72, false, pSeed);
-    }
+    // Thick waterlogged mossy driftwood log lying obliquely across the 0.0 m waterline (+0.16 m down to -0.26 m! 9637.jpg!)
+    const logLen = 1.18;
+    const logRad = 0.145;
+    const rings = Math.max(26, Math.round(48 * sqrtDens));
+    const perRing = Math.max(18, Math.round(30 * sqrtDens));
 
-    // Build 1 thick gnarled main submerged willow/alder root + 4 twisting forked sub-roots!
-    const emitRootTube = (
-      x0: number, y0: number, z0: number,
-      dirAz: number, len: number, rStart: number, rEnd: number,
-      yRiseEnd: number, curveBias: number, isMain: boolean
-    ) => {
-      const dc = Math.cos(dirAz), ds = Math.sin(dirAz);
-      const sc = -ds, ss = dc;
-      const segs = Math.max(22, Math.round(len * 48.0 * sqrtDens));
-      const ringN = isMain ? 12 : 8;
-      const ph = rng() * Math.PI * 2;
+    for (let r = 0; r < rings; r++) {
+      const t = r / (rings - 1);
+      const axis = (t - 0.5) * logLen;
+      const lcX = cx + sCos * axis + fCos * (Math.sin(t * Math.PI) * 0.08 - 0.14);
+      const lcY = mix(0.14, -0.22, Math.pow(t, 1.15)); // High damp bank end -> submerged root end!
+      const lcZ = cz + sSin * axis + fSin * (Math.sin(t * Math.PI) * 0.08 - 0.14);
+      const rad = logRad * mix(1.12, 0.72, t);
 
-      for (let k = 0; k < segs; k++) {
-        const t = k / Math.max(1, segs - 1);
-        const dist = t * len;
-        const bend = Math.sin(t * Math.PI * 1.15 + ph) * 0.10 * t + curveBias * t * t * len;
-        const rx = x0 + dc * dist + sc * bend;
-        const ry = mix(y0, yRiseEnd, Math.pow(t, 0.75)) + Math.sin(t * 4.5 + ph) * 0.024;
-        const rz = z0 + ds * dist + ss * bend;
-        const rad = mix(rStart, rEnd, Math.pow(t, 0.82));
+      for (let j = 0; j < perRing; j++) {
+        const a = (j / perRing) * Math.PI * 2 + (r % 2) * 0.1;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const barkFiss = fbm3(t * 8.5 + 1.2, ca * 3.2, sa * 3.2);
+        const rr = rad * (0.90 + barkFiss * 0.18);
+        const wx = lcX + fCos * (ca * rr);
+        const wy = lcY + sa * rr;
+        const wz = lcZ + fSin * (ca * rr);
+        const [nx, ny, nz] = normalize3(fCos * ca, sa, fSin * ca);
 
-        for (let j = 0; j < ringN; j++) {
-          const a = (j / ringN) * Math.PI * 2 + k * 0.26;
-          const ca = Math.cos(a), sa = Math.sin(a);
-          const wx = rx + sc * (ca * rad);
-          const wy = ry + sa * rad;
-          const wz = rz + ss * (ca * rad);
-          const [nx, ny, nz] = normalize3(sc * ca, sa, ss * ca);
-
-          const barkN = fbm3(wx * 9.5 + 1.4, wy * 9.5 - 2.2, wz * 9.5 + 3.1);
-          const isMossCap = (ny > 0.34 && barkN > 0.44);
-          const isBioSlick = (ny > -0.10 && barkN > 0.36);
-
-          if (isMossCap) {
-            const sh = mix(0.70, 1.22, barkN);
-            pushPt(wx + nx * 0.008, wy + ny * 0.008, wz + nz * 0.008, nx, ny, nz,
-              0.04 * sh, 0.28 * sh, 0.045 * sh, 2, 3, clamp(rad * 0.48, 0.011, 0.022), 0.04, pSeed, 0.26);
-          } else if (isBioSlick) {
-            const sh = mix(0.68, 1.16, barkN);
-            pushPt(wx + nx * 0.003, wy + ny * 0.003, wz + nz * 0.003, nx, ny, nz,
-              0.065 * sh, 0.17 * sh, 0.060 * sh, 1, 2, clamp(rad * 0.48, 0.011, 0.022), 0.0, pSeed, 0.34);
-          } else {
-            // Waterlogged dark walnut/charcoal sunken root bark!
-            const sh = mix(0.56, 1.08, barkN);
-            pushPt(wx, wy, wz, nx, ny, nz,
-              0.125 * sh, 0.088 * sh, 0.056 * sh, 0, 2, clamp(rad * 0.50, 0.011, 0.023), 0.0, pSeed, 0.72);
-          }
-        }
-
-        // Trail velvety Willow Moss plumes & silky green River Algae off submerged root ridges & tips!
-        if (ry < -0.04 && (k % 5 === 2)) {
-          if (rng() < 0.58) {
-            emitWillowMossPlume(rx, ry + rad * 0.4, rz, flowAz, rRange(0.28, 0.54), rRange(0.015, 0.022), bedY, rng());
-          } else {
-            emitRiverAlgaeCurtain(rx, ry + rad * 0.3, rz, flowAz, rRange(0.42, 0.80), 0.14, 7, bedY, rng());
-          }
-        }
-
-        // Spawn gnarled sub-roots branching off the main trunk root
-        if (isMain && (k === Math.floor(segs * 0.24) || k === Math.floor(segs * 0.48) || k === Math.floor(segs * 0.72))) {
-          const side = (k % 2 === 0 ? 1 : -1);
-          emitRootTube(rx, ry, rz, dirAz + side * rRange(0.42, 0.78), len * rRange(0.38, 0.54),
-            rad * 0.74, 0.014, clamp(bedY + rRange(0.04, 0.14), bedY + 0.03, -0.06), side * 0.12, false);
-        }
-      }
-
-      // Rich streaming algae veil off the very end of every submerged root tip!
-      const tipX = x0 + dc * len + sc * (curveBias * len);
-      const tipZ = z0 + ds * len + ss * (curveBias * len);
-      emitRiverAlgaeCurtain(tipX, Math.min(-0.06, yRiseEnd), tipZ, flowAz, rRange(0.46, 0.84), 0.16, 9, bedY, rng());
-    };
-
-    // Main root enters slightly above the upstream bank waterline (+0.08 m) and dives gnarled down into the stream bed!
-    emitRootTube(
-      cx - fCos * rootLen * 0.44 - sCos * 0.14,
-      0.06,
-      cz - fSin * rootLen * 0.44 - sSin * 0.14,
-      flowAz + 0.18, rootLen, 0.085, 0.020, bedY + 0.08, -0.06, true
-    );
-  };
-
-  // ===========================================================================
-  // VIEW BUILDERS FOR ALL 5 AQUATIC MOSS & BIOFILM SCENES
-  // ===========================================================================
-  const buildWillowMossCobbles = (cx: number, cz: number, bedY: number, flowAz: number, scale: number) => {
-    const pSeed = rng();
-    const cobbles: Array<[number, number, number, number, number, number, number]> = [
-      [-0.24, bedY + 0.12, -0.06, 0.34, 0.21, 0.28, 0.35],
-      [ 0.16, bedY + 0.08,  0.24, 0.26, 0.16, 0.22, 1.40],
-      [-0.46, bedY + 0.07,  0.28, 0.22, 0.14, 0.19, 2.20],
-      [ 0.10, bedY + 0.06, -0.34, 0.24, 0.14, 0.20, 0.85],
-      [-0.08, bedY + 0.05,  0.44, 0.18, 0.11, 0.16, 1.95],
-      [-0.54, bedY + 0.05, -0.26, 0.20, 0.12, 0.17, 2.80],
-    ];
-    for (const [ox, oy, oz, rx, ry, rz, yaw] of cobbles) {
-      const wx = cx + ox * scale, wz = cz + oz * scale;
-      emitBiofilmCobble(wx, oy, wz, rx * scale, ry * scale, rz * scale, yaw, 0.88, 1.38, false, pSeed);
-      // Multiple thick forked velvety Fontinalis plumes streaming downstream off each mossy river cobble!
-      const nPlumes = rx > 0.25 ? 7 : 4;
-      for (let p = 0; p < nPlumes; p++) {
-        const a = p * golden;
-        const px = wx + Math.cos(a) * rx * scale * 0.52;
-        const pz = wz + Math.sin(a) * rz * scale * 0.52;
-        const py = clamp(oy + ry * scale * rRange(0.45, 0.88), bedY + 0.04, -0.04);
-        emitWillowMossPlume(px, py, pz, flowAz, rRange(0.42, 0.82) * scale, rRange(0.017, 0.026), bedY, rng());
-      }
-    }
-  };
-
-  const buildRiverAlgaeBed = (cx: number, cz: number, bedY: number, flowAz: number, scale: number) => {
-    const pSeed = rng();
-    const stones: Array<[number, number, number, number, number, number, number]> = [
-      [-0.44, bedY + 0.08,  0.00, 0.28, 0.15, 0.24, 0.25],
-      [-0.36, bedY + 0.06,  0.34, 0.22, 0.12, 0.18, 1.25],
-      [-0.32, bedY + 0.06, -0.34, 0.24, 0.13, 0.19, 2.05],
-      [-0.08, bedY + 0.05,  0.14, 0.20, 0.11, 0.17, 0.90],
-      [-0.14, bedY + 0.05, -0.18, 0.18, 0.10, 0.15, 2.65],
-      [ 0.18, bedY + 0.04,  0.30, 0.16, 0.09, 0.14, 1.70],
-    ];
-    for (const [ox, oy, oz, rx, ry, rz, yaw] of stones) {
-      const wx = cx + ox * scale, wz = cz + oz * scale;
-      emitBiofilmCobble(wx, oy, wz, rx * scale, ry * scale, rz * scale, yaw, 1.18, 0.42, false, pSeed);
-      // Long silky emerald-to-chartreuse Filamentous Algae curtains whipping far downstream!
-      const nTufts = rx > 0.22 ? 3 : 2;
-      for (let t = 0; t < nTufts; t++) {
-        const px = wx + rRange(-0.08, 0.08) * scale;
-        const pz = wz + (t - (nTufts - 1) * 0.5) * rz * scale * 0.85;
-        const py = clamp(oy + ry * scale * 0.72, bedY + 0.04, -0.04);
-        emitRiverAlgaeCurtain(px, py, pz, flowAz, rRange(0.75, 1.38) * scale, 0.22 * scale, 11, bedY, rng());
-      }
-    }
-  };
-
-  const buildWetBankBiofilmStones = (cx: number, cz: number, flowAz: number, scale: number) => {
-    const pSeed = rng();
-    // Partially emergent riverbank boulders spanning -0.34 m underwater up to +0.26 m glistening splash zone!
-    const boulders: Array<[number, number, number, number, number, number, number]> = [
-      [-0.16, -0.02, -0.12, 0.44, 0.28, 0.36, 0.42],
-      [ 0.30, -0.06,  0.18, 0.34, 0.22, 0.28, 1.55],
-      [-0.48, -0.08,  0.26, 0.28, 0.18, 0.24, 2.40],
-      [ 0.18, -0.14, -0.40, 0.26, 0.16, 0.22, 0.95],
-      [-0.08, -0.18,  0.42, 0.24, 0.14, 0.20, 1.90],
-    ];
-    for (const [ox, oy, oz, rx, ry, rz, yaw] of boulders) {
-      const wx = cx + ox * scale, wz = cz + oz * scale;
-      emitBiofilmCobble(wx, oy, wz, rx * scale, ry * scale, rz * scale, yaw, 1.48, 1.24, true, pSeed);
-      // Submerged Willow Moss & silky algae skirts trailing off the underwater flanks of the bank boulders!
-      for (let k = 0; k < 3; k++) {
-        const a = flowAz + (k - 1) * 0.65;
-        const px = wx + Math.cos(a) * rx * scale * 0.72;
-        const pz = wz + Math.sin(a) * rz * scale * 0.72;
-        if (k === 1) {
-          emitRiverAlgaeCurtain(px, -0.09, pz, flowAz, rRange(0.48, 0.85) * scale, 0.16 * scale, 8, -0.42, rng());
+        const isWet = wy < 0.12;
+        const sh = mix(0.54, 1.10, ny * 0.5 + 0.5) * (isWet ? 0.64 : 0.92);
+        const mossPatch = smoothstepJS(0.35, 0.80, ny) * smoothstepJS(0.46, 0.70, barkFiss);
+        if (mossPatch > 0.42 && t < 0.75) {
+          pushPt(wx, wy + 0.006, wz, nx, ny, nz, 0.10 * sh, 0.30 * sh, 0.04 * sh,
+            1, 3, 0.015, 0.0, pSeed, 0.32);
         } else {
-          emitWillowMossPlume(px, -0.10, pz, flowAz, rRange(0.32, 0.56) * scale, 0.018, -0.42, rng());
+          // Dark waterlogged fissured driftwood bark (warm wet umber-grey — exact 9637.jpg!)
+          pushPt(wx, wy, wz, nx, ny, nz,
+            0.22 * sh, 0.17 * sh, 0.14 * sh,
+            0, 2, 0.018, 0.0, pSeed, 0.56);
         }
       }
     }
+
+    // Two crooked submerged river roots branching off the sunken end
+    for (let br = 0; br < 2; br++) {
+      const brDir = flowAz + (br === 0 ? 0.45 : -0.55);
+      const bCos = Math.cos(brDir), bSin = Math.sin(brDir);
+      const bx0 = cx + sCos * (0.35 + br * 0.15) - fCos * 0.10;
+      const by0 = -0.14 - br * 0.06;
+      const bz0 = cz + sSin * (0.35 + br * 0.15) - fSin * 0.10;
+      const segs = 20;
+      for (let k = 0; k < segs; k++) {
+        const kt = k / (segs - 1);
+        const rr = mix(0.052, 0.018, kt);
+        const rx = bx0 + bCos * (kt * 0.44);
+        const ry = by0 - kt * 0.24 + Math.sin(kt * Math.PI) * 0.03;
+        const rz = bz0 + bSin * (kt * 0.44);
+        for (let m = 0; m < 8; m++) {
+          const ma = (m / 8.0) * Math.PI * 2;
+          pushPt(rx + Math.cos(ma) * rr, ry + Math.sin(ma) * rr, rz + Math.sin(ma) * rr * 0.5,
+            Math.cos(ma) * 0.4, Math.max(0.2, Math.sin(ma)), 0.3,
+            0.13, 0.10, 0.08, 0, 2, 0.013, 0.0, pSeed, 0.58);
+        }
+      }
+    }
+
+    if (withDrapes) {
+      // Thick glistening wet curtain of dark-emerald braided Willow Moss (Fontinalis) draping straight over the wet log into clear water! (exact 9637.jpg!)
+      const nShoots = Math.max(18, Math.round(34 * dens));
+      for (let i = 0; i < nShoots; i++) {
+        const t = mix(0.14, 0.78, i / Math.max(1, nShoots - 1)) + rRange(-0.04, 0.04);
+        const axis = (t - 0.5) * logLen;
+        const ax = cx + sCos * axis + fCos * (Math.sin(t * Math.PI) * 0.08 - 0.02);
+        const ay = mix(0.22, -0.08, Math.pow(t, 1.15)) + rRange(-0.02, 0.03);
+        const az = cz + sSin * axis + fSin * (Math.sin(t * Math.PI) * 0.08 - 0.02);
+        emitWillowMossShoot(ax, ay, az, flowAz + rRange(-0.22, 0.22),
+          rRange(0.42, 0.78), clamp(ay + 0.32, 0.14, 0.46), rng() * Math.PI * 2, true, pSeed);
+      }
+
+      // Fine luminous emerald filamentous algae wisps trailing off the submerged lower root end!
+      emitFilamentousAlgaePlume(cx + sCos * 0.44 + fCos * 0.06, -0.22, cz + sSin * 0.44 + fSin * 0.06,
+        flowAz, 0.65, 0.24, 18, 0.58, pSeed);
+    }
   };
 
-  const buildMixedCobbleRiffle = (cx: number, cz: number) => {
-    const bedY = -0.48;
-    const flowAz = 0.20;
-    // Left-rear wet half-emergent bank boulder with glossy biofilm & emerald moss cap
-    emitBiofilmCobble(cx - 0.58, -0.05, cz - 0.42, 0.36, 0.22, 0.30, 0.5, 1.45, 1.25, true, rng());
-    // Central gnarled sunken root arching down across submerged cobbles
-    emitSunkenRootSystem(cx - 0.12, cz - 0.16, bedY, flowAz, 1.08, true);
-    // Mid-front smooth mossy cobbles trailing velvety Willow Moss plumes
-    buildWillowMossCobbles(cx + 0.08, cz + 0.34, bedY, flowAz, 0.78);
-    // Downstream-flowing silky green River Algae curtains anchoring off mid-channel pebbles!
-    buildRiverAlgaeBed(cx - 0.18, cz + 0.06, bedY, flowAz, 0.82);
+  // ===========================================================================
+  // COMPOSITE SCENE BUILDERS FOR ALL 5 VIEWS!
+  // ===========================================================================
+  const buildWillowMossBoulder = (cx: number, cz: number, flowAz: number) => {
+    const pSeed = rng();
+    const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
+    const sCos = -fSin, sSin = fCos;
+
+    // Hero wet river boulder straddling the waterline (+0.18 m mossy cap down to -0.34 m submerged base — exact 9633, 9634.jpg!)
+    emitBiofilmBoulder(cx - fCos * 0.24, -0.10, cz - fSin * 0.24, 0.42, 0.28, 0.36, flowAz + 0.2, 0.08, 0.85, 0.95, 2200, pSeed);
+    // Flanking wet stream cobbles tucked naturally beside the main boulder
+    emitBiofilmBoulder(cx + sCos * 0.42 - fCos * 0.05, -0.28, cz + sSin * 0.42 - fSin * 0.05, 0.24, 0.15, 0.20, 0.6, -0.05, 0.75, 0.40, 750, pSeed);
+    emitBiofilmBoulder(cx - sCos * 0.44 + fCos * 0.12, -0.34, cz - sSin * 0.44 + fSin * 0.12, 0.26, 0.16, 0.22, 1.8, 0.04, 0.80, 0.30, 750, pSeed);
+    emitBiofilmBoulder(cx + fCos * 0.38 - sCos * 0.10, -0.44, cz + fSin * 0.38 - sSin * 0.10, 0.22, 0.13, 0.18, 2.4, 0.0, 0.65, 0.10, 580, pSeed);
+
+    // Rich radiating braided cascade of 3-ranked glossy dark-emerald Fontinalis Willow Moss streaming downstream! (exact 9633, 9635, 9636.jpg!)
+    const nShoots = Math.max(20, Math.round(38 * dens));
+    for (let i = 0; i < nShoots; i++) {
+      const f = (i / Math.max(1, nShoots - 1)) * 2.0 - 1.0;
+      const ax = cx - fCos * 0.06 + sCos * (f * 0.32) + fCos * rRange(-0.08, 0.08);
+      const ay = mix(0.08, -0.14, Math.abs(f)) + rRange(-0.04, 0.04);
+      const az = cz - fSin * 0.06 + sSin * (f * 0.32) + fSin * rRange(-0.08, 0.08);
+      emitWillowMossShoot(ax, ay, az, flowAz + f * 0.28 + rRange(-0.10, 0.10),
+        rRange(0.55, 1.08), clamp(ay + 0.34, 0.08, 0.42), rng() * Math.PI * 2, (i % 3 !== 0), pSeed);
+    }
+  };
+
+  const buildFilamentousAlgaeRiffle = (cx: number, cz: number, flowAz: number) => {
+    const pSeed = rng();
+    const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
+    const sCos = -fSin, sSin = fCos;
+
+    // Cluster of smooth sunlit submerged cobbles coated in emerald biofilm anchoring thick streaming algae curtains! (9638, 9639, 9640, 9642.jpg!)
+    const stones: Array<[number, number, number, number, number, number]> = [
+      [-0.48,  0.00, -0.34, 0.28, 0.18, 0.24],
+      [-0.42, -0.38, -0.36, 0.25, 0.17, 0.21],
+      [-0.36,  0.38, -0.32, 0.24, 0.16, 0.22],
+      [-0.08, -0.20, -0.44, 0.22, 0.14, 0.19],
+      [ 0.18,  0.22, -0.46, 0.20, 0.12, 0.18],
+      [-0.64,  0.18, -0.28, 0.22, 0.15, 0.18],
+    ];
+    for (const [ox, oz, sy, rx, ry, rz] of stones) {
+      const wx = cx + fCos * ox + sCos * oz;
+      const wz = cz + fSin * ox + sSin * oz;
+      emitBiofilmBoulder(wx, sy, wz, rx, ry, rz, rng() * Math.PI * 2, rRange(-0.18, 0.18), 0.92, 0.22, 620, pSeed);
+    }
+
+    // 3 rich overlapping silky chartreuse-to-emerald combed river-algae curtains billowing 1.3–1.8 m downstream! (9639, 9640, 9642.jpg!)
+    emitFilamentousAlgaePlume(cx - fCos * 0.48, -0.22, cz - fSin * 0.48, flowAz, 1.55, 0.42, 42, 0.72, pSeed);
+    emitFilamentousAlgaePlume(cx - fCos * 0.42 - sCos * 0.36, -0.24, cz - fSin * 0.42 - sSin * 0.36, flowAz - 0.08, 1.38, 0.36, 34, 0.48, pSeed);
+    emitFilamentousAlgaePlume(cx - fCos * 0.36 + sCos * 0.36, -0.20, cz - fSin * 0.36 + sSin * 0.36, flowAz + 0.08, 1.42, 0.36, 34, 0.84, pSeed);
+  };
+
+  const buildCobbleBiofilmSlicks = (cx: number, cz: number, flowAz: number) => {
+    const pSeed = rng();
+    const fCos = Math.cos(flowAz), fSin = Math.sin(flowAz);
+    const sCos = -fSin, sSin = fCos;
+
+    // Hero tilted dark-olive & emerald velvety cobble pelt + flanking wet river stones (exact 9638 & 9641.jpg!)
+    emitBiofilmBoulder(cx - fCos * 0.14, -0.24, cz - fSin * 0.14, 0.34, 0.22, 0.28, flowAz + 0.35, 0.28, 0.95, 0.45, 1600, pSeed);
+    emitCobbleMossPelt(cx - fCos * 0.14, -0.22, cz - fSin * 0.14, 0.33, 0.22, 0.27, flowAz, 90, true, pSeed);
+
+    emitBiofilmBoulder(cx + sCos * 0.44 + fCos * 0.12, -0.28, cz + sSin * 0.44 + fSin * 0.12, 0.28, 0.18, 0.24, 1.2, -0.12, 0.92, 0.30, 1100, pSeed);
+    emitCobbleMossPelt(cx + sCos * 0.44 + fCos * 0.12, -0.26, cz + sSin * 0.44 + fSin * 0.12, 0.26, 0.18, 0.22, flowAz + 0.1, 68, false, pSeed);
+
+    // Tall slanted mossy stone with fine luminous emerald hair-algae wisps streaming off its crest! (exact 9638.jpg!)
+    emitBiofilmBoulder(cx - sCos * 0.38 - fCos * 0.04, -0.22, cz - sSin * 0.38 - fSin * 0.04, 0.16, 0.24, 0.14, flowAz - 0.3, 0.48, 0.96, 0.65, 1000, pSeed);
+    emitFilamentousAlgaePlume(cx - sCos * 0.38 - fCos * 0.04, -0.10, cz - sSin * 0.38 - fSin * 0.04, flowAz, 0.72, 0.18, 28, 0.68, pSeed);
+
+    // Surrounding submerged smooth stream pebbles
+    for (let p = 0; p < 6; p++) {
+      const pa = p * golden + 0.4;
+      const pr = rRange(0.46, 0.76);
+      emitBiofilmBoulder(cx + Math.cos(pa) * pr, -0.38, cz + Math.sin(pa) * pr,
+        rRange(0.14, 0.22), rRange(0.08, 0.13), rRange(0.12, 0.19), rng() * Math.PI * 2, 0.0, 0.78, 0.12, 420, pSeed);
+    }
+  };
+
+  const buildMixedBiofilmMossRiffle = (cx: number, cz: number) => {
+    const flowAz = 0.22;
+    // Left bank rim: waterlogged fissured sunken log draped with glistening dark Willow Moss cascades (9637.jpg)
+    emitSunkenLogAndRoot(cx - 0.46, cz - 0.46, flowAz, true);
+    // Center-front bank stone: velvety moss-capped river boulder streaming 3-ranked Fontinalis plumes (9633, 9635.jpg)
+    buildWillowMossBoulder(cx + 0.10, cz + 0.44, flowAz);
+    // Mid-channel sunlit cobbles: biofilm pelts + silky luminous chartreuse-emerald Filamentous River Algae banners! (9640, 9641, 9642.jpg)
+    emitBiofilmBoulder(cx - 0.16, -0.30, cz + 0.02, 0.26, 0.17, 0.22, 0.8, 0.12, 0.94, 0.38, 860, rng());
+    emitCobbleMossPelt(cx - 0.16, -0.28, cz + 0.02, 0.25, 0.16, 0.21, flowAz, 58, true, rng());
+    emitFilamentousAlgaePlume(cx - 0.12, -0.22, cz + 0.02, flowAz, 1.48, 0.46, 46, 0.74, rng());
   };
 
   // ===========================================================================
   // ASSEMBLE SELECTED VIEW (+ CLEANLY SPACED ALL 4 FORMS SHOWCASE!)
   // ===========================================================================
-  let centerX = 0, centerY = -0.18, centerZ = 0, radius = 1.44;
-  let macroTarget: [number, number, number] = [0.06, -0.12, 0.08];
+  let centerX = 0, centerY = -0.14, centerZ = 0, radius = 1.48;
+  let macroTarget: [number, number, number] = [0.12, -0.08, 0.34];
 
-  if (view === 'cobble_riffle') {
-    buildMixedCobbleRiffle(0, 0);
-    centerX = 0.06; centerY = -0.16; centerZ = 0.02; radius = 1.48;
-    macroTarget = [0.04, -0.10, 0.06];
+  if (view === 'riverbed') {
+    buildMixedBiofilmMossRiffle(0, 0);
+    centerX = 0.04; centerY = -0.14; centerZ = 0.02; radius = 1.54;
+    macroTarget = [0.14, -0.08, 0.34];
   } else if (view === 'willow_moss') {
-    buildWillowMossCobbles(0, 0, -0.46, 0.20, 1.12);
-    centerX = 0.10; centerY = -0.22; centerZ = 0.02; radius = 1.22;
-    macroTarget = [0.08, -0.16, 0.04];
+    buildWillowMossBoulder(0, 0, 0.22);
+    centerX = 0.12; centerY = -0.12; centerZ = 0.02; radius = 1.16;
+    macroTarget = [0.18, -0.06, 0.04];
   } else if (view === 'river_algae') {
-    buildRiverAlgaeBed(0, 0, -0.46, 0.20, 1.06);
-    centerX = 0.20; centerY = -0.22; centerZ = 0.04; radius = 1.34;
-    macroTarget = [0.18, -0.14, 0.04];
+    buildFilamentousAlgaeRiffle(0, 0, 0.22);
+    centerX = 0.16; centerY = -0.24; centerZ = 0.04; radius = 1.42;
+    macroTarget = [0.16, -0.18, 0.04];
   } else if (view === 'sunken_root') {
-    emitSunkenRootSystem(0, 0, -0.46, 0.20, 1.32, true);
-    centerX = 0.12; centerY = -0.18; centerZ = 0.0; radius = 1.28;
-    macroTarget = [0.04, -0.12, 0.02];
-  } else if (view === 'bank_biofilm') {
-    buildWetBankBiofilmStones(0, 0, 0.20, 1.10);
-    centerX = 0.04; centerY = -0.04; centerZ = 0.02; radius = 1.22;
-    macroTarget = [-0.08, 0.08, -0.06];
+    emitSunkenLogAndRoot(0, 0, 0.22, true);
+    centerX = 0.08; centerY = -0.08; centerZ = 0.02; radius = 1.12;
+    macroTarget = [0.12, 0.02, 0.04];
+  } else if (view === 'cobble_biofilm') {
+    buildCobbleBiofilmSlicks(0, 0, 0.22);
+    centerX = 0.02; centerY = -0.24; centerZ = 0.0; radius = 1.08;
+    macroTarget = [-0.04, -0.18, 0.0];
   } else {
-    buildWillowMossCobbles(-1.35,  1.05, -0.46, 0.20, 0.88);
-    buildRiverAlgaeBed(     1.22,  1.05, -0.46, 0.20, 0.86);
-    emitSunkenRootSystem(  -1.30, -1.05, -0.46, 0.20, 1.08, true);
-    buildWetBankBiofilmStones(1.30, -1.05, 0.20, 0.88);
-    centerX = 0; centerY = -0.16; centerZ = 0; radius = 2.75;
-    macroTarget = [-1.25, -0.16, 1.08];
+    buildWillowMossBoulder(-1.32,  1.08, 0.22);
+    buildFilamentousAlgaeRiffle(1.32,  1.08, 0.22);
+    emitSunkenLogAndRoot(-1.32, -1.08, 0.22, true);
+    buildCobbleBiofilmSlicks(1.32, -1.08, 0.22);
+    centerX = 0; centerY = -0.18; centerZ = 0; radius = 2.75;
+    macroTarget = [-1.22, -0.08, 1.10];
   }
 
   return {
@@ -602,7 +612,7 @@ export function generateWetBiofilmAquaticMoss(seed: number, view: WetBiofilmView
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Sky, Dual-Sided Crystal Chalk-Stream Water & Wet Biofilm / Aquatic Moss!
+// Shaders — Pixel-ASCII Riparian Sky, Dual-Sided Crystal Stream Water & Wet Biofilm + Aquatic Moss!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -706,9 +716,9 @@ void main() {
 
   if (uCamPos.y < 0.0) {
     float up = clamp(rd.y * 0.5 + 0.5, 0.0, 1.0);
-    vec3 deepCol = vec3(0.015, 0.056, 0.062);
-    vec3 midCol  = vec3(0.042, 0.155, 0.175) * (0.35 + 0.65 * max(uSunDir.y + 0.25, 0.1));
-    vec3 topCol  = mix(vec3(0.10, 0.34, 0.42), uZenithCol * 0.85, 0.45);
+    vec3 deepCol = vec3(0.015, 0.056, 0.050);
+    vec3 midCol  = vec3(0.044, 0.155, 0.145) * (0.35 + 0.65 * max(uSunDir.y + 0.25, 0.1));
+    vec3 topCol  = mix(vec3(0.11, 0.36, 0.40), uZenithCol * 0.85, 0.45);
     vec3 uw = mix(deepCol, midCol, smoothstep(0.0, 0.55, up));
     uw = mix(uw, topCol, smoothstep(0.55, 0.98, up));
     uw = uw / (uw + vec3(0.85));
@@ -731,7 +741,7 @@ void main() {
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
   sky += uSunCol * (pow(sunDot, 20.0) * 0.34 + pow(sunDot, 240.0) * 1.5) * (1.0 - uStorm * 0.7);
   if (rd.y < 0.0) {
-    sky = mix(uHorizonCol, vec3(0.014, 0.032, 0.024), clamp(-rd.y * 5.0, 0.0, 1.0));
+    sky = mix(uHorizonCol, vec3(0.016, 0.036, 0.024), clamp(-rd.y * 5.0, 0.0, 1.0));
   }
 
   sky = sky / (sky + vec3(0.85));
@@ -741,7 +751,7 @@ void main() {
 }
 `;
 
-// Crystal-Clear Dual-Sided Flowing Chalk-Stream Surface (y = 0.0)
+// Crystal-Clear Dual-Sided Flowing Stream Water Surface (y = 0.0) — crisp amber-pebble clarity & smooth Frost ice!
 const WATER_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
@@ -795,10 +805,10 @@ void main() {
   float r = length(vWorldPos.xz);
   if (r > 29.0) discard;
 
-  vec2 flowDir = vec2(0.980, 0.199);
+  vec2 flowDir = vec2(0.976, 0.218);
   vec2 p1 = vWorldPos.xz * vec2(3.4, 6.4) - flowDir * (uTime * (0.65 + uFlow * 1.15));
   vec2 p2 = vWorldPos.xz * vec2(8.8, 7.8) - flowDir * (uTime * (1.05 + uFlow * 1.65)) + vec2(1.7, -3.1);
-  vec2 p3 = vWorldPos.xz * vec2(18.5, 16.5) - flowDir * (uTime * (1.45 + uFlow * 2.05));
+  vec2 p3 = vWorldPos.xz * vec2(18.0, 16.0) - flowDir * (uTime * (1.45 + uFlow * 2.05));
   float w1 = noise2(p1);
   float w2 = noise2(p2);
   float w3 = noise2(p3);
@@ -816,7 +826,7 @@ void main() {
     float cosTheta = max(dot(Ndown, V), 0.0);
     float snell = smoothstep(0.32, 0.72, cosTheta + (w2 - 0.5) * 0.18);
     vec3 skyWin = mix(uHorizonCol, uZenithCol, clamp(cosTheta, 0.0, 1.0)) * 1.15;
-    vec3 totalInt = vec3(0.03, 0.14, 0.18) * (0.4 + 0.6 * max(L.y + 0.2, 0.1));
+    vec3 totalInt = vec3(0.03, 0.13, 0.15) * (0.4 + 0.6 * max(L.y + 0.2, 0.1));
     vec3 lit = mix(totalInt, skyWin, snell) + uSunCol * pow(max(dot(reflect(-V, Ndown), -L), 0.0), 40.0) * 0.45;
     float edgeFade = smoothstep(14.0, 28.0, r);
     lit = lit / (lit + vec3(0.85));
@@ -829,8 +839,9 @@ void main() {
   vec3 R = reflect(-V, N);
   float fresnel = clamp(0.05 + 0.95 * pow(1.0 - max(dot(N, V), 0.0), 4.4), 0.0, 0.88);
 
-  float bedN = noise2(vWorldPos.xz * 1.8) * 0.65 + noise2(vWorldPos.xz * 4.5) * 0.35;
-  vec3 streamCol = mix(vec3(0.014, 0.036, 0.028), vec3(0.032, 0.064, 0.048), bedN) * (uSkyCol * 0.44 + uSunCol * max(L.y, 0.0) * 0.62);
+  // Warm sunlit amber-olive stony streambed visible through clear moving river water (9634, 9637, 9642.jpg!)
+  float bedN = noise2(vWorldPos.xz * 2.0) * 0.65 + noise2(vWorldPos.xz * 5.2) * 0.35;
+  vec3 streamCol = mix(vec3(0.024, 0.036, 0.022), vec3(0.058, 0.072, 0.040), bedN) * (uSkyCol * 0.44 + uSunCol * max(L.y, 0.0) * 0.62);
   vec3 skyRefl = mix(uHorizonCol * 0.66, uZenithCol * 0.68, clamp(pow(max(R.y, 0.0), 0.55), 0.0, 1.0));
   float sunGlint = pow(max(dot(R, L), 0.0), 165.0) * 1.75 + pow(max(dot(R, L), 0.0), 36.0) * 0.06;
   float rippleSpark = smoothstep(0.68, 0.90, w2 * 0.55 + w3 * 0.45) * 0.11 * max(L.y + 0.2, 0.0);
@@ -853,7 +864,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Wet Biofilm & Aquatic Moss Shader (Glossy Biofilm Specular + Silky Algae Whip + Caustics!) ---
+// --- 100% Pure 3D ASCII Wet Biofilm & Aquatic Moss Shader (Glossy Wet Sheen + Silky Current Wave + Live Caustics!) ---
 const PURE_BIOFILM_VS = `#version 300 es
 precision highp float;
 
@@ -899,110 +910,115 @@ void main() {
 
   float spr = smoothstep(0.04, 0.22, uSeason) * (1.0 - smoothstep(0.32, 0.44, uSeason));
   float win = clamp(smoothstep(0.84, 0.94, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  float aut = smoothstep(0.56 - pSeed * 0.05, 0.74 - pSeed * 0.04, uSeason) * (1.0 - win * 0.85);
+  float aut = smoothstep(0.56 - pSeed * 0.05, 0.72 - pSeed * 0.04, uSeason) * (1.0 - win * 0.85);
 
   if (kind > 0.5 && uBareMode > 0.5) {
     vDiscard = 1.0;
   }
 
-  // --- 1. 4-SEASON AQUATIC MOSS & BIOFILM PHENOLOGY ---
-  if (kind > 0.5 && kind < 1.5) {
-    // kind=1: Wet epilithic biofilm slicks (emerald-teal & golden diatom sheen)
-    albedo = mix(albedo, albedo * vec3(1.10, 1.24, 0.86), spr * 0.45);
-    albedo = mix(albedo, vec3(0.24, 0.22, 0.08), aut * 0.55);
-    albedo = mix(albedo, vec3(0.07, 0.14, 0.09), win * 0.65);
-  } else if (kind >= 1.5 && kind < 2.5) {
-    // kind=2: Willow Moss (Fontinalis antipyretica — hardy perennial dark-emerald aquatic moss!)
-    albedo = mix(albedo, albedo * vec3(1.14, 1.24, 0.84), spr * 0.48);
-    albedo = mix(albedo, vec3(0.14, 0.24, 0.06), aut * 0.52);
-    albedo = mix(albedo, vec3(0.06, 0.19, 0.08), win * 0.68);
-  } else if (kind >= 2.5 && kind < 3.5) {
-    // kind=3: Filamentous Green River Algae (lush Spring/Summer bloom -> muted olive Autumn -> thinned dormant Winter strands!)
-    albedo = mix(albedo, vec3(0.24, 0.72, 0.10), spr * 0.52);
-    albedo = mix(albedo, vec3(0.22, 0.34, 0.08), aut * 0.62);
-    albedo = mix(albedo, vec3(0.09, 0.20, 0.08), win * 0.82);
-    if (win > 0.25) {
-      // Thin long outer algae tails naturally in cold winter water
-      if (variant > 0.52 && pSeed > 0.38) vDiscard = 1.0;
-      sizeScale = mix(1.0, 0.72, win);
+  // --- 1. 4-SEASON AQUATIC BIOFILM & WILLOW MOSS PHENOLOGY ---
+  if (kind < 0.5) {
+    // kind=0: River cobbles (< 0.40), sunken log/root bark (0.40..0.72), wet biofilm slick (>= 0.72)
+    if (variant >= 0.72) {
+      // Wet biofilm deepens & greens in warm Spring/Summer, shifts olive-amber in Autumn, darkens in Winter
+      albedo = mix(albedo, albedo * vec3(1.12, 1.24, 0.84), spr * 0.45);
+      albedo = mix(albedo, vec3(0.24, 0.22, 0.07), aut * 0.55);
+      albedo = mix(albedo, vec3(0.08, 0.16, 0.08), win * 0.65);
     }
-  } else if (kind >= 3.5) {
-    // kind=4: Photosynthetic oxygen micro-bubbles (< 0.65, peak sunny Spring/Summer) & splash droplets (>= 0.65)
-    if (variant < 0.65) {
-      float bubLive = smoothstep(0.08, 0.22, uSeason) * (1.0 - smoothstep(0.76, 0.88, uSeason));
-      sizeScale = bubLive;
-      if (sizeScale < 0.12) vDiscard = 1.0;
+  } else if (kind < 1.5) {
+    // kind=1: Velvety emerald boulder-cap moss & olive cobble algal-moss pelts
+    albedo = mix(albedo, albedo * vec3(1.10, 1.22, 0.84), spr * 0.45);
+    albedo = mix(albedo, vec3(0.26, 0.24, 0.07), aut * 0.52);
+    albedo = mix(albedo, vec3(0.08, 0.24, 0.08), win * 0.62);
+  } else if (kind < 2.5) {
+    // kind=2: Cold-hardy Willow Moss (Fontinalis antipyretica) — thrives year-round, turning rich deep emerald-bottle-green in Winter!
+    albedo = mix(albedo, albedo * vec3(1.12, 1.22, 0.82), spr * 0.42);
+    albedo = mix(albedo, albedo * vec3(1.18, 0.96, 0.72), aut * 0.42);
+    albedo = mix(albedo, vec3(0.04, 0.22, 0.08), win * 0.65);
+  } else if (kind < 3.5) {
+    // kind=3: Filamentous Green River Algae — explodes into lush chartreuse silk in warm Spring/Summer,
+    // warms to golden-olive in Autumn, and dies back ~62% shorter in cold Winter water!
+    albedo = mix(albedo, albedo * vec3(1.18, 1.20, 0.76), spr * 0.50);
+    albedo = mix(albedo, vec3(0.36, 0.34, 0.07), aut * 0.68);
+    albedo = mix(albedo, vec3(0.09, 0.20, 0.09), win * 0.84);
+    if (win > 0.25 && variant > mix(1.0, 0.36, win)) {
+      vDiscard = 1.0; // Outer filamentous algae tails break off in Winter floods!
     }
+    sizeScale = mix(1.0, 0.74, win);
+  } else {
+    // kind=4: Oxygen micro-bubbles & wet sunlight sparkles (peak on sunny Spring/Summer days)
+    float active = (1.0 - win * 0.75) * smoothstep(0.15, 0.45, uSunDir.y);
+    sizeScale = active;
+    if (sizeScale < 0.15) vDiscard = 1.0;
   }
 
-  // --- 2. SINUOUS DOWNSTREAM CURRENT WHIP & TRAILING STRAND MOTION ---
+  // --- 2. SILKY DOWNSTREAM CURRENT WAVE MOTION ---
   if (flex > 0.001) {
-    float flowSpeed = 2.0 + uFlow * 3.8;
-    float along  = pos.x * 0.980 + pos.z * 0.199;
-    float across = -pos.x * 0.199 + pos.z * 0.980;
-    float w1 = sin(along * 3.4 - uTime * flowSpeed + across * 1.8);
-    float w2 = cos(along * 6.4 - uTime * (flowSpeed * 1.4) - across * 2.6);
+    float flowSpeed = 2.0 + uFlow * 3.6;
+    float along  = pos.x * 0.976 + pos.z * 0.218;
+    float across = -pos.x * 0.218 + pos.z * 0.976;
+    float w1 = sin(along * 3.2 - uTime * flowSpeed + across * 1.6);
+    float w2 = cos(along * 6.0 - uTime * (flowSpeed * 1.38) - across * 2.5);
     float latAmp = (0.018 + uFlow * 0.062) * flex;
-    float verAmp = (0.007 + uFlow * 0.022) * flex;
+    float verAmp = (0.006 + uFlow * 0.022) * flex;
 
-    pos.x += (-0.199) * latAmp * (w1 * 0.70 + w2 * 0.30) + 0.980 * (uFlow * 0.032 * flex);
-    pos.z += ( 0.980) * latAmp * (w1 * 0.70 + w2 * 0.30) + 0.199 * (uFlow * 0.032 * flex);
-    pos.y = min(-0.006, pos.y + verAmp * (w2 * 0.68 + w1 * 0.32));
+    pos.x += (-0.218) * latAmp * (w1 * 0.72 + w2 * 0.28) + 0.976 * (uFlow * 0.028 * flex);
+    pos.z += ( 0.976) * latAmp * (w1 * 0.72 + w2 * 0.28) + 0.218 * (uFlow * 0.028 * flex);
+    if (pos.y < 0.0) {
+      pos.y = min(-0.008, pos.y + verAmp * (w2 * 0.70 + w1 * 0.30));
+    }
   }
 
-  // --- 3. SUNLIT UNDERWATER CAUSTICS, WET BIOFILM GLOSS & SNOW ---
+  // --- 3. SUNLIT UNDERWATER CAUSTICS + DEPTH ABSORPTION + SNOW DUSTING ON DRY TOP ROCKS ---
   vec3 L = normalize(uSunDir);
-  vec3 V = normalize(uCamPos - pos);
   vec3 N = normalize(aNormal);
-  vec3 H = normalize(L + V);
-
   float subDepth = clamp(-pos.y, 0.0, 1.5);
   float isUnderwater = (pos.y < 0.0) ? 1.0 : 0.0;
 
   float cFlow = uTime * (0.9 + uFlow * 1.6);
-  float caust1 = sin(pos.x * 9.2 + pos.z * 5.8 - cFlow) * sin(pos.x * 6.0 - pos.z * 8.4 - cFlow * 0.85);
-  float caust2 = cos(pos.x * 12.6 - pos.z * 10.8 + cFlow * 1.15);
+  float caust1 = sin(pos.x * 9.5 + pos.z * 6.0 - cFlow) * sin(pos.x * 6.2 - pos.z * 8.8 - cFlow * 0.85);
+  float caust2 = cos(pos.x * 13.0 - pos.z * 11.0 + cFlow * 1.15);
   float caustic = smoothstep(0.18, 0.92, caust1 * 0.65 + caust2 * 0.35 + 0.32)
                 * isUnderwater * max(L.y, 0.0) * exp(-subDepth * 1.35);
 
-  vec3 waterAbsorb = exp(-subDepth * vec3(1.08, 0.38, 0.52));
+  vec3 waterAbsorb = exp(-subDepth * vec3(1.12, 0.38, 0.54));
   albedo *= mix(vec3(1.0), waterAbsorb, isUnderwater * 0.74);
 
-  // Light frost/snow dusting ONLY on emergent dry/upper boulder crests above y = +0.06 m
-  float snowCoat = uSnow * smoothstep(0.50, 0.86, N.y) * smoothstep(0.05, 0.16, pos.y);
-  albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.78);
+  // Frost/snow only settles on exposed rocks/logs above the splash rim (pos.y > 0.06 m)
+  float snowCoat = uSnow * smoothstep(0.50, 0.88, N.y) * smoothstep(0.05, 0.16, pos.y);
+  albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.76);
 
+  // --- 4. WET GLOSSY BIOFILM & WILLOW MOSS SPECULAR + SILKY BACKLIT ALGAE GLOW! ---
+  vec3 V = normalize(uCamPos - pos);
+  vec3 H = normalize(L + V);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.54) / 1.54, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.56) / 1.56, 0.0, 1.0);
 
-  float isBiofilm = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
-  float isWetRock = (kind < 0.5 && pos.y < 0.14) ? 1.0 : 0.0;
-  float isMoss    = (kind >= 1.5 && kind < 2.5) ? 1.0 : 0.0;
-  float isAlgae   = (kind >= 2.5 && kind < 3.5) ? 1.0 : 0.0;
-  float isBubble  = (kind >= 3.5) ? 1.0 : 0.0;
+  float isWetGloss = ((kind < 0.5 && variant >= 0.24) || (kind > 1.5 && kind < 2.5)) ? 1.0 : 0.0;
+  float isAlgae    = (kind > 2.5 && kind < 3.5) ? 1.0 : 0.0;
+  float isSparkle  = (kind > 3.5) ? 1.0 : 0.0;
 
   float rim = pow(1.0 - abs(dot(N, V)), 2.0) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.8);
 
-  // Signature glossy slimy wet biofilm sheen on wet bank stones & submerged cobbles + sparkling bubbles!
-  float wetSpec = ((isBiofilm * 0.88 + isWetRock * 0.55) * (1.0 - snowCoat) + isBubble * 1.45)
-                * pow(max(dot(N, H), 0.0), 28.0) * exp(-subDepth * 0.9);
-  float algaeSilky = isAlgae * (rim * 0.32 + backLight * 0.56) * max(L.y + 0.25, 0.0) * exp(-subDepth * 0.8);
-  float mossVelvet = isMoss * (rim * 0.22 + backLight * 0.32) * max(L.y + 0.25, 0.0) * exp(-subDepth * 0.9);
+  // Glistening wet specular glints on Fontinalis fronds, wet stones & slippery biofilm slicks (9635, 9637.jpg!)
+  float wetSpec = isWetGloss * (0.58 + uWet * 0.35) * pow(max(dot(N, H), 0.0), 28.0) * (1.0 - isUnderwater * 0.65) * (1.0 - snowCoat);
+  // Luminous translucent chartreuse-emerald backlit glow on silky Filamentous River Algae! (9639, 9640.jpg!)
+  float algaeGlow = isAlgae * (rim * 0.34 + backLight * 0.58) * max(L.y + 0.25, 0.0) * exp(-subDepth * 0.85);
 
-  vec3 hemi = mix(vec3(0.016, 0.036, 0.030), uSkyCol * 0.36 + vec3(0.044, 0.072, 0.056), N.y * 0.5 + 0.5) * 0.48;
-  vec3 direct = uSunCol * (ndl * 0.88 + wrapNdl * 0.20 + caustic * 0.64);
+  vec3 hemi = mix(vec3(0.015, 0.032, 0.024), uSkyCol * 0.36 + vec3(0.044, 0.072, 0.052), N.y * 0.5 + 0.5) * 0.48;
+  vec3 direct = uSunCol * (ndl * 0.88 + wrapNdl * 0.20 + caustic * 0.66);
 
   vec3 lit = albedo * (hemi + direct)
-           + vec3(0.90, 0.98, 0.94) * wetSpec * uSunCol
-           + vec3(0.36, 0.86, 0.16) * algaeSilky * uSunCol
-           + vec3(0.16, 0.56, 0.12) * mossVelvet * uSunCol;
+           + vec3(0.92, 0.99, 0.95) * wetSpec * uSunCol
+           + vec3(0.42, 0.82, 0.16) * algaeGlow * uSunCol
+           + vec3(0.95, 1.00, 0.98) * isSparkle * 0.85 * uSunCol;
 
   if (uCamPos.y < 0.0) {
     float uwDist = length(pos - uCamPos);
     float uwFog = 1.0 - exp(-uwDist * 0.34);
-    vec3 uwFogCol = vec3(0.032, 0.145, 0.155) * (0.35 + 0.65 * max(L.y + 0.2, 0.1));
+    vec3 uwFogCol = vec3(0.032, 0.135, 0.125) * (0.35 + 0.65 * max(L.y + 0.2, 0.1));
     lit = mix(lit, uwFogCol, clamp(uwFog, 0.0, 0.88));
   }
 
@@ -1014,8 +1030,8 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.12);
-  float maxPx = (kind < 1.5) ? 17.0 : ((kind >= 2.5 && kind < 3.5) ? 10.5 : ((kind >= 3.5) ? 8.0 : 14.0));
-  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
+  float maxPx = (kind < 0.5) ? 17.5 : ((kind > 2.5 && kind < 3.5) ? 10.5 : 14.5);
+  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.7, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
 
@@ -1051,23 +1067,18 @@ void main() {
     float v = clamp(gl_PointCoord.y, 0.02, 0.98);
     float ink = texture(uAtlas, vec2(u, v)).r;
 
-    if (vKind >= 2.5 && vKind < 3.5) {
-      // Silky fine filamentous algae wisps
+    if (vKind > 2.5 && vKind < 3.5) {
+      // Ultra-silky fine filamentous green river algae strands
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.36) discard;
-      outColor = vec4(mix(vColor * 0.86, min(vColor * 1.15 + vec3(0.014), vec3(1.0)), smoothstep(0.24, 0.70, ink)), 1.0);
-    } else if (vKind >= 3.5) {
-      // Crisp round sparkling oxygen micro-bubbles & splash droplets
-      vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.28) discard;
-      outColor = vec4(min(vColor * 1.14 + vec3(0.05), vec3(1.0)), 1.0);
-    } else if (vKind < 1.5) {
+      if (dot(c, c) > 0.35) discard;
+      outColor = vec4(mix(vColor * 0.84, min(vColor * 1.15 + vec3(0.012), vec3(1.0)), smoothstep(0.24, 0.70, ink)), 1.0);
+    } else if (vKind < 0.5) {
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.45) discard;
       outColor = vec4(mix(vColor * 0.80, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else {
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.42) discard;
+      if (dot(c, c) > 0.41) discard;
       outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     }
   } else {
@@ -1262,15 +1273,15 @@ export class WetBiofilmAquaticMossLab {
 
   private skyProg: WebGLProgram;
   private waterProg: WebGLProgram;
-  private mossProg: WebGLProgram;
+  private bioProg: WebGLProgram;
   private partProg: WebGLProgram;
   private atlas: WebGLTexture;
 
   private skyVao: WebGLVertexArrayObject;
   private waterVao: WebGLVertexArrayObject;
   private waterVbo: WebGLBuffer;
-  private mossVao: WebGLVertexArrayObject;
-  private mossVbo: WebGLBuffer;
+  private bioVao: WebGLVertexArrayObject;
+  private bioVbo: WebGLBuffer;
   private partVao: WebGLVertexArrayObject;
   private partVbo: WebGLBuffer;
   private partCount = 650;
@@ -1278,9 +1289,9 @@ export class WetBiofilmAquaticMossLab {
   private cloud: GeneratedWetBiofilmCloud;
 
   private orbitYaw = 0.42;
-  private orbitPitch = 0.58;
-  private orbitDist = 3.1;
-  private orbitTarget: [number, number, number] = [0.06, -0.16, 0.02];
+  private orbitPitch = 0.56;
+  private orbitDist = 3.2;
+  private orbitTarget: [number, number, number] = [0.04, -0.14, 0.02];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1293,8 +1304,8 @@ export class WetBiofilmAquaticMossLab {
 
   public state: WetBiofilmLabState = {
     seed: 20261230,
-    view: 'cobble_riffle',
-    seasonPhase: 0.50, // Summer Lush: peak velvety emerald Willow Moss, silky River Algae & glossy biofilm!
+    view: 'riverbed',
+    seasonPhase: 0.48, // Summer Silk: lush emerald Willow Moss & luminous chartreuse Filamentous River Algae!
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1315,7 +1326,7 @@ export class WetBiofilmAquaticMossLab {
 
     this.skyProg = compileProgram(gl, SKY_VS, SKY_FS);
     this.waterProg = compileProgram(gl, WATER_VS, WATER_FS);
-    this.mossProg = compileProgram(gl, PURE_BIOFILM_VS, PURE_BIOFILM_FS);
+    this.bioProg = compileProgram(gl, PURE_BIOFILM_VS, PURE_BIOFILM_FS);
     this.partProg = compileProgram(gl, PARTICLE_VS, PARTICLE_FS);
     this.atlas = buildPureAsciiAtlas(gl);
 
@@ -1325,8 +1336,8 @@ export class WetBiofilmAquaticMossLab {
     this.skyVao = mkVao();
     this.waterVao = mkVao();
     this.waterVbo = mkBuf();
-    this.mossVao = mkVao();
-    this.mossVbo = mkBuf();
+    this.bioVao = mkVao();
+    this.bioVbo = mkBuf();
     this.partVao = mkVao();
     this.partVbo = mkBuf();
 
@@ -1376,8 +1387,8 @@ export class WetBiofilmAquaticMossLab {
   private uploadCloud(): void {
     const gl = this.gl;
     const strideBytes = WET_BIOFILM_STRIDE * 4;
-    gl.bindVertexArray(this.mossVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.mossVbo);
+    gl.bindVertexArray(this.bioVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.bioVbo);
     gl.bufferData(gl.ARRAY_BUFFER, this.cloud.data, gl.STATIC_DRAW);
 
     gl.enableVertexAttribArray(0);
@@ -1451,22 +1462,22 @@ export class WetBiofilmAquaticMossLab {
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.42;
-      this.orbitPitch = 0.58;
+      this.orbitPitch = 0.56;
       this.orbitDist = r * 2.12;
     } else if (preset === 'macro') {
       this.orbitTarget = [...this.cloud.macroTarget];
-      this.orbitYaw = 0.32;
-      this.orbitPitch = 0.62;
-      this.orbitDist = 0.68;
+      this.orbitYaw = 0.34;
+      this.orbitPitch = 0.52;
+      this.orbitDist = 0.64;
     } else if (preset === 'underwater') {
       this.orbitTarget = [cx, -0.22, cz];
       this.orbitYaw = 0.56;
       this.orbitPitch = -0.14;
-      this.orbitDist = Math.min(1.52, r * 1.10);
+      this.orbitDist = Math.min(1.58, r * 1.15);
     } else {
       this.orbitTarget = [cx, -0.14, cz];
-      this.orbitYaw = 0.16;
-      this.orbitPitch = 1.44;
+      this.orbitYaw = 0.18;
+      this.orbitPitch = 1.42;
       this.orbitDist = r * 2.12;
     }
     this.onUpdate?.(this.state);
@@ -1553,7 +1564,7 @@ export class WetBiofilmAquaticMossLab {
 
   private getLighting() {
     const storm = this.state.weather === 'storm' ? 0.85 : this.state.weather === 'rain' ? 0.55 : this.state.weather === 'snow' ? 0.45 : 0.0;
-    let sunDir: [number, number, number] = [0.44, 0.70, 0.56];
+    let sunDir: [number, number, number] = [0.42, 0.72, 0.55];
     let sunCol: [number, number, number] = [1.62, 1.56, 1.40];
     let skyCol: [number, number, number] = [0.44, 0.70, 1.06];
     let zenithCol: [number, number, number] = [0.15, 0.44, 0.90];
@@ -1599,7 +1610,7 @@ export class WetBiofilmAquaticMossLab {
     const sp = Math.sin(this.orbitPitch);
     const cy = Math.cos(this.orbitYaw);
     const sy = Math.sin(this.orbitYaw);
-    const eyeY = Math.max(-0.44, this.orbitTarget[1] + sp * this.orbitDist);
+    const eyeY = Math.max(-0.54, this.orbitTarget[1] + sp * this.orbitDist);
     const eye: [number, number, number] = [
       this.orbitTarget[0] + sy * cp * this.orbitDist,
       eyeY,
@@ -1616,10 +1627,10 @@ export class WetBiofilmAquaticMossLab {
     const light = this.getLighting();
     const flow =
       this.state.weather === 'clear' ? 0.18 :
-      this.state.weather === 'breeze' ? 0.50 :
-      this.state.weather === 'rain' ? 0.68 :
-      this.state.weather === 'snow' ? 0.22 : 1.00;
-    const wet = this.state.weather === 'rain' ? 0.95 : this.state.weather === 'storm' ? 0.72 : 0.0;
+      this.state.weather === 'breeze' ? 0.52 :
+      this.state.weather === 'rain' ? 0.70 :
+      this.state.weather === 'snow' ? 0.24 : 1.00;
+    const wet = this.state.weather === 'rain' ? 0.95 : this.state.weather === 'storm' ? 0.72 : 0.25;
     const snow = this.state.weather === 'snow' ? 0.92 : 0.0;
     const storm = this.state.weather === 'storm' ? 0.88 : this.state.weather === 'rain' ? 0.58 : this.state.weather === 'snow' ? 0.42 : 0.0;
 
@@ -1630,7 +1641,7 @@ export class WetBiofilmAquaticMossLab {
     gl.viewport(0, 0, w, h);
     gl.depthMask(true);
     gl.disable(gl.CULL_FACE);
-    gl.clearColor(0.02, 0.04, 0.05, 1.0);
+    gl.clearColor(0.02, 0.04, 0.04, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     gl.activeTexture(gl.TEXTURE0);
@@ -1665,27 +1676,27 @@ export class WetBiofilmAquaticMossLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. 100% Pure 3D ASCII Wet Biofilm, Willow Moss, River Algae, Cobbles & Sunken Roots
+    // 2. 100% Pure 3D ASCII Wet Biofilm, River Cobbles, Sunken Log, Willow Moss & Filamentous Algae
     gl.disable(gl.BLEND);
-    gl.useProgram(this.mossProg);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.mossProg, 'uViewProj'), false, vp);
-    gl.uniform3fv(gl.getUniformLocation(this.mossProg, 'uCamPos'), eye);
-    gl.uniform1f(gl.getUniformLocation(this.mossProg, 'uProjScale'), projScale);
-    gl.uniform1f(gl.getUniformLocation(this.mossProg, 'uTime'), elapsed);
-    gl.uniform1f(gl.getUniformLocation(this.mossProg, 'uSeason'), this.state.seasonPhase);
-    gl.uniform1f(gl.getUniformLocation(this.mossProg, 'uFlow'), flow);
-    gl.uniform1f(gl.getUniformLocation(this.mossProg, 'uWet'), wet);
-    gl.uniform1f(gl.getUniformLocation(this.mossProg, 'uSnow'), snow);
-    gl.uniform1f(gl.getUniformLocation(this.mossProg, 'uBareMode'), this.state.foliageOnly ? 1.0 : 0.0);
-    gl.uniform3fv(gl.getUniformLocation(this.mossProg, 'uSunDir'), light.sunDir);
-    gl.uniform3fv(gl.getUniformLocation(this.mossProg, 'uSunCol'), light.sunCol);
-    gl.uniform3fv(gl.getUniformLocation(this.mossProg, 'uSkyCol'), light.skyCol);
-    gl.uniform1i(gl.getUniformLocation(this.mossProg, 'uAtlas'), 0);
-    gl.uniform1f(gl.getUniformLocation(this.mossProg, 'uGlyphCount'), PURE_ASCII_GLYPHS.length);
-    gl.bindVertexArray(this.mossVao);
+    gl.useProgram(this.bioProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.bioProg, 'uViewProj'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(this.bioProg, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(this.bioProg, 'uProjScale'), projScale);
+    gl.uniform1f(gl.getUniformLocation(this.bioProg, 'uTime'), elapsed);
+    gl.uniform1f(gl.getUniformLocation(this.bioProg, 'uSeason'), this.state.seasonPhase);
+    gl.uniform1f(gl.getUniformLocation(this.bioProg, 'uFlow'), flow);
+    gl.uniform1f(gl.getUniformLocation(this.bioProg, 'uWet'), wet);
+    gl.uniform1f(gl.getUniformLocation(this.bioProg, 'uSnow'), snow);
+    gl.uniform1f(gl.getUniformLocation(this.bioProg, 'uBareMode'), this.state.foliageOnly ? 1.0 : 0.0);
+    gl.uniform3fv(gl.getUniformLocation(this.bioProg, 'uSunDir'), light.sunDir);
+    gl.uniform3fv(gl.getUniformLocation(this.bioProg, 'uSunCol'), light.sunCol);
+    gl.uniform3fv(gl.getUniformLocation(this.bioProg, 'uSkyCol'), light.skyCol);
+    gl.uniform1i(gl.getUniformLocation(this.bioProg, 'uAtlas'), 0);
+    gl.uniform1f(gl.getUniformLocation(this.bioProg, 'uGlyphCount'), PURE_ASCII_GLYPHS.length);
+    gl.bindVertexArray(this.bioVao);
     gl.drawArrays(gl.POINTS, 0, this.cloud.pointCount);
 
-    // 3. Dual-Sided Crystal-Clear Chalk Stream Water Surface (y = 0.0)
+    // 3. Dual-Sided Crystal-Clear Flowing Stream Surface (y = 0.0)
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);

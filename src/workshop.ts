@@ -23,11 +23,10 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.28) return 'SPRING GOLD';
-  if (phase < 0.44) return 'LATE SPRING';
-  if (phase < 0.66) return 'SUMMER MINT';
+  if (phase < 0.38) return 'SPRING GOLD';
+  if (phase < 0.64) return 'SUMMER MINT';
   if (phase < 0.84) return 'AUTUMN BRONZE';
-  return 'WINTER EVERGREEN';
+  return 'WINTER REST';
 }
 
 const lab = new WaterlineHerbsLab(canvas, (s) => {
@@ -40,7 +39,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as WaterlineHerbView) || 'rim';
+    const v = (btn.dataset.view as WaterlineHerbView) || 'bank';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -62,7 +61,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.36');
+    const phase = parseFloat(btn.dataset.season || '0.28');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));

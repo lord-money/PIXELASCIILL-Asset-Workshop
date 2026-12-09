@@ -25,13 +25,13 @@ const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 function seasonName(phase: number): string {
   if (phase < 0.34) return 'SPRING EMERGE';
   if (phase < 0.64) return 'SUMMER BLOOM';
-  if (phase < 0.84) return 'AUTUMN BRONZE';
-  return 'WINTER DORMANT';
+  if (phase < 0.84) return 'AUTUMN GOLD';
+  return 'WINTER REST';
 }
 
 const lab = new FloatingSurfacePlantsLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `FLOATING SURFACE · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `FLOATING SURFACE · ${s.view.replace('_', ' ').toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 

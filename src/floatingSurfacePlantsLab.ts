@@ -1,25 +1,25 @@
 // PIXELASCIILL Asset Workshop — 6. Aquatic, Amphibious & Riparian Flora (Liquid-Based) — 3. Floating Surface Plants
-// Floating Surface Plants (calm stream backwaters & deeper damp valley pools, flush on y = 0.0 water plane):
-//   1. White Water Lily (Nymphaea alba — large circular notched emerald floating pads with radial palmate veins,
-//      slight bronze-red juvenile rims, submerged flexible petioles & sculptural multi-tiered snow-white starry
-//      blossoms with glowing golden stamen crowns)
-//   2. Yellow Water Lily (Nuphar lutea / Spatterdock — broad elongated oval-heart notched floating pads with
-//      crisp central midrib & globular cupped bright butter-yellow 5-sepal blossoms with green-gold stigmatic
-//      discs held slightly above the water surface on stout curved stalks)
-//   3. European Frogbit (Hydrocharis morsus-ranae — miniature glossy kidney-round notched lily-pad rosettes
-//      linked by floating stolons, feathery dangling underwater root curtains & delicate 3-petal white flowers
-//      with golden-yellow centers)
-//   4. Duckweed Micro-Film (Lemna minor — fine organic swirling chartreuse-lime & emerald surface micro-film
-//      of tiny paired floating fronds hugging calm edges & weaving into lacy backwater eddies)
-//   5. Backwater Pool (Natural calm stream-backwater assemblage combining White & Yellow Water Lilies,
-//      drifting Frogbit clusters & edge-hugging Duckweed micro-film on a dark mirror-like valley pool!)
+// Floating Surface Plants (calm stream backwaters & deeper damp valley pools, resting flush on y = 0.0 m):
+//   1. White Water Lily (Nymphaea alba — large solid flat notched emerald pads with radial veins, subtle
+//      burgundy rim flush, beaded water droplets, submerged anchoring petioles & multi-whorl snow-white
+//      pointed star blooms with blazing golden stamen crowns — 9585, 9588.jpg)
+//   2. Yellow Water Lily / Brandy-Bottle (Nuphar lutea — elongated oval-cordate floating pads with crisp
+//      crisscrossing submerged petioles, natural late-summer golden-yellowing pads, stout stalks lifting
+//      cupped golden brandy-bottle flowers & green flask seed pods — 9586, 9587.jpg)
+//   3. Frogbit (Hydrocharis morsus-ranae — miniature heart-notched floating lily-like rosettes linked by
+//      slender reddish/pale stolon runners & fine feathery submerged roots, accented with dainty 3-petal
+//      snow-white yellow-eyed flowers — 9589, 9590, 9591.jpg)
+//   4. Duckweed (Lemna minor — organic drifting micro-film of thousands of 2-to-3-lobed bright lime-emerald
+//      frond rosettes hugging calm water edges with crisp ragged open-water channels & tiny pale flecks — 9592, 9593, 9594.jpg)
+//   5. Mixed Backwater Pool (Natural calm valley pool uniting White & Yellow Water Lilies in deeper water,
+//      linked Frogbit rosettes around the lily rim & lush lime-green Duckweed hugging the still margin!)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
 //   - Zero polygon meshes: 15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), depth-sorted against animated calm backwater plane so floating pads/blossoms/duckweed
-//     sit crisp & unwashed ON the water surface (y > 0.0) while submerged petioles, feathery Frogbit roots &
-//     darkened silt rims (y < 0.0) peek softly through the translucent mirror water!
+//     ('@#WM%&H|*+~:INv^'), deep dark mirror-like calm backwater plane at y = 0.0 drawn AFTER the unified point
+//     cloud (depth-tested, depthMask=false) so submerged petioles, stolons & feathery Frogbit roots peek through
+//     translucent dark water while flush floating pads, blooms & duckweed stay crisp and luminous on top!
 
-export type FloatingPlantView = 'all' | 'pool' | 'whitelily' | 'yellowlily' | 'frogbit' | 'duckweed';
+export type FloatingPlantView = 'all' | 'pool' | 'white_lily' | 'yellow_lily' | 'frogbit' | 'duckweed';
 export type FloatingPlantWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
 export type FloatingPlantTimePreset = 'dawn' | 'noon' | 'golden' | 'night';
 export type FloatingPlantCamPreset = 'hero' | 'macro' | 'water' | 'top';
@@ -41,26 +41,23 @@ export interface FloatingPlantLabState {
 }
 
 // 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z  (y > 0.0 = floating flush ON water surface; y < 0.0 = underwater petioles, Frogbit roots & pool edge!)
+//   loc0: aPos   (vec3) -> x, y, z  (y >= 0.005 = flush floating surface; y < 0.0 = submerged petioles, stolons & feathery roots!)
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = submerged dark silt/pebble backwater rim & mossy edge (variant < 0.45),
-//                              underwater lily petioles, Frogbit stolons & dangling feathery water-roots (>= 0.45)
-//                          1 = floating notched emerald pads & Frogbit leaves:
-//                              variant < 0.36  -> White Water Lily (Nymphaea) circular notched pads (0.28..0.36 = bronze-tinged young pads)
-//                              0.36..0.70      -> Yellow Water Lily (Nuphar) oval-heart notched pads
-//                              >= 0.70         -> European Frogbit (Hydrocharis) glossy miniature kidney rosettes
-//                          2 = fine chartreuse-emerald Duckweed (Lemna minor) surface micro-film (variant = frond hue/edge persistence)
-//                          3 = White Water Lily & Frogbit pure snow-white blossoms:
-//                              variant < 0.45  -> White Water Lily multi-tier starry petals
-//                              0.45..0.68      -> White Water Lily glowing golden stamen crown & buds
-//                              0.68..0.88      -> Frogbit delicate 3-petal snow-white petals
-//                              >= 0.88         -> Frogbit bright golden-yellow center blotch
-//                          4 = Yellow Water Lily (Nuphar lutea) globular cupped golden blooms:
-//                              variant < 0.58  -> Thick waxy concave bright butter-yellow sepals
-//                              0.58..0.82      -> Central green-gold star-rayed stigmatic disc & stamens
-//                              >= 0.82         -> Green-yellow rounded submerged-to-emergent buds
+//                          0 = submerged petioles, Frogbit stolon runners & feathery roots (variant < 0.60),
+//                              upright Yellow Lily flower stalks & glossy water droplets on pads (>= 0.60)
+//                          1 = flat notched floating pads:
+//                              variant < 0.34  -> White Water Lily circular notched emerald pads (burgundy rim)
+//                              0.34..0.68      -> Yellow Water Lily oval-cordate pads (strong golden Autumn shift!)
+//                              >= 0.68         -> Frogbit miniature heart-notched floating rosettes
+//                          2 = Duckweed (Lemna minor) 2-to-3-lobed lime-emerald micro-film fronds (variant >= 0.88 = tiny pale flecks)
+//                          3 = White Water Lily & Frogbit snow-white floating star blossoms:
+//                              variant < 0.42  -> Pure snow-white pointed lotus petals (White Water Lily)
+//                              0.42..0.72      -> Blazing golden-yellow stamen crown
+//                              >= 0.72         -> Frogbit dainty 3-petal snow-white flower + yellow eye
+//                          4 = Yellow Water Lily (Nuphar lutea) cupped golden brandy-bottle blooms (< 0.65) &
+//                              green flask seed pods (>= 0.65)
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const FLOATING_PLANT_STRIDE = 15;
@@ -136,14 +133,14 @@ export interface GeneratedFloatingPlantCloud {
 }
 
 export function generateFloatingSurfacePlants(seed: number, view: FloatingPlantView): GeneratedFloatingPlantCloud {
-  const rng = createRng(seed ^ 0x6b2f91a5);
+  const rng = createRng(seed ^ 0x3b8e51a7);
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
   const buf: number[] = [];
   let padCount = 0;
 
   const isAll = (view === 'all');
-  const dens = isAll ? 0.38 : 1.0;
-  const radComp = isAll ? 1.22 : 1.0;
+  const dens = isAll ? 0.36 : 1.0;
+  const radComp = isAll ? 1.24 : 1.0;
   const sqrtDens = Math.sqrt(dens);
   const golden = 2.39996323;
 
@@ -158,588 +155,550 @@ export function generateFloatingSurfacePlants(seed: number, view: FloatingPlantV
   };
 
   // ===========================================================================
-  // SHARED HELPER 0: SUBMERGED BACKWATER EDGE SHELF / SUNKEN TWIG & MOSSY BANK RIM
-  //    (Provides authentic still-pool edge anchor for Duckweed micro-film & submerged petioles!)
+  // SHARED HELPER 0: SUBMERGED SINUOUS WATER LILY PETIOLE (VISIBLE THROUGH DARK CLEAR WATER! 9587.jpg)
   // ===========================================================================
-  const emitBackwaterEdgeBank = (
-    cx: number, cz: number,
-    arcCenterAng: number, arcHalfSpan: number,
-    innerR: number, outerR: number,
-    budget: number, pSeed: number
-  ) => {
-    const nPts = Math.max(480, Math.round(budget * dens));
-    for (let i = 0; i < nPts; i++) {
-      const u = (i + rng()) / nPts;
-      const ang = arcCenterAng + mix(-arcHalfSpan, arcHalfSpan, u) + (rng() - 0.5) * 0.06;
-      const rf = Math.pow(rng(), 0.72);
-      const r = mix(innerR, outerR, rf);
-      const wx = cx + Math.cos(ang) * r;
-      const wz = cz + Math.sin(ang) * r;
-      const nM = fbm3(wx * 3.0 + 2.1, 0.2, wz * 3.0 - 1.7);
-      const nF = fbm3(wx * 11.0 - 4.2, 0.5, wz * 11.0 + 3.1);
-      // Smoothly slopes from underwater silt (-0.18 m) up to low damp mossy edge (+0.075 m)
-      const edgeT = smoothstepJS(0.0, 1.0, rf);
-      const wy = mix(-0.18, 0.075, edgeT) + (nM - 0.5) * 0.036 + (nF - 0.5) * 0.014;
-      const isMoss = (wy > 0.016 && nM > 0.44);
-      if (isMoss) {
-        const sh = mix(0.58, 1.08, nF);
-        pushPt(wx, wy + 0.006, wz, (nF - 0.5) * 0.22, 0.97, (nM - 0.5) * 0.22,
-          0.09 * sh, 0.24 * sh, 0.038 * sh, 0, 3, rRange(0.017, 0.025), 0.0, pSeed, 0.38);
-      } else {
-        const st = mix(0.055, 0.16, nF * 0.5 + nM * 0.5) * (wy < 0.02 ? 0.58 : 0.88);
-        pushPt(wx, wy, wz, (nF - 0.5) * 0.25, 0.96, (nM - 0.5) * 0.25,
-          st * 1.10, st * 0.90, st * 0.65, 0, 2, rRange(0.018, 0.027), 0.0, pSeed, wy < 0.0 ? 0.14 : 0.28);
-      }
-    }
-  };
-
-  // Underwater sinuous stem / petiole descending from floating pad/flower center down to pool bed!
   const emitSubmergedPetiole = (
-    tx: number, ty: number, tz: number,
-    bedY: number, driftX: number, driftZ: number,
-    rad: number, pSeed: number
+    px: number, pz: number,
+    anchorX: number, anchorZ: number,
+    depth: number, rad: number,
+    col: [number, number, number], pSeed: number
   ) => {
-    const segs = 12;
-    const wPh = rng() * Math.PI * 2;
+    const segs = Math.max(8, Math.round(depth * 36.0 * sqrtDens));
+    const bowPh = rng() * Math.PI * 2;
     for (let k = 0; k < segs; k++) {
       const t = k / (segs - 1);
-      const px = tx + driftX * t + Math.sin(t * 4.0 + wPh) * 0.018 * t;
-      const py = mix(ty - 0.008, bedY, t);
-      const pz = tz + driftZ * t + Math.cos(t * 3.5 + wPh) * 0.018 * t;
-      pushPt(px, py, pz, 0.2, 0.95, 0.2,
-        mix(0.16, 0.09, t), mix(0.24, 0.14, t), mix(0.08, 0.06, t),
-        0, 7, rad, (1.0 - t) * 0.25, pSeed, 0.62);
+      const wx = mix(px, anchorX, Math.pow(t, 1.25)) + Math.sin(t * Math.PI) * Math.cos(bowPh) * 0.05;
+      const wy = -0.012 - t * depth;
+      const wz = mix(pz, anchorZ, Math.pow(t, 1.25)) + Math.sin(t * Math.PI) * Math.sin(bowPh) * 0.05;
+      pushPt(wx, wy, wz, 0.2, 0.94, 0.2,
+        col[0], col[1], col[2], 0, 7, rad, (1.0 - t) * 0.25, pSeed, 0.24);
     }
   };
 
   // ===========================================================================
-  // SHARED HELPER 1: ULTRA-HYPER-REALISTIC FLAT NOTCHED EMERALD WATER LILY PAD
-  //    (Solid multi-ring disc resting flush at y = +0.010..+0.016 m with crisp V-shaped basal sinus notch,
-  //     palmate radiating veins, upturned bronzed/emerald rim & subtle organic surface undulation!)
+  // SHARED HELPER 1: SOLID FLAT NOTCHED WATER LILY PAD (WHITE NYMPHAEA OR YELLOW NUPHAR — 9585, 9586, 9587, 9588.jpg!)
   // ===========================================================================
   const emitWaterLilyPad = (
     cx: number, cz: number,
-    baseY: number, radX: number, radZ: number,
-    notchAz: number, notchHalfAngle: number,
-    isYellowSpecies: boolean, bronzeJuvenile: number,
-    pSeed: number
+    rx: number, rz: number,
+    yaw: number, notchHalfAng: number,
+    isYellowSpecies: boolean, goldenAge: number,
+    elevOffset: number, withDroplets: boolean,
+    anchorX: number, anchorZ: number
   ) => {
     padCount++;
-    const ca = Math.cos(notchAz), sa = Math.sin(notchAz);
-    const sx = -sa, sz = ca;
-    const rings = isYellowSpecies ? 8 : 8;
-    const maxSpan = Math.PI - notchHalfAngle; // Clean sharp V-notch opening at angle = +/-PI (pointing toward notchAz + PI)!
+    const pSeed = rng();
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+    const baseY = 0.009 + elevOffset; // Cleanly flush on top of y = 0.0 water plane!
 
-    // Submerged curved petiole anchoring pad center down to the calm pool floor
-    emitSubmergedPetiole(cx, baseY, cz, -0.32, Math.cos(notchAz + Math.PI) * 0.08, Math.sin(notchAz + Math.PI) * 0.08, 0.0068, pSeed);
+    // Subtle submerged anchoring petiole descending from center hub to pool rhizome (9587.jpg!)
+    emitSubmergedPetiole(cx, cz, anchorX, anchorZ, rRange(0.28, 0.44), 0.0068,
+      isYellowSpecies ? [0.22, 0.16, 0.08] : [0.16, 0.14, 0.09], pSeed);
+
+    const rings = Math.max(6, Math.round((rx > 0.16 ? 10 : 8) * sqrtDens));
+    const burgundyRim = isYellowSpecies ? rRange(0.0, 0.18) : rRange(0.25, 0.72); // White Water Lily has iconic subtle purple-burgundy outer rim! (9585.jpg)
+    const leafVar = isYellowSpecies ? (0.42 + goldenAge * 0.22) : 0.18;
 
     for (let rIdx = 0; rIdx <= rings; rIdx++) {
       const rf = rIdx / rings;
-      const nAng = rIdx === 0 ? 1 : Math.max(8, Math.round((rIdx * 9 + 5) * sqrtDens));
+      const nAng = rIdx === 0 ? 1 : Math.max(10, Math.round(rIdx * 9.5));
       for (let j = 0; j < nAng; j++) {
-        // Angle 0 = rounded front apex; +/-maxSpan = crisp V-notch edges!
-        const a = (nAng === 1) ? 0.0 : mix(-maxSpan, maxSpan, j / (nAng - 1));
-        const sinA = Math.sin(a), cosA = Math.cos(a);
+        // Angle sweeps from +notchHalfAng around the full pad to 2*PI - notchHalfAng -> RAZOR-CRISP V-SHAPED SINUS NOTCH! (9585, 9587.jpg!)
+        const a = (nAng === 1) ? Math.PI : mix(notchHalfAng, Math.PI * 2 - notchHalfAng, j / (nAng - 1));
+        const edgeRipple = 1.0 + 0.022 * Math.sin(a * 7.0 + pSeed * 12.0);
+        const rr = rf * edgeRipple;
+        const lx = Math.cos(a) * rx * rr;
+        const lz = Math.sin(a) * rz * rr;
+        const wx = cx + lx * cyaw - lz * syaw;
+        const wz = cz + lx * syaw + lz * cyaw;
 
-        // Nymphaea alba (White) is nearly circular; Nuphar lutea (Yellow) is slightly elongated oval-heart!
-        const heartSwell = isYellowSpecies
-          ? (1.0 + 0.14 * cosA - 0.05 * Math.cos(a * 2.0))
-          : (1.0 + 0.04 * cosA + 0.025 * Math.sin(a * 5.0 + pSeed * 12.0));
-        // Slight organic edge wave & subtle tiny natural rim curl (just 2-6 mm above the flat water plane!)
-        const edgeRimLift = smoothstepJS(0.84, 1.0, rf) * (0.0045 + 0.003 * Math.sin(a * 4.0 + pSeed * 9.0));
-        const notchFade = smoothstepJS(0.0, 0.14, maxSpan - Math.abs(a));
-        const rr = rf * heartSwell * mix(0.95, 1.0, notchFade);
+        // Subtle upturned waterproof pad rim lip (+0.005 m) & shallow central petiole dimple (9585, 9586, 9588.jpg!)
+        const rimLip = smoothstepJS(0.84, 1.0, rf) * 0.0055;
+        const hubDimple = (1.0 - smoothstepJS(0.0, 0.18, rf)) * -0.0022;
+        const waveCurl = Math.sin(a * 5.0 + pSeed * 9.0) * smoothstepJS(0.75, 1.0, rf) * 0.0025;
+        const wy = baseY + rimLip + hubDimple + waveCurl;
 
-        const lx = cosA * rr * radX;
-        const lz = sinA * rr * radZ;
-        const wx = cx + ca * lx + sx * lz;
-        const wz = cz + sa * lx + sz * lz;
-        const wy = baseY + edgeRimLift;
+        // Radial venation ribs (11–13 delicate slightly lighter veins fanning from the sinus hub — exact 9588.jpg!)
+        const veinWave = Math.pow(0.5 + 0.5 * Math.cos(a * 13.0), 6.0) * smoothstepJS(0.08, 0.82, rf);
+        const isRimEdge = (rf > 0.90);
+        const isNotchEdge = (rIdx > 0 && (j === 0 || j === nAng - 1));
+        const nTex = fbm3(wx * 9.5 + 2.1, 0.3, wz * 9.5 - 3.7);
 
-        // Crisp palmate radiating venation (White Lily) or prominent central midrib + lateral ribs (Yellow Lily)!
-        const isMidrib = (Math.abs(a) < 0.09 && rIdx <= 6);
-        const isRadialVein = (rIdx <= 6) && (Math.abs(Math.sin(a * 7.0)) < 0.11);
-        const isVein = isYellowSpecies ? (isMidrib || (isRadialVein && rIdx <= 5)) : (isRadialVein || rIdx <= 1);
-        const isOuterRim = (rIdx === rings);
+        let cr: number, cg: number, cb: number;
+        if (goldenAge > 0.55) {
+          // Classic late-summer / autumn golden-yellowing lily pad with occasional russet-brown margin spots! (exact 9587.jpg!)
+          const gMix = smoothstepJS(0.52, 0.96, goldenAge);
+          cr = mix(0.28, 0.88, gMix);
+          cg = mix(0.46, 0.74, gMix);
+          cb = mix(0.06, 0.04, gMix);
+          if (isRimEdge && nTex > 0.56) {
+            cr *= 0.42; cg *= 0.32; cb *= 0.20;
+          }
+        } else if (isYellowSpecies) {
+          // Yellow Water Lily (Nuphar lutea): rich sunlit olive-chartreuse emerald with pale yellowish-green central keel! (9586.jpg!)
+          cr = mix(0.18, 0.28, nTex) + veinWave * 0.08;
+          cg = mix(0.42, 0.56, nTex) + veinWave * 0.10;
+          cb = mix(0.05, 0.09, nTex);
+          if (isRimEdge && nTex > 0.68) { cr = 0.24; cg = 0.18; cb = 0.08; }
+        } else {
+          // White Water Lily (Nymphaea alba): lush deep glossy emerald with brighter radial veins & subtle purple-burgundy outer margin! (9585, 9588.jpg!)
+          cr = mix(0.08, 0.16, nTex) + veinWave * 0.07;
+          cg = mix(0.32, 0.48, nTex) + veinWave * 0.09;
+          cb = mix(0.04, 0.09, nTex);
+          if ((isRimEdge || isNotchEdge) && burgundyRim > 0.22) {
+            cr = mix(cr, 0.30, burgundyRim * 0.72);
+            cg = mix(cg, 0.14, burgundyRim * 0.62);
+            cb = mix(cb, 0.22, burgundyRim * 0.68);
+          }
+        }
 
-        const nTex = fbm3(wx * 14.0 + 1.3, 0.1, wz * 14.0 - 2.1);
-        const sh = mix(0.80, 1.14, nTex * 0.55 + rf * 0.35 + (isVein ? 0.16 : 0.0));
+        // Gentle normal tilting slightly inward at upturned lip so sunlight catches the wet pad bevel!
+        const lipTilt = smoothstepJS(0.84, 1.0, rf) * 0.24;
+        const [nx, ny, nz] = normalize3(-Math.cos(a + yaw) * lipTilt, 1.0, -Math.sin(a + yaw) * lipTilt);
+        const ptSz = clamp((rx / rings) * 1.48, 0.011, 0.025);
+        pushPt(wx, wy, wz, nx, ny, nz, cr, cg, cb,
+          1, (isRimEdge || isNotchEdge) ? 3 : 2, ptSz, 0.22, pSeed, leafVar);
+      }
+    }
 
-        // Authentic emerald-jade surface with warm bronzed-burgundy flush on young White Lily pads & outer edges!
-        const rimBronze = isOuterRim ? (isYellowSpecies ? 0.18 : 0.42) : (bronzeJuvenile * (0.45 + 0.55 * rf));
-        const baseR = isYellowSpecies ? mix(0.055, 0.11, rf) : mix(0.032, 0.075, rf);
-        const baseG = isYellowSpecies ? mix(0.28, 0.44, rf) : mix(0.24, 0.38, rf);
-        const baseB = isYellowSpecies ? mix(0.042, 0.068, rf) : mix(0.055, 0.088, rf);
-
-        const veinR = isVein ? 0.13 : baseR;
-        const veinG = isVein ? 0.44 : baseG;
-        const veinB = isVein ? 0.075 : baseB;
-
-        const r = mix(veinR, 0.28, rimBronze) * sh;
-        const g = mix(veinG, 0.18, rimBronze) * sh;
-        const b = mix(veinB, 0.09, rimBronze) * sh;
-
-        const rimTilt = isOuterRim ? 0.24 : 0.04;
-        const [nx, ny, nz] = normalize3(-(ca * cosA + sx * sinA) * rimTilt, 1.0, -(sa * cosA + sz * sinA) * rimTilt);
-        const ptSz = clamp((radX / rings) * mix(1.05, 0.92, rf), 0.0085, 0.021);
-        const padVar = isYellowSpecies ? 0.52 : (bronzeJuvenile > 0.35 ? 0.32 : 0.18);
-
-        pushPt(wx, wy, wz, nx, ny, nz, r, g, b,
-          1, isOuterRim ? 3 : 2, ptSz, 0.42, pSeed, padVar);
+    // Glossy beaded water droplets resting on the hydrophobic pad surface! (exact 9585, 9588.jpg!)
+    if (withDroplets && rng() < 0.75) {
+      const nDrops = Math.floor(rRange(4, 9));
+      for (let d = 0; d < nDrops; d++) {
+        const da = rRange(notchHalfAng + 0.35, Math.PI * 2 - notchHalfAng - 0.35);
+        const dr = rRange(0.22, 0.78);
+        const dlx = Math.cos(da) * rx * dr, dlz = Math.sin(da) * rz * dr;
+        const dx = cx + dlx * cyaw - dlz * syaw;
+        const dz = cz + dlx * syaw + dlz * cyaw;
+        pushPt(dx, baseY + 0.0055, dz, 0.1, 0.99, 0.1,
+          0.74, 0.88, 0.82, 0, 0, rRange(0.0055, 0.0095), 0.22, pSeed, 0.92);
       }
     }
   };
 
   // ===========================================================================
-  // SPECIES 1: WHITE WATER LILY BLOSSOM (NYMPHAEA ALBA)
-  //    Multi-tiered lotus-like starry pure snow-white petals opening around a glowing golden stamen crown!
+  // SPECIES 1: WHITE WATER LILY BLOSSOM (NYMPHAEA ALBA — MULTI-WHORL SNOW-WHITE STAR & GOLDEN CROWN! 9585, 9588.jpg!)
   // ===========================================================================
-  const emitWhiteWaterLilyBloom = (
-    fx: number, fy: number, fz: number,
-    yaw: number, scale: number, isUnopenedBud: boolean, pSeed: number
-  ) => {
-    emitSubmergedPetiole(fx, fy, fz, -0.34, rRange(-0.04, 0.04), rRange(-0.04, 0.04), 0.0072, pSeed);
+  const emitWhiteWaterLilyBlossom = (cx: number, cz: number, scale: number, yaw: number) => {
+    const pSeed = rng();
+    const baseY = 0.018;
 
-    if (isUnopenedBud) {
-      // Pointed conical glossy green sepal cup with peeking snow-white tip floating flush on water
-      for (let k = 0; k < 5; k++) {
-        const kt = k / 4.0;
-        const rad = Math.sin(kt * Math.PI * 0.88) * 0.022 * scale;
-        const nA = k === 4 ? 1 : 8;
-        for (let j = 0; j < nA; j++) {
-          const a = (j / nA) * Math.PI * 2 + yaw;
-          const isWhiteTip = kt > 0.52;
-          pushPt(fx + Math.cos(a) * rad, fy + kt * 0.056 * scale, fz + Math.sin(a) * rad,
-            Math.cos(a) * 0.65, 0.72, Math.sin(a) * 0.65,
-            isWhiteTip ? 0.96 : 0.12, isWhiteTip ? 0.97 : 0.32, isWhiteTip ? 0.94 : 0.08,
-            3, isWhiteTip ? 3 : 2, 0.0095 * scale, 0.48, pSeed, isWhiteTip ? 0.25 : 0.64);
-        }
-      }
-      return;
-    }
-
-    // 4 outer olive-green supporting sepals resting on the water surface beneath the white petals
+    // 1. 4 Outer Greenish-White Calyx Sepals resting right on the water surface
     for (let s = 0; s < 4; s++) {
-      const sa = yaw + (s / 4.0) * Math.PI * 2;
+      const sa = yaw + (s / 4.0) * Math.PI * 2 + 0.35;
       const ca = Math.cos(sa), ss = Math.sin(sa);
       for (let k = 1; k <= 4; k++) {
         const kt = k / 4.0;
-        pushPt(fx + ca * (kt * 0.068 * scale), fy + 0.004 + kt * 0.008 * scale, fz + ss * (kt * 0.068 * scale),
-          ca * 0.2, 0.98, ss * 0.2, 0.11, 0.30, 0.07, 1, 3, 0.011 * scale, 0.44, pSeed, 0.16);
+        const rOut = kt * 0.068 * scale;
+        pushPt(cx + ca * rOut, baseY + kt * 0.005, cz + ss * rOut, ca * 0.2, 0.96, ss * 0.2,
+          mix(0.28, 0.72, kt), mix(0.46, 0.78, kt), mix(0.22, 0.66, kt),
+          3, 3, 0.011 * scale, 0.24, pSeed, 0.12);
       }
     }
 
-    // 3 concentric tiers of pointed starry snow-white petals (outer flat-open -> mid cupped -> inner upright!)
-    const tiers = [
-      { count: 10, len: 0.074 * scale, maxW: 0.022 * scale, lift: 0.020 * scale, yawOff: 0.0 },
-      { count: 9,  len: 0.060 * scale, maxW: 0.019 * scale, lift: 0.036 * scale, yawOff: 0.34 },
-      { count: 8,  len: 0.044 * scale, maxW: 0.015 * scale, lift: 0.046 * scale, yawOff: 0.68 },
+    // 2. 3 Nested Sculptural Whorls of Pointed Pure Snow-White Cupped Lotus Petals! (8 outer + 8 mid + 7 inner = 23 petals! 9585, 9588.jpg!)
+    const whorls: Array<{ n: number; len: number; maxW: number; lift: number; tilt: number; offA: number }> = [
+      { n: 8, len: 0.072 * scale, maxW: 0.028 * scale, lift: 0.016 * scale, tilt: 0.25, offA: 0.0 },
+      { n: 8, len: 0.062 * scale, maxW: 0.025 * scale, lift: 0.036 * scale, tilt: 0.56, offA: 0.39 },
+      { n: 7, len: 0.050 * scale, maxW: 0.021 * scale, lift: 0.048 * scale, tilt: 0.82, offA: 0.20 },
     ];
-    for (let ti = 0; ti < tiers.length; ti++) {
-      const tr = tiers[ti];
-      for (let p = 0; p < tr.count; p++) {
-        const pa = yaw + tr.yawOff + (p / tr.count) * Math.PI * 2;
+
+    for (const wh of whorls) {
+      for (let p = 0; p < wh.n; p++) {
+        const pa = yaw + wh.offA + (p / wh.n) * Math.PI * 2 + rRange(-0.06, 0.06);
         const ca = Math.cos(pa), sa = Math.sin(pa);
         const sx = -sa, sz = ca;
-        for (let k = 1; k <= 5; k++) {
-          const kt = k / 5.0;
-          const rOut = (0.010 + kt * tr.len);
-          // Graceful upward spoon-petal curve
-          const py = fy + 0.008 + Math.pow(kt, 1.35) * tr.lift;
-          const halfW = tr.maxW * 0.5 * Math.sin(Math.pow(kt, 0.72) * Math.PI * 0.96);
+        const steps = 6;
+        for (let k = 1; k <= steps; k++) {
+          const kt = k / steps;
+          // Graceful inward-cupped pointed lotus petal silhouette!
+          const rOut = (0.010 + Math.sin(kt * Math.PI * 0.54) * wh.len * (1.0 - wh.tilt * 0.34));
+          const py = baseY + Math.pow(kt, 1.15) * wh.lift;
+          // Pointed oval petal width: widest at mid-petal, tapering to a crisp lotus point at tip!
+          const halfW = wh.maxW * 0.5 * Math.sin(Math.pow(kt, 0.72) * Math.PI * 0.96);
           const cols = (k >= 2 && k <= 4) ? 3 : 1;
-          const [nx, ny, nz] = normalize3(-ca * (0.28 + ti * 0.18), 0.92, -sa * (0.28 + ti * 0.18));
+          const [nx, ny, nz] = normalize3(-ca * wh.tilt * 0.65, 0.90, -sa * wh.tilt * 0.65);
+
           for (let c = 0; c < cols; c++) {
-            const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.76);
-            // Warm creamy-ivory glow near inner throat -> luminous pure snow-white pointed tips!
-            const r = mix(0.98, 1.00, kt);
-            const g = mix(0.96, 1.00, kt);
-            const b = mix(0.86, 0.98, kt);
-            pushPt(fx + ca * rOut + sx * lat, py, fz + sa * rOut + sz * lat,
-              nx, ny, nz, r, g, b,
-              3, k === 5 ? 15 : 3, clamp(halfW * 1.18, 0.0068, 0.0115), 0.48, pSeed, 0.22);
+            const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.74);
+            // Warm creamy-ivory whisper at petal base -> dazzling snow-white at mid/tip (exact 9585, 9588.jpg!)
+            const wr = mix(0.95, 1.00, kt);
+            const wg = mix(0.93, 1.00, kt);
+            const wb = mix(0.84, 0.99, kt);
+            pushPt(cx + ca * rOut + sx * lat, py, cz + sa * rOut + sz * lat,
+              nx, ny, nz, wr, wg, wb,
+              3, k === steps ? 15 : 3, clamp(halfW * 1.12, 0.0068, 0.0125), 0.24, pSeed, 0.26);
           }
         }
       }
     }
 
-    // Blazing dense golden-amber stamen crown glowing at the center of the snow-white lotus cup!
-    for (let s = 0; s < 26; s++) {
-      const a = s * golden;
-      const rf = Math.sqrt((s + 0.3) / 26.0);
-      const rr = rf * 0.022 * scale;
-      const sy = fy + 0.018 + (1.0 - rf * 0.45) * 0.018 * scale;
-      pushPt(fx + Math.cos(a) * rr, sy, fz + Math.sin(a) * rr,
-        Math.cos(a) * 0.35, 0.93, Math.sin(a) * 0.35,
-        1.00, mix(0.68, 0.86, rf), mix(0.02, 0.08, rf),
-        3, 8, 0.0062 * scale, 0.50, pSeed, 0.56);
-    }
-  };
-
-  const emitWhiteWaterLilyColony = (
-    cx: number, cz: number,
-    spreadX: number, spreadZ: number,
-    nPads: number, nBlooms: number
-  ) => {
-    const pSeed = rng();
-    const placed: Array<{ x: number; z: number; r: number }> = [];
-    const targetPads = Math.max(5, Math.round(nPads * dens));
-
-    for (let i = 0; i < targetPads; i++) {
-      const rf = Math.sqrt((i + 0.4) / targetPads);
-      const a = i * golden + rRange(-0.32, 0.32);
-      const rad = rRange(0.11, 0.175); // 22-35 cm iconic floating Nymphaea pads!
-      let px = cx + Math.cos(a) * spreadX * rf;
-      let pz = cz + Math.sin(a) * spreadZ * rf;
-      // Gently nudge pads apart so they form natural puzzle-like floating rafts with slight organic overlaps!
-      for (const prev of placed) {
-        const dx = px - prev.x, dz = pz - prev.z;
-        const d = Math.hypot(dx, dz) || 0.01;
-        const minD = (rad + prev.r) * 0.86;
-        if (d < minD) {
-          const push = (minD - d) * 0.65;
-          px += (dx / d) * push;
-          pz += (dz / d) * push;
-        }
+    // 3. Blazing Dense Golden-Yellow Upright Stamen Crown! (exact 9585, 9588.jpg!)
+    const nStamens = 46;
+    for (let s = 0; s < nStamens; s++) {
+      const f = (s + 0.3) / nStamens;
+      const rf = Math.sqrt(f);
+      const a = s * golden * 1.6;
+      const r = rf * 0.022 * scale;
+      const h = mix(0.020, 0.036, 1.0 - rf * 0.55) * scale;
+      for (let m = 0; m < 2; m++) {
+        const mt = m * 0.5 + 0.45;
+        pushPt(cx + Math.cos(a) * r * (0.7 + mt * 0.45), baseY + 0.008 + h * mt, cz + Math.sin(a) * r * (0.7 + mt * 0.45),
+          Math.cos(a) * 0.3, 0.95, Math.sin(a) * 0.3,
+          1.00, mix(0.76, 0.92, mt), mix(0.02, 0.12, mt),
+          3, 8, (m === 1 ? 0.0054 : 0.0068) * scale, 0.26, pSeed, 0.56);
       }
-      placed.push({ x: px, z: pz, r: rad });
-      const notchAz = rng() * Math.PI * 2;
-      const isYoungBronze = (i % 4 === 3) ? rRange(0.45, 0.82) : rRange(0.0, 0.16);
-      // Slight vertical layering (+0.009..+0.015 m) so overlapping pad rims cleanly stack without z-fighting!
-      const padY = 0.010 + (i % 5) * 0.0014;
-      emitWaterLilyPad(px, pz, padY, rad, rad * rRange(0.92, 1.04), notchAz, 0.16, false, isYoungBronze, rng());
-    }
-
-    // Place starry snow-white Nymphaea blooms & buds nestled gracefully in open pockets between pads!
-    const targetBlooms = Math.max(2, Math.round(nBlooms * sqrtDens));
-    for (let b = 0; b < targetBlooms; b++) {
-      const ba = b * golden * 1.4 + 0.4;
-      const rf = mix(0.10, 0.72, (b + 0.3) / targetBlooms);
-      const fx = cx + Math.cos(ba) * spreadX * rf;
-      const fz = cz + Math.sin(ba) * spreadZ * rf;
-      const isBud = (b === targetBlooms - 1 && targetBlooms >= 3);
-      emitWhiteWaterLilyBloom(fx, 0.016, fz, rng() * Math.PI * 2, rRange(0.92, 1.18), isBud, rng());
     }
   };
 
   // ===========================================================================
-  // SPECIES 2: YELLOW WATER LILY / SPATTERDOCK (NUPHAR LUTEA)
-  //    Broad oval-heart emerald floating pads + globular cupped bright butter-yellow 5-sepal blooms on stout stalks!
+  // SPECIES 2: YELLOW WATER LILY / BRANDY-BOTTLE BLOSSOM & GREEN SEED FLASK (NUPHAR LUTEA — 9586.jpg!)
   // ===========================================================================
-  const emitYellowWaterLilyBloom = (
-    fx: number, topY: number, fz: number,
-    yaw: number, scale: number, pSeed: number
-  ) => {
-    // Stout upright-curved emerald flower stalk lifting the yellow cup 0.04..0.11 m above the water plane!
-    const bx = fx + Math.cos(yaw) * 0.03;
-    const bz = fz + Math.sin(yaw) * 0.03;
-    const segs = 14;
+  const emitYellowBrandyBottleBloom = (cx: number, cz: number, scale: number, stalkH: number, isSeedPod: boolean) => {
+    const pSeed = rng();
+    // Smooth sturdy green aquatic stalk rising from submerged water (-0.28 m) to stalkH (+0.04..0.11 m above water! 9586.jpg!)
+    const segs = 16;
     for (let k = 0; k < segs; k++) {
       const t = k / (segs - 1);
-      const sy = mix(-0.28, topY, t);
-      const sx = mix(bx, fx, t * t);
-      const sz = mix(bz, fz, t * t);
-      pushPt(sx, sy, sz, 0.2, 0.94, 0.2, 0.12, 0.34, 0.07, 0, 7, mix(0.0085, 0.0068, t), t * 0.45, pSeed, 0.65);
+      const y = mix(-0.24, stalkH, t);
+      pushPt(cx, y, cz, 0.2, 0.92, 0.2,
+        mix(0.10, 0.22, t), mix(0.30, 0.52, t), mix(0.05, 0.08, t),
+        0, 7, mix(0.0082, 0.0068, t), clamp((y + 0.05) * 2.5, 0.0, 0.36), pSeed, 0.72);
     }
 
-    // 5 thick concave globular butter-yellow cupped sepals forming the iconic "brandy-bottle" chalice!
-    const cupR = 0.034 * scale;
-    const cupH = 0.036 * scale;
+    if (isSeedPod) {
+      // Iconic green "brandy-bottle" flask seed capsule resting near water surface (9586.jpg bottom-left!)
+      const podPts = 42;
+      for (let i = 0; i < podPts; i++) {
+        const u = (i + rng()) / podPts;
+        const phi = Math.acos(clamp(1.0 - u * 1.9, -0.9, 1.0));
+        const th = i * golden * 1.7;
+        const sy = Math.cos(phi);
+        const radEnv = sy > 0.2 ? mix(0.020, 0.011, (sy - 0.2) / 0.8) : 0.022 * Math.sin(phi);
+        const r = radEnv * scale;
+        pushPt(cx + Math.cos(th) * r, stalkH + (sy + 0.6) * 0.022 * scale, cz + Math.sin(th) * r,
+          Math.cos(th) * 0.7, sy * 0.6 + 0.3, Math.sin(th) * 0.7,
+          0.22, 0.44, 0.10, 4, 2, 0.0082 * scale, 0.26, pSeed, 0.82);
+      }
+      return;
+    }
+
+    // 5 Thick Rounded Cupped Buttercup-Yellow Globular Sepals forming the classic Nuphar goblet! (exact 9586.jpg!)
+    const sc = scale * 1.15;
     for (let p = 0; p < 5; p++) {
-      const pa = yaw + (p / 5.0) * Math.PI * 2;
+      const pa = (p / 5.0) * Math.PI * 2 + pSeed * 6.0;
       const ca = Math.cos(pa), sa = Math.sin(pa);
       const sx = -sa, sz = ca;
-      for (let k = 0; k <= 5; k++) {
+      for (let k = 1; k <= 5; k++) {
         const kt = k / 5.0;
-        // Deep inward-cupping bowl profile (bulges out at kt=0.55, curves gently inward at rim!)
-        const rOut = Math.sin(kt * Math.PI * 0.78) * cupR + 0.006 * scale;
-        const py = topY + Math.pow(kt, 0.85) * cupH;
-        const halfW = 0.022 * scale * Math.sin(Math.pow(kt, 0.65) * Math.PI * 0.94);
-        const cols = (k >= 1 && k <= 4) ? 3 : 1;
-        const [nx, ny, nz] = normalize3(ca * 0.62, 0.78, sa * 0.62);
+        const rOut = Math.sin(kt * Math.PI * 0.62) * 0.028 * sc;
+        const py = stalkH + Math.pow(kt, 0.92) * 0.032 * sc;
+        const halfW = 0.018 * sc * Math.sin(kt * Math.PI * 0.92);
+        const cols = (k >= 2 && k <= 4) ? 3 : 1;
+        const [nx, ny, nz] = normalize3(ca * 0.65, 0.65, sa * 0.65);
         for (let c = 0; c < cols; c++) {
-          const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.72);
-          // Olive-greenish outer base transitioning into rich saturated waxy butter-yellow cup!
-          const r = mix(0.54, 1.00, smoothstepJS(0.0, 0.38, kt));
-          const g = mix(0.58, 0.86, smoothstepJS(0.0, 0.38, kt));
-          const b = mix(0.06, 0.03, kt);
-          pushPt(fx + ca * rOut + sx * lat, py, fz + sa * rOut + sz * lat,
-            nx, ny, nz, r, g, b,
-            4, 3, clamp(halfW * 1.15, 0.0075, 0.0125), 0.50, pSeed, 0.28);
+          const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.74);
+          // Warm green-gold sepal base -> intense glowing golden-yellow cupped rim! (9586.jpg!)
+          pushPt(cx + ca * rOut + sx * lat, py, cz + sa * rOut + sz * lat,
+            nx, ny, nz,
+            mix(0.84, 1.00, kt), mix(0.76, 0.86, kt), mix(0.04, 0.02, kt),
+            4, 3, clamp(halfW * 1.15, 0.0072, 0.0125), 0.30, pSeed, 0.28);
         }
       }
     }
 
-    // Iconic central green-gold flat star-rayed stigmatic disc surrounded by dense golden stamens!
-    for (let s = 0; s < 18; s++) {
+    // Flat Star-Ridged Golden-Amber Stigma Disc & Stamen Ring nestled inside the goblet!
+    for (let s = 0; s < 16; s++) {
       const a = s * golden;
-      const rf = Math.sqrt((s + 0.3) / 18.0);
-      const rr = rf * 0.018 * scale;
-      const isDisc = rf < 0.56;
-      pushPt(fx + Math.cos(a) * rr, topY + cupH * 0.78 + (isDisc ? 0.004 : 0.0), fz + Math.sin(a) * rr,
+      const r = Math.sqrt((s + 0.3) / 16.0) * 0.014 * sc;
+      pushPt(cx + Math.cos(a) * r, stalkH + 0.018 * sc, cz + Math.sin(a) * r,
         0.1, 0.99, 0.1,
-        isDisc ? 0.56 : 0.98, isDisc ? 0.68 : 0.74, isDisc ? 0.08 : 0.02,
-        4, isDisc ? 2 : 8, 0.0064 * scale, 0.50, pSeed, 0.70);
+        0.92, 0.64, 0.04, 4, 8, 0.0062 * sc, 0.28, pSeed, 0.48);
     }
   };
 
-  const emitYellowWaterLilyColony = (
+  // ===========================================================================
+  // SPECIES 3: FROGBIT (HYDROCHARIS MORSUS-RANAE — MINIATURE CONNECTED ROSETTES + FEATHERY ROOTS + 3-PETAL WHITE FLOWERS! 9589, 9590, 9591.jpg!)
+  // ===========================================================================
+  const emitFrogbitPad = (
     cx: number, cz: number,
-    spreadX: number, spreadZ: number,
-    nPads: number, nBlooms: number
-  ) => {
-    const pSeed = rng();
-    const placed: Array<{ x: number; z: number; r: number }> = [];
-    const targetPads = Math.max(5, Math.round(nPads * dens));
-
-    for (let i = 0; i < targetPads; i++) {
-      const rf = Math.sqrt((i + 0.4) / targetPads);
-      const a = i * golden + rRange(-0.34, 0.34);
-      const radL = rRange(0.125, 0.19);
-      const radW = radL * rRange(0.76, 0.88);
-      let px = cx + Math.cos(a) * spreadX * rf;
-      let pz = cz + Math.sin(a) * spreadZ * rf;
-      for (const prev of placed) {
-        const dx = px - prev.x, dz = pz - prev.z;
-        const d = Math.hypot(dx, dz) || 0.01;
-        const minD = (radW + prev.r) * 0.88;
-        if (d < minD) {
-          const push = (minD - d) * 0.65;
-          px += (dx / d) * push;
-          pz += (dz / d) * push;
-        }
-      }
-      placed.push({ x: px, z: pz, r: radW });
-      const padY = 0.011 + (i % 5) * 0.0014;
-      emitWaterLilyPad(px, pz, padY, radL, radW, rng() * Math.PI * 2, 0.24, true, 0.08, rng());
-    }
-
-    const targetBlooms = Math.max(3, Math.round(nBlooms * sqrtDens));
-    for (let b = 0; b < targetBlooms; b++) {
-      const ba = b * golden * 1.3 + 0.6;
-      const rf = mix(0.12, 0.76, (b + 0.3) / targetBlooms);
-      const fx = cx + Math.cos(ba) * spreadX * rf;
-      const fz = cz + Math.sin(ba) * spreadZ * rf;
-      emitYellowWaterLilyBloom(fx, rRange(0.055, 0.115), fz, rng() * Math.PI * 2, rRange(0.95, 1.24), rng());
-    }
-  };
-
-  // ===========================================================================
-  // SPECIES 3: EUROPEAN FROGBIT (HYDROCHARIS MORSUS-RANAE)
-  //    Miniature glossy notched kidney-pad rosettes linked by floating stolons, feathery dangling
-  //    underwater root curtains & delicate 3-petal snow-white flowers with bright golden centers!
-  // ===========================================================================
-  const emitFrogbitMiniLeaf = (
-    cx: number, cy: number, cz: number,
-    notchAz: number, rad: number, pSeed: number
+    rad: number, yaw: number, pSeed: number
   ) => {
     padCount++;
-    const ca = Math.cos(notchAz), sa = Math.sin(notchAz);
-    const sx = -sa, sz = ca;
-    const maxSpan = Math.PI - 0.28;
-    for (let rIdx = 0; rIdx <= 3; rIdx++) {
-      const rf = rIdx / 3.0;
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+    const baseY = 0.008;
+    const rings = 4;
+    const notch = 0.42; // Wide heart-shaped Frogbit notch (exact 9589, 9591.jpg!)
+    const bronzeTint = rng() < 0.24 ? rRange(0.28, 0.56) : 0.0; // Occasional warm coppery-olive older Frogbit pad (9589, 9591.jpg!)
+
+    for (let rIdx = 0; rIdx <= rings; rIdx++) {
+      const rf = rIdx / rings;
       const nA = rIdx === 0 ? 1 : (rIdx * 6 + 4);
       for (let j = 0; j < nA; j++) {
-        const a = nA === 1 ? 0.0 : mix(-maxSpan, maxSpan, j / (nA - 1));
-        const rr = rad * rf * (0.94 + 0.12 * Math.cos(a));
-        const lx = Math.cos(a) * rr, lz = Math.sin(a) * rr;
-        const sh = mix(0.84, 1.16, rf * 0.75 + 0.15);
-        pushPt(cx + ca * lx + sx * lz, cy + (rf * rf) * 0.0025, cz + sa * lx + sz * lz,
-          0.06, 0.99, 0.06,
-          0.07 * sh, 0.36 * sh, 0.065 * sh,
-          1, rIdx === 3 ? 3 : 2, clamp(rad * 0.36, 0.0062, 0.0105), 0.56, pSeed, 0.85);
+        const a = (nA === 1) ? Math.PI : mix(notch, Math.PI * 2 - notch, j / (nA - 1));
+        const heart = 0.88 + 0.14 * Math.cos(a - Math.PI);
+        const lx = Math.cos(a) * rad * rf * heart;
+        const lz = Math.sin(a) * rad * rf * heart;
+        const wx = cx + lx * cyaw - lz * syaw;
+        const wz = cz + lx * syaw + lz * cyaw;
+        const sh = mix(0.82, 1.14, rf * 0.65 + 0.2);
+        const r = mix(0.16, 0.36, bronzeTint) * sh;
+        const g = mix(0.46, 0.34, bronzeTint) * sh;
+        const b = mix(0.10, 0.12, bronzeTint) * sh;
+        pushPt(wx, baseY + smoothstepJS(0.8, 1.0, rf) * 0.0025, wz, 0.08, 0.99, 0.08,
+          r, g, b, 1, rIdx === rings ? 3 : 2, clamp((rad / rings) * 1.48, 0.0062, 0.013), 0.24, pSeed, 0.84);
       }
     }
   };
 
-  const emitFrogbitWhiteFlower = (fx: number, fy: number, fz: number, yaw: number, pSeed: number) => {
-    // Slender green pedicel holding the delicate 3-petal blossom 2-4 cm above the water surface
-    for (let k = 0; k < 5; k++) {
-      const kt = k / 4.0;
-      pushPt(fx, mix(0.010, fy, kt), fz, 0.1, 0.99, 0.1, 0.14, 0.38, 0.08, 0, 7, 0.0036, 0.58, pSeed, 0.72);
-    }
-    // Bright golden-yellow center blotch & stamens
-    pushPt(fx, fy + 0.002, fz, 0.0, 1.0, 0.0, 1.00, 0.82, 0.04, 3, 8, 0.0072, 0.60, pSeed, 0.94);
-    // 3 broad delicate papery snow-white petals!
-    for (let p = 0; p < 3; p++) {
-      const pa = yaw + (p / 3.0) * Math.PI * 2;
-      const ca = Math.cos(pa), sa = Math.sin(pa);
-      const sx = -sa, sz = ca;
-      for (let k = 1; k <= 3; k++) {
-        const kt = k / 3.0;
-        const rOut = 0.005 + kt * 0.019;
-        const halfW = 0.014 * Math.sin(kt * Math.PI * 0.88);
-        const cols = (k === 2) ? 3 : 1;
-        for (let c = 0; c < cols; c++) {
-          const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.75);
-          pushPt(fx + ca * rOut + sx * lat, fy + kt * 0.004, fz + sa * rOut + sz * lat,
-            ca * 0.15, 0.98, sa * 0.15,
-            0.98, 0.99, 0.97, 3, 3, 0.0068, 0.60, pSeed, 0.78);
-        }
-      }
-    }
-  };
-
-  const emitFrogbitDriftCluster = (
-    cx: number, cz: number,
-    spreadX: number, spreadZ: number,
-    rosetteCount: number
-  ) => {
-    const nRos = Math.max(6, Math.round(rosetteCount * dens));
+  const emitFrogbitColony = (cx: number, cz: number, spreadR: number, rosetteCount: number) => {
+    const pSeed = rng();
+    const nRos = Math.max(5, Math.round(rosetteCount * dens));
     const centers: Array<[number, number]> = [];
 
-    for (let r = 0; r < nRos; r++) {
-      const rf = Math.sqrt((r + 0.35) / nRos);
-      const a = r * golden + rRange(-0.42, 0.42);
-      const rx = cx + Math.cos(a) * spreadX * rf;
-      const rz = cz + Math.sin(a) * spreadZ * rf;
+    for (let i = 0; i < nRos; i++) {
+      const f = (i + rng() * 0.6) / nRos;
+      const rf = Math.sqrt(f);
+      const a = i * golden + (rng() - 0.5) * 0.55;
+      const rx = cx + Math.cos(a) * spreadR * rf;
+      const rz = cz + Math.sin(a) * spreadR * rf;
       centers.push([rx, rz]);
-      const rSeed = rng();
 
-      // 4-6 miniature glossy kidney-round leaves fanning from each Frogbit rosette!
-      const nLeaves = Math.floor(rRange(4, 7));
+      // 1. Delicate submerged feathery root curtain hanging beneath each Frogbit rosette! (exact 9589, 9591.jpg!)
+      const nRoots = Math.max(3, Math.round(5 * sqrtDens));
+      for (let rt = 0; rt < nRoots; rt++) {
+        const ra = (rt / nRoots) * Math.PI * 2 + rng() * 0.5;
+        const rLen = rRange(0.10, 0.22);
+        for (let k = 0; k < 6; k++) {
+          const kt = k / 5.0;
+          pushPt(rx + Math.cos(ra) * (0.008 + kt * 0.024), -0.012 - kt * rLen, rz + Math.sin(ra) * (0.008 + kt * 0.024),
+            0.1, 0.95, 0.1, 0.44, 0.46, 0.36, 0, 7, 0.0038, 0.30, pSeed, 0.32);
+        }
+      }
+
+      // 2. Floating rosette of 4-5 miniature heart-notched Frogbit leaves on reddish underwater petioles! (exact 9589, 9590.jpg!)
+      const nLeaves = Math.floor(rRange(4, 6));
       const baseYaw = rng() * Math.PI * 2;
       for (let l = 0; l < nLeaves; l++) {
         const la = baseYaw + (l / nLeaves) * Math.PI * 2 + rRange(-0.22, 0.22);
-        const lRad = rRange(0.022, 0.036);
-        const off = lRad * rRange(0.95, 1.35);
-        emitFrogbitMiniLeaf(rx + Math.cos(la) * off, 0.010 + (l % 3) * 0.0012, rz + Math.sin(la) * off, la, lRad, rSeed);
+        const padRad = rRange(0.024, 0.044);
+        const dist = padRad * rRange(0.95, 1.48);
+        const lx = rx + Math.cos(la) * dist;
+        const lz = rz + Math.sin(la) * dist;
+        // Reddish-pink petiole connecting submerged rosette hub to floating heart notch! (9589, 9591.jpg!)
+        for (let k = 0; k < 5; k++) {
+          const kt = k / 4.0;
+          pushPt(mix(rx, lx, kt), mix(-0.024, 0.002, kt), mix(rz, lz, kt),
+            0.1, 0.96, 0.1, 0.46, 0.16, 0.14, 0, 7, 0.0040, 0.18, pSeed, 0.36);
+        }
+        emitFrogbitPad(lx, lz, padRad, la + Math.PI, rng());
       }
 
-      // Feathery dangling submerged water-roots hanging beneath each Frogbit rosette (visible through clear water!)
-      for (let rt = 0; rt < 3; rt++) {
-        const rta = rt * 2.1 + rSeed * 6.0;
-        const rLen = rRange(0.11, 0.22);
-        for (let k = 1; k <= 7; k++) {
-          const kt = k / 7.0;
-          pushPt(rx + Math.cos(rta) * (0.015 * kt), -0.012 - kt * rLen, rz + Math.sin(rta) * (0.015 * kt),
-            0.2, 0.9, 0.2, 0.48, 0.52, 0.38, 0, 14, mix(0.0046, 0.0028, kt), (1.0 - kt) * 0.55, rSeed, 0.75);
+      // 3. Occasional dainty 3-petal snow-white Frogbit flower with golden center! (exact 9591.jpg!)
+      if (i % 3 === 0) {
+        const fy = 0.036;
+        // Slender pinkish-green flower pedicel
+        for (let k = 0; k < 4; k++) {
+          pushPt(rx, mix(-0.012, fy, k / 3.0), rz, 0.1, 0.96, 0.1, 0.56, 0.24, 0.28, 0, 7, 0.0036, 0.22, pSeed, 0.78);
+        }
+        // Bright yellow center
+        pushPt(rx, fy + 0.004, rz, 0.0, 1.0, 0.0, 0.98, 0.80, 0.06, 3, 8, 0.0062, 0.24, pSeed, 0.88);
+        // 3 rounded overlapping snow-white cupped petals
+        for (let p = 0; p < 3; p++) {
+          const pa = baseYaw + (p / 3.0) * Math.PI * 2;
+          const ca = Math.cos(pa), sa = Math.sin(pa);
+          const sx = -sa, sz = ca;
+          for (let m = 0; m < 4; m++) {
+            const mt = (m + 1) / 4.0;
+            const rOut = mt * 0.018;
+            const cols = m === 2 ? 3 : 1;
+            for (let c = 0; c < cols; c++) {
+              const lat = cols === 1 ? 0.0 : ((c - 1) * 0.0068);
+              pushPt(rx + ca * rOut + sx * lat, fy + mt * 0.005, rz + sa * rOut + sz * lat,
+                -ca * 0.2, 0.97, -sa * 0.2, 0.98, 0.99, 0.97, 3, 3, 0.0074, 0.24, pSeed, 0.82);
+            }
+          }
         }
       }
-
-      // Delicate 3-petal snow-white golden-centered Frogbit blossom on ~40% of rosettes
-      if (r % 5 < 2) {
-        emitFrogbitWhiteFlower(rx, rRange(0.026, 0.044), rz, rng() * Math.PI * 2, rSeed);
-      }
     }
 
-    // Slender submerged-to-surface stolon runners linking neighboring Frogbit rosettes!
+    // 4. Slender pale-reddish/whitish stolon runners linking neighboring Frogbit rosettes across the water! (exact 9589, 9590.jpg!)
     for (let i = 1; i < centers.length; i++) {
-      const [x0, z0] = centers[i - 1];
-      const [x1, z1] = centers[i];
-      if (Math.hypot(x1 - x0, z1 - z0) > 0.38) continue;
-      for (let k = 1; k < 7; k++) {
-        const kt = k / 7.0;
-        pushPt(mix(x0, x1, kt), -0.006, mix(z0, z1, kt), 0.0, 1.0, 0.0,
-          0.18, 0.36, 0.12, 0, 7, 0.0042, 0.50, rng(), 0.72);
+      // Connect each rosette to its nearest earlier neighbor
+      let bestIdx = 0, bestD = 999;
+      for (let j = 0; j < i; j++) {
+        const d = Math.hypot(centers[i][0] - centers[j][0], centers[i][1] - centers[j][1]);
+        if (d < bestD) { bestD = d; bestIdx = j; }
+      }
+      if (bestD < 0.65) {
+        const [x0, z0] = centers[bestIdx], [x1, z1] = centers[i];
+        const segs = Math.max(6, Math.round(bestD * 40.0));
+        for (let k = 0; k < segs; k++) {
+          const t = k / (segs - 1);
+          pushPt(mix(x0, x1, t), -0.014 - Math.sin(t * Math.PI) * 0.016, mix(z0, z1, t),
+            0.1, 0.96, 0.1, 0.52, 0.30, 0.24, 0, 7, 0.0038, 0.18, pSeed, 0.40);
+        }
       }
     }
   };
 
   // ===========================================================================
-  // SPECIES 4: DUCKWEED MICRO-FILM (LEMNA MINOR)
-  //    Fine organic swirling bright-chartreuse & emerald floating frond film hugging still edges & backwater eddies!
+  // SPECIES 4: DUCKWEED MICRO-FILM (LEMNA MINOR — THOUSANDS OF 2-3-LOBED LIME-EMERALD FROND ROSETTES! 9592, 9593, 9594.jpg!)
   // ===========================================================================
-  const emitDuckweedMicroFilm = (
+  const emitDuckweedCarpet = (
     cx: number, cz: number,
-    spreadX: number, spreadZ: number,
-    frondClusterCount: number, edgeBias: boolean
+    rx: number, rz: number,
+    colonyBudget: number,
+    isCrescentEdge: boolean
   ) => {
-    const nClusters = Math.max(260, Math.round(frondClusterCount * dens));
+    const pSeed = rng();
+    const nTries = Math.max(900, Math.round(colonyBudget * dens));
     const phase = rng() * Math.PI * 2;
-    let emitted = 0;
 
-    for (let attempt = 0; attempt < nClusters * 4 && emitted < nClusters; attempt++) {
-      const a = attempt * golden + (rng() - 0.5) * 0.55;
-      const rf = edgeBias ? mix(0.32, 1.04, Math.pow(rng(), 0.62)) : Math.sqrt(rng());
-      const wx = cx + Math.cos(a) * spreadX * rf;
-      const wz = cz + Math.sin(a) * spreadZ * rf;
+    for (let i = 0; i < nTries; i++) {
+      const f = (i + rng()) / nTries;
+      const rf = Math.sqrt(f);
+      const a = i * golden + (rng() - 0.5) * 0.42;
+      const wx = cx + Math.cos(a) * rx * rf;
+      const wz = cz + Math.sin(a) * rz * rf;
 
-      // Swirling organic fluid-drift noise creates authentic lacy backwater eddies & open dark-water windows!
-      const swirlX = wx * 2.6 + Math.sin(wz * 2.2 + phase) * 0.65;
-      const swirlZ = wz * 2.6 + Math.cos(wx * 2.1 - phase) * 0.65;
-      const filmN = fbm3(swirlX, 0.2, swirlZ);
-      const edgeHug = edgeBias ? smoothstepJS(0.35, 0.92, rf) * 0.26 : 0.0;
-      if (filmN + edgeHug < 0.44) continue;
+      // Crisp organic drifting surface film with dramatic open dark-water channels & ragged shoreline edges! (exact 9593, 9594.jpg!)
+      const driftN = fbm3(wx * 2.2 + phase, 0.2, wz * 2.2 - phase * 0.7);
+      const fineN  = fbm3(wx * 6.8 - 2.3, 0.4, wz * 6.8 + 4.1);
+      let mask = driftN * 0.72 + fineN * 0.28 - rf * 0.24;
+      if (isCrescentEdge) {
+        // Hug calm outer backwater ring around the deeper lily pool!
+        const ringBand = smoothstepJS(0.42, 0.68, rf) * (1.0 - smoothstepJS(0.88, 1.04, rf));
+        mask = driftN * 0.70 + fineN * 0.30 - (1.0 - ringBand) * 0.58;
+      }
+      if (mask < 0.34) continue;
 
-      emitted++;
+      // Individual 2-to-3-lobed miniature Lemna minor frond cluster (exact 9592.jpg macro silhouette!)
+      const frondYaw = rng() * Math.PI * 2;
+      const isPaleFleck = (rng() < 0.032); // Authentic ~3% tiny cream-white senescent fronds scattered in the lime carpet! (9593, 9594.jpg!)
+      const lobes = (rng() < 0.62) ? 3 : 2;
+      const baseSz = rRange(0.0056, 0.0094);
       const hue = rng();
-      const denseCore = smoothstepJS(0.46, 0.78, filmN + edgeHug);
-      // 2-3 tiny paired oval bright chartreuse-lime & vibrant green Lemna fronds per micro-cluster!
-      const nFronds = denseCore > 0.45 ? 3 : 2;
-      const pSeed = rng();
-      for (let f = 0; f < nFronds; f++) {
-        const fa = hue * Math.PI * 2 + f * 2.1;
-        const off = f === 0 ? 0.0 : rRange(0.0045, 0.0095);
-        const sh = mix(0.76, 1.18, hue * 0.6 + denseCore * 0.4);
-        // Signature bright fresh lime-chartreuse & yellow-green Duckweed micro-film tint!
-        const r = mix(0.18, 0.38, hue) * sh;
-        const g = mix(0.46, 0.72, hue) * sh;
-        const b = mix(0.05, 0.11, hue) * sh;
-        pushPt(wx + Math.cos(fa) * off, 0.0085, wz + Math.sin(fa) * off,
-          0.04, 0.998, 0.04, r, g, b,
-          2, (f === 0) ? 2 : 3, rRange(0.0052, 0.0096), 0.72, pSeed, clamp(denseCore * 0.6 + hue * 0.4, 0.0, 1.0));
+      const cSeed = rng();
+
+      for (let l = 0; l < lobes; l++) {
+        const la = frondYaw + (l === 0 ? 0.0 : (l === 1 ? 2.15 : -2.15)) + rRange(-0.25, 0.25);
+        const off = (l === 0) ? 0.0 : (baseSz * 0.92);
+        const lobeSz = baseSz * (l === 0 ? 1.05 : rRange(0.70, 0.92));
+        const fx = wx + Math.cos(la) * off;
+        const fz = wz + Math.sin(la) * off;
+        if (isPaleFleck && l === 0) {
+          pushPt(fx, 0.0072, fz, 0.05, 0.99, 0.05,
+            0.84, 0.88, 0.74, 2, 2, lobeSz, 0.26, cSeed, 0.92);
+        } else {
+          // Vivid electric lime-green -> fresh chartreuse-emerald! (exact 9592, 9593, 9594.jpg!)
+          const sh = mix(0.78, 1.18, hue * 0.65 + (l === 0 ? 0.35 : 0.15));
+          pushPt(fx, 0.0068 + (l === 0 ? 0.0008 : 0.0), fz, 0.08, 0.99, 0.08,
+            mix(0.18, 0.34, hue) * sh,
+            mix(0.50, 0.74, hue) * sh,
+            mix(0.04, 0.10, hue) * sh,
+            2, 2, lobeSz, 0.26, cSeed, 0.30 + hue * 0.45);
+        }
       }
     }
   };
 
   // ===========================================================================
-  // VIEW 5: CALM BACKWATER POOL (COMPLETE ECOLOGICAL SURFACE ASSEMBLAGE!)
+  // COMPOSITE STAND BUILDERS FOR EACH FLOATING SPECIES + MIXED BACKWATER POOL
   // ===========================================================================
-  const buildCalmBackwaterPool = (cx: number, cz: number) => {
-    const pSeed = rng();
-    // Low damp mossy/silty backwater rim hugging the rear crescent (-PI*0.85 .. -PI*0.15)
-    emitBackwaterEdgeBank(cx, cz, -Math.PI * 0.55, 1.15, 0.78, 1.32, 2200, pSeed);
-    // Fine bright chartreuse Duckweed micro-film hugging the still mossy rear edge & drifting into quiet pockets!
-    emitDuckweedMicroFilm(cx - 0.10, cz - 0.36, 1.18, 0.76, 1250, true);
-    // Hero White Water Lily colony floating across left-center calm water
-    emitWhiteWaterLilyColony(cx - 0.38, cz + 0.16, 0.56, 0.46, 9, 4);
-    // Hero Yellow Water Lily (Spatterdock) colony floating across right-center calm water
-    emitYellowWaterLilyColony(cx + 0.44, cz + 0.06, 0.52, 0.44, 8, 4);
-    // Drifting miniature Frogbit rosette clusters linking the shallow front-center pocket!
-    emitFrogbitDriftCluster(cx + 0.04, cz + 0.56, 0.46, 0.34, 14);
+  const buildWhiteWaterLilyCluster = (cx: number, cz: number, spreadR: number, padTotal: number, bloomTotal: number) => {
+    const nPads = Math.max(8, Math.round(padTotal * dens));
+    for (let i = 0; i < nPads; i++) {
+      const f = (i + 0.35) / nPads;
+      const rf = Math.sqrt(f);
+      const a = i * golden + (rng() - 0.5) * 0.45;
+      const px = cx + Math.cos(a) * spreadR * rf;
+      const pz = cz + Math.sin(a) * spreadR * rf;
+      const rad = rRange(0.12, 0.21) * mix(1.06, 0.76, rf * 0.5);
+      // Slight elevation stagger (0.000..0.006 m) so overlapping lily pads shingle cleanly without z-fighting!
+      emitWaterLilyPad(px, pz, rad, rad * rRange(0.92, 1.04), rng() * Math.PI * 2,
+        rRange(0.20, 0.30), false, 0.0, (i % 5) * 0.0014, true, cx, cz);
+    }
+
+    const nBlooms = Math.max(2, Math.round(bloomTotal * sqrtDens));
+    for (let b = 0; b < nBlooms; b++) {
+      const bf = (b + 0.35) / nBlooms;
+      const ba = b * golden * 1.4 + 0.5;
+      const br = spreadR * mix(0.12, 0.68, Math.sqrt(bf));
+      emitWhiteWaterLilyBlossom(cx + Math.cos(ba) * br, cz + Math.sin(ba) * br, rRange(0.92, 1.24), rng() * Math.PI * 2);
+    }
+  };
+
+  const buildYellowWaterLilyCluster = (cx: number, cz: number, spreadR: number, padTotal: number, bloomTotal: number) => {
+    const nPads = Math.max(9, Math.round(padTotal * dens));
+    for (let i = 0; i < nPads; i++) {
+      const f = (i + 0.35) / nPads;
+      const rf = Math.sqrt(f);
+      const a = i * golden + (rng() - 0.5) * 0.48;
+      const px = cx + Math.cos(a) * spreadR * rf;
+      const pz = cz + Math.sin(a) * spreadR * rf;
+      const rx = rRange(0.14, 0.23) * mix(1.06, 0.78, rf * 0.45);
+      const rz = rx * rRange(0.72, 0.86); // Iconic elongated oval-cordate Yellow Water Lily pads! (9586.jpg!)
+      // ~26% golden-yellowing pads for authentic late-summer / early-autumn variety (9587.jpg!)
+      const goldenAge = (i % 4 === 0) ? rRange(0.62, 0.96) : rRange(0.0, 0.22);
+      emitWaterLilyPad(px, pz, rx, rz, rng() * Math.PI * 2,
+        rRange(0.22, 0.34), true, goldenAge, (i % 5) * 0.0014, true, cx, cz);
+    }
+
+    const nBlooms = Math.max(3, Math.round(bloomTotal * sqrtDens));
+    for (let b = 0; b < nBlooms; b++) {
+      const bf = (b + 0.3) / nBlooms;
+      const ba = b * golden * 1.5 + 0.3;
+      const br = spreadR * mix(0.14, 0.74, Math.sqrt(bf));
+      const isPod = (b === nBlooms - 1 && nBlooms >= 4);
+      emitYellowBrandyBottleBloom(cx + Math.cos(ba) * br, cz + Math.sin(ba) * br,
+        rRange(0.92, 1.20), isPod ? 0.020 : rRange(0.055, 0.115), isPod);
+    }
+  };
+
+  const buildMixedBackwaterPool = (cx: number, cz: number) => {
+    // Deep calm backwater center: White & Yellow Water Lily clusters with floating star blooms & upright yellow goblets
+    buildWhiteWaterLilyCluster(cx - 0.36, cz - 0.18, 0.62, 11, 3);
+    buildYellowWaterLilyCluster(cx + 0.40, cz + 0.10, 0.64, 12, 4);
+    // Sheltered quiet cove front-right: linked miniature Frogbit rosettes with delicate white 3-petal blooms
+    emitFrogbitColony(cx - 0.14, cz + 0.62, 0.46, 9);
+    // Still pool margins: vibrant lime-emerald Duckweed micro-film hugging the calm outer edge!
+    emitDuckweedCarpet(cx, cz, 1.32, 1.18, 3400, true);
   };
 
   // ===========================================================================
-  // ASSEMBLE SELECTED VIEW (+ CLEANLY SPACED ALL 4 FLOATERS SHOWCASE!)
+  // ASSEMBLE SELECTED VIEW (+ CLEANLY SPACED ALL 4 FLOATING PLANTS SHOWCASE!)
   // ===========================================================================
-  let centerX = 0, centerY = 0.04, centerZ = 0, radius = 1.38;
-  let macroTarget: [number, number, number] = [-0.30, 0.05, 0.18];
+  let centerX = 0, centerY = 0.04, centerZ = 0, radius = 1.42;
+  let macroTarget: [number, number, number] = [-0.28, 0.04, -0.10];
 
   if (view === 'pool') {
-    buildCalmBackwaterPool(0, 0);
-    centerX = 0; centerY = 0.04; centerZ = 0.04; radius = 1.46;
-    macroTarget = [-0.30, 0.06, 0.18];
-  } else if (view === 'whitelily') {
-    emitWhiteWaterLilyColony(0, 0, 0.74, 0.64, 15, 6);
-    emitDuckweedMicroFilm(0, 0, 0.88, 0.78, 320, true);
-    centerX = 0; centerY = 0.04; centerZ = 0; radius = 1.06;
-    macroTarget = [0.06, 0.05, 0.08];
-  } else if (view === 'yellowlily') {
-    emitYellowWaterLilyColony(0, 0, 0.74, 0.64, 14, 7);
-    emitDuckweedMicroFilm(0, 0, 0.88, 0.78, 300, true);
-    centerX = 0; centerY = 0.06; centerZ = 0; radius = 1.06;
-    macroTarget = [0.06, 0.08, 0.06];
+    buildMixedBackwaterPool(0, 0);
+    centerX = 0; centerY = 0.04; centerZ = 0.04; radius = 1.48;
+    macroTarget = [-0.24, 0.04, -0.10];
+  } else if (view === 'white_lily') {
+    buildWhiteWaterLilyCluster(0, 0, 0.88, 17, 5);
+    centerX = 0; centerY = 0.04; centerZ = 0; radius = 1.16;
+    macroTarget = [0.06, 0.04, 0.08];
+  } else if (view === 'yellow_lily') {
+    buildYellowWaterLilyCluster(0, 0, 0.90, 18, 6);
+    centerX = 0; centerY = 0.06; centerZ = 0; radius = 1.18;
+    macroTarget = [0.08, 0.08, 0.06];
   } else if (view === 'frogbit') {
-    emitFrogbitDriftCluster(0, 0, 0.68, 0.56, 26);
-    emitDuckweedMicroFilm(0, 0, 0.82, 0.68, 340, true);
-    centerX = 0; centerY = 0.03; centerZ = 0; radius = 0.96;
-    macroTarget = [0.05, 0.04, 0.06];
+    emitFrogbitColony(0, 0, 0.72, 16);
+    centerX = 0; centerY = 0.02; centerZ = 0; radius = 0.96;
+    macroTarget = [0.06, 0.02, 0.08];
   } else if (view === 'duckweed') {
-    emitBackwaterEdgeBank(0, 0, -Math.PI * 0.55, 1.35, 0.66, 1.18, 2200, rng());
-    emitDuckweedMicroFilm(0, 0, 1.06, 0.92, 3400, false);
-    emitFrogbitDriftCluster(0.18, 0.22, 0.34, 0.28, 7);
-    centerX = 0; centerY = 0.02; centerZ = 0; radius = 1.24;
-    macroTarget = [0.10, 0.03, 0.10];
+    emitDuckweedCarpet(0, 0, 1.05, 0.94, 4600, false);
+    centerX = 0; centerY = 0.01; centerZ = 0; radius = 1.18;
+    macroTarget = [0.16, 0.01, 0.14];
   } else {
-    emitWhiteWaterLilyColony(-1.38,  1.12, 0.58, 0.48, 10, 4);
-    emitYellowWaterLilyColony( 1.38,  1.12, 0.58, 0.48, 10, 5);
-    emitFrogbitDriftCluster(  -1.38, -1.12, 0.56, 0.46, 18);
-    emitBackwaterEdgeBank(     1.38, -1.12, -Math.PI * 0.5, 1.15, 0.48, 0.88, 1200, rng());
-    emitDuckweedMicroFilm(     1.38, -1.12, 0.76, 0.64, 1800, false);
-    centerX = 0; centerY = 0.04; centerZ = 0; radius = 2.68;
-    macroTarget = [-1.32, 0.05, 1.16];
+    buildWhiteWaterLilyCluster(-1.42,  1.22, 0.68, 12, 3);
+    buildYellowWaterLilyCluster(1.42,  1.22, 0.70, 13, 4);
+    emitFrogbitColony(         -1.42, -1.22, 0.60, 11);
+    emitDuckweedCarpet(         1.42, -1.22, 0.78, 0.70, 3200, false);
+    centerX = 0; centerY = 0.04; centerZ = 0; radius = 2.72;
+    macroTarget = [-1.36, 0.04, 1.24];
   }
 
   return {
@@ -755,7 +714,7 @@ export function generateFloatingSurfacePlants(seed: number, view: FloatingPlantV
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Riparian Sky, Calm Mirror Backwater Pool & Floating Surface Plants!
+// Shaders — Pixel-ASCII Riparian Sky, Deep Dark Mirror Backwater & Pure 3D ASCII Floating Surface Plants!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -869,7 +828,7 @@ void main() {
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
   sky += uSunCol * (pow(sunDot, 20.0) * 0.34 + pow(sunDot, 240.0) * 1.5) * (1.0 - uStorm * 0.7);
   if (rd.y < 0.0) {
-    sky = mix(uHorizonCol, vec3(0.02, 0.05, 0.05), clamp(-rd.y * 5.0, 0.0, 1.0));
+    sky = mix(uHorizonCol, vec3(0.02, 0.04, 0.03), clamp(-rd.y * 5.0, 0.0, 1.0));
   }
 
   sky = sky / (sky + vec3(0.85));
@@ -879,8 +838,7 @@ void main() {
 }
 `;
 
-// Calm Mirror-Like Stream Backwater / Valley Pool Plane (y = 0.0)
-// Rich dark tannin-emerald depth makes emerald pads, chartreuse Duckweed & snow-white/gold blooms pop!
+// Calm Mirror-Like Deep Backwater Pool Surface (y = 0.0) — high-contrast dark olive-indigo pond water like 9585, 9586, 9590, 9594.jpg!
 const WATER_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
@@ -934,15 +892,15 @@ void main() {
   float r = length(vWorldPos.xz);
   if (r > 29.0) discard;
 
-  // Calm glassy backwater micro-ripples (much calmer than fast stream — authentic lily-pond tranquility!)
-  vec2 p1 = vWorldPos.xz * vec2(3.6, 4.8) + vec2(uTime * 0.18, uTime * 0.08);
-  vec2 p2 = vWorldPos.xz * vec2(8.8, 7.2) - vec2(uTime * 0.14, -uTime * 0.22);
-  vec2 p3 = vWorldPos.xz * vec2(19.0, 17.0) + vec2(uTime * 0.34, -uTime * 0.24);
+  // Ultra-calm sheltered backwater micro-ripples (ZERO fake concentric rings!)
+  vec2 p1 = vWorldPos.xz * vec2(3.6, 5.2) + vec2(uTime * 0.16, uTime * 0.08);
+  vec2 p2 = vWorldPos.xz * vec2(9.2, 7.4) - vec2(uTime * 0.12, -uTime * 0.22);
+  vec2 p3 = vWorldPos.xz * vec2(19.0, 16.0) + vec2(uTime * 0.28, -uTime * 0.18);
   float w1 = noise2(p1);
   float w2 = noise2(p2);
   float w3 = noise2(p3);
 
-  float ripAmp = 0.06 + uWind * 0.14;
+  float ripAmp = 0.055 + uWind * 0.14;
   float nx = ((w1 - 0.5) * 0.45 + (w2 - 0.5) * 0.35 + (w3 - 0.5) * 0.20) * ripAmp;
   float nz = ((w2 - 0.5) * 0.45 - (w1 - 0.5) * 0.35 + (w3 - 0.5) * 0.20) * ripAmp;
   vec3 N = normalize(vec3(nx, 1.0, nz));
@@ -950,35 +908,36 @@ void main() {
   vec3 V = normalize(uCamPos - vWorldPos);
   vec3 L = normalize(uSunDir);
   vec3 R = reflect(-V, N);
-  float fresnel = clamp(0.10 + 0.90 * pow(1.0 - max(dot(N, V), 0.0), 3.8), 0.0, 0.92);
+  float fresnel = clamp(0.08 + 0.92 * pow(1.0 - max(dot(N, V), 0.0), 4.2), 0.0, 0.92);
 
-  // Deep calm woodland pool: dark olive-teal & shaded tannin depth so floating emerald pads & bright blooms glow!
-  float bedN = noise2(vWorldPos.xz * 4.5);
-  vec3 poolDepth = mix(vec3(0.014, 0.036, 0.032), vec3(0.034, 0.064, 0.056), bedN);
-  vec3 waterBody = poolDepth * (uSkyCol * 0.44 + uSunCol * max(L.y, 0.0) * 0.68);
+  // Deep calm dark woodland-pond olive/espresso-indigo water so bright emerald lily pads, snow-white lilies & lime duckweed POP! (9585, 9586, 9593.jpg!)
+  float depthNoise = noise2(vWorldPos.xz * 2.2);
+  vec3 pondDeep = mix(vec3(0.010, 0.022, 0.018), vec3(0.022, 0.044, 0.032), depthNoise);
+  vec3 waterBody = pondDeep * (uSkyCol * 0.38 + uSunCol * max(L.y, 0.0) * 0.54);
 
-  vec3 skyRefl = mix(uHorizonCol, uZenithCol, clamp(pow(max(R.y, 0.0), 0.55), 0.0, 1.0)) * 0.88;
-  float sunGlint = pow(max(dot(R, L), 0.0), 110.0) * 1.65 + pow(max(dot(R, L), 0.0), 22.0) * 0.14;
-  vec3 lit = mix(waterBody, skyRefl, fresnel * 0.72) + uSunCol * sunGlint;
+  // Shaded woodland sky reflection + crisp glassy sun glint
+  vec3 skyRefl = mix(uHorizonCol, uZenithCol, clamp(pow(max(R.y, 0.0), 0.55), 0.0, 1.0)) * 0.72;
+  float sunGlint = pow(max(dot(R, L), 0.0), 110.0) * 1.95 + pow(max(dot(R, L), 0.0), 22.0) * 0.14;
+  vec3 lit = mix(waterBody, skyRefl, fresnel * 0.74) + uSunCol * sunGlint;
 
   if (uSnow > 0.2) {
-    float iceMask = uSnow * smoothstep(0.28, 0.74, w1 * 0.55 + w2 * 0.45);
-    lit = mix(lit, vec3(0.76, 0.86, 0.95) * (uSkyCol * 0.5 + uSunCol * max(L.y, 0.1) * 0.6), iceMask * 0.55);
+    float iceMask = uSnow * smoothstep(0.32, 0.78, w1 * 0.55 + w2 * 0.45);
+    lit = mix(lit, vec3(0.76, 0.86, 0.95) * (uSkyCol * 0.5 + uSunCol * max(L.y, 0.1) * 0.6), iceMask * 0.52);
   }
 
   float edgeFade = smoothstep(14.5, 28.5, r);
   lit = mix(lit, uHorizonCol, edgeFade);
   lit = lit / (lit + vec3(0.85));
   vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
-  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.52, 0.22 + w3 * 0.28, uAtlas, uGlyphCount);
+  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.50, 0.20 + w3 * 0.26, uAtlas, uGlyphCount);
 
-  // Translucent over submerged petioles & dangling Frogbit roots while depth-tested behind floating y > 0.0 pads!
-  float alpha = mix(0.68, 0.96, clamp(smoothstep(0.9, 4.8, r) + fresnel * 0.36, 0.0, 1.0)) * (1.0 - edgeFade);
+  // Translucent enough directly over submerged stems/roots (0.58 near center -> 0.95 further out) while keeping mirror depth!
+  float alpha = mix(0.60, 0.95, clamp(smoothstep(0.9, 4.8, r) + fresnel * 0.36, 0.0, 1.0)) * (1.0 - edgeFade);
   outColor = vec4(srgb, alpha);
 }
 `;
 
-// --- 100% Pure 3D ASCII Floating Surface Plants Shader ---
+// --- 100% Pure 3D ASCII Floating Surface Plants Shader (Water-Flush Buoyant Bob + Waxy Pad Specular + 4-Season Phenology!) ---
 const PURE_FLOATING_VS = `#version 300 es
 precision highp float;
 
@@ -1022,83 +981,90 @@ void main() {
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  float spr = smoothstep(0.06, 0.22, uSeason) * (1.0 - smoothstep(0.32, 0.44, uSeason));
-  float aut = smoothstep(0.60 - pSeed * 0.06, 0.78 - pSeed * 0.04, uSeason);
-  float win = clamp(smoothstep(0.84, 0.94, uSeason) + (1.0 - smoothstep(0.0, 0.10, uSeason)), 0.0, 1.0);
+  float spr = smoothstep(0.04, 0.22, uSeason) * (1.0 - smoothstep(0.32, 0.44, uSeason));
+  float aut = smoothstep(0.58 - pSeed * 0.08, 0.78 - pSeed * 0.06, uSeason);
+  float win = clamp(smoothstep(0.84, 0.94, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
   if (kind > 0.5 && uBareMode > 0.5) {
     vDiscard = 1.0;
   }
 
-  // --- 1. 4-SEASON AQUATIC FLOATING PHENOLOGY ---
+  // --- 1. 4-SEASON AQUATIC SURFACE PHENOLOGY ---
   if (kind < 0.5) {
-    // kind=0: Submerged edge bank (< 0.45) persists; petioles & Frogbit roots (>= 0.45) die back into winter rhizomes/turions
-    if (variant >= 0.45) {
-      float live = smoothstep(0.08, 0.22, uSeason) * (1.0 - smoothstep(0.82, 0.92, uSeason));
-      sizeScale = live;
+    // kind=0: Submerged petioles/roots/stolons (< 0.60), upright Yellow Lily stalks & pad water droplets (>= 0.60)
+    if (variant >= 0.60) {
+      float emerge = smoothstep(0.14 + pSeed * 0.05, 0.28 + pSeed * 0.05, uSeason);
+      float dieOff = 1.0 - smoothstep(0.76 + pSeed * 0.06, 0.88 + pSeed * 0.04, uSeason);
+      sizeScale = emerge * dieOff;
       if (sizeScale < 0.08) vDiscard = 1.0;
     }
   } else if (kind < 1.5) {
-    // kind=1: Water Lily Pads & Frogbit rosettes
-    float emerge = smoothstep(0.08 + pSeed * 0.05, 0.22 + pSeed * 0.05, uSeason);
-    float sink   = 1.0 - smoothstep(0.80 + pSeed * 0.05, 0.91 + pSeed * 0.04, uSeason);
-    sizeScale = emerge * sink;
-    if (sizeScale < 0.08) vDiscard = 1.0;
-    // Spring: young unfurling lily pads carry warm bronzed-copper edges!
-    albedo = mix(albedo, albedo * vec3(1.38, 0.96, 0.76), spr * 0.55);
-    // Autumn: mottled golden-amber & russet-crimson cooling lily pads!
-    vec3 autPad = mix(vec3(0.46, 0.34, 0.06), vec3(0.38, 0.14, 0.06), pSeed);
-    albedo = mix(albedo, autPad, aut * 0.82);
+    // kind=1: Water Lily Pads & Frogbit Rosettes!
+    // Spring: young bronze-flushed pads uncurling slightly smaller; Summer: full lush emerald;
+    // Autumn: classic 9587.jpg golden-yellowing & russet-spotted pads; Winter: die back to submerged rhizomes/turions!
+    float emerge = smoothstep(0.06 + pSeed * 0.06, 0.24 + pSeed * 0.06, uSeason);
+    float dieOff = 1.0 - smoothstep(0.82 + pSeed * 0.06, 0.94, uSeason);
+    sizeScale = mix(0.62, 1.0, emerge) * dieOff;
+    if (sizeScale < 0.12) vDiscard = 1.0;
+
+    // Young Spring reddish-bronze flush on fresh pads
+    albedo = mix(albedo, vec3(0.30, 0.24, 0.12), spr * 0.44);
+    // Dramatic golden-yellowing & amber-russet Autumn pads (exact 9587.jpg!)
+    vec3 autGold = mix(vec3(0.86, 0.72, 0.06), vec3(0.52, 0.34, 0.10), pSeed);
+    albedo = mix(albedo, autGold, aut * 0.86);
   } else if (kind < 2.5) {
-    // kind=2: Fine bright-chartreuse Duckweed micro-film (expands lushly in Summer, thins to hardy olive winter edge-skim!)
-    float bloomFilm = smoothstep(0.10, 0.28, uSeason) * (1.0 - smoothstep(0.82, 0.94, uSeason));
-    // Keep ~35% hardy edge-hugging overwintering fronds in Winter
-    if (win > 0.25 && variant < 0.65) {
-      sizeScale = mix(1.0, 0.0, smoothstep(0.25, 0.75, win));
-      if (sizeScale < 0.08) vDiscard = 1.0;
-    } else {
-      sizeScale = mix(0.68, 1.08, bloomFilm);
-    }
-    albedo = mix(albedo, vec3(0.28, 0.34, 0.10), aut * 0.65);
-    albedo = mix(albedo, vec3(0.18, 0.24, 0.10), win * 0.80);
+    // kind=2: Duckweed (Lemna minor) floating micro-film!
+    // Expands rapidly in late Spring/Summer, thins into olive-amber streaks in Autumn, sparse dormant edge specks in Winter!
+    float matCov = smoothstep(0.08 + pSeed * 0.10, 0.26 + pSeed * 0.10, uSeason)
+                 * (1.0 - smoothstep(0.78 + pSeed * 0.10, 0.94, uSeason));
+    if (matCov < 0.16 && pSeed > 0.22) vDiscard = 1.0;
+    sizeScale = mix(0.70, 1.04, matCov);
+    albedo = mix(albedo, vec3(0.40, 0.44, 0.12), aut * 0.65);
+    albedo = mix(albedo, vec3(0.24, 0.30, 0.14), win * 0.75);
   } else if (kind < 3.5) {
-    // kind=3: White Water Lily starry blossoms & Frogbit 3-petal white flowers (peak late Spring through Summer: 0.26..0.74!)
-    float bloomIn  = smoothstep(0.22 + pSeed * 0.06, 0.34 + pSeed * 0.05, uSeason);
-    float bloomOut = 1.0 - smoothstep(0.66 + pSeed * 0.06, 0.76 + pSeed * 0.04, uSeason);
+    // kind=3: White Water Lily Star Blooms & Frogbit 3-Petal White Flowers (peak late Spring through Summer: 0.24..0.72!)
+    float bloomIn  = smoothstep(0.22 + pSeed * 0.06, 0.34 + pSeed * 0.06, uSeason);
+    float bloomOut = 1.0 - smoothstep(0.64 + pSeed * 0.06, 0.76 + pSeed * 0.05, uSeason);
     sizeScale = bloomIn * bloomOut;
     if (sizeScale < 0.08) vDiscard = 1.0;
   } else {
-    // kind=4: Yellow Water Lily (Nuphar) globular golden cups (late Spring through Summer: 0.22..0.74!)
-    float bloomIn  = smoothstep(0.18 + pSeed * 0.06, 0.30 + pSeed * 0.05, uSeason);
-    float bloomOut = 1.0 - smoothstep(0.66 + pSeed * 0.06, 0.76 + pSeed * 0.04, uSeason);
-    sizeScale = bloomIn * bloomOut;
-    if (sizeScale < 0.08) vDiscard = 1.0;
-  }
-
-  // --- 2. GENTLE WATER-WAVE VERTICAL BOBBING & SURFACE DRIFT (FLUSH ON ANIMATED WATER!) ---
-  if (flex > 0.001) {
-    float ripple1 = sin(pos.x * 2.6 + pos.z * 2.1 - uTime * (1.2 + uWind * 2.2));
-    float ripple2 = cos(pos.x * 4.4 - pos.z * 3.5 - uTime * (1.7 + uWind * 2.6));
-    float bob = (0.0020 + uWind * 0.0075) * flex * (ripple1 * 0.68 + ripple2 * 0.32);
-    float drift = (0.003 + uWind * 0.024) * flex * ripple1;
-    // Keep floating pads strictly above y = +0.005 so they never dip underneath the water plane!
-    if (pos.y > 0.002) {
-      pos.y = max(0.006, pos.y + bob);
+    // kind=4: Yellow Water Lily (Nuphar) Golden Brandy-Bottle Blooms (< 0.65: 0.20..0.72) & Green Flask Seed Pods (>= 0.65: 0.48..0.88!)
+    if (variant < 0.65) {
+      float bloomIn  = smoothstep(0.18 + pSeed * 0.06, 0.30 + pSeed * 0.06, uSeason);
+      float bloomOut = 1.0 - smoothstep(0.62 + pSeed * 0.06, 0.74 + pSeed * 0.05, uSeason);
+      sizeScale = bloomIn * bloomOut;
+      if (sizeScale < 0.08) vDiscard = 1.0;
+    } else {
+      float podIn  = smoothstep(0.44 + pSeed * 0.05, 0.56 + pSeed * 0.05, uSeason);
+      float podOut = 1.0 - smoothstep(0.80 + pSeed * 0.05, 0.90 + pSeed * 0.04, uSeason);
+      sizeScale = podIn * podOut;
+      if (sizeScale < 0.08) vDiscard = 1.0;
     }
-    pos.x += drift;
-    pos.z += drift * 0.55;
   }
 
-  // --- 3. UNDERWATER ATTENUATION BELOW y = 0.0, RAIN & SNOW ---
-  float subDepth = clamp(-pos.y * 4.2, 0.0, 1.0);
-  albedo = mix(albedo, albedo * vec3(0.36, 0.48, 0.42), subDepth * 0.76);
-  albedo *= mix(1.0, (kind < 0.5 ? 0.74 : 0.92), uWet * 0.42);
+  // --- 2. GENTLE BUOYANT WATER-SURFACE BOB & MICRO-DRIFT (FLUSH ABOVE y = 0.0!) ---
+  if (flex > 0.001) {
+    float w1 = sin(pos.x * 2.6 + pos.z * 2.1 - uTime * (1.2 + uWind * 2.4));
+    float w2 = cos(pos.x * 4.2 - pos.z * 3.5 - uTime * (1.8 + uWind * 2.8));
+    float bobY = (0.0018 + uWind * 0.0065) * flex * (w1 * 0.70 + w2 * 0.30);
+    if (pos.y > 0.0) {
+      // Never dip floating surface pads below y = 0.004!
+      pos.y = max(0.0045, pos.y + bobY);
+    }
+    pos.x += (0.003 + uWind * 0.022) * flex * w1;
+    pos.z += (0.003 + uWind * 0.018) * flex * w2;
+  }
+
+  // --- 3. UNDERWATER ATTENUATION FOR SUBMERGED PETIOLES, STOLONS & FEATHERY ROOTS (pos.y < 0.0) ---
+  float subDepth = clamp(-pos.y * 3.4, 0.0, 1.0);
+  albedo = mix(albedo, albedo * vec3(0.46, 0.56, 0.44), subDepth * 0.72);
+  albedo *= mix(1.0, 0.90, uWet * 0.42);
 
   vec3 N = normalize(aNormal);
-  float snowCoat = uSnow * smoothstep(0.45, 0.85, N.y) * smoothstep(0.004, 0.025, pos.y);
+  float snowCoat = uSnow * smoothstep(0.55, 0.90, N.y) * smoothstep(0.005, 0.04, pos.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.72);
 
-  // --- 4. WAXY WATER-REPELLENT LILY PAD SPECULAR, LUMINOUS WHITE LOTUS PETALS & GOLDEN CUPS ---
+  // --- 4. WAXY WATERPROOF LILY-PAD SPECULAR, LUMINOUS SNOW-WHITE PETALS & GOLDEN GLOW ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
@@ -1106,25 +1072,26 @@ void main() {
   float ndl = max(rawNdl, 0.0);
   float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
 
-  float isPad    = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
-  float isWhite  = (kind > 2.5 && kind < 3.5 && (variant < 0.45 || (variant >= 0.68 && variant < 0.88))) ? 1.0 : 0.0;
-  float isGold   = ((kind > 3.5 && variant < 0.58) || (kind > 2.5 && kind < 3.5 && ((variant >= 0.45 && variant < 0.68) || variant >= 0.88))) ? 1.0 : 0.0;
+  float isPad     = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
+  float isDrop    = (kind < 0.5 && variant > 0.80) ? 1.0 : 0.0;
+  float isWhiteFl = (kind > 2.5 && kind < 3.5) ? 1.0 : 0.0;
+  float isYelFl   = (kind > 3.5 && variant < 0.65) ? 1.0 : 0.0;
 
   float rim = pow(1.0 - abs(dot(N, V)), 2.0) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.8);
 
-  // Crisp waxy water-beading sheen across flat floating lily pads & Frogbit rosettes!
-  float padSpec   = isPad * (0.44 + uWet * 0.36) * pow(max(dot(N, H), 0.0), 26.0) * (1.0 - snowCoat);
-  float whiteGlow = isWhite * (rim * 0.24 + backLight * 0.38) * max(L.y + 0.25, 0.0);
-  float goldGlow  = isGold * (rim * 0.26 + backLight * 0.42) * max(L.y + 0.25, 0.0);
+  // Crisp glossy waterproof waxy sheen across Lily Pads & sparkling beaded water droplets (9585, 9588.jpg!)
+  float padSpec   = (isPad * (0.38 + uWet * 0.36) + isDrop * 1.15) * pow(max(dot(N, H), 0.0), 26.0) * (1.0 - snowCoat);
+  float whiteGlow = isWhiteFl * (rim * 0.24 + backLight * 0.44) * max(L.y + 0.25, 0.0);
+  float yelGlow   = isYelFl * (rim * 0.26 + backLight * 0.46) * max(L.y + 0.25, 0.0);
 
-  vec3 hemi = mix(vec3(0.018, 0.030, 0.022), uSkyCol * 0.34 + vec3(0.042, 0.062, 0.044), N.y * 0.5 + 0.5) * 0.44;
+  vec3 hemi = mix(vec3(0.016, 0.028, 0.020), uSkyCol * 0.34 + vec3(0.042, 0.062, 0.040), N.y * 0.5 + 0.5) * 0.44;
   vec3 direct = uSunCol * (ndl * 0.90 + wrapNdl * 0.18);
 
   vec3 lit = albedo * (hemi + direct)
-           + vec3(0.88, 0.98, 0.90) * padSpec * uSunCol
-           + vec3(1.00, 0.99, 0.95) * whiteGlow * uSunCol
-           + vec3(1.00, 0.84, 0.08) * goldGlow * uSunCol;
+           + vec3(0.92, 0.99, 0.94) * padSpec * uSunCol
+           + vec3(1.00, 0.99, 0.94) * whiteGlow * uSunCol
+           + vec3(1.00, 0.88, 0.10) * yelGlow * uSunCol;
 
   lit = lit / (lit + vec3(0.84));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -1134,8 +1101,8 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.12);
-  float maxPx = (kind > 1.5 && kind < 2.5) ? 9.5 : ((kind < 0.5) ? 16.0 : 15.5);
-  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
+  float maxPx = (kind > 1.5 && kind < 2.5) ? 9.5 : ((kind < 1.5) ? 16.5 : 13.5);
+  float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.7, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
 
@@ -1172,22 +1139,22 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind > 1.5 && vKind < 2.5) {
-      // Fine oval Duckweed micro-film fronds
+      // Crisp oval Duckweed micro-fronds!
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.38) discard;
-      outColor = vec4(mix(vColor * 0.86, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.24, 0.70, ink)), 1.0);
-    } else if (vKind < 0.5) {
+      if (dot(c, c) > 0.36) discard;
+      outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
+    } else if (vKind < 1.5) {
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.45) discard;
-      outColor = vec4(mix(vColor * 0.80, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
+      outColor = vec4(mix(vColor * 0.82, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else {
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.43) discard;
-      outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
+      if (dot(c, c) > 0.40) discard;
+      outColor = vec4(mix(vColor * 0.86, min(vColor * 1.14 + vec3(0.014), vec3(1.0)), smoothstep(0.24, 0.70, ink)), 1.0);
     }
   } else {
     vec2 c = gl_PointCoord - 0.5;
-    if (dot(c, c) > 0.34) discard;
+    if (dot(c, c) > 0.32) discard;
     outColor = vec4(vColor, 1.0);
   }
 }
@@ -1393,7 +1360,7 @@ export class FloatingSurfacePlantsLab {
   private cloud: GeneratedFloatingPlantCloud;
 
   private orbitYaw = 0.42;
-  private orbitPitch = 0.56;
+  private orbitPitch = 0.64;
   private orbitDist = 3.2;
   private orbitTarget: [number, number, number] = [0, 0.04, 0.04];
 
@@ -1409,7 +1376,7 @@ export class FloatingSurfacePlantsLab {
   public state: FloatingPlantLabState = {
     seed: 20261228,
     view: 'pool',
-    seasonPhase: 0.48, // Summer Bloom: lush flat notched emerald pads, starry White Lilies, golden Yellow Lilies, Frogbit & Duckweed!
+    seasonPhase: 0.48, // Summer Bloom: peak snow-white star lilies, golden brandy-bottles, frogbit flowers & lime duckweed!
     autoCycle: false,
     weather: 'clear',
     timePreset: 'noon',
@@ -1566,22 +1533,24 @@ export class FloatingSurfacePlantsLab {
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.42;
-      this.orbitPitch = 0.56;
-      this.orbitDist = r * 2.26;
+      this.orbitPitch = 0.64; // Elevated pond-side angle showcasing notched lily pads, lotus blooms & dark calm water!
+      this.orbitDist = r * 2.24;
     } else if (preset === 'macro') {
       this.orbitTarget = [...this.cloud.macroTarget];
       this.orbitYaw = 0.34;
-      this.orbitPitch = 0.50;
+      this.orbitPitch = 0.56;
       this.orbitDist = 0.58;
     } else if (preset === 'water') {
+      // Skimming pond-level view showcasing upright yellow brandy-bottle stalks & floating white lotus stars!
       this.orbitTarget = [cx, cy + 0.02, cz];
-      this.orbitYaw = 0.56;
-      this.orbitPitch = 0.14;
-      this.orbitDist = r * 1.84;
+      this.orbitYaw = 0.54;
+      this.orbitPitch = 0.16;
+      this.orbitDist = r * 1.88;
     } else {
-      this.orbitTarget = [cx, cy, cz];
-      this.orbitYaw = 0.22;
-      this.orbitPitch = 1.42;
+      // Top-down botanical overhead view (like 9585, 9590, 9593.jpg!)
+      this.orbitTarget = [cx, 0.0, cz];
+      this.orbitYaw = 0.24;
+      this.orbitPitch = 1.44;
       this.orbitDist = r * 2.18;
     }
     this.onUpdate?.(this.state);
@@ -1617,7 +1586,7 @@ export class FloatingSurfacePlantsLab {
       }
 
       this.orbitYaw -= dx * 0.0065;
-      this.orbitPitch = clamp(this.orbitPitch + dy * 0.0055, 0.06, 1.48);
+      this.orbitPitch = clamp(this.orbitPitch + dy * 0.0055, 0.06, 1.52);
     });
 
     const up = (e: PointerEvent) => {
@@ -1668,7 +1637,7 @@ export class FloatingSurfacePlantsLab {
 
   private getLighting() {
     const storm = this.state.weather === 'storm' ? 0.85 : this.state.weather === 'rain' ? 0.55 : this.state.weather === 'snow' ? 0.45 : 0.0;
-    let sunDir: [number, number, number] = [0.48, 0.62, 0.62];
+    let sunDir: [number, number, number] = [0.46, 0.66, 0.58];
     let sunCol: [number, number, number] = [1.58, 1.52, 1.38];
     let skyCol: [number, number, number] = [0.44, 0.70, 1.06];
     let zenithCol: [number, number, number] = [0.15, 0.44, 0.90];
@@ -1730,7 +1699,7 @@ export class FloatingSurfacePlantsLab {
     const light = this.getLighting();
     const wind =
       this.state.weather === 'clear' ? 0.10 :
-      this.state.weather === 'breeze' ? 0.42 :
+      this.state.weather === 'breeze' ? 0.40 :
       this.state.weather === 'rain' ? 0.56 :
       this.state.weather === 'snow' ? 0.28 : 0.96;
     const wet = this.state.weather === 'rain' ? 0.95 : this.state.weather === 'storm' ? 0.72 : 0.0;
@@ -1743,7 +1712,7 @@ export class FloatingSurfacePlantsLab {
 
     gl.viewport(0, 0, w, h);
     gl.depthMask(true);
-    gl.clearColor(0.03, 0.04, 0.07, 1.0);
+    gl.clearColor(0.02, 0.03, 0.05, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
     gl.activeTexture(gl.TEXTURE0);
@@ -1777,7 +1746,7 @@ export class FloatingSurfacePlantsLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. 100% Pure 3D ASCII Floating Surface Plants (Pads/Blooms/Duckweed at y > 0.0 write depth ON TOP of water; submerged petioles/roots at y < 0.0 lie BEHIND water!)
+    // 2. 100% Pure 3D ASCII Floating Surface Plants (flush pads/blooms/duckweed above y=0 + submerged petioles/roots below y=0)
     gl.disable(gl.BLEND);
     gl.useProgram(this.plantProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.plantProg, 'uViewProj'), false, vp);
@@ -1797,7 +1766,7 @@ export class FloatingSurfacePlantsLab {
     gl.bindVertexArray(this.plantVao);
     gl.drawArrays(gl.POINTS, 0, this.cloud.pointCount);
 
-    // 3. Calm Translucent Backwater Surface Plane (y = 0.0)
+    // 3. Calm Mirror-Like Deep Backwater Surface (y = 0.0, blends cleanly over submerged stems/roots while depth-tested behind floating pads!)
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);

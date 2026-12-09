@@ -1,23 +1,24 @@
-// PIXELASCIILL Asset Workshop — 6. Aquatic, Amphibious & Riparian Flora — 1. Emergent Stream Margins
-// Emergent Stream Margins (roots underwater -0.38 m to damp bank +0.28 m, stems & plumes in air):
-//   - Cattail / Bulrush (Typha latifolia): Tall glaucous blue-green spiraling strap-leaves, dense velvety
-//     dark-chocolate cylindrical female cigar heads topped by slender tan male tips & bursting silky seed down.
-//   - Common Reed (Phragmites australis): Tall jointed bamboo-like culms with nodal rings, wind-combed
-//     lanceolate flag leaves & lush feathery plumose panicles shifting from dusky bronze-purple to backlit silver-gold.
-//   - Yellow Flag Iris (Iris pseudacorus): Overlapping flattened equitant sword-leaf fans with raised midribs,
-//     branching flower scapes bearing 3-fall golden-yellow veined iris blossoms & ribbed triangular Autumn pods.
-//   - Mixed Point-Bar Bend: Natural riparian depth zonation from wading Cattails & swaying Common Reeds in the
-//     shallows up to golden Yellow Flag Iris fans & wet river cobbles along the inner point-bar edge.
+// PIXELASCIILL Asset Workshop — 6. Aquatic, Amphibious & Riparian Flora (Liquid-Based) — 1. Emergent Stream Margins
+// Emergent Stream Margins (roots underwater, stems in air — shallow inner point-bars & quiet bends, -0.4 m to +0.3 m):
+//   1. Common Reed (Phragmites australis — tall jointed hollow culms, broad alternating lance leaves &
+//      dramatic silky backlit feathery plumes swaying in river breezes — 9555, 9556, 9557, 9558.jpg)
+//   2. Cattail / Bulrush (Typha latifolia — tall rigid sword-ribbon leaves, stout flower stalks, dense
+//      velvety dark chocolate-brown cylindrical female spikes & pale tan male pollen spires — 9559, 9560, 9561.jpg)
+//   3. Yellow Flag Iris (Iris pseudacorus — crisp vertical fanning sword-leaf rosettes rising from shallow
+//      water & wet point-bar gravel, topped by golden-yellow 3-fall blossoms with amber-brown nectar guides — 9562, 9563, 9564.jpg)
+//   4. Mixed Point-Bar Margin (Natural riparian zonation combining wet gravelly point-bar shoal, submerged
+//      roots, blooming Yellow Flag Iris at the water's edge, mid-zone Cattails & tall plumed Reeds behind!)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - 15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas ('@#WM%&H|*+~:INv^'),
-//     solid multi-column curved sword blades, plush velvet cattail cylinders, multi-branching feathery reed plumes,
-//     true 3-fold golden iris blossoms with chestnut nectar veins, submerged root/rhizome collars, translucent
-//     animated flowing stream water surface with Fresnel reflections & full 4-season riparian phenology!
+//   - Zero polygon meshes: 15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
+//     ('@#WM%&H|*+~:INv^'), animated Pixel-ASCII shallow rippling stream water floor with Fresnel sky reflection,
+//     sun glint, meniscus rings & underwater stem/root darkening below y = 0.0, true 3D multi-row solid ribbon
+//     leaves, velvety cylindrical cattail heads, feathery downwind-swept reed plumes, 3-fall golden Iris blossoms
+//     & full 4-season wetland phenology (including bursting Winter cattail fluff & backlit Autumn golden plumes!).
 
-export type EmergentMarginView = 'all' | 'cattail' | 'reed' | 'iris' | 'mixed';
+export type EmergentMarginView = 'all' | 'reed' | 'cattail' | 'iris' | 'pointbar';
 export type EmergentMarginWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
 export type EmergentMarginTimePreset = 'dawn' | 'noon' | 'golden' | 'night';
-export type EmergentMarginCamPreset = 'hero' | 'macro' | 'waterline' | 'top';
+export type EmergentMarginCamPreset = 'hero' | 'macro' | 'water' | 'top';
 export type EmergentMarginAsciiMode = 'ultra' | 'pixel' | 'cinema';
 
 export interface EmergentMarginLabState {
@@ -31,30 +32,30 @@ export interface EmergentMarginLabState {
   asciiMode: EmergentMarginAsciiMode;
   foliageOnly: boolean;
   pointCount: number;
-  clumpCount: number;
+  stemCount: number;
   fps: number;
 }
 
 // 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z  (y = 0.0 is the stream waterline! Roots/cobbles extend down to -0.38 m!)
+//   loc0: aPos   (vec3) -> x, y, z  (y < 0.0 = underwater stems, rhizomes & submerged point-bar gravel!)
 //   loc1: aNorm  (vec3) -> nx, ny, nz
 //   loc2: aColor (vec3) -> r, g, b
 //   loc3: aAttr  (vec4) -> kind:
-//                          0 = submerged river cobbles/gravel (variant < 0.45), submerged rhizome crowns &
-//                              wet dark lower culm bases (0.45..0.75), pale tan basal leaf sheaths (>= 0.75)
-//                          1 = emergent sword-leaves, ribbon blades & jointed reed culms:
-//                              variant < 0.35  -> Cattail glaucous blue-green strap-leaves
-//                              0.35..0.68      -> Common Reed jointed culms & wind-combed flag leaves
-//                              >= 0.68         -> Yellow Flag Iris crisp emerald equitant sword-leaves
+//                          0 = wet point-bar gravel/silt shoal & submerged rhizome roots (variant < 0.45),
+//                              jointed hollow reed culms, stout cattail stalks & iris scapes (>= 0.45)
+//                          1 = vertical sword-leaves, arching ribbon blades & sheathing reed leaves:
+//                              variant < 0.34   -> Yellow Flag Iris crisp blue-green sword fans
+//                              0.34..0.66       -> Cattail tall ribbon blades (some weathered straw tips)
+//                              >= 0.66          -> Common Reed broad alternating lance leaves
 //                          2 = Cattail / Bulrush heads:
-//                              variant < 0.50  -> Plush velvety dark-chocolate cylindrical female cigar spike
-//                              0.50..0.72      -> Slender withered tan male spike tip above cigar
-//                              >= 0.72         -> Bursting fluffy silky cream-white Autumn/Winter cattail down
-//                          3 = Common Reed (Phragmites) feathery plumose panicles (dusky purple-bronze in Summer ->
-//                              luminous backlit silver-buff/straw-gold in Autumn & Winter!)
-//                          4 = Yellow Flag Iris reproductive organs:
-//                              variant < 0.50  -> Golden-yellow 3-fall Iris blossoms (0.35..0.50 = dark brown nectar veins!)
-//                              >= 0.50         -> Plump triangular green-to-tan ribbed Autumn Iris seed capsules
+//                              variant < 0.58   -> Dense velvety dark chocolate-brown female cigar spike
+//                              >= 0.58          -> Slender pale golden-tan male pollen spire above cigar
+//                          3 = Common Reed (Phragmites) feathery silky plumes (variant: 0=base -> 1=backlit tip!)
+//                          4 = Yellow Flag Iris blossoms & buds:
+//                              variant < 0.45   -> Vibrant golden-yellow drooping petal falls
+//                              0.45..0.68       -> Warm amber-brown throat nectar-guide markings
+//                              0.68..0.86       -> Upright yellow central standards
+//                              >= 0.86          -> Clasping green-and-gold pointed floral buds
 //                          glyphId(0..15), size(m), flex(0..1)
 //   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const EMERGENT_MARGIN_STRIDE = 15;
@@ -118,18 +119,10 @@ function fbm3(x: number, y: number, z: number): number {
        + vnoise3(x * 4.31 - 3.7, y * 4.31 + 9.2, z * 4.31 - 13.4) * 0.15;
 }
 
-// Gentle natural point-bar riverbed elevation profile:
-// Shallow inner sand/gravel bar rising on the back-left (-Z / -X), sloping gently underwater to -0.34 m toward +Z!
-export function evalPointBarHeight(x: number, z: number): number {
-  const slope = -z * 0.14 - x * 0.035;
-  const undul = (fbm3(x * 0.45 + 3.1, 0.2, z * 0.45 - 1.7) - 0.5) * 0.16;
-  return clamp(slope + undul - 0.04, -0.38, 0.28);
-}
-
 export interface GeneratedEmergentMarginCloud {
   data: Float32Array;
   pointCount: number;
-  clumpCount: number;
+  stemCount: number;
   centerX: number;
   centerY: number;
   centerZ: number;
@@ -138,13 +131,13 @@ export interface GeneratedEmergentMarginCloud {
 }
 
 export function generateEmergentStreamMargins(seed: number, view: EmergentMarginView): GeneratedEmergentMarginCloud {
-  const rng = createRng(seed ^ 0x4b7e91d3);
+  const rng = createRng(seed ^ 0x41a8e72d);
   const rRange = (lo: number, hi: number) => lo + rng() * (hi - lo);
   const buf: number[] = [];
-  let clumpCount = 0;
+  let stemCount = 0;
 
   const isAll = (view === 'all');
-  const dens = isAll ? 0.36 : 1.0;
+  const dens = isAll ? 0.38 : 1.0;
   const radComp = isAll ? 1.18 : 1.0;
   const sqrtDens = Math.sqrt(dens);
 
@@ -159,571 +152,565 @@ export function generateEmergentStreamMargins(seed: number, view: EmergentMargin
   };
 
   // ===========================================================================
-  // SHARED HELPER 0: WET RIVERBED COBBLES & SUBMERGED POINT-BAR STONES
+  // SHARED HELPER 0: WET POINT-BAR SILT & RIVER GRAVEL SHOAL (-0.28 m underwater to +0.10 m damp edge!)
+  //    (Gives authentic grounded muddy/gravelly stream margin like 9563.jpg!)
   // ===========================================================================
-  const emitWetRiverCobble = (
-    cx: number, cz: number, rx: number, ry: number, rz: number,
-    yaw: number, budget: number, pSeed: number
+  const emitPointBarShoal = (
+    cx: number, cz: number,
+    rx: number, rz: number,
+    crestY: number, subBaseY: number,
+    budget: number, pSeed: number
   ) => {
-    const cy = evalPointBarHeight(cx, cz) - ry * 0.18;
-    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
     const golden = 2.39996323;
-    const nPts = Math.max(90, Math.round(budget * dens));
-    const hue = rng();
+    const nPts = Math.max(450, Math.round(budget * dens));
+    const phase = rng() * Math.PI * 2;
     for (let i = 0; i < nPts; i++) {
-      const u = (i + rng()) / nPts;
-      const phi = Math.acos(clamp(1.0 - u * 1.04, -0.04, 1.0));
-      const th = i * golden + (rng() - 0.5) * 0.28;
-      const sx = Math.sin(phi) * Math.cos(th), sy = Math.cos(phi), sz = Math.sin(phi) * Math.sin(th);
-      const n = fbm3(cx * 3.0 + sx * 3.2, sy * 3.2, cz * 3.0 + sz * 3.2);
-      const syD = sy > 0 ? Math.pow(sy, 0.72) : sy * 0.3;
-      const lx = sx * rx * (0.90 + 0.18 * n), ly = syD * ry * (0.90 + 0.18 * n), lz = sz * rz * (0.90 + 0.18 * n);
-      const wx = cx + lx * cyaw - lz * syaw, wy = cy + ly, wz = cz + lx * syaw + lz * cyaw;
-      const [nx, ny, nz] = normalize3((sx / rx) * cyaw - (sz / rz) * syaw, Math.max(0.18, syD / ry), (sx / rx) * syaw + (sz / rz) * cyaw);
-      // Smooth river-worn warm grey/ochre/slate cobble darkened where wet below waterline!
-      const wetDark = wy < 0.04 ? 0.62 : 1.0;
-      const st = mix(0.14, 0.36, n) * mix(0.65, 1.08, clamp(sy, 0, 1)) * wetDark;
-      pushPt(wx, wy, wz, nx, ny, nz,
-        st * mix(0.92, 1.12, hue), st * mix(0.94, 1.02, hue), st * mix(0.86, 1.00, hue),
-        0, 2, rRange(0.015, 0.022), 0.0, pSeed, 0.25);
-    }
-  };
-
-  // Submerged dark muddy rhizome crown & fibrous aquatic root collar anchoring each clump into the riverbed
-  const emitSubmergedRhizomeCollar = (cx: number, by: number, cz: number, rad: number, pSeed: number) => {
-    const pts = Math.max(24, Math.round(70 * dens));
-    const golden = 2.39996323;
-    for (let i = 0; i < pts; i++) {
-      const a = i * golden + rng() * 0.5;
-      const r = Math.sqrt((i + rng()) / pts) * rad;
-      const wx = cx + Math.cos(a) * r;
-      const wz = cz + Math.sin(a) * r;
-      const wy = by + (1.0 - r / Math.max(0.05, rad)) * 0.065 + (rng() - 0.5) * 0.018;
-      pushPt(wx, wy, wz, Math.cos(a) * 0.4, 0.88, Math.sin(a) * 0.4,
-        rRange(0.08, 0.15), rRange(0.09, 0.14), rRange(0.04, 0.07),
-        0, 2, rRange(0.014, 0.022), 0.0, pSeed, 0.60);
+      const f = (i + rng()) / nPts;
+      const rf = Math.sqrt(f);
+      const ang = i * golden + (rng() - 0.5) * 0.35;
+      const wobble = 1.0 + 0.16 * Math.sin(ang * 2.0 + phase) + 0.10 * Math.cos(ang * 3.0 - phase);
+      const wx = cx + Math.cos(ang) * rx * wobble * rf;
+      const wz = cz + Math.sin(ang) * rz * wobble * rf;
+      const nM = fbm3(wx * 2.4 + 3.1, 0.2, wz * 2.4 - 1.9);
+      const nF = fbm3(wx * 9.5 - 2.3, 0.5, wz * 9.5 + 4.2);
+      // Gently sloping point-bar mound rising slightly above water at back/center, dipping below y = 0 at water margin!
+      const bankSlope = smoothstepJS(1.0, 0.0, rf);
+      const wy = mix(subBaseY, crestY, Math.pow(bankSlope, 0.78)) + (nM - 0.5) * 0.075 + (nF - 0.5) * 0.025;
+      const isWetMud = (wy < 0.05);
+      const st = mix(0.08, 0.24, nF * 0.55 + nM * 0.45) * (isWetMud ? 0.65 : 1.0);
+      pushPt(wx, wy, wz, (nF - 0.5) * 0.28, 0.96, (nM - 0.5) * 0.28,
+        st * 1.15, st * 0.92, st * 0.68,
+        0, 2, rRange(0.017, 0.025), 0.0, pSeed, wy < 0.0 ? 0.14 : 0.30);
     }
   };
 
   // ===========================================================================
-  // SHARED HELPER 1: SOLID MULTI-COLUMN ARCHING SWORD-LEAF / STRAP-LEAF BLADE
-  //    (Guarantees crisp, continuous, non-dotted flat sword blades with raised central midrib!)
+  // SHARED HELPER 1: SOLID FLAT MULTI-ROW SWORD / RIBBON LEAF BLADE (ZERO THIN DOTTED STICKS!)
   // ===========================================================================
   const emitSwordBlade = (
     bx: number, by: number, bz: number,
-    az: number, height: number, maxHalfWidth: number,
-    archOut: number, spiralTwist: number,
-    baseCol: [number, number, number], tipCol: [number, number, number],
-    kindVariant: number, pSeed: number,
-    withTanSheathBase: boolean
+    az: number, length: number, maxWidth: number,
+    leanOut: number, archDrop: number,
+    colBase: [number, number, number], colTip: [number, number, number],
+    leafVariant: number, pSeed: number,
+    isWeatheredStraw: boolean
   ) => {
-    const segs = Math.max(18, Math.round(height * 18.0 * Math.pow(dens, 0.35)));
-    const ca0 = Math.cos(az), sa0 = Math.sin(az);
+    const ca = Math.cos(az), sa = Math.sin(az);
+    const sx = -sa, sz = ca;
+    const segs = Math.max(26, Math.round(length * 50.0 * sqrtDens));
+    const twistDir = (rng() < 0.5 ? 1 : -1) * rRange(0.08, 0.28);
 
     for (let k = 0; k < segs; k++) {
       const t = k / (segs - 1);
-      // Graceful botanical curve: stiff vertical emergence through water -> gentle outward arch near top!
-      const curveOut = Math.pow(t, 2.25) * archOut;
-      const dropY = Math.pow(Math.max(0, t - 0.55) / 0.45, 2.2) * (archOut * 0.42);
-      const y = by + t * height - dropY;
-      const cx = bx + ca0 * curveOut;
-      const cz = bz + sa0 * curveOut;
+      // Graceful botanical curve: vertical sturdy rise -> outward lean -> natural tip arch (9561, 9562, 9564.jpg!)
+      const outD = Math.pow(t, 1.35) * leanOut + Math.pow(t, 2.8) * archDrop * 0.48;
+      const liftY = t * length * (1.0 - Math.pow(t, 2.4) * archDrop * 0.32);
+      const px = bx + ca * outD;
+      const py = by + liftY;
+      const pz = bz + sa * outD;
 
-      // Natural width profile: clasped at base -> broad linear sword middle -> razor-sharp pointed apex!
-      const wEnv = (t < 0.12)
-        ? mix(0.68, 1.0, t / 0.12)
-        : Math.pow(Math.max(0.0, 1.0 - Math.pow((t - 0.12) / 0.88, 2.3)), 0.75);
-      const hw = maxHalfWidth * wEnv;
+      // Tapered sword profile: steady width through lower 65%, razor-sharp pointed tip at top!
+      const wEnv = Math.sin(Math.pow(t, 0.72) * Math.PI * 0.96) * (1.0 - smoothstepJS(0.68, 1.0, t) * 0.88);
+      const halfW = maxWidth * 0.5 * clamp(wEnv, 0.14, 1.0);
+      const flex = clamp(Math.pow(Math.max(0.0, (py + 0.05) / Math.max(0.4, length)), 1.65), 0.0, 0.96);
 
-      // Subtle helical Cattail leaf twist along height (exact Typha latifolia!)
-      const twistAng = az + spiralTwist * t;
-      const latX = -Math.sin(twistAng), latZ = Math.cos(twistAng);
-      const faceX = Math.cos(twistAng), faceZ = Math.sin(twistAng);
+      // Tangent slope for outward blade normal
+      const nx0 = ca * 0.65 + sx * (t * twistDir);
+      const ny0 = 0.48 + t * 0.25;
+      const nz0 = sa * 0.65 + sz * (t * twistDir);
+      const [nx, ny, nz] = normalize3(nx0, ny0, nz0);
 
-      // Blade flex increases smoothly above the waterline (y > 0) while roots below water stay anchored!
-      const aboveWater = clamp(y / Math.max(0.4, height), 0.0, 1.0);
-      const flex = Math.pow(aboveWater, 1.75) * 0.72;
-
-      // 3-column solid ribbon cross-section (left edge, raised central midrib ridge, right edge)
-      const cols = hw > 0.006 ? 3 : 1;
+      // 3 points across width in wide mid-blade, 1 point at razor tip -> completely solid continuous green sword leaf!
+      const cols = (halfW > 0.0085 && t < 0.84) ? 3 : 1;
       for (let c = 0; c < cols; c++) {
-        const cf = (cols === 1) ? 0.0 : (c - 1); // -1, 0, +1
-        const isMidrib = (cf === 0);
-        const px = cx + latX * (cf * hw) + faceX * (isMidrib ? 0.004 : 0.0);
-        const pz = cz + latZ * (cf * hw) + faceZ * (isMidrib ? 0.004 : 0.0);
-
-        // Submerged lower stem darkens slightly underwater; basal sheath can be warm straw-tan!
-        const submergedShade = (y < 0.02) ? mix(0.54, 0.92, clamp((y + 0.30) / 0.32, 0, 1)) : 1.0;
-        const isSheath = withTanSheathBase && (t < 0.14);
+        const lat = (cols === 1) ? 0.0 : ((c - 1) * halfW * 0.82);
+        const isKeel = (cols === 3 && c === 1);
+        const keelBoost = isKeel ? 1.12 : 0.94;
+        const tipFade = smoothstepJS(0.55, 1.0, t);
         let r: number, g: number, b: number;
-        if (isSheath) {
-          r = 0.34 * submergedShade; g = 0.27 * submergedShade; b = 0.14 * submergedShade;
+        if (isWeatheredStraw) {
+          r = mix(0.32, 0.68, t) * keelBoost;
+          g = mix(0.28, 0.56, t) * keelBoost;
+          b = mix(0.12, 0.26, t) * keelBoost;
         } else {
-          const midBright = isMidrib ? 1.12 : 0.94;
-          const tipMix = smoothstepJS(0.18, 0.92, t);
-          r = mix(baseCol[0], tipCol[0], tipMix) * midBright * submergedShade;
-          g = mix(baseCol[1], tipCol[1], tipMix) * midBright * submergedShade;
-          b = mix(baseCol[2], tipCol[2], tipMix) * midBright * submergedShade;
+          r = mix(colBase[0], colTip[0], tipFade) * keelBoost;
+          g = mix(colBase[1], colTip[1], tipFade) * keelBoost;
+          b = mix(colBase[2], colTip[2], tipFade) * keelBoost;
         }
-
-        const ptRad = clamp(hw * 0.95 + 0.0045, 0.0055, 0.0155);
-        const gId = (t > 0.88) ? 15 : (isMidrib ? 7 : 3);
-        pushPt(px, y, pz,
-          faceX * 0.84 + latX * cf * 0.28, clamp(0.28 + t * 0.32, 0.1, 0.85), faceZ * 0.84 + latZ * cf * 0.28,
-          r, g, b, isSheath ? 0 : 1, gId, ptRad, flex, pSeed, isSheath ? 0.86 : kindVariant);
+        const ptSz = clamp(halfW * (cols === 1 ? 1.35 : 0.96), 0.0046, 0.0155);
+        pushPt(px + sx * lat, py, pz + sz * lat, nx, ny, nz,
+          r, g, b, 1, t > 0.85 ? 15 : 3, ptSz, flex, pSeed, leafVariant);
       }
     }
   };
 
   // ===========================================================================
-  // SPECIES 1: CATTAIL / BULRUSH (Typha latifolia — tall spiraling blue-green straps + plush velvet cigars!)
+  // SPECIES 1: COMMON REED (PHRAGMITES AUSTRALIS — 9555, 9556, 9557, 9558.jpg!)
   // ===========================================================================
-  const emitCattailCulmAndHead = (
-    cx: number, by: number, cz: number,
-    stemH: number, leanAz: number, leanAmt: number,
-    headLen: number, headRad: number,
-    withBurstDown: boolean, pSeed: number
+  const emitCommonReedStand = (
+    cx: number, cz: number,
+    spreadX: number, spreadZ: number,
+    culmCount: number, windAz: number,
+    withShoal: boolean
   ) => {
-    const ca = Math.cos(leanAz), sa = Math.sin(leanAz);
-    const segs = Math.max(24, Math.round(stemH * 22.0));
-    const headBotT = clamp(1.0 - (headLen + 0.14) / Math.max(0.6, stemH), 0.55, 0.82);
-    const headTopT = clamp(headBotT + headLen / Math.max(0.6, stemH), headBotT + 0.06, 0.94);
-
-    const evalStem = (t: number) => {
-      const out = Math.pow(t, 1.9) * leanAmt;
-      return {
-        x: cx + ca * out,
-        y: by + t * stemH,
-        z: cz + sa * out,
-        flex: Math.pow(clamp((by + t * stemH) / Math.max(0.5, stemH), 0, 1), 1.75) * 0.68,
-      };
-    };
-
-    // 1. Sturdy round olive-green flowering culm rising cleanly through the waterline up to the male spike tip
-    for (let k = 0; k < segs; k++) {
-      const t = k / (segs - 1);
-      const p = evalStem(t);
-      const subSh = p.y < 0.02 ? 0.65 : 1.0;
-      const inGap = (t > headTopT && t < headTopT + 0.025);
-      const inMaleTip = (t >= headTopT + 0.025);
-      const stemR = inMaleTip ? 0.0052 : mix(0.011, 0.0075, t);
-      if (inMaleTip) {
-        // Slender withered pale straw-tan male spike tip above the female cigar! (exact Typha latifolia!)
-        const mFrac = (t - (headTopT + 0.025)) / Math.max(0.02, 1.0 - (headTopT + 0.025));
-        for (let m = 0; m < 3; m++) {
-          const ma = m * 2.094 + k;
-          const mr = 0.0055 * (1.0 - mFrac * 0.65);
-          pushPt(p.x + Math.cos(ma) * mr, p.y, p.z + Math.sin(ma) * mr,
-            Math.cos(ma) * 0.8, 0.4, Math.sin(ma) * 0.8,
-            0.52, 0.41, 0.24, 2, 14, 0.0062, p.flex, pSeed, 0.60);
-        }
-      } else {
-        pushPt(p.x, p.y, p.z, ca * 0.5, 0.3, sa * 0.5,
-          (inGap ? 0.24 : 0.13) * subSh, (inGap ? 0.34 : 0.34) * subSh, (inGap ? 0.12 : 0.14) * subSh,
-          1, 7, stemR * 1.15, p.flex, pSeed, 0.18);
-      }
-    }
-
-    // 2. ICONIC PLUSH VELVETY DARK-CHOCOLATE CYLINDRICAL CATTAIL CIGAR HEAD!
-    //    (Dense multi-ring solid core + velvety micro-fuzz points so it reads 100% solid, plush & rounded at both ends!)
-    const cigarRings = Math.max(16, Math.round(headLen * 115.0 * Math.pow(dens, 0.35)));
-    const ringPts = Math.max(10, Math.round(16 * sqrtDens));
-    for (let r = 0; r < cigarRings; r++) {
-      const rf = r / (cigarRings - 1);
-      const t = mix(headBotT, headTopT, rf);
-      const p = evalStem(t);
-      // Authentic rounded sausage/cigar end caps (smoothly rounded bottom & top, straight cylindrical barrel!)
-      const endCap = Math.min(smoothstepJS(0.0, 0.12, rf), smoothstepJS(1.0, 0.88, rf));
-      const rad = headRad * (0.42 + 0.58 * Math.pow(endCap, 0.55));
-      for (let m = 0; m < ringPts; m++) {
-        const ang = (m / ringPts) * Math.PI * 2 + (r * 0.37);
-        const caM = Math.cos(ang), saM = Math.sin(ang);
-        const jitter = 0.94 + rng() * 0.12;
-        const wx = p.x + caM * (rad * jitter);
-        const wy = p.y + (rng() - 0.5) * 0.004;
-        const wz = p.z + saM * (rad * jitter);
-        // Deep rich velvety espresso-mahogany / warm cinnamon-chocolate tone with subtle top highlight!
-        const sh = mix(0.76, 1.14, rng()) * mix(0.72, 1.06, clamp(0.5 + 0.5 * endCap, 0, 1));
-        pushPt(wx, wy, wz, caM * 0.92, (rf - 0.5) * 0.35, saM * 0.92,
-          0.22 * sh, 0.105 * sh, 0.048 * sh,
-          2, 0, rRange(0.0072, 0.0096), p.flex, pSeed, 0.25);
-      }
-
-      // Optional bursting silky cream-white Autumn/Winter cattail seed down erupting from mature split heads! (kind=2, variant=0.88!)
-      if (withBurstDown && rf > 0.38 && rf < 0.76 && (r % 2 === 0)) {
-        for (let b = 0; b < 5; b++) {
-          const ba = rng() * Math.PI * 2;
-          const bDist = headRad * rRange(1.05, 2.35);
-          pushPt(p.x + Math.cos(ba) * bDist, p.y + rRange(-0.025, 0.032), p.z + Math.sin(ba) * bDist,
-            Math.cos(ba) * 0.7, 0.45, Math.sin(ba) * 0.7,
-            0.90, 0.88, 0.80,
-            2, 15, rRange(0.009, 0.015), clamp(p.flex * 1.25, 0.15, 0.96), pSeed, 0.88);
-        }
-      }
-    }
-  };
-
-  const buildCattailStand = (cx: number, cz: number, scale: number, shootCount: number) => {
-    clumpCount++;
     const pSeed = rng();
     const golden = 2.39996323;
-    const baseCol: [number, number, number] = [0.10, 0.28, 0.15]; // Glaucous blue-green Cattail strap base
-    const tipCol:  [number, number, number] = [0.22, 0.44, 0.19];
-
-    for (let s = 0; s < shootCount; s++) {
-      const f = (s + rng() * 0.6) / shootCount;
-      const r = Math.sqrt(f) * (0.72 * scale);
-      const a = s * golden + rRange(-0.35, 0.35);
-      const sx = cx + Math.cos(a) * r;
-      const sz = cz + Math.sin(a) * r;
-      const by = evalPointBarHeight(sx, sz) - 0.06;
-
-      if (s % 3 === 0) emitSubmergedRhizomeCollar(sx, by, sz, 0.14 * scale, pSeed);
-
-      // 4-6 tall, flat, gently spiraling blue-green Cattail sword-leaves fanning out from each submerged shoot!
-      const nBlades = Math.round(rRange(4, 6));
-      for (let b = 0; b < nBlades; b++) {
-        const ba = a + (b / nBlades) * Math.PI * 2 + rRange(-0.25, 0.25);
-        const bh = rRange(1.25, 2.05) * scale;
-        emitSwordBlade(sx, by, sz, ba, bh, rRange(0.013, 0.019) * scale,
-          rRange(0.16, 0.44) * scale, rRange(-0.85, 0.85), baseCol, tipCol, 0.20, pSeed, true);
-      }
-
-      // ~62% of shoots bear iconic velvety brown Cattail cigar heads!
-      if (s % 5 !== 1 && s % 5 !== 4) {
-        const stemH = rRange(1.42, 2.08) * scale;
-        emitCattailCulmAndHead(sx, by, sz, stemH, a + rRange(-0.6, 0.6), rRange(0.08, 0.24) * scale,
-          rRange(0.16, 0.23) * scale, rRange(0.015, 0.019) * scale, (s % 3 === 0), pSeed);
-      }
+    if (withShoal) {
+      emitPointBarShoal(cx, cz, spreadX * 1.15, spreadZ * 1.15, 0.06, -0.26, 3600, pSeed);
     }
 
-    // Wet smooth river cobbles resting around the shallow submerged cattail roots
-    emitWetRiverCobble(cx - 0.56 * scale, cz + 0.42 * scale, 0.22 * scale, 0.10 * scale, 0.18 * scale, 0.4, 240, pSeed);
-    emitWetRiverCobble(cx + 0.54 * scale, cz + 0.36 * scale, 0.18 * scale, 0.08 * scale, 0.15 * scale, -0.5, 200, pSeed);
-  };
+    const nCulms = Math.max(10, Math.round(culmCount * dens));
+    const wCos = Math.cos(windAz), wSin = Math.sin(windAz);
 
-  // ===========================================================================
-  // SPECIES 2: COMMON REED (Phragmites australis — jointed bamboo culms, wind-swept flag leaves & feathery plumes!)
-  // ===========================================================================
-  const emitCommonReedCulm = (
-    cx: number, by: number, cz: number,
-    culmH: number, windDirX: number, windDirZ: number,
-    plumeLen: number, withPlume: boolean, pSeed: number
-  ) => {
-    const segs = Math.max(24, Math.round(culmH * 18.0));
-    const leanExtra = rRange(0.18, 0.44);
-    const sideLean = rRange(-0.14, 0.14);
-    const sideX = -windDirZ, sideZ = windDirX;
+    for (let i = 0; i < nCulms; i++) {
+      stemCount++;
+      const f = (i + rng()) / nCulms;
+      const rf = Math.sqrt(f);
+      const a = i * golden + (rng() - 0.5) * 0.5;
+      const bx = cx + Math.cos(a) * spreadX * rf;
+      const bz = cz + Math.sin(a) * spreadZ * rf;
+      const by = rRange(-0.22, 0.02); // Roots & lower culm base genuinely underwater!
 
-    const evalCulm = (t: number) => {
-      const bend = Math.pow(t, 2.15) * leanExtra;
-      return {
-        x: cx + windDirX * bend + sideX * (t * sideLean),
-        y: by + t * culmH - Math.pow(t, 3.0) * (leanExtra * 0.22),
-        z: cz + windDirZ * bend + sideZ * (t * sideLean),
-        flex: Math.pow(clamp((by + t * culmH) / Math.max(0.5, culmH), 0, 1), 1.75) * 0.82,
+      const culmH = rRange(1.52, 2.48);
+      const leanAmt = rRange(0.16, 0.44); // Signature river-breeze lean of reed stands (9556.jpg!)
+      const leanA = windAz + rRange(-0.42, 0.42);
+      const lCos = Math.cos(leanA), lSin = Math.sin(leanA);
+      const hasPlume = (i % 5 !== 0);
+      const culmSegs = Math.max(40, Math.round(culmH * 36.0));
+      const cSeed = rng();
+
+      const evalCulm = (t: number) => {
+        const bend = Math.pow(t, 1.85) * leanAmt;
+        return {
+          x: bx + lCos * bend,
+          y: by + t * culmH,
+          z: bz + lSin * bend,
+          flex: clamp(Math.pow(Math.max(0.0, (by + t * culmH) / culmH), 1.65), 0.0, 0.94),
+        };
       };
-    };
 
-    const nNodes = 7;
-    // 1. Tall Jointed Bamboo-Like Hollow Culm with Dark Nodal Rings!
-    for (let k = 0; k < segs; k++) {
-      const t = k / (segs - 1);
-      const p = evalCulm(t);
-      const subSh = p.y < 0.02 ? 0.65 : 1.0;
-      // Distinct darker bamboo-like nodal ring every ~1/7 height!
-      const nodeDist = Math.abs(Math.sin(t * Math.PI * nNodes));
-      const isNode = (nodeDist < 0.08 && t > 0.08 && t < 0.90);
-      const colR = (isNode ? 0.10 : mix(0.24, 0.18, t)) * subSh;
-      const colG = (isNode ? 0.16 : mix(0.32, 0.36, t)) * subSh;
-      const colB = (isNode ? 0.08 : mix(0.14, 0.14, t)) * subSh;
-      pushPt(p.x, p.y, p.z, windDirX * 0.5, 0.3, windDirZ * 0.5,
-        colR, colG, colB, 1, 7, mix(0.0095, 0.0052, t) * (isNode ? 1.25 : 1.0), p.flex, pSeed, 0.48);
-    }
+      // 1. Hollow Jointed Bamboo-Like Reed Culm (green-to-straw-tan nodes — exact 9558.jpg!)
+      for (let k = 0; k < culmSegs; k++) {
+        const t = k / (culmSegs - 1);
+        const p = evalCulm(t);
+        const isNode = (k > 2 && k % 5 === 0);
+        const r = isNode ? 0.34 : mix(0.14, 0.30, t);
+        const g = isNode ? 0.36 : mix(0.32, 0.46, t);
+        const b = isNode ? 0.14 : mix(0.07, 0.12, t);
+        pushPt(p.x, p.y, p.z, lCos * 0.4, 0.85, lSin * 0.4,
+          r, g, b, 0, 7, isNode ? 0.0115 : mix(0.010, 0.0052, t), p.flex, cSeed, 0.72);
+      }
 
-    // 2. Alternate Lanceolate Gray-Green Flag Leaves Sweeping Downwind Along the Culm! (iconic Phragmites silhouette!)
-    const windAz = Math.atan2(windDirZ, windDirX);
-    for (let n = 1; n <= nNodes; n++) {
-      const nt = mix(0.18, 0.86, (n - 1) / (nNodes - 1));
-      const np = evalCulm(nt);
-      if (np.y < 0.04) continue;
-      // Leaves emerge alternately left/right but gracefully comb downwind in the river breeze!
-      const leafAz = windAz + (n % 2 === 0 ? 1 : -1) * rRange(0.25, 0.82);
-      const leafLen = rRange(0.26, 0.46) * (1.0 - (n / nNodes) * 0.30);
-      const ca = Math.cos(leafAz), sa = Math.sin(leafAz);
-      const latX = -sa, latZ = ca;
-      const lSegs = 11;
-      for (let j = 0; j < lSegs; j++) {
-        const jf = j / (lSegs - 1);
-        const out = jf * leafLen;
-        const archY = Math.sin(jf * Math.PI * 0.82) * (leafLen * 0.24) - jf * jf * (leafLen * 0.32);
-        const hw = Math.sin(Math.pow(jf, 0.65) * Math.PI) * 0.015;
-        const cols = hw > 0.005 ? 3 : 1;
-        for (let c = 0; c < cols; c++) {
-          const cf = cols === 1 ? 0 : (c - 1);
-          const lx = np.x + ca * out + latX * (cf * hw);
-          const ly = np.y + archY;
-          const lz = np.z + sa * out + latZ * (cf * hw);
-          pushPt(lx, ly, lz, ca * 0.35, 0.88, sa * 0.35,
-            mix(0.15, 0.24, jf), mix(0.32, 0.44, jf), mix(0.14, 0.18, jf),
-            1, jf > 0.82 ? 15 : 3, clamp(hw * 0.95 + 0.004, 0.0048, 0.0115),
-            clamp(np.flex + jf * 0.24, 0.08, 0.96), pSeed, 0.56);
+      // 2. Broad Alternating Lance-Shaped Reed Leaves sheathing the culm nodes (exact 9558.jpg!)
+      const nLeaves = Math.floor(rRange(5, 8));
+      const leafBaseAz = rng() * Math.PI * 2;
+      for (let l = 0; l < nLeaves; l++) {
+        const lt = mix(0.16, 0.78, l / Math.max(1, nLeaves - 1));
+        const p = evalCulm(lt);
+        if (p.y < 0.04) continue;
+        // Alternate roughly 150-210 deg around culm, biased gently downwind (9555, 9558.jpg!)
+        const la = mix(leafBaseAz + l * 2.85, windAz, 0.35) + rRange(-0.25, 0.25);
+        const lLen = rRange(0.28, 0.48) * (1.0 - Math.abs(lt - 0.45) * 0.35);
+        const lW = rRange(0.024, 0.036);
+        const ca = Math.cos(la), sa = Math.sin(la);
+        const sx = -sa, sz = ca;
+        const lSegs = 16;
+        for (let m = 0; m < lSegs; m++) {
+          const mt = m / (lSegs - 1);
+          const archX = ca * (mt * lLen);
+          const archY = Math.sin(mt * Math.PI * 0.78) * (lLen * 0.28) - Math.pow(mt, 2.2) * (lLen * 0.36);
+          const archZ = sa * (mt * lLen);
+          const wEnv = Math.sin(Math.pow(mt, 0.65) * Math.PI * 0.96);
+          const halfW = lW * 0.5 * clamp(wEnv, 0.16, 1.0);
+          const flex = clamp(p.flex + mt * 0.18, 0.05, 0.96);
+          const [nx, ny, nz] = normalize3(ca * 0.3, 0.92, sa * 0.3);
+          const cols = (halfW > 0.0075 && mt < 0.80) ? 3 : 1;
+          for (let c = 0; c < cols; c++) {
+            const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.85);
+            const shade = (cols === 3 && c === 1) ? 1.12 : 0.94;
+            pushPt(p.x + archX + sx * lat, p.y + archY, p.z + archZ + sz * lat, nx, ny, nz,
+              mix(0.12, 0.30, mt) * shade, mix(0.38, 0.56, mt) * shade, mix(0.05, 0.10, mt) * shade,
+              1, mt > 0.82 ? 15 : 3, clamp(halfW * (cols === 1 ? 1.3 : 0.95), 0.0048, 0.014), flex, cSeed, 0.82);
+          }
         }
       }
-    }
 
-    // 3. LUSH FEATHERY PLUMOSE TERMINAL REED PANICLE (Phragmites australis — arching multi-branching silky plume!)
-    if (withPlume) {
-      const tip = evalCulm(1.0);
-      const plumeBranches = Math.max(12, Math.round(24 * sqrtDens));
-      for (let b = 0; b < plumeBranches; b++) {
-        const bf = b / (plumeBranches - 1);
-        const py0 = tip.y + bf * plumeLen * 0.82;
-        const px0 = tip.x + windDirX * (bf * plumeLen * 0.32);
-        const pz0 = tip.z + windDirZ * (bf * plumeLen * 0.32);
-        // Classic nodding one-sided feathery plume swept gently downwind!
-        const bAz = windAz + (rng() - 0.5) * 1.45;
-        const bLen = plumeLen * mix(0.62, 0.18, Math.pow(bf, 0.85)) * rRange(0.75, 1.20);
-        const bSegs = 7;
-        const ca = Math.cos(bAz), sa = Math.sin(bAz);
-        const hue = rng();
+      // 3. Dramatic Silky Feathery Plumed Panicle Crown (exact 9555, 9556, 9557.jpg!)
+      if (hasPlume) {
+        const baseP = evalCulm(0.84);
+        const plumeLen = rRange(0.28, 0.44);
+        const nBranchlets = Math.max(22, Math.round(rRange(34, 46) * sqrtDens));
+        const plumeHue = rng(); // Range from warm bronze-purplish tan to luminous champagne-gold! (9555, 9556, 9557.jpg!)
 
-        for (let s = 0; s < bSegs; s++) {
-          const sf = s / (bSegs - 1);
-          const bx = px0 + ca * (sf * bLen);
-          const byP = py0 + sf * (bLen * 0.45) - sf * sf * (bLen * 0.72); // Graceful feathery droop!
-          const bz = pz0 + sa * (sf * bLen);
+        for (let b = 0; b < nBranchlets; b++) {
+          const bt = b / (nBranchlets - 1);
+          const spineX = baseP.x + wCos * (bt * plumeLen * 0.48) + lCos * (bt * plumeLen * 0.18);
+          const spineY = baseP.y + bt * plumeLen * 0.94;
+          const spineZ = baseP.z + wSin * (bt * plumeLen * 0.48) + lSin * (bt * plumeLen * 0.18);
 
-          // Dusky purplish-bronze & silvery-buff Summer reed plume (turns luminous sunlit silver-cream in Autumn/Winter!)
-          const lum = mix(0.66, 1.18, sf * 0.65 + hue * 0.35);
-          const r = mix(0.32, 0.56, sf * 0.7 + hue * 0.3) * lum;
-          const g = mix(0.24, 0.48, sf * 0.7 + hue * 0.3) * lum;
-          const bCol = mix(0.26, 0.42, sf * 0.7 + hue * 0.3) * lum;
+          // Classic teardrop / swept feathery plume envelope: widest at bt=0.28, tapering to a silky tip! (9557.jpg!)
+          const env = Math.sin(Math.pow(bt, 0.68) * Math.PI * 0.95);
+          const brLen = rRange(0.065, 0.145) * (0.25 + 0.85 * env);
+          // Sweep raceme branches predominantly downwind with 3D conical volume!
+          const spreadA = (b * golden) % (Math.PI * 2);
+          const dirX = wCos * 0.72 + Math.cos(spreadA) * 0.58;
+          const dirY = mix(0.55, 0.88, bt) + rRange(-0.18, 0.18);
+          const dirZ = wSin * 0.72 + Math.sin(spreadA) * 0.58;
+          const [dx, dy, dz] = normalize3(dirX, dirY, dirZ);
 
-          pushPt(bx, byP, bz, ca * 0.6, 0.62, sa * 0.6,
-            r, g, bCol, 3, (s % 2 === 0) ? 14 : 15, mix(0.0095, 0.0055, sf),
-            clamp(tip.flex + sf * 0.16, 0.25, 0.98), pSeed, clamp(0.18 + sf * 0.82, 0, 1));
+          const bSegs = 9;
+          for (let k = 0; k < bSegs; k++) {
+            const kt = k / (bSegs - 1);
+            // Gentle gravity droop near tips of fluffy panicle branchlets
+            const wx = spineX + dx * (kt * brLen);
+            const wy = spineY + dy * (kt * brLen) - kt * kt * (brLen * 0.24);
+            const wz = spineZ + dz * (kt * brLen);
+            const lum = mix(0.56, 1.18, kt * 0.70 + bt * 0.30);
+            // Deep warm chestnut-purple base -> silky sunlit golden-cream/silvery-beige feathery tips! (9555, 9556, 9557.jpg!)
+            const r = mix(mix(0.32, 0.46, plumeHue), mix(0.76, 0.88, plumeHue), kt * 0.72 + bt * 0.28) * lum;
+            const g = mix(mix(0.24, 0.36, plumeHue), mix(0.64, 0.76, plumeHue), kt * 0.72 + bt * 0.28) * lum;
+            const bb = mix(mix(0.18, 0.26, plumeHue), mix(0.46, 0.62, plumeHue), kt * 0.72 + bt * 0.28) * lum;
+            const flex = clamp(baseP.flex + bt * 0.14 + kt * 0.08, 0.35, 1.0);
+            pushPt(wx, wy, wz, dx * 0.6, 0.75, dz * 0.6,
+              r, g, bb, 3, k === bSegs - 1 ? 15 : (k % 2 === 0 ? 14 : 8),
+              mix(0.0115, 0.0072, kt), flex, cSeed, clamp(kt * 0.65 + bt * 0.35, 0.0, 1.0));
+          }
         }
       }
     }
   };
 
-  const buildCommonReedStand = (cx: number, cz: number, scale: number, culmCount: number) => {
-    clumpCount++;
+  // ===========================================================================
+  // SPECIES 2: CATTAIL / BULRUSH (TYPHA LATIFOLIA — 9559, 9560, 9561.jpg!)
+  // ===========================================================================
+  const emitCattailStand = (
+    cx: number, cz: number,
+    spreadX: number, spreadZ: number,
+    stalkCount: number, bladeCount: number,
+    withShoal: boolean
+  ) => {
     const pSeed = rng();
     const golden = 2.39996323;
-    const [wdX, , wdZ] = normalize3(0.84, 0, 0.54); // Coherent prevailing river breeze!
-
-    for (let i = 0; i < culmCount; i++) {
-      const f = (i + rng() * 0.5) / culmCount;
-      const r = Math.sqrt(f) * (0.85 * scale);
-      const a = i * golden + rRange(-0.32, 0.32);
-      const sx = cx + Math.cos(a) * r;
-      const sz = cz + Math.sin(a) * r;
-      const by = evalPointBarHeight(sx, sz) - 0.06;
-
-      if (i % 4 === 0) emitSubmergedRhizomeCollar(sx, by, sz, 0.14 * scale, pSeed);
-      const h = rRange(1.55, 2.45) * scale;
-      emitCommonReedCulm(sx, by, sz, h, wdX, wdZ, rRange(0.24, 0.38) * scale, (i % 4 !== 3), pSeed);
+    if (withShoal) {
+      emitPointBarShoal(cx, cz, spreadX * 1.18, spreadZ * 1.18, 0.05, -0.26, 3600, pSeed);
     }
-    emitWetRiverCobble(cx - 0.62 * scale, cz + 0.44 * scale, 0.20 * scale, 0.09 * scale, 0.16 * scale, -0.3, 210, pSeed);
-    emitWetRiverCobble(cx + 0.58 * scale, cz + 0.32 * scale, 0.24 * scale, 0.10 * scale, 0.19 * scale,  0.5, 230, pSeed);
+
+    // 1. Tall Rigid Vertical Sword-Ribbon Cattail Leaves (9559, 9560, 9561.jpg!)
+    const nBlades = Math.max(18, Math.round(bladeCount * dens));
+    for (let i = 0; i < nBlades; i++) {
+      const f = (i + rng()) / nBlades;
+      const rf = Math.sqrt(f);
+      const a = i * golden + (rng() - 0.5) * 0.45;
+      const bx = cx + Math.cos(a) * spreadX * rf;
+      const bz = cz + Math.sin(a) * spreadZ * rf;
+      const by = rRange(-0.24, 0.01);
+      const isStraw = (i % 7 === 0); // Occasional sun-dried tan arched blades like 9559, 9561.jpg!
+      const len = rRange(1.15, 2.15);
+      const w = rRange(0.022, 0.032);
+      const leanOut = rRange(0.10, 0.42) * (isStraw ? 1.55 : 1.0);
+      const archDrop = isStraw ? rRange(0.55, 0.92) : rRange(0.08, 0.42);
+      emitSwordBlade(bx, by, bz, a + rRange(-0.8, 0.8), len, w, leanOut, archDrop,
+        [0.09, 0.28, 0.07], [0.22, 0.46, 0.10], 0.50, rng(), isStraw);
+    }
+
+    // 2. Stout Upright Flower Stalks + Velvety Chocolate-Brown Cattail Heads + Pale Tan Male Pollen Spires! (9559, 9560, 9561.jpg!)
+    const nStalks = Math.max(6, Math.round(stalkCount * dens));
+    for (let i = 0; i < nStalks; i++) {
+      stemCount++;
+      const f = (i + 0.5) / nStalks;
+      const rf = Math.sqrt(f) * 0.86;
+      const a = i * golden * 1.3 + (rng() - 0.5) * 0.4;
+      const bx = cx + Math.cos(a) * spreadX * rf;
+      const bz = cz + Math.sin(a) * spreadZ * rf;
+      const by = rRange(-0.22, 0.01);
+
+      const headBotY = rRange(1.06, 1.58);
+      const headH = rRange(0.17, 0.25);
+      const headRad = rRange(0.022, 0.029);
+      const maleNeck = rRange(0.014, 0.028); // Authentic narrow green neck between female cigar & male spire (9560.jpg!)
+      const maleH = rRange(0.13, 0.22);
+      const leanX = rRange(-0.14, 0.14);
+      const leanZ = rRange(-0.14, 0.14);
+      const sSeed = rng();
+
+      const evalStalk = (y: number) => {
+        const t = clamp((y - by) / Math.max(0.5, headBotY + headH + maleH - by), 0, 1);
+        const bend = Math.pow(t, 1.7);
+        return {
+          x: bx + leanX * bend,
+          y,
+          z: bz + leanZ * bend,
+          flex: clamp(Math.pow(Math.max(0.0, y / (headBotY + headH)), 1.65) * 0.68, 0.0, 0.72),
+        };
+      };
+
+      // A. Stout Smooth Green Cylindrical Stalk (underwater base -> cattail head + slender green neck!)
+      const stalkTop = headBotY + headH + maleNeck;
+      const sSegs = 54;
+      for (let k = 0; k < sSegs; k++) {
+        const kt = k / (sSegs - 1);
+        const y = mix(by, stalkTop, kt);
+        const p = evalStalk(y);
+        pushPt(p.x, p.y, p.z, 0.25, 0.90, 0.25,
+          mix(0.10, 0.20, kt), mix(0.32, 0.48, kt), mix(0.06, 0.09, kt),
+          0, 7, mix(0.0115, 0.0068, kt), p.flex, sSeed, 0.76);
+      }
+
+      // B. Dense Velvety Dark Chocolate-Cinnamon Cylindrical Female Spike ("Cattail Cigar" — exact 9559, 9560, 9561.jpg!)
+      const nVelvet = Math.max(240, Math.round(460 * sqrtDens));
+      const headTone = rng(); // Range from rich cinnamon-mahogany (9559) to deep velvety dark chocolate (9560)!
+      for (let k = 0; k < nVelvet; k++) {
+        const ht = (k + rng()) / nVelvet;
+        const ang = k * golden * 2.3 + (rng() - 0.5) * 0.35;
+        const y = headBotY + ht * headH;
+        const p = evalStalk(y);
+        // Smoothly rounded cigar shoulders at top & bottom caps (exact 9559, 9560.jpg!)
+        const capEnv = Math.sin(clamp(ht, 0.01, 0.99) * Math.PI);
+        const radProfile = Math.pow(capEnv, 0.24);
+        const fuzz = 0.92 + 0.16 * rng();
+        const r = headRad * radProfile * fuzz;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const wx = p.x + ca * r;
+        const wz = p.z + sa * r;
+        const ny = (ht < 0.12) ? -0.55 : (ht > 0.88 ? 0.55 : 0.12);
+        const [nx, nyN, nz] = normalize3(ca, ny, sa);
+
+        const tex = 0.84 + 0.30 * rng();
+        const cr = mix(0.34, 0.48, headTone) * tex;
+        const cg = mix(0.15, 0.22, headTone) * tex;
+        const cb = mix(0.045, 0.072, headTone) * tex;
+        pushPt(wx, y, wz, nx, nyN, nz,
+          cr, cg, cb, 2, (k % 3 === 0) ? 0 : 2, rRange(0.0078, 0.0112), p.flex, sSeed, 0.28);
+      }
+
+      // C. Slender Pale Golden-Tan Fuzzy Male Pollen Spire sitting directly above the cigar! (exact 9559, 9560.jpg!)
+      const maleStartY = headBotY + headH + maleNeck;
+      const nMale = Math.max(58, Math.round(110 * sqrtDens));
+      for (let k = 0; k < nMale; k++) {
+        const mt = k / (nMale - 1);
+        const ang = k * golden * 2.1;
+        const y = maleStartY + mt * maleH;
+        const p = evalStalk(y);
+        const mr = mix(0.0095, 0.0022, Math.pow(mt, 0.72)) * (0.8 + 0.4 * rng());
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        const sh = 0.82 + 0.32 * rng();
+        pushPt(p.x + ca * mr, y, p.z + sa * mr, ca * 0.85, 0.45, sa * 0.85,
+          0.66 * sh, 0.54 * sh, 0.28 * sh,
+          2, mt > 0.75 ? 15 : 3, mix(0.0068, 0.0040, mt), clamp(p.flex + mt * 0.14, 0.1, 0.88), sSeed, 0.78);
+      }
+    }
   };
 
   // ===========================================================================
-  // SPECIES 3: YELLOW FLAG IRIS (Iris pseudacorus — flattened equitant emerald sword fans + 3-fall golden blossoms!)
+  // SPECIES 3: YELLOW FLAG IRIS (IRIS PSEUDACORUS — 9562, 9563, 9564.jpg!)
   // ===========================================================================
   const emitYellowFlagIrisBlossom = (
     fx: number, fy: number, fz: number,
     yaw: number, scale: number, flex: number, pSeed: number
   ) => {
-    // Green floral spathe bract clasping the flower ovary base
-    for (let k = 0; k < 4; k++) {
-      const t = k / 3.0;
-      pushPt(fx, fy - 0.045 + t * 0.048, fz, 0.2, 0.9, 0.2, 0.12, 0.36, 0.08, 1, 3, 0.011 * scale, flex, pSeed, 0.80);
+    // 1. Clasping green floral spathe calyx right below the golden iris bloom
+    for (let k = 0; k < 5; k++) {
+      const t = k / 4.0;
+      pushPt(fx, fy - 0.036 * scale + t * 0.038 * scale, fz,
+        0.2, 0.9, 0.2, 0.14, 0.38, 0.07, 4, 3, 0.0095 * scale, flex * 0.9, pSeed, 0.92);
     }
 
-    // Authentic 3-Fold Rotational Symmetry (120 deg apart):
-    //   - 3 Broad Drooping Outer Falls (golden-yellow with crisp dark chestnut-brown nectar signal veins!)
-    //   - 3 Smaller Upright Inner Standards + 3 Arching Central Petaloid Style Arms!
+    // 2. 3 Large Iconic Drooping Reflexed Golden-Yellow Petal Falls with Warm Amber-Brown Throat Markings! (9562, 9563, 9564.jpg!)
     for (let p = 0; p < 3; p++) {
-      const a = yaw + (p / 3.0) * Math.PI * 2;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const latX = -sa, latZ = ca;
+      const pa = yaw + (p / 3.0) * Math.PI * 2;
+      const ca = Math.cos(pa), sa = Math.sin(pa);
+      const sx = -sa, sz = ca;
+      const fallLen = 0.068 * scale;
+      const fallMaxW = 0.036 * scale;
+      const steps = 9;
 
-      // 1. Broad Recurved Outer Fall Petal (multi-row solid curved golden blade!)
-      const fLen = 0.072 * scale;
-      for (let iu = 1; iu <= 6; iu++) {
-        const u = iu / 6.0;
-        const reach = u * fLen;
-        // Rises gently from throat then arches gracefully downward!
-        const dy = Math.sin(u * Math.PI * 0.72) * (0.022 * scale) - Math.pow(u, 2.3) * (0.044 * scale);
-        const hw = Math.sin(Math.pow(u, 0.72) * Math.PI) * (0.024 * scale);
-        for (let iv = -1; iv <= 1; iv++) {
-          const px = fx + ca * reach + latX * (iv * hw);
-          const py = fy + dy;
-          const pz = fz + sa * reach + latZ * (iv * hw);
-          // Signature dark chestnut-brown signal veins & golden-orange blotch at petal throat (u=0.28..0.55)!
-          const isVein = (iu === 2 || iu === 3) && (iv === 0);
-          const isBlotch = (iu === 2 || iu === 3) && (iv !== 0);
-          const r = isVein ? 0.34 : (isBlotch ? 0.98 : 0.98);
-          const g = isVein ? 0.14 : (isBlotch ? 0.66 : 0.82);
-          const b = isVein ? 0.03 : (isBlotch ? 0.02 : 0.05);
-          pushPt(px, py, pz, ca * 0.35, 0.92, sa * 0.35,
-            r, g, b, 4, 3, mix(0.011, 0.0085, u) * scale, flex, pSeed, isVein ? 0.42 : 0.18);
+      for (let k = 0; k < steps; k++) {
+        const kt = k / (steps - 1);
+        // Arch outward from throat, then reflex gracefully downward into a broad rounded golden paddle!
+        const outR = (0.008 + Math.sin(kt * Math.PI * 0.72) * fallLen);
+        const dropY = Math.sin(kt * Math.PI * 0.55) * (0.012 * scale) - Math.pow(kt, 1.85) * (0.048 * scale);
+        const wEnv = Math.sin(Math.pow(kt, 0.78) * Math.PI * 0.96);
+        const halfW = fallMaxW * 0.5 * clamp(wEnv, 0.22, 1.0);
+        const [nx, ny, nz] = normalize3(ca * (0.3 + kt * 0.65), 0.90 - kt * 0.55, sa * (0.3 + kt * 0.65));
+
+        const cols = (k >= 1 && k <= 7) ? 3 : 1;
+        for (let c = 0; c < cols; c++) {
+          const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.78);
+          // Signature dark amber-orange / warm brown nectar-guide signal blotch right at the fall throat (k=1..2, center)!
+          const isSignal = (k >= 1 && k <= 2 && (cols === 1 || c === 1));
+          const r = isSignal ? 0.74 : mix(0.92, 0.98, kt);
+          const g = isSignal ? 0.42 : mix(0.76, 0.88, kt);
+          const b = isSignal ? 0.04 : mix(0.04, 0.10, kt);
+          pushPt(fx + ca * outR + sx * lat, fy + dropY, fz + sa * outR + sz * lat,
+            nx, ny, nz, r, g, b, 4, 3, clamp(halfW * 0.95, 0.0075, 0.0145) * scale, flex, pSeed,
+            isSignal ? 0.55 : 0.22);
         }
       }
-
-      // 2. Upright Narrow Inner Standard Petal (offset 60 deg between the falls!)
-      const sA = a + Math.PI / 3.0;
-      const sca = Math.cos(sA), ssa = Math.sin(sA);
-      for (let k = 1; k <= 4; k++) {
-        const u = k / 4.0;
-        pushPt(fx + sca * (u * 0.022 * scale), fy + u * 0.046 * scale, fz + ssa * (u * 0.022 * scale),
-          sca * 0.5, 0.85, ssa * 0.5, 0.98, 0.84, 0.07, 4, 3, 0.009 * scale, flex, pSeed, 0.22);
-      }
-
-      // 3. Arching Central Petaloid Style Crest hovering directly above the fall throat!
-      for (let k = 1; k <= 3; k++) {
-        const u = k / 3.0;
-        pushPt(fx + ca * (u * 0.028 * scale), fy + 0.022 * scale + Math.sin(u * Math.PI) * 0.008, fz + sa * (u * 0.028 * scale),
-          ca * 0.3, 0.95, sa * 0.3, 0.96, 0.78, 0.06, 4, 3, 0.0085 * scale, flex, pSeed, 0.24);
-      }
     }
 
-    // 4. Plump Triangular Ribbed Autumn Seed Capsule (emerges in Autumn/Winter after blossom fades! kind=4, variant=0.78!)
-    for (let k = 0; k < 6; k++) {
-      const kt = k / 5.0;
-      const rad = Math.sin(kt * Math.PI) * (0.018 * scale) + 0.004;
-      for (let c = 0; c < 3; c++) {
-        const ca = yaw + (c / 3.0) * Math.PI * 2;
-        pushPt(fx + Math.cos(ca) * rad, fy - 0.010 + kt * (0.062 * scale), fz + Math.sin(ca) * rad,
-          Math.cos(ca) * 0.85, 0.35, Math.sin(ca) * 0.85,
-          0.30, 0.42, 0.14, 4, 2, 0.0095 * scale, flex * 0.8, pSeed, 0.78);
+    // 3. 3 Smaller Upright Golden Inner Standards & Style-Arm Crown (9562, 9563.jpg!)
+    for (let s = 0; s < 3; s++) {
+      const sa = yaw + (s / 3.0) * Math.PI * 2 + Math.PI / 3.0;
+      const ca = Math.cos(sa), ss = Math.sin(sa);
+      for (let k = 0; k < 4; k++) {
+        const kt = k / 3.0;
+        const rOut = (0.007 + kt * 0.018) * scale;
+        const upY = (0.006 + Math.sin(kt * Math.PI * 0.85) * 0.032) * scale;
+        pushPt(fx + ca * rOut, fy + upY, fz + ss * rOut, ca * 0.4, 0.92, ss * 0.4,
+          0.98, 0.86, 0.12, 4, 3, mix(0.0085, 0.0110, kt) * scale, flex, pSeed, 0.76);
       }
     }
   };
 
-  const buildYellowFlagIrisClump = (cx: number, cz: number, scale: number, fanCount: number) => {
-    clumpCount++;
+  const emitYellowFlagIrisStand = (
+    cx: number, cz: number,
+    spreadX: number, spreadZ: number,
+    rosetteCount: number, scapeCount: number,
+    withShoal: boolean
+  ) => {
     const pSeed = rng();
     const golden = 2.39996323;
-    const baseCol: [number, number, number] = [0.06, 0.32, 0.08]; // Vibrant emerald-lime Iris ensiform sword blades!
-    const tipCol:  [number, number, number] = [0.18, 0.52, 0.11];
+    if (withShoal) {
+      emitPointBarShoal(cx, cz, spreadX * 1.18, spreadZ * 1.18, 0.07, -0.24, 3800, pSeed);
+    }
 
-    for (let fIdx = 0; fIdx < fanCount; fIdx++) {
-      const f = (fIdx + rng() * 0.5) / fanCount;
-      const r = Math.sqrt(f) * (0.58 * scale);
-      const a = fIdx * golden + rRange(-0.3, 0.3);
-      const fx = cx + Math.cos(a) * r;
-      const fz = cz + Math.sin(a) * r;
-      const by = evalPointBarHeight(fx, fz) - 0.05;
-      emitSubmergedRhizomeCollar(fx, by, fz, 0.12 * scale, pSeed);
+    // 1. Dense Fanning Rosettes of Crisp Flat Vertical Sword-Leaves (exact 9562, 9563, 9564.jpg!)
+    const nRosettes = Math.max(4, Math.round(rosetteCount * sqrtDens));
+    for (let r = 0; r < nRosettes; r++) {
+      const rf = Math.sqrt((r + 0.4) / nRosettes);
+      const ra = r * golden + (rng() - 0.5) * 0.45;
+      const rx = cx + Math.cos(ra) * spreadX * rf;
+      const rz = cz + Math.sin(ra) * spreadZ * rf;
+      const ry = rRange(-0.18, 0.04);
+      const fanYaw = rng() * Math.PI * 2;
+      const bladesInFan = Math.max(5, Math.round(rRange(7, 10) * sqrtDens));
 
-      // Authentic OVERLAPPING EQUITANT FAN: 5-7 flat sword blades arranged in one planar fan orientation!
-      const fanPlaneAz = a + rRange(-0.5, 0.5);
-      const nBlades = Math.round(rRange(5, 7));
-      for (let b = 0; b < nBlades; b++) {
-        const bf = (b / (nBlades - 1)) * 2.0 - 1.0; // -1..+1 across the flattened fan
-        const bladeAz = fanPlaneAz + (bf < 0 ? Math.PI : 0.0) + rRange(-0.14, 0.14);
-        const h = rRange(0.85, 1.38) * scale * (1.0 - Math.abs(bf) * 0.24);
-        const arch = (0.14 + Math.abs(bf) * 0.34) * scale;
-        emitSwordBlade(fx, by, fz, bladeAz, h, rRange(0.015, 0.022) * scale,
-          arch, 0.0, baseCol, tipCol, 0.84, pSeed, false);
-      }
-
-      // Stout branching Iris flower scape rising right from the center of ~72% of fans, bearing 2-3 golden flowers!
-      if (fIdx % 4 !== 3) {
-        const scapeH = rRange(0.96, 1.36) * scale;
-        const scapeLean = rRange(0.06, 0.18) * scale;
-        const scCa = Math.cos(a), scSa = Math.sin(a);
-        const scSegs = 20;
-        for (let k = 0; k < scSegs; k++) {
-          const t = k / (scSegs - 1);
-          const sx = fx + scCa * (t * t * scapeLean);
-          const sy = by + t * scapeH;
-          const sz = fz + scSa * (t * t * scapeLean);
-          const fl = Math.pow(clamp(sy / Math.max(0.5, scapeH), 0, 1), 1.65) * 0.52;
-          pushPt(sx, sy, sz, scCa * 0.5, 0.3, scSa * 0.5, 0.08, 0.34, 0.08, 1, 7, 0.0088 * scale, fl, pSeed, 0.80);
-        }
-        // Terminal blossom + 1-2 side-branched buds/blossoms!
-        const topX = fx + scCa * scapeLean, topY = by + scapeH, topZ = fz + scSa * scapeLean;
-        emitYellowFlagIrisBlossom(topX, topY, topZ, rng() * Math.PI * 2, 1.12 * scale, 0.48, pSeed);
-
-        const nSide = (fIdx % 2 === 0) ? 2 : 1;
-        for (let sb = 0; sb < nSide; sb++) {
-          const sba = a + (sb === 0 ? 1.4 : -1.4);
-          const bY = by + scapeH * rRange(0.76, 0.88);
-          const pedLen = rRange(0.10, 0.16) * scale;
-          const endX = topX + Math.cos(sba) * pedLen;
-          const endY = bY + 0.08 * scale;
-          const endZ = topZ + Math.sin(sba) * pedLen;
-          for (let j = 0; j < 6; j++) {
-            const jf = j / 5.0;
-            pushPt(mix(topX * 0.85 + fx * 0.15, endX, jf), mix(bY, endY, jf), mix(topZ * 0.85 + fz * 0.15, endZ, jf),
-              0.3, 0.9, 0.3, 0.09, 0.36, 0.09, 1, 7, 0.0068 * scale, 0.44, pSeed, 0.80);
-          }
-          emitYellowFlagIrisBlossom(endX, endY, endZ, rng() * Math.PI * 2, 0.96 * scale, 0.46, pSeed);
-        }
+      for (let b = 0; b < bladesInFan; b++) {
+        // Classic Iris flat-plane equitant fan arrangement: inner swords shoot straight up, outer blades splay & arch over water! (9562, 9563.jpg!)
+        const bf = (b / Math.max(1, bladesInFan - 1)) * 2.0 - 1.0; // -1..+1
+        const fanSide = Math.abs(bf);
+        const bladeAz = fanYaw + (bf >= 0 ? 0.0 : Math.PI) + rRange(-0.24, 0.24);
+        const len = rRange(0.76, 1.38) * (1.0 - fanSide * 0.24);
+        const w = rRange(0.024, 0.036);
+        const leanOut = mix(0.06, 0.44, fanSide * fanSide);
+        const archDrop = mix(0.04, 0.62, fanSide * fanSide);
+        emitSwordBlade(rx, ry, rz, bladeAz, len, w, leanOut, archDrop,
+          [0.06, 0.26, 0.08], [0.18, 0.48, 0.12], 0.18, rng(), false);
       }
     }
 
-    emitWetRiverCobble(cx - 0.52 * scale, cz + 0.40 * scale, 0.22 * scale, 0.10 * scale, 0.17 * scale, 0.35, 220, pSeed);
-    emitWetRiverCobble(cx + 0.48 * scale, cz + 0.46 * scale, 0.18 * scale, 0.08 * scale, 0.14 * scale, -0.6, 180, pSeed);
+    // 2. Tall Branching Iris Flower Scapes crowned with Vibrant Golden-Yellow 3-Fall Blossoms & Buds! (9562, 9563, 9564.jpg!)
+    const nScapes = Math.max(5, Math.round(scapeCount * dens));
+    for (let s = 0; s < nScapes; s++) {
+      stemCount++;
+      const rf = Math.sqrt((s + 0.35) / nScapes) * 0.85;
+      const a = s * golden * 1.4 + (rng() - 0.5) * 0.4;
+      const sx0 = cx + Math.cos(a) * spreadX * rf;
+      const sz0 = cz + Math.sin(a) * spreadZ * rf;
+      const sy0 = rRange(-0.16, 0.04);
+      const scapeH = rRange(0.86, 1.36);
+      const leanX = Math.cos(a) * rRange(0.06, 0.22);
+      const leanZ = Math.sin(a) * rRange(0.06, 0.22);
+      const sSeed = rng();
+
+      const segs = 36;
+      for (let k = 0; k < segs; k++) {
+        const kt = k / (segs - 1);
+        const px = sx0 + leanX * Math.pow(kt, 1.5);
+        const py = sy0 + kt * scapeH;
+        const pz = sz0 + leanZ * Math.pow(kt, 1.5);
+        const flex = clamp(Math.pow(Math.max(0.0, py / scapeH), 1.6) * 0.55, 0.0, 0.65);
+        pushPt(px, py, pz, 0.2, 0.92, 0.2,
+          mix(0.08, 0.18, kt), mix(0.32, 0.48, kt), mix(0.07, 0.10, kt),
+          0, 7, mix(0.010, 0.0065, kt), flex, sSeed, 0.74);
+      }
+
+      // Main terminal golden-yellow Iris blossom at scape apex!
+      const topX = sx0 + leanX, topY = sy0 + scapeH, topZ = sz0 + leanZ;
+      emitYellowFlagIrisBlossom(topX, topY, topZ, rng() * Math.PI * 2, rRange(0.95, 1.24), 0.58, sSeed);
+
+      // 1-2 lower lateral blooming forks & unopened yellow-tipped floral buds (exact 9563.jpg!)
+      const nSide = (s % 3 === 0) ? 2 : 1;
+      for (let m = 0; m < nSide; m++) {
+        const mt = (m === 0) ? 0.74 : 0.58;
+        const ba = a + (m === 0 ? 1.1 : -1.1) + rRange(-0.3, 0.3);
+        const bx0 = sx0 + leanX * Math.pow(mt, 1.5);
+        const by0 = sy0 + mt * scapeH;
+        const bz0 = sz0 + leanZ * Math.pow(mt, 1.5);
+        const pedLen = rRange(0.09, 0.16);
+        const bx1 = bx0 + Math.cos(ba) * pedLen * 0.62;
+        const by1 = by0 + pedLen * 0.88;
+        const bz1 = bz0 + Math.sin(ba) * pedLen * 0.62;
+        for (let j = 0; j < 6; j++) {
+          const jt = j / 5.0;
+          pushPt(mix(bx0, bx1, jt), mix(by0, by1, jt), mix(bz0, bz1, jt),
+            0.2, 0.92, 0.2, 0.12, 0.42, 0.08, 0, 7, 0.0062, 0.48, sSeed, 0.74);
+        }
+        if (m === 0) {
+          emitYellowFlagIrisBlossom(bx1, by1, bz1, ba, rRange(0.82, 1.05), 0.52, sSeed);
+        } else {
+          // Pointed yellow-tipped unopened Iris bud (9562.jpg!)
+          for (let j = 0; j < 5; j++) {
+            const jt = j / 4.0;
+            pushPt(bx1, by1 + jt * 0.055, bz1, 0.2, 0.95, 0.2,
+              mix(0.16, 0.94, jt), mix(0.44, 0.82, jt), mix(0.08, 0.08, jt),
+              4, 15, mix(0.0085, 0.0055, jt), 0.50, sSeed, 0.92);
+          }
+        }
+      }
+    }
   };
 
   // ===========================================================================
-  // VIEW 4: MIXED POINT-BAR BEND (Natural Depth Zonation: Cattails in deeper edge, Reeds mid-margin, Iris on shallow inner bank!)
+  // VIEW 4: MIXED POINT-BAR MARGIN (AUTHENTIC ECOLOGICAL STREAM-BEND ZONATION!)
   // ===========================================================================
-  const buildMixedPointBarBend = (cx: number, cz: number) => {
+  const buildMixedPointBarMargin = (cx: number, cz: number) => {
     const pSeed = rng();
-    // Deeper water front-right (+Z): wading Cattail / Bulrush stand!
-    buildCattailStand(cx + 0.58, cz + 0.54, 0.94, 11);
-    // Mid-margin sweeping back-left: tall plumed Common Reed (Phragmites) backdrop swaying in river breeze!
-    buildCommonReedStand(cx - 0.56, cz - 0.38, 0.96, 16);
-    // Shallow water's edge front-left: glowing golden Yellow Flag Iris fans lighting up the margin!
-    buildYellowFlagIrisClump(cx - 0.62, cz + 0.56, 0.95, 8);
-    // Scattered smooth wet river cobbles along the submerged point-bar gravel edge
-    emitWetRiverCobble(cx + 0.04, cz + 0.88, 0.28, 0.11, 0.22,  0.22, 260, pSeed);
-    emitWetRiverCobble(cx - 0.24, cz + 0.96, 0.18, 0.08, 0.15, -0.45, 180, pSeed);
-    emitWetRiverCobble(cx + 0.96, cz + 0.16, 0.24, 0.10, 0.18,  0.65, 210, pSeed);
+    // Curved shallow gravel-and-silt inner point-bar shoal sloping down into the stream
+    emitPointBarShoal(cx, cz - 0.12, 1.48, 1.12, 0.12, -0.28, 4600, pSeed);
+    // Back upper bank: tall golden-plumed Common Reeds leaning gracefully in the river breeze
+    emitCommonReedStand(cx - 0.22, cz - 0.42, 0.96, 0.46, 22, 0.42, false);
+    // Mid-water quiet bend: velvety dark-brown Cattails / Bulrushes standing straight in shallow water
+    emitCattailStand(cx + 0.48, cz + 0.08, 0.64, 0.46, 9, 28, false);
+    // Front water's edge: vibrant blooming Yellow Flag Iris fans & golden blossoms dipping toward the stream!
+    emitYellowFlagIrisStand(cx - 0.34, cz + 0.46, 0.76, 0.42, 8, 9, false);
   };
 
   // ===========================================================================
   // ASSEMBLE SELECTED VIEW (+ CLEANLY SPACED ALL 4 MARGINS SHOWCASE!)
   // ===========================================================================
-  let centerX = 0, centerY = 0.86, centerZ = 0, radius = 1.65;
-  let macroTarget: [number, number, number] = [0.04, 1.38, 0.08];
+  let centerX = 0, centerY = 0.82, centerZ = 0, radius = 1.65;
+  let macroTarget: [number, number, number] = [0.06, 1.32, 0.08];
 
-  if (view === 'cattail') {
-    buildCattailStand(0, 0, 1.0, 18);
-    centerX = 0; centerY = 0.88; centerZ = 0; radius = 1.56;
-    macroTarget = [0.06, 1.48, 0.12];
-  } else if (view === 'reed') {
-    buildCommonReedStand(0, 0, 1.0, 24);
-    centerX = 0.16; centerY = 1.05; centerZ = 0.06; radius = 1.76;
-    macroTarget = [0.34, 1.88, 0.18];
+  if (view === 'reed') {
+    emitCommonReedStand(0, 0, 0.92, 0.72, 34, 0.45, true);
+    centerX = 0.12; centerY = 1.16; centerZ = 0.06; radius = 1.78;
+    macroTarget = [0.22, 1.92, 0.12]; // Close-up on backlit feathery reed plumes!
+  } else if (view === 'cattail') {
+    emitCattailStand(0, 0, 0.86, 0.68, 15, 48, true);
+    centerX = 0; centerY = 0.96; centerZ = 0; radius = 1.66;
+    macroTarget = [0.06, 1.38, 0.08]; // Close-up on velvety chocolate cattail cigars & pale male spires!
   } else if (view === 'iris') {
-    buildYellowFlagIrisClump(0, 0, 1.0, 14);
-    centerX = 0; centerY = 0.56; centerZ = 0; radius = 1.38;
-    macroTarget = [0.04, 0.96, 0.10];
-  } else if (view === 'mixed') {
-    buildMixedPointBarBend(0, 0);
-    centerX = 0; centerY = 0.86; centerZ = 0.12; radius = 2.08;
-    macroTarget = [-0.52, 0.94, 0.58];
+    emitYellowFlagIrisStand(0, 0, 0.88, 0.68, 14, 17, true);
+    centerX = 0; centerY = 0.64; centerZ = 0; radius = 1.48;
+    macroTarget = [0.08, 1.02, 0.14]; // Close-up on vibrant golden 3-fall Yellow Flag Iris blossoms!
+  } else if (view === 'pointbar') {
+    buildMixedPointBarMargin(0, 0);
+    centerX = 0; centerY = 0.96; centerZ = 0; radius = 1.98;
+    macroTarget = [-0.26, 0.96, 0.42];
   } else {
-    buildCattailStand(       -2.25,  1.85, 0.92, 13);
-    buildCommonReedStand(     2.25,  1.85, 0.92, 17);
-    buildYellowFlagIrisClump(-2.25, -1.85, 0.95, 10);
-    buildMixedPointBarBend(   2.25, -1.85);
-    centerX = 0; centerY = 0.88; centerZ = 0; radius = 4.25;
-    macroTarget = [-2.20, 1.42, 1.92];
+    emitCommonReedStand(    -2.20,  1.80, 0.82, 0.62, 26, 0.45, true);
+    emitCattailStand(        2.20,  1.80, 0.78, 0.60, 12, 36, true);
+    emitYellowFlagIrisStand(-2.20, -1.80, 0.78, 0.60,  9, 10, true);
+    buildMixedPointBarMargin(2.20, -1.80);
+    centerX = 0; centerY = 0.96; centerZ = 0; radius = 4.18;
+    macroTarget = [-2.12, 1.88, 1.86];
   }
 
   return {
     data: new Float32Array(buf),
     pointCount: buf.length / EMERGENT_MARGIN_STRIDE,
-    clumpCount,
+    stemCount,
     centerX,
     centerY,
     centerZ,
@@ -733,7 +720,7 @@ export function generateEmergentStreamMargins(seed: number, view: EmergentMargin
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Riparian Sky, Sloping Gravel Point-Bar Bed, Translucent Flowing Stream & Pure 3D ASCII Emergent Flora!
+// Shaders — Pixel-ASCII Riparian Sky, Animated Shallow Rippling Stream Water & Emergent Flora!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -847,7 +834,7 @@ void main() {
   float sunDot = max(dot(rd, normalize(uSunDir)), 0.0);
   sky += uSunCol * (pow(sunDot, 20.0) * 0.34 + pow(sunDot, 240.0) * 1.5) * (1.0 - uStorm * 0.7);
   if (rd.y < 0.0) {
-    sky = mix(uHorizonCol, vec3(0.03, 0.06, 0.06), clamp(-rd.y * 5.0, 0.0, 1.0));
+    sky = mix(uHorizonCol, vec3(0.04, 0.08, 0.10), clamp(-rd.y * 5.0, 0.0, 1.0));
   }
 
   sky = sky / (sky + vec3(0.85));
@@ -857,8 +844,8 @@ void main() {
 }
 `;
 
-// Sloping Sandy-Gravel Stream Bed & Point-Bar Bank Mesh
-const GROUND_VS = `#version 300 es
+// Animated Shallow Rippling Stream Water Surface (y = 0.0) with Fresnel Sky Reflection, Sun Sparkles & Translucent Shallow Bed!
+const WATER_VS = `#version 300 es
 precision highp float;
 layout(location = 0) in vec3 aPos;
 uniform mat4 uViewProj;
@@ -869,7 +856,7 @@ void main() {
 }
 `;
 
-const GROUND_FS = `#version 300 es
+const WATER_FS = `#version 300 es
 precision highp float;
 in vec3 vWorldPos;
 uniform vec2 uRes;
@@ -877,12 +864,14 @@ uniform vec2 uCellPx;
 uniform float uAsciiDepth;
 uniform sampler2D uAtlas;
 uniform float uGlyphCount;
+uniform vec3 uCamPos;
 uniform vec3 uSunDir;
 uniform vec3 uSunCol;
 uniform vec3 uSkyCol;
+uniform vec3 uZenithCol;
 uniform vec3 uHorizonCol;
-uniform float uSeason;
-uniform float uWet;
+uniform float uTime;
+uniform float uWind;
 uniform float uSnow;
 out vec4 outColor;
 
@@ -909,104 +898,47 @@ void main() {
   float r = length(vWorldPos.xz);
   if (r > 29.0) discard;
 
-  float n1 = noise2(vWorldPos.xz * 0.65);
-  float n2 = noise2(vWorldPos.xz * 3.2);
-  float pebble = noise2(vWorldPos.xz * 18.0);
+  // Flowing gentle stream current ripples + concentric emergent-zone meniscus wavelets!
+  vec2 flowUv = vWorldPos.xz * 2.4 + vec2(uTime * 0.32, uTime * 0.18);
+  vec2 flowUv2 = vWorldPos.xz * 5.2 - vec2(uTime * 0.24, -uTime * 0.36);
+  float w1 = noise2(flowUv);
+  float w2 = noise2(flowUv2);
+  float meniscus = sin(r * 14.0 - uTime * 2.2) * exp(-r * 0.65) * 0.16;
 
-  // Submerged riverbed silt/pebbles (< 0.0) transitioning into wet sandy point-bar (0.0..0.09) & mossy bank (> 0.09)
-  vec3 riverSilt = mix(vec3(0.042, 0.044, 0.032), vec3(0.095, 0.088, 0.062), n2 * 0.55 + pebble * 0.45);
-  vec3 wetSand   = mix(vec3(0.095, 0.082, 0.056), vec3(0.165, 0.140, 0.096), n1 * 0.5 + pebble * 0.5);
-  vec3 dampBank  = mix(vec3(0.038, 0.072, 0.026), vec3(0.075, 0.115, 0.038), n2 * 0.6 + pebble * 0.4);
-
-  vec3 col = mix(riverSilt, wetSand, smoothstep(-0.10, 0.04, vWorldPos.y));
-  col = mix(col, dampBank, smoothstep(0.05, 0.18, vWorldPos.y));
-
-  // Wet shoreline darkening right near the waterline!
-  float wetBand = 1.0 - smoothstep(0.0, 0.12, abs(vWorldPos.y));
-  col *= mix(1.0, 0.64, wetBand * 0.72);
-
-  float aut = smoothstep(0.62, 0.82, uSeason) * (1.0 - smoothstep(0.92, 0.98, uSeason));
-  float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
-  col = mix(col, mix(vec3(0.13, 0.09, 0.038), vec3(0.19, 0.13, 0.052), n2), aut * smoothstep(0.02, 0.16, vWorldPos.y) * 0.55);
-  col = mix(col, vec3(0.08, 0.088, 0.088), win * smoothstep(0.02, 0.14, vWorldPos.y) * 0.45);
-
-  col = mix(col, vec3(0.86, 0.91, 0.98), uSnow * smoothstep(0.04, 0.14, vWorldPos.y) * smoothstep(0.24, 0.82, n1 * 0.5 + 0.45) * 0.85);
-  col *= mix(1.0, 0.74, uWet * 0.50);
-
-  vec3 L = normalize(uSunDir);
-  vec3 lit = col * (uSkyCol * 0.42 + uSunCol * max(L.y, 0.0) * 0.94);
-  float edgeFade = smoothstep(14.5, 28.5, r);
-  lit = mix(lit, uHorizonCol, edgeFade);
-
-  lit = lit / (lit + vec3(0.85));
-  vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
-  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.74, 0.22 + pebble * 0.30, uAtlas, uGlyphCount);
-  outColor = vec4(srgb, 1.0 - edgeFade);
-}
-`;
-
-// Translucent Flowing Riparian Stream Water Plane at y = 0.0 (Fresnel Sky Reflection + Current Ripples + Sun Glint!)
-const WATER_VS = `#version 300 es
-precision highp float;
-layout(location = 0) in vec3 aPos;
-uniform mat4 uViewProj;
-uniform float uTime;
-out vec3 vWorldPos;
-void main() {
-  vec3 p = aPos;
-  p.y += sin(p.x * 2.2 + uTime * 1.8) * 0.004 + cos(p.z * 2.8 - uTime * 1.4) * 0.003;
-  vWorldPos = p;
-  gl_Position = uViewProj * vec4(p, 1.0);
-}
-`;
-
-const WATER_FS = `#version 300 es
-precision highp float;
-in vec3 vWorldPos;
-uniform vec2 uRes;
-uniform vec2 uCellPx;
-uniform float uAsciiDepth;
-uniform sampler2D uAtlas;
-uniform float uGlyphCount;
-uniform vec3 uCamPos;
-uniform vec3 uSunDir;
-uniform vec3 uSunCol;
-uniform vec3 uSkyCol;
-uniform vec3 uHorizonCol;
-uniform float uTime;
-uniform float uWind;
-out vec4 outColor;
-
-${PIXEL_ASCII_GLSL}
-
-void main() {
-  float r = length(vWorldPos.xz);
-  if (r > 28.5) discard;
-
-  // Flowing river current ripple normal
-  vec2 flow = vWorldPos.xz + vec2(-uTime * (0.28 + uWind * 0.32), uTime * 0.06);
-  float w1 = sin(flow.x * 6.5 + flow.y * 2.4 + uTime * 2.1);
-  float w2 = cos(flow.x * 11.2 - flow.y * 7.8 - uTime * 2.8);
-  vec3 N = normalize(vec3((w1 * 0.055 + w2 * 0.032) * (0.7 + uWind), 1.0, (w2 * 0.048 - w1 * 0.030) * (0.7 + uWind)));
+  float nx = (w1 - 0.5) * (0.20 + uWind * 0.18) + (w2 - 0.5) * 0.12 + meniscus * (vWorldPos.x / max(r, 0.2));
+  float nz = (w2 - 0.5) * (0.20 + uWind * 0.18) - (w1 - 0.5) * 0.12 + meniscus * (vWorldPos.z / max(r, 0.2));
+  vec3 N = normalize(vec3(nx, 1.0, nz));
 
   vec3 V = normalize(uCamPos - vWorldPos);
   vec3 L = normalize(uSunDir);
-  vec3 H = normalize(L + V);
+  vec3 R = reflect(-V, N);
+  float fresnel = clamp(0.14 + 0.86 * pow(1.0 - max(dot(N, V), 0.0), 4.0), 0.0, 0.94);
 
-  float fresnel = pow(1.0 - max(dot(N, V), 0.0), 3.4);
-  vec3 shallowTint = vec3(0.045, 0.145, 0.130);
-  vec3 reflCol = mix(uHorizonCol * 0.72, uSkyCol * 0.95, 0.55);
-  float sunSpec = pow(max(dot(N, H), 0.0), 48.0) * 1.6;
+  // Shallow translucent river bed (olive-amber river silt + mossy pebble shimmer near center, deeper teal-slate further out)
+  float bedN = noise2(vWorldPos.xz * 4.5);
+  vec3 shallowBed = mix(vec3(0.055, 0.070, 0.048), vec3(0.105, 0.115, 0.072), bedN);
+  vec3 deepWater  = vec3(0.025, 0.068, 0.088);
+  vec3 waterBody  = mix(shallowBed, deepWater, smoothstep(1.2, 6.5, r)) * (uSkyCol * 0.45 + uSunCol * max(L.y, 0.0) * 0.72);
 
-  vec3 col = mix(shallowTint, reflCol, clamp(0.18 + fresnel * 0.78, 0.0, 0.92)) + uSunCol * sunSpec;
-  float edgeFade = smoothstep(14.5, 28.0, r);
-  col = mix(col, uHorizonCol, edgeFade);
+  // Sky reflection + crisp solar sparkle ripples on stream water (exact 9563, 9564.jpg!)
+  vec3 skyRefl = mix(uHorizonCol, uZenithCol, clamp(pow(max(R.y, 0.0), 0.55), 0.0, 1.0)) * 0.92;
+  float sunGlint = pow(max(dot(R, L), 0.0), 72.0) * 1.45 + pow(max(dot(R, L), 0.0), 14.0) * 0.16;
+  vec3 lit = mix(waterBody, skyRefl, fresnel * 0.82) + uSunCol * sunGlint;
 
-  col = col / (col + vec3(0.85));
-  vec3 srgb = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
-  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.55, 0.18, uAtlas, uGlyphCount);
+  // Frosty thin ice glaze near edges when Snow weather is active
+  if (uSnow > 0.2) {
+    float iceMask = uSnow * smoothstep(0.32, 0.78, w1 * 0.55 + w2 * 0.45);
+    lit = mix(lit, vec3(0.76, 0.86, 0.95) * (uSkyCol * 0.5 + uSunCol * max(L.y, 0.1) * 0.6), iceMask * 0.45);
+  }
 
-  float alpha = clamp(mix(0.42, 0.86, fresnel + sunSpec * 0.35), 0.38, 0.90) * (1.0 - edgeFade);
+  float edgeFade = smoothstep(14.5, 28.5, r);
+  lit = mix(lit, uHorizonCol, edgeFade);
+  lit = lit / (lit + vec3(0.85));
+  vec3 srgb = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
+  srgb = applyPixelAscii(srgb, gl_FragCoord.xy, uRes, uCellPx, uAsciiDepth * 0.62, 0.28 + w2 * 0.30, uAtlas, uGlyphCount);
+
+  // Semi-translucent near the shallow emergent roots (alpha 0.64 near center -> 0.96 further out) so submerged stems/gravel peek cleanly through!
+  float alpha = mix(0.66, 0.96, clamp(smoothstep(0.8, 4.8, r) + fresnel * 0.42, 0.0, 1.0)) * (1.0 - edgeFade);
   outColor = vec4(srgb, alpha);
 }
 `;
@@ -1055,116 +987,117 @@ void main() {
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  // --- 1. 4-SEASON RIPARIAN PHENOLOGY ---
-  //   Spring (0.20): Fresh vivid green shoots + early golden Yellow Flag Iris blossoms!
-  //   Summer (0.44): Full lush sword-leaves, dark chocolate Cattails, dusky bronze Reed plumes & peak Iris!
-  //   Autumn (0.74): Golden-tan senescing reeds/cattails, glowing backlit silver-buff Reed plumes,
-  //                  bursting white Cattail down & green-brown Iris seed pods!
-  //   Winter (0.92): Persistent golden-straw winter reedbeds & dried cattail stalks with bursting seed down!
-  float spr = smoothstep(0.04, 0.22, uSeason) * (1.0 - smoothstep(0.36, 0.54, uSeason));
+  float spr = smoothstep(0.04, 0.22, uSeason) * (1.0 - smoothstep(0.38, 0.56, uSeason));
   float aut = smoothstep(0.58 - pSeed * 0.06, 0.78 - pSeed * 0.04, uSeason);
-  float win = clamp(smoothstep(0.84, 0.94, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
+  float win = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
   if (kind > 0.5 && uBareMode > 0.5) {
     vDiscard = 1.0;
   }
 
+  // --- 1. 4-SEASON WETLAND EMERGENT PHENOLOGY ---
   if (kind > 0.5 && kind < 1.5) {
-    // Sword-leaves & reed culms: fresh spring bright-green -> warm golden-straw Autumn -> buff dry winter reedbeds!
-    albedo = mix(albedo, albedo * vec3(1.12, 1.18, 0.84), spr * 0.45);
-    vec3 autStraw = (variant >= 0.68)
-      ? vec3(0.42, 0.34, 0.10)  // Iris blades warm olive-ochre
-      : vec3(0.54, 0.44, 0.16); // Cattails & Common Reeds turn golden-buff!
-    vec3 winStraw = vec3(0.46, 0.39, 0.23);
-    albedo = mix(albedo, autStraw, aut * 0.78);
-    albedo = mix(albedo, winStraw, win * 0.85);
-    // Yellow Flag Iris leaves die back partly in deep Winter while Cattail/Reed stalks remain standing!
-    if (variant >= 0.68 && win > 0.4) {
-      pos.y = mix(pos.y, max(pos.y * 0.45, -0.02), win * 0.75);
+    // kind=1: Tall sword-leaves, cattail ribbons & reed blades
+    // Spring = fresh vivid emerald-lime shoots; Summer = deep lush wetland green; Autumn = golden-straw amber; Winter = pale dry straw reeds (Iris dies back low!)
+    albedo = mix(albedo, albedo * vec3(1.14, 1.18, 0.85), spr * 0.45);
+    vec3 strawGold = vec3(0.56, 0.45, 0.18);
+    albedo = mix(albedo, strawGold, aut * 0.82);
+    vec3 winStraw = vec3(0.46, 0.40, 0.24);
+    albedo = mix(albedo, winStraw, win * 0.90);
+    if (variant < 0.34 && win > 0.25) {
+      // Yellow Flag Iris blades die back low in deep Winter!
+      pos.y = mix(pos.y, min(pos.y, 0.22), win * 0.85);
+      sizeScale = mix(1.0, 0.75, win);
     }
   } else if (kind > 1.5 && kind < 2.5) {
-    // kind=2: Cattail cigars (<0.50), male spike tips (0.50..0.72), bursting white seed down (>=0.72)
-    if (variant >= 0.72) {
-      // Silky white cattail down bursts open in late Autumn & Winter!
-      float burst = clamp(smoothstep(0.66 - pSeed * 0.05, 0.78 - pSeed * 0.04, uSeason)
-                        + (1.0 - smoothstep(0.04, 0.14, uSeason)), 0.0, 1.0);
-      sizeScale = burst;
-      if (sizeScale < 0.08) vDiscard = 1.0;
-    } else if (variant < 0.50) {
-      // Young Cattail heads start olive-green in Spring, ripen to rich velvety dark-chocolate by Summer!
-      float greenSpring = smoothstep(0.08, 0.22, uSeason) * (1.0 - smoothstep(0.28, 0.40, uSeason));
-      albedo = mix(albedo, vec3(0.18, 0.34, 0.10), greenSpring * 0.85);
+    // kind=2: Velvety Cattail heads (< 0.58) & slender pale male pollen spires (>= 0.58)
+    if (variant < 0.58) {
+      // Spring = young olive-tan cigar -> Summer = rich velvety dark chocolate -> Autumn = deep mahogany -> Winter = bursting fluffy silver-white seed-down!
+      albedo = mix(albedo, vec3(0.28, 0.34, 0.10), spr * 0.72);
+      albedo = mix(albedo, vec3(0.26, 0.11, 0.03), aut * 0.45);
+      // Winter bursting cattail fluff puffs out slightly larger & silver-cream!
+      float puff = win * smoothstep(0.35, 0.95, pSeed + 0.35);
+      albedo = mix(albedo, vec3(0.84, 0.82, 0.76), puff * 0.88);
+      sizeScale = 1.0 + puff * 0.42;
+      pos.x += (pSeed - 0.5) * 0.025 * puff;
+    } else {
+      // Male pollen spike peaks in Spring/early Summer, dries into pale thin spire by Autumn/Winter
+      albedo = mix(albedo, vec3(0.76, 0.68, 0.24), spr * 0.65);
+      albedo = mix(albedo, vec3(0.44, 0.38, 0.24), clamp(aut + win, 0.0, 1.0) * 0.80);
+      sizeScale = mix(1.0, 0.58, win);
     }
   } else if (kind > 2.5 && kind < 3.5) {
-    // kind=3: Common Reed feathery panicles (emerge Summer dusky purple-bronze -> glowing silver-buff Autumn/Winter!)
-    float emerge = clamp(smoothstep(0.24, 0.38, uSeason) + (1.0 - smoothstep(0.04, 0.14, uSeason)), 0.0, 1.0);
-    sizeScale = emerge;
-    if (sizeScale < 0.08) vDiscard = 1.0;
-    vec3 silverBuff = vec3(0.74, 0.68, 0.54);
-    albedo = mix(albedo, silverBuff, clamp(aut * 0.85 + win * 0.95, 0.0, 1.0));
+    // kind=3: Feathery Common Reed (Phragmites) Plumes!
+    // Emerge purple-bronze in late Spring/Summer -> luminous backlit golden-champagne in Autumn -> silvery-beige plumes persisting all Winter! (9555, 9556, 9557.jpg!)
+    float emerge = smoothstep(0.14 + pSeed * 0.05, 0.30 + pSeed * 0.05, uSeason);
+    float persist = clamp(emerge + win, 0.0, 1.0);
+    sizeScale = mix(0.25, 1.08, persist);
+    albedo = mix(albedo, albedo * vec3(0.90, 0.78, 0.86), spr * 0.55);
+    albedo = mix(albedo, vec3(0.84, 0.70, 0.44) * mix(0.75, 1.15, variant), aut * 0.82);
+    albedo = mix(albedo, vec3(0.78, 0.74, 0.66) * mix(0.78, 1.12, variant), win * 0.88);
   } else if (kind > 3.5) {
-    // kind=4: Yellow Flag Iris golden blossoms (<0.50: Spring-Summer 0.14..0.58) & Autumn seed pods (>=0.50: 0.56..0.94)!
-    if (variant < 0.50) {
-      float bloom = smoothstep(0.14 + pSeed * 0.05, 0.24 + pSeed * 0.05, uSeason)
-                  * (1.0 - smoothstep(0.50 + pSeed * 0.05, 0.60 + pSeed * 0.04, uSeason));
-      sizeScale = bloom;
-      if (sizeScale < 0.08) vDiscard = 1.0;
-    } else {
-      float pod = smoothstep(0.54, 0.64, uSeason) * (1.0 - smoothstep(0.88, 0.96, uSeason));
-      sizeScale = pod;
-      if (sizeScale < 0.08) vDiscard = 1.0;
-      albedo = mix(albedo, vec3(0.36, 0.24, 0.10), smoothstep(0.68, 0.86, uSeason) * 0.85);
+    // kind=4: Vibrant Golden-Yellow Flag Iris Blossoms & Buds (peak late Spring through mid Summer: 0.16..0.60!)
+    float bloomIn  = smoothstep(0.12 + pSeed * 0.05, 0.22 + pSeed * 0.05, uSeason);
+    float bloomOut = 1.0 - smoothstep(0.54 + pSeed * 0.06, 0.66 + pSeed * 0.05, uSeason);
+    sizeScale = bloomIn * bloomOut;
+    if (sizeScale < 0.08) vDiscard = 1.0;
+  } else {
+    // kind=0: Culms & stalks dry to warm golden straw in Autumn/Winter
+    if (variant >= 0.45) {
+      albedo = mix(albedo, vec3(0.46, 0.36, 0.16), clamp(aut + win, 0.0, 1.0) * 0.85);
     }
   }
 
-  // --- 2. COHERENT RIVER-BREEZE SWAY (Tall reed plumes & sword-leaves ripple together across the stream!) ---
+  // --- 2. RIVER-BREEZE SWAY (FLUID WAVE RIPPLING THROUGH REEDS, CATTAILS & IRIS!) ---
   if (flex > 0.001) {
-    float wave1 = sin(pos.x * 1.45 + pos.z * 1.10 - uTime * (1.55 + uWind * 2.8));
-    float wave2 = cos(pos.x * 2.85 - pos.z * 2.15 - uTime * (2.25 + uWind * 3.4));
-    float gust = (0.015 + uWind * 0.145) * flex * (0.45 + 0.55 * (wave1 * 0.74 + wave2 * 0.26));
-    pos.x += gust * 0.86;
-    pos.z += gust * 0.51;
-    pos.y -= abs(gust) * 0.16 * flex;
+    float wave1 = sin(pos.x * 1.8 + pos.z * 1.4 - uTime * (1.7 + uWind * 3.1));
+    float wave2 = cos(pos.x * 3.1 - pos.z * 2.2 - uTime * (2.5 + uWind * 3.6));
+    float gust = (0.014 + uWind * 0.145) * flex * (wave1 * 0.74 + wave2 * 0.26);
+    pos.x += gust;
+    pos.z += gust * 0.46;
+    pos.y -= abs(gust) * 0.16 * flex; // Natural arc shortening as tall reed bends in the wind!
   }
 
-  albedo *= mix(1.0, (kind < 0.5 ? 0.68 : 0.88), uWet * 0.50);
-  vec3 N = normalize(aNormal);
-  float snowCoat = uSnow * smoothstep(0.45, 0.85, N.y) * smoothstep(0.04, 0.25, pos.y);
-  albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.82);
+  // --- 3. UNDERWATER ROOT/STEM ATTENUATION (y < 0.0) & RAIN/SNOW ---
+  float subDepth = clamp(-pos.y * 3.2, 0.0, 1.0);
+  albedo = mix(albedo, albedo * vec3(0.42, 0.56, 0.50), subDepth * 0.72);
+  albedo *= mix(1.0, (kind < 0.5 ? 0.72 : 0.90), uWet * 0.48);
 
-  // --- 3. BACKLIT FEATHERY REED PLUMES, GOLDEN IRIS TRANSLUCENCY & VELVET CATTAIL RIM ---
+  vec3 N = normalize(aNormal);
+  float snowCoat = uSnow * smoothstep(0.42, 0.85, N.y) * smoothstep(0.02, 0.18, pos.y);
+  albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.78);
+
+  // --- 4. BACKLIT SILKY REED PLUMES, VELVETY CATTAIL RIM & LUMINOUS IRIS PETALS ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
-  vec3 H = normalize(L + V);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
   float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
 
-  float isBlade  = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
-  float isCattail = (kind > 1.5 && kind < 2.5 && variant < 0.50) ? 1.0 : 0.0;
-  float isDown   = (kind > 1.5 && kind < 2.5 && variant >= 0.72) ? 1.0 : 0.0;
+  float isLeaf   = (kind > 0.5 && kind < 1.5) ? 1.0 : 0.0;
+  float isCigar  = (kind > 1.5 && kind < 2.5 && variant < 0.58) ? 1.0 : 0.0;
   float isPlume  = (kind > 2.5 && kind < 3.5) ? 1.0 : 0.0;
-  float isIris   = (kind > 3.5 && variant < 0.50) ? 1.0 : 0.0;
+  float isIris   = (kind > 3.5) ? 1.0 : 0.0;
 
   float rim = pow(1.0 - abs(dot(N, V)), 2.0) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
-  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.9);
+  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.8);
 
-  float plumeGlow = (isPlume + isDown) * (rim * 0.58 + backLight * 0.68) * max(L.y + 0.28, 0.0);
-  float irisGlow  = isIris * (rim * 0.36 + backLight * 0.45) * max(L.y + 0.28, 0.0);
-  float bladeSss  = isBlade * (rim * 0.16 + backLight * 0.28) * max(L.y + 0.25, 0.0);
-  float velvetRim = isCattail * rim * 0.24 * max(L.y + 0.25, 0.0);
-  float wetSpec   = (isBlade * (0.14 + uWet * 0.28) + (kind < 0.5 ? (0.12 + uWet * 0.28) : 0.0))
-                  * pow(max(dot(N, H), 0.0), 18.0) * (1.0 - snowCoat);
+  // Iconic luminous backlit golden halo on silky Phragmites reed plumes! (9555, 9557.jpg!)
+  float plumeHalo = isPlume * (rim * 0.62 + backLight * 0.75) * max(L.y + 0.28, 0.0);
+  // Subtle warm velvety fuzz sheen on dark chocolate cattail cigars (9559, 9560.jpg!)
+  float cigarVelvet = isCigar * rim * 0.24 * max(L.y + 0.25, 0.0);
+  // Bright translucent glow through golden Yellow Flag Iris petals & sunlit sword blades (9562, 9564.jpg!)
+  float leafSss = isLeaf * (rim * 0.16 + backLight * 0.34) * max(L.y + 0.25, 0.0);
+  float irisGlow = isIris * (rim * 0.24 + backLight * 0.50) * max(L.y + 0.25, 0.0);
 
-  vec3 hemi = mix(vec3(0.020, 0.032, 0.026), uSkyCol * 0.34 + vec3(0.040, 0.062, 0.044), N.y * 0.5 + 0.5) * 0.44;
-  vec3 direct = uSunCol * (ndl * 0.90 + wrapNdl * 0.16);
+  vec3 hemi = mix(vec3(0.020, 0.032, 0.024), uSkyCol * 0.34 + vec3(0.044, 0.062, 0.044), N.y * 0.5 + 0.5) * 0.44;
+  vec3 direct = uSunCol * (ndl * 0.90 + wrapNdl * 0.18);
 
   vec3 lit = albedo * (hemi + direct)
-           + vec3(0.86, 0.80, 0.66) * plumeGlow * uSunCol
-           + vec3(0.98, 0.82, 0.12) * irisGlow * uSunCol
-           + vec3(0.28, 0.56, 0.16) * bladeSss * uSunCol
-           + vec3(0.46, 0.28, 0.14) * velvetRim * uSunCol
-           + vec3(0.86, 0.94, 0.88) * wetSpec * uSunCol;
+           + vec3(0.94, 0.84, 0.58) * plumeHalo * uSunCol
+           + vec3(0.56, 0.30, 0.10) * cigarVelvet * uSunCol
+           + vec3(0.28, 0.64, 0.12) * leafSss * uSunCol
+           + vec3(1.00, 0.88, 0.14) * irisGlow * uSunCol;
 
   lit = lit / (lit + vec3(0.84));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -1174,7 +1107,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.14);
-  float maxPx = (isPlume > 0.5) ? 10.0 : ((kind < 0.5) ? 16.0 : ((isCattail > 0.5) ? 11.5 : 13.5));
+  float maxPx = (isPlume > 0.5) ? 10.5 : ((kind < 0.5) ? 16.0 : ((isCigar > 0.5) ? 11.5 : 13.5));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.7, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1212,9 +1145,10 @@ void main() {
     float ink = texture(uAtlas, vec2(u, v)).r;
 
     if (vKind > 2.5 && vKind < 3.5) {
+      // Feathery silky reed plume spikelets
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.32) discard;
-      outColor = vec4(mix(vColor * 0.86, min(vColor * 1.14 + vec3(0.015), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
+      if (dot(c, c) > 0.34) discard;
+      outColor = vec4(mix(vColor * 0.86, min(vColor * 1.15 + vec3(0.015), vec3(1.0)), smoothstep(0.24, 0.70, ink)), 1.0);
     } else if (vKind < 0.5) {
       vec2 c = gl_PointCoord - 0.5;
       if (dot(c, c) > 0.45) discard;
@@ -1415,31 +1349,26 @@ export class EmergentStreamMarginsLab {
   private onUpdate?: (s: EmergentMarginLabState) => void;
 
   private skyProg: WebGLProgram;
-  private groundProg: WebGLProgram;
   private waterProg: WebGLProgram;
-  private mainProg: WebGLProgram;
+  private floraProg: WebGLProgram;
   private partProg: WebGLProgram;
   private atlas: WebGLTexture;
 
   private skyVao: WebGLVertexArrayObject;
-  private groundVao: WebGLVertexArrayObject;
-  private groundVbo: WebGLBuffer;
-  private groundVertCount = 0;
   private waterVao: WebGLVertexArrayObject;
   private waterVbo: WebGLBuffer;
-  private waterVertCount = 0;
-  private mainVao: WebGLVertexArrayObject;
-  private mainVbo: WebGLBuffer;
+  private floraVao: WebGLVertexArrayObject;
+  private floraVbo: WebGLBuffer;
   private partVao: WebGLVertexArrayObject;
   private partVbo: WebGLBuffer;
   private partCount = 650;
 
   private cloud: GeneratedEmergentMarginCloud;
 
-  private orbitYaw = 0.42;
-  private orbitPitch = 0.24;
-  private orbitDist = 3.6;
-  private orbitTarget: [number, number, number] = [0, 0.88, 0];
+  private orbitYaw = 0.44;
+  private orbitPitch = 0.22;
+  private orbitDist = 4.2;
+  private orbitTarget: [number, number, number] = [0, 0.96, 0];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1452,8 +1381,8 @@ export class EmergentStreamMarginsLab {
 
   public state: EmergentMarginLabState = {
     seed: 20261226,
-    view: 'cattail',
-    seasonPhase: 0.44,
+    view: 'pointbar',
+    seasonPhase: 0.42,
     autoCycle: false,
     weather: 'breeze',
     timePreset: 'noon',
@@ -1461,7 +1390,7 @@ export class EmergentStreamMarginsLab {
     asciiMode: 'pixel',
     foliageOnly: false,
     pointCount: 0,
-    clumpCount: 0,
+    stemCount: 0,
     fps: 60,
   };
 
@@ -1473,9 +1402,8 @@ export class EmergentStreamMarginsLab {
     this.gl = gl;
 
     this.skyProg = compileProgram(gl, SKY_VS, SKY_FS);
-    this.groundProg = compileProgram(gl, GROUND_VS, GROUND_FS);
     this.waterProg = compileProgram(gl, WATER_VS, WATER_FS);
-    this.mainProg = compileProgram(gl, PURE_EMERGENT_VS, PURE_EMERGENT_FS);
+    this.floraProg = compileProgram(gl, PURE_EMERGENT_VS, PURE_EMERGENT_FS);
     this.partProg = compileProgram(gl, PARTICLE_VS, PARTICLE_FS);
     this.atlas = buildPureAsciiAtlas(gl);
 
@@ -1483,16 +1411,14 @@ export class EmergentStreamMarginsLab {
     const mkBuf = () => { const b = gl.createBuffer(); if (!b) throw new Error('BUF'); return b; };
 
     this.skyVao = mkVao();
-    this.groundVao = mkVao();
-    this.groundVbo = mkBuf();
     this.waterVao = mkVao();
     this.waterVbo = mkBuf();
-    this.mainVao = mkVao();
-    this.mainVbo = mkBuf();
+    this.floraVao = mkVao();
+    this.floraVbo = mkBuf();
     this.partVao = mkVao();
     this.partVbo = mkBuf();
 
-    this.initPointBarBedAndWater();
+    this.initWaterMesh();
     this.initParticles();
     this.cloud = generateEmergentStreamMargins(this.state.seed, this.state.view);
     this.uploadCloud();
@@ -1500,38 +1426,16 @@ export class EmergentStreamMarginsLab {
     this.bindControls();
   }
 
-  private initPointBarBedAndWater(): void {
+  private initWaterMesh(): void {
     const gl = this.gl;
-    // Subdivided sloping riverbed & point-bar grid (-28..28 m)
-    const N = 40;
-    const half = 28.0;
-    const bedVerts: number[] = [];
-    const waterVerts: number[] = [];
-    for (let iz = 0; iz < N; iz++) {
-      const z0 = mix(-half, half, iz / N);
-      const z1 = mix(-half, half, (iz + 1) / N);
-      for (let ix = 0; ix < N; ix++) {
-        const x0 = mix(-half, half, ix / N);
-        const x1 = mix(-half, half, (ix + 1) / N);
-        const y00 = evalPointBarHeight(x0, z0);
-        const y10 = evalPointBarHeight(x1, z0);
-        const y11 = evalPointBarHeight(x1, z1);
-        const y01 = evalPointBarHeight(x0, z1);
-        bedVerts.push(x0, y00, z0, x1, y10, z0, x1, y11, z1, x0, y00, z0, x1, y11, z1, x0, y01, z1);
-        waterVerts.push(x0, 0, z0, x1, 0, z0, x1, 0, z1, x0, 0, z0, x1, 0, z1, x0, 0, z1);
-      }
-    }
-    this.groundVertCount = bedVerts.length / 3;
-    gl.bindVertexArray(this.groundVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.groundVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(bedVerts), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);
-    gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
-
-    this.waterVertCount = waterVerts.length / 3;
+    const s = 30.0;
+    const verts = new Float32Array([
+      -s, 0, -s,   s, 0, -s,   s, 0,  s,
+      -s, 0, -s,   s, 0,  s,  -s, 0,  s,
+    ]);
     gl.bindVertexArray(this.waterVao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.waterVbo);
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(waterVerts), gl.STATIC_DRAW);
+    gl.bufferData(gl.ARRAY_BUFFER, verts, gl.STATIC_DRAW);
     gl.enableVertexAttribArray(0);
     gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 12, 0);
     gl.bindVertexArray(null);
@@ -1560,8 +1464,8 @@ export class EmergentStreamMarginsLab {
   private uploadCloud(): void {
     const gl = this.gl;
     const strideBytes = EMERGENT_MARGIN_STRIDE * 4;
-    gl.bindVertexArray(this.mainVao);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.mainVbo);
+    gl.bindVertexArray(this.floraVao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.floraVbo);
     gl.bufferData(gl.ARRAY_BUFFER, this.cloud.data, gl.STATIC_DRAW);
 
     gl.enableVertexAttribArray(0);
@@ -1577,7 +1481,7 @@ export class EmergentStreamMarginsLab {
     gl.bindVertexArray(null);
 
     this.state.pointCount = this.cloud.pointCount;
-    this.state.clumpCount = this.cloud.clumpCount;
+    this.state.stemCount = this.cloud.stemCount;
     this.onUpdate?.(this.state);
   }
 
@@ -1634,25 +1538,25 @@ export class EmergentStreamMarginsLab {
     const r = this.cloud.radius;
     if (preset === 'hero') {
       this.orbitTarget = [cx, cy, cz];
-      this.orbitYaw = 0.42;
-      this.orbitPitch = 0.24;
+      this.orbitYaw = 0.44;
+      this.orbitPitch = 0.22;
       this.orbitDist = r * 2.34;
     } else if (preset === 'macro') {
       this.orbitTarget = [...this.cloud.macroTarget];
-      this.orbitYaw = 0.30;
-      this.orbitPitch = 0.16;
-      this.orbitDist = 0.88;
-    } else if (preset === 'waterline') {
-      // Skimming right over the shimmering stream surface revealing submerged bases & tall reflections!
-      this.orbitTarget = [cx, cy * 0.55, cz];
-      this.orbitYaw = 0.20;
+      this.orbitYaw = 0.34;
+      this.orbitPitch = 0.14;
+      this.orbitDist = 0.92;
+    } else if (preset === 'water') {
+      // Low stream-skimming angle showing roots piercing translucent rippling water & tall stems against the sky!
+      this.orbitTarget = [cx, cy * 0.62, cz];
+      this.orbitYaw = 0.62;
       this.orbitPitch = 0.08;
-      this.orbitDist = r * 1.92;
+      this.orbitDist = r * 1.88;
     } else {
-      this.orbitTarget = [cx, cy * 0.65, cz];
+      this.orbitTarget = [cx, cy * 0.5, cz];
       this.orbitYaw = 0.28;
       this.orbitPitch = 1.32;
-      this.orbitDist = r * 2.24;
+      this.orbitDist = r * 2.28;
     }
     this.onUpdate?.(this.state);
   }
@@ -1680,14 +1584,14 @@ export class EmergentStreamMarginsLab {
         const pts = Array.from(this.pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (this.lastPinchDist > 1) {
-          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 0.34, 16.0);
+          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 0.36, 16.0);
         }
         this.lastPinchDist = dist;
         return;
       }
 
       this.orbitYaw -= dx * 0.0065;
-      this.orbitPitch = clamp(this.orbitPitch + dy * 0.0055, 0.02, 1.48);
+      this.orbitPitch = clamp(this.orbitPitch + dy * 0.0055, 0.03, 1.48);
     });
 
     const up = (e: PointerEvent) => {
@@ -1701,7 +1605,7 @@ export class EmergentStreamMarginsLab {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 0.34, 16.0);
+        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 0.36, 16.0);
       },
       { passive: false }
     );
@@ -1738,21 +1642,21 @@ export class EmergentStreamMarginsLab {
 
   private getLighting() {
     const storm = this.state.weather === 'storm' ? 0.85 : this.state.weather === 'rain' ? 0.55 : this.state.weather === 'snow' ? 0.45 : 0.0;
-    let sunDir: [number, number, number] = [0.54, 0.56, 0.62];
+    let sunDir: [number, number, number] = [0.54, 0.52, -0.66];
     let sunCol: [number, number, number] = [1.58, 1.52, 1.38];
     let skyCol: [number, number, number] = [0.44, 0.70, 1.06];
     let zenithCol: [number, number, number] = [0.15, 0.44, 0.90];
     let horizonCol: [number, number, number] = [0.66, 0.82, 0.96];
 
     if (this.state.timePreset === 'dawn') {
-      sunDir = [0.84, 0.24, 0.48];
+      sunDir = [0.84, 0.24, -0.48];
       sunCol = [1.65, 1.04, 0.68];
       skyCol = [0.48, 0.54, 0.86];
       zenithCol = [0.16, 0.26, 0.58];
       horizonCol = [0.86, 0.64, 0.52];
     } else if (this.state.timePreset === 'golden') {
-      sunDir = [-0.66, 0.24, -0.71];
-      sunCol = [1.86, 1.36, 0.76];
+      sunDir = [-0.62, 0.22, -0.75];
+      sunCol = [1.88, 1.36, 0.74];
       skyCol = [0.44, 0.60, 0.96];
       zenithCol = [0.16, 0.36, 0.76];
       horizonCol = [0.94, 0.74, 0.48];
@@ -1786,7 +1690,7 @@ export class EmergentStreamMarginsLab {
     const sy = Math.sin(this.orbitYaw);
     const eye: [number, number, number] = [
       this.orbitTarget[0] + sy * cp * this.orbitDist,
-      Math.max(0.14, this.orbitTarget[1] + sp * this.orbitDist),
+      Math.max(0.12, this.orbitTarget[1] + sp * this.orbitDist),
       this.orbitTarget[2] + cy * cp * this.orbitDist,
     ];
 
@@ -1800,9 +1704,9 @@ export class EmergentStreamMarginsLab {
     const light = this.getLighting();
     const wind =
       this.state.weather === 'clear' ? 0.14 :
-      this.state.weather === 'breeze' ? 0.44 :
-      this.state.weather === 'rain' ? 0.56 :
-      this.state.weather === 'snow' ? 0.32 : 0.98;
+      this.state.weather === 'breeze' ? 0.48 :
+      this.state.weather === 'rain' ? 0.60 :
+      this.state.weather === 'snow' ? 0.34 : 1.00;
     const wet = this.state.weather === 'rain' ? 0.95 : this.state.weather === 'storm' ? 0.72 : 0.0;
     const snow = this.state.weather === 'snow' ? 0.92 : 0.0;
     const storm = this.state.weather === 'storm' ? 0.88 : this.state.weather === 'rain' ? 0.58 : this.state.weather === 'snow' ? 0.42 : 0.0;
@@ -1847,47 +1751,27 @@ export class EmergentStreamMarginsLab {
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(true);
 
-    // 2. Submerged Riverbed & Sloping Point-Bar Bank
-    gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.useProgram(this.groundProg);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.groundProg, 'uViewProj'), false, vp);
-    gl.uniform2f(gl.getUniformLocation(this.groundProg, 'uRes'), w, h);
-    gl.uniform2f(gl.getUniformLocation(this.groundProg, 'uCellPx'), cellW, cellH);
-    gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uAsciiDepth'), asciiDepth);
-    gl.uniform1i(gl.getUniformLocation(this.groundProg, 'uAtlas'), 0);
-    gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uGlyphCount'), PURE_ASCII_GLYPHS.length);
-    gl.uniform3fv(gl.getUniformLocation(this.groundProg, 'uSunDir'), light.sunDir);
-    gl.uniform3fv(gl.getUniformLocation(this.groundProg, 'uSunCol'), light.sunCol);
-    gl.uniform3fv(gl.getUniformLocation(this.groundProg, 'uSkyCol'), light.skyCol);
-    gl.uniform3fv(gl.getUniformLocation(this.groundProg, 'uHorizonCol'), light.horizonCol);
-    gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uSeason'), this.state.seasonPhase);
-    gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uWet'), wet);
-    gl.uniform1f(gl.getUniformLocation(this.groundProg, 'uSnow'), snow);
-    gl.bindVertexArray(this.groundVao);
-    gl.drawArrays(gl.TRIANGLES, 0, this.groundVertCount);
-
-    // 3. 100% Pure 3D ASCII Emergent Stream Margin Flora Cloud (roots underwater -> stems/plumes in air!)
+    // 2. 100% Pure 3D ASCII Emergent Flora + Submerged Roots & Point-Bar Shoal (drawn BEFORE translucent water so roots are visible underwater!)
     gl.disable(gl.BLEND);
-    gl.useProgram(this.mainProg);
-    gl.uniformMatrix4fv(gl.getUniformLocation(this.mainProg, 'uViewProj'), false, vp);
-    gl.uniform3fv(gl.getUniformLocation(this.mainProg, 'uCamPos'), eye);
-    gl.uniform1f(gl.getUniformLocation(this.mainProg, 'uProjScale'), projScale);
-    gl.uniform1f(gl.getUniformLocation(this.mainProg, 'uTime'), elapsed);
-    gl.uniform1f(gl.getUniformLocation(this.mainProg, 'uSeason'), this.state.seasonPhase);
-    gl.uniform1f(gl.getUniformLocation(this.mainProg, 'uWind'), wind);
-    gl.uniform1f(gl.getUniformLocation(this.mainProg, 'uWet'), wet);
-    gl.uniform1f(gl.getUniformLocation(this.mainProg, 'uSnow'), snow);
-    gl.uniform1f(gl.getUniformLocation(this.mainProg, 'uBareMode'), this.state.foliageOnly ? 1.0 : 0.0);
-    gl.uniform3fv(gl.getUniformLocation(this.mainProg, 'uSunDir'), light.sunDir);
-    gl.uniform3fv(gl.getUniformLocation(this.mainProg, 'uSunCol'), light.sunCol);
-    gl.uniform3fv(gl.getUniformLocation(this.mainProg, 'uSkyCol'), light.skyCol);
-    gl.uniform1i(gl.getUniformLocation(this.mainProg, 'uAtlas'), 0);
-    gl.uniform1f(gl.getUniformLocation(this.mainProg, 'uGlyphCount'), PURE_ASCII_GLYPHS.length);
-    gl.bindVertexArray(this.mainVao);
+    gl.useProgram(this.floraProg);
+    gl.uniformMatrix4fv(gl.getUniformLocation(this.floraProg, 'uViewProj'), false, vp);
+    gl.uniform3fv(gl.getUniformLocation(this.floraProg, 'uCamPos'), eye);
+    gl.uniform1f(gl.getUniformLocation(this.floraProg, 'uProjScale'), projScale);
+    gl.uniform1f(gl.getUniformLocation(this.floraProg, 'uTime'), elapsed);
+    gl.uniform1f(gl.getUniformLocation(this.floraProg, 'uSeason'), this.state.seasonPhase);
+    gl.uniform1f(gl.getUniformLocation(this.floraProg, 'uWind'), wind);
+    gl.uniform1f(gl.getUniformLocation(this.floraProg, 'uWet'), wet);
+    gl.uniform1f(gl.getUniformLocation(this.floraProg, 'uSnow'), snow);
+    gl.uniform1f(gl.getUniformLocation(this.floraProg, 'uBareMode'), this.state.foliageOnly ? 1.0 : 0.0);
+    gl.uniform3fv(gl.getUniformLocation(this.floraProg, 'uSunDir'), light.sunDir);
+    gl.uniform3fv(gl.getUniformLocation(this.floraProg, 'uSunCol'), light.sunCol);
+    gl.uniform3fv(gl.getUniformLocation(this.floraProg, 'uSkyCol'), light.skyCol);
+    gl.uniform1i(gl.getUniformLocation(this.floraProg, 'uAtlas'), 0);
+    gl.uniform1f(gl.getUniformLocation(this.floraProg, 'uGlyphCount'), PURE_ASCII_GLYPHS.length);
+    gl.bindVertexArray(this.floraVao);
     gl.drawArrays(gl.POINTS, 0, this.cloud.pointCount);
 
-    // 4. Translucent Flowing Stream Surface at y = 0.0 (rendered after flora so underwater roots show subtly through the water!)
+    // 3. Translucent Animated Shallow Rippling Stream Water Surface (y = 0.0, blends cleanly over submerged roots/shoal while depth-tested behind emergent stems!)
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
@@ -1902,14 +1786,16 @@ export class EmergentStreamMarginsLab {
     gl.uniform3fv(gl.getUniformLocation(this.waterProg, 'uSunDir'), light.sunDir);
     gl.uniform3fv(gl.getUniformLocation(this.waterProg, 'uSunCol'), light.sunCol);
     gl.uniform3fv(gl.getUniformLocation(this.waterProg, 'uSkyCol'), light.skyCol);
+    gl.uniform3fv(gl.getUniformLocation(this.waterProg, 'uZenithCol'), light.zenithCol);
     gl.uniform3fv(gl.getUniformLocation(this.waterProg, 'uHorizonCol'), light.horizonCol);
     gl.uniform1f(gl.getUniformLocation(this.waterProg, 'uTime'), elapsed);
     gl.uniform1f(gl.getUniformLocation(this.waterProg, 'uWind'), wind);
+    gl.uniform1f(gl.getUniformLocation(this.waterProg, 'uSnow'), snow);
     gl.bindVertexArray(this.waterVao);
-    gl.drawArrays(gl.TRIANGLES, 0, this.waterVertCount);
+    gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.depthMask(true);
 
-    // 5. Rain / Snow Particles
+    // 4. Rain / Snow Particles
     let pMode = 0.0;
     if (this.state.weather === 'rain' || this.state.weather === 'storm') pMode = 2.0;
     else if (this.state.weather === 'snow') pMode = 3.0;
@@ -1928,7 +1814,6 @@ export class EmergentStreamMarginsLab {
       gl.drawArrays(gl.POINTS, 0, this.partCount);
       gl.depthMask(true);
     }
-
     gl.disable(gl.BLEND);
     gl.bindVertexArray(null);
 

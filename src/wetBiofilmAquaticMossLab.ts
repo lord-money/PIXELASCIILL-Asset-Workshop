@@ -947,8 +947,8 @@ void main() {
     sizeScale = mix(1.0, 0.74, win);
   } else {
     // kind=4: Oxygen micro-bubbles & wet sunlight sparkles (peak on sunny Spring/Summer days)
-    float active = (1.0 - win * 0.75) * smoothstep(0.15, 0.45, uSunDir.y);
-    sizeScale = active;
+    float sparkleAmt = (1.0 - win * 0.75) * smoothstep(0.15, 0.45, uSunDir.y);
+    sizeScale = sparkleAmt;
     if (sizeScale < 0.15) vDiscard = 1.0;
   }
 

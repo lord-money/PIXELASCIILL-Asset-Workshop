@@ -418,7 +418,7 @@ export function generateRockLedgeMoss(seed: number, view: RockLedgeMossView): Ge
     };
 
     // 1. SOLID 3D LIMESTONE SLAB (Top Shelf Surface + Sheared Fractured Vertical Rim + Recessed Dark Undercut Base!)
-    const nRock = Math.max(600, Math.round(sp.rockBudget * dens));
+    const nRock = Math.max(900, Math.round(sp.rockBudget * 1.65 * dens));
     const topFrac = 0.48;
     const rimFrac = 0.40;
 
@@ -473,7 +473,7 @@ export function generateRockLedgeMoss(seed: number, view: RockLedgeMossView): Ge
     }
 
     // 2. STRICT UPWARD-FACING ROCK-LEDGE MOSS FRINGES CLINGING TO HORIZONTAL SHELF TOPS & LIPS!
-    const nMoss = Math.max(200, Math.round(sp.mossBudget * dens));
+    const nMoss = Math.max(320, Math.round(sp.mossBudget * 1.30 * dens));
     for (let i = 0; i < nMoss; i++) {
       // Bias radial placement toward the shelf lip & step joints so moss forms crisp linear shelf fringes! (9522, 9524, 9528, 9530.jpg!)
       const rawR = rng();

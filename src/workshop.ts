@@ -1,11 +1,11 @@
 import {
-  WetBiofilmAquaticMossLab,
-  type WetBiofilmAsciiMode,
-  type WetBiofilmCamPreset,
-  type WetBiofilmTimePreset,
-  type WetBiofilmView,
-  type WetBiofilmWeather,
-} from './wetBiofilmAquaticMossLab';
+  WoodlandMeadowFungiLab,
+  type WoodlandFungiAsciiMode,
+  type WoodlandFungiCamPreset,
+  type WoodlandFungiTimePreset,
+  type WoodlandFungiView,
+  type WoodlandFungiWeather,
+} from './woodlandMeadowFungiLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,17 +23,17 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.34) return 'SPRING BLOOM';
-  if (phase < 0.64) return 'SUMMER SILK';
-  if (phase < 0.84) return 'AUTUMN OLIVE';
-  return 'WINTER MOSS';
+  if (phase < 0.34) return 'SPRING DAMP';
+  if (phase < 0.56) return 'SUMMER SHADE';
+  if (phase < 0.84) return 'AUTUMN FLUSH';
+  return 'WINTER FROST';
 }
 
-let lab: WetBiofilmAquaticMossLab;
+let lab: WoodlandMeadowFungiLab;
 try {
-  lab = new WetBiofilmAquaticMossLab(canvas, (s) => {
+  lab = new WoodlandMeadowFungiLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `BIOFILM & MOSS · ${s.view.replace('_', ' ').toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+      statusChip.textContent = `WOODLAND FUNGI · ${s.view.replace('_', ' ').toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
     }
   });
 } catch (err) {
@@ -45,7 +45,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as WetBiofilmView) || 'riverbed';
+    const v = (btn.dataset.view as WoodlandFungiView) || 'glade';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -53,7 +53,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as WetBiofilmAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as WoodlandFungiAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -67,7 +67,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.48');
+    const phase = parseFloat(btn.dataset.season || '0.72');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -76,7 +76,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as WetBiofilmWeather) || 'breeze';
+    const w = (btn.dataset.weather as WoodlandFungiWeather) || 'breeze';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -84,7 +84,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as WetBiofilmTimePreset) || 'noon';
+    const t = (btn.dataset.time as WoodlandFungiTimePreset) || 'golden';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -92,7 +92,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as WetBiofilmCamPreset) || 'hero';
+    const c = (btn.dataset.cam as WoodlandFungiCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

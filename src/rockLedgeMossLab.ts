@@ -1,33 +1,34 @@
-// PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — Mosses: 4. Rock-Ledge Moss
-// Rock-Ledge Moss (Ctenidium molluscum / Tortella / Neckera — thin emerald fringes clinging strictly to
-// horizontal upward-facing limestone shelves, stepped sedimentary strata & wet dripping cliff overhangs)
+// PIXELASCIILL Asset Workshop — 5. Ferns, Mosses, Lichens & Climbing Vines — Mosses: 4. Rock-Ledge Moss (v2 Ultra-Hyper-Realistic)
+// Rock-Ledge Moss (Ctenidium molluscum / Tortella / Neckera — plush emerald fringes & velvet cushions clinging
+// strictly to horizontal upward-facing angular limestone shelves, stepped cliff seams & dripping overhangs)
 // 100% Pure 3D ASCII Ultra-Hyper-Realistic Botanical Bryophyte Engine (PURE_3D_ASCII_BOTANICAL_GUIDE.md):
-//   - Zero polygon meshes on stratified limestone slabs, recessed dark undercut seams, scree pebbles,
-//     clinging shelf moss mats, feathery fringe shoots, dripping overhang tassels, setae & lichen flecks:
+//   - Zero polygon meshes on angular fractured limestone strata, dark undercut seams, talus blocks,
+//     velvety shelf cushions, overhanging drip-tassels, lichen patches & fallen leaves:
 //     15-float (60-byte) stride Pure 3D ASCII point cloud, shared 16-glyph botanical atlas
-//     ('@#WM%&H|*+~:INv^'), solid 360-degree grounded stacked sedimentary limestone strata slabs
-//     (ZERO floating hollow walls or rounded blobby domes!), deep black undercut bedding shadows,
-//     strict upward-facing shelf confinement (leaving pale fractured vertical rock faces crisp and
-//     exposed!), delicate overhanging emerald lip fringes & wet drip-tassels, subtle pale crustose
-//     limestone lichen patches, tiny Spring coppery setae & evergreen bryophyte phenology!
-//   - Botanical & Geological Anatomy (matching reference photos 9522-9531.jpg):
-//       * Stratified Sedimentary Limestone Shelves (9522, 9523, 9528, 9530.jpg): Stacked pale silver-grey
-//         and warm cream-buff limestone strata slabs with flat chipped upper terraces, sheared vertical
-//         fracture faces, and deep dark shadowed horizontal undercut seams between layers.
-//       * Strict Horizontal Shelf Confinement (9522, 9524, 9526, 9528, 9530.jpg): Thin (1.5–4.5 cm)
-//         velvety bright-emerald to olive-lime moss ribbons cling strictly to upward-facing horizontal
-//         shelf tops, step corners & bedding crevices, draping just past the front lip while keeping
-//         vertical fractured limestone faces bare for razor-sharp rock-vs-moss contrast.
-//       * Dripping Karst Overhang Tassels (9529.jpg): On damp spring-seep terraced ledges, lush emerald
-//         shelf mats spill over cantilevered rock rims into tapering icicle-like hanging moss drip-fringes
-//         sparkling with micro water beads above pale wet scree pebbles.
-//       * Tilted Bedding Seams (9525, 9531.jpg): Angled weathered buff-grey limestone ridges where crisp
-//         emerald moss bands trace diagonal stepped bedding channels and pocket ledges.
-//   - 4 Distinct Rock-Ledge Moss Forms (+ Cleanly Spaced All 4 Ledges Showcase):
-//       1. Limestone Shelves (Default): Stepped 4-tier pale silver-grey limestone outcrop with crisp emerald moss fringes strictly lining every horizontal shelf, deep undercut crevices & fallen woodland leaves (9522, 9528, 9530.jpg).
-//       2. Stratified Cliff Face: Closely stacked 6-layer dipping cream-grey sedimentary cliff strata with dark horizontal bedding cracks & delicate feathery moss fringes along every ledge lip (9523, 9524, 9526.jpg).
-//       3. Dripping Overhangs: Wet terraced limestone seep ledges with cantilevered overhangs, lush shelf caps & tapering vertical moss drip-tassels over dark hollows & pale scree (9529.jpg).
-//       4. Tilted Bedding Seams: Angled weathered buff-grey limestone outcrop ridges with emerald moss ribbons strictly tracing the diagonal stepped bedding ledges & crevices (9525, 9531.jpg).
+//     ('@#WM%&H|*+~:INv^'), chiseled angular-jointed sedimentary limestone blocks (ZERO rounded oval
+//     pancakes or uniform green-frosted rims!), razor-sharp deep black horizontal undercut seams,
+//     dense localized velvety emerald shelf cushions & pocket fringes (leaving crisp bare weathered
+//     limestone rock planes exposed!), bundled icicle-like wet moss drip-tassels over deep overhangs,
+//     solid tucked limestone talus chunks (ZERO scattered floating grey dust-bunny dots!) & true
+//     evergreen bryophyte phenology!
+//   - Key v2 Ultra-Hyper-Realism Upgrades (audited against video_1.mp4 & photos 9522-9531.jpg):
+//       1. Chiseled Angular Fractured Limestone Strata — ZERO Stacked Oval Pancakes (00:13-00:18, 00:25):
+//          replaced polar oval disc generator with angular fractured polygonal/rectangular sedimentary
+//          block slabs featuring straight cleavage joints, stepped corner notches, chipped bevels &
+//          deep black recessed horizontal bedding seams (matching 9522, 9524, 9528, 9530, 9531.jpg!).
+//       2. Dense Localized Velvety Shelf Cushions & Pocket Ribbons — ZERO Uniform Rim Frosting (00:08-00:11, 00:21, 00:25):
+//          replaced sparse uniform perimeter rim peppering with high-density, multi-layer velvety
+//          emerald moss pockets, step-corner cushions & irregular shelf fringes so lush solid green
+//          moss contrasts dramatically against clean bare pale-grey limestone faces (9522, 9530.jpg!).
+//       3. True Geological Forms — Bundled Karst Drip-Tassels & Diagonal Tilted Fin Seams (00:23, 00:25):
+//          rebuilt Dripping Overhangs with dramatic cantilevered roofs over deep black hollows draped
+//          in distinct tapering bundled "moss icicle" drip-tassels (9529.jpg), and rebuilt Tilted
+//          Bedding Seams as an angled weathered buff-grey ridged limestone fin massif with emerald
+//          moss tracing diagonal stepped crevices & pockets (9531.jpg!).
+//       4. Solid Grounded Talus Chunks & Clean Portrait Hero Framing (00:08-00:18, 00:23, 00:25):
+//          removed all scattered detached grey dust-bunny pebbles, replaced with a few solid tucked
+//          angular talus blocks snugly against the rock foot, and pulled default Hero camera back
+//          (2.32x) so every full limestone formation frames cleanly on mobile without manual zoom-out!
 
 export type RockLedgeMossView = 'all' | 'shelves' | 'cliff' | 'overhang' | 'seams';
 export type RockLedgeMossWeather = 'clear' | 'breeze' | 'storm' | 'rain' | 'snow';
@@ -50,22 +51,6 @@ export interface RockLedgeMossLabState {
   fps: number;
 }
 
-// 15 floats (60 bytes) per Pure 3D ASCII point — exact guide standard!
-//   loc0: aPos   (vec3) -> x, y, z
-//   loc1: aNorm  (vec3) -> nx, ny, nz
-//   loc2: aColor (vec3) -> r, g, b
-//   loc3: aAttr  (vec4) -> kind:
-//                          0 = stratified limestone strata (variant < 0.45), dark undercut crevice soil
-//                              (0.45..0.70), pale whitish-grey crustose lichen patches (0.70..0.88),
-//                              limestone scree pebbles & fallen oak leaves (>= 0.88)
-//                          1 = solid deep forest-emerald clinging shelf-moss mat underlay
-//                          2 = velvety emerald-to-lime horizontal shelf fringe shoots & hanging lip tassels
-//                              (variant: 0=shaded seam emerald -> 1=sunlit bright-lime fringe tip!)
-//                          3 = delicate coppery-amber Spring sporophyte setae (variant >= 0.5) & tiny
-//                              crevice woodland herb sprouts (< 0.5)
-//                          4 = glistening limestone-seep water droplets hanging on drip-tassels & shelf lips
-//                          glyphId(0..15), size(m), flex(0..1)
-//   loc4: aLife  (vec2) -> phenoSeed(0..1), variant(0..1)
 export const ROCK_LEDGE_MOSS_STRIDE = 15;
 export const PURE_ASCII_GLYPHS = '@#WM%&H|*+~:INv^';
 
@@ -144,10 +129,9 @@ export function generateRockLedgeMoss(seed: number, view: RockLedgeMossView): Ge
   const buf: number[] = [];
   let shelfCount = 0;
 
-  // Crisp solid limestone strata & velvety shelf fringes solo (~62k-84k pts) AND solid in All 4 Ledges (~118k pts)!
   const isAll = (view === 'all');
-  const dens = isAll ? 0.42 : 1.0;
-  const radComp = isAll ? 1.18 : 1.0;
+  const dens = isAll ? 0.36 : 1.0;
+  const radComp = isAll ? 1.20 : 1.0;
 
   const pushPt = (
     x: number, y: number, z: number,
@@ -160,136 +144,151 @@ export function generateRockLedgeMoss(seed: number, view: RockLedgeMossView): Ge
   };
 
   // ===========================================================================
-  // SHARED HELPER 1: FINE SHELF-MOSS FRINGE CLUSTER + OVERHANGING LIP / DRIP TASSEL
+  // SHARED HELPER 1: DENSE VELVETY SHELF-MOSS CUSHION / RIBBON CLUSTER (ZERO SPARSE PEPPERING!)
   // ===========================================================================
-  const emitShelfMossCluster = (
-    px: number, py: number, pz: number,
-    nx: number, ny: number, nz: number,
-    lipDirX: number, lipDirZ: number,
-    thickness: number, billow: number,
+  const emitVelvetLedgeMossPillow = (
+    cx: number, cy: number, cz: number,
+    rx: number, ry: number, rz: number,
+    yaw: number, budget: number,
     limeWarmth: number, amberFleck: number,
     pSeed: number,
-    atFrontLip: boolean,
-    dripMode: boolean
+    withSpores: boolean
   ) => {
-    // 1. Solid dark forest-emerald basal moss cushion gripping the horizontal limestone shelf
-    const matSh = mix(0.26, 0.82, billow);
-    pushPt(
-      px + nx * (thickness * 0.38),
-      Math.max(0.008, py + ny * (thickness * 0.38)),
-      pz + nz * (thickness * 0.38),
-      nx, Math.max(0.35, ny), nz,
-      0.016 * matSh, 0.165 * matSh, 0.010 * matSh,
-      1, 0, rRange(0.014, 0.020), 0.0, pSeed, 0.12
-    );
+    const cyaw = Math.cos(yaw), syaw = Math.sin(yaw);
+    const golden = 2.39996323;
+    const lobeP = rng() * Math.PI * 2;
 
-    const bx = px + nx * (thickness * 0.72);
-    const by = Math.max(0.010, py + ny * (thickness * 0.72));
-    const bz = pz + nz * (thickness * 0.72);
+    // 1. Solid deep forest-emerald core cushion preventing ANY grey rock bleed-through inside the pillow!
+    const coreN = Math.max(48, Math.round(budget * 0.32 * dens));
+    for (let i = 0; i < coreN; i++) {
+      const u = (i + rng()) / coreN;
+      const phi = Math.acos(clamp(1.0 - u * 0.96, 0.04, 1.0));
+      const th = i * golden + (rng() - 0.5) * 0.3;
+      const sx = Math.sin(phi) * Math.cos(th), sy = Math.cos(phi), sz = Math.sin(phi) * Math.sin(th);
+      const lobe = 1.0 + 0.16 * Math.sin(th * 2.0 + lobeP) * Math.sin(phi);
+      const lx = sx * rx * lobe * 0.88, ly = Math.pow(Math.max(0, sy), 0.70) * ry * 0.85, lz = sz * rz * lobe * 0.88;
+      const wx = cx + lx * cyaw - lz * syaw, wy = Math.max(0.008, cy + ly), wz = cz + lx * syaw + lz * cyaw;
+      const sh = mix(0.24, 0.68, sy);
+      pushPt(wx, wy, wz, sx * 0.5, Math.max(0.45, sy), sz * 0.5,
+        0.012 * sh, 0.155 * sh, 0.008 * sh, 1, 0, rRange(0.014, 0.020), 0.0, pSeed, 0.10);
+    }
+
+    // 2. Plush velvety bright-emerald micro-shoots (3-pt radiating shoots for unmistakable plush moss! 9522, 9528, 9530.jpg!)
+    const shootN = Math.max(120, Math.round(budget * dens));
+    const sLenBase = clamp(Math.min(rx, rz) * 0.20, 0.016, 0.032);
+    for (let i = 0; i < shootN; i++) {
+      const u = (i + rng()) / shootN;
+      const phi = Math.acos(clamp(1.0 - u * 0.98, 0.02, 1.0));
+      const th = i * golden + (rng() - 0.5) * 0.34;
+      const sx = Math.sin(phi) * Math.cos(th), sy = Math.cos(phi), sz = Math.sin(phi) * Math.sin(th);
+      const lobe = 1.0 + 0.16 * Math.sin(th * 2.0 + lobeP) * Math.sin(phi);
+      const hummock = fbm3(cx * 2.5 + sx * 3.5, cy * 2.5 + sy * 3.5, cz * 2.5 + sz * 3.5);
+      const rSc = lobe * (0.88 + 0.24 * hummock);
+      const syD = Math.pow(Math.max(0, sy), 0.70);
+      const lx = sx * rx * rSc, ly = syD * ry * (0.86 + 0.28 * hummock), lz = sz * rz * rSc;
+      const wx = cx + lx * cyaw - lz * syaw, wy = Math.max(0.008, cy + ly), wz = cz + lx * syaw + lz * cyaw;
+      const [nx, ny, nz] = normalize3((sx / Math.max(0.05, rx)) * cyaw - (sz / Math.max(0.05, rz)) * syaw, Math.max(0.24, syD / Math.max(0.03, ry)), (sx / Math.max(0.05, rx)) * syaw + (sz / Math.max(0.05, rz)) * cyaw);
+      const hue = rng();
+      const isBronze = (amberFleck > 0.01) && (hummock > 0.68 && hue < amberFleck * 2.4);
+      const elev = clamp(ly / Math.max(0.02, ry), 0, 1);
+      const skirtAO = mix(0.26, 1.22, Math.pow(elev, 0.62)) * mix(0.78, 1.18, hummock);
+      const sLen = sLenBase * rRange(0.76, 1.26);
+
+      for (let k = 0; k < 3; k++) {
+        const kt = k / 2.0;
+        const px = wx + nx * (kt * sLen), py = wy + ny * (kt * sLen), pz = wz + nz * (kt * sLen);
+        const ao = mix(0.26, 1.18, Math.pow(kt, 0.74)) * skirtAO;
+        const tip = kt * kt;
+        let r: number, g: number, b: number;
+        if (isBronze) {
+          r = mix(0.20, 0.56, kt) * ao;
+          g = mix(0.16, 0.34, kt) * ao;
+          b = 0.026 * ao;
+        } else {
+          r = mix(0.014, mix(0.16, 0.36, limeWarmth), tip * 0.78 + elev * 0.22) * (0.88 + hue * 0.22) * ao;
+          g = mix(0.18,  mix(0.56, 0.70, limeWarmth), kt * 0.72 + elev * 0.28) * (0.90 + hue * 0.18) * ao;
+          b = mix(0.009, 0.046, tip * 0.62) * ao;
+        }
+        pushPt(px, py, pz, nx, ny, nz, r, g, b,
+          2, k === 0 ? 3 : (k === 1 ? 14 : 15), mix(0.0088, 0.0054, kt), kt * 0.09, pSeed, clamp(kt * 0.75 + elev * 0.25, 0, 1));
+      }
+
+      if (withSpores && i % 68 === 0 && elev > 0.55) {
+        const h = rRange(0.030, 0.056);
+        for (let k = 0; k < 6; k++) {
+          const t = k / 5.0;
+          const isTip = (k === 5);
+          pushPt(wx + nx * (t * 0.012), wy + t * h, wz + nz * (t * 0.012), nx * 0.3, 0.95, nz * 0.3,
+            isTip ? 0.78 : 0.52, isTip ? 0.46 : 0.24, isTip ? 0.08 : 0.05,
+            3, isTip ? 3 : 7, isTip ? 0.0058 : 0.0028, t * 0.36, pSeed, isTip ? 0.88 : 0.62);
+        }
+      }
+    }
+  };
+
+  // ===========================================================================
+  // SHARED HELPER 2: BUNDLED POINTED KARST "MOSS ICICLE" DRIP-TASSEL (EXACT 9529.jpg!)
+  // ===========================================================================
+  const emitBundledMossDripTassel = (
+    px: number, py: number, pz: number,
+    outX: number, outZ: number,
+    hangLen: number, topRad: number,
+    limeWarmth: number, pSeed: number,
+    withWaterBead: boolean
+  ) => {
+    const [ox, , oz] = normalize3(outX, 0, outZ);
+    const sx = -oz, sz = ox;
+    const strands = 4; // Multi-strand conical bundle so each stalactite tassel reads SOLID & pointed!
+    const segs = 10;
     const hue = rng();
-
-    // 2. Plush velvety upward-and-lipward micro-shoots (3-point feathery shoots!)
-    const sLen = rRange(0.018, 0.036);
-    const jx = (rng() - 0.5) * 0.55 + (atFrontLip ? lipDirX * 0.48 : 0.0);
-    const jz = (rng() - 0.5) * 0.55 + (atFrontLip ? lipDirZ * 0.48 : 0.0);
-    const [shX, shY, shZ] = normalize3(nx * 0.45 + jx, ny * 0.78 + (atFrontLip ? 0.06 : 0.38), nz * 0.45 + jz);
-    const ridgeAO = mix(0.34, 1.24, billow);
-    // Occasional tiny warm copper-bronze weathered moss patches like 9523.jpg!
-    const isBronzePatch = (amberFleck > 0.01) && (hue < amberFleck);
-
-    for (let k = 0; k < 3; k++) {
-      const kt = k / 2.0;
-      const wx = bx + shX * (kt * sLen);
-      const wy = Math.max(0.008, by + shY * (kt * sLen));
-      const wz = bz + shZ * (kt * sLen);
-
-      const shootAO = mix(0.32, 1.20, Math.pow(kt, 0.72)) * ridgeAO;
-      const tipGlow = kt * kt;
-      let r: number, g: number, b: number;
-      if (isBronzePatch) {
-        r = mix(0.18, 0.52, kt) * shootAO;
-        g = mix(0.16, 0.34, kt) * shootAO;
-        b = 0.028 * shootAO;
-      } else {
-        r = mix(0.018, mix(0.18, 0.38, limeWarmth), tipGlow * 0.78 + 0.14) * (0.86 + hue * 0.24) * shootAO;
-        g = mix(0.19,  mix(0.56, 0.70, limeWarmth), kt * 0.70 + 0.18) * (0.88 + hue * 0.20) * shootAO;
-        b = mix(0.010, 0.048, tipGlow * 0.62) * shootAO;
+    for (let st = 0; st < strands; st++) {
+      const a = (st / strands) * Math.PI * 2 + hue * 6.0;
+      const offL = Math.cos(a) * topRad;
+      const offO = Math.sin(a) * topRad * 0.65;
+      const sLen = hangLen * (st === 0 ? 1.0 : rRange(0.68, 0.94));
+      for (let k = 0; k < segs; k++) {
+        const kt = k / (segs - 1);
+        const taper = Math.pow(1.0 - kt, 0.72); // Tapered icicle point at bottom!
+        const wx = px + ox * (0.012 + offO * taper) + sx * (offL * taper);
+        const wy = Math.max(0.012, py - kt * sLen);
+        const wz = pz + oz * (0.012 + offO * taper) + sz * (offL * taper);
+        const ao = mix(0.84, 0.46, kt) * (0.86 + hue * 0.24);
+        pushPt(wx, wy, wz, ox * 0.86, 0.22, oz * 0.86,
+          mix(0.022, mix(0.18, 0.34, limeWarmth), (1.0 - kt * 0.5) * 0.85) * ao,
+          mix(0.22,  mix(0.54, 0.66, limeWarmth), (1.0 - kt * 0.4) * 0.88) * ao,
+          0.016 * ao,
+          2, k === segs - 1 ? 14 : (k % 2 === 0 ? 3 : 15),
+          mix(0.0096, 0.0048, kt),
+          clamp(0.12 + kt * 0.46, 0.10, 0.62), pSeed, mix(0.68, 0.28, kt));
       }
-
-      const ptRad = mix(0.0094, 0.0058, kt);
-      const gId = k === 0 ? 3 : (k === 1 ? 14 : 15);
-      pushPt(wx, wy, wz,
-        nx * 0.52 + shX * 0.48, Math.max(0.22, ny * 0.52 + shY * 0.48), nz * 0.52 + shZ * 0.48,
-        r, g, b, 2, gId, ptRad, kt * 0.10, pSeed, clamp(kt * 0.72 + billow * 0.28, 0.0, 1.0));
     }
-
-    // 3. Overhanging Shelf-Lip Fringe OR Tapering Wet Karst Drip-Tassels ("Moss Icicles" — exact 9524, 9526, 9529.jpg!)
-    if (atFrontLip) {
-      const doTassel = dripMode ? (rng() < 0.68) : (rng() < 0.42);
-      if (doTassel) {
-        // Tapered icicle-like hanging drip fringe on wet overhangs (0.09-0.23m), or short crisp fringe on dry shelves (0.04-0.11m)!
-        const hangLen = dripMode ? rRange(0.09, 0.23) : rRange(0.04, 0.11);
-        const segs = dripMode ? 8 : 5;
-        const outPush = rRange(0.010, 0.024);
-        for (let h = 0; h < segs; h++) {
-          const ht = h / (segs - 1);
-          const hx = bx + lipDirX * (outPush * (1.0 - ht * 0.45)) + (rng() - 0.5) * 0.006;
-          const hy = Math.max(0.008, by - ht * hangLen);
-          const hz = bz + lipDirZ * (outPush * (1.0 - ht * 0.45)) + (rng() - 0.5) * 0.006;
-          const hAO = mix(0.72, 0.42, ht) * mix(0.78, 1.18, billow);
-          pushPt(hx, hy, hz, lipDirX * 0.85, 0.24, lipDirZ * 0.85,
-            mix(0.024, 0.18, 1.0 - ht * 0.4) * hAO,
-            mix(0.24,  0.50, 1.0 - ht * 0.35) * hAO,
-            0.018 * hAO,
-            2, h === segs - 1 ? 14 : 3, mix(0.0096, 0.0052, ht),
-            clamp(0.14 + ht * 0.48, 0.12, 0.66), pSeed, mix(0.32, 0.62, 1.0 - ht * 0.5));
-        }
-        // Glistening karst seep droplet perched right at the tip of the drip-tassel! (9529.jpg!)
-        if (dripMode && rng() < 0.38) {
-          pushPt(bx + lipDirX * (outPush * 0.55), Math.max(0.008, by - hangLen - 0.006), bz + lipDirZ * (outPush * 0.55),
-            lipDirX * 0.6, 0.5, lipDirZ * 0.6,
-            0.78, 0.96, 0.84, 4, 0, rRange(0.0045, 0.0075), 0.55, pSeed, rng());
-        }
-      }
+    if (withWaterBead) {
+      pushPt(px + ox * 0.012, Math.max(0.010, py - hangLen - 0.006), pz + oz * 0.012,
+        ox * 0.6, 0.5, oz * 0.6, 0.82, 0.98, 0.90, 4, 0, rRange(0.0048, 0.0078), 0.58, pSeed, rng());
     }
   };
 
-  // Delicate coppery-amber Spring sporophyte seta rising from a mossy limestone shelf
-  const emitShelfSporeSeta = (px: number, py: number, pz: number, pSeed: number) => {
-    const h = rRange(0.028, 0.052);
-    const a = rng() * Math.PI * 2;
-    const ca = Math.cos(a), sa = Math.sin(a);
-    for (let k = 0; k < 6; k++) {
-      const t = k / 5.0;
-      const isTip = (k === 5);
-      pushPt(px + ca * (t * 0.010), py + t * h, pz + sa * (t * 0.010),
-        ca * 0.25, 0.95, sa * 0.25,
-        isTip ? 0.78 : 0.52, isTip ? 0.46 : 0.24, isTip ? 0.08 : 0.05,
-        3, isTip ? 3 : 7, isTip ? 0.0060 : 0.0028, t * 0.36, pSeed, isTip ? 0.88 : 0.62);
-    }
-  };
-
-  // Tiny 3-leaf limestone-crevice woodland herb sprout tucked into a mossy bedding crack (exact 9524, 9526.jpg!)
+  // Tiny 3-leaf limestone-crevice woodland herb sprout tucked into a mossy bedding crack (9524, 9526.jpg!)
   const emitTinyCreviceSprout = (px: number, py: number, pz: number, outX: number, outZ: number, pSeed: number) => {
     const [ox, , oz] = normalize3(outX, 0, outZ);
     for (let k = 0; k < 5; k++) {
       const t = k / 4.0;
-      pushPt(px + ox * (t * 0.045), py + t * 0.065, pz + oz * (t * 0.045),
+      pushPt(px + ox * (t * 0.045), py + t * 0.068, pz + oz * (t * 0.045),
         ox * 0.3, 0.95, oz * 0.3, 0.14, 0.36, 0.06, 3, 7, 0.0042, t * 0.25, pSeed, 0.15);
     }
-    const tx = px + ox * 0.045, ty = py + 0.065, tz = pz + oz * 0.045;
+    const tx = px + ox * 0.045, ty = py + 0.068, tz = pz + oz * 0.045;
     for (let l = 0; l < 3; l++) {
       const la = Math.atan2(oz, ox) + (l - 1) * 0.95;
       const ca = Math.cos(la), sa = Math.sin(la);
       for (let m = 1; m <= 3; m++) {
         const mf = m / 3.0;
-        pushPt(tx + ca * (mf * 0.036), ty + 0.008 - mf * 0.006, tz + sa * (mf * 0.036),
-          ca * 0.2, 0.96, sa * 0.2, 0.12, 0.48, 0.07, 3, 3, mix(0.011, 0.008, mf), 0.30, pSeed, 0.25);
+        pushPt(tx + ca * (mf * 0.038), ty + 0.008 - mf * 0.006, tz + sa * (mf * 0.038),
+          ca * 0.2, 0.96, sa * 0.2, 0.12, 0.52, 0.07, 3, 3, mix(0.011, 0.008, mf), 0.30, pSeed, 0.25);
       }
     }
   };
 
-  // Curled fallen woodland oak leaf caught on a limestone step shelf (exact 9522.jpg!)
+  // Curled fallen oak leaf caught on a limestone step shelf (9522.jpg!)
   const emitFallenLeafOnLedge = (cx: number, cy: number, cz: number, yaw: number, len: number, pSeed: number) => {
     const ca = Math.cos(yaw), sa = Math.sin(yaw);
     const sx = -sa, sz = ca;
@@ -308,375 +307,445 @@ export function generateRockLedgeMoss(seed: number, view: RockLedgeMossView): Ge
     }
   };
 
-  // Pale limestone scree chips & small fallen pebbles along the outcrop foot (exact 9525, 9529, 9530.jpg!)
-  const emitLimestoneScreeFoot = (cx: number, cz: number, rx: number, rz: number, count: number, warmBuff: boolean, pSeed: number) => {
-    const nRocks = Math.max(12, Math.round(count * dens));
-    const golden = 2.39996323;
-    for (let i = 0; i < nRocks; i++) {
-      const a = i * golden + rRange(-0.4, 0.4);
-      const rf = mix(0.82, 1.24, rng());
-      const px = cx + Math.cos(a) * rx * rf;
-      const pz = cz + Math.sin(a) * rz * rf;
-      const pr = rRange(0.032, 0.095);
-      const ph = pr * rRange(0.32, 0.58);
-      const colVal = mix(0.28, 0.62, rng());
-      const pts = Math.max(8, Math.round(20 * Math.sqrt(dens)));
-      for (let k = 0; k < pts; k++) {
-        const u = (k + rng()) / pts;
-        const phi = Math.acos(clamp(1.0 - u, 0, 1));
-        const th = k * golden;
-        const sx = Math.sin(phi) * Math.cos(th), sy = Math.cos(phi), sz = Math.sin(phi) * Math.sin(th);
-        pushPt(px + sx * pr, Math.max(0.004, sy * ph), pz + sz * pr * 0.82,
-          sx * 0.5, Math.max(0.4, sy), sz * 0.5,
-          colVal * (warmBuff ? 1.06 : 0.95), colVal * (warmBuff ? 1.01 : 0.97), colVal * (warmBuff ? 0.90 : 1.01),
-          0, 2, rRange(0.012, 0.018), 0.0, pSeed, 0.90);
-      }
-    }
-  };
-
   // ===========================================================================
-  // CORE GEOLOGICAL PRIMITIVE: SOLID 3D FRACTURED HORIZONTAL LIMESTONE STRATUM SLAB
-  //    + STRICT UPWARD-FACING SHELF MOSS FRINGE!
-  //    (Solid top shelf + chipped vertical fractured cliff rim + recessed dark undercut bottom!)
+  // CORE GEOLOGICAL PRIMITIVE: CHISELED ANGULAR FRACTURED LIMESTONE BLOCK SLAB
+  //    (Straight cleavage planes, stepped fractured corners, chipped horizontal top shelf,
+  //     sheared vertical rock faces & deep black horizontal undercut seam — ZERO oval pancakes!)
   // ===========================================================================
-  interface LimestoneSlabSpec {
+  interface AngularBlockSpec {
     cx: number;
     yBot: number;
     cz: number;
-    rx: number;        // half-width X
-    rz: number;        // half-depth Z
-    thickness: number; // stratum thickness Y
+    halfW: number;     // half-width X
+    halfD: number;     // half-depth Z
+    height: number;    // slab thickness Y
     yaw: number;
-    dipX: number;      // gentle geological dip slope along X (for dipping strata / tilted seams!)
-    dipZ: number;      // gentle geological dip slope along Z
+    dipX: number;      // geological dip slope along local X
+    dipZ: number;      // geological dip slope along local Z
     warmBuff: number;  // 0 = cool silver-grey karst (9522), 1 = warm cream-buff limestone (9530, 9531)
-    undercutAmt: number; // recessed shadow undercut along lower slab edge (0.04..0.16)
+    undercut: number;  // recessed horizontal undercut notch depth at lower face
     rockBudget: number;
-    mossBudget: number;
-    mossEdgeBias: number; // 0 = broad shelf coverage, 1 = concentrated right near front step lip & crevices!
-    limeWarmth: number;
-    amberFleck: number;
-    dripMode: boolean;
-    frontOnlyMoss: boolean; // keep moss concentrated along the exposed front terrace step when another slab sits behind it
-    shelfDepthCutZ: number; // local Z > shelfDepthCutZ is the exposed front terrace step!
+    hasBackWall?: boolean;
+    notchFront?: number; // angular corner fracture step along front edge
   }
 
-  const emitLimestoneStratumSlab = (sp: LimestoneSlabSpec) => {
+  const emitAngularLimestoneBlock = (sp: AngularBlockSpec) => {
     shelfCount++;
     const pSeed = rng();
     const cyaw = Math.cos(sp.yaw), syaw = Math.sin(sp.yaw);
-    const golden = 2.39996323;
-    const shapePhase = rng() * Math.PI * 2;
+    const notch = sp.notchFront ?? 0.0;
 
-    // Organic fractured polygon-like limestone outline (jagged natural rock profile, ZERO square box or smooth circle!)
-    const evalOutlineR = (ang: number): number => {
-      const n1 = Math.sin(ang * 2.0 + shapePhase) * 0.12
-               + Math.cos(ang * 3.0 - shapePhase * 0.7) * 0.10
-               + Math.sin(ang * 5.0 + shapePhase * 1.4) * 0.06;
-      const chip = (fbm3(Math.cos(ang) * 2.8 + sp.cx, sp.yBot * 2.2, Math.sin(ang) * 2.8 + sp.cz) - 0.5) * 0.24;
-      return clamp(0.96 + n1 + chip, 0.68, 1.24);
+    // Evaluate jagged fractured front/side edge displacement (linear piecewise rock cleavage!)
+    const frontEdgeZ = (uX: number): number => {
+      // uX in [-1, 1]
+      const jag = (fbm3((sp.cx + uX * sp.halfW) * 2.2, sp.yBot * 4.0, sp.cz * 2.2) - 0.5) * 0.16;
+      const stepCut = (uX > 0.18) ? -notch : 0.0;
+      return sp.halfD * (1.0 + jag + stepCut);
+    };
+    const backEdgeZ = (uX: number): number => {
+      const jag = (fbm3((sp.cx + uX * sp.halfW) * 2.0 + 7.1, sp.yBot * 4.0, sp.cz * 2.0 - 3.3) - 0.5) * 0.14;
+      return -sp.halfD * (1.0 + jag);
     };
 
     const toWorld = (lx: number, lyLocal: number, lz: number): [number, number, number] => {
       const dipY = lx * sp.dipX + lz * sp.dipZ;
-      const wx = sp.cx + lx * cyaw - lz * syaw;
-      const wy = sp.yBot + lyLocal + dipY;
-      const wz = sp.cz + lx * syaw + lz * cyaw;
-      return [wx, wy, wz];
+      return [
+        sp.cx + lx * cyaw - lz * syaw,
+        sp.yBot + lyLocal + dipY,
+        sp.cz + lx * syaw + lz * cyaw,
+      ];
     };
 
-    const rotNormal = (lnx: number, lny: number, lnz: number): [number, number, number] => {
+    const rotNorm = (lnx: number, lny: number, lnz: number): [number, number, number] => {
       return normalize3(lnx * cyaw - lnz * syaw, lny, lnx * syaw + lnz * cyaw);
     };
 
-    const emitStoneColor = (
+    const emitRockPt = (
       wx: number, wy: number, wz: number,
       nx: number, ny: number, nz: number,
-      nMacro: number, nFine: number,
-      isUndercut: boolean, isTopShelf: boolean
+      nM: number, nF: number,
+      isUndercut: boolean, isTop: boolean
     ) => {
-      // Deep charcoal shadow inside horizontal undercut seams (gives dramatic stacked strata readability! 9523, 9524, 9528, 9530.jpg!)
-      const undercutAO = isUndercut ? 0.24 : 1.0;
-      // Subtle horizontal sedimentary laminations inside each slab face
-      const strataBand = 0.86 + 0.14 * Math.sin(wy * 46.0 + nMacro * 3.5);
-      // Pale weathered silver-grey OR warm cream-buff limestone palette
-      const baseTone = mix(0.28, 0.68, nFine * 0.48 + nMacro * 0.52) * strataBand * undercutAO;
-      const sideShade = isTopShelf ? 1.05 : mix(0.76, 1.02, clamp(ny * 0.5 + 0.5, 0, 1));
-      const st = baseTone * sideShade;
+      if (wy < -0.012) return;
+      // Razor-sharp deep charcoal shadow in horizontal undercut bedding cracks! (9523, 9524, 9528, 9530.jpg!)
+      const seamAO = isUndercut ? 0.16 : 1.0;
+      const strataBand = 0.84 + 0.16 * Math.sin(wy * 52.0 + nM * 4.0);
+      // Crisp pale silver-grey or warm cream-buff limestone
+      const baseTone = mix(0.26, 0.72, nF * 0.45 + nM * 0.55) * strataBand * seamAO;
+      const faceShade = isTop ? 1.06 : mix(0.72, 0.98, clamp(ny * 0.5 + 0.5, 0, 1));
+      const st = baseTone * faceShade;
 
-      // Occasional pale whitish-grey crustose rock lichen flecks on exposed vertical rock faces (exact 9523, 9524, 9530.jpg!)
-      if (!isUndercut && !isTopShelf && nFine > 0.72 && nMacro > 0.56) {
-        const lSh = mix(0.72, 1.05, nFine);
+      // Subtle pale whitish-grey crustose lichen flecks on bare vertical rock faces (9523, 9524, 9530.jpg!)
+      if (!isUndercut && !isTop && nF > 0.74 && nM > 0.58) {
+        const lSh = mix(0.74, 1.08, nF);
         pushPt(wx + nx * 0.003, wy, wz + nz * 0.003, nx, ny, nz,
-          0.66 * lSh, 0.70 * lSh, 0.66 * lSh, 0, 3, rRange(0.013, 0.019), 0.0, pSeed, 0.78);
+          0.68 * lSh, 0.72 * lSh, 0.67 * lSh, 0, 3, rRange(0.012, 0.018), 0.0, pSeed, 0.78);
       } else {
-        const r = st * mix(0.95, 1.08, sp.warmBuff);
-        const g = st * mix(0.97, 1.02, sp.warmBuff);
-        const b = st * mix(1.02, 0.88, sp.warmBuff);
-        pushPt(wx, wy, wz, nx, ny, nz, r, g, b, 0, 2, rRange(0.017, 0.025), 0.0, pSeed, isUndercut ? 0.55 : 0.28);
+        pushPt(wx, wy, wz, nx, ny, nz,
+          st * mix(0.95, 1.08, sp.warmBuff),
+          st * mix(0.97, 1.02, sp.warmBuff),
+          st * mix(1.03, 0.87, sp.warmBuff),
+          0, 2, rRange(0.016, 0.023), 0.0, pSeed, isUndercut ? 0.55 : 0.28);
       }
     };
 
-    // 1. SOLID 3D LIMESTONE SLAB (Top Shelf Surface + Sheared Fractured Vertical Rim + Recessed Dark Undercut Base!)
-    const nRock = Math.max(900, Math.round(sp.rockBudget * 1.65 * dens));
-    const topFrac = 0.48;
-    const rimFrac = 0.40;
+    const nRock = Math.max(1000, Math.round(sp.rockBudget * dens));
+    const nTop   = Math.round(nRock * 0.40);
+    const nFront = Math.round(nRock * 0.28);
+    const nSides = Math.round(nRock * 0.22);
+    const nUnder = nRock - nTop - nFront - nSides;
 
-    for (let i = 0; i < nRock; i++) {
-      const sel = rng();
-      if (sel < topFrac) {
-        // Horizontal upward-facing chipped limestone shelf top
-        const rf = Math.sqrt(rng());
-        const ang = i * golden + (rng() - 0.5) * 0.35;
-        const outR = evalOutlineR(ang);
-        const lx = Math.cos(ang) * sp.rx * outR * rf;
-        const lz = Math.sin(ang) * sp.rz * outR * rf;
-        const nMacro = fbm3((sp.cx + lx) * 2.4, sp.yBot * 3.0, (sp.cz + lz) * 2.4);
-        const nFine  = fbm3((sp.cx + lx) * 7.2 + 2.1, sp.yBot * 6.0, (sp.cz + lz) * 7.2 - 1.7);
-        // Subtle chipped bevel right at the outer shelf rim
-        const edgeBevel = smoothstepJS(0.86, 1.0, rf) * (sp.thickness * 0.14);
-        const ly = sp.thickness + (nMacro - 0.5) * 0.028 + (nFine - 0.5) * 0.010 - edgeBevel;
-        const [wx, wy, wz] = toWorld(lx, ly, lz);
-        if (wy < -0.012) continue;
-        const [nx, ny, nz] = rotNormal(-sp.dipX + (nFine - 0.5) * 0.16, 1.0, -sp.dipZ + (nFine - 0.5) * 0.16);
-        emitStoneColor(wx, wy, wz, nx, ny, nz, nMacro, nFine, false, true);
-      } else if (sel < topFrac + rimFrac) {
-        // Sheared fractured vertical limestone edge face (with realistic overhang taper into lower undercut!)
-        const ang = (i * golden * 1.6) + (rng() - 0.5) * 0.35;
-        const outR = evalOutlineR(ang);
-        const hFrac = rng(); // 0 = bottom undercut lip, 1 = top chipped shelf rim
-        const undercutPull = (1.0 - smoothstepJS(0.0, 0.45, hFrac)) * sp.undercutAmt;
-        const stepJag = Math.sin(hFrac * Math.PI * 3.0 + ang * 4.0) * 0.025;
-        const rMul = Math.max(0.55, outR - undercutPull + stepJag);
-        const lx = Math.cos(ang) * sp.rx * rMul;
-        const lz = Math.sin(ang) * sp.rz * rMul;
-        const ly = hFrac * sp.thickness;
-        const [wx, wy, wz] = toWorld(lx, ly, lz);
-        if (wy < -0.012) continue;
-        const nMacro = fbm3(wx * 2.6, wy * 4.0, wz * 2.6);
-        const nFine  = fbm3(wx * 7.8 + 1.3, wy * 8.0, wz * 7.8 - 2.9);
-        const [nx, ny, nz] = rotNormal(Math.cos(ang) / Math.max(0.2, sp.rx), (hFrac < 0.25 ? -0.35 : 0.08), Math.sin(ang) / Math.max(0.2, sp.rz));
-        const isDarkSeam = (hFrac < 0.22);
-        emitStoneColor(wx, wy, wz, nx, ny, nz, nMacro, nFine, isDarkSeam, false);
-      } else {
-        // Recessed dark shadowed underside / bedding-seam floor closing the overhang cleanly!
-        const rf = mix(0.60, 0.96, rng());
-        const ang = i * golden;
-        const outR = evalOutlineR(ang);
-        const lx = Math.cos(ang) * sp.rx * (outR - sp.undercutAmt * 0.7) * rf;
-        const lz = Math.sin(ang) * sp.rz * (outR - sp.undercutAmt * 0.7) * rf;
-        const [wx, wy, wz] = toWorld(lx, 0.008, lz);
-        if (wy < 0.004) continue;
-        const nFine = fbm3(wx * 6.0, wy * 6.0, wz * 6.0);
-        emitStoneColor(wx, wy, wz, 0.0, -0.85, 0.25, nFine, nFine, true, false);
-      }
-    }
-
-    // 2. STRICT UPWARD-FACING ROCK-LEDGE MOSS FRINGES CLINGING TO HORIZONTAL SHELF TOPS & LIPS!
-    const nMoss = Math.max(320, Math.round(sp.mossBudget * 1.30 * dens));
-    for (let i = 0; i < nMoss; i++) {
-      // Bias radial placement toward the shelf lip & step joints so moss forms crisp linear shelf fringes! (9522, 9524, 9528, 9530.jpg!)
-      const rawR = rng();
-      const rf = mix(Math.sqrt(rawR), Math.pow(rawR, 0.28), sp.mossEdgeBias);
-      const ang = i * golden * 1.3 + (rng() - 0.5) * 0.38;
-      const outR = evalOutlineR(ang);
-      const lx = Math.cos(ang) * sp.rx * outR * clamp(rf, 0.02, 0.99);
-      const lz = Math.sin(ang) * sp.rz * outR * clamp(rf, 0.02, 0.99);
-
-      // If another stratum slab sits behind this shelf, confine moss cleanly to the exposed front step terrace!
-      if (sp.frontOnlyMoss && lz < sp.shelfDepthCutZ) continue;
-
-      const nMacro = fbm3((sp.cx + lx) * 2.4, sp.yBot * 3.0, (sp.cz + lz) * 2.4);
-      const nFine  = fbm3((sp.cx + lx) * 7.2 + 2.1, sp.yBot * 6.0, (sp.cz + lz) * 7.2 - 1.7);
-      const edgeBevel = smoothstepJS(0.86, 1.0, rf) * (sp.thickness * 0.14);
-      const ly = sp.thickness + (nMacro - 0.5) * 0.028 + (nFine - 0.5) * 0.010 - edgeBevel;
+    // 1. Flat Chipped Horizontal Top Shelf Surface
+    for (let i = 0; i < nTop; i++) {
+      const uX = rng() * 2.0 - 1.0;
+      const zMin = backEdgeZ(uX), zMax = frontEdgeZ(uX);
+      const uZ = rng();
+      const lx = uX * sp.halfW;
+      const lz = mix(zMin, zMax, uZ);
+      const nM = fbm3((sp.cx + lx) * 2.5, sp.yBot * 3.0, (sp.cz + lz) * 2.5);
+      const nF = fbm3((sp.cx + lx) * 7.8 + 1.9, sp.yBot * 6.0, (sp.cz + lz) * 7.8 - 2.3);
+      // Slight angular fracture bevel right at the outer shelf edges
+      const edgeProx = Math.max(smoothstepJS(0.88, 1.0, Math.abs(uX)), smoothstepJS(0.88, 1.0, uZ));
+      const ly = sp.height + (nM - 0.5) * 0.024 + (nF - 0.5) * 0.008 - edgeProx * (sp.height * 0.12);
       const [wx, wy, wz] = toWorld(lx, ly, lz);
-      if (wy < 0.012) continue;
-
-      // Patchy organic shelf-ribbon mask (leaves patches of clean pale grey limestone shelf visible like 9522, 9530, 9531.jpg!)
-      const patchN = fbm3(wx * 2.9 + 5.1, wy * 2.5, wz * 2.9 - 3.7);
-      const lipBoost = smoothstepJS(0.72, 0.98, rf) * 0.34;
-      const seamBoost = sp.frontOnlyMoss ? smoothstepJS(sp.shelfDepthCutZ + 0.34, sp.shelfDepthCutZ, lz) * 0.38 : 0.0;
-      const mossMask = patchN + lipBoost + seamBoost;
-      if (mossMask < (sp.dripMode ? 0.54 : 0.64)) continue;
-
-      const [nx, ny, nz] = rotNormal(-sp.dipX, 1.0, -sp.dipZ);
-      // Strictly horizontal/upward-facing limestone shelf check!
-      if (ny < 0.68) continue;
-
-      const [lipX, , lipZ] = rotNormal(Math.cos(ang), 0.0, Math.sin(ang));
-      const atFrontLip = (rf > 0.87);
-      const thickness = mix(0.014, sp.dripMode ? 0.046 : 0.036, smoothstepJS(0.60, 1.05, mossMask)) * (0.76 + 0.44 * nFine);
-      emitShelfMossCluster(wx, wy, wz, nx, ny, nz, lipX, lipZ, thickness, patchN, sp.limeWarmth, sp.amberFleck, pSeed, atFrontLip, sp.dripMode);
-
-      if (i % 90 === 0 && !atFrontLip) {
-        emitShelfSporeSeta(wx + nx * thickness, wy + ny * thickness, wz + nz * thickness, pSeed);
-      }
-      if (i % 150 === 0 && atFrontLip && !sp.dripMode) {
-        pushPt(wx + lipX * 0.014, wy + 0.016, wz + lipZ * 0.014,
-          nx, ny, nz, 0.74, 0.96, 0.74, 4, 0, rRange(0.0045, 0.0072), 0.06, pSeed, rng());
-      }
+      const [nx, ny, nz] = rotNorm(-sp.dipX + (nF - 0.5) * 0.16, 1.0, -sp.dipZ + (nF - 0.5) * 0.16);
+      emitRockPt(wx, wy, wz, nx, ny, nz, nM, nF, false, true);
     }
+
+    // 2. Sheared Fractured Vertical Front Cliff Face + Deep Dark Undercut Notch at Base!
+    for (let i = 0; i < nFront; i++) {
+      const uX = rng() * 2.0 - 1.0;
+      const hFrac = rng(); // 0 = bottom dark undercut seam, 1 = top chipped shelf rim
+      const lx = uX * sp.halfW;
+      const underPull = (1.0 - smoothstepJS(0.0, 0.36, hFrac)) * sp.undercut;
+      const fractureFacet = Math.sin(uX * 7.5 + hFrac * 4.0) * 0.020;
+      const lz = frontEdgeZ(uX) - underPull + fractureFacet;
+      const ly = hFrac * sp.height;
+      const [wx, wy, wz] = toWorld(lx, ly, lz);
+      const nM = fbm3(wx * 2.8, wy * 4.5, wz * 2.8);
+      const nF = fbm3(wx * 8.2 + 2.1, wy * 8.5, wz * 8.2 - 1.4);
+      const [nx, ny, nz] = rotNorm((nF - 0.5) * 0.28, hFrac < 0.24 ? -0.45 : 0.06, 1.0);
+      emitRockPt(wx, wy, wz, nx, ny, nz, nM, nF, hFrac < 0.22, false);
+    }
+
+    // 3. Fractured Left, Right & Back Vertical Faces (solid 360° grounded rock mass — ZERO hollow back!)
+    for (let i = 0; i < nSides; i++) {
+      const sideSel = i % 3;
+      const hFrac = rng();
+      const underPull = (1.0 - smoothstepJS(0.0, 0.34, hFrac)) * (sp.undercut * 0.6);
+      let lx = 0, lz = 0, lnx = 0, lnz = 0;
+      if (sideSel === 0 || sideSel === 1) {
+        const sgn = sideSel === 0 ? -1.0 : 1.0;
+        const uZ = rng();
+        const zMin = backEdgeZ(sgn * 0.95), zMax = frontEdgeZ(sgn * 0.95);
+        lz = mix(zMin, zMax, uZ);
+        const jag = (fbm3(sp.cx + sgn, sp.yBot * 3.0 + hFrac, (sp.cz + lz) * 2.5) - 0.5) * 0.12;
+        lx = sgn * (sp.halfW * (1.0 + jag) - underPull);
+        lnx = sgn; lnz = 0.0;
+      } else {
+        const uX = rng() * 2.0 - 1.0;
+        lx = uX * sp.halfW;
+        lz = backEdgeZ(uX) + underPull * 0.5;
+        lnx = 0.0; lnz = -1.0;
+      }
+      const ly = hFrac * sp.height;
+      const [wx, wy, wz] = toWorld(lx, ly, lz);
+      const nM = fbm3(wx * 2.8, wy * 4.2, wz * 2.8);
+      const nF = fbm3(wx * 7.8 - 1.3, wy * 8.0, wz * 7.8 + 2.4);
+      const [nx, ny, nz] = rotNorm(lnx + (nF - 0.5) * 0.22, hFrac < 0.20 ? -0.35 : 0.08, lnz + (nF - 0.5) * 0.22);
+      emitRockPt(wx, wy, wz, nx, ny, nz, nM, nF, hFrac < 0.18, false);
+    }
+
+    // 4. Pitch-Black Recessed Undercut Ceiling / Bedding Seam Shadow
+    for (let i = 0; i < nUnder; i++) {
+      const uX = rng() * 2.0 - 1.0;
+      const lx = uX * sp.halfW * 0.98;
+      const lz = frontEdgeZ(uX) - rng() * (sp.undercut + 0.14);
+      const [wx, wy, wz] = toWorld(lx, 0.008, lz);
+      const nF = fbm3(wx * 6.0, wy * 6.0, wz * 6.0);
+      emitRockPt(wx, wy, wz, 0.0, -0.92, 0.25, nF, nF, true, false);
+    }
+
+    return { toWorld, rotNorm, frontEdgeZ };
+  };
+
+  // Solid, grounded angular fractured limestone talus rock tucked snugly against outcrop base (ZERO floating dust-bunnies!)
+  const emitGroundedTalusBlock = (cx: number, cz: number, hw: number, hd: number, h: number, yaw: number, warmBuff: number) => {
+    emitAngularLimestoneBlock({
+      cx, yBot: -0.01, cz, halfW: hw, halfD: hd, height: h, yaw,
+      dipX: rRange(-0.10, 0.10), dipZ: rRange(-0.08, 0.08),
+      warmBuff, undercut: 0.02, rockBudget: 520,
+    });
   };
 
   // ===========================================================================
-  // 4 DISTINCT ROCK-LEDGE MOSS FORMS (Grounded 360° Stratified Limestone Outcrops!)
+  // 4 DISTINCT ULTRA-HYPER-REALISTIC ROCK-LEDGE MOSS FORMS!
   // ===========================================================================
 
-  // 1. LIMESTONE SHELVES (Default): Classic 4-step pale silver-grey limestone outcrop with plush emerald shelf fringes & fallen leaves (9522, 9528, 9530.jpg!)
+  // 1. LIMESTONE SHELVES (Default — exact 9522, 9528, 9530.jpg!):
+  //    Chiseled 4-tier stepped angular silver-grey limestone outcrop with crisp bare flat shelves
+  //    contrasting against lush, dense velvety emerald moss cushions & corner ribbons nestled along step joints!
   const buildLimestoneShelves = (cx: number, cz: number) => {
     const pSeed = rng();
-    // Base wide foundation slab grounded cleanly at y = 0
-    emitLimestoneStratumSlab({
-      cx: cx + 0.02, yBot: 0.00, cz: cz + 0.16,
-      rx: 1.18, rz: 0.88, thickness: 0.24, yaw: 0.14, dipX: -0.04, dipZ: -0.02,
-      warmBuff: 0.22, undercutAmt: 0.08, rockBudget: 3800, mossBudget: 2800,
-      mossEdgeBias: 0.52, limeWarmth: 0.62, amberFleck: 0.0, dripMode: false,
-      frontOnlyMoss: true, shelfDepthCutZ: 0.24,
+    // 4 stepped chiseled angular limestone strata receding smoothly upward
+    const b0 = emitAngularLimestoneBlock({
+      cx: cx + 0.04, yBot: 0.00, cz: cz + 0.22,
+      halfW: 1.15, halfD: 0.72, height: 0.23, yaw: 0.12, dipX: -0.03, dipZ: -0.02,
+      warmBuff: 0.18, undercut: 0.06, rockBudget: 4400, notchFront: 0.16,
     });
-    // 2nd stepped shelf recessed slightly backward (creating a wide clean horizontal moss-fringed terrace!)
-    emitLimestoneStratumSlab({
-      cx: cx - 0.04, yBot: 0.24, cz: cz - 0.04,
-      rx: 1.06, rz: 0.72, thickness: 0.22, yaw: 0.10, dipX: -0.04, dipZ: -0.02,
-      warmBuff: 0.18, undercutAmt: 0.10, rockBudget: 3400, mossBudget: 2700,
-      mossEdgeBias: 0.58, limeWarmth: 0.68, amberFleck: 0.0, dripMode: false,
-      frontOnlyMoss: true, shelfDepthCutZ: 0.16,
+    const b1 = emitAngularLimestoneBlock({
+      cx: cx - 0.04, yBot: 0.23, cz: cz - 0.02,
+      halfW: 1.02, halfD: 0.62, height: 0.22, yaw: 0.09, dipX: -0.03, dipZ: -0.02,
+      warmBuff: 0.15, undercut: 0.08, rockBudget: 4000, notchFront: 0.18,
     });
-    // 3rd stepped shelf
-    emitLimestoneStratumSlab({
-      cx: cx + 0.04, yBot: 0.46, cz: cz - 0.20,
-      rx: 0.94, rz: 0.58, thickness: 0.21, yaw: 0.18, dipX: -0.03, dipZ: -0.02,
-      warmBuff: 0.14, undercutAmt: 0.10, rockBudget: 3000, mossBudget: 2400,
-      mossEdgeBias: 0.55, limeWarmth: 0.65, amberFleck: 0.0, dripMode: false,
-      frontOnlyMoss: true, shelfDepthCutZ: 0.08,
+    const b2 = emitAngularLimestoneBlock({
+      cx: cx + 0.02, yBot: 0.45, cz: cz - 0.22,
+      halfW: 0.88, halfD: 0.50, height: 0.21, yaw: 0.14, dipX: -0.02, dipZ: -0.01,
+      warmBuff: 0.12, undercut: 0.08, rockBudget: 3500, notchFront: 0.14,
     });
-    // Top cap slab with clean weathered pale grey limestone top & emerald crevice ribbons (exact 9522.jpg!)
-    emitLimestoneStratumSlab({
-      cx: cx - 0.02, yBot: 0.67, cz: cz - 0.34,
-      rx: 0.78, rz: 0.44, thickness: 0.19, yaw: 0.12, dipX: -0.03, dipZ: -0.01,
-      warmBuff: 0.12, undercutAmt: 0.08, rockBudget: 2600, mossBudget: 2000,
-      mossEdgeBias: 0.65, limeWarmth: 0.60, amberFleck: 0.0, dripMode: false,
-      frontOnlyMoss: false, shelfDepthCutZ: -1.0,
+    const b3 = emitAngularLimestoneBlock({
+      cx: cx - 0.05, yBot: 0.66, cz: cz - 0.36,
+      halfW: 0.72, halfD: 0.36, height: 0.18, yaw: 0.10, dipX: -0.02, dipZ: -0.01,
+      warmBuff: 0.10, undercut: 0.07, rockBudget: 2900, notchFront: 0.10,
     });
-    // Curled fallen woodland leaves tucked neatly onto the lower limestone steps (exact 9522.jpg!)
-    emitFallenLeafOnLedge(cx - 0.34, 0.26, cz + 0.64, 0.8, 0.095, pSeed);
-    emitFallenLeafOnLedge(cx + 0.28, 0.48, cz + 0.32, 2.1, 0.085, pSeed);
-    emitFallenLeafOnLedge(cx - 0.12, 0.69, cz + 0.06, 1.4, 0.080, pSeed);
-    emitLimestoneScreeFoot(cx, cz + 0.08, 1.24, 0.96, 26, false, pSeed);
+
+    // Asymmetric plush velvety emerald cushions & shelf-step ribbons strictly on upward-facing steps (leaving wide bare pale grey rock exposed! 9522.jpg!)
+    const shelfPillows: Array<[ReturnType<typeof emitAngularLimestoneBlock>, number, number, number, number, number, number, number, number, boolean]> = [
+      // [block, lx, ly, lz, rx, ry, rz, yaw, budget, spores]
+      [b0, -0.78, 0.23,  0.54, 0.24, 0.065, 0.16,  0.18, 950, false],
+      [b0, -0.34, 0.23,  0.58, 0.28, 0.072, 0.15, -0.10, 1100, true],
+      [b0,  0.18, 0.23,  0.48, 0.20, 0.058, 0.13,  0.30, 750, false],
+      [b0,  0.66, 0.23,  0.42, 0.22, 0.060, 0.14, -0.22, 820, false],
+      [b1, -0.68, 0.22,  0.42, 0.26, 0.070, 0.15,  0.14, 1050, true],
+      [b1, -0.12, 0.22,  0.46, 0.24, 0.068, 0.16, -0.15, 980, false],
+      [b1,  0.46, 0.22,  0.36, 0.20, 0.056, 0.13,  0.22, 760, false],
+      [b2, -0.54, 0.21,  0.34, 0.25, 0.068, 0.15,  0.08, 980, true],
+      [b2,  0.04, 0.21,  0.30, 0.22, 0.062, 0.14, -0.20, 860, false],
+      [b2,  0.48, 0.21,  0.24, 0.18, 0.052, 0.12,  0.16, 660, false],
+      // Top shelf: asymmetric crevice moss ribbons leaving the pale grey right-hand limestone top crisp & bare (exact 9522.jpg!)
+      [b3, -0.44, 0.18,  0.16, 0.22, 0.060, 0.14,  0.25, 820, false],
+      [b3, -0.10, 0.18,  0.22, 0.24, 0.058, 0.11, -0.12, 820, true],
+      [b3,  0.24, 0.18,  0.18, 0.18, 0.048, 0.10,  0.10, 620, false],
+    ];
+    for (const [blk, lx, ly, lz, rx, ry, rz, yw, bdg, sp] of shelfPillows) {
+      const [wx, wy, wz] = blk.toWorld(lx, ly, lz);
+      emitVelvetLedgeMossPillow(wx, wy, wz, rx, ry, rz, yw, bdg, 0.64, 0.0, pSeed, sp);
+    }
+
+    // Short crisp overhanging emerald lip fringes at 3 mossy step corners (9522.jpg left drape!)
+    for (let k = 0; k < 6; k++) {
+      const lx = mix(-0.88, -0.42, k / 5.0);
+      const [wx, wy, wz] = b1.toWorld(lx, 0.22, b1.frontEdgeZ(lx / 1.02));
+      emitBundledMossDripTassel(wx, wy, wz, 0.1, 1.0, rRange(0.06, 0.13), 0.024, 0.62, pSeed, false);
+    }
+
+    // Curled fallen woodland leaves tucked neatly onto the steps (9522.jpg!)
+    const [l1x, l1y, l1z] = b0.toWorld(-0.52, 0.23, 0.56);
+    const [l2x, l2y, l2z] = b1.toWorld(0.18, 0.22, 0.44);
+    emitFallenLeafOnLedge(l1x, l1y, l1z, 0.7, 0.095, pSeed);
+    emitFallenLeafOnLedge(l2x, l2y, l2z, 2.2, 0.088, pSeed);
+
+    // 3 solid grounded angular talus blocks tucked snugly against the front-left rock foot (NO detached dust dots!)
+    emitGroundedTalusBlock(cx - 0.96, cz + 0.88, 0.22, 0.15, 0.11,  0.42, 0.16);
+    emitGroundedTalusBlock(cx + 0.82, cz + 0.78, 0.18, 0.13, 0.09, -0.35, 0.18);
+    emitGroundedTalusBlock(cx - 0.16, cz + 0.96, 0.15, 0.11, 0.07,  0.18, 0.14);
   };
 
-  // 2. STRATIFIED CLIFF FACE: 6 closely stacked dipping cream-grey sedimentary strata with deep horizontal bedding seams & feathery ledge moss (9523, 9524, 9526.jpg!)
+  // 2. STRATIFIED CLIFF FACE (exact 9523, 9524, 9526.jpg!):
+  //    7 crisp stacked dipping cream-grey limestone courses separated by razor-sharp black horizontal seams,
+  //    with thin ragged emerald-and-rust moss ribbons tucked strictly into the horizontal bedding ledges!
   const buildStratifiedCliffFace = (cx: number, cz: number) => {
     const pSeed = rng();
-    const layers = 6;
+    const layers = 7;
     let curY = 0.0;
     for (let l = 0; l < layers; l++) {
       const f = l / (layers - 1);
-      const thick = rRange(0.14, 0.20);
-      const rx = mix(1.24, 0.92, f * 0.72) + rRange(-0.06, 0.06);
-      const rz = mix(0.76, 0.50, f * 0.75);
-      const zOff = mix(0.14, -0.26, f) + rRange(-0.04, 0.04);
-      const xOff = (l % 2 === 0 ? 0.05 : -0.05);
-      emitLimestoneStratumSlab({
-        cx: cx + xOff, yBot: curY, cz: cz + zOff,
-        rx, rz, thickness: thick, yaw: 0.06, dipX: -0.08, dipZ: 0.0, // Gentle sedimentary dip! (9524, 9526.jpg!)
-        warmBuff: mix(0.55, 0.40, f), undercutAmt: 0.13,
-        rockBudget: 2400, mossBudget: 2100,
-        mossEdgeBias: 0.78, limeWarmth: 0.58, amberFleck: 0.08, // Subtle warm rust-gold flecks like 9523.jpg!
-        dripMode: false, frontOnlyMoss: (l < layers - 1), shelfDepthCutZ: rz * 0.24,
+      const h = rRange(0.14, 0.19);
+      const hw = mix(1.22, 1.04, f * 0.55) + (l % 2 === 0 ? 0.06 : -0.05);
+      const hd = mix(0.64, 0.44, f * 0.72);
+      const zOff = mix(0.14, -0.22, f) + (l % 2 === 0 ? 0.03 : -0.03);
+      const blk = emitAngularLimestoneBlock({
+        cx: cx + (l % 2 === 0 ? 0.04 : -0.04), yBot: curY, cz: cz + zOff,
+        halfW: hw, halfD: hd, height: h, yaw: 0.04, dipX: -0.075, dipZ: 0.0,
+        warmBuff: mix(0.56, 0.42, f), undercut: 0.11, rockBudget: 2400,
+        notchFront: (l % 2 === 1 ? 0.10 : 0.04),
       });
-      // Tiny green woodland herb sprout peeking from a mid-cliff mossy bedding seam (exact 9524, 9526.jpg!)
+
+      // Thin horizontal emerald-and-rust ledge fringes tucked strictly along the exposed front bedding seam! (9523, 9524, 9526.jpg!)
+      const nSeamPatches = (l === layers - 1) ? 5 : 4;
+      for (let p = 0; p < nSeamPatches; p++) {
+        const uX = mix(-0.78, 0.78, (p + 0.5) / nSeamPatches) + rRange(-0.10, 0.10);
+        const lx = uX * hw;
+        const lz = blk.frontEdgeZ(uX) - 0.08;
+        const [wx, wy, wz] = blk.toWorld(lx, h, lz);
+        emitVelvetLedgeMossPillow(wx, wy, wz, rRange(0.16, 0.28), rRange(0.036, 0.056), rRange(0.08, 0.12),
+          rRange(-0.15, 0.15), 520, 0.56, 0.10, pSeed, (l % 2 === 1 && p === 1));
+        if (p % 2 === 0) {
+          emitBundledMossDripTassel(wx, wy, wz + 0.06, 0.0, 1.0, rRange(0.05, 0.11), 0.022, 0.56, pSeed, false);
+        }
+      }
+
       if (l === 2) {
-        emitTinyCreviceSprout(cx + 0.18, curY + thick, cz + zOff + rz * 0.80, 0.1, 1.0, pSeed);
+        const [sx, sy, sz] = blk.toWorld(0.22, h, blk.frontEdgeZ(0.20) - 0.04);
+        emitTinyCreviceSprout(sx, sy, sz, 0.1, 1.0, pSeed);
       }
       if (l === 4) {
-        emitTinyCreviceSprout(cx - 0.34, curY + thick, cz + zOff + rz * 0.74, -0.15, 1.0, pSeed);
+        const [sx, sy, sz] = blk.toWorld(-0.42, h, blk.frontEdgeZ(-0.38) - 0.04);
+        emitTinyCreviceSprout(sx, sy, sz, -0.1, 1.0, pSeed);
       }
-      curY += thick;
+      curY += h;
     }
-    emitLimestoneScreeFoot(cx, cz + 0.05, 1.30, 0.86, 24, true, pSeed);
+    emitGroundedTalusBlock(cx - 0.84, cz + 0.80, 0.20, 0.13, 0.09,  0.30, 0.48);
+    emitGroundedTalusBlock(cx + 0.76, cz + 0.74, 0.22, 0.14, 0.10, -0.40, 0.52);
   };
 
-  // 3. DRIPPING OVERHANGS: Wet cantilevered karst spring-seep ledges with lush emerald caps & tapering vertical drip-tassels (exact 9529.jpg!)
+  // 3. DRIPPING OVERHANGS (exact 9529.jpg!):
+  //    Wide cantilevered wet karst spring-seep ledges with deep pitch-black hollow undercuts, plush emerald
+  //    upper caps & distinct bundled tapering "moss icicle" drip-tassels glistening with seep droplets!
   const buildDrippingOverhangs = (cx: number, cz: number) => {
     const pSeed = rng();
-    // Wet lower ledge tier
-    emitLimestoneStratumSlab({
-      cx: cx - 0.04, yBot: 0.00, cz: cz + 0.12,
-      rx: 1.22, rz: 0.82, thickness: 0.28, yaw: -0.08, dipX: 0.02, dipZ: -0.02,
-      warmBuff: 0.34, undercutAmt: 0.16, rockBudget: 3600, mossBudget: 3000,
-      mossEdgeBias: 0.62, limeWarmth: 0.74, amberFleck: 0.0, dripMode: true,
-      frontOnlyMoss: true, shelfDepthCutZ: 0.18,
+    // Recessed dark lower base ledge
+    const b0 = emitAngularLimestoneBlock({
+      cx: cx, yBot: 0.00, cz: cz + 0.04,
+      halfW: 1.18, halfD: 0.62, height: 0.26, yaw: -0.05, dipX: 0.02, dipZ: -0.02,
+      warmBuff: 0.34, undercut: 0.14, rockBudget: 3800, notchFront: 0.08,
     });
-    // Mid wet seepage tier with deep dark undercut shadow
-    emitLimestoneStratumSlab({
-      cx: cx + 0.06, yBot: 0.28, cz: cz - 0.06,
-      rx: 1.12, rz: 0.72, thickness: 0.30, yaw: -0.04, dipX: 0.02, dipZ: -0.01,
-      warmBuff: 0.30, undercutAmt: 0.18, rockBudget: 3600, mossBudget: 3400,
-      mossEdgeBias: 0.64, limeWarmth: 0.78, amberFleck: 0.0, dripMode: true,
-      frontOnlyMoss: true, shelfDepthCutZ: 0.10,
+    // Mid cantilevered wet ledge protruding forward over the lower step!
+    const b1 = emitAngularLimestoneBlock({
+      cx: cx + 0.04, yBot: 0.26, cz: cz + 0.06,
+      halfW: 1.16, halfD: 0.64, height: 0.28, yaw: -0.03, dipX: 0.01, dipZ: -0.02,
+      warmBuff: 0.30, undercut: 0.24, rockBudget: 4000, notchFront: 0.10,
     });
-    // Bold cantilevered upper dripping karst overhang roof (exact 9529.jpg!)
-    emitLimestoneStratumSlab({
-      cx: cx - 0.02, yBot: 0.58, cz: cz - 0.16,
-      rx: 1.18, rz: 0.74, thickness: 0.32, yaw: -0.06, dipX: 0.01, dipZ: -0.02,
-      warmBuff: 0.28, undercutAmt: 0.20, rockBudget: 4000, mossBudget: 4000,
-      mossEdgeBias: 0.56, limeWarmth: 0.72, amberFleck: 0.0, dripMode: true,
-      frontOnlyMoss: false, shelfDepthCutZ: -1.0,
+    // Bold cantilevered upper wet karst overhang roof jutting forward over a pitch-black hollow (9529.jpg!)
+    const b2 = emitAngularLimestoneBlock({
+      cx: cx - 0.02, yBot: 0.54, cz: cz + 0.08,
+      halfW: 1.22, halfD: 0.66, height: 0.30, yaw: -0.04, dipX: 0.01, dipZ: -0.02,
+      warmBuff: 0.26, undercut: 0.30, rockBudget: 4400, notchFront: 0.06,
     });
-    // Pale wet limestone pebbles resting in the seep pool below the dripping overhangs (9529.jpg!)
-    emitLimestoneScreeFoot(cx, cz + 0.18, 1.32, 0.94, 34, true, pSeed);
+
+    // Lush wet emerald shelf cushions blanketing the top & rim of the cantilevered overhangs
+    const caps: Array<[ReturnType<typeof emitAngularLimestoneBlock>, number, number, number, number, number]> = [
+      [b0, -0.70, 0.26, 0.46, 0.28, 700],
+      [b0,  0.48, 0.26, 0.44, 0.28, 700],
+      [b1, -0.78, 0.28, 0.48, 0.30, 880],
+      [b1, -0.18, 0.28, 0.50, 0.34, 980],
+      [b1,  0.54, 0.28, 0.46, 0.32, 900],
+      [b2, -0.82, 0.30, 0.44, 0.36, 1100],
+      [b2, -0.26, 0.30, 0.46, 0.40, 1250],
+      [b2,  0.34, 0.30, 0.44, 0.38, 1180],
+      [b2,  0.86, 0.30, 0.40, 0.30, 920],
+    ];
+    for (const [blk, lx, ly, lz, rx, bdg] of caps) {
+      const [wx, wy, wz] = blk.toWorld(lx, ly, lz);
+      emitVelvetLedgeMossPillow(wx, wy, wz, rx, 0.072, 0.20, rRange(-0.12, 0.12), bdg, 0.74, 0.0, pSeed, false);
+    }
+
+    // Iconic curtain of distinct, pointed tapering "moss icicle" drip-tassels hanging off BOTH cantilevered rims! (exact 9529.jpg!)
+    const nTopIcicles = Math.max(12, Math.round(24 * dens));
+    for (let i = 0; i < nTopIcicles; i++) {
+      const uX = mix(-0.92, 0.92, (i + 0.5) / nTopIcicles) + rRange(-0.02, 0.02);
+      const lx = uX * 1.22;
+      const lz = b2.frontEdgeZ(uX);
+      const [wx, wy, wz] = b2.toWorld(lx, 0.28, lz);
+      emitBundledMossDripTassel(wx, wy, wz, 0.0, 1.0, rRange(0.16, 0.34), rRange(0.022, 0.036), 0.72, pSeed, true);
+    }
+    const nMidIcicles = Math.max(9, Math.round(18 * dens));
+    for (let i = 0; i < nMidIcicles; i++) {
+      const uX = mix(-0.88, 0.88, (i + 0.5) / nMidIcicles) + rRange(-0.02, 0.02);
+      const lx = uX * 1.16;
+      const lz = b1.frontEdgeZ(uX);
+      const [wx, wy, wz] = b1.toWorld(lx, 0.26, lz);
+      emitBundledMossDripTassel(wx, wy, wz, 0.0, 1.0, rRange(0.11, 0.24), rRange(0.020, 0.032), 0.74, pSeed, true);
+    }
+
+    // Moss-capped wet limestone boulder sitting right in the seep bed below the overhang (exact 9529.jpg bottom-left!)
+    const footRock = emitAngularLimestoneBlock({
+      cx: cx - 0.76, yBot: 0.00, cz: cz + 0.88,
+      halfW: 0.28, halfD: 0.22, height: 0.24, yaw: 0.26, dipX: -0.05, dipZ: 0.04,
+      warmBuff: 0.28, undercut: 0.03, rockBudget: 950,
+    });
+    const [fx, fy, fz] = footRock.toWorld(-0.04, 0.24, 0.04);
+    emitVelvetLedgeMossPillow(fx, fy, fz, 0.22, 0.048, 0.14, 0.22, 480, 0.70, 0.0, pSeed, false);
+    emitGroundedTalusBlock(cx + 0.56, cz + 0.86, 0.22, 0.16, 0.11, -0.35, 0.36);
   };
 
-  // 4. TILTED BEDDING SEAMS: Angled weathered buff-grey limestone outcrop ridges with emerald moss bands tracing diagonal stepped shelves (9525, 9531.jpg!)
+  // 4. TILTED BEDDING SEAMS (exact 9525, 9531.jpg!):
+  //    Rugged obliquely tilted weathered buff-grey limestone fin ridges (angled at ~26 deg)
+  //    with vivid emerald moss ribbons nestled strictly inside the diagonal stepped seams & pockets!
   const buildTiltedBeddingSeams = (cx: number, cz: number) => {
     const pSeed = rng();
-    // 4 stepped warm buff-grey tilted sedimentary rock strata rising obliquely
-    for (let s = 0; s < 4; s++) {
-      const f = s / 3.0;
-      const ox = mix(-0.42, 0.44, f);
-      const oz = mix(0.28, -0.26, f);
-      const yB = f * 0.22;
-      emitLimestoneStratumSlab({
-        cx: cx + ox, yBot: yB, cz: cz + oz,
-        rx: mix(0.84, 0.66, f * 0.5), rz: mix(0.68, 0.52, f * 0.5),
-        thickness: mix(0.32, 0.44, f),
-        yaw: 0.36 + f * 0.06, dipX: 0.18, dipZ: -0.08, // Angled weathered limestone ridges! (9531.jpg!)
-        warmBuff: 0.72, undercutAmt: 0.10,
-        rockBudget: 3100, mossBudget: 2300,
-        mossEdgeBias: 0.68, limeWarmth: 0.68, amberFleck: 0.04,
-        dripMode: false, frontOnlyMoss: false, shelfDepthCutZ: -1.0,
+    // 4 steep angled parallel sedimentary limestone rock fins jutting diagonally upward (ZERO flat oval pancakes!)
+    const fins: Array<{ blk: ReturnType<typeof emitAngularLimestoneBlock>; lx0: number; h: number }> = [];
+    for (let f = 0; f < 4; f++) {
+      const frac = f / 3.0;
+      const ox = mix(-0.46, 0.48, frac);
+      const oz = mix(0.28, -0.28, frac);
+      const h = mix(0.32, 0.48, frac);
+      const blk = emitAngularLimestoneBlock({
+        cx: cx + ox, yBot: 0.00, cz: cz + oz,
+        halfW: mix(0.68, 0.54, frac * 0.45),
+        halfD: mix(0.24, 0.20, frac * 0.35),
+        height: h,
+        yaw: 0.36,
+        dipX: 0.36, // Bold diagonal ~20 deg geological strata dip! (exact 9531.jpg!)
+        dipZ: -0.08,
+        warmBuff: 0.74, // Warm weathered buff-tan limestone! (9531.jpg!)
+        undercut: 0.05,
+        rockBudget: 3600,
+        notchFront: 0.08,
       });
+      fins.push({ blk, lx0: ox, h });
+
+      // Crisp emerald moss cushions & diagonal crevice ribbons strictly filling the stepped seam in front of each rock fin!
+      const nPockets = 4;
+      for (let p = 0; p < nPockets; p++) {
+        const uX = mix(-0.72, 0.68, p / (nPockets - 1)) + rRange(-0.08, 0.08);
+        const lx = uX * mix(0.66, 0.52, frac * 0.45);
+        // Place moss along the lower diagonal pocket shelf & bedding crevice, leaving the bright buff limestone fin crests exposed! (9531.jpg!)
+        const lz = 0.22;
+        const [wx, wy, wz] = blk.toWorld(lx, h * 0.72, lz);
+        if (wy > 0.05) {
+          emitVelvetLedgeMossPillow(wx, wy, wz, rRange(0.14, 0.22), rRange(0.044, 0.068), rRange(0.08, 0.12),
+            0.36, 620, 0.68, 0.04, pSeed, (f === 1 && p === 2));
+        }
+      }
     }
-    emitLimestoneScreeFoot(cx, cz + 0.06, 1.36, 0.98, 30, true, pSeed);
+    // Additional tucked moss cushions nestled right in the basal stepped pockets (9525.jpg!)
+    const [p1x, p1y, p1z] = fins[0].blk.toWorld(-0.28, fins[0].h, 0.04);
+    const [p2x, p2y, p2z] = fins[1].blk.toWorld(0.12, fins[1].h, 0.02);
+    emitVelvetLedgeMossPillow(p1x, p1y, p1z, 0.20, 0.062, 0.11, 0.36, 720, 0.72, 0.0, pSeed, true);
+    emitVelvetLedgeMossPillow(p2x, p2y, p2z, 0.18, 0.058, 0.10, 0.36, 660, 0.66, 0.0, pSeed, false);
+
+    emitGroundedTalusBlock(cx - 0.88, cz + 0.56, 0.22, 0.14, 0.10,  0.48, 0.72);
+    emitGroundedTalusBlock(cx + 0.68, cz + 0.52, 0.20, 0.14, 0.09, -0.22, 0.70);
   };
 
-  let centerX = 0, centerY = 0.44, centerZ = 0, radius = 1.62;
-  let macroTarget: [number, number, number] = [0.06, 0.44, 0.44];
+  let centerX = 0, centerY = 0.44, centerZ = 0, radius = 1.66;
+  let macroTarget: [number, number, number] = [-0.14, 0.46, 0.46];
 
   if (view === 'shelves') {
     buildLimestoneShelves(0, 0);
-    centerX = 0; centerY = 0.42; centerZ = 0; radius = 1.56;
-    macroTarget = [0.04, 0.46, 0.48];
+    centerX = 0; centerY = 0.42; centerZ = 0.04; radius = 1.62;
+    macroTarget = [-0.14, 0.46, 0.46];
   } else if (view === 'cliff') {
     buildStratifiedCliffFace(0, 0);
-    centerX = 0; centerY = 0.52; centerZ = 0; radius = 1.62;
-    macroTarget = [0.08, 0.52, 0.42];
+    centerX = 0; centerY = 0.56; centerZ = 0.02; radius = 1.68;
+    macroTarget = [0.06, 0.56, 0.48];
   } else if (view === 'overhang') {
     buildDrippingOverhangs(0, 0);
-    centerX = 0; centerY = 0.48; centerZ = 0; radius = 1.64;
-    macroTarget = [0.02, 0.56, 0.52];
+    centerX = 0; centerY = 0.48; centerZ = 0.10; radius = 1.72;
+    macroTarget = [-0.04, 0.58, 0.62];
   } else if (view === 'seams') {
     buildTiltedBeddingSeams(0, 0);
-    centerX = 0; centerY = 0.42; centerZ = 0; radius = 1.64;
-    macroTarget = [0.08, 0.46, 0.36];
+    centerX = 0; centerY = 0.44; centerZ = 0.04; radius = 1.66;
+    macroTarget = [0.04, 0.46, 0.26];
   } else {
-    buildLimestoneShelves(  -1.95,  1.58);
-    buildStratifiedCliffFace(1.95,  1.58);
-    buildDrippingOverhangs( -1.95, -1.58);
-    buildTiltedBeddingSeams( 1.95, -1.58);
-    centerX = 0; centerY = 0.46; centerZ = 0; radius = 3.68;
-    macroTarget = [-1.90, 0.46, 2.02];
+    buildLimestoneShelves(  -2.05,  1.65);
+    buildStratifiedCliffFace(2.05,  1.65);
+    buildDrippingOverhangs( -2.05, -1.65);
+    buildTiltedBeddingSeams( 2.05, -1.65);
+    centerX = 0; centerY = 0.46; centerZ = 0; radius = 3.82;
+    macroTarget = [-2.18, 0.46, 2.10];
   }
 
   return {
@@ -692,7 +761,7 @@ export function generateRockLedgeMoss(seed: number, view: RockLedgeMossView): Ge
 }
 
 // ==============================================================================
-// Shaders — Pixel-ASCII Karst Gorge Sky, Limestone Scree Floor & Pure 3D ASCII Rock-Ledge Moss!
+// Shaders — Pixel-ASCII Karst Gorge Sky, Limestone Scree Floor & Pure 3D ASCII Rock-Ledge Moss v2!
 // ==============================================================================
 const PIXEL_ASCII_GLSL = `
 float sampleAsciiAtlas(sampler2D atlas, float glyphCount, float glyphId, vec2 uv) {
@@ -871,7 +940,6 @@ void main() {
   float n2 = noise2(vWorldPos.xz * 3.0);
   float grit = noise2(vWorldPos.xz * 26.0);
 
-  // Damp limestone gravel scree & dark shaded woodland soil
   vec3 screeLoam = mix(vec3(0.055, 0.052, 0.046), vec3(0.125, 0.118, 0.106), n1 * 0.55 + grit * 0.45);
   vec3 dampEarth = mix(vec3(0.036, 0.030, 0.022), vec3(0.072, 0.062, 0.044), n2 * 0.6 + grit * 0.4);
   vec3 col = mix(screeLoam, dampEarth, smoothstep(0.38, 0.80, n2) * 0.55);
@@ -896,7 +964,7 @@ void main() {
 }
 `;
 
-// --- 100% Pure 3D ASCII Rock-Ledge Moss Shader (Crisp Limestone Strata Contrast + Velvet Shelf Fringes + Drip Sparkle!) ---
+// --- 100% Pure 3D ASCII Rock-Ledge Moss Shader v2 ---
 const PURE_ROCK_LEDGE_VS = `#version 300 es
 precision highp float;
 
@@ -940,20 +1008,17 @@ void main() {
   vec3 albedo = aColor;
   vec3 pos = aPos;
 
-  // --- 1. EVERGREEN LIMESTONE-SHELF BRYOPHYTE PHENOLOGY ---
   float springPop = smoothstep(0.06, 0.22, uSeason) * (1.0 - smoothstep(0.42, 0.58, uSeason));
   float autPhase  = smoothstep(0.60 - pSeed * 0.06, 0.80 - pSeed * 0.04, uSeason);
   float win       = clamp(smoothstep(0.86, 0.96, uSeason) + (1.0 - smoothstep(0.0, 0.08, uSeason)), 0.0, 1.0);
 
   if (kind > 2.5 && kind < 3.5) {
     if (variant >= 0.5) {
-      // Delicate coppery-amber Spring sporophyte setae (0.06..0.58)
       float emerge = smoothstep(0.06 + pSeed * 0.04, 0.16 + pSeed * 0.04, uSeason);
       float fade   = 1.0 - smoothstep(0.44 + pSeed * 0.06, 0.58 + pSeed * 0.05, uSeason);
       sizeScale = emerge * fade;
       if (sizeScale < 0.08 || uBareMode > 0.5) vDiscard = 1.0;
     } else {
-      // Tiny crevice woodland herb sprouts (dormant in Winter)
       float grow = smoothstep(0.08, 0.24, uSeason) * (1.0 - smoothstep(0.76, 0.90, uSeason));
       sizeScale = grow;
       if (sizeScale < 0.08 || uBareMode > 0.5) vDiscard = 1.0;
@@ -966,7 +1031,6 @@ void main() {
       vDiscard = 1.0;
     }
     if (kind > 1.5 && kind < 2.5) {
-      // Fresh electric spring seepage flush -> warm olive-bronze Autumn tips -> frosted evergreen Winter shelves!
       albedo = mix(albedo, albedo * vec3(1.14, 1.16, 0.86), springPop * 0.52 * variant);
       vec3 autBronze = mix(albedo * vec3(1.12, 0.94, 0.68), vec3(0.44, 0.34, 0.05), smoothstep(0.54, 1.0, variant) * 0.56);
       albedo = mix(albedo, autBronze, autPhase * 0.72);
@@ -975,10 +1039,9 @@ void main() {
     }
   }
 
-  // --- 2. GENTLE HANGING DRIP-TASSEL & FRINGE BREEZE TREMBLE ---
   if (flex > 0.001) {
     float wave = sin(pos.x * 3.4 + pos.z * 2.6 - uTime * (1.9 + uWind * 3.2));
-    float sway = (0.003 + uWind * 0.032) * flex * wave;
+    float sway = (0.003 + uWind * 0.030) * flex * wave;
     pos.x += sway;
     pos.z += sway * 0.42;
   }
@@ -988,7 +1051,6 @@ void main() {
   float snowCoat = uSnow * smoothstep(0.42, 0.82, N.y);
   albedo = mix(albedo, vec3(0.94, 0.97, 1.00), snowCoat * 0.86);
 
-  // --- 3. VELVET SHELF FRINGE BACKLIGHT, WET LIMESTONE SHEEN & DRIP SPARKLE ---
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
@@ -1021,7 +1083,7 @@ void main() {
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
   float dist = max(clip.w, 0.14);
-  float maxPx = (isShoot > 0.5) ? 11.5 : ((kind < 1.5) ? 18.5 : ((kind > 3.5) ? 8.5 : 10.5));
+  float maxPx = (isShoot > 0.5) ? 11.0 : ((kind < 1.5) ? 16.5 : ((kind > 3.5) ? 8.5 : 10.5));
   float ptSize = clamp((baseSize * sizeScale * uProjScale) / dist, 1.8, maxPx);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
@@ -1064,7 +1126,7 @@ void main() {
       outColor = vec4(mix(vColor * 0.84, min(vColor * 1.14 + vec3(0.012), vec3(1.0)), smoothstep(0.26, 0.72, ink)), 1.0);
     } else if (vKind < 1.5) {
       vec2 c = gl_PointCoord - 0.5;
-      if (dot(c, c) > 0.46) discard;
+      if (dot(c, c) > 0.45) discard;
       outColor = vec4(mix(vColor * 0.78, min(vColor * 1.12 + vec3(0.012), vec3(1.0)), smoothstep(0.28, 0.72, ink)), 1.0);
     } else if (vKind > 3.5) {
       vec2 c = gl_PointCoord - 0.5;
@@ -1282,10 +1344,10 @@ export class RockLedgeMossLab {
 
   private cloud: GeneratedRockLedgeMossCloud;
 
-  private orbitYaw = 0.44;
-  private orbitPitch = 0.34;
-  private orbitDist = 2.6;
-  private orbitTarget: [number, number, number] = [0, 0.42, 0];
+  private orbitYaw = 0.56;
+  private orbitPitch = 0.36;
+  private orbitDist = 3.7;
+  private orbitTarget: [number, number, number] = [0, 0.42, 0.04];
 
   private pointers = new Map<number, { x: number; y: number }>();
   private lastPinchDist = 0;
@@ -1454,27 +1516,26 @@ export class RockLedgeMossLab {
     const cx = this.cloud.centerX, cy = this.cloud.centerY, cz = this.cloud.centerZ;
     const r = this.cloud.radius;
     if (preset === 'hero') {
+      // Pulled back cleanly (2.32x) so every full limestone formation frames cleanly on portrait mobile!
       this.orbitTarget = [cx, cy, cz];
-      this.orbitYaw = 0.42;
-      this.orbitPitch = 0.34;
-      this.orbitDist = r * 1.62;
+      this.orbitYaw = 0.56;
+      this.orbitPitch = 0.36;
+      this.orbitDist = r * 2.32;
     } else if (preset === 'macro') {
-      // Crisp close-up along the horizontal limestone shelves, dark undercuts & emerald fringes (exact 9522, 9528.jpg!)
       this.orbitTarget = [...this.cloud.macroTarget];
-      this.orbitYaw = 0.28;
-      this.orbitPitch = 0.22;
-      this.orbitDist = 0.84;
+      this.orbitYaw = 0.32;
+      this.orbitPitch = 0.24;
+      this.orbitDist = 0.96;
     } else if (preset === 'low') {
-      // Eye-level cliff gaze revealing dark undercut seams & hanging overhang drip-tassels (exact 9524, 9529.jpg!)
       this.orbitTarget = [cx, cy + 0.04, cz];
-      this.orbitYaw = 0.12;
-      this.orbitPitch = 0.08;
-      this.orbitDist = r * 1.38;
+      this.orbitYaw = 0.14;
+      this.orbitPitch = 0.10;
+      this.orbitDist = r * 1.92;
     } else {
       this.orbitTarget = [cx, cy, cz];
       this.orbitYaw = 0.28;
       this.orbitPitch = 1.38;
-      this.orbitDist = r * 1.72;
+      this.orbitDist = r * 2.24;
     }
     this.onUpdate?.(this.state);
   }
@@ -1502,7 +1563,7 @@ export class RockLedgeMossLab {
         const pts = Array.from(this.pointers.values());
         const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
         if (this.lastPinchDist > 1) {
-          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 0.34, 14.0);
+          this.orbitDist = clamp(this.orbitDist * (this.lastPinchDist / dist), 0.34, 16.0);
         }
         this.lastPinchDist = dist;
         return;
@@ -1523,7 +1584,7 @@ export class RockLedgeMossLab {
       'wheel',
       (e) => {
         e.preventDefault();
-        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 0.34, 14.0);
+        this.orbitDist = clamp(this.orbitDist * (1 + e.deltaY * 0.001), 0.34, 16.0);
       },
       { passive: false }
     );

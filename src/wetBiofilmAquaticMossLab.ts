@@ -931,12 +931,12 @@ void main() {
     albedo = mix(albedo, vec3(0.26, 0.24, 0.07), aut * 0.52);
     albedo = mix(albedo, vec3(0.08, 0.24, 0.08), win * 0.62);
   } else if (kind < 2.5) {
-    // kind=2: Cold-hardy Willow Moss (Fontinalis antipyretica) — thrives year-round, turning rich deep emerald-bottle-green in Winter!
+    // kind=2: Cold-hardy Willow Moss (Fontinalis antipyretica) - thrives year-round, turning rich deep emerald-bottle-green in Winter!
     albedo = mix(albedo, albedo * vec3(1.12, 1.22, 0.82), spr * 0.42);
     albedo = mix(albedo, albedo * vec3(1.18, 0.96, 0.72), aut * 0.42);
     albedo = mix(albedo, vec3(0.04, 0.22, 0.08), win * 0.65);
   } else if (kind < 3.5) {
-    // kind=3: Filamentous Green River Algae — explodes into lush chartreuse silk in warm Spring/Summer,
+    // kind=3: Filamentous Green River Algae - explodes into lush chartreuse silk in warm Spring/Summer,
     // warms to golden-olive in Autumn, and dies back ~62% shorter in cold Winter water!
     albedo = mix(albedo, albedo * vec3(1.18, 1.20, 0.76), spr * 0.50);
     albedo = mix(albedo, vec3(0.36, 0.34, 0.07), aut * 0.68);

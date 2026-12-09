@@ -29,11 +29,17 @@ function seasonName(phase: number): string {
   return 'WINTER MOSS';
 }
 
-const lab = new WetBiofilmAquaticMossLab(canvas, (s) => {
-  if (statusChip) {
-    statusChip.textContent = `BIOFILM & MOSS · ${s.view.replace('_', ' ').toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
-  }
-});
+let lab: WetBiofilmAquaticMossLab;
+try {
+  lab = new WetBiofilmAquaticMossLab(canvas, (s) => {
+    if (statusChip) {
+      statusChip.textContent = `BIOFILM & MOSS · ${s.view.replace('_', ' ').toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    }
+  });
+} catch (err) {
+  if (statusChip) statusChip.textContent = `WEBGL ERR: ${err instanceof Error ? err.message : String(err)}`;
+  throw err;
+}
 
 dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 

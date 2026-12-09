@@ -4,23 +4,23 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — 6. Aquatic &amp; Riparian Flora: Waterline Herbs (Marsh Marigold, Water Mint, Watercress &amp; Brooklime)</title>
+  <title>PIXELASCIILL Workshop — 6. Aquatic &amp; Riparian Flora: Floating Surface Plants (Water Lilies, Frogbit &amp; Duckweed)</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Waterline Herbs Pure 3D ASCII Botanical Lab"></canvas>
+  <canvas id="skyCanvas" aria-label="Floating Surface Plants Pure 3D ASCII Botanical Lab"></canvas>
 
-  <nav id="chipBar" aria-label="Waterline Herbs Controls">
-    <span id="statusChip" class="chip chip-status">WATERLINE HERBS · BANK · SPRING GOLD · 60 FPS</span>
+  <nav id="chipBar" aria-label="Floating Surface Plants Controls">
+    <span id="statusChip" class="chip chip-status">FLOATING SURFACE · POOL · SUMMER BLOOM · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="dnaBtn" class="chip" type="button">New DNA</button>
-    <button class="chip active" data-view="bank" type="button">Waterline Bank</button>
-    <button class="chip" data-view="marigold" type="button">Marsh Marigold</button>
-    <button class="chip" data-view="mint" type="button">Water Mint</button>
-    <button class="chip" data-view="cress" type="button">Watercress</button>
-    <button class="chip" data-view="brooklime" type="button">Brooklime</button>
-    <button class="chip" data-view="all" type="button">All 4 Herbs</button>
+    <button class="chip active" data-view="pool" type="button">Backwater Pool</button>
+    <button class="chip" data-view="whitelily" type="button">White Water Lily</button>
+    <button class="chip" data-view="yellowlily" type="button">Yellow Water Lily</button>
+    <button class="chip" data-view="frogbit" type="button">Frogbit</button>
+    <button class="chip" data-view="duckweed" type="button">Duckweed Film</button>
+    <button class="chip" data-view="all" type="button">All 4 Floaters</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -31,15 +31,15 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="cycleBtn" class="chip" type="button">Auto Cycle</button>
-    <button class="chip active" data-season="0.28" type="button">Spring Gold</button>
-    <button class="chip" data-season="0.52" type="button">Summer Mint</button>
+    <button class="chip" data-season="0.22" type="button">Spring Emerge</button>
+    <button class="chip active" data-season="0.48" type="button">Summer Bloom</button>
     <button class="chip" data-season="0.76" type="button">Autumn Bronze</button>
-    <button class="chip" data-season="0.92" type="button">Winter Rest</button>
+    <button class="chip" data-season="0.94" type="button">Winter Dormant</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip" data-weather="clear" type="button">Clear</button>
-    <button class="chip active" data-weather="breeze" type="button">Stream Breeze</button>
+    <button class="chip active" data-weather="clear" type="button">Calm Still</button>
+    <button class="chip" data-weather="breeze" type="button">Pool Breeze</button>
     <button class="chip" data-weather="storm" type="button">Storm</button>
     <button class="chip" data-weather="rain" type="button">Rain</button>
     <button class="chip" data-weather="snow" type="button">Snow</button>
@@ -54,10 +54,10 @@
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip active" data-cam="hero" type="button">Hero</button>
-    <button class="chip" data-cam="macro" type="button">Bloom Macro</button>
+    <button class="chip" data-cam="macro" type="button">Lily Macro</button>
     <button class="chip" data-cam="water" type="button">Waterline Eye</button>
-    <button class="chip" data-cam="top" type="button">Top View</button>
-    <button id="bareBtn" class="chip" type="button">Silt &amp; Stems</button>
+    <button class="chip" data-cam="top" type="button">Pool Top</button>
+    <button id="bareBtn" class="chip" type="button">Roots &amp; Rim</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

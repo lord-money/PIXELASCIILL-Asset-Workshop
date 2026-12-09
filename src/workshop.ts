@@ -1,11 +1,11 @@
 import {
-  WaterlineHerbsLab,
-  type WaterlineHerbAsciiMode,
-  type WaterlineHerbCamPreset,
-  type WaterlineHerbTimePreset,
-  type WaterlineHerbView,
-  type WaterlineHerbWeather,
-} from './waterlineHerbsLab';
+  FloatingSurfacePlantsLab,
+  type FloatingPlantAsciiMode,
+  type FloatingPlantCamPreset,
+  type FloatingPlantTimePreset,
+  type FloatingPlantView,
+  type FloatingPlantWeather,
+} from './floatingSurfacePlantsLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -23,15 +23,15 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 const bareBtn = document.querySelector<HTMLButtonElement>('#bareBtn');
 
 function seasonName(phase: number): string {
-  if (phase < 0.38) return 'SPRING GOLD';
-  if (phase < 0.64) return 'SUMMER MINT';
+  if (phase < 0.34) return 'SPRING EMERGE';
+  if (phase < 0.64) return 'SUMMER BLOOM';
   if (phase < 0.84) return 'AUTUMN BRONZE';
-  return 'WINTER REST';
+  return 'WINTER DORMANT';
 }
 
-const lab = new WaterlineHerbsLab(canvas, (s) => {
+const lab = new FloatingSurfacePlantsLab(canvas, (s) => {
   if (statusChip) {
-    statusChip.textContent = `WATERLINE HERBS · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
+    statusChip.textContent = `FLOATING SURFACE · ${s.view.toUpperCase()} · ${seasonName(s.seasonPhase)} · ${s.fps} FPS`;
   }
 });
 
@@ -39,7 +39,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as WaterlineHerbView) || 'bank';
+    const v = (btn.dataset.view as FloatingPlantView) || 'pool';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -47,7 +47,7 @@ viewBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as WaterlineHerbAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as FloatingPlantAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -61,7 +61,7 @@ cycleBtn?.addEventListener('click', () => {
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const phase = parseFloat(btn.dataset.season || '0.28');
+    const phase = parseFloat(btn.dataset.season || '0.48');
     lab.setSeason(phase);
     cycleBtn?.classList.remove('active');
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
@@ -70,7 +70,7 @@ seasonBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as WaterlineHerbWeather) || 'breeze';
+    const w = (btn.dataset.weather as FloatingPlantWeather) || 'clear';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -78,7 +78,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as WaterlineHerbTimePreset) || 'noon';
+    const t = (btn.dataset.time as FloatingPlantTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -86,7 +86,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as WaterlineHerbCamPreset) || 'hero';
+    const c = (btn.dataset.cam as FloatingPlantCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

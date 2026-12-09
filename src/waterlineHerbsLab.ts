@@ -254,10 +254,10 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     const [nx0, ny0, nz0] = normalize3(-ca * tiltS, tiltC, -sa * tiltS);
 
     // Classic reniform (heart/kidney) cardioid outline with crisp basal cleft where petiole joins! (9573, 9574.jpg!)
-    const rings = 4;
+    const rings = 5;
     for (let rIdx = 0; rIdx <= rings; rIdx++) {
       const rf = rIdx / rings;
-      const nAng = rIdx === 0 ? 1 : (rIdx * 6 + 4);
+      const nAng = rIdx === 0 ? 1 : (rIdx * 8 + 5);
       for (let j = 0; j < nAng; j++) {
         // Angle around leaf plane: 0 = forward rounded apex, +/-PI = overlapping basal heart lobes!
         const a = (nAng === 1) ? 0.0 : mix(-Math.PI * 0.86, Math.PI * 0.86, j / (nAng - 1));
@@ -297,14 +297,14 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
       const pLen = 0.028 * sc;
       const pMaxW = 0.024 * sc;
 
-      for (let k = 1; k <= 4; k++) {
-        const kt = k / 4.0;
+      for (let k = 1; k <= 5; k++) {
+        const kt = k / 5.0;
         const rOut = kt * pLen;
         // Classic shallow saucer-cup upward curve of Marsh Marigold blooms (9573.jpg!)
         const cupY = Math.pow(kt, 1.45) * (0.013 * sc) + (ca * tiltX + sa * tiltZ) * rOut;
         const halfW = pMaxW * 0.5 * Math.sin(Math.pow(kt, 0.72) * Math.PI * 0.94);
         const [nx, ny, nz] = normalize3(-ca * 0.35 + tiltX, 0.92, -sa * 0.35 + tiltZ);
-        const cols = (k >= 2 && k <= 3) ? 3 : 1;
+        const cols = (k >= 2 && k <= 4) ? 3 : 1;
         for (let c = 0; c < cols; c++) {
           const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.76);
           // Rich saturated golden-yellow waxy petals (slightly deeper warm chrome-gold toward center)
@@ -407,13 +407,13 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
   ) => {
     const ca = Math.cos(az), sa = Math.sin(az);
     const sx = -sa, sz = ca;
-    const steps = 4;
+    const steps = 6;
     for (let k = 0; k < steps; k++) {
       const kt = (k + 0.5) / steps;
       const outR = kt * len;
       const archY = Math.sin(kt * Math.PI * 0.85) * (len * 0.16) - kt * kt * (len * 0.22);
       const halfW = maxW * 0.5 * Math.sin(Math.pow(kt, 0.68) * Math.PI * 0.96);
-      const cols = (k === 1 || k === 2) ? 3 : 1;
+      const cols = (k >= 1 && k <= 4) ? 3 : 1;
       for (let c = 0; c < cols; c++) {
         const lat = cols === 1 ? 0.0 : ((c - 1) * halfW * 0.78);
         // Crinkled Mint leaf relief: slight midrib valley + raised vein lobes (9570, 9571.jpg!)
@@ -437,7 +437,7 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     fx: number, fy: number, fz: number,
     rad: number, isBudOnly: boolean, flex: number, pSeed: number
   ) => {
-    const nPts = isBudOnly ? 14 : 38;
+    const nPts = isBudOnly ? 18 : 54;
     for (let i = 0; i < nPts; i++) {
       const u = (i + rng()) / nPts;
       const phi = Math.acos(clamp(1.0 - u * 1.75, -0.75, 1.0));
@@ -533,9 +533,9 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     const ca = Math.cos(az), sa = Math.sin(az);
     const sx = -sa, sz = ca;
     // Solid concentric rounded-oval succulent leaflet (ZERO gaps!)
-    for (let rIdx = 0; rIdx <= 2; rIdx++) {
-      const rf = rIdx / 2.0;
-      const nA = rIdx === 0 ? 1 : (rIdx === 1 ? 6 : 8);
+    for (let rIdx = 0; rIdx <= 3; rIdx++) {
+      const rf = rIdx / 3.0;
+      const nA = rIdx === 0 ? 1 : (rIdx === 1 ? 6 : (rIdx === 2 ? 10 : 12));
       for (let j = 0; j < nA; j++) {
         const a = (j / nA) * Math.PI * 2;
         const fwd = (Math.cos(a) * rf + 0.45) * rx;
@@ -717,13 +717,13 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     const pSeed = rng();
     emitWetSiltRim(cx, cz - 0.06, 1.32, 1.04, 0.085, -0.18, 4200, 16, true, pSeed);
     // Back damp silty bank rim: billowing aromatic Water Mint mound
-    emitWaterMintMound(cx - 0.26, cz - 0.36, 0.58, 0.44, 34, false);
+    emitWaterMintMound(cx - 0.26, cz - 0.36, 0.62, 0.48, 46, false);
     // Mossy waterline promontory: blazing golden Marsh Marigold clump right at y = 0.0 m
-    emitMarshMarigoldClump(cx + 0.42, cz - 0.02, 0.44, 24, 20, false);
+    emitMarshMarigoldClump(cx + 0.42, cz - 0.02, 0.48, 32, 26, false);
     // Shallow dark silt front-left: glistening trailing Watercress mat spilling into stream water
-    emitWatercressBed(cx - 0.40, cz + 0.36, 0.54, 0.40, 32, false);
+    emitWatercressBed(cx - 0.40, cz + 0.36, 0.58, 0.44, 38, false);
     // Clear stony shallow front-right: succulent glossy Brooklime with bright cobalt-blue racemes!
-    emitBrooklimePatch(cx + 0.30, cz + 0.44, 0.48, 0.36, 24, false);
+    emitBrooklimePatch(cx + 0.30, cz + 0.44, 0.52, 0.40, 30, false);
   };
 
   // ===========================================================================
@@ -737,19 +737,19 @@ export function generateWaterlineHerbs(seed: number, view: WaterlineHerbView): G
     centerX = 0; centerY = 0.16; centerZ = 0.02; radius = 1.36;
     macroTarget = [0.38, 0.22, 0.02];
   } else if (view === 'marigold') {
-    emitMarshMarigoldClump(0, 0, 0.58, 34, 28, true);
+    emitMarshMarigoldClump(0, 0, 0.64, 52, 42, true);
     centerX = 0; centerY = 0.18; centerZ = 0; radius = 0.92;
     macroTarget = [0.06, 0.24, 0.08];
   } else if (view === 'mint') {
-    emitWaterMintMound(0, 0, 0.68, 0.56, 48, true);
+    emitWaterMintMound(0, 0, 0.74, 0.62, 74, true);
     centerX = 0; centerY = 0.20; centerZ = 0; radius = 1.02;
     macroTarget = [0.04, 0.30, 0.06];
   } else if (view === 'cress') {
-    emitWatercressBed(0, 0, 0.72, 0.58, 46, true);
+    emitWatercressBed(0, 0, 0.76, 0.62, 62, true);
     centerX = 0; centerY = 0.10; centerZ = 0; radius = 1.02;
     macroTarget = [0.06, 0.14, 0.08];
   } else if (view === 'brooklime') {
-    emitBrooklimePatch(0, 0, 0.68, 0.56, 38, true);
+    emitBrooklimePatch(0, 0, 0.74, 0.60, 52, true);
     centerX = 0; centerY = 0.14; centerZ = 0; radius = 0.98;
     macroTarget = [0.06, 0.20, 0.08];
   } else {

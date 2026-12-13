@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#05060b" />
+  <title>PIXELASCIILL Workshop — Staging Shell</title>
+</head>
+<body>
+  <canvas id="skyCanvas" aria-label="PIXELASCIILL Workshop Stage"></canvas>
+
+  <nav id="chipBar" aria-label="Workshop Controls">
+    <span id="statusChip" class="chip chip-status">PIXELASCIILL WORKSHOP · STAGE EMPTY · READY</span>
+  </nav>
+
+  <main id="stageNotice" aria-live="polite">
+    <div class="stage-card">
+      <div class="stage-badge">STAGING SHELL</div>
+      <h1 class="stage-title">PIXELASCIILL Asset Workshop</h1>
+      <p class="stage-sub">No active prototype loaded. Ready for the next 3D pure-ASCII asset build.</p>
+    </div>
+  </main>
+
+  <script type="module" src="/src/workshop.ts"></script>
+</body>
+</html>

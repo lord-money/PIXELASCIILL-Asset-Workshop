@@ -25,7 +25,7 @@ let lab: RedKiteLab;
 try {
   lab = new RedKiteLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `RED KITE · ${s.view.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `RED KITE v3 · ${s.view.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {
@@ -61,7 +61,7 @@ asciiBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as RedKiteWeather) || 'breeze';
+    const w = (btn.dataset.weather as RedKiteWeather) || 'clear';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

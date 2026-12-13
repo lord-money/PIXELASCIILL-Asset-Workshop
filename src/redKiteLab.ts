@@ -1,20 +1,31 @@
-// PIXELASCIILL Asset Workshop — 1. Sky & Canopy: Red Kite (Milvus milvus) v2 Ultra-Hyper-Realistic (Bird Only)
+// PIXELASCIILL Asset Workshop — 1. Sky & Canopy: Red Kite (Milvus milvus) v3 Ultra-Hyper-Realistic (Bird Only)
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (RED_KITE_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
-//   loc 0: aPos   (vec3) -> x, y, z (meters, local model space — true 1.80 m wingspan × 0.67 m length = 2.69:1 ratio)
+//   loc 0: aPos   (vec3) -> x, y, z (meters, local model space — true 1.82 m wingspan × 0.66 m length)
 //   loc 1: aNormal(vec3) -> nx, ny, nz
 //   loc 2: aColor (vec3) -> r, g, b
 //   loc 3: aAttr  (vec4) -> partKind, glyphId (0..15), size (m), rigParam (0..1)
 //                           partKind:
-//                             0 = Body, Curved Neck, Sculpted Head, Eyes, Cere, Hooked Bill & Talons
-//                             1 = Left Wing (sculpted coverts, 14 barred secondaries & 10 emarginated primaries)
+//                             0 = Body, Thick Feathered Neck, Sculpted Head, Eyes, Cere, Hooked Bill & Talons
+//                             1 = Left Wing (seamless shingled coverts + 16 tight-overlap secondaries + 10 emarginated primaries)
 //                             2 = Right Wing (mirrored articulated wing)
-//                             3 = 12-Feather Deeply V-Forked Rufous Tail (articulated fan spread, pitch & rudder twist)
-//                             4 = Second Soaring Red Kite (Pair view — opposing thermal bank)
+//                             3 = 12-Feather Deeply V-Forked Fiery Rufous Tail (articulated pitch + rudder twist)
+//                             4 = Partner Soaring Red Kite (Pair view — cleanly separated opposing thermal bank)
 //   loc 4: aLife  (vec2) -> animSeed (0..1), subTag (0..1 optical material tag):
-//                           0.00..0.35 = matte body & dark primary feathers
-//                           0.35..0.55 = scalloped dorsal coverts & warm tawny feather rims
-//                           0.55..0.82 = backlit translucent creamy-white wing windows, barred secondaries & fiery forked tail
+//                           0.00..0.35 = matte body, undercoat & jet-black primary tips
+//                           0.35..0.55 = scalloped dorsal coverts & warm golden-tawny feather rims
+//                           0.55..0.84 = backlit translucent creamy-white wing windows, barred secondaries & fiery forked tail
 //                           0.88..1.00 = glossy pale lemon-yellow iris, jet-black pupil, golden cere, hooked bill & talons
+//
+// v3 Ultra-Hyper-Realism Upgrades (audited frame-by-frame against video_1.mp4 & photos 10497..10506.jpg):
+//   1. ZERO sky-bleed gaps at any zoom: opaque inner down core + zoom-proportional overlapping circular micro-splats (maxPx=24).
+//   2. ZERO wing "comb/rake" gaps: 16 broad tightly shingled secondaries + continuous covert web; only outer 6 emarginated
+//      jet-black primary fingers splay cleanly past the luminous creamy-white underwing windows.
+//   3. Sculpted fierce raptor head: seamless thick streaked neck transition, flattened crown, overhanging brow ridge,
+//      forward-angled luminous pale-yellow eyes, vivid golden cere & slender laterally compressed razor-hooked black bill.
+//   4. Complete rebuild of Perched Red Kite (matching 10503.jpg): proud muscular hawk posture, individually sculpted overlapping
+//      teardrop scalloped mantle/wing feathers, sleek tapered crossed primary tips, short sturdy crouched yellow feet mostly
+//      tucked into fluffy fiery-cinnamon feathered thighs ("trousers") — ZERO crane stilts or floating wing strips!
+//   5. Fixed data-view="swooping" mismatch & cleanly separated Soaring Pair formation.
 
 export type RedKiteView = 'soaring' | 'swooping' | 'perched' | 'pair';
 export type RedKiteFlightMode = 'thermal' | 'bank_rudder' | 'flap' | 'inspect';
@@ -90,12 +101,12 @@ function vnoise3(x: number, y: number, z: number): number {
 
 type Vec3 = [number, number, number];
 
-function jitterCol(c: Vec3, rng: () => number, amp = 0.026): Vec3 {
+function jitterCol(c: Vec3, rng: () => number, amp = 0.020): Vec3 {
   const d = (rng() - 0.5) * 2.0 * amp;
   return [
-    clamp(c[0] + d + (rng() - 0.5) * amp * 0.35, 0.0, 1.0),
-    clamp(c[1] + d + (rng() - 0.5) * amp * 0.35, 0.0, 1.0),
-    clamp(c[2] + d + (rng() - 0.5) * amp * 0.35, 0.0, 1.0),
+    clamp(c[0] + d + (rng() - 0.5) * amp * 0.30, 0.0, 1.0),
+    clamp(c[1] + d + (rng() - 0.5) * amp * 0.30, 0.0, 1.0),
+    clamp(c[2] + d + (rng() - 0.5) * amp * 0.30, 0.0, 1.0),
   ];
 }
 
@@ -136,9 +147,9 @@ class PointCloudBuilder {
 }
 
 // -----------------------------------------------------------------------------
-// SHARED MICRO-ANATOMY SCULPTORS (TRUE REAL-WORLD MILVUS MILVUS PROPORTIONS)
+// 1. SCULPTED FIERCE RAPTOR HEAD, BROW, LUMINOUS EYES & SLENDER HOOKED BEAK
+//    Directly modeled from 10490, 10500, 10503 (flat crown, narrow face, tight hooked bill!)
 // -----------------------------------------------------------------------------
-
 function addSculptedRedKiteHead(
   b: PointCloudBuilder,
   rng: () => number,
@@ -163,134 +174,166 @@ function addSculptedRedKiteHead(
     return [nx * cy + pz * sy, py, -nx * sy + pz * cy];
   };
 
-  // A) Sleek Sculpted Dove-Grey Raptor Skull & Finely Streaked Crown/Cheeks
+  // A) Solid Inner Cranial Undercoat (guarantees ZERO sky-bleed through head at macro zoom!)
+  for (let iv = 1; iv < 14; ++iv) {
+    const v = (iv / 14) * Math.PI;
+    const sv = Math.sin(v), cv = Math.cos(v);
+    for (let iu = 0; iu < 22; ++iu) {
+      const u = (iu / 22) * Math.PI * 2.0;
+      const sx = sv * Math.cos(u), syv = cv, sz = sv * Math.sin(u);
+      const frontTaper = sz > 0 ? (1.0 - sz * 0.50) : (1.0 + Math.abs(sz) * 0.06);
+      const [px, py, pz] = xf(sx * 0.025 * frontTaper, syv * 0.022, sz * 0.039);
+      const [nx, ny, nz] = xfn(sx, syv, sz);
+      b.push(px, py, pz, nx, ny, nz, 0.42, 0.42, 0.43, partKind, 0, 0.0110 * scale, rigParam, 0.5, 0.15);
+    }
+  }
+
+  // B) Outer Fine-Streaked Dove-White / Silver-Grey Raptor Skull & Flowing Nape Hackles
   const uSteps = 56;
   const vSteps = 34;
   for (let iv = 0; iv <= vSteps; ++iv) {
     const v = (iv / vSteps) * Math.PI;
     for (let iu = 0; iu < uSteps; ++iu) {
       const u = (iu / uSteps) * Math.PI * 2.0;
-      const jU = u + (rng() - 0.5) * 0.09;
-      const jV = clamp(v + (rng() - 0.5) * 0.07, 0.04, Math.PI - 0.04);
+      const jU = u + (rng() - 0.5) * 0.07;
+      const jV = clamp(v + (rng() - 0.5) * 0.055, 0.04, Math.PI - 0.04);
       const sv = Math.sin(jV), cv = Math.cos(jV);
       const sx = sv * Math.cos(jU);
       const syv = cv;
       const sz = sv * Math.sin(jU);
 
-      // Authentic sleek raptor head (3.0 cm half-width, 2.7 cm half-height, 4.6 cm half-length)
-      const frontTaper = sz > 0 ? (1.0 - sz * 0.46) : (1.0 + Math.abs(sz) * 0.05);
-      const crownFlat = syv > 0.25 ? (1.0 - (syv - 0.25) * 0.20) : 1.0;
-      const rx = 0.030 * frontTaper;
-      const ry = 0.0275 * crownFlat * (sz > 0.2 ? (1.0 - (sz - 0.2) * 0.22) : 1.0);
-      const rz = 0.046;
+      // Sharp hawk head geometry: flat sleek crown, narrow wedge-tapered face toward cere, fuller feathered occiput/cheeks
+      const frontWedge = sz > 0 ? (1.0 - Math.pow(sz, 0.85) * 0.54) : (1.0 + Math.abs(sz) * 0.12);
+      const crownFlat = syv > 0.22 ? (1.0 - (syv - 0.22) * 0.28) : 1.0;
+      const rx = 0.031 * frontWedge;
+      const ry = 0.0265 * crownFlat * (sz > 0.25 ? (1.0 - (sz - 0.25) * 0.26) : 1.0);
+      const rz = 0.047;
 
       const lx = sx * rx;
-      const ly = syv * ry + (sz > 0.25 ? -0.0025 * sz : 0.0);
+      const ly = syv * ry + (sz > 0.2 ? -0.002 * sz : (sz < -0.2 ? -0.003 * Math.abs(sz) : 0.0));
       const lz = sz * rz;
 
-      const fineStreak = smoothstepJS(0.58, 0.92, Math.sin(Math.atan2(lx, ly + 0.008) * 28.0 + vnoise3(lx * 110, ly * 110, lz * 110) * 2.4));
-      const loreShadow = smoothstepJS(0.32, 0.85, sz) * smoothstepJS(-0.18, 0.25, syv) * (1.0 - smoothstepJS(0.25, 0.55, syv)) * smoothstepJS(0.18, 0.65, Math.abs(sx));
-      const chinWhite = smoothstepJS(-0.30, -0.78, syv) * smoothstepJS(0.05, 0.65, sz);
-      const napeWarm = smoothstepJS(-0.22, -0.82, sz);
+      // Crisp radial dark grey-brown crown/cheek feather streaks (10500, 10503.jpg)
+      const angFlow = Math.atan2(lx, ly + 0.006);
+      const fineStreak = smoothstepJS(0.56, 0.92, Math.sin(angFlow * 26.0 + vnoise3(lx * 100, ly * 100, lz * 100) * 2.2));
+      const loreMask = smoothstepJS(0.36, 0.85, sz) * smoothstepJS(-0.18, 0.26, syv) * (1.0 - smoothstepJS(0.28, 0.55, syv)) * smoothstepJS(0.15, 0.65, Math.abs(sx));
+      const chinClean = smoothstepJS(-0.32, -0.82, syv) * smoothstepJS(0.05, 0.65, sz);
+      const napeBlend = smoothstepJS(-0.28, -0.88, sz);
 
-      let col: Vec3 = [0.85, 0.86, 0.87];
-      col = mixCol(col, [0.24, 0.21, 0.19], fineStreak * (0.44 + 0.24 * napeWarm) * (1.0 - chinWhite * 0.78));
-      col = mixCol(col, [0.66, 0.36, 0.16], napeWarm * 0.36);
-      col = mixCol(col, [0.15, 0.14, 0.14], loreShadow * 0.60);
-      col = mixCol(col, [0.93, 0.93, 0.92], chinWhite * 0.55);
-      const [r, g, bl] = jitterCol(col, rng, 0.020);
+      let col: Vec3 = [0.88, 0.88, 0.89]; // Crisp pale silver-white head
+      col = mixCol(col, [0.22, 0.18, 0.16], fineStreak * (0.46 + 0.26 * napeBlend) * (1.0 - chinClean * 0.82));
+      col = mixCol(col, [0.66, 0.34, 0.14], napeBlend * 0.42); // Warm rufous transition at occiput
+      col = mixCol(col, [0.16, 0.15, 0.15], loreMask * 0.52); // Subtle predatory dark lore
+      col = mixCol(col, [0.95, 0.95, 0.94], chinClean * 0.55);
+      const [r, g, bl] = jitterCol(col, rng, 0.018);
 
       const [px, py, pz] = xf(lx, ly, lz);
-      const [nx, ny, nz] = xfn(sx / rx, syv / ry, sz / rz);
+      const [nx, ny, nz] = xfn(sx / Math.max(rx, 0.005), syv / Math.max(ry, 0.005), sz / rz);
       const glyph = fineStreak > 0.55 ? 11 : (rng() < 0.5 ? 12 : 13);
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, partKind, glyph, 0.0040 * scale, rigParam, rng(), 0.22);
+      b.push(px, py, pz, nx, ny, nz, r, g, bl, partKind, glyph, 0.0068 * scale, rigParam, rng(), 0.22);
     }
   }
 
-  // B) Sharp Supraorbital Raptor Brow Ridge
+  // C) Prominent Overhanging Supraorbital Brow Ridge (gives fierce predatory eagle/kite scowl!)
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 40; ++i) {
-      const t = i / 39;
+    for (let i = 0; i < 36; ++i) {
+      const t = i / 35;
       const arch = Math.sin(t * Math.PI);
-      const lx = side * (0.0205 + arch * 0.0072);
-      const ly = 0.0098 + arch * 0.0026;
-      const lz = 0.005 + t * 0.026;
+      const lx = side * (0.0175 + arch * 0.0075);
+      const ly = 0.0095 + arch * 0.0028;
+      const lz = 0.007 + t * 0.025;
       const [px, py, pz] = xf(lx, ly, lz);
-      const [nx, ny, nz] = xfn(side * 0.65, 0.72, 0.20);
-      const [r, g, bl] = jitterCol([0.82, 0.83, 0.84], rng, 0.018);
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, partKind, 14, 0.0036 * scale, rigParam, rng(), 0.24);
+      const [nx, ny, nz] = xfn(side * 0.62, 0.76, 0.18);
+      const [r, g, bl] = jitterCol([0.84, 0.85, 0.86], rng, 0.015);
+      b.push(px, py, pz, nx, ny, nz, r, g, bl, partKind, 14, 0.0056 * scale, rigParam, rng(), 0.24);
     }
   }
 
-  // C) Piercing Pale Lemon-Yellow Raptor Eyes + Crisp Dark Orbital Rim + Jet-Black Pupil + Catchlight
+  // D) Forward-Angled Luminous Pale Lemon-Yellow Raptor Eyes + Crisp Dark Eyeliner + Jet-Black Pupil + Catchlight
   for (const side of [-1, 1]) {
-    const ex = side * 0.0218;
-    const ey = 0.0042;
-    const ez = 0.0185;
+    const ex = side * 0.0195;
+    const ey = 0.0038;
+    const ez = 0.0205;
+    // Eye plane angled ~32 deg forward for authentic binocular raptor gaze!
+    const eYaw = side * 0.55;
+    const ec = Math.cos(eYaw), es = Math.sin(eYaw);
     const rings = [
-      { rad: 0.0007, n: 6, col: [0.02, 0.02, 0.03] as Vec3, sub: 0.98, out: 0.0028 },
-      { rad: 0.0021, n: 14, col: [0.02, 0.02, 0.03] as Vec3, sub: 0.98, out: 0.0026 },
-      { rad: 0.0040, n: 24, col: [0.97, 0.93, 0.44] as Vec3, sub: 0.96, out: 0.0022 },
-      { rad: 0.0057, n: 28, col: [0.92, 0.86, 0.36] as Vec3, sub: 0.96, out: 0.0016 },
-      { rad: 0.0070, n: 32, col: [0.08, 0.08, 0.09] as Vec3, sub: 0.28, out: 0.0007 },
+      { rad: 0.0005, n: 6,  col: [0.02, 0.02, 0.03] as Vec3, sub: 0.99, out: 0.0036 },
+      { rad: 0.0019, n: 14, col: [0.02, 0.02, 0.03] as Vec3, sub: 0.99, out: 0.0034 },
+      { rad: 0.0036, n: 22, col: [0.98, 0.94, 0.42] as Vec3, sub: 0.96, out: 0.0030 },
+      { rad: 0.0052, n: 26, col: [0.93, 0.86, 0.34] as Vec3, sub: 0.96, out: 0.0024 },
+      { rad: 0.0064, n: 28, col: [0.07, 0.07, 0.08] as Vec3, sub: 0.28, out: 0.0016 },
     ];
     for (const rg of rings) {
       for (let k = 0; k < rg.n; ++k) {
         const a = (k / rg.n) * Math.PI * 2.0;
         const dy = Math.sin(a) * rg.rad;
-        const dz = Math.cos(a) * rg.rad;
-        const [px, py, pz] = xf(ex + side * rg.out, ey + dy, ez + dz);
-        const [nx, ny, nz] = xfn(side * 0.90, dy * 75.0, dz * 75.0 + 0.30);
-        b.push(px, py, pz, nx, ny, nz, rg.col[0], rg.col[1], rg.col[2], partKind, 0, 0.0030 * scale, rigParam, 0.5, rg.sub);
+        const du = Math.cos(a) * rg.rad;
+        // Local eye normal points (side*ec, 0, abs(es)) -> forward-outward
+        const dx = side * (rg.out * ec) - side * du * Math.abs(es);
+        const dz = rg.out * Math.abs(es) + du * ec;
+        const [px, py, pz] = xf(ex + dx, ey + dy, ez + dz);
+        const [nx, ny, nz] = xfn(side * ec, dy * 60.0, Math.abs(es) + 0.25);
+        b.push(px, py, pz, nx, ny, nz, rg.col[0], rg.col[1], rg.col[2], partKind, 0, 0.0038 * scale, rigParam, 0.5, rg.sub);
       }
     }
-    const [cx, cy2, cz] = xf(ex + side * 0.0031, ey + 0.0018, ez + 0.0014);
-    const [cnx, cny, cnz] = xfn(side * 0.88, 0.35, 0.30);
-    b.push(cx, cy2, cz, cnx, cny, cnz, 1.0, 1.0, 0.98, partKind, 0, 0.0022 * scale, rigParam, 0.5, 0.99);
+    // Crisp bright white catchlight glint
+    const [cx, cy2, cz] = xf(ex + side * 0.0034 * ec, ey + 0.0016, ez + 0.0034 * Math.abs(es) + 0.0010);
+    const [cnx, cny, cnz] = xfn(side * ec, 0.35, Math.abs(es) + 0.3);
+    b.push(cx, cy2, cz, cnx, cny, cnz, 1.0, 1.0, 0.98, partKind, 0, 0.0026 * scale, rigParam, 0.5, 0.99);
   }
 
-  // D) Compact Golden-Yellow Cere + Short, Fierce, Cleanly Hooked Glossy Black Raptor Beak
+  // E) Bright Golden-Yellow Cere + SLENDER, LATERALLY COMPRESSED, RAZOR-HOOKED BLACK RAPTOR BEAK!
+  //    (Narrow X = 0.52 * Y -> sharp hawk profile from front & side, NEVER a fat bulbous nose!)
   const beakSteps = 28;
   for (let s = 0; s <= beakSteps; ++s) {
     const t = s / beakSteps;
-    const isCere = t < 0.38;
-    const zPos = 0.039 + t * 0.031; // Tight 3.1 cm raptor bill
-    const hookDrop = Math.pow(Math.max(0.0, t - 0.34), 2.15) * 0.034;
-    const yCenter = 0.0012 - hookDrop;
-    const halfW = (1.0 - Math.pow(t, 1.15) * 0.90) * 0.0098;
-    const halfH = (1.0 - Math.pow(t, 1.25) * 0.86) * 0.0108;
-    const ringN = Math.max(8, Math.round(18 * (1.0 - t * 0.45)));
+    const isCere = t < 0.34;
+    const zPos = 0.041 + t * 0.029; // Tight, sleek 2.9 cm raptor bill
+    const hookDrop = Math.pow(Math.max(0.0, t - 0.28), 2.10) * 0.032;
+    const yCenter = 0.0015 - hookDrop;
+    // Laterally compressed hawk cross-section: narrow width, tall sharp culmen ridge!
+    const halfW = (1.0 - Math.pow(t, 0.92) * 0.94) * 0.0062;
+    const halfH = (1.0 - Math.pow(t, 1.22) * 0.88) * 0.0108;
+    const ringN = Math.max(8, Math.round(18 * (1.0 - t * 0.42)));
     for (let k = 0; k < ringN; ++k) {
       const a = (k / ringN) * Math.PI * 2.0;
-      const lx = Math.cos(a) * halfW;
-      const ly = yCenter + Math.sin(a) * halfH;
-      const isNostril = isCere && t > 0.14 && t < 0.28 && Math.sin(a) > 0.15 && Math.sin(a) < 0.65 && Math.abs(Math.cos(a)) > 0.6;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      // Pointed top culmen ridge (pinch width slightly at top)
+      const ridgePinch = sa > 0 ? (1.0 - sa * 0.28) : 1.0;
+      const lx = ca * halfW * ridgePinch;
+      const ly = yCenter + sa * halfH;
+      const isNostril = isCere && t > 0.12 && t < 0.27 && sa > 0.10 && sa < 0.60 && Math.abs(ca) > 0.55;
       const col: Vec3 = isNostril
         ? [0.06, 0.05, 0.05]
         : (isCere
-            ? [0.98, 0.82, 0.14]
-            : [mix(0.20, 0.05, (t - 0.38) / 0.62), mix(0.20, 0.05, (t - 0.38) / 0.62), mix(0.22, 0.06, (t - 0.38) / 0.62)]);
+            ? [0.99, 0.84, 0.14] // Vivid golden-yellow cere
+            : [mix(0.18, 0.04, (t - 0.34) / 0.66), mix(0.18, 0.04, (t - 0.34) / 0.66), mix(0.20, 0.05, (t - 0.34) / 0.66)]);
       const [px, py, pz] = xf(lx, ly, zPos);
-      const [nx, ny, nz] = xfn(Math.cos(a), Math.sin(a), 0.38);
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 0, 0.0030 * scale, rigParam, 0.5, 0.95);
+      const [nx, ny, nz] = xfn(ca * 1.4, sa, 0.38);
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 0, 0.0038 * scale, rigParam, 0.5, 0.96);
     }
   }
-  // Yellow gape & lower mandible
+  // Golden gape commissure & tucked lower mandible
   for (let s = 0; s <= 12; ++s) {
     const t = s / 12;
-    const zPos = 0.036 + t * 0.019;
-    const yPos = -0.0062 - t * 0.0034;
-    const hw = (1.0 - t * 0.78) * 0.0080;
+    const zPos = 0.036 + t * 0.017;
+    const yPos = -0.0058 - t * 0.0032;
+    const hw = (1.0 - t * 0.80) * 0.0056;
     for (let k = 0; k < 10; ++k) {
       const a = Math.PI + (k / 9) * Math.PI;
-      const col: Vec3 = t < 0.45 ? [0.96, 0.78, 0.14] : [0.15, 0.15, 0.17];
-      const [px, py, pz] = xf(Math.cos(a) * hw, yPos + Math.sin(a) * 0.0038, zPos);
+      const col: Vec3 = t < 0.50 ? [0.98, 0.82, 0.14] : [0.14, 0.14, 0.16];
+      const [px, py, pz] = xf(Math.cos(a) * hw, yPos + Math.sin(a) * 0.0032, zPos);
       const [nx, ny, nz] = xfn(Math.cos(a), Math.sin(a) - 0.5, 0.25);
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 0, 0.0028 * scale, rigParam, 0.5, 0.92);
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 0, 0.0034 * scale, rigParam, 0.5, 0.92);
     }
   }
 }
 
+// -----------------------------------------------------------------------------
+// 2. VOLUMINOUS FEATHERED THIGHS ("TROUSERS") + COMPACT STRONG GOLDEN TALONS
+//    Fixes v2's crane-stilt legs completely — matches 10497, 10502 & 10503.jpg!
+// -----------------------------------------------------------------------------
 function addSculptedLegAndTalons(
   b: PointCloudBuilder,
   rng: () => number,
@@ -299,83 +342,87 @@ function addSculptedLegAndTalons(
   pose: 'tucked' | 'strike' | 'perch',
   partKind: number
 ): void {
-  const yellow: Vec3 = [0.96, 0.78, 0.14];
+  const yellow: Vec3 = [0.97, 0.79, 0.14];
   const darkYellow: Vec3 = [0.76, 0.58, 0.10];
-  const claw: Vec3 = [0.05, 0.05, 0.06];
+  const claw: Vec3 = [0.04, 0.04, 0.05];
 
-  // Feathered cinnamon tibia ("trousers")
-  const thighLen = pose === 'tucked' ? 0.044 : 0.095;
-  const thighDirY = pose === 'tucked' ? -0.45 : -0.92;
-  const thighDirZ = pose === 'tucked' ? -0.88 : (pose === 'strike' ? 0.40 : 0.10);
+  // Fluffy Feathered Cinnamon Thighs ("Trousers") — thick, soft, feathered, angling naturally!
+  const thighLen = pose === 'tucked' ? 0.036 : (pose === 'perch' ? 0.072 : 0.088);
+  const thighDirY = pose === 'tucked' ? -0.35 : (pose === 'perch' ? -0.92 : -0.88);
+  const thighDirZ = pose === 'tucked' ? -0.92 : (pose === 'perch' ? 0.22 : 0.44);
   for (let s = 0; s <= 18; ++s) {
     const t = s / 18;
-    const rad = mix(0.026, 0.011, t) * scale;
+    // Broad fluffy feathered cone tapering snugly to the ankle joint
+    const rad = mix(pose === 'perch' ? 0.036 : 0.025, 0.012, Math.pow(t, 0.85)) * scale;
     const cx = ox;
     const cy = oy + thighDirY * t * thighLen * scale;
     const cz = oz + thighDirZ * t * thighLen * scale;
-    const ringN = Math.max(12, Math.round(20 * (1.0 - t * 0.35)));
+    const ringN = Math.max(14, Math.round(24 * (1.0 - t * 0.30)));
     for (let k = 0; k < ringN; ++k) {
-      const a = (k / ringN) * Math.PI * 2.0 + rng() * 0.18;
-      const col = mixCol([0.76, 0.35, 0.12], [0.86, 0.54, 0.24], t * 0.45);
-      const [r, g, bl] = jitterCol(col, rng, 0.030);
-      b.push(cx + Math.cos(a) * rad, cy, cz + Math.sin(a) * rad,
-             Math.cos(a), 0.0, Math.sin(a), r, g, bl, partKind, 12, 0.0048 * scale, 0.0, rng(), 0.28);
+      const a = (k / ringN) * Math.PI * 2.0 + rng() * 0.16;
+      const fluff = 1.0 + (rng() - 0.5) * 0.14;
+      const col = mixCol([0.76, 0.34, 0.11], [0.88, 0.58, 0.26], t * 0.55);
+      const [r, g, bl] = jitterCol(col, rng, 0.028);
+      b.push(cx + Math.cos(a) * rad * fluff, cy, cz + Math.sin(a) * rad * fluff,
+             Math.cos(a), -0.1, Math.sin(a), r, g, bl, partKind, 12, 0.0076 * scale, 0.0, rng(), 0.28);
     }
   }
 
-  // Scaled Golden-Yellow Tarsus
+  // Short, Sturdy Scaled Golden-Yellow Tarsus (only ~3.8 cm exposed in perched pose — matching 10503.jpg!)
   const tx0 = ox;
   const ty0 = oy + thighDirY * thighLen * scale;
   const tz0 = oz + thighDirZ * thighLen * scale;
-  const tarsusLen = pose === 'tucked' ? 0.030 : 0.062;
-  const tDirY = pose === 'tucked' ? -0.25 : (pose === 'strike' ? -0.68 : -0.96);
-  const tDirZ = pose === 'tucked' ? -0.95 : (pose === 'strike' ? 0.72 : 0.20);
-  for (let s = 0; s <= 16; ++s) {
-    const t = s / 16;
+  const tarsusLen = pose === 'tucked' ? 0.024 : (pose === 'perch' ? 0.038 : 0.056);
+  const tDirY = pose === 'tucked' ? -0.20 : (pose === 'perch' ? -0.94 : -0.66);
+  const tDirZ = pose === 'tucked' ? -0.96 : (pose === 'perch' ? 0.28 : 0.74);
+  for (let s = 0; s <= 14; ++s) {
+    const t = s / 14;
     const cx = tx0;
     const cy = ty0 + tDirY * t * tarsusLen * scale;
     const cz = tz0 + tDirZ * t * tarsusLen * scale;
-    const rad = mix(0.0082, 0.0068, t) * scale;
-    for (let k = 0; k < 10; ++k) {
-      const a = (k / 10) * Math.PI * 2.0;
+    const rad = mix(0.0086, 0.0074, t) * scale;
+    for (let k = 0; k < 12; ++k) {
+      const a = (k / 12) * Math.PI * 2.0;
       const sc = (s % 2 === 0) ? 0.0 : 0.22;
-      const [r, g, bl] = jitterCol(mixCol(yellow, darkYellow, sc), rng, 0.022);
+      const [r, g, bl] = jitterCol(mixCol(yellow, darkYellow, sc), rng, 0.02);
       b.push(cx + Math.cos(a) * rad, cy, cz + Math.sin(a) * rad,
-             Math.cos(a), 0.15, Math.sin(a), r, g, bl, partKind, 1, 0.0036 * scale, 0.0, 0.5, 0.90);
+             Math.cos(a), 0.15, Math.sin(a), r, g, bl, partKind, 1, 0.0046 * scale, 0.0, 0.5, 0.92);
     }
   }
 
-  // 4 Articulated Toes + Razor-Curved Black Claws
-  const fx = tx0;
+  // 4 Strong Articulated Gripping Toes + Razor-Curved Glossy Black Talons
+  const fx = tx0 + 0.0;
   const fy = ty0 + tDirY * tarsusLen * scale;
   const fz = tz0 + tDirZ * tarsusLen * scale;
   const toes: Vec3[] = pose === 'tucked'
-    ? [[0.28, -0.45, -0.84], [-0.28, -0.45, -0.84], [0.0, -0.60, -0.78], [0.0, -0.35, 0.90]]
+    ? [[0.26, -0.42, -0.86], [-0.26, -0.42, -0.86], [0.0, -0.58, -0.80], [0.0, -0.35, 0.90]]
     : (pose === 'strike'
-        ? [[0.58, -0.35, 0.74], [0.0, -0.28, 0.96], [-0.58, -0.35, 0.74], [0.0, -0.62, -0.78]]
-        : [[0.52, -0.20, 0.83], [0.0, -0.15, 0.98], [-0.52, -0.20, 0.83], [0.0, -0.25, -0.96]]);
+        ? [[0.58, -0.35, 0.74], [0.0, -0.26, 0.96], [-0.58, -0.35, 0.74], [0.0, -0.64, -0.76]]
+        : [[0.52, -0.32, 0.78], [0.0, -0.26, 0.96], [-0.52, -0.32, 0.78], [0.0, -0.45, -0.89]]);
 
   for (const [dx, dy, dz] of toes) {
-    const toeLen = pose === 'tucked' ? 0.028 : 0.044;
+    const toeLen = pose === 'tucked' ? 0.025 : 0.042;
     for (let s = 0; s <= 12; ++s) {
       const t = s / 12;
-      const curl = Math.pow(t, 2.2) * (pose === 'tucked' ? 0.018 : 0.024);
+      const curl = Math.pow(t, 2.1) * (pose === 'perch' ? 0.028 : 0.022);
       const px = fx + dx * t * toeLen * scale;
       const py = fy + (dy * t * toeLen - curl) * scale;
       const pz = fz + dz * t * toeLen * scale;
-      const isClaw = t > 0.64;
+      const isClaw = t > 0.62;
       const col = isClaw ? claw : yellow;
-      const rad = (isClaw ? mix(0.0036, 0.0010, (t - 0.64) / 0.36) : 0.0040) * scale;
+      const rad = (isClaw ? mix(0.0038, 0.0012, (t - 0.62) / 0.38) : 0.0044) * scale;
       for (let k = 0; k < 5; ++k) {
         const a = (k / 5) * Math.PI * 2.0;
-        b.push(px + Math.cos(a) * rad * 0.6, py + Math.sin(a) * rad * 0.6, pz,
-               dx, dy + 0.35, dz, col[0], col[1], col[2], partKind, 0, (isClaw ? 0.0026 : 0.0034) * scale, 0.0, 0.5, 0.95);
+        b.push(px + Math.cos(a) * rad * 0.55, py + Math.sin(a) * rad * 0.55, pz,
+               dx, dy + 0.35, dz, col[0], col[1], col[2], partKind, 0, (isClaw ? 0.0032 : 0.0042) * scale, 0.0, 0.5, 0.95);
       }
     }
   }
 }
 
-// High-Density Individual Sculpted Feather Blade Generator (Seamless Silky Overlapping Plumage!)
+// -----------------------------------------------------------------------------
+// 3. BROAD SHINGLED OVERLAPPING FEATHER BLADE (ZERO AIR GAPS BETWEEN SECONDARIES!)
+// -----------------------------------------------------------------------------
 function addSculptedFeather(
   b: PointCloudBuilder,
   rng: () => number,
@@ -386,7 +433,7 @@ function addSculptedFeather(
   length: number,
   maxWidth: number,
   curlUp: number,
-  emarginateAt: number,
+  emarginateAt: number, // 1.0 = broad rounded full-width blade (zero gap!), <0.95 = emarginated primary finger
   partKind: number,
   rigParamStart: number,
   rigParamEnd: number,
@@ -394,7 +441,7 @@ function addSculptedFeather(
   lenSteps: number,
   widSteps: number,
   ptScale: number,
-  ptSizeBase = 0.0054
+  ptSizeBase = 0.0076
 ): void {
   const [dx, dy, dz] = normalize3(dir[0], dir[1], dir[2]);
   const [wx, wy, wz] = normalize3(widthDir[0], widthDir[1], widthDir[2]);
@@ -402,10 +449,20 @@ function addSculptedFeather(
 
   for (let iu = 0; iu <= lenSteps; ++iu) {
     const u = iu / lenSteps;
-    let env = Math.sin(Math.pow(u, 0.55) * Math.PI * 0.96);
-    if (emarginateAt < 0.98 && u > emarginateAt) {
-      const em = smoothstepJS(emarginateAt, Math.min(1.0, emarginateAt + 0.14), u);
-      env *= mix(1.0, 0.44, em);
+    // Broad rectangular-rounded vane envelope: stays FULL WIDTH from u=0.05..0.88 so overlapping feathers seal 100% solid!
+    let env: number;
+    if (u < 0.08) {
+      env = mix(0.65, 1.0, u / 0.08);
+    } else if (u < 0.84) {
+      env = 1.0;
+    } else {
+      const tipT = (u - 0.84) / 0.16;
+      env = Math.sqrt(Math.max(0.02, 1.0 - tipT * tipT)); // Clean rounded scallop tip!
+    }
+    if (emarginateAt < 0.96 && u > emarginateAt) {
+      const em = smoothstepJS(emarginateAt, Math.min(1.0, emarginateAt + 0.12), u);
+      const tipTaper = 1.0 - smoothstepJS(0.75, 1.0, u) * 0.55;
+      env *= mix(1.0, 0.38 * tipTaper, em);
     }
     const halfW = maxWidth * 0.5 * Math.max(0.08, env);
     const lift = Math.pow(u, 2.05) * curlUp;
@@ -414,29 +471,29 @@ function addSculptedFeather(
     const cz = root[2] + dz * (u * length) + nz * lift;
     const rigP = mix(rigParamStart, rigParamEnd, u);
 
-    const wCount = Math.max(4, Math.round(widSteps * clamp(env * 1.15, 0.38, 1.0)));
+    const wCount = Math.max(4, Math.round(widSteps * clamp(env * 1.05, 0.38, 1.0)));
     for (let iw = 0; iw <= wCount; ++iw) {
       const v = (iw / wCount) * 2.0 - 1.0;
       const offW = v * halfW;
-      const arch = (1.0 - v * v) * 0.0018 * ptScale;
+      const arch = (1.0 - v * v) * 0.0016 * ptScale;
       const px0 = cx + wx * offW;
       const py0 = cy + wy * offW;
       const pz0 = cz + wz * offW;
 
       for (const surf of [1, -1]) {
-        const thk = surf * 0.0012 * ptScale + arch;
-        const jx = (rng() - 0.5) * 0.0014 * ptScale;
+        const thk = surf * 0.0014 * ptScale + arch;
+        const jx = (rng() - 0.5) * 0.0012 * ptScale;
         const jy = (rng() - 0.5) * 0.0008 * ptScale;
-        const jz = (rng() - 0.5) * 0.0014 * ptScale;
+        const jz = (rng() - 0.5) * 0.0012 * ptScale;
         const styled = colorFn(u, v, surf);
-        const [r, g, bl] = jitterCol(styled.col, rng, 0.015);
+        const [r, g, bl] = jitterCol(styled.col, rng, 0.014);
         b.push(
           px0 + nx * thk + jx,
           py0 + ny * thk + jy,
           pz0 + nz * thk + jz,
-          nx * surf + wx * v * 0.15,
-          ny * surf + wy * v * 0.15,
-          nz * surf + wz * v * 0.15,
+          nx * surf + wx * v * 0.14,
+          ny * surf + wy * v * 0.14,
+          nz * surf + wz * v * 0.14,
           r, g, bl,
           partKind, styled.glyph, ptSizeBase * ptScale * mix(1.06, 0.86, u), rigP, rng(), styled.sub
         );
@@ -446,8 +503,8 @@ function addSculptedFeather(
 }
 
 // -----------------------------------------------------------------------------
-// 1. ULTRA-HYPER-REALISTIC AIRBORNE RED KITE (SOARING / BANKING / SWOOPING)
-//    Exact 1.80 m wingspan × 0.67 m beak-to-tail length (2.69 : 1) matching 10497..10506!
+// 4. ULTRA-HYPER-REALISTIC AIRBORNE RED KITE (SOARING / SWOOPING / PAIR)
+//    Zero comb gaps, zero sky-bleed holes, rich fiery rufous + bold black carpal + creamy windows!
 // -----------------------------------------------------------------------------
 export function appendRedKiteAirborne(
   b: PointCloudBuilder,
@@ -464,32 +521,54 @@ export function appendRedKiteAirborne(
   const rightWingPart = partOffset === 0 ? 2 : 4;
   const tailPart = partOffset === 0 ? 3 : 4;
 
-  // A) Slender Sculpted Raptor Torso, Keeled Breast & Graceful Neck (z = -0.150..+0.195 m)
-  const spineSteps = Math.round(82 * detailMul);
+  // A0) Solid Opaque Inner Down Core inside Torso & Neck (ZERO sky-bleed at any zoom!)
+  for (let is = 1; is < 28; ++is) {
+    const s = is / 28;
+    const z = mix(-0.140, 0.186, s);
+    const neckT = smoothstepJS(0.68, 1.0, s);
+    const ySpine = isSwoop
+      ? (-0.012 + Math.sin(s * Math.PI) * 0.026 - neckT * 0.026)
+      : (-0.010 + Math.sin(s * Math.PI) * 0.014 + neckT * 0.018);
+    const env = Math.sin(Math.pow(s, 0.85) * Math.PI);
+    const rx = mix(0.010, 0.056, Math.pow(env, 0.72)) * (1.0 - neckT * 0.34);
+    const ry = mix(0.009, 0.048, Math.pow(env, 0.72)) * (1.0 - neckT * 0.32);
+    for (let ic = 0; ic < 20; ++ic) {
+      const a = (ic / 20) * Math.PI * 2.0;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const col: Vec3 = sa > 0 ? [0.16, 0.10, 0.06] : [0.44, 0.19, 0.07];
+      const rigP = s > 0.76 ? smoothstepJS(0.76, 0.94, s) * 0.15 : 0.0;
+      b.push(ca * rx * scale, (ySpine + sa * ry) * scale, z * scale, ca, sa, 0.0,
+             col[0], col[1], col[2], bodyPart, 0, 0.0135 * scale, rigP, 0.5, 0.15);
+    }
+  }
+
+  // A1) Outer Sculpted Aerodynamic Body, Fiery Streaked Chest & Thick Feathered Neck
+  const spineSteps = Math.round(78 * detailMul);
   const circSteps = Math.round(52 * detailMul);
   for (let is = 0; is <= spineSteps; ++is) {
     const s = is / spineSteps;
-    const z = mix(-0.150, 0.192, s);
-    const neckT = smoothstepJS(0.68, 1.0, s);
+    const z = mix(-0.150, 0.196, s);
+    const neckT = smoothstepJS(0.66, 1.0, s);
     const tailT = 1.0 - smoothstepJS(0.0, 0.26, s);
-    const ySpine = (isSwoop
+    const ySpine = isSwoop
       ? (-0.012 + Math.sin(s * Math.PI) * 0.026 - neckT * 0.026)
-      : (-0.010 + Math.sin(s * Math.PI) * 0.014 + neckT * 0.018));
+      : (-0.010 + Math.sin(s * Math.PI) * 0.014 + neckT * 0.018);
 
     const bodyEnv = Math.sin(Math.pow(s, 0.85) * Math.PI);
-    const rx = mix(0.012, 0.064, Math.pow(bodyEnv, 0.72)) * (1.0 - neckT * 0.44) * (1.0 - tailT * 0.24);
-    const ryTop = mix(0.010, 0.046, Math.pow(bodyEnv, 0.75)) * (1.0 - neckT * 0.36);
-    const ryBot = mix(0.010, 0.060, Math.pow(bodyEnv, 0.68)) * (1.0 - neckT * 0.42);
+    // Keep neck muscular and smoothly tapered (no skinny bottleneck pinch!)
+    const rx = mix(0.013, 0.066, Math.pow(bodyEnv, 0.70)) * (1.0 - neckT * 0.34) * (1.0 - tailT * 0.22);
+    const ryTop = mix(0.011, 0.048, Math.pow(bodyEnv, 0.74)) * (1.0 - neckT * 0.28);
+    const ryBot = mix(0.011, 0.062, Math.pow(bodyEnv, 0.66)) * (1.0 - neckT * 0.32);
 
     for (let ic = 0; ic < circSteps; ++ic) {
-      const a = (ic / circSteps) * Math.PI * 2.0 + (rng() - 0.5) * 0.09;
+      const a = (ic / circSteps) * Math.PI * 2.0 + (rng() - 0.5) * 0.08;
       const ca = Math.cos(a), sa = Math.sin(a);
       const ry = sa >= 0 ? ryTop : ryBot;
       const lx = ca * rx;
       const ly = ySpine + sa * ry;
-      const lz = z + (rng() - 0.5) * 0.003;
+      const lz = z + (rng() - 0.5) * 0.0025;
 
-      const isDorsal = sa > 0.12;
+      const isDorsal = sa > 0.14;
       let col: Vec3;
       let subTag = 0.22;
       let glyph = 12;
@@ -500,76 +579,77 @@ export function appendRedKiteAirborne(
         const fU = ((rowS % 1.0) + 1.0) % 1.0;
         const fV = (((colS % 1.0) + 1.0) % 1.0) - 0.5;
         const rim = smoothstepJS(0.38, 0.68, Math.hypot(fV * 1.45, fU - 0.20));
-        col = mixCol([0.15, 0.09, 0.055], [0.78, 0.48, 0.22], rim * 0.88);
+        col = mixCol([0.14, 0.08, 0.045], [0.80, 0.48, 0.20], rim * 0.88);
         subTag = 0.42;
         glyph = rim > 0.45 ? 14 : 3;
       } else {
-        const fCol = (ca * 11.0 + Math.sin(s * 16.0) * 0.22);
+        // Rich, vivid fiery burnt-rufous breast with razor-crisp dark espresso central shaft streaks (10497, 10498!)
+        const fCol = (ca * 12.0 + Math.sin(s * 16.0) * 0.22);
         const fV = Math.abs((((fCol % 1.0) + 1.0) % 1.0) - 0.5) * 2.0;
         const fU = ((s * 14.0) % 1.0);
-        const shaftMask = (1.0 - smoothstepJS(0.06, 0.30, fV)) * smoothstepJS(0.08, 0.85, fU);
-        const isUndertail = s < 0.26;
-        const rufous: Vec3 = isUndertail ? [0.82, 0.44, 0.16] : [0.74, 0.32, 0.10];
-        col = mixCol(rufous, [0.88, 0.58, 0.28], smoothstepJS(0.65, 1.0, fV) * 0.42);
-        col = mixCol(col, [0.11, 0.065, 0.04], shaftMask * (isUndertail ? 0.12 : 0.84));
+        const shaftMask = (1.0 - smoothstepJS(0.06, 0.28, fV)) * smoothstepJS(0.08, 0.85, fU);
+        const isUndertail = s < 0.28;
+        const rufous: Vec3 = isUndertail ? [0.84, 0.42, 0.14] : [0.78, 0.30, 0.08];
+        col = mixCol(rufous, [0.92, 0.58, 0.24], smoothstepJS(0.65, 1.0, fV) * 0.36);
+        col = mixCol(col, [0.10, 0.055, 0.03], shaftMask * (isUndertail ? 0.12 : 0.86));
         glyph = shaftMask > 0.4 ? 7 : 12;
       }
 
-      const collarBlend = smoothstepJS(0.72, 0.98, s);
+      // Smooth streaked silver-grey neck hackle blend into head
+      const collarBlend = smoothstepJS(0.70, 0.98, s);
       if (collarBlend > 0.01) {
-        const neckStreak = smoothstepJS(0.55, 0.90, Math.sin(a * 22.0 + s * 10.0));
-        col = mixCol(col, mixCol([0.84, 0.84, 0.85], [0.24, 0.17, 0.13], neckStreak * 0.58), collarBlend * 0.88);
+        const neckStreak = smoothstepJS(0.54, 0.90, Math.sin(a * 24.0 + s * 8.0));
+        const neckCol = mixCol([0.86, 0.86, 0.87], [0.22, 0.15, 0.11], neckStreak * 0.58);
+        col = mixCol(col, neckCol, collarBlend * 0.90);
       }
 
-      const [r, g, bl] = jitterCol(col, rng, 0.022);
+      const [r, g, bl] = jitterCol(col, rng, 0.018);
       const rigP = s > 0.76 ? smoothstepJS(0.76, 0.94, s) * 0.15 : 0.0;
       b.push(
         lx * scale, ly * scale, lz * scale,
         ca / Math.max(rx, 0.01), sa / Math.max(ry, 0.01), (s - 0.5) * 0.35,
         r, g, bl,
-        bodyPart, glyph, 0.0052 * scale, rigP, rng(), subTag
+        bodyPart, glyph, 0.0080 * scale, rigP, rng(), subTag
       );
     }
   }
 
-  // B) Sculpted Dove-Grey Head + Tucked/Extended Yellow Talons
-  const headY = isSwoop ? -0.015 : 0.012;
-  const headZ = 0.205;
-  addSculptedRedKiteHead(b, rng, 0.0, headY * scale, headZ * scale, scale * 1.02, 0.0, isSwoop ? 0.42 : 0.10, bodyPart, 0.15);
-
+  // B) Sculpted Fierce Head + Feathered Thighs & Yellow Talons
+  addSculptedRedKiteHead(b, rng, 0.0, (isSwoop ? -0.014 : 0.012) * scale, 0.205 * scale, scale * 1.04, 0.0, isSwoop ? 0.42 : 0.10, bodyPart, 0.15);
   const legPose = isSwoop ? 'strike' : 'tucked';
-  addSculptedLegAndTalons(b, rng, -0.024 * scale, (isSwoop ? -0.040 : -0.044) * scale, (isSwoop ? -0.015 : -0.068) * scale, scale, legPose, bodyPart);
-  addSculptedLegAndTalons(b, rng,  0.024 * scale, (isSwoop ? -0.040 : -0.044) * scale, (isSwoop ? -0.015 : -0.068) * scale, scale, legPose, bodyPart);
+  addSculptedLegAndTalons(b, rng, -0.024 * scale, (isSwoop ? -0.036 : -0.042) * scale, (isSwoop ? -0.012 : -0.068) * scale, scale, legPose, bodyPart);
+  addSculptedLegAndTalons(b, rng,  0.024 * scale, (isSwoop ? -0.036 : -0.042) * scale, (isSwoop ? -0.012 : -0.068) * scale, scale, legPose, bodyPart);
 
-  // C) LONG GRACEFUL ANGLED WINGS — FULL 1.80 m WINGSPAN (0.76 m arm+hand + 0.28 m fanned fingers!)
+  // C) GRACEFUL ANGLED WINGS — 100% SEALED SHINGLED PLUMAGE (ZERO COMB GAPS!)
   const wingSpan = 0.76;
   const wingLeadingCurve = (s: number, side: number): Vec3 => {
-    const x = side * (0.048 + s * wingSpan);
-    const wristArch = Math.sin(Math.pow(clamp(s / 0.46, 0.0, 1.0), 0.85) * Math.PI * 0.5);
-    const sweepBack = Math.pow(Math.max(0.0, (s - 0.42) / 0.58), 1.25);
-    const z = (isSwoop ? 0.095 : 0.100) + wristArch * (isSwoop ? 0.095 : 0.082) - sweepBack * (isSwoop ? 0.24 : 0.20);
+    const x = side * (0.042 + s * wingSpan);
+    // Pronounced smooth forward sweep to wrist (s=0.45), then sleek backward sweep to hand (10497, 10498, 10505!)
+    const wristArch = Math.sin(Math.pow(clamp(s / 0.46, 0.0, 1.0), 0.82) * Math.PI * 0.5);
+    const sweepBack = Math.pow(Math.max(0.0, (s - 0.42) / 0.58), 1.22);
+    const z = (isSwoop ? 0.095 : 0.098) + wristArch * (isSwoop ? 0.120 : 0.108) - sweepBack * (isSwoop ? 0.27 : 0.23);
     const y = isSwoop
-      ? (Math.sin(Math.pow(s, 0.72) * Math.PI * 0.85) * 0.23 - sweepBack * 0.07)
-      : (wristArch * 0.068 - Math.pow(Math.max(0.0, s - 0.44), 1.15) * 0.105);
+      ? (Math.sin(Math.pow(s, 0.70) * Math.PI * 0.85) * 0.24 - sweepBack * 0.07)
+      : (wristArch * 0.070 - Math.pow(Math.max(0.0, s - 0.44), 1.15) * 0.105);
     return [x, y, z];
   };
 
   for (const side of [-1, 1]) {
     const wPart = side < 0 ? leftWingPart : rightWingPart;
 
-    // C1. Dense Sculpted Airfoil Leading Arm & Layered Coverts (Dorsal Scalloped + Ventral Fiery Rufous & Black Carpal Patch)
-    const armSteps = Math.round(92 * detailMul);
+    // C1. Solid Sculpted Wing Arm, Lesser/Median/Greater Coverts & Inner Core (0%..74% span)
+    const armSteps = Math.round(90 * detailMul);
     const covChordSteps = Math.round(28 * detailMul);
     for (let is = 0; is <= armSteps; ++is) {
-      const s = (is / armSteps) * 0.73;
+      const s = (is / armSteps) * 0.74;
       const [lx0, ly0, lz0] = wingLeadingCurve(s, side);
-      const covDepth = mix(0.145, 0.082, smoothstepJS(0.0, 0.73, s));
+      const covDepth = mix(0.155, 0.088, smoothstepJS(0.0, 0.74, s));
       for (let ic = 0; ic <= covChordSteps; ++ic) {
         const c = ic / covChordSteps;
-        const camber = Math.sin(c * Math.PI * 0.85) * 0.019 * (1.0 - s * 0.65);
-        const thick = Math.sin(Math.pow(c, 0.55) * Math.PI) * 0.015 * (1.0 - s * 0.70);
-        const wx = lx0 + (rng() - 0.5) * 0.003;
-        const wz = lz0 - c * covDepth + (rng() - 0.5) * 0.003;
+        const camber = Math.sin(c * Math.PI * 0.85) * 0.020 * (1.0 - s * 0.65);
+        const thick = Math.sin(Math.pow(c, 0.55) * Math.PI) * 0.016 * (1.0 - s * 0.68);
+        const wx = lx0 + (rng() - 0.5) * 0.0025;
+        const wz = lz0 - c * covDepth + (rng() - 0.5) * 0.0025;
 
         for (const surf of [1, -1]) {
           const wy = ly0 + camber + surf * thick * 0.5;
@@ -578,99 +658,105 @@ export function appendRedKiteAirborne(
           let glyph = 3;
 
           if (surf > 0) {
-            const barDist = Math.abs((c - 0.58) + (s - 0.16) * 0.72);
-            const onPalePanel = s > 0.08 && s < 0.56 && barDist < 0.16;
+            // UPPERWING: rich dark espresso coverts with golden-tawny scalloped rims + pale golden carpal bar
+            const barDist = Math.abs((c - 0.56) + (s - 0.16) * 0.72);
+            const onPalePanel = s > 0.06 && s < 0.56 && barDist < 0.16;
             const rowF = (c * 6.5) % 1.0;
             const colF = ((s * 22.0 + (Math.floor(c * 6.5) % 2) * 0.5) % 1.0);
             const rim = smoothstepJS(0.36, 0.68, Math.hypot((colF - 0.5) * 1.35, rowF - 0.18));
             if (onPalePanel) {
               const pFade = 1.0 - smoothstepJS(0.05, 0.16, barDist);
-              col = mixCol([0.22, 0.14, 0.08], [0.86, 0.72, 0.46], clamp(0.45 + pFade * 0.45 + rim * 0.35, 0.0, 1.0));
+              col = mixCol([0.20, 0.12, 0.07], [0.88, 0.72, 0.44], clamp(0.45 + pFade * 0.45 + rim * 0.35, 0.0, 1.0));
               subTag = 0.44;
               glyph = 5;
             } else {
-              const darkCov: Vec3 = s > 0.52 ? [0.10, 0.08, 0.07] : [0.16, 0.095, 0.055];
-              col = mixCol(darkCov, [0.78, 0.48, 0.21], rim * (s > 0.56 ? 0.30 : 0.88));
+              const darkCov: Vec3 = s > 0.52 ? [0.09, 0.075, 0.065] : [0.15, 0.085, 0.048];
+              col = mixCol(darkCov, [0.80, 0.48, 0.20], rim * (s > 0.56 ? 0.30 : 0.88));
               subTag = 0.42;
               glyph = rim > 0.45 ? 14 : 2;
             }
           } else {
-            const inCarpal = smoothstepJS(0.36, 0.44, s) * (1.0 - smoothstepJS(0.65, 0.73, s)) * smoothstepJS(0.05, 0.20, c);
+            // UNDERWING (10497, 10498, 10499): Vivid fiery rufous coverts + BOLD JET-BLACK CARPAL COMMA PATCH!
+            const inCarpal = smoothstepJS(0.37, 0.44, s) * (1.0 - smoothstepJS(0.65, 0.73, s)) * smoothstepJS(0.04, 0.18, c);
             const rearDarkBand = smoothstepJS(0.62, 0.88, c) * (1.0 - smoothstepJS(0.38, 0.46, s));
-            const streak = smoothstepJS(0.54, 0.90, Math.sin(s * 54.0 + c * 14.0));
-            const rufCov = mixCol([0.76, 0.33, 0.10], [0.14, 0.08, 0.045], streak * 0.62);
-            col = mixCol(rufCov, [0.11, 0.075, 0.055], clamp(rearDarkBand * 0.75 + inCarpal * 0.96, 0.0, 1.0));
-            subTag = inCarpal > 0.4 ? 0.18 : 0.30;
+            const streak = smoothstepJS(0.52, 0.90, Math.sin(s * 56.0 + c * 14.0));
+            const rufCov = mixCol([0.82, 0.33, 0.09], [0.13, 0.07, 0.04], streak * 0.60);
+            col = mixCol(rufCov, [0.09, 0.065, 0.05], clamp(rearDarkBand * 0.78 + inCarpal * 0.98, 0.0, 1.0));
+            subTag = inCarpal > 0.4 ? 0.16 : 0.30;
             glyph = inCarpal > 0.4 ? 0 : 2;
           }
 
-          const [r, g, bl] = jitterCol(col, rng, 0.018);
+          const [r, g, bl] = jitterCol(col, rng, 0.016);
           b.push(
             wx * scale, wy * scale, wz * scale,
             side * -0.04, surf * 0.96, (0.25 - c) * 0.30,
             r, g, bl,
-            wPart, glyph, 0.0054 * scale, s, rng(), subTag
+            wPart, glyph, 0.0080 * scale, s, rng(), subTag
           );
         }
       }
     }
 
-    // C2. 14 Individual Sculpted Broad Secondary Flight Feathers (Scalloped Barred Trailing Edge!)
-    const numSec = 14;
+    // C2. 16 BROAD TIGHTLY SHINGLED SECONDARIES (S1..S16) — ZERO AIR GAPS, SMOOTH SCALLOPED TRAILING EDGE!
+    //     Span 0.00..0.46 (0.35 m) / 16 = 0.022 m spacing vs 0.054 m feather width -> >55% roof-tile overlap!
+    const numSec = 16;
     for (let i = 0; i < numSec; ++i) {
       const f = i / (numSec - 1);
-      const s = mix(0.02, 0.45, f);
+      const s = mix(0.00, 0.46, f);
       const [rx, ry, rz] = wingLeadingCurve(s, side);
-      const root: Vec3 = [rx * scale, (ry + 0.003) * scale, (rz - 0.065) * scale];
-      const fLen = mix(0.195, 0.222, Math.sin(f * Math.PI * 0.85)) * scale;
-      const fWid = 0.039 * scale;
-      const fanOut = side * mix(-0.08, 0.16, f);
-      const dir: Vec3 = [fanOut, -0.04, -0.98];
+      // Slight vertical shingle stagger (0.8 mm) so each feather cleanly overlaps its neighbor!
+      const root: Vec3 = [rx * scale, (ry + 0.002 - i * 0.0005) * scale, (rz - 0.060) * scale];
+      const fLen = mix(0.205, 0.232, Math.sin(f * Math.PI * 0.82)) * scale;
+      const fWid = 0.054 * scale; // Broad overlapping vane -> ZERO sky gaps between secondaries!
+      const fanOut = side * mix(-0.06, 0.15, f);
+      const dir: Vec3 = [fanOut, -0.035, -0.98];
       const widDir: Vec3 = [side * 0.98, 0.0, fanOut];
       const normUp: Vec3 = [0.0, 1.0, 0.03];
 
       addSculptedFeather(
         b, rng, root, dir, widDir, normUp,
-        fLen, fWid, -0.005 * scale, 1.0,
+        fLen, fWid, -0.004 * scale, 1.0,
         wPart, s, clamp(s + 0.06, 0.0, 1.0),
         (u, v, surf) => {
-          const onShaft = Math.abs(v) < 0.085;
-          const bar = smoothstepJS(0.45, 0.85, Math.sin(u * 34.0 + f * 3.0));
-          const darkTip = smoothstepJS(0.76, 0.96, u);
+          const onShaft = Math.abs(v) < 0.075;
+          const bar = smoothstepJS(0.42, 0.84, Math.sin(u * 34.0 + f * 2.5));
+          const darkTip = smoothstepJS(0.74, 0.96, u);
           const paleMargin = smoothstepJS(0.93, 1.0, u);
           if (surf > 0) {
-            let c: Vec3 = mixCol([0.15, 0.10, 0.07], [0.09, 0.07, 0.06], darkTip * 0.75);
+            let c: Vec3 = mixCol([0.14, 0.095, 0.065], [0.08, 0.065, 0.055], darkTip * 0.78);
             c = mixCol(c, [0.58, 0.42, 0.28], paleMargin * 0.55);
-            if (onShaft) c = mixCol(c, [0.28, 0.22, 0.16], 0.55);
+            if (onShaft) c = mixCol(c, [0.28, 0.21, 0.15], 0.55);
             return { col: c, sub: 0.30, glyph: 7 };
           } else {
-            let c = mixCol([0.72, 0.67, 0.58], [0.22, 0.17, 0.13], bar * 0.64);
-            c = mixCol(c, [0.16, 0.12, 0.10], darkTip * 0.78);
+            // Crisp barred silvery-buff under-secondaries with dark charcoal trailing edge (10497, 10498, 10500!)
+            let c = mixCol([0.74, 0.68, 0.58], [0.20, 0.15, 0.12], bar * 0.66);
+            c = mixCol(c, [0.14, 0.10, 0.085], darkTip * 0.80);
             c = mixCol(c, [0.78, 0.72, 0.62], paleMargin * 0.45);
-            if (onShaft) c = [0.90, 0.86, 0.76];
-            return { col: c, sub: 0.64, glyph: onShaft ? 12 : (bar > 0.5 ? 7 : 10) };
+            if (onShaft) c = [0.92, 0.88, 0.78];
+            return { col: c, sub: 0.66, glyph: onShaft ? 12 : (bar > 0.5 ? 7 : 10) };
           }
         },
-        Math.round(30 * detailMul), Math.round(11 * detailMul), scale, 0.0052
+        Math.round(28 * detailMul), Math.round(11 * detailMul), scale, 0.0074
       );
     }
 
-    // C3. 10 Individual Sculpted Primary Feathers (HUGE CREAMY-WHITE WING WINDOWS + 6 SPLAYED JET-BLACK FINGERS!)
+    // C3. 10 SCULPTED EMARGINATED PRIMARIES (P1..P10) — SEALED LUMINOUS WHITE WING WINDOWS + 6 SPLAYED JET-BLACK FINGERS!
     const numPrim = 10;
     for (let p = 0; p < numPrim; ++p) {
       const pf = p / (numPrim - 1);
       const s = mix(0.47, 0.76, pf);
       const [rx, ry, rz] = wingLeadingCurve(s, side);
-      const root: Vec3 = [rx * scale, (ry + 0.002) * scale, (rz - mix(0.058, 0.012, pf)) * scale];
+      const root: Vec3 = [rx * scale, (ry + 0.002 - p * 0.0005) * scale, (rz - mix(0.054, 0.010, pf)) * scale];
 
-      const isFinger = p >= 4;
-      const fanAng = mix(-1.26, -0.05, Math.pow(pf, 0.86));
+      const isFinger = p >= 4; // Outer 6 primaries (P5..P10) narrow cleanly into splayed jet-black fingers!
+      const fanAng = mix(-1.24, -0.05, Math.pow(pf, 0.86));
       const fLen = (isFinger
-        ? mix(0.275, 0.312, Math.sin(clamp((pf - 0.35) / 0.65, 0.0, 1.0) * Math.PI * 0.82))
-        : mix(0.225, 0.268, pf / 0.44)) * scale;
-      const fWid = (isFinger ? 0.040 : 0.039) * scale;
+        ? mix(0.280, 0.318, Math.sin(clamp((pf - 0.35) / 0.65, 0.0, 1.0) * Math.PI * 0.82))
+        : mix(0.232, 0.274, pf / 0.44)) * scale;
+      // Broad 0.054 m base seals the white primary window 100% solid before emarginating into sleek fingers!
+      const fWid = (isFinger ? 0.052 : 0.054) * scale;
       const emargAt = isFinger ? mix(0.56, 0.38, (p - 4) / 5.0) : 1.0;
-      const curlUp = isFinger ? (0.042 + (p - 4) * 0.010) * scale : 0.007 * scale;
+      const curlUp = isFinger ? (0.044 + (p - 4) * 0.010) * scale : 0.006 * scale;
 
       const dir: Vec3 = [side * Math.cos(fanAng), 0.04 * pf, Math.sin(fanAng)];
       const widDir: Vec3 = [-Math.sin(fanAng) * side, 0.0, Math.cos(fanAng)];
@@ -681,78 +767,81 @@ export function appendRedKiteAirborne(
         fLen, fWid, curlUp, emargAt,
         wPart, s, clamp(s + 0.28, 0.0, 1.0),
         (u, v, surf) => {
-          const onShaft = Math.abs(v) < 0.085;
+          const onShaft = Math.abs(v) < 0.075;
           const blackStart = isFinger ? (emargAt - 0.02) : 0.66;
-          const blackMask = smoothstepJS(blackStart, blackStart + 0.08, u);
-          const bar = smoothstepJS(0.52, 0.88, Math.sin(u * 38.0 + p * 2.1));
+          const blackMask = smoothstepJS(blackStart, blackStart + 0.07, u);
+          const bar = smoothstepJS(0.50, 0.88, Math.sin(u * 38.0 + p * 2.1));
 
           if (surf > 0) {
-            const upperBase: Vec3 = isFinger ? [0.16, 0.13, 0.11] : [0.22, 0.16, 0.11];
-            let c = mixCol(upperBase, [0.055, 0.05, 0.055], blackMask * 0.92);
+            const upperBase: Vec3 = isFinger ? [0.15, 0.12, 0.10] : [0.20, 0.14, 0.10];
+            let c = mixCol(upperBase, [0.045, 0.042, 0.048], blackMask * 0.94);
             if (onShaft && u < blackStart) c = mixCol(c, [0.46, 0.38, 0.28], 0.45);
-            return { col: c, sub: blackMask > 0.5 ? 0.18 : 0.32, glyph: blackMask > 0.5 ? 0 : 7 };
+            return { col: c, sub: blackMask > 0.5 ? 0.16 : 0.32, glyph: blackMask > 0.5 ? 0 : 7 };
           } else {
-            const barAmt = (isFinger ? 0.18 : 0.36) * bar * smoothstepJS(0.15, 0.50, u) * (v < 0 ? 1.0 : 0.45);
-            let c = mixCol([0.96, 0.93, 0.84], [0.40, 0.33, 0.26], barAmt);
-            c = mixCol(c, [0.055, 0.05, 0.055], blackMask);
-            if (onShaft && blackMask < 0.5) c = [0.98, 0.96, 0.90];
+            // Iconic luminous creamy-white wing windows -> crisp jet-black finger tips (10497, 10498, 10499!)
+            const barAmt = (isFinger ? 0.16 : 0.34) * bar * smoothstepJS(0.14, 0.48, u) * (v < 0 ? 1.0 : 0.42);
+            let c = mixCol([0.97, 0.94, 0.85], [0.38, 0.30, 0.24], barAmt);
+            c = mixCol(c, [0.045, 0.042, 0.048], blackMask);
+            if (onShaft && blackMask < 0.5) c = [0.99, 0.97, 0.92];
             return {
               col: c,
-              sub: blackMask > 0.5 ? 0.16 : 0.78,
-              glyph: blackMask > 0.5 ? 0 : (barAmt > 0.22 ? 13 : 10),
+              sub: blackMask > 0.5 ? 0.15 : 0.80,
+              glyph: blackMask > 0.5 ? 0 : (barAmt > 0.20 ? 13 : 10),
             };
           }
         },
-        Math.round(36 * detailMul), Math.round(11 * detailMul), scale, 0.0050
+        Math.round(32 * detailMul), Math.round(11 * detailMul), scale, 0.0072
       );
     }
   }
 
-  // D) ICONIC 12-FEATHER DEEPLY V-FORKED RUFOUS TAIL (z = -0.140 -> -0.405 m, 46% deep V-notch!)
+  // D) 12-FEATHER DEEPLY V-FORKED FIERY RUFOUS TAIL (Broad Overlapping Rectrices, 46% V-Notch!)
   const numRect = 12;
   const spreadMul = isSwoop ? 0.54 : 0.40;
   for (let i = 0; i < numRect; ++i) {
     const u = (i / (numRect - 1)) * 2.0 - 1.0;
     const absU = Math.abs(u);
-    const tailLen = mix(0.148, 0.272, Math.pow(absU, 1.18)) * scale;
+    const tailLen = mix(0.148, 0.276, Math.pow(absU, 1.18)) * scale;
     const spreadAng = u * spreadMul;
-    const root: Vec3 = [u * 0.018 * scale, -0.008 * scale, -0.138 * scale];
-    const dir: Vec3 = [Math.sin(spreadAng), isSwoop ? -0.14 : -0.02, -Math.cos(spreadAng)];
+    const root: Vec3 = [u * 0.016 * scale, (-0.008 - absU * 0.001) * scale, -0.135 * scale];
+    const dir: Vec3 = [Math.sin(spreadAng), isSwoop ? -0.15 : -0.02, -Math.cos(spreadAng)];
     const widDir: Vec3 = [Math.cos(spreadAng), 0.0, Math.sin(spreadAng)];
-    const normUp: Vec3 = [0.0, 1.0, isSwoop ? -0.14 : -0.02];
+    const normUp: Vec3 = [0.0, 1.0, isSwoop ? -0.15 : -0.02];
 
     addSculptedFeather(
       b, rng, root, dir, widDir, normUp,
-      tailLen, 0.038 * scale, 0.005 * scale, 1.0,
+      tailLen, 0.046 * scale, 0.005 * scale, 1.0,
       tailPart, 0.0, 1.0,
       (t, v, surf) => {
-        const onShaft = Math.abs(v) < 0.08;
-        const bar = smoothstepJS(0.55, 0.90, Math.sin(t * (24.0 + absU * 6.0)));
-        const outerEdgeDark = (absU > 0.78 && (u * v > 0.25)) ? 0.55 : 0.0;
+        const onShaft = Math.abs(v) < 0.075;
+        const bar = smoothstepJS(0.54, 0.90, Math.sin(t * (24.0 + absU * 6.0)));
+        const outerEdgeDark = (absU > 0.78 && (u * v > 0.22)) ? 0.58 : 0.0;
         const subTerm = smoothstepJS(0.84, 0.94, t) * (1.0 - smoothstepJS(0.95, 1.0, t));
         const paleTip = smoothstepJS(0.94, 1.0, t);
 
         if (surf > 0) {
-          let c: Vec3 = [0.85, 0.39, 0.13];
-          c = mixCol(c, [0.22, 0.11, 0.06], clamp(bar * 0.34 + subTerm * 0.54 + outerEdgeDark * 0.55, 0.0, 1.0));
-          c = mixCol(c, [0.94, 0.84, 0.68], paleTip * 0.55);
-          if (onShaft) c = mixCol(c, [0.96, 0.70, 0.42], 0.45);
-          return { col: c, sub: 0.72, glyph: 5 };
+          let c: Vec3 = [0.87, 0.39, 0.12];
+          c = mixCol(c, [0.20, 0.10, 0.055], clamp(bar * 0.34 + subTerm * 0.54 + outerEdgeDark * 0.55, 0.0, 1.0));
+          c = mixCol(c, [0.95, 0.85, 0.68], paleTip * 0.55);
+          if (onShaft) c = mixCol(c, [0.97, 0.70, 0.40], 0.45);
+          return { col: c, sub: 0.74, glyph: 5 };
         } else {
-          let c: Vec3 = [0.93, 0.74, 0.52];
-          c = mixCol(c, [0.34, 0.22, 0.14], clamp(bar * 0.30 + subTerm * 0.50 + outerEdgeDark * 0.65, 0.0, 1.0));
-          c = mixCol(c, [0.97, 0.91, 0.82], paleTip * 0.60);
-          if (onShaft) c = [0.98, 0.92, 0.82];
-          return { col: c, sub: 0.78, glyph: onShaft ? 12 : 10 };
+          let c: Vec3 = [0.94, 0.74, 0.50];
+          c = mixCol(c, [0.32, 0.20, 0.13], clamp(bar * 0.30 + subTerm * 0.50 + outerEdgeDark * 0.65, 0.0, 1.0));
+          c = mixCol(c, [0.98, 0.92, 0.82], paleTip * 0.60);
+          if (onShaft) c = [0.99, 0.93, 0.84];
+          return { col: c, sub: 0.80, glyph: onShaft ? 12 : 10 };
         }
       },
-      Math.round(36 * detailMul), Math.round(10 * detailMul), scale, 0.0048
+      Math.round(32 * detailMul), Math.round(9 * detailMul), scale, 0.0070
     );
   }
 }
 
 // -----------------------------------------------------------------------------
-// 2. ULTRA-HYPER-REALISTIC PERCHED RED KITE (PURE BIRD ONLY — MATCHING 10503.jpg!)
+// 5. COMPLETE REBUILD: ULTRA-HYPER-REALISTIC PERCHED RED KITE (MATCHING 10503.jpg!)
+//    Proud muscular hawk posture, unified shingled teardrop scalloped wings/mantle,
+//    tapered crossed jet-black primary tips, fiery forked tail, fluffy thighs & short yellow feet!
 // -----------------------------------------------------------------------------
 export function appendRedKitePerchedPure(
   b: PointCloudBuilder,
@@ -761,11 +850,12 @@ export function appendRedKitePerchedPure(
 ): void {
   const rng = createRng(seed ^ 0x7a2c913b);
 
-  const bodyPitch = 0.72;
+  // Regal 39-degree proud perched hawk posture (directly matching 10503.jpg!)
+  const bodyPitch = 0.68;
   const cp = Math.cos(bodyPitch), sp = Math.sin(bodyPitch);
   const toWorld = (ax: number, ay: number, az: number): Vec3 => [
     ax * scale,
-    (0.22 + ay * cp + az * sp) * scale,
+    (0.185 + ay * cp + az * sp) * scale,
     (-ay * sp + az * cp) * scale,
   ];
   const toNorm = (nx: number, ny: number, nz: number): Vec3 => [
@@ -774,115 +864,165 @@ export function appendRedKitePerchedPure(
     -ny * sp + nz * cp,
   ];
 
-  // A) Full Sculpted Torso, Streaked Rufous Chest & Graceful Dove-Grey Neck
+  // A0) Solid Opaque Inner Core (zero sky-bleed at any zoom!)
+  for (let is = 1; is < 28; ++is) {
+    const s = is / 28;
+    const az = mix(-0.165, 0.205, s);
+    const neckT = smoothstepJS(0.66, 1.0, s);
+    const env = Math.sin(Math.pow(s, 0.78) * Math.PI);
+    const rx = mix(0.022, 0.078, Math.pow(env, 0.62)) * (1.0 - neckT * 0.42);
+    const ry = mix(0.020, 0.076, Math.pow(env, 0.62)) * (1.0 - neckT * 0.38);
+    const ayOff = neckT * 0.014;
+    for (let ic = 0; ic < 22; ++ic) {
+      const a = (ic / 22) * Math.PI * 2.0;
+      const [px, py, pz] = toWorld(Math.cos(a) * rx, ayOff + Math.sin(a) * ry, az);
+      const [nx, ny, nz] = toNorm(Math.cos(a), Math.sin(a), 0.0);
+      const col: Vec3 = Math.sin(a) > 0 ? [0.14, 0.09, 0.05] : [0.42, 0.18, 0.07];
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.014 * scale, 0.0, 0.5, 0.15);
+    }
+  }
+
+  // A1) Unified Sculptural Perched Body + Broad Proud Streaked Chest + Integrated Shingled Folded-Wing Mantle!
+  //     (Single continuous ovoid hawk silhouette — ZERO floating plates or disconnected side ribbons!)
   const sSteps = 92;
-  const cSteps = 60;
+  const cSteps = 64;
   for (let is = 0; is <= sSteps; ++is) {
-    const s = is / sSteps;
-    const az = mix(-0.17, 0.20, s);
-    const neckT = smoothstepJS(0.70, 1.0, s);
-    const env = Math.sin(Math.pow(s, 0.82) * Math.PI);
-    const rx = mix(0.016, 0.074, Math.pow(env, 0.68)) * (1.0 - neckT * 0.45);
-    const ry = mix(0.016, 0.072, Math.pow(env, 0.68)) * (1.0 - neckT * 0.40);
-    const ayOff = neckT * 0.020;
+    const s = is / sSteps; // 0 = rump/tail-root, 0.5 = deep chest/wings, 1.0 = thick dove-grey neck base
+    const az = mix(-0.185, 0.215, s);
+    const neckT = smoothstepJS(0.68, 1.0, s);
+    const env = Math.sin(Math.pow(s, 0.78) * Math.PI);
+    // Broad proud raptor chest & folded shoulders (wider on upper/mid body, tapering gracefully to rump & neck)
+    const chestBulge = Math.sin(clamp((s - 0.18) / 0.68, 0.0, 1.0) * Math.PI) * 0.016;
+    const rx = (mix(0.024, 0.088, Math.pow(env, 0.62)) + chestBulge * 0.55) * (1.0 - neckT * 0.44);
+    const ryTop = (mix(0.022, 0.080, Math.pow(env, 0.64)) + chestBulge * 0.35) * (1.0 - neckT * 0.36);
+    const ryBot = (mix(0.020, 0.086, Math.pow(env, 0.60)) + chestBulge) * (1.0 - neckT * 0.40);
+    const ayOff = neckT * 0.016;
 
     for (let ic = 0; ic < cSteps; ++ic) {
-      const a = (ic / cSteps) * Math.PI * 2.0 + (rng() - 0.5) * 0.08;
+      const a = (ic / cSteps) * Math.PI * 2.0 + (rng() - 0.5) * 0.07;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const ax = ca * rx;
-      const ay = ayOff + sa * ry;
+      const ry = sa >= 0 ? ryTop : ryBot;
+
+      // Subtle sculpted folded-wing shoulder & flank contour seamlessly hugging the body!
+      const wingMask = smoothstepJS(-0.32, 0.05, sa) * smoothstepJS(0.10, 0.25, s) * (1.0 - smoothstepJS(0.76, 0.90, s));
+      const wingLift = wingMask * (0.0085 * Math.pow(Math.abs(ca), 0.7) + 0.004 * Math.max(0.0, sa));
+      const ax = ca * (rx + wingLift);
+      const ay = ayOff + sa * (ry + wingLift * 0.65);
+
       const [px, py, pz] = toWorld(ax, ay, az);
-      const [nx, ny, nz] = toNorm(ca / Math.max(rx, 0.01), sa / Math.max(ry, 0.01), (s - 0.5) * 0.3);
+      const [nx, ny, nz] = toNorm(ca / Math.max(rx, 0.01), sa / Math.max(ry, 0.01), (s - 0.5) * 0.28);
 
-      const isChest = sa < 0.20;
       let col: Vec3;
-      if (isChest) {
-        const fV = Math.abs((((ca * 10.0) % 1.0) + 1.0) % 1.0 - 0.5) * 2.0;
-        const shaft = 1.0 - smoothstepJS(0.08, 0.32, fV);
-        col = mixCol([0.75, 0.35, 0.12], [0.12, 0.07, 0.04], shaft * 0.80);
+      let sub = 0.26;
+      let glyph = 12;
+
+      if (wingMask > 0.35) {
+        // ICONIC SCALLOPED TEARDROP FEATHER ARMOR across folded wings & mantle (exact 10503.jpg pattern!)
+        // Tiered shingled rows stepping cleanly from shoulder (s=0.80) down to folded tertials (s=0.12)
+        const wingU = clamp((0.82 - s) / 0.70, 0.0, 1.0); // 0 = shoulder, 1 = rear tertial edge
+        const wingV = Math.atan2(Math.abs(ca), Math.max(-0.4, sa)); // 0 = dorsal spine, ~1.8 = lower flank wing margin
+        const rows = 8.5;
+        const rIdx = Math.floor(wingU * rows);
+        const fU = (wingU * rows) % 1.0; // 0 = covered base, 1 = exposed rounded teardrop tip
+        const fCols = mix(5.5, 4.2, wingU);
+        const fV = (((wingV * fCols + (rIdx % 2) * 0.5) % 1.0) + 1.0) % 1.0 - 0.5;
+        // True pointed-oval teardrop feather contour!
+        const teardrop = Math.hypot(fV * 1.85, (fU - 0.30) * 1.18);
+        const paleRim = smoothstepJS(0.46, 0.72, teardrop) * smoothstepJS(0.12, 0.40, fU);
+        const darkCore = 1.0 - paleRim;
+        // Brighter pale-cream-buff scalloped panel on lower wing coverts (just like 10503.jpg!)
+        const lowerPanel = smoothstepJS(0.55, 1.25, wingV) * (1.0 - smoothstepJS(0.58, 0.85, wingU));
+        const darkCenter: Vec3 = [0.14, 0.085, 0.05];
+        const goldenRim: Vec3 = mixCol([0.78, 0.56, 0.30], [0.94, 0.84, 0.64], lowerPanel * 0.78);
+        // Subtle fine dark central shaft line inside each feather
+        const shaftLine = (1.0 - smoothstepJS(0.04, 0.14, Math.abs(fV))) * (1.0 - paleRim * 0.5);
+        col = mixCol(darkCenter, goldenRim, paleRim * 0.94);
+        col = mixCol(col, [0.08, 0.05, 0.03], shaftLine * 0.45);
+        // Slight warm brown sheen on dark centers
+        col = mixCol(col, [0.24, 0.14, 0.08], darkCore * 0.22);
+        sub = 0.44;
+        glyph = paleRim > 0.45 ? 14 : 3;
       } else {
-        col = [0.18, 0.11, 0.07];
+        // Broad proud fiery rufous-chestnut breast & belly with bold vertical charcoal feather streaks
+        const fCol = (ca * 11.0 + Math.sin(s * 14.0) * 0.2);
+        const fV = Math.abs((((fCol % 1.0) + 1.0) % 1.0) - 0.5) * 2.0;
+        const shaft = 1.0 - smoothstepJS(0.07, 0.30, fV);
+        const isLowerBelly = s < 0.24;
+        const ruf: Vec3 = isLowerBelly ? [0.84, 0.46, 0.18] : [0.78, 0.34, 0.11];
+        col = mixCol(ruf, [0.11, 0.06, 0.035], shaft * (isLowerBelly ? 0.18 : 0.82));
+        glyph = shaft > 0.4 ? 7 : 12;
       }
-      const collar = smoothstepJS(0.74, 0.98, s);
+
+      // Smooth streaked pale silver-grey neck hackles rising seamlessly into the head (10503.jpg!)
+      const collar = smoothstepJS(0.72, 0.98, s);
       if (collar > 0.01) {
-        const ns = smoothstepJS(0.55, 0.90, Math.sin(a * 22.0));
-        col = mixCol(col, mixCol([0.85, 0.85, 0.86], [0.22, 0.18, 0.16], ns * 0.54), collar * 0.90);
+        const ns = smoothstepJS(0.52, 0.88, Math.sin(a * 24.0 + s * 6.0));
+        const neckCol = mixCol([0.88, 0.88, 0.89], [0.22, 0.16, 0.13], ns * 0.56);
+        col = mixCol(col, neckCol, collar * 0.92);
       }
-      const [r, g, bl] = jitterCol(col, rng, 0.020);
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, 12, 0.0048 * scale, 0.0, rng(), 0.26);
+
+      const [r, g, bl] = jitterCol(col, rng, 0.016);
+      const rigP = s > 0.80 ? smoothstepJS(0.80, 0.96, s) * 0.15 : 0.0;
+      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0076 * scale, rigP, rng(), sub);
     }
   }
 
-  // B) Ultra-Dense Shingled Folded Wings with Crisp Golden-Buff Scalloped Rims & Crossed Black Primary Tips (10503.jpg!)
+  // B) Sleek Tapered Crossed Jet-Black Primary Wingtips (4 slender curved blades per wing — NO boxy block!)
   for (const side of [-1, 1]) {
-    const uSteps = 88;
-    const vSteps = 50;
-    for (let iu = 0; iu <= uSteps; ++iu) {
-      const u = iu / uSteps;
-      for (let iv = 0; iv <= vSteps; ++iv) {
-        const v = iv / vSteps;
-        const wrapAng = mix(0.18, 2.22, v);
-        const wingR = mix(0.078, 0.015, Math.pow(u, 1.38));
-        const ax = side * (Math.sin(wrapAng) * wingR + 0.010 * (1.0 - u)) - side * Math.pow(u, 2.3) * 0.042;
-        const ay = Math.cos(wrapAng) * wingR * 0.68 + 0.015 * (1.0 - u);
-        const az = mix(0.12, -0.31, u);
-
-        const isPrimaryTip = u > 0.72;
-        let col: Vec3;
-        let sub = 0.42;
-        if (isPrimaryTip) {
-          col = [0.075, 0.07, 0.075];
-          sub = 0.20;
-        } else {
-          const rows = 8.5;
-          const rIdx = Math.floor(u * rows);
-          const fU = (u * rows) % 1.0;
-          const fV = (((v * 5.2 + (rIdx % 2) * 0.5) % 1.0) + 1.0) % 1.0;
-          const distEdge = Math.hypot((fV - 0.5) * 1.45, fU - 0.16);
-          const rim = smoothstepJS(0.35, 0.66, distEdge);
-          const brightBuff = smoothstepJS(0.28, 0.72, v) * (1.0 - smoothstepJS(0.55, 0.75, u));
-          const rimCol: Vec3 = mixCol([0.78, 0.56, 0.32], [0.92, 0.80, 0.58], brightBuff * 0.74);
-          col = mixCol([0.16, 0.10, 0.06], rimCol, rim * 0.92);
-        }
-        const [r, g, bl] = jitterCol(col, rng, 0.018);
-        const [px, py, pz] = toWorld(ax, ay, az);
-        const [nx, ny, nz] = toNorm(side * Math.sin(wrapAng), Math.cos(wrapAng), -0.18);
-        b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, isPrimaryTip ? 0 : 3, 0.0046 * scale, 0.0, rng(), sub);
-      }
+    for (let p = 0; p < 4; ++p) {
+      const pf = p / 3;
+      const [rx, ry, rz] = toWorld(side * mix(0.052, 0.032, pf), mix(0.016, 0.032, pf), mix(-0.10, -0.15, pf));
+      // Converge smoothly across the upper rump & slightly cross over the tail (10503.jpg!)
+      const [dx, dy, dz] = toNorm(-side * mix(0.26, 0.18, pf), -0.04 + pf * 0.03, -0.96);
+      const [wx, wy, wz] = toNorm(side * 0.94, 0.20, -0.22);
+      const [nx, ny, nz] = toNorm(side * 0.25, 0.94, 0.15);
+      const pLen = mix(0.185, 0.235, pf) * scale;
+      addSculptedFeather(
+        b, rng, [rx, ry, rz], [dx, dy, dz], [wx, wy, wz], [nx, ny, nz],
+        pLen, 0.024 * scale, 0.008 * scale, 0.45,
+        0, 0.0, 0.0,
+        (u, _v, _surf) => {
+          const c: Vec3 = mixCol([0.14, 0.11, 0.09], [0.055, 0.052, 0.058], smoothstepJS(0.15, 0.55, u));
+          return { col: c, sub: 0.22, glyph: 0 };
+        },
+        24, 6, scale, 0.0060
+      );
     }
   }
 
-  // C) Long Hanging Deeply V-Forked Rusty-Orange Tail (10503.jpg!)
+  // C) Broad Rich Fiery-Orange Deeply V-Forked Tail Sweeping Gracefully Down & Back (10503.jpg!)
   const numRect = 10;
   for (let i = 0; i < numRect; ++i) {
     const u = (i / (numRect - 1)) * 2.0 - 1.0;
     const absU = Math.abs(u);
-    const len = mix(0.20, 0.295, Math.pow(absU, 1.25)) * scale;
-    const [rx, ry, rz] = toWorld(u * 0.016, -0.012, -0.155);
-    const [dx, dy, dz] = toNorm(u * 0.14, -0.08, -0.98);
-    const [wx, wy, wz] = toNorm(1.0, 0.0, u * 0.14);
-    const [nx, ny, nz] = toNorm(0.0, 1.0, -0.08);
+    const len = mix(0.205, 0.305, Math.pow(absU, 1.25)) * scale;
+    const [rx, ry, rz] = toWorld(u * 0.018, -0.010, -0.155);
+    const [dx, dy, dz] = toNorm(u * 0.12, -0.06, -0.99);
+    const [wx, wy, wz] = toNorm(1.0, 0.0, u * 0.12);
+    const [nx, ny, nz] = toNorm(0.0, 1.0, -0.06);
     addSculptedFeather(
       b, rng, [rx, ry, rz], [dx, dy, dz], [wx, wy, wz], [nx, ny, nz],
-      len, 0.032 * scale, 0.0, 1.0, 0, 0.0, 0.0,
+      len, 0.036 * scale, 0.0, 1.0, 0, 0.0, 0.0,
       (t, v, surf) => {
-        const bar = smoothstepJS(0.55, 0.9, Math.sin(t * 24.0));
-        const paleTip = smoothstepJS(0.93, 1.0, t);
-        let c: Vec3 = surf > 0 ? [0.85, 0.39, 0.13] : [0.91, 0.67, 0.43];
-        c = mixCol(c, [0.22, 0.12, 0.07], bar * 0.36);
-        c = mixCol(c, [0.95, 0.87, 0.73], paleTip * 0.62);
-        if (Math.abs(v) < 0.08) c = mixCol(c, [0.96, 0.74, 0.48], 0.40);
-        return { col: c, sub: 0.68, glyph: 5 };
+        const bar = smoothstepJS(0.54, 0.90, Math.sin(t * 24.0));
+        const paleTip = smoothstepJS(0.92, 1.0, t);
+        const subTerm = smoothstepJS(0.84, 0.92, t) * (1.0 - paleTip);
+        let c: Vec3 = surf > 0 ? [0.88, 0.40, 0.13] : [0.93, 0.68, 0.42];
+        c = mixCol(c, [0.20, 0.11, 0.06], clamp(bar * 0.32 + subTerm * 0.48, 0.0, 1.0));
+        c = mixCol(c, [0.96, 0.88, 0.74], paleTip * 0.68);
+        if (Math.abs(v) < 0.08) c = mixCol(c, [0.98, 0.76, 0.48], 0.40);
+        return { col: c, sub: 0.70, glyph: 5 };
       },
-      34, 9, scale, 0.0044
+      30, 8, scale, 0.0064
     );
   }
 
-  // D) Alert Turned Dove-Grey Head + Feathered Trousers & Gripping Yellow Talons
-  const [hx, hy, hz] = toWorld(0.0, 0.026, 0.222);
-  addSculptedRedKiteHead(b, rng, hx, hy, hz, scale * 1.02, 0.42, 0.04, 0, 0.15);
-  addSculptedLegAndTalons(b, rng, -0.036 * scale, 0.175 * scale, 0.020 * scale, scale, 'perch', 0);
-  addSculptedLegAndTalons(b, rng,  0.036 * scale, 0.175 * scale, 0.020 * scale, scale, 'perch', 0);
+  // D) Regal Alert Turned Dove-Grey Head + Fluffy Cinnamon Thighs & Short Strong Gripping Yellow Feet!
+  const [hx, hy, hz] = toWorld(0.0, 0.022, 0.228);
+  addSculptedRedKiteHead(b, rng, hx, hy, hz, scale * 1.04, 0.46, 0.02, 0, 0.15);
+  // Positioned naturally right beneath the center of gravity (compact crouched hawk stance — ZERO stilt legs!)
+  addSculptedLegAndTalons(b, rng, -0.038 * scale, 0.132 * scale, 0.015 * scale, scale, 'perch', 0);
+  addSculptedLegAndTalons(b, rng,  0.038 * scale, 0.132 * scale, 0.015 * scale, scale, 'perch', 0);
 }
 
 export function generateRedKiteScene(seed: number, view: RedKiteView): GeneratedRedKiteCloud {
@@ -894,15 +1034,15 @@ export function generateRedKiteScene(seed: number, view: RedKiteView): Generated
   } else if (view === 'perched') {
     appendRedKitePerchedPure(b, seed, 1.0);
   } else {
-    // 'pair': Two Red Kites soaring & banking in opposing thermal arcs (10506.jpg!)
-    appendRedKiteAirborne(b, seed, 0.92, 'soar', 0, 0.82);
-    appendRedKiteAirborne(b, seed + 137, 0.92, 'soar', 4, 0.82);
+    // 'pair': Two Red Kites soaring cleanly in opposing thermal arcs (zero collision!)
+    appendRedKiteAirborne(b, seed, 0.90, 'soar', 0, 0.82);
+    appendRedKiteAirborne(b, seed + 137, 0.90, 'soar', 4, 0.82);
   }
   return b.build();
 }
 
 // -----------------------------------------------------------------------------
-// EXACT GLSL ES 300 SHADERS (CRISP CIRCULAR MICRO-ASCII SPLATS — ZERO BLOCKY CUBES!)
+// EXACT GLSL ES 300 SHADERS (ZOOM-PROPORTIONAL OVERLAPPING CIRCULAR MICRO-ASCII SPLATS)
 // -----------------------------------------------------------------------------
 
 const SKY_VS = `#version 300 es
@@ -942,9 +1082,9 @@ void main() {
   float cloud = noise2(vec2(vUv.x * 4.0 + uTime * 0.012, vUv.y * 2.4)) * 0.65
               + noise2(vec2(vUv.x * 8.5 - uTime * 0.016, vUv.y * 5.0)) * 0.35;
   float cMask = smoothstep(0.58, 0.84, cloud) * smoothstep(0.25, 0.70, h) * (1.0 - smoothstep(0.90, 1.0, h));
-  col = mix(col, mix(uHorizonCol * 1.15, vec3(0.97, 0.98, 1.0), 0.42), cMask * 0.28);
+  col = mix(col, mix(uHorizonCol * 1.15, vec3(0.97, 0.98, 1.0), 0.42), cMask * 0.24);
   float sunGlow = pow(clamp(dot(normalize(vec3(vUv.x * 2.0 - 1.0, vUv.y * 1.2 - 0.1, 1.0)), normalize(uSunDir)), 0.0, 1.0), 14.0);
-  col += uSunCol * sunGlow * 0.18;
+  col += uSunCol * sunGlow * 0.16;
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
 }
 `;
@@ -1009,11 +1149,11 @@ void main() {
   vec3 albedo = aColor;
 
   if (uIsPerched > 0.5) {
-    float breath = sin(uTime * 2.1) * 0.0025;
+    float breath = sin(uTime * 2.1) * 0.0022;
     pos.y += breath * smoothstep(0.08, 0.30, pos.y);
     if (rig > 0.05) {
-      float scanYaw = sin(uTime * 0.65) * 0.24;
-      vec3 pivot = vec3(0.0, 0.38, 0.14);
+      float scanYaw = sin(uTime * 0.60) * 0.22;
+      vec3 pivot = vec3(0.0, 0.34, 0.14);
       vec3 hp = pos - pivot;
       hp = rotY(hp, scanYaw);
       N = rotY(N, scanYaw);
@@ -1022,23 +1162,23 @@ void main() {
   } else if (part < 3.5) {
     if (part > 0.5 && part < 2.5) {
       float side = (part < 1.5) ? -1.0 : 1.0;
-      float shoulderX = side * 0.048;
+      float shoulderX = side * 0.042;
       vec3 lp = pos - vec3(shoulderX, 0.0, 0.0);
       float wristBend = max(0.0, rig - 0.44);
       float flapAng = side * (uWingFlap * (0.68 + 0.55 * rig) + uWingDihed * (1.0 - wristBend * 1.25));
-      float tipFlutter = sin(uTime * 10.5 + animSeed * 19.0) * 0.007 * wristBend * (0.35 + uWind);
+      float tipFlutter = sin(uTime * 10.5 + animSeed * 19.0) * 0.006 * wristBend * (0.35 + uWind);
       lp = rotZ(lp, flapAng);
       lp.y += tipFlutter + wristBend * wristBend * uWingFlap * 0.10;
       N = rotZ(N, flapAng);
       pos = lp + vec3(shoulderX, 0.0, 0.0);
     } else if (part > 2.5) {
-      vec3 tp = pos - vec3(0.0, -0.008, -0.138);
+      vec3 tp = pos - vec3(0.0, -0.008, -0.135);
       tp = rotX(tp, uTailPitch);
       tp = rotZ(tp, uTailTwist * (0.35 + 0.65 * rig));
       N = rotZ(rotX(N, uTailPitch), uTailTwist);
-      pos = tp + vec3(0.0, -0.008, -0.138);
+      pos = tp + vec3(0.0, -0.008, -0.135);
     } else if (rig > 0.05) {
-      float scanYaw = sin(uTime * 0.78) * 0.16;
+      float scanYaw = sin(uTime * 0.78) * 0.14;
       vec3 hp = pos - vec3(0.0, 0.012, 0.205);
       hp = rotY(hp, scanYaw);
       N = rotY(N, scanYaw);
@@ -1049,13 +1189,13 @@ void main() {
     pos = rotY(pos, uFlyAngles.x) + uFlyOffset;
     N = normalize(rotY(rotX(rotZ(N, uFlyAngles.z), uFlyAngles.y), uFlyAngles.x));
   } else {
-    float pFlap = sin(uTime * 3.8 + 1.4) * 0.12 * max(0.0, sin(uTime * 0.4 + 2.0));
-    if (abs(pos.x) > 0.052) {
+    float pFlap = sin(uTime * 3.8 + 1.4) * 0.11 * max(0.0, sin(uTime * 0.4 + 2.0));
+    if (abs(pos.x) > 0.048) {
       float side = (pos.x < 0.0) ? -1.0 : 1.0;
-      float span = clamp((abs(pos.x) - 0.048) / 0.76, 0.0, 1.0);
-      vec3 lp = pos - vec3(side * 0.048, 0.0, 0.0);
+      float span = clamp((abs(pos.x) - 0.042) / 0.76, 0.0, 1.0);
+      vec3 lp = pos - vec3(side * 0.042, 0.0, 0.0);
       lp = rotZ(lp, side * (pFlap * (0.6 + 0.5 * span) + 0.06));
-      pos = lp + vec3(side * 0.048, 0.0, 0.0);
+      pos = lp + vec3(side * 0.042, 0.0, 0.0);
     }
     pos = rotZ(pos, uPairAngles.z);
     pos = rotX(pos, uPairAngles.y);
@@ -1068,30 +1208,32 @@ void main() {
   vec3 H = normalize(L + V);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.56) / 1.56, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
 
   float isGloss = smoothstep(0.88, 0.95, subTag);
-  float isTranslucent = smoothstep(0.54, 0.68, subTag) * (1.0 - smoothstep(0.82, 0.88, subTag));
+  float isTranslucent = smoothstep(0.54, 0.68, subTag) * (1.0 - smoothstep(0.84, 0.88, subTag));
   float rim = pow(1.0 - abs(dot(N, V)), 2.2) * (0.45 + 0.55 * max(L.y + 0.25, 0.0));
-  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.5);
+  float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.45);
 
-  float spec = (isGloss * 0.95 + uWet * 0.16) * pow(max(dot(N, H), 0.0), mix(40.0, 96.0, isGloss));
-  float sss = isTranslucent * (0.30 * rim + 0.72 * backLight) * max(L.y + 0.35, 0.0);
+  float spec = (isGloss * 1.05 + uWet * 0.16) * pow(max(dot(N, H), 0.0), mix(40.0, 96.0, isGloss));
+  float sss = isTranslucent * (0.30 * rim + 0.76 * backLight) * max(L.y + 0.35, 0.0);
 
-  vec3 hemi = mix(vec3(0.10, 0.11, 0.09), uSkyCol * 0.62 + vec3(0.10, 0.12, 0.14), N.y * 0.5 + 0.5) * 0.68;
-  vec3 direct = uSunCol * (ndl * 0.88 + wrapNdl * 0.28);
+  // Rich natural contrast (deep velvety shadows + warm crisp sunlit plumage, zero washed-out grey haze!)
+  vec3 hemi = mix(vec3(0.08, 0.085, 0.07), uSkyCol * 0.52 + vec3(0.08, 0.095, 0.11), N.y * 0.5 + 0.5) * 0.62;
+  vec3 direct = uSunCol * (ndl * 0.94 + wrapNdl * 0.24);
   vec3 lit = albedo * (hemi + direct)
            + vec3(1.0, 0.97, 0.92) * spec * uSunCol
-           + albedo * vec3(1.16, 0.94, 0.74) * sss * uSunCol;
+           + albedo * vec3(1.18, 0.95, 0.72) * sss * uSunCol;
 
-  lit = lit / (lit + vec3(0.76));
+  lit = lit / (lit + vec3(0.72));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
 
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
-  float dist = max(clip.w, 0.06);
-  float ptSize = clamp((baseSize * uProjScale) / dist, 1.6, 8.5);
+  float dist = max(clip.w, 0.05);
+  // Scales proportionally up to 24 px on macro zoom so feathers stay 100% solid with ZERO sky-bleed gaps!
+  float ptSize = clamp((baseSize * uProjScale) / dist, 1.8, 24.0);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
 }
@@ -1114,15 +1256,16 @@ void main() {
   if (vPointSize < 1.0) discard;
 
   vec2 c = gl_PointCoord - 0.5;
-  if (dot(c, c) > 0.235) discard;
+  float r2 = dot(c, c);
+  if (r2 > 0.242) discard;
 
-  if (vPointSize >= 2.6) {
+  if (vPointSize >= 2.5) {
     float g = clamp(floor(vGlyphId + 0.5), 0.0, uGlyphCount - 1.0);
     float u = (g + clamp(gl_PointCoord.x, 0.04, 0.96)) / uGlyphCount;
     float v = clamp(gl_PointCoord.y, 0.04, 0.96);
     float ink = texture(uAtlas, vec2(u, v)).r;
-    float edgeShade = 1.0 - smoothstep(0.12, 0.235, dot(c, c)) * 0.08;
-    vec3 col = mix(vColor * 0.91, min(vColor * 1.09 + vec3(0.008), vec3(1.0)), smoothstep(0.24, 0.74, ink));
+    float edgeShade = 1.0 - smoothstep(0.14, 0.242, r2) * 0.07;
+    vec3 col = mix(vColor * 0.92, min(vColor * 1.08 + vec3(0.008), vec3(1.0)), smoothstep(0.24, 0.74, ink));
     outColor = vec4(col * edgeShade, 1.0);
   } else {
     outColor = vec4(vColor, 1.0);
@@ -1308,7 +1451,7 @@ export class RedKiteLab {
         const pts = Array.from(pointers.values());
         const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         if (this.pinchDist > 1) {
-          this.camDist = clamp(this.camDist * (this.pinchDist / Math.max(d, 1)), 0.36, 5.5);
+          this.camDist = clamp(this.camDist * (this.pinchDist / Math.max(d, 1)), 0.34, 5.5);
         }
         this.pinchDist = d;
       } else if (this.dragging) {
@@ -1329,7 +1472,7 @@ export class RedKiteLab {
     this.canvas.addEventListener('pointercancel', endPtr);
     this.canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      this.camDist = clamp(this.camDist * (1 + Math.sign(e.deltaY) * 0.09), 0.36, 5.5);
+      this.camDist = clamp(this.camDist * (1 + Math.sign(e.deltaY) * 0.09), 0.34, 5.5);
     }, { passive: false });
   }
 
@@ -1400,23 +1543,23 @@ export class RedKiteLab {
       this.camYaw = 2.55; this.camPitch = 0.78; this.camDist = 1.50;
       this.camTarget = [0.0, 0.0, -0.04];
     } else if (c === 'side') {
-      this.camYaw = 1.48; this.camPitch = 0.06; this.camDist = 1.18;
-      this.camTarget = [0.0, this.state.view === 'perched' ? 0.22 : 0.0, 0.0];
+      this.camYaw = 1.42; this.camPitch = 0.06; this.camDist = this.state.view === 'perched' ? 0.86 : 1.22;
+      this.camTarget = [0.0, this.state.view === 'perched' ? 0.17 : 0.0, 0.0];
     } else if (c === 'portrait') {
-      this.camYaw = 0.54; this.camPitch = 0.05; this.camDist = 0.48;
-      this.camTarget = this.state.view === 'perched' ? [0.02, 0.36, 0.14] : [0.0, 0.01, 0.17];
+      this.camYaw = 0.56; this.camPitch = 0.05; this.camDist = 0.46;
+      this.camTarget = this.state.view === 'perched' ? [0.02, 0.34, 0.14] : [0.0, 0.01, 0.18];
     } else {
       if (this.state.view === 'perched') {
-        this.camYaw = 1.12; this.camPitch = 0.14; this.camDist = 0.94;
-        this.camTarget = [0.0, 0.20, 0.0];
+        this.camYaw = 1.18; this.camPitch = 0.12; this.camDist = 0.88;
+        this.camTarget = [0.0, 0.16, -0.02];
       } else if (this.state.view === 'pair') {
-        this.camYaw = 0.24; this.camPitch = -0.78; this.camDist = 2.15;
+        this.camYaw = 0.24; this.camPitch = -0.72; this.camDist = 2.45;
         this.camTarget = [0.0, 0.0, 0.0];
       } else if (this.state.view === 'swooping') {
-        this.camYaw = 0.78; this.camPitch = 0.08; this.camDist = 1.38;
+        this.camYaw = 0.74; this.camPitch = 0.06; this.camDist = 1.36;
         this.camTarget = [0.0, 0.02, 0.0];
       } else {
-        this.camYaw = 0.60; this.camPitch = -0.34; this.camDist = 1.50;
+        this.camYaw = 0.60; this.camPitch = -0.34; this.camDist = 1.52;
         this.camTarget = [0.0, 0.0, -0.04];
       }
     }
@@ -1456,11 +1599,11 @@ export class RedKiteLab {
     let horizon: Vec3 = [0.64, 0.79, 0.94];
 
     if (this.state.timePreset === 'golden') {
-      sunDir = [0.66, 0.42, 0.62]; sunCol = [1.42, 1.10, 0.78];
+      sunDir = [0.66, 0.42, 0.62]; sunCol = [1.44, 1.10, 0.76];
       zenith = [0.18, 0.38, 0.72]; horizon = [0.80, 0.72, 0.64];
       skyCol = [0.74, 0.72, 0.70];
     } else if (this.state.timePreset === 'dawn') {
-      sunDir = [0.82, 0.24, 0.52]; sunCol = [1.32, 0.88, 0.62];
+      sunDir = [0.82, 0.24, 0.52]; sunCol = [1.34, 0.88, 0.60];
       zenith = [0.14, 0.26, 0.54]; horizon = [0.84, 0.58, 0.44];
       skyCol = [0.76, 0.62, 0.60];
     } else if (this.state.timePreset === 'night') {
@@ -1490,24 +1633,24 @@ export class RedKiteLab {
     const proj = perspectiveMat(fovY, w / h, 0.04, 50.0);
     const viewM = lookAtMat(eye, this.camTarget);
     const vp = mulMat4(proj, viewM);
-    const modeMul = this.state.asciiMode === 'ultra' ? 1.18 : (this.state.asciiMode === 'cinema' ? 0.84 : 1.00);
+    const modeMul = this.state.asciiMode === 'ultra' ? 1.16 : (this.state.asciiMode === 'cinema' ? 0.88 : 1.00);
     const projScale = (h / (2.0 * Math.tan(fovY * 0.5))) * modeMul;
 
     let flyOffset: Vec3 = [0.0, 0.0, 0.0];
     let flyYaw = 0.0, flyPitch = 0.0, flyBank = 0.0;
-    let pairOffset: Vec3 = [0.0, -0.48, -0.30];
-    let pairYaw = 2.45, pairPitch = 0.06, pairBank = -0.38;
+    let pairOffset: Vec3 = [-0.28, -0.58, -0.52];
+    let pairYaw = 2.65, pairPitch = 0.06, pairBank = -0.36;
     let wingFlap = 0.0, wingDihed = 0.05, tailTwist = 0.0, tailPitch = 0.0;
 
     if (this.state.view === 'pair') {
-      flyOffset = [0.16, 0.36 + Math.sin(elapsed * 0.9) * 0.05, 0.12];
-      flyYaw = -0.25 + Math.sin(elapsed * 0.42) * 0.20;
-      flyBank = 0.36 + Math.sin(elapsed * 0.65) * 0.14;
+      flyOffset = [0.24, 0.48 + Math.sin(elapsed * 0.9) * 0.05, 0.34];
+      flyYaw = -0.22 + Math.sin(elapsed * 0.42) * 0.16;
+      flyBank = 0.34 + Math.sin(elapsed * 0.65) * 0.12;
       flyPitch = -0.04;
       tailTwist = flyBank * 1.10;
-      pairOffset = [-0.18, -0.38 + Math.cos(elapsed * 0.85) * 0.05, -0.14];
-      pairYaw = 2.55 + Math.cos(elapsed * 0.42) * 0.18;
-      pairBank = -0.42 + Math.cos(elapsed * 0.65) * 0.14;
+      pairOffset = [-0.26, -0.52 + Math.cos(elapsed * 0.85) * 0.05, -0.38];
+      pairYaw = 2.68 + Math.cos(elapsed * 0.42) * 0.16;
+      pairBank = -0.38 + Math.cos(elapsed * 0.65) * 0.12;
       pairPitch = 0.06;
     } else if (this.state.view === 'swooping') {
       flyOffset = [0.0, Math.sin(elapsed * 2.2) * 0.030, 0.0];

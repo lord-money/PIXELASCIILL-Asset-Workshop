@@ -4,22 +4,66 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Staging Shell</title>
+  <title>PIXELASCIILL Workshop — 1. Sky &amp; Canopy: Red Kite (Milvus milvus) &amp; Oak-Fork Eyrie Home</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="PIXELASCIILL Workshop Stage"></canvas>
+  <canvas id="skyCanvas" aria-label="Red Kite and Tree-Fork Eyrie Pure 3D ASCII Lab"></canvas>
 
-  <nav id="chipBar" aria-label="Workshop Controls">
-    <span id="statusChip" class="chip chip-status">PIXELASCIILL WORKSHOP · STAGE EMPTY · READY</span>
+  <nav id="chipBar" aria-label="Red Kite Controls">
+    <span id="statusChip" class="chip chip-status">RED KITE · HABITAT · SPRING · 60 FPS</span>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button id="dnaBtn" class="chip" type="button">New DNA</button>
+    <button class="chip active" data-view="habitat" type="button">Habitat (Soar + Eyrie)</button>
+    <button class="chip" data-view="soaring" type="button">Soaring Kite</button>
+    <button class="chip" data-view="eyrie_chicks" type="button">Eyrie &amp; Chicks</button>
+    <button class="chip" data-view="fledglings" type="button">Fledgling Family</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip active" data-flight="thermal" type="button">Thermal Glide</button>
+    <button class="chip" data-flight="bank_rudder" type="button">Bank &amp; Rudder</button>
+    <button class="chip" data-flight="flap" type="button">Wingbeat</button>
+    <button class="chip" data-flight="inspect" type="button">Still Inspect</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-ascii="ultra" type="button">Ultra ASCII</button>
+    <button class="chip active" data-ascii="pixel" type="button">Pixel HD</button>
+    <button class="chip" data-ascii="cinema" type="button">Cinema</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button id="cycleBtn" class="chip" type="button">Auto Cycle</button>
+    <button class="chip active" data-season="0.22" type="button">Spring</button>
+    <button class="chip" data-season="0.45" type="button">Summer</button>
+    <button class="chip" data-season="0.72" type="button">Autumn</button>
+    <button class="chip" data-season="0.92" type="button">Winter</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-weather="clear" type="button">Clear</button>
+    <button class="chip active" data-weather="breeze" type="button">Breeze</button>
+    <button class="chip" data-weather="storm" type="button">Storm</button>
+    <button class="chip" data-weather="rain" type="button">Rain</button>
+    <button class="chip" data-weather="snow" type="button">Snow</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-time="dawn" type="button">Dawn</button>
+    <button class="chip" data-time="noon" type="button">Noon</button>
+    <button class="chip active" data-time="golden" type="button">Golden</button>
+    <button class="chip" data-time="night" type="button">Night</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip active" data-cam="hero" type="button">Hero</button>
+    <button class="chip" data-cam="underside" type="button">Underside</button>
+    <button class="chip" data-cam="dorsal" type="button">Dorsal</button>
+    <button class="chip" data-cam="nest_macro" type="button">Eyrie Macro</button>
+    <button class="chip" data-cam="portrait" type="button">Portrait</button>
   </nav>
-
-  <main id="stageNotice" aria-live="polite">
-    <div class="stage-card">
-      <div class="stage-badge">STAGING SHELL</div>
-      <h1 class="stage-title">PIXELASCIILL Asset Workshop</h1>
-      <p class="stage-sub">No active prototype loaded. Ready for the next 3D pure-ASCII asset build.</p>
-    </div>
-  </main>
 
   <script type="module" src="/src/workshop.ts"></script>
 </body>

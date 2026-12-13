@@ -1,36 +1,110 @@
+import {
+  RedKiteLab,
+  type RedKiteAsciiMode,
+  type RedKiteCamPreset,
+  type RedKiteFlightMode,
+  type RedKiteTimePreset,
+  type RedKiteView,
+  type RedKiteWeather,
+} from './redKiteLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
 if (!canvas) throw new Error('Missing #skyCanvas');
 
-const ctx = canvas.getContext('2d');
+const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
+const dnaBtn = document.querySelector<HTMLButtonElement>('#dnaBtn');
+const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-view]'));
+const flightBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-flight]'));
+const asciiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-ascii]'));
+const cycleBtn = document.querySelector<HTMLButtonElement>('#cycleBtn');
+const seasonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-season]'));
+const weatherBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-weather]'));
+const timeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-time]'));
+const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cam]'));
 
-function drawIdleGrid(): void {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const w = Math.max(1, window.innerWidth);
-  const h = Math.max(1, window.innerHeight);
-  canvas.width = Math.floor(w * dpr);
-  canvas.height = Math.floor(h * dpr);
-
-  if (!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.fillStyle = '#05060b';
-  ctx.fillRect(0, 0, w, h);
-
-  const step = 36;
-  ctx.strokeStyle = 'rgba(139, 92, 246, 0.08)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = (w % step) * 0.5; x < w; x += step) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, h);
-  }
-  for (let y = (h % step) * 0.5; y < h; y += step) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(w, y);
-  }
-  ctx.stroke();
+function seasonName(phase: number): string {
+  if (phase < 0.34) return 'SPRING';
+  if (phase < 0.56) return 'SUMMER';
+  if (phase < 0.84) return 'AUTUMN';
+  return 'WINTER';
 }
 
-window.addEventListener('resize', drawIdleGrid);
-drawIdleGrid();
+let lab: RedKiteLab;
+try {
+  lab = new RedKiteLab(canvas, (s) => {
+    if (statusChip) {
+      statusChip.textContent = `RED KITE · ${s.view.replace('_', ' ').toUpperCase()} · ${seasonName(s.seasonPhase)} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+    }
+  });
+} catch (err) {
+  if (statusChip) statusChip.textContent = `WEBGL ERR: ${err instanceof Error ? err.message : String(err)}`;
+  throw err;
+}
+
+dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
+
+viewBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const v = (btn.dataset.view as RedKiteView) || 'habitat';
+    lab.setView(v);
+    viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
+flightBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const f = (btn.dataset.flight as RedKiteFlightMode) || 'thermal';
+    lab.setFlightMode(f);
+    flightBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
+asciiBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const mode = (btn.dataset.ascii as RedKiteAsciiMode) || 'pixel';
+    lab.setAsciiMode(mode);
+    asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
+cycleBtn?.addEventListener('click', () => {
+  lab.toggleAutoCycle();
+  cycleBtn.classList.toggle('active', lab.state.autoCycle);
+  if (lab.state.autoCycle) seasonBtns.forEach((b) => b.classList.remove('active'));
+});
+
+seasonBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const phase = parseFloat(btn.dataset.season || '0.22');
+    lab.setSeason(phase);
+    cycleBtn?.classList.remove('active');
+    seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
+weatherBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const w = (btn.dataset.weather as RedKiteWeather) || 'breeze';
+    lab.setWeather(w);
+    weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
+timeBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const t = (btn.dataset.time as RedKiteTimePreset) || 'golden';
+    lab.setTimePreset(t);
+    timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
+camBtns.forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const c = (btn.dataset.cam as RedKiteCamPreset) || 'hero';
+    lab.setCamPreset(c);
+    camBtns.forEach((b) => b.classList.toggle('active', b === btn));
+  });
+});
+
+lab.start();

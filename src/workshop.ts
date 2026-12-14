@@ -1,12 +1,12 @@
 import {
-  RedKiteLab,
-  type RedKiteAsciiMode,
-  type RedKiteCamPreset,
-  type RedKiteFlightMode,
-  type RedKiteTimePreset,
-  type RedKiteView,
-  type RedKiteWeather,
-} from './redKiteLab';
+  BarnSwallowLab,
+  type BarnSwallowAsciiMode,
+  type BarnSwallowCamPreset,
+  type BarnSwallowFlightMode,
+  type BarnSwallowTimePreset,
+  type BarnSwallowView,
+  type BarnSwallowWeather,
+} from './barnSwallowLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -21,11 +21,11 @@ const weatherBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('but
 const timeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-time]'));
 const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cam]'));
 
-let lab: RedKiteLab;
+let lab: BarnSwallowLab;
 try {
-  lab = new RedKiteLab(canvas, (s) => {
+  lab = new BarnSwallowLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `RED KITE v3 · ${s.view.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `BARN SWALLOW · ${s.view.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {
@@ -37,7 +37,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as RedKiteView) || 'soaring';
+    const v = (btn.dataset.view as BarnSwallowView) || 'sweeping';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -45,7 +45,7 @@ viewBtns.forEach((btn) => {
 
 flightBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const f = (btn.dataset.flight as RedKiteFlightMode) || 'thermal';
+    const f = (btn.dataset.flight as BarnSwallowFlightMode) || 'figure8';
     lab.setFlightMode(f);
     flightBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -53,7 +53,7 @@ flightBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as RedKiteAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as BarnSwallowAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -61,7 +61,7 @@ asciiBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as RedKiteWeather) || 'clear';
+    const w = (btn.dataset.weather as BarnSwallowWeather) || 'clear';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -69,7 +69,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as RedKiteTimePreset) || 'noon';
+    const t = (btn.dataset.time as BarnSwallowTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -77,7 +77,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as RedKiteCamPreset) || 'hero';
+    const c = (btn.dataset.cam as BarnSwallowCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

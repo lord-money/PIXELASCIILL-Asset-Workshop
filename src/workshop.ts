@@ -1,12 +1,12 @@
 import {
-  KingfisherLab,
-  type KingfisherAsciiMode,
-  type KingfisherCamPreset,
-  type KingfisherFlightMode,
-  type KingfisherTimePreset,
-  type KingfisherView,
-  type KingfisherWeather,
-} from './kingfisherLab';
+  RobinLab,
+  type RobinAsciiMode,
+  type RobinBehavior,
+  type RobinCamPreset,
+  type RobinTimePreset,
+  type RobinView,
+  type RobinWeather,
+} from './robinLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -15,17 +15,17 @@ if (!canvas) throw new Error('Missing #skyCanvas');
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
 const dnaBtn = document.querySelector<HTMLButtonElement>('#dnaBtn');
 const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-view]'));
-const flightBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-flight]'));
+const behavBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-behav]'));
 const asciiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-ascii]'));
 const weatherBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-weather]'));
 const timeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-time]'));
 const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cam]'));
 
-let lab: KingfisherLab;
+let lab: RobinLab;
 try {
-  lab = new KingfisherLab(canvas, (s) => {
+  lab = new RobinLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `KINGFISHER v2 · ${s.view.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `EUROPEAN ROBIN · ${s.view.replace('_', ' ').toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {
@@ -37,23 +37,23 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as KingfisherView) || 'darting';
+    const v = (btn.dataset.view as RobinView) || 'perched';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
-flightBtns.forEach((btn) => {
+behavBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const f = (btn.dataset.flight as KingfisherFlightMode) || 'hover';
-    lab.setFlightMode(f);
-    flightBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    const bh = (btn.dataset.behav as RobinBehavior) || 'curious';
+    lab.setBehavior(bh);
+    behavBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
 });
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as KingfisherAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as RobinAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -61,7 +61,7 @@ asciiBtns.forEach((btn) => {
 
 weatherBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const w = (btn.dataset.weather as KingfisherWeather) || 'clear';
+    const w = (btn.dataset.weather as RobinWeather) || 'clear';
     lab.setWeather(w);
     weatherBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -69,7 +69,7 @@ weatherBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as KingfisherTimePreset) || 'noon';
+    const t = (btn.dataset.time as RobinTimePreset) || 'noon';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -77,7 +77,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as KingfisherCamPreset) || 'hero';
+    const c = (btn.dataset.cam as RobinCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

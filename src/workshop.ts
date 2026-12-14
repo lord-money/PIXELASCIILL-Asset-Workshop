@@ -25,7 +25,7 @@ let lab: RobinLab;
 try {
   lab = new RobinLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `EUROPEAN ROBIN · ${s.view.replace('_', ' ').toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `EUROPEAN ROBIN v2 · ${s.view.replace('_', ' ').toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {

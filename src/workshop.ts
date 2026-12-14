@@ -25,7 +25,7 @@ let lab: KingfisherLab;
 try {
   lab = new KingfisherLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `KINGFISHER · ${s.view.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `KINGFISHER v2 · ${s.view.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {

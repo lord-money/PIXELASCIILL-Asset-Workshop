@@ -25,7 +25,7 @@ let lab: BarnSwallowLab;
 try {
   lab = new BarnSwallowLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `BARN SWALLOW · ${s.view.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `BARN SWALLOW v2 · ${s.view.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {

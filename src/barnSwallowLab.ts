@@ -1,27 +1,33 @@
-// PIXELASCIILL Asset Workshop — 1. Sky & Canopy: Barn Swallow (Hirundo rustica) v1 Ultra-Hyper-Realistic (Bird Only)
+// PIXELASCIILL Asset Workshop — 1. Sky & Canopy: Barn Swallow (Hirundo rustica) v2 Ultra-Hyper-Realistic (Bird Only)
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (BARN_SWALLOW_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
-//   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: ~0.34 m wingspan × ~0.19 m length)
+//   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: ~0.35 m wingspan × ~0.19 m length)
 //   loc 1: aNormal(vec3) -> nx, ny, nz
 //   loc 2: aColor (vec3) -> r, g, b
 //   loc 3: aAttr  (vec4) -> partKind, glyphId (0..15), size (m), rigParam (0..1)
 //                           partKind:
-//                             0 = Body, Metallic Cobalt Back, Rust Forehead/Throat, Blue-Black Breast Band, Cream Belly, Eyes, Bill & Feet
-//                             1 = Left Scythe Wing (metallic cobalt coverts, creamy-buff underwing, 10 secondaries & 9 swept primaries)
-//                             2 = Right Scythe Wing (mirrored articulated wing)
-//                             3 = 12-Feather Deeply Forked Swallowtail (10 oval snow-white tail spots + twin ultra-long needle streamers!)
-//                             4 = Partner Swallow #2 (Flock view — opposing figure-eight bank)
+//                             0 = Seamless Body, Neck, Head, Metallic Midnight-Cobalt Back, Deep Chestnut Forehead/Throat,
+//                                 Glossy Blue-Black Breast Collar, Cream-Buff Belly, Obsidian Eyes, Bill & Compact Feet
+//                             1 = Left Scythe Wing (opaque vane web + metallic navy coverts + 10 secondaries + 9 swept primaries)
+//                             2 = Right Scythe Wing (mirrored articulated scythe wing)
+//                             3 = 12-Feather Deeply Forked Swallowtail (crisp arc of 10 snow-white oval spots + solid twin streamers)
+//                             4 = Partner Swallow #2 (Flock view — opposing aerobatic bank)
 //                             5 = Partner Swallow #3 (Flock view — high banking wingman)
 //   loc 4: aLife  (vec2) -> animSeed (0..1), subTag (0..1 optical material tag):
-//                           0.00..0.35 = matte dark flight feathers, charcoal-slate primaries, undercoat & tiny slate feet
-//                           0.36..0.58 = metallic iridescent steel-cobalt blue crown/mantle/coverts & glossy blue-black breast band
-//                           0.59..0.84 = backlit translucent smoky underwing feathers, creamy-buff belly & snow-white tail spots
-//                           0.88..1.00 = glossy obsidian eye, bright white specular catchlight & sleek flat black bill
+//                           0.00..0.35 = deep charcoal-slate flight feathers, burnt-chestnut throat, dark feet & inner core
+//                           0.36..0.58 = deep velvety glossy midnight-cobalt iridescence (crown/mantle/coverts/collar)
+//                           0.59..0.84 = backlit translucent smoky underwing remiges, silky cream-buff belly & snow-white tail spots
+//                           0.88..1.00 = glossy obsidian eye, crisp white catchlight & sleek triangular black bill
 //
-// Built with every anti-artifact lock proven on Red Kite v3:
-//   - Opaque recessed inner down core under torso/neck/head (zero sky-bleed at any zoom).
-//   - Tightly shingled >55% overlapping broad flight feathers (zero wing comb/rake gaps).
-//   - Close-Up Anti-Split Micro-ASCII Freeze (continuous 1/vz up to 64 px + point-center-anchored 10x14 px tiling > 14 px).
-//   - Safe non-negative power helper (safePow) for zero 32-bit float NaNs when porting 1:1 to C++17.
+// v2 Ultra-Hyper-Realism Upgrades (audited frame-by-frame against video_1.mp4 & photos 10544..10553.jpg):
+//   1. True deep velvety metallic midnight-cobalt blue upperparts (fixed v1's washed-out baby-blue/cyan shift after gamma).
+//   2. Rich dark charcoal-soot upper flight feathers & darker velvety brick-mahogany forehead/throat (no flat light grey or pumpkin orange).
+//   3. Zero neck pinch: head & crown flow seamlessly in one continuous aerodynamic contour into the mantle, shoulders & plump chest.
+//   4. Solid unbroken flight feathers & razor-sleek twin tail streamers: added internal wing-vane membrane + 2x denser streamer points
+//      so ZERO sky-dots or dotted-line feathers appear in Sweeping, Skimming Strike, or Perched views.
+//   5. Complete rebuild of Perched Barn Swallow (matching 10550, 10551, 10553.jpg): sleek 28-deg horizontal teardrop body,
+//      seamless head-to-back contour, layered sculpted glossy navy-to-charcoal folded wing shields tapering into crisp crossed
+//      primary tips, solid dark tail with ultra-sleek needle streamers, and compact curled dark passerine grasping feet.
+//   6. Close-Up Anti-Split Micro-ASCII Freeze upgraded to exact main-game 128 px ceiling + near solidBoost for seamless macro zoom.
 
 export type BarnSwallowView = 'sweeping' | 'skimming' | 'perched' | 'flock';
 export type BarnSwallowFlightMode = 'figure8' | 'bank_turn' | 'fast_flap' | 'inspect';
@@ -106,12 +112,12 @@ function mixCol(a: Vec3, b: Vec3, t: number): Vec3 {
   return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 }
 
-function jitterCol(c: Vec3, rng: () => number, amp = 0.018): Vec3 {
+function jitterCol(c: Vec3, rng: () => number, amp = 0.012): Vec3 {
   const d = (rng() - 0.5) * 2.0 * amp;
   return [
-    clamp(c[0] + d + (rng() - 0.5) * amp * 0.28, 0.0, 1.0),
-    clamp(c[1] + d + (rng() - 0.5) * amp * 0.28, 0.0, 1.0),
-    clamp(c[2] + d + (rng() - 0.5) * amp * 0.28, 0.0, 1.0),
+    clamp(c[0] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
+    clamp(c[1] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
+    clamp(c[2] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
   ];
 }
 
@@ -147,12 +153,27 @@ class PointCloudBuilder {
 }
 
 // -----------------------------------------------------------------------------
-// 1. SLEEK AERODYNAMIC BARN SWALLOW HEAD:
-//    Metallic cobalt crown/cheeks, vivid brick-rust forehead & throat, glossy obsidian eye
-//    with crisp catchlight, and short flat triangular black insect-catching bill!
-//    Matched directly to 10548, 10550, 10551, 10553.jpg
+// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE PALETTE (MATCHING 10544..10553.jpg AFTER GAMMA!)
+// Note: Linear 0.015..0.14 lifts cleanly under pow(1/2.2) to rich dark midnight-cobalt & charcoal!
 // -----------------------------------------------------------------------------
-function addSculptedSwallowHead(
+const COL_COBALT_DEEP: Vec3   = [0.008, 0.024, 0.095]; // Velvety dark midnight-indigo shadow
+const COL_COBALT_MID: Vec3    = [0.015, 0.056, 0.195]; // Rich metallic royal steel-cobalt
+const COL_COBALT_BRIGHT: Vec3 = [0.028, 0.105, 0.305]; // Sunlit sapphire mantle glint
+const COL_BLUE_BLACK: Vec3    = [0.009, 0.015, 0.040]; // Glossy blue-black breast collar & lores
+const COL_RUST_DEEP: Vec3     = [0.300, 0.048, 0.010]; // Deep velvety burnt-chestnut throat margin
+const COL_RUST_BRIGHT: Vec3   = [0.540, 0.115, 0.022]; // Vivid brick-rust forehead & chin
+const COL_CREAM_BELLY: Vec3   = [0.860, 0.815, 0.720]; // Silky ivory-cream belly
+const COL_PEACH_BUFF: Vec3    = [0.760, 0.560, 0.370]; // Warm apricot-buff lower flanks (10551, 10548)
+const COL_WING_DARK: Vec3     = [0.024, 0.024, 0.030]; // Glossy charcoal-soot upper primaries (10544, 10546, 10553)
+const COL_WING_SLATE: Vec3    = [0.058, 0.058, 0.070]; // Sunlit dark slate-brown upper vane
+const COL_UNDER_COV: Vec3     = [0.680, 0.610, 0.495]; // Warm creamy-buff underwing coverts (10545, 10552)
+const COL_UNDER_REM: Vec3     = [0.165, 0.145, 0.132]; // Warm smoky charcoal-taupe underwing primaries
+
+// -----------------------------------------------------------------------------
+// 1. SLEEK HEAD DETAILS (EYES + FLAT TRIANGULAR BLACK BILL)
+//    Placed seamlessly onto the unified continuous head-neck-torso envelope (ZERO neck pinch!)
+// -----------------------------------------------------------------------------
+function addSwallowEyesAndBill(
   b: PointCloudBuilder,
   rng: () => number,
   hx: number, hy: number, hz: number,
@@ -177,95 +198,18 @@ function addSculptedSwallowHead(
     return [nx * cy + pz * sy, py, -nx * sy + pz * cy];
   };
 
-  // A) Solid Opaque Inner Cranial Core (zero sky-bleed at extreme macro zoom!)
-  for (let iv = 1; iv < 14; ++iv) {
-    const v = (iv / 14) * Math.PI;
-    const sv = Math.sin(v), cv = Math.cos(v);
-    for (let iu = 0; iu < 22; ++iu) {
-      const u = (iu / 22) * Math.PI * 2.0;
-      const sx = sv * Math.cos(u), syv = cv, sz = sv * Math.sin(u);
-      const frontTaper = sz > 0 ? (1.0 - sz * 0.38) : (1.0 + Math.abs(sz) * 0.08);
-      const [px, py, pz] = xf(sx * 0.0100 * frontTaper, syv * 0.0092, sz * 0.0135);
-      const [nx, ny, nz] = xfn(sx, syv, sz);
-      b.push(px, py, pz, nx, ny, nz, 0.06, 0.11, 0.24, partKind, 0, 0.0040 * scale, rigParam, 0.5, 0.18);
-    }
-  }
-
-  // B) Outer Sleek Rounded Swallow Skull, Vivid Chestnut Forehead & Chin/Throat + Metallic Cobalt Crown/Cheeks
-  const uSteps = 54;
-  const vSteps = 34;
-  for (let iv = 0; iv <= vSteps; ++iv) {
-    const v = (iv / vSteps) * Math.PI;
-    for (let iu = 0; iu < uSteps; ++iu) {
-      const u = (iu / uSteps) * Math.PI * 2.0;
-      const jU = u + (rng() - 0.5) * 0.07;
-      const jV = clamp(v + (rng() - 0.5) * 0.055, 0.04, Math.PI - 0.04);
-      const sv = Math.sin(jV), cv = Math.cos(jV);
-      const sx = sv * Math.cos(jU);
-      const syv = cv;
-      const sz = sv * Math.sin(jU);
-
-      // Compact streamlined passerine skull smoothly merging back into upper chest
-      const frontTaper = sz > 0 ? (1.0 - safePow(sz, 0.90) * 0.40) : (1.0 + Math.abs(sz) * 0.12);
-      const rx = 0.0124 * frontTaper;
-      const ry = 0.0110 * (sz > 0.25 ? (1.0 - (sz - 0.25) * 0.20) : 1.0);
-      const rz = 0.0168;
-
-      const lx = sx * rx;
-      const ly = syv * ry;
-      const lz = sz * rz;
-
-      // Exact Barn Swallow facial markings (10550, 10551, 10553.jpg):
-      // 1. Brick-rust forehead blaze right above the bill
-      const forehead = smoothstepJS(0.46, 0.68, sz) * smoothstepJS(0.05, 0.20, syv) * (1.0 - smoothstepJS(0.58, 0.76, syv)) * (1.0 - smoothstepJS(0.42, 0.60, Math.abs(sx)));
-      // 2. Deep vivid rufous-chestnut chin & throat bib
-      const throat = smoothstepJS(-0.18, 0.15, sz) * (1.0 - smoothstepJS(-0.12, 0.06, syv)) * (1.0 - smoothstepJS(0.62, 0.80, Math.abs(sx)));
-      // 3. Dark black-blue lore mask running cleanly from bill base through the glossy dark eye
-      const loreMask = smoothstepJS(0.32, 0.72, sz) * smoothstepJS(-0.16, 0.02, syv) * (1.0 - smoothstepJS(0.18, 0.34, syv)) * smoothstepJS(0.28, 0.55, Math.abs(sx));
-
-      const rustAmt = clamp(Math.max(forehead, throat), 0.0, 1.0);
-      const microTex = (vnoise3(lx * 320, ly * 320, lz * 320) - 0.5) * 0.08;
-
-      let col: Vec3;
-      let sub = 0.48; // Metallic iridescent steel-cobalt sheen!
-      let glyph = 12;
-
-      if (rustAmt > 0.35) {
-        // Rich velvety brick-chestnut forehead & throat (slightly darker burnt sienna near margins)
-        const brightRust: Vec3 = [0.78 + microTex, 0.26 + microTex * 0.5, 0.07];
-        const deepRust: Vec3 = [0.58, 0.16, 0.045];
-        col = mixCol(deepRust, brightRust, smoothstepJS(0.35, 0.85, rustAmt));
-        sub = 0.28;
-        glyph = 13;
-      } else {
-        // Glossy metallic steel-cobalt crown, nape & cheeks
-        const cobaltCrown: Vec3 = [0.055 + microTex * 0.4, 0.18 + microTex * 0.6, 0.44 + microTex * 0.8];
-        const deepBlueBlack: Vec3 = [0.035, 0.065, 0.15];
-        const cheekDark = smoothstepJS(-0.10, 0.50, sz) * (1.0 - smoothstepJS(0.25, 0.55, syv));
-        col = mixCol(cobaltCrown, deepBlueBlack, clamp(cheekDark * 0.55 + loreMask * 0.85, 0.0, 1.0));
-        sub = loreMask > 0.4 ? 0.22 : 0.49;
-        glyph = 3;
-      }
-
-      const [r, g, bl] = jitterCol(col, rng, 0.015);
-      const [px, py, pz] = xf(lx, ly, lz);
-      const [nx, ny, nz] = xfn(sx / Math.max(rx, 0.002), syv / Math.max(ry, 0.002), sz / rz);
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, partKind, glyph, 0.0024 * scale, rigParam, rng(), sub);
-    }
-  }
-
-  // C) Glossy Dark Obsidian Eyes with Crisp Specular Catchlight (10551, 10553.jpg)
+  // A) Glossy Dark Obsidian Eyes with Subtle Pale Orbital Eyelid Ring & Crisp Specular Catchlight (10551, 10553!)
   for (const side of [-1, 1]) {
-    const ex = side * 0.0092;
+    const ex = side * 0.0086;
     const ey = 0.0018;
-    const ez = 0.0068;
-    const eYaw = side * 0.45;
+    const ez = 0.0056;
+    const eYaw = side * 0.44;
     const ec = Math.cos(eYaw), es = Math.abs(Math.sin(eYaw));
     const rings = [
-      { rad: 0.0005, n: 6,  col: [0.02, 0.02, 0.03] as Vec3, sub: 0.99, out: 0.0016 },
-      { rad: 0.0015, n: 14, col: [0.03, 0.025, 0.03] as Vec3, sub: 0.98, out: 0.0014 },
-      { rad: 0.0023, n: 22, col: [0.06, 0.05, 0.05] as Vec3, sub: 0.96, out: 0.0010 },
-      { rad: 0.0028, n: 24, col: [0.10, 0.12, 0.18] as Vec3, sub: 0.30, out: 0.0005 },
+      { rad: 0.0005, n: 6,  col: [0.008, 0.008, 0.012] as Vec3, sub: 0.99, out: 0.0018 },
+      { rad: 0.0014, n: 16, col: [0.012, 0.011, 0.015] as Vec3, sub: 0.98, out: 0.0016 },
+      { rad: 0.0022, n: 22, col: [0.024, 0.020, 0.022] as Vec3, sub: 0.96, out: 0.0012 },
+      { rad: 0.0027, n: 26, col: [0.16, 0.16, 0.18] as Vec3,    sub: 0.30, out: 0.0007 }, // Subtle thin lid highlight (10551!)
     ];
     for (const rg of rings) {
       for (let k = 0; k < rg.n; ++k) {
@@ -275,59 +219,57 @@ function addSculptedSwallowHead(
         const dx = side * (rg.out * ec) - side * du * es;
         const dz = rg.out * es + du * ec;
         const [px, py, pz] = xf(ex + dx, ey + dy, ez + dz);
-        const [nx, ny, nz] = xfn(side * ec, dy * 140.0, es + 0.25);
-        b.push(px, py, pz, nx, ny, nz, rg.col[0], rg.col[1], rg.col[2], partKind, 0, 0.0013 * scale, rigParam, 0.5, rg.sub);
+        const [nx, ny, nz] = xfn(side * ec, dy * 150.0, es + 0.25);
+        b.push(px, py, pz, nx, ny, nz, rg.col[0], rg.col[1], rg.col[2], partKind, 0, 0.0016 * scale, rigParam, 0.5, rg.sub);
       }
     }
-    // Crisp bright white eye catchlight
-    const [cx, cy2, cz] = xf(ex + side * 0.0017 * ec, ey + 0.0008, ez + 0.0017 * es + 0.0005);
+    // Crisp white specular catchlight
+    const [cx, cy2, cz] = xf(ex + side * 0.0019 * ec, ey + 0.0008, ez + 0.0019 * es + 0.0005);
     const [cnx, cny, cnz] = xfn(side * ec, 0.40, es + 0.35);
-    b.push(cx, cy2, cz, cnx, cny, cnz, 1.0, 1.0, 0.99, partKind, 0, 0.0010 * scale, rigParam, 0.5, 0.99);
+    b.push(cx, cy2, cz, cnx, cny, cnz, 1.0, 1.0, 0.99, partKind, 0, 0.0011 * scale, rigParam, 0.5, 0.99);
   }
 
-  // D) Short, Flat, Broad-Based Triangular Black Insect-Catching Bill (closed or wide open gape in Skimming Strike!)
+  // B) Short, Flat, Broad-Based Sleek Glossy Black Insect-Catching Bill (10550, 10551, 10553, 10548!)
   const upperTilt = openBeak ? -0.18 : 0.04;
-  const lowerTilt = openBeak ?  0.42 : 0.02;
+  const lowerTilt = openBeak ?  0.44 : 0.02;
 
-  // Upper mandible
-  const uStepsB = 18;
-  for (let s = 0; s <= uStepsB; ++s) {
-    const t = s / uStepsB;
-    const len = t * 0.0092;
-    const zPos = 0.0152 + Math.cos(upperTilt) * len;
-    const yPos = 0.0004 - Math.sin(upperTilt) * len - t * t * 0.0008;
-    const hw = (1.0 - safePow(t, 0.85) * 0.92) * 0.0044;
-    const hh = (1.0 - safePow(t, 1.10) * 0.88) * 0.0018;
-    const ringN = Math.max(6, Math.round(14 * (1.0 - t * 0.45)));
+  for (let s = 0; s <= 20; ++s) {
+    const t = s / 20;
+    const len = t * 0.0086;
+    const zPos = 0.0138 + Math.cos(upperTilt) * len;
+    const yPos = 0.0003 - Math.sin(upperTilt) * len - t * t * 0.0007;
+    const hw = (1.0 - safePow(t, 0.85) * 0.93) * 0.0040;
+    const hh = (1.0 - safePow(t, 1.10) * 0.88) * 0.0016;
+    const ringN = Math.max(6, Math.round(14 * (1.0 - t * 0.42)));
     for (let k = 0; k < ringN; ++k) {
       const a = (k / ringN) * Math.PI * 2.0;
-      const col: Vec3 = [mix(0.11, 0.04, t), mix(0.11, 0.04, t), mix(0.13, 0.05, t)];
+      const col: Vec3 = [mix(0.055, 0.018, t), mix(0.055, 0.018, t), mix(0.068, 0.024, t)];
       const [px, py, pz] = xf(Math.cos(a) * hw, yPos + Math.sin(a) * hh, zPos);
-      const [nx, ny, nz] = xfn(Math.cos(a), Math.sin(a) * 1.3, 0.35);
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 0, 0.0013 * scale, rigParam, 0.5, 0.94);
+      const [nx, ny, nz] = xfn(Math.cos(a), Math.sin(a) * 1.4, 0.35);
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 0, 0.0016 * scale, rigParam, 0.5, 0.95);
     }
   }
-  // Lower mandible (+ soft pink-buff open insect-catching gape when skimming!)
-  for (let s = 0; s <= 15; ++s) {
-    const t = s / 15;
-    const len = t * 0.0084;
-    const zPos = 0.0146 + Math.cos(lowerTilt) * len;
-    const yPos = -0.0012 - Math.sin(lowerTilt) * len;
-    const hw = (1.0 - safePow(t, 0.85) * 0.90) * 0.0040;
-    const ringN = Math.max(5, Math.round(12 * (1.0 - t * 0.45)));
+  for (let s = 0; s <= 16; ++s) {
+    const t = s / 16;
+    const len = t * 0.0078;
+    const zPos = 0.0132 + Math.cos(lowerTilt) * len;
+    const yPos = -0.0010 - Math.sin(lowerTilt) * len;
+    const hw = (1.0 - safePow(t, 0.85) * 0.91) * 0.0036;
+    const ringN = Math.max(5, Math.round(12 * (1.0 - t * 0.42)));
     for (let k = 0; k < ringN; ++k) {
       const a = (k / ringN) * Math.PI * 2.0;
       const isInsideMouth = openBeak && Math.sin(a) > 0.15 && t < 0.72;
-      const col: Vec3 = isInsideMouth ? [0.80, 0.48, 0.42] : [0.09, 0.09, 0.11];
-      const [px, py, pz] = xf(Math.cos(a) * hw, yPos + Math.sin(a) * 0.0014, zPos);
+      const col: Vec3 = isInsideMouth ? [0.62, 0.24, 0.20] : [0.045, 0.045, 0.055];
+      const [px, py, pz] = xf(Math.cos(a) * hw, yPos + Math.sin(a) * 0.0013, zPos);
       const [nx, ny, nz] = xfn(Math.cos(a), Math.sin(a) - 0.3, 0.25);
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 0, 0.0012 * scale, rigParam, 0.5, isInsideMouth ? 0.40 : 0.92);
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 0, 0.0015 * scale, rigParam, 0.5, isInsideMouth ? 0.36 : 0.92);
     }
   }
 }
 
 // -----------------------------------------------------------------------------
-// 2. TINY DELICATE DARK SLATE-BROWN PASSERINE FEET (10551, 10552, 10553.jpg)
+// 2. COMPACT CURLED DARK SLATE-BROWN PASSERINE FEET (FIXED v1 SPIDER-RAKE LEGS!)
+//    Matches 10550, 10551, 10552, 10553: tiny tucked-in grasping toes, zero dotted sticks!
 // -----------------------------------------------------------------------------
 function addSwallowFeet(
   b: PointCloudBuilder,
@@ -337,58 +279,69 @@ function addSwallowFeet(
   perched: boolean,
   partKind: number
 ): void {
-  const footCol: Vec3 = [0.14, 0.12, 0.13];
-  const clawCol: Vec3 = [0.05, 0.05, 0.06];
+  const footCol: Vec3 = [0.055, 0.044, 0.046];
+  const clawCol: Vec3 = [0.018, 0.018, 0.022];
 
-  // Tiny fluffy white-cream ankle tuft
-  for (let i = 0; i < 18; ++i) {
-    const a = (i / 18) * Math.PI * 2.0;
-    const r = 0.0038 * scale;
-    const [cr, cg, cb] = jitterCol([0.92, 0.89, 0.82], rng, 0.02);
-    b.push(ox + Math.cos(a) * r, oy - 0.002 * scale, oz + Math.sin(a) * r,
-           Math.cos(a), -0.3, Math.sin(a), cr, cg, cb, partKind, 12, 0.0020 * scale, 0.0, rng(), 0.28);
+  // Fluffy ivory-cream tibial ankle tuft concealing upper leg cleanly (10551, 10553!)
+  for (let i = 0; i < 26; ++i) {
+    const a = (i / 26) * Math.PI * 2.0;
+    const r = (0.0022 + rng() * 0.0022) * scale;
+    const [cr, cg, cb] = jitterCol(COL_CREAM_BELLY, rng, 0.015);
+    b.push(ox + Math.cos(a) * r, oy - rng() * 0.003 * scale, oz + Math.sin(a) * r,
+           Math.cos(a), -0.35, Math.sin(a), cr, cg, cb, partKind, 12, 0.0026 * scale, 0.0, rng(), 0.62);
   }
 
-  // Slender dark tarsus
-  const legLen = perched ? 0.0135 : 0.0075;
-  const dirY = perched ? -0.94 : -0.32;
-  const dirZ = perched ?  0.30 : -0.94;
-  for (let s = 0; s <= 10; ++s) {
-    const t = s / 10;
+  // Very short, sturdy dark tarsus (only 8 mm exposed when perched, 5 mm tucked in flight!)
+  const legLen = perched ? 0.0085 : 0.0052;
+  const dirY = perched ? -0.92 : -0.30;
+  const dirZ = perched ?  0.34 : -0.95;
+  for (let s = 0; s <= 12; ++s) {
+    const t = s / 12;
     const cx = ox;
     const cy = oy + dirY * t * legLen * scale;
     const cz = oz + dirZ * t * legLen * scale;
-    const rad = 0.0015 * scale;
+    const rad = 0.0014 * scale;
     for (let k = 0; k < 6; ++k) {
       const a = (k / 6) * Math.PI * 2.0;
       b.push(cx + Math.cos(a) * rad, cy, cz + Math.sin(a) * rad,
-             Math.cos(a), 0.1, Math.sin(a), footCol[0], footCol[1], footCol[2], partKind, 0, 0.0012 * scale, 0.0, 0.5, 0.30);
+             Math.cos(a), 0.1, Math.sin(a), footCol[0], footCol[1], footCol[2], partKind, 0, 0.0016 * scale, 0.0, 0.5, 0.28);
     }
   }
 
-  // 4 Delicate Curved Passerine Toes (3 forward, 1 back hallux)
+  // Tightly curled grasping passerine toes (curved around imaginary twig/wire — ZERO straight rake sticks!)
   const fx = ox;
   const fy = oy + dirY * legLen * scale;
   const fz = oz + dirZ * legLen * scale;
-  const toes: Vec3[] = perched
-    ? [[0.42, -0.30, 0.85], [0.0, -0.24, 0.97], [-0.42, -0.30, 0.85], [0.0, -0.40, -0.92]]
-    : [[0.24, -0.40, -0.88], [-0.24, -0.40, -0.88], [0.0, -0.52, -0.84], [0.0, -0.30, 0.94]];
-  for (const [dx, dy, dz] of toes) {
-    const toeLen = perched ? 0.0125 : 0.0075;
-    for (let s = 0; s <= 9; ++s) {
-      const t = s / 9;
-      const curl = safePow(t, 2.0) * (perched ? 0.0085 : 0.0055);
+  const toes: [number, number, number, number][] = perched
+    ? [
+        [ 0.32, -0.18,  0.92, 0.0082],
+        [ 0.00, -0.12,  0.98, 0.0094],
+        [-0.32, -0.18,  0.92, 0.0082],
+        [ 0.00, -0.22, -0.96, 0.0076],
+      ]
+    : [
+        [ 0.20, -0.35, -0.90, 0.0052],
+        [-0.20, -0.35, -0.90, 0.0052],
+        [ 0.00, -0.46, -0.88, 0.0056],
+        [ 0.00, -0.25,  0.94, 0.0044],
+      ];
+  for (const [dx, dy, dz, toeLen] of toes) {
+    for (let s = 0; s <= 14; ++s) {
+      const t = s / 14;
+      // Tight natural C-hook grasp curl around a twig!
+      const curlY = safePow(t, 1.85) * (perched ? 0.0072 : 0.0042);
+      const curlBack = perched && t > 0.55 ? safePow((t - 0.55) / 0.45, 2.0) * 0.0030 * Math.sign(dz) : 0.0;
       const px = fx + dx * t * toeLen * scale;
-      const py = fy + (dy * t * toeLen - curl) * scale;
-      const pz = fz + dz * t * toeLen * scale;
-      const col = t > 0.68 ? clawCol : footCol;
-      b.push(px, py, pz, dx, dy + 0.3, dz, col[0], col[1], col[2], partKind, 0, (t > 0.68 ? 0.0009 : 0.0012) * scale, 0.0, 0.5, 0.30);
+      const py = fy + (dy * t * toeLen - curlY) * scale;
+      const pz = fz + (dz * t * toeLen - curlBack) * scale;
+      const col = t > 0.70 ? clawCol : footCol;
+      b.push(px, py, pz, dx, dy + 0.3, dz, col[0], col[1], col[2], partKind, 0, (t > 0.70 ? 0.0011 : 0.0016) * scale, 0.0, 0.5, 0.30);
     }
   }
 }
 
 // -----------------------------------------------------------------------------
-// 3. SHINGLED SCULPTED FEATHER BLADE (BROAD OVERLAPPING VANES + TAPERED STREAMER SUPPORT)
+// 3. SOLID ULTRA-DENSE SHINGLED FEATHER BLADE (ZERO DOTTED GAPS OR BEADED STREAMERS!)
 // -----------------------------------------------------------------------------
 function addSwallowFeather(
   b: PointCloudBuilder,
@@ -400,9 +353,9 @@ function addSwallowFeather(
   length: number,
   maxWidth: number,
   curlUp: number,
-  curveSide: number,     // Gentle outward sweep for twin tail streamers!
-  streamerStart: number, // 1.0 = normal broad feather; ~0.46 = outer R6 swallowtail streamer!
-  pointedTip: boolean,   // True for sleek scythe primaries, false for rounded secondaries/rectrices
+  curveSide: number,
+  streamerStart: number,
+  pointedTip: boolean,
   partKind: number,
   rigStart: number,
   rigEnd: number,
@@ -410,7 +363,7 @@ function addSwallowFeather(
   lenSteps: number,
   widSteps: number,
   ptScale: number,
-  ptSizeBase = 0.0024
+  ptSizeBase = 0.0030
 ): void {
   const [dx, dy, dz] = normalize3(dir[0], dir[1], dir[2]);
   const [wx, wy, wz] = normalize3(widthDir[0], widthDir[1], widthDir[2]);
@@ -420,23 +373,19 @@ function addSwallowFeather(
     const u = iu / lenSteps;
     let env: number;
     if (streamerStart < 0.90) {
-      // Iconic Barn Swallow outer tail streamer (R6): full broad vane -> graceful needle filament!
-      if (u < 0.08) {
-        env = mix(0.68, 1.0, u / 0.08);
-      } else if (u < streamerStart) {
-        env = 1.0;
-      } else {
+      // Iconic outer tail streamer (R6): broad vane -> sleek solid continuous needle filament!
+      if (u < 0.08) env = mix(0.72, 1.0, u / 0.08);
+      else if (u < streamerStart) env = 1.0;
+      else {
         const st = (u - streamerStart) / (1.0 - streamerStart);
-        env = mix(1.0, 0.14, smoothstepJS(0.0, 0.24, st)) * mix(1.0, 0.52, st);
+        env = mix(1.0, 0.16, smoothstepJS(0.0, 0.22, st)) * mix(1.0, 0.48, st);
       }
     } else if (pointedTip) {
-      // Sleek tapered scythe primary feather
-      if (u < 0.08) env = mix(0.65, 1.0, u / 0.08);
+      if (u < 0.08) env = mix(0.70, 1.0, u / 0.08);
       else if (u < 0.72) env = mix(1.0, 0.88, (u - 0.08) / 0.64);
-      else env = mix(0.88, 0.09, safePow((u - 0.72) / 0.28, 1.15));
+      else env = mix(0.88, 0.08, safePow((u - 0.72) / 0.28, 1.15));
     } else {
-      // Broad rounded overlapping secondary / rectrix (zero comb gaps!)
-      if (u < 0.08) env = mix(0.68, 1.0, u / 0.08);
+      if (u < 0.08) env = mix(0.72, 1.0, u / 0.08);
       else if (u < 0.84) env = 1.0;
       else {
         const tt = (u - 0.84) / 0.16;
@@ -446,29 +395,31 @@ function addSwallowFeather(
 
     const halfW = maxWidth * 0.5 * Math.max(0.08, env);
     const lift = safePow(u, 2.0) * curlUp;
-    const sBend = safePow(Math.max(0.0, u - 0.35) / 0.65, 1.85) * curveSide;
+    const sBend = safePow(Math.max(0.0, u - 0.34) / 0.66, 1.85) * curveSide;
     const cx = root[0] + dx * (u * length) + nx * lift + wx * sBend;
     const cy = root[1] + dy * (u * length) + ny * lift + wy * sBend;
     const cz = root[2] + dz * (u * length) + nz * lift + wz * sBend;
     const rigP = mix(rigStart, rigEnd, u);
 
-    const wCount = Math.max(3, Math.round(widSteps * clamp(env * 1.05, 0.30, 1.0)));
+    const wCount = Math.max(3, Math.round(widSteps * clamp(env * 1.05, 0.34, 1.0)));
     for (let iw = 0; iw <= wCount; ++iw) {
       const v = (iw / wCount) * 2.0 - 1.0;
       const offW = v * halfW;
-      const arch = (1.0 - v * v) * 0.0005 * ptScale;
+      const arch = (1.0 - v * v) * 0.00045 * ptScale;
       const px0 = cx + wx * offW;
       const py0 = cy + wy * offW;
       const pz0 = cz + wz * offW;
 
       for (const surf of [1, -1]) {
         const thk = surf * 0.00042 * ptScale + arch;
-        const jx = (rng() - 0.5) * 0.00035 * ptScale;
-        const jy = (rng() - 0.5) * 0.00025 * ptScale;
-        const jz = (rng() - 0.5) * 0.00035 * ptScale;
+        const jx = (rng() - 0.5) * 0.00030 * ptScale;
+        const jy = (rng() - 0.5) * 0.00020 * ptScale;
+        const jz = (rng() - 0.5) * 0.00030 * ptScale;
         const styled = colorFn(u, v, surf);
-        const [r, g, bl] = jitterCol(styled.col, rng, 0.012);
-        const tipShrink = streamerStart < 0.90 && u > streamerStart ? mix(0.88, 0.58, (u - streamerStart) / (1.0 - streamerStart)) : mix(1.04, 0.84, u);
+        const [r, g, bl] = jitterCol(styled.col, rng, 0.009);
+        const tipShrink = streamerStart < 0.90 && u > streamerStart
+          ? mix(0.86, 0.58, (u - streamerStart) / (1.0 - streamerStart))
+          : mix(1.06, 0.86, u);
         b.push(
           px0 + nx * thk + jx,
           py0 + ny * thk + jy,
@@ -486,14 +437,15 @@ function addSwallowFeather(
 
 // -----------------------------------------------------------------------------
 // 4. ULTRA-HYPER-REALISTIC AIRBORNE BARN SWALLOW (SWEEPING / SKIMMING / FLOCK)
-//    Exact real-world 0.34 m wingspan × 0.188 m total length (10544..10549, 10552.jpg)
+//    Single continuous aerodynamic head+neck+body teardrop (ZERO neck seam!)
+//    Deep velvety metallic midnight-cobalt back + dark charcoal-slate scythe wings + crisp 10 white tail spots!
 // -----------------------------------------------------------------------------
 export function appendBarnSwallowAirborne(
   b: PointCloudBuilder,
   seed: number,
   scale = 1.0,
   mode: 'sweep' | 'skim' = 'sweep',
-  birdSlot = 0, // 0 = primary articulated bird, 4 = partner #2, 5 = partner #3
+  birdSlot = 0,
   detailMul = 1.0
 ): void {
   const rng = createRng(seed ^ 0x5c3a92d1);
@@ -503,178 +455,195 @@ export function appendBarnSwallowAirborne(
   const rightWingPart = birdSlot === 0 ? 2 : birdSlot;
   const tailPart = birdSlot === 0 ? 3 : birdSlot;
 
-  // A0) Solid Opaque Inner Down Core inside Torso (zero sky-bleed at extreme zoom!)
-  for (let is = 1; is < 24; ++is) {
-    const s = is / 24;
-    const z = mix(-0.044, 0.048, s);
-    const env = Math.sin(safePow(s, 0.82) * Math.PI);
-    const rx = mix(0.005, 0.0165, safePow(env, 0.68));
-    const ry = mix(0.0045, 0.0155, safePow(env, 0.68));
-    const ySpine = Math.sin(s * Math.PI) * 0.003;
-    for (let ic = 0; ic < 18; ++ic) {
-      const a = (ic / 18) * Math.PI * 2.0;
+  // Unified spine running smoothly from tail-root (s=0, z=-0.048) -> chest -> neck -> crown -> bill-root (s=1, z=+0.072)!
+  // Eliminates v1's separate head-ball neck pinch 100%!
+  const bodyProfile = (s: number): { z: number; yC: number; rx: number; ryTop: number; ryBot: number } => {
+    const z = mix(-0.048, 0.072, s);
+    // Smooth organic swallow fuselage: tapers gently at rump, full sleek breast at s=0.45, smooth tiny crown swell at s=0.84, sharp face taper to bill at s=1.0!
+    const mainEnv = Math.sin(safePow(clamp(s / 0.84, 0.0, 1.0), 0.78) * Math.PI);
+    const headBump = Math.sin(safePow(clamp((s - 0.68) / 0.32, 0.0, 1.0), 0.76) * Math.PI);
+    const rx = Math.max(0.0032, mainEnv * 0.0195 + headBump * 0.0114 * (1.0 - mainEnv * 0.55));
+    const ryTop = Math.max(0.0028, mainEnv * 0.0155 + headBump * 0.0102 * (1.0 - mainEnv * 0.50));
+    const ryBot = Math.max(0.0028, mainEnv * 0.0188 + headBump * 0.0094 * (1.0 - mainEnv * 0.52));
+    const headDrop = smoothstepJS(0.72, 1.0, s) * (isSkim ? -0.0065 : 0.0015);
+    const yC = Math.sin(s * Math.PI) * 0.0025 + headDrop;
+    return { z, yC, rx, ryTop, ryBot };
+  };
+
+  // A0) Solid Opaque Inner Down Core (zero sky-bleed at extreme macro zoom!)
+  for (let is = 1; is < 28; ++is) {
+    const s = is / 28;
+    const pr = bodyProfile(s);
+    for (let ic = 0; ic < 20; ++ic) {
+      const a = (ic / 20) * Math.PI * 2.0;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const col: Vec3 = sa > 0 ? [0.05, 0.12, 0.28] : [0.80, 0.76, 0.68];
-      const rigP = s > 0.78 ? smoothstepJS(0.78, 0.95, s) * 0.15 : 0.0;
-      b.push(ca * rx * scale, (ySpine + sa * ry) * scale, z * scale, ca, sa, 0.0,
-             col[0], col[1], col[2], bodyPart, 0, 0.0044 * scale, rigP, 0.5, 0.18);
+      const ry = (sa >= 0 ? pr.ryTop : pr.ryBot) * 0.82;
+      const col: Vec3 = sa > 0 ? COL_COBALT_DEEP : [0.55, 0.50, 0.44];
+      const rigP = s > 0.78 ? smoothstepJS(0.78, 0.94, s) * 0.14 : 0.0;
+      b.push(ca * pr.rx * 0.82 * scale, (pr.yC + sa * ry) * scale, pr.z * scale,
+             ca, sa, 0.0, col[0], col[1], col[2], bodyPart, 0, 0.0052 * scale, rigP, 0.5, 0.16);
     }
   }
 
-  // A1) Streamlined Aerodynamic Torso: Metallic Cobalt Back, Bold Blue-Black Breast Band, Rust Throat & Silky Cream Belly!
-  const spineSteps = Math.round(74 * detailMul);
-  const circSteps = Math.round(52 * detailMul);
+  // A1) Unified Seamless Aerodynamic Fuselage + Crown + Forehead + Throat + Collar + Belly!
+  const spineSteps = Math.round(92 * detailMul);
+  const circSteps = Math.round(58 * detailMul);
   for (let is = 0; is <= spineSteps; ++is) {
-    const s = is / spineSteps; // 0 = tail base (z=-0.048), 1 = head junction (z=+0.052)
-    const z = mix(-0.048, 0.052, s);
-    const neckT = smoothstepJS(0.72, 1.0, s);
-    const env = Math.sin(safePow(s, 0.82) * Math.PI);
-    const ySpine = Math.sin(s * Math.PI) * 0.003 + (isSkim ? -neckT * 0.005 : neckT * 0.002);
-
-    const rx = mix(0.0052, 0.0195, safePow(env, 0.66)) * (1.0 - neckT * 0.24);
-    const ryTop = mix(0.0048, 0.0162, safePow(env, 0.70)) * (1.0 - neckT * 0.20);
-    const ryBot = mix(0.0048, 0.0190, safePow(env, 0.64)) * (1.0 - neckT * 0.22);
-
+    const s = is / spineSteps;
+    const pr = bodyProfile(s);
     for (let ic = 0; ic < circSteps; ++ic) {
-      const a = (ic / circSteps) * Math.PI * 2.0 + (rng() - 0.5) * 0.08;
+      const a = (ic / circSteps) * Math.PI * 2.0 + (rng() - 0.5) * 0.07;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const ry = sa >= 0 ? ryTop : ryBot;
-      const lx = ca * rx;
-      const ly = ySpine + sa * ry;
-      const lz = z + (rng() - 0.5) * 0.0008;
+      const ry = sa >= 0 ? pr.ryTop : pr.ryBot;
+      const lx = ca * pr.rx;
+      const ly = pr.yC + sa * ry;
+      const lz = pr.z + (rng() - 0.5) * 0.0007;
 
-      const nMicro = (vnoise3(lx * 240, ly * 240, lz * 240) - 0.5) * 0.06;
-      const isDorsal = sa > 0.06 - smoothstepJS(0.55, 0.85, s) * 0.18;
+      const nMicro = (vnoise3(lx * 260, ly * 260, lz * 260) - 0.5) * 0.035;
+      // Soft feather-border organic noise so color edges look like real plumage, never plastic stripes!
+      const edgeNoise = (vnoise3(lx * 190, ly * 190, lz * 190) - 0.5) * 0.030;
+      const sN = s + edgeNoise;
+
+      // Exact Barn Swallow facial & body plumage zones (10544..10553.jpg):
+      // 1. Rich deep brick-rust forehead blaze right above bill (s > 0.90, sa in 0.02..0.64, |ca| < 0.58)
+      const forehead = smoothstepJS(0.895, 0.945, sN) * smoothstepJS(-0.02, 0.14, sa) * (1.0 - smoothstepJS(0.56, 0.72, sa)) * (1.0 - smoothstepJS(0.44, 0.64, Math.abs(ca)));
+      // 2. Deep velvety burnt-chestnut chin & throat bib (s in 0.74..0.98, sa < -0.05)
+      const throat = smoothstepJS(0.735, 0.785, sN + (1.0 - Math.abs(ca)) * 0.035) * (1.0 - smoothstepJS(-0.14, 0.06, sa)) * (1.0 - smoothstepJS(0.66, 0.84, Math.abs(ca)));
+      // 3. Dark blue-black lore mask from bill through eyes
+      const lore = smoothstepJS(0.84, 0.95, sN) * smoothstepJS(-0.14, 0.04, sa) * (1.0 - smoothstepJS(0.22, 0.36, sa)) * smoothstepJS(0.32, 0.58, Math.abs(ca));
+
+      const rustAmt = clamp(Math.max(forehead, throat), 0.0, 1.0);
+      const dorsalCut = 0.02 - smoothstepJS(0.48, 0.78, sN) * 0.22;
 
       let col: Vec3;
       let sub = 0.28;
       let glyph = 12;
 
-      if (isDorsal) {
-        // Metallic iridescent steel-cobalt blue back, mantle & rump (10544, 10546, 10547.jpg!)
-        const sheenBand = smoothstepJS(0.25, 0.85, sa) * (1.0 - Math.abs(s - 0.50) * 0.6);
-        const deepCobalt: Vec3 = [0.045, 0.14, 0.36];
-        const brightSapphire: Vec3 = [0.09, 0.28, 0.58];
-        col = mixCol(deepCobalt, brightSapphire, sheenBand * 0.75 + nMicro);
-        // Subtle tiny white scapular flank tufts peeking at the rear flank-back border (10544.jpg!)
-        const flankTuft = smoothstepJS(0.18, 0.34, s) * (1.0 - smoothstepJS(0.36, 0.48, s))
-                        * smoothstepJS(0.74, 0.92, Math.abs(ca)) * (1.0 - smoothstepJS(0.12, 0.34, sa));
-        if (flankTuft > 0.45) {
-          col = mixCol(col, [0.92, 0.92, 0.90], flankTuft * 0.85);
-          sub = 0.30;
+      if (rustAmt > 0.35) {
+        // Deep rich velvety mahogany-chestnut forehead & throat (NEVER pumpkin orange!)
+        col = mixCol(COL_RUST_DEEP, COL_RUST_BRIGHT, smoothstepJS(0.35, 0.88, rustAmt) + nMicro);
+        sub = 0.26;
+        glyph = 13;
+      } else if (sa > dorsalCut || sN > 0.78) {
+        // Deep velvety glossy metallic midnight-cobalt back, mantle, rump & crown (10544, 10546, 10547!)
+        const sheen = smoothstepJS(0.22, 0.90, sa) * (0.65 + 0.35 * Math.sin(s * Math.PI));
+        col = mixCol(COL_COBALT_DEEP, COL_COBALT_MID, sheen * 0.85);
+        col = mixCol(col, COL_COBALT_BRIGHT, smoothstepJS(0.62, 0.96, sa) * 0.38);
+        if (lore > 0.35) {
+          col = mixCol(col, COL_BLUE_BLACK, lore * 0.92);
+          sub = 0.24;
         } else {
-          sub = 0.49; // Strong metallic cobalt iridescence!
+          sub = 0.49; // Glossy metallic cobalt iridescence!
+        }
+        // Tiny realistic white scapular flank tufts tucked at lower rear flank (10544.jpg!)
+        const flankTuft = smoothstepJS(0.14, 0.26, sN) * (1.0 - smoothstepJS(0.28, 0.38, sN))
+                        * smoothstepJS(0.76, 0.94, Math.abs(ca)) * (1.0 - smoothstepJS(0.08, 0.28, sa));
+        if (flankTuft > 0.45) {
+          col = mixCol(col, COL_CREAM_BELLY, flankTuft * 0.86);
+          sub = 0.60;
         }
         glyph = 3;
       } else {
-        // Ventral chest/belly transitions (10545, 10552, 10553.jpg):
-        //   s in 0.80..1.00 -> vivid brick-rust throat
-        //   s in 0.58..0.80 (dipping cleanly in a V-chevron at center!) -> glossy blue-black breast collar
-        //   s in 0.00..0.58 -> silky creamy ivory-white belly with subtle warm apricot-buff flanks!
-        const bandDip = (1.0 - Math.abs(ca)) * 0.065; // Authentic swallow chest-band dip!
-        const sBand = s + bandDip;
-        if (sBand > 0.83) {
-          col = [0.76 + nMicro, 0.25 + nMicro * 0.4, 0.065]; // Vivid chestnut-rust throat
-          sub = 0.28;
-          glyph = 13;
-        } else if (sBand > 0.62) {
-          // Crisp glossy midnight blue-black breast collar
-          const bandEdge = smoothstepJS(0.62, 0.67, sBand);
-          const collarCol: Vec3 = [0.04, 0.075, 0.17];
-          const creamBelly: Vec3 = [0.95, 0.92, 0.85];
-          col = mixCol(creamBelly, collarCol, bandEdge);
-          sub = bandEdge > 0.5 ? 0.46 : 0.64;
+        // Ventral chest collar -> silky cream-white belly with warm peach-buff flank wash (10545, 10552!)
+        const bandDip = (1.0 - Math.abs(ca)) * 0.055;
+        const sBand = sN + bandDip;
+        if (sBand > 0.60) {
+          // Bold glossy midnight blue-black breast collar cleanly framing the chestnut throat!
+          const edge = smoothstepJS(0.60, 0.645, sBand);
+          col = mixCol(COL_CREAM_BELLY, COL_BLUE_BLACK, edge);
+          sub = edge > 0.5 ? 0.46 : 0.64;
           glyph = 2;
         } else {
-          // Silky creamy-white belly & warm peach-buff flank wash (10548, 10551, 10552.jpg!)
-          const buffWash = smoothstepJS(0.25, 0.85, Math.abs(ca)) * smoothstepJS(0.18, 0.58, s) * 0.42;
-          const pureCream: Vec3 = [0.96, 0.93, 0.86];
-          const warmBuff: Vec3 = [0.91, 0.78, 0.61];
-          col = mixCol(pureCream, warmBuff, buffWash);
+          const buffWash = smoothstepJS(0.24, 0.86, Math.abs(ca)) * smoothstepJS(0.16, 0.56, sN) * 0.40;
+          col = mixCol(COL_CREAM_BELLY, COL_PEACH_BUFF, buffWash);
           sub = 0.65;
           glyph = 10;
         }
       }
 
-      const [r, g, bl] = jitterCol(col, rng, 0.014);
-      const rigP = s > 0.78 ? smoothstepJS(0.78, 0.96, s) * 0.15 : 0.0;
+      const [r, g, bl] = jitterCol(col, rng, 0.010);
+      const rigP = s > 0.82 ? smoothstepJS(0.82, 0.96, s) * 0.14 : 0.0;
       b.push(
         lx * scale, ly * scale, lz * scale,
-        ca / Math.max(rx, 0.003), sa / Math.max(ry, 0.003), (s - 0.5) * 0.35,
+        ca / Math.max(pr.rx, 0.002), sa / Math.max(ry, 0.002), (s - 0.5) * 0.35,
         r, g, bl,
-        bodyPart, glyph, 0.0026 * scale, rigP, rng(), sub
+        bodyPart, glyph, 0.0033 * scale, rigP, rng(), sub
       );
     }
   }
 
-  // A2) Clean Bright Creamy-White Undertail Coverts Sweeping Under the Fork Base (10552.jpg!)
+  // A2) Clean Bright Creamy-White Undertail Coverts + Glossy Midnight-Blue Uppertail Coverts Overlap!
+  for (let i = 0; i < 280; ++i) {
+    const t = rng();
+    const u = (rng() * 2.0 - 1.0) * (1.0 - t * 0.72);
+    const lx = u * 0.0135;
+    const lz = -0.042 - t * 0.028;
+    const ly = -0.0042 + t * 0.0026 + (1.0 - u * u) * -0.0020;
+    const [r, g, bl] = jitterCol(COL_CREAM_BELLY, rng, 0.010);
+    b.push(lx * scale, ly * scale, lz * scale, u * 0.3, -0.95, -0.15,
+           r, g, bl, tailPart, 10, 0.0030 * scale, t * 0.32, rng(), 0.66);
+  }
   for (let i = 0; i < 240; ++i) {
     const t = rng();
-    const u = (rng() * 2.0 - 1.0) * (1.0 - t * 0.78);
-    const lx = u * 0.013;
-    const lz = -0.042 - t * 0.026;
-    const ly = -0.0045 + t * 0.0028 + (1.0 - u * u) * -0.0020;
-    const [r, g, bl] = jitterCol([0.96, 0.94, 0.89], rng, 0.012);
-    b.push(lx * scale, ly * scale, lz * scale, u * 0.3, -0.95, -0.15,
-           r, g, bl, tailPart, 10, 0.0023 * scale, t * 0.35, rng(), 0.66);
+    const u = (rng() * 2.0 - 1.0) * (1.0 - t * 0.62);
+    const lx = u * 0.0125;
+    const lz = -0.042 - t * 0.024;
+    const ly = 0.0035 - t * 0.0022;
+    const [r, g, bl] = jitterCol(mixCol(COL_COBALT_MID, COL_COBALT_DEEP, t), rng, 0.008);
+    b.push(lx * scale, ly * scale, lz * scale, u * 0.25, 0.96, -0.10,
+           r, g, bl, tailPart, 3, 0.0030 * scale, t * 0.28, rng(), 0.49);
   }
 
-  // B) Sleek Aerodynamic Swallow Head (open gape in Skimming Strike!) + Tucked Tiny Dark Feet
-  addSculptedSwallowHead(
-    b, rng,
-    0.0, (isSkim ? -0.003 : 0.002) * scale, 0.056 * scale,
-    scale, 0.0, isSkim ? 0.34 : 0.05, isSkim, bodyPart, 0.15
-  );
-  addSwallowFeet(b, rng, -0.0065 * scale, -0.0145 * scale, -0.020 * scale, scale, false, bodyPart);
-  addSwallowFeet(b, rng,  0.0065 * scale, -0.0145 * scale, -0.020 * scale, scale, false, bodyPart);
+  // B) Glossy Obsidian Eyes + Short Flat Triangular Black Bill + Compact Tucked Feet
+  const headY = isSkim ? -0.0045 : 0.0022;
+  addSwallowEyesAndBill(b, rng, 0.0, headY * scale, 0.056 * scale, scale, 0.0, isSkim ? 0.34 : 0.04, isSkim, bodyPart, 0.14);
+  addSwallowFeet(b, rng, -0.0058 * scale, -0.0145 * scale, -0.022 * scale, scale, false, bodyPart);
+  addSwallowFeet(b, rng,  0.0058 * scale, -0.0145 * scale, -0.022 * scale, scale, false, bodyPart);
 
   // Tiny Hovering Meadow Gnat right in front of the open bill in Skimming Strike view (10548, 10549.jpg!)
   if (isSkim && birdSlot === 0) {
-    const gx = 0.0, gy = -0.016 * scale, gz = 0.104 * scale;
-    for (let i = 0; i < 28; ++i) {
-      const a = (i / 28) * Math.PI * 2.0;
+    const gx = 0.0, gy = -0.018 * scale, gz = 0.104 * scale;
+    for (let i = 0; i < 30; ++i) {
+      const a = (i / 30) * Math.PI * 2.0;
       const isWing = i >= 10;
-      const dx = isWing ? (i % 2 === 0 ? 1 : -1) * (0.0012 + (i - 10) * 0.00025) : Math.cos(a) * 0.0012;
+      const dx = isWing ? (i % 2 === 0 ? 1 : -1) * (0.0012 + (i - 10) * 0.00024) : Math.cos(a) * 0.0012;
       const dy = isWing ? 0.0010 + Math.sin(a) * 0.0006 : Math.sin(a) * 0.0009;
       const dz = isWing ? Math.cos(a) * 0.0014 : Math.sin(a) * 0.0022;
-      const col: Vec3 = isWing ? [0.85, 0.88, 0.92] : [0.10, 0.08, 0.07];
+      const col: Vec3 = isWing ? [0.85, 0.88, 0.92] : [0.06, 0.05, 0.04];
       b.push(gx + dx * scale, gy + dy * scale, gz + dz * scale, 0, 1, 0,
-             col[0], col[1], col[2], 0, 10, (isWing ? 0.0011 : 0.0014) * scale, 0.0, rng(), isWing ? 0.72 : 0.25);
+             col[0], col[1], col[2], 0, 10, (isWing ? 0.0013 : 0.0016) * scale, 0.0, rng(), isWing ? 0.72 : 0.25);
     }
   }
 
-  // C) LONG, NARROW, SCYTHE-SHAPED SWEPT POINTED WINGS (~0.34 m full wingspan!)
-  //    Matched directly to 10544, 10545, 10546, 10547, 10548, 10552.jpg — ZERO splayed fingers!
-  const wingSpan = 0.156;
+  // C) LONG, NARROW, SCYTHE-SHAPED POINTED WINGS (~0.36 m wingspan) — 100% SEALED SOLID VANES!
+  const wingSpan = 0.166;
   const wingLeadingCurve = (s: number, side: number): Vec3 => {
-    const x = side * (0.012 + s * wingSpan);
-    // Sleek forward curve to wrist (s=0.35), then dramatic continuous backward scythe sweep to sharp point!
-    const wristArch = Math.sin(safePow(clamp(s / 0.36, 0.0, 1.0), 0.80) * Math.PI * 0.5);
-    const scytheBack = safePow(Math.max(0.0, (s - 0.32) / 0.68), 1.32);
-    const z = 0.025 + wristArch * 0.020 - scytheBack * (isSkim ? 0.056 : 0.068);
-    // Dramatic high V-cup arch in Skimming Strike (10548.jpg), sleek gull-sweep in Sweeping!
+    const x = side * (0.010 + s * wingSpan);
+    const wristArch = Math.sin(safePow(clamp(s / 0.35, 0.0, 1.0), 0.78) * Math.PI * 0.5);
+    const scytheBack = safePow(Math.max(0.0, (s - 0.30) / 0.70), 1.30);
+    const z = 0.022 + wristArch * 0.018 - scytheBack * (isSkim ? 0.062 : 0.074);
     const y = isSkim
-      ? (safePow(s, 0.82) * 0.098 + Math.sin(s * Math.PI) * 0.012)
-      : (wristArch * 0.014 - safePow(Math.max(0.0, s - 0.38), 1.25) * 0.012);
+      ? (safePow(s, 0.80) * 0.096 + Math.sin(s * Math.PI) * 0.012)
+      : (wristArch * 0.013 - safePow(Math.max(0.0, s - 0.36), 1.22) * 0.011);
     return [x, y, z];
   };
 
   for (const side of [-1, 1]) {
     const wPart = side < 0 ? leftWingPart : rightWingPart;
 
-    // C1. Smooth Wing Leading Arm & Layered Coverts Shell (Metallic Cobalt Top / Creamy-Buff Underside!)
-    const armSteps = Math.round(78 * detailMul);
-    const covSteps = Math.round(24 * detailMul);
+    // C1. Solid Leading Arm, Seamless Scapular Shoulder Blend & Layered Coverts Shell
+    const armSteps = Math.round(84 * detailMul);
+    const covSteps = Math.round(26 * detailMul);
     for (let is = 0; is <= armSteps; ++is) {
-      const s = (is / armSteps) * 0.76;
+      const s = (is / armSteps) * 0.78;
       const [lx0, ly0, lz0] = wingLeadingCurve(s, side);
-      const covDepth = mix(0.036, 0.014, smoothstepJS(0.0, 0.76, s));
+      const covDepth = mix(0.040, 0.014, smoothstepJS(0.0, 0.78, s));
       for (let ic = 0; ic <= covSteps; ++ic) {
         const c = ic / covSteps;
         const camber = Math.sin(c * Math.PI * 0.85) * 0.0046 * (1.0 - s * 0.65);
-        const thick = Math.sin(safePow(c, 0.55) * Math.PI) * 0.0040 * (1.0 - s * 0.70);
-        const wx = lx0 + (rng() - 0.5) * 0.0007;
-        const wz = lz0 - c * covDepth + (rng() - 0.5) * 0.0007;
+        const thick = Math.sin(safePow(c, 0.55) * Math.PI) * 0.0042 * (1.0 - s * 0.70);
+        const wx = lx0 + (rng() - 0.5) * 0.0006;
+        const wz = lz0 - c * covDepth + (rng() - 0.5) * 0.0006;
 
         for (const surf of [1, -1]) {
           const wy = ly0 + camber + surf * thick * 0.5;
@@ -683,45 +652,42 @@ export function appendBarnSwallowAirborne(
           let glyph = 3;
 
           if (surf > 0) {
-            // UPPERWING COVERTS (10544, 10546, 10547.jpg): Glossy metallic steel-cobalt -> glossy blue-black outer coverts
-            const cobaltZone = (1.0 - smoothstepJS(0.32, 0.66, s)) * (1.0 - smoothstepJS(0.55, 0.92, c));
-            const cobalt: Vec3 = [0.055, 0.19, 0.46];
-            const blueBlack: Vec3 = [0.085, 0.11, 0.19];
-            col = mixCol(blueBlack, cobalt, cobaltZone);
-            sub = cobaltZone > 0.35 ? 0.49 : 0.34;
+            // UPPERWING COVERTS (10544, 10546, 10547): Deep velvety metallic midnight-cobalt transitioning smoothly into dark charcoal!
+            const cobaltZone = (1.0 - smoothstepJS(0.28, 0.64, s)) * (1.0 - smoothstepJS(0.54, 0.94, c));
+            const baseCobalt = mixCol(COL_COBALT_DEEP, COL_COBALT_MID, 0.62 * (1.0 - c * 0.4));
+            col = mixCol(COL_WING_DARK, baseCobalt, cobaltZone);
+            sub = cobaltZone > 0.30 ? 0.49 : 0.30;
             glyph = 3;
           } else {
-            // UNDERWING COVERTS (10545, 10548, 10552.jpg): Soft warm creamy-buff / pale ivory-beige with dark thin leading trim!
-            const leadingDark = (1.0 - smoothstepJS(0.04, 0.18, c)) * smoothstepJS(0.18, 0.55, s);
-            const outerFade = smoothstepJS(0.48, 0.74, s);
-            const creamCov: Vec3 = [0.85, 0.80, 0.69];
-            const smokyCov: Vec3 = [0.46, 0.42, 0.37];
-            col = mixCol(creamCov, smokyCov, outerFade * 0.65);
-            col = mixCol(col, [0.16, 0.14, 0.14], leadingDark * 0.78);
+            // UNDERWING COVERTS (10545, 10548, 10552): Warm creamy-buff inner lining + thin dark charcoal leading margin
+            const leadingDark = (1.0 - smoothstepJS(0.03, 0.16, c)) * smoothstepJS(0.14, 0.50, s);
+            const outerFade = smoothstepJS(0.46, 0.76, s);
+            col = mixCol(COL_UNDER_COV, COL_UNDER_REM, outerFade * 0.72);
+            col = mixCol(col, [0.055, 0.048, 0.048], leadingDark * 0.82);
             sub = 0.64;
             glyph = 10;
           }
 
-          const [r, g, bl] = jitterCol(col, rng, 0.012);
+          const [r, g, bl] = jitterCol(col, rng, 0.009);
           b.push(
             wx * scale, wy * scale, wz * scale,
             side * -0.04, surf * 0.96, (0.25 - c) * 0.30,
             r, g, bl,
-            wPart, glyph, 0.0025 * scale, s, rng(), sub
+            wPart, glyph, 0.0032 * scale, s, rng(), sub
           );
         }
       }
     }
 
-    // C2. 10 Broad Tightly Shingled Secondaries (S1..S10) — Zero Gaps, Smooth Scalloped Trailing Curve!
+    // C2. 10 Broad Tightly Shingled Secondaries (S1..S10) — Deep Charcoal-Slate Top / Warm Smoky-Taupe Underside!
     const numSec = 10;
     for (let i = 0; i < numSec; ++i) {
       const f = i / (numSec - 1);
       const s = mix(0.00, 0.40, f);
       const [rx, ry, rz] = wingLeadingCurve(s, side);
-      const root: Vec3 = [rx * scale, (ry + 0.0005 - i * 0.00015) * scale, (rz - 0.015) * scale];
+      const root: Vec3 = [rx * scale, (ry + 0.0005 - i * 0.00014) * scale, (rz - 0.015) * scale];
       const fLen = mix(0.044, 0.056, Math.sin(f * Math.PI * 0.78)) * scale;
-      const fWid = 0.0145 * scale; // >60% overlap -> 100% solid aerodynamic wing surface!
+      const fWid = 0.0170 * scale; // Broad >65% overlap -> ZERO sky gaps even during sharp wing arcs!
       const fanOut = side * mix(-0.08, 0.16, f);
       const liftDir = isSkim ? 0.36 : -0.02;
       addSwallowFeather(
@@ -730,39 +696,37 @@ export function appendBarnSwallowAirborne(
         fLen, fWid, -0.001 * scale, 0.0, 1.0, false,
         wPart, s, clamp(s + 0.06, 0.0, 1.0),
         (u, v, surf) => {
-          const onShaft = Math.abs(v) < 0.08;
+          const onShaft = Math.abs(v) < 0.085;
           const paleEdge = smoothstepJS(0.90, 1.0, u);
           if (surf > 0) {
-            // Upperwing secondary: glossy charcoal-slate with steel-blue sheen near base
-            let c = mixCol([0.11, 0.15, 0.26], [0.16, 0.16, 0.19], smoothstepJS(0.15, 0.65, u));
-            c = mixCol(c, [0.34, 0.35, 0.38], paleEdge * 0.32);
-            if (onShaft) c = [0.09, 0.09, 0.11];
-            return { col: c, sub: u < 0.35 ? 0.44 : 0.28, glyph: 7 };
+            // Deep glossy charcoal-soot secondary with rich midnight-cobalt base sheen (10544, 10546, 10547!)
+            let c = mixCol(COL_COBALT_DEEP, COL_WING_SLATE, smoothstepJS(0.08, 0.55, u));
+            c = mixCol(c, COL_WING_DARK, smoothstepJS(0.48, 0.94, u));
+            c = mixCol(c, [0.13, 0.135, 0.16], paleEdge * 0.35);
+            if (onShaft) c = [0.018, 0.018, 0.024];
+            return { col: c, sub: u < 0.30 ? 0.45 : 0.26, glyph: 7 };
           } else {
-            // Underwing secondary: warm smoky grey-brown with crisp pale silvery shafts (10545, 10552!)
-            let c = mixCol([0.42, 0.38, 0.34], [0.22, 0.20, 0.19], smoothstepJS(0.10, 0.88, u));
-            c = mixCol(c, [0.58, 0.54, 0.48], paleEdge * 0.35);
-            if (onShaft) c = [0.74, 0.70, 0.65];
+            // Warm smoky dark-taupe underside with crisp pale silvery-buff feather shafts (10545, 10552!)
+            let c = mixCol([0.24, 0.21, 0.185], [0.085, 0.075, 0.070], smoothstepJS(0.12, 0.90, u));
+            c = mixCol(c, [0.36, 0.32, 0.28], paleEdge * 0.35);
+            if (onShaft) c = [0.58, 0.54, 0.48];
             return { col: c, sub: 0.70, glyph: onShaft ? 12 : 7 };
           }
         },
-        Math.round(22 * detailMul), Math.round(9 * detailMul), scale, 0.0023
+        Math.round(24 * detailMul), Math.round(10 * detailMul), scale, 0.0030
       );
     }
 
-    // C3. 9 Long Sleek Swept Scythe Primaries (P1..P9) — Smooth Continuous Pointed Sickle Wingtip!
-    //     NO separated raptor fingers; P8/P9 form the razor-pointed outer sweep (10544, 10546, 10547, 10552!)
+    // C3. 9 Long Sleek Swept Scythe Primaries (P1..P9) — Smooth Razor-Pointed Sickle Tip (ZERO Sky Gaps!)
     const numPrim = 9;
     for (let p = 0; p < numPrim; ++p) {
-      const pf = p / (numPrim - 1); // 0 = P1 inner primary, 1 = P9 outermost leading tip!
-      const s = mix(0.41, 0.72, pf);
+      const pf = p / (numPrim - 1);
+      const s = mix(0.40, 0.74, pf);
       const [rx, ry, rz] = wingLeadingCurve(s, side);
-      const root: Vec3 = [rx * scale, (ry + 0.0005 - p * 0.00015) * scale, (rz - mix(0.014, 0.002, pf)) * scale];
-      // Sweep smoothly from backward (-1.18 rad) to razor-sleek outward scythe (-0.36 rad)
-      const fanAng = mix(-1.18, -0.34, safePow(pf, 0.88));
-      // Progressive length increase to the sharp aerodynamic outer primaries (P8/P9 longest!)
-      const fLen = mix(0.058, 0.088, safePow(pf, 0.76)) * scale;
-      const fWid = mix(0.0155, 0.0115, pf) * scale;
+      const root: Vec3 = [rx * scale, (ry + 0.0005 - p * 0.00014) * scale, (rz - mix(0.014, 0.002, pf)) * scale];
+      const fanAng = mix(-1.16, -0.34, safePow(pf, 0.88));
+      const fLen = mix(0.060, 0.094, safePow(pf, 0.76)) * scale;
+      const fWid = mix(0.0180, 0.0135, pf) * scale;
       const liftDir = isSkim ? mix(0.42, 0.68, pf) : mix(0.01, 0.06, pf);
 
       addSwallowFeather(
@@ -774,43 +738,42 @@ export function appendBarnSwallowAirborne(
         wPart, s, clamp(s + 0.28, 0.0, 1.0),
         (u, v, surf) => {
           const onShaft = Math.abs(v) < 0.085;
-          const tipDark = smoothstepJS(0.60, 0.98, u);
+          const tipDark = smoothstepJS(0.55, 0.98, u);
           if (surf > 0) {
-            // Glossy dark charcoal-slate primaries with subtle cool metallic steel edge (10544, 10547!)
-            let c = mixCol([0.18, 0.19, 0.23], [0.09, 0.095, 0.12], tipDark * 0.85);
-            if (v > 0.45 && u < 0.85) c = mixCol(c, [0.28, 0.30, 0.35], 0.35);
-            if (onShaft) c = [0.07, 0.07, 0.09];
-            return { col: c, sub: 0.32, glyph: 7 };
+            // Deep glossy charcoal-soot primaries with subtle steel-blue glint along outer web (10544, 10546, 10547!)
+            let c = mixCol(COL_WING_SLATE, COL_WING_DARK, tipDark * 0.88);
+            if (v > 0.45 && u < 0.82) c = mixCol(c, [0.10, 0.12, 0.18], 0.42);
+            if (onShaft) c = [0.016, 0.016, 0.022];
+            return { col: c, sub: 0.28, glyph: 7 };
           } else {
-            // Translucent warm smoky grey-brown under-primaries with bright pale shafts (10545, 10548, 10552!)
-            let c = mixCol([0.46, 0.42, 0.37], [0.19, 0.17, 0.16], tipDark * 0.82);
-            if (v < -0.25) c = mixCol(c, [0.54, 0.50, 0.45], 0.28); // Paler translucent inner web!
-            if (onShaft) c = [0.80, 0.77, 0.72];
+            // Warm sunlit translucent smoky grey-brown under-primaries with bright shafts (10545, 10548, 10552!)
+            let c = mixCol([0.28, 0.245, 0.21], [0.075, 0.068, 0.065], tipDark * 0.86);
+            if (v < -0.20) c = mixCol(c, [0.36, 0.32, 0.28], 0.30);
+            if (onShaft) c = [0.68, 0.64, 0.58];
             return { col: c, sub: 0.74, glyph: onShaft ? 12 : 7 };
           }
         },
-        Math.round(28 * detailMul), Math.round(9 * detailMul), scale, 0.0022
+        Math.round(30 * detailMul), Math.round(10 * detailMul), scale, 0.0029
       );
     }
   }
 
-  // D) ICONIC 12-FEATHER DEEPLY FORKED SWALLOWTAIL + 10 SNOW-WHITE OVAL TAIL SPOTS + TWIN LONG STREAMERS!
-  //    Directly matched to 10544, 10546, 10547, 10552.jpg!
+  // D) ICONIC 12-FEATHER DEEPLY FORKED SWALLOWTAIL + CRISP ARC OF 10 SNOW-WHITE SPOTS + SOLID STREAMERS!
   const numRect = 12;
-  const spreadMul = isSkim ? 0.58 : 0.46;
+  const spreadMul = isSkim ? 0.56 : 0.45;
   for (let i = 0; i < numRect; ++i) {
-    const u = (i / (numRect - 1)) * 2.0 - 1.0; // -1..+1 left outer R6 to right outer R6
+    const u = (i / (numRect - 1)) * 2.0 - 1.0;
     const absU = Math.abs(u);
     const isCentral = (i === 5 || i === 6);
-    const isStreamer = (i === 0 || i === numRect - 1); // Outermost R6 ultra-long needle streamers!
+    const isStreamer = (i === 0 || i === numRect - 1);
 
     const tailLen = (isStreamer
-      ? 0.108
-      : mix(0.043, 0.068, safePow(absU / 0.82, 1.35))) * scale;
-    const fWid = (isStreamer ? 0.0125 : 0.0145) * scale;
+      ? 0.112
+      : mix(0.044, 0.070, safePow(absU / 0.82, 1.32))) * scale;
+    const fWid = (isStreamer ? 0.0145 : 0.0165) * scale;
     const spreadAng = u * spreadMul;
-    const root: Vec3 = [u * 0.0065 * scale, (-0.0015 - absU * 0.0005) * scale, -0.044 * scale];
-    const sideCurve = isStreamer ? Math.sign(u) * 0.015 * scale : 0.0; // Graceful outward sweep of twin streamers!
+    const root: Vec3 = [u * 0.0062 * scale, (-0.0015 - absU * 0.0004) * scale, -0.042 * scale];
+    const sideCurve = isStreamer ? Math.sign(u) * 0.013 * scale : 0.0;
     const dirY = isSkim ? -0.14 : -0.02;
 
     addSwallowFeather(
@@ -819,42 +782,43 @@ export function appendBarnSwallowAirborne(
       [Math.cos(spreadAng), 0.0, Math.sin(spreadAng)],
       [0.0, 1.0, dirY],
       tailLen, fWid, (isStreamer ? 0.004 : 0.001) * scale, sideCurve,
-      isStreamer ? 0.47 : 1.0, isStreamer,
+      isStreamer ? 0.46 : 1.0, isStreamer,
       tailPart, 0.0, 1.0,
       (t, v, surf) => {
-        // Unmistakable oval snow-white subterminal "tail mirrors" on R2..R6 (skipping central R1)!
+        // Bold crisp snow-white oval subterminal "tail mirror" arc across R2..R6 (10546, 10547, 10552!)
         let whiteSpot = 0.0;
         if (!isCentral) {
-          const spotCenterT = isStreamer ? 0.39 : mix(0.66, 0.62, absU);
-          const spotRadiusT = isStreamer ? 0.075 : 0.115;
-          // Spot sits cleanly on the inner web (toward center of tail -> u * v <= 0.15)
-          const innerWebV = (u * v < 0.0) ? Math.abs(v) : Math.abs(v) * 2.2;
-          const dSpot = Math.hypot((t - spotCenterT) / spotRadiusT, (innerWebV - 0.42) / 0.46);
-          whiteSpot = 1.0 - smoothstepJS(0.68, 1.0, dSpot);
+          const spotCenterT = isStreamer ? 0.38 : mix(0.65, 0.61, absU);
+          const spotRadiusT = isStreamer ? 0.085 : 0.130;
+          const innerWebV = (u * v < 0.0) ? Math.abs(v) : Math.abs(v) * 1.9;
+          const dSpot = Math.hypot((t - spotCenterT) / spotRadiusT, (innerWebV - 0.38) / 0.54);
+          whiteSpot = 1.0 - smoothstepJS(0.62, 0.96, dSpot);
         }
 
         const baseDark: Vec3 = surf > 0
-          ? mixCol([0.06, 0.11, 0.22], [0.09, 0.10, 0.13], smoothstepJS(0.10, 0.55, t)) // Glossy blue-black dorsal tail
-          : [0.16, 0.15, 0.16]; // Sleek dark charcoal ventral tail
+          ? mixCol(COL_COBALT_DEEP, COL_WING_DARK, smoothstepJS(0.08, 0.50, t))
+          : [0.055, 0.052, 0.058];
         const snowWhite: Vec3 = [0.98, 0.98, 0.99];
         const c = mixCol(baseDark, snowWhite, whiteSpot);
         const onShaft = Math.abs(v) < 0.08 && whiteSpot < 0.3;
         return {
-          col: onShaft ? [0.06, 0.06, 0.08] : c,
-          sub: whiteSpot > 0.4 ? 0.78 : (surf > 0 && t < 0.35 ? 0.44 : 0.26),
+          col: onShaft ? [0.015, 0.015, 0.020] : c,
+          sub: whiteSpot > 0.4 ? 0.78 : (surf > 0 && t < 0.32 ? 0.46 : 0.24),
           glyph: whiteSpot > 0.4 ? 10 : 0,
         };
       },
-      Math.round((isStreamer ? 44 : 26) * detailMul), Math.round(8 * detailMul), scale, 0.0022
+      Math.round((isStreamer ? 70 : 32) * detailMul), Math.round(9 * detailMul), scale, 0.0029
     );
   }
 }
 
 // -----------------------------------------------------------------------------
-// 5. ULTRA-HYPER-REALISTIC PERCHED BARN SWALLOW (MATCHING 10550, 10551, 10553.jpg!)
-//    Sleek 30-deg perched teardrop body, glossy metallic cobalt mantle/shoulders,
-//    vivid rust forehead/throat, blue-black collar, plump silky creamy-buff belly,
-//    long razor-sleek folded charcoal wings, twin needle streamers & tiny dark feet at y = 0!
+// 5. COMPLETE REBUILD: ULTRA-HYPER-REALISTIC PERCHED BARN SWALLOW (10550, 10551, 10553.jpg!)
+//    - Seamless continuous teardrop body-to-head contour (ZERO neck pinch / bowling-pin marble head!)
+//    - Deep glossy metallic midnight-cobalt crown, mantle & folded wing shoulders
+//    - Vivid deep brick-rust forehead & throat + bold glossy blue-black breast band + plump cream-buff belly
+//    - Sculpted layered glossy charcoal folded wing shields tapering into long pointed tips
+//    - Solid dark closed forked tail + razor-sleek unbroken twin needle streamers + compact curled dark claws!
 // -----------------------------------------------------------------------------
 export function appendBarnSwallowPerchedPure(
   b: PointCloudBuilder,
@@ -863,10 +827,10 @@ export function appendBarnSwallowPerchedPure(
 ): void {
   const rng = createRng(seed ^ 0x2b9e417f);
 
-  // Authentic sleek 32-degree diagonal perched swallow posture (10550, 10551, 10553.jpg!)
-  const bodyPitch = 0.56;
+  // Authentic sleek 28-degree perched swallow stance (exact 10550, 10551, 10553.jpg silhouette!)
+  const bodyPitch = 0.50;
   const cp = Math.cos(bodyPitch), sp = Math.sin(bodyPitch);
-  const baseLiftY = 0.044;
+  const baseLiftY = 0.036;
   const toWorld = (ax: number, ay: number, az: number): Vec3 => [
     ax * scale,
     (baseLiftY + ay * cp + az * sp) * scale,
@@ -878,151 +842,181 @@ export function appendBarnSwallowPerchedPure(
     -ny * sp + nz * cp,
   ];
 
-  // A0) Solid Opaque Inner Core (zero sky-bleed!)
-  for (let is = 1; is < 24; ++is) {
-    const s = is / 24;
-    const az = mix(-0.046, 0.048, s);
-    const env = Math.sin(safePow(s, 0.78) * Math.PI);
-    const rx = mix(0.006, 0.0195, safePow(env, 0.62));
-    const ry = mix(0.006, 0.0190, safePow(env, 0.62));
+  // Unified continuous perched swallow profile (s=0 rump z=-0.048 -> s=0.45 plump chest -> s=0.86 sleek crown -> s=1.0 bill root!)
+  const perchProfile = (s: number): { az: number; ayC: number; rx: number; ryTop: number; ryBot: number } => {
+    const az = mix(-0.048, 0.072, s);
+    const bodyEnv = Math.sin(safePow(clamp(s / 0.86, 0.0, 1.0), 0.76) * Math.PI);
+    const headEnv = Math.sin(safePow(clamp((s - 0.66) / 0.34, 0.0, 1.0), 0.74) * Math.PI);
+    const chestPlump = Math.sin(clamp((s - 0.14) / 0.66, 0.0, 1.0) * Math.PI) * 0.0050;
+    const rx = Math.max(0.0034, bodyEnv * 0.0215 + headEnv * 0.0118 * (1.0 - bodyEnv * 0.54) + chestPlump * 0.35);
+    const ryTop = Math.max(0.0030, bodyEnv * 0.0175 + headEnv * 0.0108 * (1.0 - bodyEnv * 0.48));
+    const ryBot = Math.max(0.0030, bodyEnv * 0.0215 + headEnv * 0.0102 * (1.0 - bodyEnv * 0.52) + chestPlump);
+    const ayC = smoothstepJS(0.70, 1.0, s) * 0.0042; // Slight proud upright head lift without neck pinch!
+    return { az, ayC, rx, ryTop, ryBot };
+  };
+
+  // A0) Solid Opaque Inner Core
+  for (let is = 1; is < 28; ++is) {
+    const s = is / 28;
+    const pr = perchProfile(s);
     for (let ic = 0; ic < 20; ++ic) {
       const a = (ic / 20) * Math.PI * 2.0;
-      const [px, py, pz] = toWorld(Math.cos(a) * rx, Math.sin(a) * ry, az);
-      const [nx, ny, nz] = toNorm(Math.cos(a), Math.sin(a), 0.0);
-      const col: Vec3 = Math.sin(a) > 0 ? [0.05, 0.12, 0.28] : [0.84, 0.79, 0.70];
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.0044 * scale, 0.0, 0.5, 0.18);
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const ry = (sa >= 0 ? pr.ryTop : pr.ryBot) * 0.82;
+      const [px, py, pz] = toWorld(ca * pr.rx * 0.82, pr.ayC + sa * ry, pr.az);
+      const [nx, ny, nz] = toNorm(ca, sa, 0.0);
+      const col: Vec3 = sa > 0 ? COL_COBALT_DEEP : [0.55, 0.50, 0.44];
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.0052 * scale, 0.0, 0.5, 0.16);
     }
   }
 
-  // A1) Unified Plump Sleek Perched Body + Integrated Glossy Metallic-Cobalt Folded Shoulders
-  const sSteps = 84;
-  const cSteps = 58;
+  // A1) Unified Seamless Perched Torso + Plump Cream-Buff Chest + Deep Cobalt Crown/Back + Chestnut Face!
+  const sSteps = 108;
+  const cSteps = 68;
   for (let is = 0; is <= sSteps; ++is) {
     const s = is / sSteps;
-    const az = mix(-0.048, 0.050, s);
-    const neckT = smoothstepJS(0.72, 1.0, s);
-    const env = Math.sin(safePow(s, 0.78) * Math.PI);
-    // Soft plump perched robin/swallow breast contour (10553.jpg!)
-    const breastRound = Math.sin(clamp((s - 0.16) / 0.72, 0.0, 1.0) * Math.PI) * 0.0048;
-    const rx = (mix(0.0065, 0.0225, safePow(env, 0.60)) + breastRound * 0.45) * (1.0 - neckT * 0.26);
-    const ryTop = (mix(0.0060, 0.0185, safePow(env, 0.64)) + breastRound * 0.25) * (1.0 - neckT * 0.22);
-    const ryBot = (mix(0.0060, 0.0220, safePow(env, 0.58)) + breastRound) * (1.0 - neckT * 0.26);
-
+    const pr = perchProfile(s);
     for (let ic = 0; ic < cSteps; ++ic) {
-      const a = (ic / cSteps) * Math.PI * 2.0 + (rng() - 0.5) * 0.07;
+      const a = (ic / cSteps) * Math.PI * 2.0 + (rng() - 0.5) * 0.06;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const ry = sa >= 0 ? ryTop : ryBot;
-
-      // Subtle folded-wing shoulder hug along upper flanks
-      const wingMask = smoothstepJS(-0.18, 0.14, sa) * smoothstepJS(0.08, 0.24, s) * (1.0 - smoothstepJS(0.76, 0.90, s));
-      const wingLift = wingMask * (0.0024 * safePow(Math.abs(ca), 0.75) + 0.0010 * Math.max(0.0, sa));
-      const ax = ca * (rx + wingLift);
-      const ay = sa * (ry + wingLift * 0.6);
+      const ry = sa >= 0 ? pr.ryTop : pr.ryBot;
+      const ax = ca * pr.rx;
+      const ay = pr.ayC + sa * ry;
+      const az = pr.az + (rng() - 0.5) * 0.0006;
 
       const [px, py, pz] = toWorld(ax, ay, az);
-      const [nx, ny, nz] = toNorm(ca / Math.max(rx, 0.003), sa / Math.max(ry, 0.003), (s - 0.5) * 0.28);
-      const nMicro = (vnoise3(ax * 240, ay * 240, az * 240) - 0.5) * 0.05;
+      const [nx, ny, nz] = toNorm(ca / Math.max(pr.rx, 0.002), sa / Math.max(ry, 0.002), (s - 0.5) * 0.28);
+
+      const nMicro = (vnoise3(ax * 250, ay * 250, az * 250) - 0.5) * 0.032;
+      const edgeNoise = (vnoise3(ax * 190, ay * 190, az * 190) - 0.5) * 0.026;
+      const sN = s + edgeNoise;
+
+      const forehead = smoothstepJS(0.895, 0.945, sN) * smoothstepJS(-0.02, 0.14, sa) * (1.0 - smoothstepJS(0.56, 0.72, sa)) * (1.0 - smoothstepJS(0.44, 0.64, Math.abs(ca)));
+      const throat = smoothstepJS(0.730, 0.780, sN + (1.0 - Math.abs(ca)) * 0.040) * (1.0 - smoothstepJS(-0.14, 0.06, sa)) * (1.0 - smoothstepJS(0.66, 0.84, Math.abs(ca)));
+      const lore = smoothstepJS(0.84, 0.95, sN) * smoothstepJS(-0.14, 0.04, sa) * (1.0 - smoothstepJS(0.22, 0.36, sa)) * smoothstepJS(0.32, 0.58, Math.abs(ca));
+      const rustAmt = clamp(Math.max(forehead, throat), 0.0, 1.0);
+      const dorsalCut = 0.02 - smoothstepJS(0.48, 0.78, sN) * 0.22;
 
       let col: Vec3;
       let sub = 0.30;
       let glyph = 12;
 
-      if (sa > 0.02 - smoothstepJS(0.55, 0.86, s) * 0.20) {
-        // Metallic iridescent cobalt-blue mantle, back & upper folded wing coverts (10550, 10553.jpg!)
-        const wingCovertRear = smoothstepJS(0.52, 0.12, s) * smoothstepJS(0.30, 0.85, Math.abs(ca));
-        const sheen = smoothstepJS(0.25, 0.88, sa);
-        const cobalt = mixCol([0.045, 0.15, 0.38], [0.10, 0.31, 0.62], sheen * 0.75 + nMicro);
-        const slateWing: Vec3 = [0.12, 0.13, 0.17];
-        col = mixCol(cobalt, slateWing, wingCovertRear * 0.72);
-        // Subtle crisp white flank edge tucked under folded shoulder (10553.jpg!)
-        const shoulderFlash = smoothstepJS(0.52, 0.70, s) * (1.0 - smoothstepJS(0.70, 0.80, s)) * smoothstepJS(0.75, 0.95, Math.abs(ca)) * (1.0 - smoothstepJS(0.05, 0.22, sa));
-        if (shoulderFlash > 0.48) {
-          col = [0.95, 0.94, 0.90];
-          sub = 0.62;
+      if (rustAmt > 0.35) {
+        col = mixCol(COL_RUST_DEEP, COL_RUST_BRIGHT, smoothstepJS(0.35, 0.88, rustAmt) + nMicro);
+        sub = 0.26;
+        glyph = 13;
+      } else if (sa > dorsalCut || sN > 0.78) {
+        const sheen = smoothstepJS(0.22, 0.92, sa);
+        col = mixCol(COL_COBALT_DEEP, COL_COBALT_MID, sheen * 0.85);
+        col = mixCol(col, COL_COBALT_BRIGHT, smoothstepJS(0.64, 0.96, sa) * 0.38);
+        if (lore > 0.35) {
+          col = mixCol(col, COL_BLUE_BLACK, lore * 0.92);
+          sub = 0.24;
         } else {
-          sub = wingCovertRear > 0.5 ? 0.32 : 0.49;
+          sub = 0.49;
+        }
+        // Subtle crisp white flank edge tucked under folded shoulder (10553.jpg!)
+        const shoulderFlash = smoothstepJS(0.50, 0.62, sN) * (1.0 - smoothstepJS(0.64, 0.72, sN))
+                            * smoothstepJS(0.78, 0.95, Math.abs(ca)) * (1.0 - smoothstepJS(0.02, 0.20, sa));
+        if (shoulderFlash > 0.48) {
+          col = COL_CREAM_BELLY;
+          sub = 0.62;
         }
         glyph = 3;
       } else {
-        const bandDip = (1.0 - Math.abs(ca)) * 0.075;
-        const sBand = s + bandDip;
-        if (sBand > 0.82) {
-          col = [0.78 + nMicro, 0.26 + nMicro * 0.4, 0.068]; // Bright brick-rust throat
-          sub = 0.28;
-          glyph = 13;
-        } else if (sBand > 0.60) {
-          // Crisp glossy blue-black breast band (10553.jpg!)
-          const edge = smoothstepJS(0.60, 0.65, sBand);
-          col = mixCol([0.96, 0.93, 0.86], [0.04, 0.07, 0.16], edge);
+        const bandDip = (1.0 - Math.abs(ca)) * 0.065;
+        const sBand = sN + bandDip;
+        if (sBand > 0.59) {
+          const edge = smoothstepJS(0.59, 0.635, sBand);
+          col = mixCol(COL_CREAM_BELLY, COL_BLUE_BLACK, edge);
           sub = edge > 0.5 ? 0.46 : 0.64;
           glyph = 2;
         } else {
-          // Plump silky creamy-white belly with soft warm peach-buff lower flanks (10551, 10553.jpg!)
-          const buffTint = smoothstepJS(0.28, 0.88, Math.abs(ca)) * 0.35;
-          col = mixCol([0.96, 0.94, 0.88], [0.92, 0.80, 0.64], buffTint);
-          sub = 0.64;
+          // Plump silky ivory-cream chest with warm apricot-buff lower flank shading (10551, 10553!)
+          const buffTint = smoothstepJS(0.26, 0.88, Math.abs(ca)) * 0.36;
+          col = mixCol(COL_CREAM_BELLY, COL_PEACH_BUFF, buffTint);
+          sub = 0.65;
           glyph = 10;
         }
       }
 
-      const [r, g, bl] = jitterCol(col, rng, 0.013);
-      const rigP = s > 0.78 ? smoothstepJS(0.78, 0.96, s) * 0.15 : 0.0;
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0025 * scale, rigP, rng(), sub);
+      const [r, g, bl] = jitterCol(col, rng, 0.010);
+      const rigP = s > 0.82 ? smoothstepJS(0.82, 0.96, s) * 0.14 : 0.0;
+      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0033 * scale, rigP, rng(), sub);
     }
   }
 
-  // B) Long, Razor-Sleek Folded Charcoal-Black Primary Wing Blades Extending Well Past Rump (10550, 10551, 10553.jpg!)
+  // B) SCULPTED LAYERED FOLDED WING SHIELDS HUGGING BOTH FLANKS + LONG TAPERED CROSSED PRIMARY TIPS (10550, 10551, 10553!)
   for (const side of [-1, 1]) {
-    for (let p = 0; p < 5; ++p) {
-      const pf = p / 4;
-      const root = toWorld(side * mix(0.0185, 0.0105, pf), mix(0.002, 0.007, pf), mix(0.006, -0.022, pf));
-      const dir = toNorm(-side * mix(0.20, 0.12, pf), -0.03 + pf * 0.015, -0.97);
-      const wid = toNorm(side * 0.92, 0.32, -0.18);
-      const nrm = toNorm(side * 0.34, 0.92, 0.12);
-      const pLen = mix(0.062, 0.088, pf) * scale;
-      addSwallowFeather(
-        b, rng, root, dir, wid, nrm, pLen, 0.0095 * scale, 0.001 * scale, 0.0, 1.0, true,
-        0, 0.0, 0.0,
-        (u, v, _surf) => {
-          const baseBlue = 1.0 - smoothstepJS(0.05, 0.35, u);
-          const paleMargin = smoothstepJS(0.72, 1.0, Math.abs(v)) * 0.25;
-          let c = mixCol([0.11, 0.12, 0.15], [0.06, 0.14, 0.32], baseBlue * 0.75);
-          c = mixCol(c, [0.34, 0.35, 0.39], paleMargin);
-          return { col: c, sub: baseBlue > 0.4 ? 0.45 : 0.28, glyph: 7 };
-        },
-        26, 6, scale, 0.0021
-      );
+    // B1. Thick metallic-cobalt upper wing coverts & sleek dark secondaries contoured smoothly around the flanks!
+    const uSteps = 66;
+    const vSteps = 30;
+    for (let iu = 0; iu <= uSteps; ++iu) {
+      const u = iu / uSteps; // 0 = shoulder bend (az=+0.026), 1 = long crossed pointed primary tips (az=-0.105)!
+      const az = mix(0.028, -0.105, u);
+      const wingDrop = -u * 0.006;
+      const wHalfAng = mix(0.95, 0.22, safePow(u, 1.25));
+      for (let iv = 0; iv <= vSteps; ++iv) {
+        const v = iv / vSteps; // 0 = upper dorsal wing edge, 1 = lower wing margin along white flank
+        const ang = mix(0.18, 0.18 + wHalfAng * 1.45, v);
+        // Hug the body cleanly for u<0.55, then converge gracefully to slender crossed tips behind the rump!
+        const radX = mix(0.0235, 0.0035, safePow(u, 1.32));
+        const radY = mix(0.0195, 0.0045, safePow(u, 1.28));
+        const crossShift = -side * safePow(Math.max(0.0, (u - 0.50) / 0.50), 1.65) * 0.008;
+        const ax = side * Math.sin(ang) * radX + crossShift;
+        const ay = Math.cos(ang) * radY + wingDrop + 0.0025 * (1.0 - u);
+
+        const [px, py, pz] = toWorld(ax, ay, az);
+        const [nx, ny, nz] = toNorm(side * Math.sin(ang), Math.cos(ang), -0.16);
+
+        // Layered feather shingle lines along folded primaries & coverts (10550, 10551.jpg!)
+        const isCoverts = u < 0.46;
+        const featherRib = smoothstepJS(0.72, 0.96, Math.sin(v * 26.0 + u * 14.0));
+        let col: Vec3;
+        let sub = 0.28;
+        if (isCoverts) {
+          const covBlend = 1.0 - smoothstepJS(0.18, 0.46, u);
+          col = mixCol(COL_WING_SLATE, COL_COBALT_MID, covBlend * 0.90);
+          col = mixCol(col, COL_COBALT_BRIGHT, covBlend * (1.0 - v) * 0.35);
+          sub = covBlend > 0.35 ? 0.49 : 0.32;
+        } else {
+          col = mixCol(COL_WING_SLATE, COL_WING_DARK, smoothstepJS(0.46, 0.85, u));
+          col = mixCol(col, [0.14, 0.145, 0.175], featherRib * 0.38); // Crisp folded primary feather edges!
+          sub = 0.28;
+        }
+        const [r, g, bl] = jitterCol(col, rng, 0.008);
+        b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, isCoverts ? 3 : 7, 0.0031 * scale * mix(1.0, 0.72, u), 0.0, rng(), sub);
+      }
     }
   }
 
-  // C) Closed Forked Tail + Twin Iconic Ultra-Long Slender Needle Streamers Projecting Far Past Folded Wings (10551, 10553.jpg!)
-  for (let i = 0; i < 6; ++i) {
-    const u = (i / 5) * 2.0 - 1.0;
-    const isStreamer = (i === 0 || i === 5);
-    const len = (isStreamer ? 0.114 : mix(0.050, 0.066, Math.abs(u))) * scale;
-    const root = toWorld(u * 0.0055, -0.0035, -0.042);
-    const dir = toNorm(u * (isStreamer ? 0.055 : 0.04), -0.04, -0.996);
-    const wid = toNorm(1.0, 0.0, u * 0.04);
-    const nrm = toNorm(0.0, 1.0, -0.04);
+  // C) SOLID CLOSED DARK FORKED TAIL + RAZOR-SLEEK UNBROKEN TWIN NEEDLE STREAMERS (10551, 10553!)
+  for (let i = 0; i < 8; ++i) {
+    const u = (i / 7) * 2.0 - 1.0;
+    const isStreamer = (i === 0 || i === 7);
+    const len = (isStreamer ? 0.118 : mix(0.056, 0.072, Math.abs(u))) * scale;
+    const root = toWorld(u * 0.0055, -0.0025, -0.042);
+    const dir = toNorm(u * (isStreamer ? 0.042 : 0.032), -0.035, -0.997);
+    const wid = toNorm(1.0, 0.0, u * 0.035);
+    const nrm = toNorm(0.0, 1.0, -0.035);
     addSwallowFeather(
-      b, rng, root, dir, wid, nrm, len, (isStreamer ? 0.0085 : 0.0105) * scale, 0.0,
-      isStreamer ? Math.sign(u) * 0.003 * scale : 0.0,
-      isStreamer ? 0.42 : 1.0, isStreamer, 0, 0.0, 0.0,
+      b, rng, root, dir, wid, nrm, len, (isStreamer ? 0.0095 : 0.0115) * scale, 0.0,
+      isStreamer ? Math.sign(u) * 0.0022 * scale : 0.0,
+      isStreamer ? 0.44 : 1.0, isStreamer, 0, 0.0, 0.0,
       (t, _v, surf) => {
-        const c: Vec3 = surf > 0 ? [0.08, 0.09, 0.13] : [0.16, 0.15, 0.16];
-        // Subtle hint of white undertail base
-        const baseWhite = surf < 0 ? (1.0 - smoothstepJS(0.0, 0.28, t)) * 0.85 : 0.0;
-        return { col: mixCol(c, [0.95, 0.93, 0.87], baseWhite), sub: baseWhite > 0.4 ? 0.64 : 0.28, glyph: 0 };
+        const c: Vec3 = surf > 0 ? COL_WING_DARK : [0.055, 0.052, 0.058];
+        const baseWhite = surf < 0 ? (1.0 - smoothstepJS(0.0, 0.28, t)) * 0.88 : 0.0;
+        return { col: mixCol(c, COL_CREAM_BELLY, baseWhite), sub: baseWhite > 0.4 ? 0.64 : 0.26, glyph: 0 };
       },
-      isStreamer ? 44 : 22, 5, scale, 0.0019
+      isStreamer ? 78 : 30, 6, scale, 0.0027
     );
   }
 
-  // D) Alert Turned Head + Tiny Delicate Dark Slate Feet Seated Cleanly at y = 0!
-  const [hx, hy, hz] = toWorld(0.0, 0.004, 0.054);
-  addSculptedSwallowHead(b, rng, hx, hy, hz, scale * 1.02, 0.36, -0.02, false, 0, 0.15);
-  addSwallowFeet(b, rng, -0.0095 * scale, 0.024 * scale, 0.004 * scale, scale, true, 0);
-  addSwallowFeet(b, rng,  0.0095 * scale, 0.024 * scale, 0.004 * scale, scale, true, 0);
+  // D) Glossy Obsidian Eyes + Flat Triangular Black Bill + Compact Curled Dark Passerine Claws (seated at y = 0!)
+  const [hx, hy, hz] = toWorld(0.0, 0.0042, 0.056);
+  addSwallowEyesAndBill(b, rng, hx, hy, hz, scale, 0.0, -0.04, false, 0, 0.14);
+  addSwallowFeet(b, rng, -0.0085 * scale, 0.0175 * scale, 0.002 * scale, scale, true, 0);
+  addSwallowFeet(b, rng,  0.0085 * scale, 0.0175 * scale, 0.002 * scale, scale, true, 0);
 }
 
 export function generateBarnSwallowScene(seed: number, view: BarnSwallowView): GeneratedBarnSwallowCloud {
@@ -1034,7 +1028,6 @@ export function generateBarnSwallowScene(seed: number, view: BarnSwallowView): G
   } else if (view === 'perched') {
     appendBarnSwallowPerchedPure(b, seed, 1.0);
   } else {
-    // 'flock': Three agile Barn Swallows sweeping & banking together in graceful aerobatic arcs!
     appendBarnSwallowAirborne(b, seed, 1.0, 'sweep', 0, 0.78);
     appendBarnSwallowAirborne(b, seed + 109, 0.96, 'sweep', 4, 0.72);
     appendBarnSwallowAirborne(b, seed + 227, 0.94, 'sweep', 5, 0.72);
@@ -1043,7 +1036,7 @@ export function generateBarnSwallowScene(seed: number, view: BarnSwallowView): G
 }
 
 // -----------------------------------------------------------------------------
-// EXACT GLSL ES 300 SHADERS (METALLIC COBALT IRIDESCENCE + CLOSE-UP ANTI-SPLIT FREEZE!)
+// EXACT GLSL ES 300 SHADERS (TRUE DEEP METALLIC COBALT + 128 PX CLOSE-UP ANTI-SPLIT FREEZE!)
 // -----------------------------------------------------------------------------
 
 const SKY_VS = `#version 300 es
@@ -1109,18 +1102,18 @@ uniform vec3 uSunDir;
 uniform vec3 uSunCol;
 uniform vec3 uSkyCol;
 
-uniform vec3 uFlyOffset;   // Primary swallow offset
-uniform vec3 uFlyAngles;   // x=yaw, y=pitch, z=bankRoll
-uniform vec3 uFlock2Off;   // Partner #2 offset (Flock view)
-uniform vec3 uFlock2Ang;   // Partner #2 yaw/pitch/bankRoll
-uniform vec3 uFlock3Off;   // Partner #3 offset (Flock view)
-uniform vec3 uFlock3Ang;   // Partner #3 yaw/pitch/bankRoll
+uniform vec3 uFlyOffset;
+uniform vec3 uFlyAngles;
+uniform vec3 uFlock2Off;
+uniform vec3 uFlock2Ang;
+uniform vec3 uFlock3Off;
+uniform vec3 uFlock3Ang;
 
-uniform float uWingFlap;   // Agile swallow wingbeat angle (rad)
-uniform float uWingDihed;  // Swept glide dihedral (rad)
-uniform float uTailTwist;  // Forked swallowtail aerobatic rudder twist (rad)
-uniform float uTailPitch;  // Tail elevator pitch (rad)
-uniform float uIsPerched;  // 1.0 in Perched view
+uniform float uWingFlap;
+uniform float uWingDihed;
+uniform float uTailTwist;
+uniform float uTailPitch;
+uniform float uIsPerched;
 
 out vec3 vColor;
 out float vGlyphId;
@@ -1154,42 +1147,38 @@ void main() {
   vec3 albedo = aColor;
 
   if (uIsPerched > 0.5) {
-    // Quick bird breathing + curious crisp passerine head tilts
-    float breath = sin(uTime * 3.4) * 0.0006;
-    pos.y += breath * smoothstep(0.02, 0.08, pos.y);
+    float breath = sin(uTime * 3.2) * 0.0005;
+    pos.y += breath * smoothstep(0.015, 0.075, pos.y);
     if (rig > 0.05) {
-      float scanYaw = sin(uTime * 1.15) * 0.28;
-      float tiltZ = sin(uTime * 0.72 + 1.1) * 0.12;
-      vec3 pivot = vec3(0.0, 0.072, 0.044);
+      float scanYaw = sin(uTime * 1.05) * 0.22;
+      float tiltZ = sin(uTime * 0.68 + 1.1) * 0.09;
+      vec3 pivot = vec3(0.0, 0.062, 0.044);
       vec3 hp = pos - pivot;
       hp = rotY(rotZ(hp, tiltZ), scanYaw);
       N = rotY(rotZ(N, tiltZ), scanYaw);
       pos = hp + pivot;
     }
   } else if (part < 3.5) {
-    // Primary Airborne Barn Swallow Rig (0=body, 1=leftWing, 2=rightWing, 3=forkedTail)
     if (part > 0.5 && part < 2.5) {
       float side = (part < 1.5) ? -1.0 : 1.0;
-      float shoulderX = side * 0.012;
+      float shoulderX = side * 0.010;
       vec3 lp = pos - vec3(shoulderX, 0.0, 0.0);
-      float outerSpan = max(0.0, rig - 0.36);
+      float outerSpan = max(0.0, rig - 0.35);
       float flapAng = side * (uWingFlap * (0.72 + 0.58 * rig) + uWingDihed * (1.0 - outerSpan * 0.6));
-      // Agile swept-back whip flex on outer primaries during downstroke
-      float whip = sin(uTime * 15.0 + animSeed * 19.0) * 0.0014 * outerSpan * (0.35 + uWind);
+      float whip = sin(uTime * 15.0 + animSeed * 19.0) * 0.0012 * outerSpan * (0.35 + uWind);
       lp = rotZ(lp, flapAng);
       lp.y += whip + outerSpan * outerSpan * uWingFlap * 0.022;
       N = rotZ(N, flapAng);
       pos = lp + vec3(shoulderX, 0.0, 0.0);
     } else if (part > 2.5) {
-      vec3 tp = pos - vec3(0.0, -0.0015, -0.044);
+      vec3 tp = pos - vec3(0.0, -0.0015, -0.042);
       tp = rotX(tp, uTailPitch);
       tp = rotZ(tp, uTailTwist * (0.30 + 0.70 * rig));
-      // Delicate aerodynamic flutter at the ultra-thin streamer tips
-      tp.y += sin(uTime * 14.0 - rig * 4.5) * 0.0016 * rig * rig;
+      tp.y += sin(uTime * 14.0 - rig * 4.5) * 0.0014 * rig * rig;
       N = rotZ(rotX(N, uTailPitch), uTailTwist);
-      pos = tp + vec3(0.0, -0.0015, -0.044);
+      pos = tp + vec3(0.0, -0.0015, -0.042);
     } else if (rig > 0.05) {
-      float scanYaw = sin(uTime * 1.4) * 0.14;
+      float scanYaw = sin(uTime * 1.35) * 0.12;
       vec3 hp = pos - vec3(0.0, 0.002, 0.056);
       hp = rotY(hp, scanYaw);
       N = rotY(N, scanYaw);
@@ -1200,16 +1189,15 @@ void main() {
     pos = rotY(pos, uFlyAngles.x) + uFlyOffset;
     N = normalize(rotY(rotX(rotZ(N, uFlyAngles.z), uFlyAngles.y), uFlyAngles.x));
   } else {
-    // Flock Partners (#2 on part=4, #3 on part=5)
     bool isSecond = (part < 4.5);
     float ph = isSecond ? 1.8 : 3.9;
     float pFlap = sin(uTime * 9.5 + ph) * 0.34 * max(0.0, sin(uTime * 1.1 + ph));
-    if (abs(pos.x) > 0.014) {
+    if (abs(pos.x) > 0.012) {
       float side = (pos.x < 0.0) ? -1.0 : 1.0;
-      float span = clamp((abs(pos.x) - 0.012) / 0.156, 0.0, 1.0);
-      vec3 lp = pos - vec3(side * 0.012, 0.0, 0.0);
+      float span = clamp((abs(pos.x) - 0.010) / 0.166, 0.0, 1.0);
+      vec3 lp = pos - vec3(side * 0.010, 0.0, 0.0);
       lp = rotZ(lp, side * (pFlap * (0.65 + 0.55 * span) + 0.05));
-      pos = lp + vec3(side * 0.012, 0.0, 0.0);
+      pos = lp + vec3(side * 0.010, 0.0, 0.0);
     }
     vec3 ang = isSecond ? uFlock2Ang : uFlock3Ang;
     vec3 off = isSecond ? uFlock2Off : uFlock3Off;
@@ -1224,44 +1212,45 @@ void main() {
   vec3 H = normalize(L + V);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.50) / 1.50, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.42) / 1.42, 0.0, 1.0);
   float ndv = abs(dot(N, V));
   float ndh = max(dot(N, H), 0.0);
 
-  // Material Optics:
-  // 1. Metallic Iridescent Steel-Cobalt Sheen (subTag 0.38..0.56) — exact sheen of 10544 & 10550.jpg!
+  // Calibrated Deep Glossy Midnight-Cobalt Iridescence (NO baby-blue washout!):
+  // Shadow stays rich velvety midnight-navy; direct sun-angle flashes deep royal sapphire!
   float isMetallic = smoothstep(0.37, 0.44, subTag) * (1.0 - smoothstep(0.54, 0.60, subTag));
-  float fresnel = pow(1.0 - ndv, 2.4);
-  vec3 iridShift = mix(vec3(0.05, 0.18, 0.52), vec3(0.16, 0.52, 0.86), clamp(fresnel * 1.3 + ndh * 0.5, 0.0, 1.0));
-  albedo = mix(albedo, mix(albedo, iridShift, 0.52), isMetallic * (0.35 + 0.65 * max(L.y + 0.25, 0.0)));
+  float fresnel = pow(1.0 - ndv, 2.8);
+  float iridGlint = pow(ndh, 14.0) * 0.65 + fresnel * 0.25;
+  vec3 cobaltSheen = mix(vec3(0.02, 0.09, 0.34), vec3(0.14, 0.44, 0.88), clamp(pow(ndh, 22.0), 0.0, 1.0));
 
-  // 2. Glossy Obsidian Eye / Bill + Iridescent Specular Highlight
   float isGloss = smoothstep(0.88, 0.95, subTag);
-  float specPow = mix(42.0, 108.0, isGloss);
-  float specAmp = isGloss * 1.15 + isMetallic * 0.58 + uWet * 0.16;
-  vec3 specTint = mix(vec3(0.68, 0.86, 1.00), vec3(1.0, 0.98, 0.94), isGloss);
+  float specPow = mix(34.0, 112.0, isGloss);
+  float specAmp = isGloss * 1.25 + isMetallic * 0.46 + uWet * 0.14;
+  vec3 specTint = mix(vec3(0.28, 0.56, 0.98), vec3(1.0, 0.98, 0.94), isGloss);
   float spec = specAmp * pow(ndh, specPow);
 
-  // 3. Translucent Sunlit Underwing Flight Feathers & Creamy Belly Wrap
   float isTranslucent = smoothstep(0.58, 0.68, subTag) * (1.0 - smoothstep(0.82, 0.88, subTag));
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.5);
-  float sss = isTranslucent * (0.26 * fresnel + 0.66 * backLight) * max(L.y + 0.35, 0.0);
+  float sss = isTranslucent * (0.24 * fresnel + 0.64 * backLight) * max(L.y + 0.35, 0.0);
 
-  vec3 hemi = mix(vec3(0.08, 0.09, 0.08), uSkyCol * 0.56 + vec3(0.08, 0.10, 0.12), N.y * 0.5 + 0.5) * 0.64;
-  vec3 direct = uSunCol * (ndl * 0.94 + wrapNdl * 0.24);
+  // Rich natural contrast (deep crisp shadows on dark navy & charcoal, luminous clean cream belly!)
+  vec3 hemi = mix(vec3(0.055, 0.060, 0.055), uSkyCol * 0.38 + vec3(0.04, 0.05, 0.07), N.y * 0.5 + 0.5) * 0.56;
+  vec3 direct = uSunCol * (ndl * 0.96 + wrapNdl * 0.18);
   vec3 lit = albedo * (hemi + direct)
+           + cobaltSheen * (isMetallic * iridGlint * 0.55) * uSunCol
            + specTint * spec * uSunCol
-           + albedo * vec3(1.12, 1.00, 0.86) * sss * uSunCol;
+           + albedo * vec3(1.12, 0.98, 0.84) * sss * uSunCol;
 
-  lit = lit / (lit + vec3(0.72));
+  lit = lit / (lit + vec3(0.76));
   vColor = pow(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
   vGlyphId = glyphId;
 
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
-  float dist = max(clip.w, 0.025);
-  // CLOSE-UP ANTI-SPLIT FREEZE: continuous 1/dist scaling up to 64 px keeps macro plumage 100% solid!
-  float ptSize = clamp((baseSize * uProjScale) / dist, 1.8, 64.0);
+  float dist = max(clip.w, 0.020);
+  // CLOSE-UP ANTI-SPLIT FREEZE: near solidBoost + continuous 1/dist up to 128 px eliminates macro gaps completely!
+  float solidBoost = mix(1.26, 1.0, smoothstep(0.14, 0.45, dist));
+  float ptSize = clamp((baseSize * solidBoost * uProjScale) / dist, 1.8, 128.0);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
 }
@@ -1285,7 +1274,7 @@ void main() {
 
   vec2 c = gl_PointCoord - 0.5;
   float r2 = dot(c, c);
-  if (r2 > 0.242) discard;
+  if (r2 > 0.244) discard;
 
   if (vPointSize >= 2.6) {
     float g = clamp(floor(vGlyphId + 0.5), 0.0, uGlyphCount - 1.0);
@@ -1311,14 +1300,14 @@ void main() {
         } else if (cellHash > 0.45) {
           g = mod(g + floor(cellHash * 3.0), 7.0);
         }
-        cellTone = 0.95 + 0.10 * cellHash;
+        cellTone = 0.96 + 0.08 * cellHash;
       }
     }
 
     float u = (g + cellUv.x) / uGlyphCount;
     float v = cellUv.y;
     float ink = texture(uAtlas, vec2(u, v)).r * glyphMask;
-    float edgeShade = 1.0 - smoothstep(0.14, 0.242, r2) * 0.07;
+    float edgeShade = 1.0 - smoothstep(0.15, 0.244, r2) * 0.06;
     vec3 col = mix(vColor * 0.91, min(vColor * 1.09 + vec3(0.008), vec3(1.0)), smoothstep(0.24, 0.74, ink));
     outColor = vec4(clamp(col * cellTone * edgeShade, 0.0, 1.0), 1.0);
   } else {
@@ -1437,7 +1426,7 @@ export class BarnSwallowLab {
 
   private camYaw = 0.72;
   private camPitch = 0.24;
-  private camDist = 0.34;
+  private camDist = 0.35;
   private camTarget: Vec3 = [0.0, 0.0, -0.02];
   private dragging = false;
   private lastX = 0;
@@ -1591,29 +1580,29 @@ export class BarnSwallowLab {
 
   private applyCamPreset(c: BarnSwallowCamPreset): void {
     if (c === 'underside') {
-      this.camYaw = 0.42; this.camPitch = -0.88; this.camDist = 0.34;
+      this.camYaw = 0.42; this.camPitch = -0.88; this.camDist = 0.35;
       this.camTarget = [0.0, 0.0, -0.02];
     } else if (c === 'dorsal') {
-      this.camYaw = 2.48; this.camPitch = 0.82; this.camDist = 0.34;
+      this.camYaw = 2.48; this.camPitch = 0.82; this.camDist = 0.35;
       this.camTarget = [0.0, 0.0, -0.02];
     } else if (c === 'side') {
-      this.camYaw = 1.46; this.camPitch = 0.06; this.camDist = this.state.view === 'perched' ? 0.24 : 0.30;
-      this.camTarget = [0.0, this.state.view === 'perched' ? 0.045 : 0.0, -0.01];
+      this.camYaw = 1.46; this.camPitch = 0.06; this.camDist = this.state.view === 'perched' ? 0.24 : 0.31;
+      this.camTarget = [0.0, this.state.view === 'perched' ? 0.040 : 0.0, -0.01];
     } else if (c === 'portrait') {
-      this.camYaw = 0.56; this.camPitch = 0.06; this.camDist = 0.125;
-      this.camTarget = this.state.view === 'perched' ? [0.0, 0.072, 0.042] : [0.0, 0.002, 0.048];
+      this.camYaw = 0.56; this.camPitch = 0.06; this.camDist = 0.130;
+      this.camTarget = this.state.view === 'perched' ? [0.0, 0.064, 0.044] : [0.0, 0.002, 0.050];
     } else {
       if (this.state.view === 'perched') {
-        this.camYaw = 1.06; this.camPitch = 0.14; this.camDist = 0.25;
-        this.camTarget = [0.0, 0.042, -0.015];
+        this.camYaw = 1.08; this.camPitch = 0.14; this.camDist = 0.25;
+        this.camTarget = [0.0, 0.038, -0.015];
       } else if (this.state.view === 'flock') {
-        this.camYaw = 0.42; this.camPitch = 0.26; this.camDist = 0.62;
+        this.camYaw = 0.42; this.camPitch = 0.26; this.camDist = 0.64;
         this.camTarget = [0.0, 0.01, 0.0];
       } else if (this.state.view === 'skimming') {
-        this.camYaw = 0.92; this.camPitch = 0.12; this.camDist = 0.32;
+        this.camYaw = 0.92; this.camPitch = 0.12; this.camDist = 0.34;
         this.camTarget = [0.0, 0.02, 0.01];
       } else {
-        this.camYaw = 0.72; this.camPitch = 0.24; this.camDist = 0.34;
+        this.camYaw = 0.72; this.camPitch = 0.24; this.camDist = 0.35;
         this.camTarget = [0.0, 0.0, -0.02];
       }
     }
@@ -1690,12 +1679,11 @@ export class BarnSwallowLab {
     const modeMul = this.state.asciiMode === 'ultra' ? 1.16 : (this.state.asciiMode === 'cinema' ? 0.88 : 1.00);
     const projScale = (h / (2.0 * Math.tan(fovY * 0.5))) * modeMul;
 
-    // Agile Barn Swallow Aerobatic Flight Rig (fast sweeps, sharp banks, quick flap bursts + sleek glides!)
     let flyOffset: Vec3 = [0.0, 0.0, 0.0];
     let flyYaw = 0.0, flyPitch = 0.0, flyBank = 0.0;
-    let f2Off: Vec3 = [-0.17, -0.09, -0.14];
+    let f2Off: Vec3 = [-0.18, -0.09, -0.14];
     let f2Ang: Vec3 = [2.42, 0.08, -0.58];
-    let f3Off: Vec3 = [0.16, 0.11, -0.16];
+    let f3Off: Vec3 = [0.17, 0.11, -0.16];
     let f3Ang: Vec3 = [-0.62, -0.06, 0.52];
     let wingFlap = 0.0, wingDihed = 0.04, tailTwist = 0.0, tailPitch = 0.0;
 
@@ -1707,13 +1695,12 @@ export class BarnSwallowLab {
       wingFlap = Math.sin(elapsed * 10.5) * 0.34 * Math.max(0.0, Math.sin(elapsed * 1.2));
       tailTwist = flyBank * 0.95;
 
-      f2Off = [-0.18 + Math.cos(elapsed * 0.95) * 0.035, -0.09 + Math.cos(elapsed * 1.9) * 0.016, -0.11];
+      f2Off = [-0.19 + Math.cos(elapsed * 0.95) * 0.035, -0.09 + Math.cos(elapsed * 1.9) * 0.016, -0.12];
       f2Ang = [2.48 + Math.cos(elapsed * 0.80) * 0.22, 0.08, -0.56 + Math.cos(elapsed * 0.9) * 0.18];
 
-      f3Off = [0.17 + Math.sin(elapsed * 0.90 + 1.4) * 0.035, 0.11 + Math.sin(elapsed * 2.0 + 1.2) * 0.016, -0.14];
+      f3Off = [0.18 + Math.sin(elapsed * 0.90 + 1.4) * 0.035, 0.11 + Math.sin(elapsed * 2.0 + 1.2) * 0.016, -0.15];
       f3Ang = [-0.58 + Math.sin(elapsed * 0.78 + 1.0) * 0.22, -0.06, 0.48 + Math.sin(elapsed * 0.95) * 0.18];
     } else if (this.state.view === 'skimming') {
-      // Dynamic low-water/meadow insect-catching sweep (10548, 10549.jpg!)
       flyOffset = [0.0, Math.sin(elapsed * 3.4) * 0.008, 0.0];
       flyPitch = 0.10 + Math.cos(elapsed * 3.4) * 0.03;
       flyBank = Math.sin(elapsed * 1.1) * 0.12;
@@ -1722,7 +1709,6 @@ export class BarnSwallowLab {
       tailTwist = Math.sin(elapsed * 2.2) * 0.12;
       tailPitch = -0.14;
     } else if (this.state.flightMode === 'figure8') {
-      // Signature graceful swallow figure-8 sweeping & alternating flap-glide bursts!
       flyOffset = [Math.sin(elapsed * 0.95) * 0.022, Math.sin(elapsed * 1.90) * 0.012, 0.0];
       flyBank = 0.62 * Math.sin(elapsed * 0.95);
       flyYaw = 0.22 * Math.cos(elapsed * 0.95);
@@ -1733,7 +1719,6 @@ export class BarnSwallowLab {
       tailTwist = flyBank * 0.88;
       tailPitch = -0.04;
     } else if (this.state.flightMode === 'bank_turn') {
-      // Razor-sharp aerobatic 72-degree banking turn showcasing metallic cobalt back & white tail-spot arc!
       flyBank = 0.92 * Math.sin(elapsed * 0.82);
       flyYaw = 0.30 * Math.sin(elapsed * 0.41);
       flyPitch = 0.08 * Math.cos(elapsed * 0.82);
@@ -1741,14 +1726,12 @@ export class BarnSwallowLab {
       tailTwist = flyBank * 1.05;
       tailPitch = -0.06;
     } else if (this.state.flightMode === 'fast_flap') {
-      // Rapid agile Barn Swallow insect-chase wingbeats (~10 Hz)
       wingFlap = Math.sin(elapsed * 11.5) * 0.54;
       flyOffset = [0.0, -Math.sin(elapsed * 11.5 - 0.35) * 0.010, 0.0];
       flyPitch = 0.08 + Math.cos(elapsed * 11.5) * 0.04;
       tailTwist = Math.sin(elapsed * 2.4) * 0.14;
       tailPitch = -0.05;
     } else {
-      // 'inspect': Calm poised glide for macro inspection of metallic cobalt sheen, white tail spots & eye
       wingDihed = 0.04;
       tailTwist = 0.10;
     }

@@ -1,41 +1,38 @@
-// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v3 Ultra-Hyper-Realistic (Animal Only)
+// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v4 Sculpted Smooth-SDF Ultra-Hyper-Realistic
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (RED_DEER_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
-//   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: Stag ~1.24 m shoulder / ~2.18 m antler tip, Hind ~1.08 m, Fawn ~0.68 m)
-//   loc 1: aNormal(vec3) -> nx, ny, nz
+//   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: Stag ~1.24 m shoulder / ~2.22 m crown, Hind ~1.08 m, Fawn ~0.68 m)
+//   loc 1: aNormal(vec3) -> nx, ny, nz (exact analytical smooth-SDF surface normals!)
 //   loc 2: aColor (vec3) -> r, g, b
 //   loc 3: aAttr  (vec4) -> partKind, glyphId (0..15), size (m), rigParam (0..1)
 //                           partKind:
-//                             0 = Closed Solid Torso, Withers, Deep Brisket, Tucked Flanks, Haunches, Cream Rump & Tail
-//                             1 = Seamless Neck, Dense Layered Shaggy Stag Mane, Sculpted Noble Head, Deep-Set Almond Eyes,
-//                                 Tulip Ears, Natural Velvety Muzzle & Organic Lyre-Swept 12-Point Royal Crown Antlers
-//                             2 = Front-Left Slender Athletic Ungulate Leg + Wedge Cloven Hoof (y = 0)
-//                             3 = Front-Right Slender Athletic Ungulate Leg + Wedge Cloven Hoof (y = 0)
-//                             4 = Back-Left Muscular Haunch + Angled Hock + Slim Cannon + Wedge Cloven Hoof (y = 0)
-//                             5 = Back-Right Muscular Haunch + Angled Hock + Slim Cannon + Wedge Cloven Hoof (y = 0)
-//   loc 4: aLife  (vec2) -> animSeed (0..1: herd ID / hair grain), subTag (0..1 optical material tag):
-//                           0.00..0.34 = main reddish-brown pelage (shifts smoothly to cool grey-brown in Winter!)
-//                           0.36..0.54 = shaggy dark grey-brown stag rutting mane & dark-chocolate lower legs
-//                           0.56..0.76 = soft cream-buff rump mirror, inner ear hair, fawn spots, chin & fluted ivory-tipped antlers
+//                             0 = Seamless SDF-Blended Torso, Withers, Deep Level Barrel Chest, Haunches, Cream Rump & Tail
+//                             1 = Seamless SDF-Blended Heavy Stag Neck, Dense Shaggy Mane, Deep Triangular Cervid Skull,
+//                                 Deep-Set Almond Eyes, Tulip Ears, Square Velvety Muzzle & Wide Chalice 12-Point Antlers
+//                             2 = Front-Left Straight Athletic Leg + Solid Wedge Cloven Hoof (y = 0)
+//                             3 = Front-Right Straight Athletic Leg + Solid Wedge Cloven Hoof (y = 0)
+//                             4 = Back-Left Massive Haunch + Clean Angled Hock + Straight Cannon + Wedge Cloven Hoof (y = 0)
+//                             5 = Back-Right Massive Haunch + Clean Angled Hock + Straight Cannon + Wedge Cloven Hoof (y = 0)
+//   loc 4: aLife  (vec2) -> animSeed (0..1: herd ID / fur flow), subTag (0..1 optical material tag):
+//                           0.00..0.34 = main reddish-chestnut coat (shifts smoothly to cool grey-brown in Winter!)
+//                           0.36..0.54 = thick dark smoky-brown stag rutting mane & dark chocolate-black lower legs
+//                           0.56..0.76 = cream-buff rump mirror, inner ear hair, fawn spots, soft chin & dark-to-ivory antlers
 //                           0.86..1.00 = deep-set liquid espresso-black almond eyes, wet black rhinarium & glossy cloven hooves
 //
-// v3 Ultra-Hyper-Realism Sculpting Overhaul (audited frame-by-frame against video_1.mp4 & photos 10964..10973.jpg):
-//   1. 100% CLOSED CONVEX CHEST & ZERO FLANK CRACKS: closed the anterior brisket cleanly to a full rounded sternum
-//      (eliminating the hollow open chest cavity seen at 00:14, 00:24-00:30!), recessed the inner core safely inside
-//      with fuller fur-point coverage (eliminating every dark crack/pinhole on the flanks at 00:10, 00:14, 00:20!).
-//   2. REMOVED RECTANGULAR WAFFLE GROIN FLAP: deleted the flat hanging screen-door rectangle seen at 00:02-00:24;
-//      sculpted organic groin-to-thigh volume smoothly into the torso and upper haunch.
-//   3. SOLID LAYERED SHAGGY STAG MANE: replaced floating disconnected dot-strands (00:06, 00:46) with a dense,
-//      continuous sculpted shaggy mane collar hugging the throat & brisket tightly with coarse layered hair texture!
-//   4. TRUE SLENDER ATHLETIC DEER LEGS & SOLID WEDGE CLOVEN HOOVES (00:06, 00:18, 00:32):
-//      * Slimmed bulbous balloon upper legs into athletic flat-sided deer shoulders/thighs & crisp ultra-slim cannons!
-//      * Replaced bullseye ring hooves with solid 3D twin-toed wedge cloven black hooves planted cleanly at y = 0!
-//   5. ARISTOCRATIC CERVID HEAD, DEEP-SET ALMOND EYES & ORGANIC POINTED ANTLERS (00:44, 00:46):
-//      * Eliminated googly white-ringed frog eyes -> deeply recessed almond dark eyes under shaded brow with dark
-//        eyelid rim & tiny natural pinpoint catchlight!
-//      * Longer noble head with defined mandible jawline & throatlatch, smooth ash-russet nasal bridge (no stark mask),
-//        sleek moist black rhinarium w/ nostrils, soft natural chin, and organic feathered tulip ears (no black sticker rim).
-//      * Organic 3D lyre-swept Royal Crown antlers tapering to razor-sharp curved ivory points (zero straight comb rake,
-//        zero blunt flat chalky tips, zero stacked rings!).
+// v4 ZBrush-Grade Smooth-SDF Sculpture Rebuild (calibrated 1:1 against 10964_2, 10965_2, 10972_2, 10973_2.jpg):
+//   1. TRUE CONTINUOUS ANATOMICAL SDF (`smin` muscle union + Newton projection + blue-noise spatial hash):
+//      * Torso, withers, deep horizontal brisket, massive neck pillar, muscular shoulders, massive vertical-backed
+//        gluteal haunches, thighs, and skull form ONE single seamless clay-sculpted solid with ZERO tube seams,
+//        ZERO hollow chest holes, ZERO flank cracks, and ZERO ring-banding from any camera angle!
+//   2. REAL ROYAL STAG PROPORTIONS (measured directly from 10965_2, 10973_2, 10964_2.jpg):
+//      * Deep heavy barrel torso (~0.54 m deep = 44% of shoulder height) with straight strong topline & nearly level
+//        dark underline (eliminating v3's skinny swaybacked greyhound waist!).
+//      * Noble short-to-medium wedge-shaped deer head (~0.33 m long with deep masseter cheeks tapering crisply to a
+//        fleshy square muzzle — eliminating v3's long thin anteater pipe!).
+//      * Massive continuous dark-umber-brown shaggy stag neck & mane collar (eliminating v3's pelican pouch & pepper rash!).
+//      * Straight, poised, dark-chocolate athletic front legs & broad powerful hind haunches dropping straight down
+//        into a clean natural hock & straight hind cannon (eliminating v3's rubbery bowed S-legs!).
+//      * Wide sweeping chalice 12-point Royal Crown antlers (~1.04 m wide) with gnarly dark-brown fluted beams,
+//        upward-hooked brow/bez/trez tines & sweeping sharp-pointed ivory royal crowns!
 
 export type RedDeerView = 'stag' | 'hind' | 'fawn' | 'herd';
 export type RedDeerBehavior = 'alert' | 'graze' | 'bound' | 'inspect';
@@ -126,13 +123,50 @@ function mixCol(a: Vec3, b: Vec3, t: number): Vec3 {
   return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 }
 
-function jitterCol(c: Vec3, rng: () => number, amp = 0.011): Vec3 {
+function jitterCol(c: Vec3, rng: () => number, amp = 0.010): Vec3 {
   const d = (rng() - 0.5) * 2.0 * amp;
   return [
     clamp(c[0] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
     clamp(c[1] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
     clamp(c[2] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
   ];
+}
+
+// Polynomial smooth minimum for ZBrush-like organic muscle & joint blending!
+function smin(a: number, b: number, k: number): number {
+  const h = Math.max(k - Math.abs(a - b), 0.0) / k;
+  return Math.min(a, b) - h * h * k * 0.25;
+}
+
+// Smooth tapered elliptical capsule SDF between A (radius rA) and B (radius rB), optionally compressed laterally (xScale)!
+function sdTaperedCapsule(
+  px: number, py: number, pz: number,
+  ax: number, ay: number, az: number,
+  bx: number, by: number, bz: number,
+  rA: number, rB: number,
+  xSquash = 1.0
+): number {
+  const pax = px - ax, pay = py - ay, paz = pz - az;
+  const bax = bx - ax, bay = by - ay, baz = bz - az;
+  const baLen2 = bax * bax + bay * bay + baz * baz + 1e-8;
+  const h = clamp((pax * bax + pay * bay + paz * baz) / baLen2, 0.0, 1.0);
+  const dx = (pax - bax * h) * xSquash;
+  const dy = pay - bay * h;
+  const dz = paz - baz * h;
+  const r = mix(rA, rB, h);
+  return Math.sqrt(dx * dx + dy * dy + dz * dz) - r;
+}
+
+function sdEllipsoid(
+  px: number, py: number, pz: number,
+  cx: number, cy: number, cz: number,
+  rx: number, ry: number, rz: number
+): number {
+  const dx = (px - cx) / rx, dy = (py - cy) / ry, dz = (pz - cz) / rz;
+  const k0 = Math.sqrt(dx * dx + dy * dy + dz * dz);
+  if (k0 < 1e-6) return -Math.min(rx, ry, rz);
+  const k1 = Math.sqrt((dx / rx) * (dx / rx) + (dy / ry) * (dy / ry) + (dz / rz) * (dz / rz));
+  return k0 * (k0 - 1.0) / Math.max(k1, 1e-6);
 }
 
 function evalCatmullRom(pts: Vec3[], tGlob: number): { p: Vec3; tan: Vec3 } {
@@ -205,33 +239,34 @@ class PointCloudBuilder {
 }
 
 // -----------------------------------------------------------------------------
-// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE RED DEER PALETTE (v3 — 10964..10973.jpg!)
-// Rich tactile coarse pelage: deep chestnut-mahogany spine & shoulders, glowing russet
-// summer flanks, dense dark charcoal-brown stag mane, warm cream rump mirror & dark weathered antlers!
+// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE RED DEER PALETTE (v4 — 10964_2..10973_2.jpg!)
+// Rich velvety chestnut-red summer flanks, dark charcoal-chocolate lower legs & belly,
+// thick smoky grey-brown shaggy stag neck mane, cream-buff rump mirror & dark weathered antlers!
 // -----------------------------------------------------------------------------
-const COL_COAT_DEEP: Vec3     = [0.155, 0.056, 0.018]; // Rich deep mahogany-chestnut dorsal spine & shaded flanks (10965, 10973!)
-const COL_COAT_RUSSET: Vec3   = [0.320, 0.105, 0.028]; // Iconic reddish-chestnut Red Deer summer pelage (10965, 10972!)
-const COL_COAT_WARM: Vec3     = [0.440, 0.185, 0.056]; // Sunlit golden-russet hind & upper flank highlights (10969, 10971!)
-const COL_MANE_DARK: Vec3     = [0.072, 0.042, 0.026]; // Deep dark charcoal-umber rutting stag mane (10964, 10966, 10973!)
-const COL_MANE_TIP: Vec3      = [0.175, 0.118, 0.072]; // Coarse frosted ash-brown outer mane guard hairs
-const COL_BELLY_DARK: Vec3    = [0.048, 0.030, 0.018]; // Dark umber stag lower brisket & belly underline (10964, 10973!)
-const COL_BELLY_CREAM: Vec3   = [0.580, 0.475, 0.345]; // Soft warm cream-buff hind & fawn underbelly
-const COL_LEG_DARK: Vec3      = [0.044, 0.028, 0.020]; // Dark chocolate-umber stag lower legs & knees (10965, 10973!)
-const COL_LEG_HIND: Vec3      = [0.195, 0.125, 0.078]; // Warm taupe-brown slender hind & fawn legs (10969!)
-const COL_RUMP_CREAM: Vec3    = [0.740, 0.585, 0.395]; // Iconic warm cream-buff Red Deer rump mirror (10964, 10965, 10971!)
-const COL_RUMP_EDGE: Vec3     = [0.040, 0.024, 0.015]; // Dark umber border framing the rump patch
-const COL_FACE_BRIDGE: Vec3   = [0.185, 0.125, 0.085]; // Natural warm umber-taupe nasal bridge & cheeks (10964, 10965, 10973!)
-const COL_MUZZLE_CHIN: Vec3   = [0.640, 0.575, 0.485]; // Subtle natural pale-cream lower chin & lip edge
-const COL_EAR_INNER: Vec3     = [0.680, 0.580, 0.455]; // Soft fluffy cream-buff inner ear hair
-const COL_ANTLER_BASE: Vec3   = [0.110, 0.078, 0.052]; // Dark rough pearled antler coronet burr & base
-const COL_ANTLER_MID: Vec3    = [0.255, 0.198, 0.138]; // Weathered fluted bone-brown antler beam (10964, 10965, 10966!)
-const COL_ANTLER_TIP: Vec3    = [0.920, 0.885, 0.790]; // Polished ivory-white sharp pointed tine tips!
+const COL_COAT_DEEP: Vec3     = [0.145, 0.048, 0.015]; // Deep rich mahogany-chestnut dorsal spine & shoulder depth
+const COL_COAT_RUSSET: Vec3   = [0.335, 0.102, 0.026]; // Glowing rich reddish-chestnut Red Deer summer pelage (10965_2, 10972_2!)
+const COL_COAT_WARM: Vec3     = [0.450, 0.180, 0.052]; // Warm sunlit russet-amber flank highlights (10969, 10965_2!)
+const COL_MANE_DARK: Vec3     = [0.070, 0.046, 0.032]; // Dense dark smoky grey-brown stag rutting mane (10964_2, 10965_2, 10973_2!)
+const COL_MANE_TIP: Vec3      = [0.175, 0.128, 0.088]; // Coarse frosted brownish-grey outer stag mane hairs
+const COL_BELLY_DARK: Vec3    = [0.032, 0.020, 0.014]; // Very dark espresso-black stag brisket & belly underline (10973_2, 10964_2!)
+const COL_BELLY_CREAM: Vec3   = [0.580, 0.480, 0.355]; // Soft warm cream-buff hind/fawn underbelly
+const COL_LEG_STAG: Vec3      = [0.030, 0.020, 0.015]; // Very dark chocolate-black stag lower legs (10965_2, 10973_2, 10964_2!)
+const COL_LEG_HIND: Vec3      = [0.165, 0.105, 0.068]; // Slender warm dark-taupe hind & fawn legs (10969!)
+const COL_RUMP_CREAM: Vec3    = [0.760, 0.605, 0.410]; // Iconic warm cream-buff Red Deer rump mirror (10964_2, 10965_2!)
+const COL_RUMP_EDGE: Vec3     = [0.035, 0.020, 0.014]; // Crisp dark-umber vertical edge framing rump patch (10964_2!)
+const COL_FACE_DARK: Vec3     = [0.125, 0.082, 0.058]; // Rich dark mahogany-umber stag forehead & face (10965_2, 10973_2!)
+const COL_FACE_BRIDGE: Vec3   = [0.220, 0.165, 0.125]; // Warm silvery-taupe cheeks & upper muzzle (10964_2, 10973_2!)
+const COL_MUZZLE_CHIN: Vec3   = [0.660, 0.600, 0.510]; // Natural soft pale-cream chin & lower lip (10964_2, 10965_2!)
+const COL_EAR_INNER: Vec3     = [0.680, 0.580, 0.460]; // Fluffy cream-buff inner ear hair
+const COL_ANTLER_BASE: Vec3   = [0.085, 0.058, 0.038]; // Dark gnarled pearled coronet burr & base (10973_2, 10965_2!)
+const COL_ANTLER_MID: Vec3    = [0.220, 0.168, 0.118]; // Weathered natural dark bone-brown beam (10964_2, 10965_2, 10973_2!)
+const COL_ANTLER_TIP: Vec3    = [0.910, 0.875, 0.785]; // Sharp polished ivory-white tine tips!
 const COL_FAWN_SPOT: Vec3     = [0.890, 0.825, 0.695]; // Crisp cream-white Spring fawn spots (10970!)
-const COL_FAWN_STRIPE: Vec3   = [0.046, 0.032, 0.022]; // Dark charcoal-brown fawn crown & dorsal stripe (10970!)
-const COL_HOOF_BLACK: Vec3    = [0.014, 0.013, 0.016]; // Glossy jet-black cloven hooves & moist rhinarium
+const COL_FAWN_STRIPE: Vec3   = [0.044, 0.030, 0.020]; // Dark charcoal-brown fawn crown & spine stripe
+const COL_HOOF_BLACK: Vec3    = [0.014, 0.013, 0.016]; // Glossy jet-black cloven hooves & wet rhinarium
 
 // -----------------------------------------------------------------------------
-// ULTRA-DENSE STAGGERED HELICAL SPLINE TUBE (ZERO RING BANDS, ZERO BLUNT TIPS!)
+// SMOOTH HELICAL SPLINE TUBE (USED FOR ROYAL ANTLERS & TAIL)
 // -----------------------------------------------------------------------------
 function addSmoothOrganicSplineTube(
   b: PointCloudBuilder,
@@ -277,11 +312,11 @@ function addSmoothOrganicSplineTube(
       tan[0] * uAxis[1] - tan[1] * uAxis[0]
     );
 
-    const tipPinch = sharpTip ? (1.0 - smoothstepJS(0.84, 1.0, t) * 0.72) : 1.0;
+    const tipPinch = sharpTip ? (1.0 - smoothstepJS(0.84, 1.0, t) * 0.74) : 1.0;
     const rx = sampleScalarCurve(radXCurve, t) * tipPinch;
     const rz = sampleScalarCurve(radZCurve, t) * tipPinch;
     const circum = Math.PI * 2.0 * Math.max(rx, rz);
-    const ringN = Math.max(8, Math.round(circum / Math.max(0.0025, stepDist * 1.10)));
+    const ringN = Math.max(8, Math.round(circum / Math.max(0.0025, stepDist * 1.08)));
     const rigP = mix(rigStart, rigEnd, t);
     const angOff = (is & 1) * (Math.PI / ringN);
 
@@ -302,25 +337,25 @@ function addSmoothOrganicSplineTube(
 
       const st = colorFn(tJit, ca, sa);
       const [r, g, bl] = jitterCol(st.col, rng, 0.009);
-      const sz = ptSizeBase * mix(1.06, sharpTip ? 0.52 : 0.88, t);
+      const sz = ptSizeBase * mix(1.06, sharpTip ? 0.48 : 0.88, t);
       b.push(p[0] + ox, p[1] + oy, p[2] + oz, nx, ny, nz, r, g, bl, partKind, st.glyph, sz, rigP, seedTag, st.sub);
     }
 
     if (sharpTip && is === steps) {
       const st = colorFn(1.0, 0.0, 1.0);
       b.push(p[0] + tan[0] * 0.004, p[1] + tan[1] * 0.004, p[2] + tan[2] * 0.004,
-             tan[0], tan[1], tan[2], st.col[0], st.col[1], st.col[2], partKind, st.glyph, ptSizeBase * 0.42, rigEnd, seedTag, st.sub);
+             tan[0], tan[1], tan[2], st.col[0], st.col[1], st.col[2], partKind, st.glyph, ptSizeBase * 0.40, rigEnd, seedTag, st.sub);
     }
   }
 }
 
 // -----------------------------------------------------------------------------
-// SOLID SCULPTED TWIN-TOED WEDGE CLOVEN DEER HOOF (ZERO BULLSEYE RINGS FROM BELOW!)
+// SOLID SCULPTED TWIN-TOED WEDGE CLOVEN HOOF AT y = 0
 // -----------------------------------------------------------------------------
 function addClovenHoof(
   b: PointCloudBuilder,
   rng: () => number,
-  footBase: Vec3, // World coords at y = 0.005 m
+  footBase: Vec3,
   yawRad: number,
   sc: number,
   partKind: number,
@@ -332,28 +367,26 @@ function addClovenHoof(
     footBase[1] + dy * sc,
     footBase[2] + (-dx * sy + dz * cy) * sc,
   ];
-  // Two crisp pointed glossy black cloven keratin toes side-by-side + solid dark sole!
   for (const toeSide of [-1, 1]) {
     for (let iy = 0; iy <= 8; ++iy) {
-      const fy = iy / 8; // 0 = ground sole (y=0), 1 = coronet band meeting dark hair (y=0.058 m)
+      const fy = iy / 8;
       const toeZLen = mix(0.056, 0.036, fy);
       const toeXWid = mix(0.0155, 0.0135, fy);
-      const zOff = mix(0.012, -0.004, fy);
+      const zOff = mix(0.014, -0.002, fy);
       for (let k = 0; k < 12; ++k) {
         const a = (k / 12) * Math.PI * 2.0;
         const ca = Math.cos(a), sa = Math.sin(a);
-        const dx = toeSide * (0.0145 + ca * toeXWid * 0.5);
+        const dx = toeSide * (0.014 + ca * toeXWid * 0.5);
         const dz = zOff + sa * toeZLen * 0.5;
-        const dy = fy * 0.058;
+        const dy = fy * 0.056;
         const col = jitterCol(COL_HOOF_BLACK, rng, 0.006);
         const [px, py, pz] = toW(dx, dy, dz);
         b.push(px, py, pz, ca, 0.25, sa, col[0], col[1], col[2], partKind, 0, 0.012 * sc, 1.0, seedTag, 0.96);
       }
-      // Solid flat black ground sole at iy === 0 so underside views show realistic solid black cloven hooves!
       if (iy === 0) {
         for (let sx = -1; sx <= 1; ++sx) {
           for (let sz = -2; sz <= 2; ++sz) {
-            const [px, py, pz] = toW(toeSide * (0.0145 + sx * 0.005), 0.001, zOff + sz * 0.010);
+            const [px, py, pz] = toW(toeSide * (0.014 + sx * 0.005), 0.001, zOff + sz * 0.010);
             b.push(px, py, pz, 0.0, -1.0, 0.0, 0.015, 0.014, 0.016, partKind, 0, 0.012 * sc, 1.0, seedTag, 0.94);
           }
         }
@@ -363,8 +396,9 @@ function addClovenHoof(
 }
 
 // -----------------------------------------------------------------------------
-// 1. ORGANIC LYRE-SWEPT 12-POINT ROYAL CROWN ANTLERS (v3 — RAZOR-POINTED IVORY TIPS, ZERO RAKE COMB!)
-//    Matched directly to 10964, 10965, 10966, 10973.jpg!
+// 1. WIDE SWEEPING CHALICE 12-POINT ROYAL STAG ANTLERS (EXACT 10964_2, 10965_2, 10973_2.jpg!)
+//    * Wide dramatic ~1.04 m sweeping V-chalice spread (sweeps wide outward & backward, then rises into open cups!)
+//    * Wicked upward-hooked Brow & Bez tines right above the brow, graceful curved Trez tine, and sweeping 3-point Royal Crown!
 // -----------------------------------------------------------------------------
 function addRoyalAntlerRack(
   b: PointCloudBuilder,
@@ -377,102 +411,111 @@ function addRoyalAntlerRack(
 ): void {
   const antlerColor = (t: number, ca: number): { col: Vec3; sub: number; glyph: number } => {
     const flute = Math.sin(ca * 7.0 + t * 14.0) * 0.06;
-    const tipT = smoothstepJS(0.74, 0.98, t);
-    let c = mixCol(COL_ANTLER_BASE, COL_ANTLER_MID, smoothstepJS(0.06, 0.62, t) + flute);
+    const tipT = smoothstepJS(0.76, 0.98, t);
+    let c = mixCol(COL_ANTLER_BASE, COL_ANTLER_MID, smoothstepJS(0.08, 0.62, t) + flute);
     c = mixCol(c, COL_ANTLER_TIP, tipT);
     return { col: c, sub: tipT > 0.45 ? 0.74 : 0.62, glyph: tipT > 0.5 ? 10 : 3 };
   };
 
   const xfArr = (pts: Vec3[]): Vec3[] => pts.map((q) => xfHead(q[0], q[1], q[2]));
-  // Ultra-fine 4.8 mm spline step -> completely smooth organic bone even at extreme Head & Antlers macro!
-  const stepA = (0.0052 / Math.max(0.65, detailMul)) * sc;
+  const stepA = (0.0055 / Math.max(0.65, detailMul)) * sc;
 
   for (const side of [-1, 1]) {
-    // Organic S-swept main beam: launches cleanly from skull pedicle -> sweeps wide & back -> curves gracefully inward & up!
-    const p0: Vec3 = [pedicleBase[0] + side * 0.044, pedicleBase[1] + 0.056, pedicleBase[2] - 0.008];
-    const p1: Vec3 = [pedicleBase[0] + side * 0.145, pedicleBase[1] + 0.135, pedicleBase[2] - 0.088];
-    const p2: Vec3 = [pedicleBase[0] + side * 0.285, pedicleBase[1] + 0.265, pedicleBase[2] - 0.195];
-    const p3: Vec3 = [pedicleBase[0] + side * 0.375, pedicleBase[1] + 0.445, pedicleBase[2] - 0.230];
-    const p4: Vec3 = [pedicleBase[0] + side * 0.340, pedicleBase[1] + 0.585, pedicleBase[2] - 0.175];
+    // Wide majestic chalice sweep (~0.52 m half-span = ~1.04 m full spread! Matched directly to 10964_2, 10965_2, 10973_2!)
+    const p0: Vec3 = [pedicleBase[0] + side * 0.044, pedicleBase[1] + 0.056, pedicleBase[2] - 0.006];
+    const p1: Vec3 = [pedicleBase[0] + side * 0.175, pedicleBase[1] + 0.125, pedicleBase[2] - 0.078];
+    const p2: Vec3 = [pedicleBase[0] + side * 0.345, pedicleBase[1] + 0.245, pedicleBase[2] - 0.185];
+    const p3: Vec3 = [pedicleBase[0] + side * 0.455, pedicleBase[1] + 0.425, pedicleBase[2] - 0.235];
+    const p4: Vec3 = [pedicleBase[0] + side * 0.425, pedicleBase[1] + 0.565, pedicleBase[2] - 0.180];
 
-    // Rough pearled coronet burr hugging the pedicle
-    for (let k = 0; k < 36; ++k) {
-      const a = (k / 36) * Math.PI * 2.0;
-      const rad = 0.026 + (k % 2 === 0 ? 0.0045 : 0.0);
+    // Gnarled pearled coronet burr at skull base
+    for (let k = 0; k < 34; ++k) {
+      const a = (k / 34) * Math.PI * 2.0;
+      const rad = 0.027 + (k % 2 === 0 ? 0.0045 : 0.0);
       const bp = xfHead(p0[0] + Math.cos(a) * rad, p0[1] + 0.006, p0[2] + Math.sin(a) * rad);
       const col = jitterCol(COL_ANTLER_BASE, rng, 0.014);
-      b.push(bp[0], bp[1], bp[2], Math.cos(a), 0.3, Math.sin(a), col[0], col[1], col[2], 1, 2, 0.012 * sc, 1.0, seedTag, 0.60);
+      b.push(bp[0], bp[1], bp[2], Math.cos(a), 0.3, Math.sin(a), col[0], col[1], col[2], 1, 2, 0.0125 * sc, 1.0, seedTag, 0.60);
     }
 
-    // Main curved fluted antler beam
+    // Thick gnarled main antler beam
     addSmoothOrganicSplineTube(
       b, rng, xfArr([p0, p1, p2, p3, p4]),
-      [0.023 * sc, 0.020 * sc, 0.0185 * sc, 0.0165 * sc, 0.0135 * sc],
-      [0.023 * sc, 0.020 * sc, 0.0185 * sc, 0.0165 * sc, 0.0135 * sc],
-      1, 1.0, 1.0, (t, ca) => antlerColor(t * 0.66, ca),
-      stepA, 0.0125 * sc, seedTag, 0.08, false
+      [0.024 * sc, 0.021 * sc, 0.019 * sc, 0.017 * sc, 0.014 * sc],
+      [0.024 * sc, 0.021 * sc, 0.019 * sc, 0.017 * sc, 0.014 * sc],
+      1, 1.0, 1.0, (t, ca) => antlerColor(t * 0.64, ca),
+      stepA, 0.013 * sc, seedTag, 0.09, false
     );
 
-    // 1. BROW TINE: sweeps forward low over brow, curving gracefully inward & sharply upward! (NO straight stick!)
+    // 1. BROW TINE: curves boldly forward & hooks high upward above the eyes! (10965_2, 10973_2!)
     const browPts: Vec3[] = [
-      [p0[0] + side * 0.018, p0[1] + 0.024, p0[2] - 0.008],
-      [p0[0] + side * 0.088, p0[1] + 0.048, p0[2] + 0.125],
-      [p0[0] + side * 0.078, p0[1] + 0.175, p0[2] + 0.225],
+      [p0[0] + side * 0.020, p0[1] + 0.022, p0[2] - 0.005],
+      [p0[0] + side * 0.075, p0[1] + 0.045, p0[2] + 0.130],
+      [p0[0] + side * 0.065, p0[1] + 0.185, p0[2] + 0.215],
     ];
     addSmoothOrganicSplineTube(
       b, rng, xfArr(browPts),
-      [0.0145 * sc, 0.0095 * sc, 0.0022 * sc],
-      [0.0145 * sc, 0.0095 * sc, 0.0022 * sc],
-      1, 1.0, 1.0, antlerColor, stepA, 0.0105 * sc, seedTag, 0.05, true
+      [0.0145 * sc, 0.0095 * sc, 0.0020 * sc],
+      [0.0145 * sc, 0.0095 * sc, 0.0020 * sc],
+      1, 1.0, 1.0, antlerColor, stepA, 0.0108 * sc, seedTag, 0.05, true
     );
 
-    // 2. BEZ TINE: flares naturally outward-forward & hooks upward (different 3D angle from Brow -> ZERO rake comb!)
+    // 2. BEZ TINE: sweeps forward-outward & hooks high upward
     const bezPts: Vec3[] = [
       p1,
-      [p1[0] + side * 0.082, p1[1] + 0.075, p1[2] + 0.088],
-      [p1[0] + side * 0.105, p1[1] + 0.205, p1[2] + 0.135],
+      [p1[0] + side * 0.075, p1[1] + 0.085, p1[2] + 0.095],
+      [p1[0] + side * 0.095, p1[1] + 0.235, p1[2] + 0.145],
     ];
     addSmoothOrganicSplineTube(
       b, rng, xfArr(bezPts),
-      [0.0135 * sc, 0.0090 * sc, 0.0022 * sc],
-      [0.0135 * sc, 0.0090 * sc, 0.0022 * sc],
-      1, 1.0, 1.0, antlerColor, stepA, 0.0102 * sc, seedTag, 0.05, true
+      [0.0140 * sc, 0.0090 * sc, 0.0020 * sc],
+      [0.0140 * sc, 0.0090 * sc, 0.0020 * sc],
+      1, 1.0, 1.0, antlerColor, stepA, 0.0104 * sc, seedTag, 0.05, true
     );
 
     // 3. TREZ TINE: curves gracefully forward & inward from mid-beam!
     const trezPts: Vec3[] = [
       p2,
-      [p2[0] + side * 0.032, p2[1] + 0.118, p2[2] + 0.108],
-      [p2[0] - side * 0.025, p2[1] + 0.245, p2[2] + 0.155],
+      [p2[0] + side * 0.015, p2[1] + 0.125, p2[2] + 0.115],
+      [p2[0] - side * 0.060, p2[1] + 0.265, p2[2] + 0.165],
     ];
     addSmoothOrganicSplineTube(
       b, rng, xfArr(trezPts),
-      [0.0140 * sc, 0.0090 * sc, 0.0022 * sc],
-      [0.0140 * sc, 0.0090 * sc, 0.0022 * sc],
-      1, 1.0, 1.0, antlerColor, stepA, 0.0102 * sc, seedTag, 0.05, true
+      [0.0145 * sc, 0.0092 * sc, 0.0020 * sc],
+      [0.0145 * sc, 0.0092 * sc, 0.0020 * sc],
+      1, 1.0, 1.0, antlerColor, stepA, 0.0104 * sc, seedTag, 0.05, true
     );
 
-    // 4-6. 3-POINT CHALICE ROYAL CROWN CUP (graceful curved sharp-pointed tines!)
+    // 4-6. SWEEPING 3-POINT ROYAL CROWN CUP (long graceful curved ivory-tipped royal crown! 10964_2, 10965_2, 10973_2!)
     const crownSpecs: [Vec3, Vec3][] = [
-      [[p4[0] - side * 0.068, p4[1] + 0.105, p4[2] + 0.078], [p4[0] - side * 0.138, p4[1] + 0.198, p4[2] + 0.105]],
-      [[p4[0] + side * 0.012, p4[1] + 0.135, p4[2] + 0.010], [p4[0] - side * 0.032, p4[1] + 0.255, p4[2] + 0.038]],
-      [[p4[0] + side * 0.055, p4[1] + 0.098, p4[2] - 0.072], [p4[0] + side * 0.038, p4[1] + 0.195, p4[2] - 0.120]],
+      [[p4[0] - side * 0.075, p4[1] + 0.120, p4[2] + 0.075], [p4[0] - side * 0.155, p4[1] + 0.235, p4[2] + 0.105]],
+      [[p4[0] + side * 0.018, p4[1] + 0.145, p4[2] + 0.010], [p4[0] - side * 0.025, p4[1] + 0.285, p4[2] + 0.035]],
+      [[p4[0] + side * 0.065, p4[1] + 0.115, p4[2] - 0.075], [p4[0] + side * 0.045, p4[1] + 0.225, p4[2] - 0.125]],
     ];
     for (const [mid, tip] of crownSpecs) {
       addSmoothOrganicSplineTube(
         b, rng, xfArr([p4, mid, tip]),
-        [0.0130 * sc, 0.0085 * sc, 0.0020 * sc],
-        [0.0130 * sc, 0.0085 * sc, 0.0020 * sc],
-        1, 1.0, 1.0, antlerColor, stepA, 0.0100 * sc, seedTag, 0.04, true
+        [0.0135 * sc, 0.0088 * sc, 0.0018 * sc],
+        [0.0135 * sc, 0.0088 * sc, 0.0018 * sc],
+        1, 1.0, 1.0, antlerColor, stepA, 0.0102 * sc, seedTag, 0.04, true
       );
     }
   }
 }
 
 // -----------------------------------------------------------------------------
-// 2. COMPLETE ULTRA-HYPER-REALISTIC RED DEER SCULPTOR (v3!)
+// 2. ZBRUSH-GRADE SMOOTH-SDF RED DEER SCULPTOR (v4 — STAG / HIND / SPRING FAWN!)
+//    ONE seamless anatomical Signed Distance Field (`smin` muscle union) projected to
+//    exact SDF(p) == 0 with analytical gradient normals & Poisson spatial-hash uniformity!
 // -----------------------------------------------------------------------------
 export type DeerArchetype = 'stag' | 'hind' | 'fawn';
+
+interface SeedPrim {
+  ax: number; ay: number; az: number;
+  bx: number; by: number; bz: number;
+  rA: number; rB: number;
+  n: number;
+  xSq?: number;
+}
 
 export function appendRedDeer(
   b: PointCloudBuilder,
@@ -489,7 +532,7 @@ export function appendRedDeer(
   const rng = createRng(seed ^ (isStag ? 0x51a7c2e3 : (isFawn ? 0x72f9a31b : 0x3e84b9d1)));
 
   const sc = isStag ? 1.00 : (isFawn ? 0.56 : 0.87);
-  const wMul = isStag ? 1.00 : (isFawn ? 0.78 : 0.80);
+  const wMul = isStag ? 1.00 : (isFawn ? 0.80 : 0.82);
   const cy = Math.cos(yawRad), sy = Math.sin(yawRad);
 
   const xf = (lx: number, ly: number, lz: number): Vec3 => [
@@ -504,366 +547,391 @@ export function appendRedDeer(
   ];
 
   // =========================================================================
-  // A. 100% CLOSED CONVEX ATHLETIC TORSO (ZERO CHEST HOLE, ZERO FLANK CRACKS!)
-  //    Smooth rounded rump at z = -0.66 m -> deep muscular closed brisket at z = +0.62 m!
+  // EXACT ANATOMICAL SKELETON LANDMARKS (CALIBRATED 1:1 TO 10965_2, 10973_2, 10964_2.jpg!)
   // =========================================================================
-  const torsoProfile = (s: number): { z: number; yC: number; rx: number; ryTop: number; ryBot: number } => {
-    const z = mix(-0.66, 0.62, s);
-    // BOTH rear rump (s -> 0) AND anterior brisket sternum (s -> 1) close smoothly to 0 -> 100% WATER-TIGHT CLOSED HULL!
-    const backCap  = s < 0.16 ? Math.sin(safePow(clamp(s / 0.16, 0.0, 1.0), 0.62) * Math.PI * 0.5) : 1.0;
-    const frontCap = s > 0.82 ? Math.sin(safePow(clamp((1.0 - s) / 0.18, 0.0, 1.0), 0.62) * Math.PI * 0.5) : 1.0;
-    const hull = backCap * frontCap;
-
-    const withers = Math.exp(-Math.pow((s - 0.74) / 0.18, 2.0)) * (isStag ? 0.088 : 0.052) * frontCap;
-    const saddle  = -Math.exp(-Math.pow((s - 0.46) / 0.18, 2.0)) * 0.026;
-    const croup   = Math.exp(-Math.pow((s - 0.22) / 0.18, 2.0)) * 0.044 * backCap;
-    const brisket = Math.exp(-Math.pow((s - 0.74) / 0.24, 2.0)) * (isStag ? 0.105 : 0.072) * frontCap;
-    const flankUp = -Math.exp(-Math.pow((s - 0.28) / 0.15, 2.0)) * 0.064;
-
-    const rx = Math.max(0.008, (0.192 * hull + croup * 0.55 + withers * 0.25 - Math.abs(flankUp) * 0.20) * wMul);
-    const ryTop = Math.max(0.008, 0.200 * hull + withers + saddle + croup);
-    const ryBot = Math.max(0.008, 0.208 * hull + brisket + flankUp);
-    const yC = 0.96 + Math.sin(s * Math.PI) * 0.012;
-    return { z, yC, rx, ryTop, ryBot };
-  };
-
-  // A0) Recessed Inner Core (safely at 0.70 radius so it NEVER pokes through outer fur!)
-  for (let is = 2; is < 26; ++is) {
-    const s = is / 26;
-    const pr = torsoProfile(s);
-    for (let ic = 0; ic < 18; ++ic) {
-      const a = (ic / 18) * Math.PI * 2.0;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const ry = (sa >= 0 ? pr.ryTop : pr.ryBot) * 0.70;
-      const [px, py, pz] = xf(ca * pr.rx * 0.70, pr.yC + sa * ry, pr.z);
-      const [nx, ny, nz] = xfn(ca, sa, 0.0);
-      b.push(px, py, pz, nx, ny, nz, COL_COAT_DEEP[0], COL_COAT_DEEP[1], COL_COAT_DEEP[2],
-             0, 0, 0.032 * sc, 0.0, seedTag, 0.16);
-    }
-  }
-
-  // A1) Ultra-Dense Plush Outer Fur Torso (fuller overlapping point size = 0.0225 * sc -> ZERO dark flank cracks!)
-  const tSteps = Math.round(142 * detailMul);
-  const cSteps = Math.round(88 * detailMul);
-  for (let is = 0; is <= tSteps; ++is) {
-    const s = is / tSteps;
-    const pr = torsoProfile(s);
-    const angOff = (is & 1) * (Math.PI / cSteps);
-    for (let ic = 0; ic < cSteps; ++ic) {
-      const a = (ic / cSteps) * Math.PI * 2.0 + angOff + (rng() - 0.5) * 0.08;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const absCa = Math.abs(ca);
-      const keel = sa < -0.5 ? (1.0 - smoothstepJS(-0.5, -1.0, sa) * 0.12) : 1.0;
-      const ry = sa >= 0 ? pr.ryTop : pr.ryBot;
-      // Positive-only subtle plush fur fluff (NEVER dents inward to create dark holes!)
-      const furFluff = fbm3(ca * 7.5, sa * 7.5, s * 14.0) * 0.009;
-      const lx = ca * (pr.rx * keel + furFluff);
-      const ly = pr.yC + sa * (ry + furFluff);
-      const lz = pr.z + (rng() - 0.5) * 0.004;
-
-      // Rich realistic multi-scale pelage coloration (NO flat plastic orange!)
-      const hairStreak = (fbm3(lx * 14.0, ly * 22.0, lz * 9.0) - 0.5) * 0.36;
-      const coatMottle = (fbm3(lx * 4.2, ly * 4.2, lz * 4.2) - 0.5) * 0.24;
-      let col = mixCol(COL_COAT_RUSSET, COL_COAT_WARM, clamp((isStag ? 0.28 : 0.62) + hairStreak + coatMottle, 0.0, 1.0));
-      let sub = 0.24;
-      let glyph = (hairStreak > 0.04) ? 12 : ((hairStreak < -0.05) ? 3 : 13);
-
-      // Rich dark mahogany dorsal spine ridge + warm dark shoulder shading (10964, 10965, 10973!)
-      col = mixCol(col, COL_COAT_DEEP, smoothstepJS(0.55, 0.96, sa) * 0.72);
-      if (isStag && s > 0.60 && sa > -0.25) {
-        col = mixCol(col, COL_MANE_DARK, smoothstepJS(0.60, 0.88, s) * 0.44);
-      }
-
-      // Belly & chest underline
-      const bellyMask = smoothstepJS(-0.44, -0.88, sa);
-      if (bellyMask > 0.05) {
-        col = mixCol(col, isStag ? COL_BELLY_DARK : COL_BELLY_CREAM, bellyMask * 0.88);
-        sub = isStag ? 0.42 : 0.62;
-      }
-
-      // Stag dark shaggy brisket apron merging seamlessly into neck mane
-      if (isStag && s > 0.72 && sa < 0.22) {
-        const maneAmt = smoothstepJS(0.72, 0.94, s) * (1.0 - smoothstepJS(-0.10, 0.26, sa));
-        col = mixCol(col, mixCol(COL_MANE_DARK, COL_MANE_TIP, clamp(hairStreak + 0.45, 0.0, 1.0) * 0.45), maneAmt * 0.90);
-        if (maneAmt > 0.4) sub = 0.42;
-      }
-
-      // Soft natural cream-buff Red Deer rump mirror framed by dark umber edge (10964, 10965, 10971!)
-      const rumpInner = (1.0 - smoothstepJS(0.04, 0.115, s)) * (1.0 - smoothstepJS(0.52, 0.76, absCa)) * smoothstepJS(-0.60, -0.12, sa);
-      const rumpRim   = smoothstepJS(0.055, 0.115, s) * (1.0 - smoothstepJS(0.115, 0.170, s)) * smoothstepJS(-0.48, 0.45, sa);
-      if (rumpRim > 0.12) col = mixCol(col, COL_RUMP_EDGE, rumpRim * 0.76);
-      if (rumpInner > 0.18) {
-        col = mixCol(col, COL_RUMP_CREAM, rumpInner * 0.94);
-        sub = 0.64;
-        glyph = 10;
-      }
-
-      // Spring Spotted Fawn dappled pelage (10970.jpg!)
-      if (isFawn && s > 0.08 && s < 0.88 && sa > -0.15) {
-        if (sa > 0.84 && absCa < 0.24) {
-          col = mixCol(col, COL_FAWN_STRIPE, smoothstepJS(0.84, 0.95, sa) * 0.90);
-        } else {
-          const rowU = s * 11.2;
-          const rowV = Math.acos(clamp(sa, -1.0, 1.0)) * 5.4;
-          const rIdx = Math.floor(rowV);
-          const fU = (rowU + (rIdx & 1) * 0.48) % 1.0;
-          const fV = rowV % 1.0;
-          const spotJit = (vnoise3(s * 18, ca * 12, 3.3) - 0.5) * 0.24;
-          const dSpot = Math.hypot((fU - 0.50 + spotJit) * 1.45, (fV - 0.50) * 1.65);
-          const spotMask = (1.0 - smoothstepJS(0.24, 0.46, dSpot)) * smoothstepJS(-0.08, 0.22, sa) * (1.0 - smoothstepJS(0.80, 0.92, sa));
-          if (spotMask > 0.20) {
-            col = mixCol(col, COL_FAWN_SPOT, spotMask * 0.94);
-            sub = 0.68;
-            glyph = 10;
-          }
-        }
-      }
-
-      const [r, g, bl] = jitterCol(col, rng, 0.011);
-      const [px, py, pz] = xf(lx, ly, lz);
-      const [nx, ny, nz] = xfn(ca / Math.max(pr.rx, 0.01), sa / Math.max(ry, 0.01), (s - 0.5) * 0.25);
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0225 * sc, 0.0, seedTag, sub);
-    }
-  }
-
-  // A2) Short Tapered Red Deer Tail (~16 cm resting naturally over cream rump mirror!)
-  addSmoothOrganicSplineTube(
-    b, rng,
-    [xf(0.0, 1.06, -0.62), xf(0.0, 0.97, -0.68), xf(0.0, 0.87, -0.69)],
-    [0.036 * sc, 0.024 * sc, 0.008 * sc],
-    [0.028 * sc, 0.020 * sc, 0.008 * sc],
-    0, 0.0, 0.0,
-    (t, _ca, sa) => ({
-      col: sa > 0 ? mixCol(COL_COAT_RUSSET, COL_RUMP_CREAM, 0.30 + t * 0.25) : COL_RUMP_CREAM,
-      sub: sa > 0 ? 0.28 : 0.64,
-      glyph: 12,
-    }),
-    0.008 * sc, 0.017 * sc, seedTag, 0.0, true
-  );
-
-  // =========================================================================
-  // B. SEAMLESS MUSCULAR NECK + SOLID LAYERED SHAGGY STAG MANE (ZERO FLOATING DOTS!)
-  // =========================================================================
-  const neckP0: Vec3 = [0.0, 0.98, 0.36]; // Deep inside withers/brisket so junction is 100% solid!
-  const neckP1: Vec3 = grazingPose ? [0.0, 0.72, 0.74] : [0.0, 1.24, 0.64];
-  const neckP2: Vec3 = grazingPose ? [0.0, 0.36, 0.98] : [0.0, 1.50, 0.80];
-
-  const evalNeckPos = (t: number): Vec3 => {
-    const it = 1.0 - t;
-    return [
-      it * it * neckP0[0] + 2 * it * t * neckP1[0] + t * t * neckP2[0],
-      it * it * neckP0[1] + 2 * it * t * neckP1[1] + t * t * neckP2[1],
-      it * it * neckP0[2] + 2 * it * t * neckP1[2] + t * t * neckP2[2],
-    ];
-  };
-  const evalNeckTan = (t: number): Vec3 => normalize3(
-    2 * (1 - t) * (neckP1[0] - neckP0[0]) + 2 * t * (neckP2[0] - neckP1[0]),
-    2 * (1 - t) * (neckP1[1] - neckP0[1]) + 2 * t * (neckP2[1] - neckP1[1]),
-    2 * (1 - t) * (neckP1[2] - neckP0[2]) + 2 * t * (neckP2[2] - neckP1[2])
-  );
-
-  const nSteps = Math.round(88 * detailMul);
-  const nCirc  = Math.round(60 * detailMul);
-  for (let is = 0; is <= nSteps; ++is) {
-    const t = is / nSteps;
-    const ctr = evalNeckPos(t);
-    const tan = evalNeckTan(t);
-    const upDir = normalize3(0.0, tan[2], -tan[1]);
-    // Taper smoothly down to a clean lean throatlatch right behind the jaw (t = 1)!
-    const rx = mix(isStag ? 0.168 : 0.125, isStag ? 0.080 : 0.062, safePow(t, 0.78)) * wMul;
-    const ryUp = mix(isStag ? 0.205 : 0.155, isStag ? 0.086 : 0.068, safePow(t, 0.78));
-    // Solid sculpted shaggy stag rutting mane bulge directly integrated into the lower neck silhouette (ZERO floating dots!)
-    const maneProfile = isStag ? (Math.sin(clamp((t - 0.04) / 0.90, 0.0, 1.0) * Math.PI) * 0.115) : 0.0;
-    const ryDn = ryUp + maneProfile;
-    const rigW = smoothstepJS(0.14, 0.86, t);
-    const angOff = (is & 1) * (Math.PI / nCirc);
-
-    for (let ic = 0; ic < nCirc; ++ic) {
-      const a = (ic / nCirc) * Math.PI * 2.0 + angOff + (rng() - 0.5) * 0.09;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const isMane = isStag && sa < -0.05 && t > 0.06 && t < 0.96;
-      // Sculpted layered chevron mane hair ridges (dense, solid, cohesive coarse fur — NOT floating particles!)
-      const maneRidge = isMane
-        ? (fbm3(ca * 10.0, t * 22.0, 1.7) * 0.024 + Math.max(0.0, Math.sin(ca * 12.0 + t * 24.0)) * 0.012) * smoothstepJS(-0.05, -0.75, sa)
-        : (fbm3(ca * 8.0, t * 14.0, 3.2) * 0.006);
-      const radY = (sa >= 0 ? ryUp : ryDn) + maneRidge;
-      const lx = ca * (rx + (isMane ? maneRidge * 0.65 : 0.0));
-      const ly = ctr[1] + upDir[1] * (sa * radY) - (isMane ? maneRidge * 0.45 : 0.0);
-      const lz = ctr[2] + upDir[2] * (sa * radY);
-
-      const hairVar = (fbm3(lx * 16, ly * 24, lz * 12) - 0.5) * 0.34;
-      let col = mixCol(COL_COAT_RUSSET, COL_COAT_WARM, clamp((isStag ? 0.20 : 0.60) + hairVar, 0.0, 1.0));
-      let sub = 0.24;
-      if (isStag) {
-        const mBlend = smoothstepJS(0.28, -0.45, sa) * smoothstepJS(0.04, 0.20, t) * (1.0 - smoothstepJS(0.88, 0.98, t) * 0.45);
-        const maneCol = mixCol(COL_MANE_DARK, COL_MANE_TIP, clamp(hairVar + 0.46 + (maneRidge * 14.0), 0.0, 1.0) * 0.58);
-        col = mixCol(col, maneCol, mBlend * 0.94);
-        if (mBlend > 0.40) sub = 0.42;
-      } else if (isFawn && sa > 0.72) {
-        col = mixCol(col, COL_FAWN_STRIPE, smoothstepJS(0.72, 0.95, sa) * 0.85);
-      }
-      const [r, g, bl] = jitterCol(col, rng, 0.010);
-      const [px, py, pz] = xf(lx, ly, lz);
-      const [nx, ny, nz] = xfn(ca, upDir[1] * sa, upDir[2] * sa);
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, 1, isMane ? 13 : 12, (isMane ? 0.022 : 0.0205) * sc, rigW, seedTag, sub);
-    }
-  }
-
-  // =========================================================================
-  // C. ARISTOCRATIC SCULPTED CERVID HEAD, DEEP-SET ALMOND EYES & TULIP EARS
-  //    Matched directly to 10964, 10965, 10966, 10969, 10970, 10973.jpg!
-  //    ZERO googly white eye-rings! ZERO abrupt pale snout cutoff!
-  // =========================================================================
-  const headOrigin = neckP2;
-  const headPitch = grazingPose ? 1.24 : 0.34;
+  // Torso: deep heavy level barrel (~0.54 m deep vertically on Stag: y=0.70..1.24 m, z=-0.68..+0.58 m!)
+  // Neck: thick muscular 48-deg pillar (z=+0.42, y=0.96 -> poll z=+0.78, y=1.48)
+  const pollPos: Vec3 = grazingPose ? [0.0, 0.36, 0.98] : [0.0, 1.54, 0.78];
+  const neckMid: Vec3 = grazingPose ? [0.0, 0.70, 0.74] : [0.0, 1.24, 0.61];
+  const headPitch = grazingPose ? 1.24 : 0.28; // Proud ~16 deg noble Red Deer head carriage (10965_2, 10972_2)!
   const chp = Math.cos(headPitch), shp = Math.sin(headPitch);
+
   const headToLocal = (hx: number, hy: number, hz: number): Vec3 => [
-    headOrigin[0] + hx,
-    headOrigin[1] + hy * chp - hz * shp,
-    headOrigin[2] + hy * shp + hz * chp,
+    pollPos[0] + hx,
+    pollPos[1] + hy * chp - hz * shp,
+    pollPos[2] + hy * shp + hz * chp,
   ];
+  const localToHead = (lx: number, ly: number, lz: number): Vec3 => {
+    const dy = ly - pollPos[1], dz = lz - pollPos[2];
+    return [lx - pollPos[0], dy * chp + dz * shp, -dy * shp + dz * chp];
+  };
   const headNormLocal = (nx: number, ny: number, nz: number): Vec3 => [
     nx,
     ny * chp - nz * shp,
     ny * shp + nz * chp,
   ];
 
-  // Recessed cranial core
-  for (let i = 0; i < 160; ++i) {
-    const u = rng(), a = rng() * Math.PI * 2.0;
-    const hz = mix(-0.06, 0.28, u);
-    const r = mix(0.056, 0.022, u);
-    const loc = headToLocal(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68, hz);
-    const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
-    b.push(px, py, pz, 0, 1, 0, COL_COAT_DEEP[0], COL_COAT_DEEP[1], COL_COAT_DEEP[2], 1, 0, 0.020 * sc, 1.0, seedTag, 0.16);
+  // Compact noble triangular wedge head landmarks (0.335 m total length — NOT a 0.40 m anteater tube!)
+  const hLen = isFawn ? 0.265 : 0.350;
+  const pCranium = headToLocal(0.0,  0.014, 0.010);
+  const pJaw     = headToLocal(0.0, -0.048, 0.038); // Crisp sculpted masseter cheek & jaw angle!
+  const pBridge  = headToLocal(0.0, -0.002, hLen * 0.48);
+  const pNose    = headToLocal(0.0, -0.012, hLen * 0.88);
+
+  // Leg joint landmarks (calibrated directly to 10965_2, 10973_2, 10964_2.jpg!):
+  //   Front legs: straight, poised, strong vertical dark pillars!
+  //   Hind legs: massive vertical-backed gluteal haunch -> crisp natural hock -> straight hind cannon!
+  const flX = -0.140 * wMul, frX = 0.140 * wMul;
+  const blX = -0.150 * wMul, brX = 0.150 * wMul;
+
+  const evalDeerSDF = (px: number, py: number, pz: number): number => {
+    const ax = Math.abs(px); // Symmetric body evaluation for razor-clean bilateral musculature!
+
+    // 1. DEEP HEAVY LEVEL BARREL TORSO (withers -> strong straight back -> rounded rump -> deep level brisket/belly!)
+    const dWithers = sdTaperedCapsule(px, py, pz, 0, 1.01, 0.35, 0, 0.98, -0.44, 0.225, 0.218, 1.22 / wMul);
+    const dChest   = sdEllipsoid(px, py, pz, 0, 0.93, 0.36, 0.200 * wMul, 0.232, 0.265); // Heroic deep brisket sternum (y = 0.70..1.24 m!)
+    const dBelly   = sdTaperedCapsule(px, py, pz, 0, 0.90, 0.34, 0, 0.92, -0.32, 0.205, 0.188, 1.18 / wMul); // Strong nearly-level barrel underline!
+    const dRump    = sdEllipsoid(px, py, pz, 0, 0.98, -0.46, 0.205 * wMul, 0.225, 0.255); // Full rounded muscular croup & buttocks!
+    let dBody = smin(dWithers, dChest, 0.12);
+    dBody = smin(dBody, dBelly, 0.11);
+    dBody = smin(dBody, dRump, 0.12);
+
+    // 2. MASSIVE PROUD STAG NECK PILLAR & SHAGGY MANE COLLAR (blends seamlessly into withers & deep brisket — ZERO seam!)
+    const rNeckBase = isStag ? 0.205 : 0.142;
+    const rNeckMid  = isStag ? 0.155 : 0.102;
+    const rNeckTop  = isStag ? 0.095 : 0.072;
+    const dNeckLo = sdTaperedCapsule(px, py, pz, 0, 0.96, 0.38, neckMid[0], neckMid[1], neckMid[2], rNeckBase, rNeckMid, 1.16 / wMul);
+    const dNeckHi = sdTaperedCapsule(px, py, pz, neckMid[0], neckMid[1], neckMid[2], pollPos[0], pollPos[1] - 0.03, pollPos[2] - 0.02, rNeckMid, rNeckTop, 1.16 / wMul);
+    let dNeck = smin(dNeckLo, dNeckHi, 0.08);
+    if (isStag) {
+      // Thick continuous shaggy mane draping cleanly down the brisket & lower neck while leaving a crisp throatlatch under the jaw!
+      const dMane = sdTaperedCapsule(px, py, pz, 0, 0.85, 0.49, neckMid[0], neckMid[1] + 0.14, neckMid[2] + 0.10, 0.162, 0.082, 1.22);
+      dNeck = smin(dNeck, dMane, 0.08);
+    }
+    let d = smin(dBody, dNeck, 0.11);
+
+    // 3. SCULPTED NOBLE WEDGE-SHAPED CERVID HEAD (domed cranium + deep masseter jaw + straight bridge + square muzzle!)
+    const dCran = sdEllipsoid(px, py, pz, pCranium[0], pCranium[1], pCranium[2], (isStag ? 0.094 : 0.078), 0.082, 0.105);
+    const dJaw  = sdEllipsoid(px, py, pz, pJaw[0], pJaw[1], pJaw[2], (isStag ? 0.076 : 0.062), 0.074, 0.092);
+    const dMuz1 = sdTaperedCapsule(px, py, pz, pCranium[0], pCranium[1] - 0.008, pCranium[2] + 0.02, pBridge[0], pBridge[1], pBridge[2], isStag ? 0.074 : 0.062, isStag ? 0.056 : 0.048, 1.06);
+    const dMuz2 = sdTaperedCapsule(px, py, pz, pBridge[0], pBridge[1], pBridge[2], pNose[0], pNose[1], pNose[2], isStag ? 0.055 : 0.047, isStag ? 0.042 : 0.036, 1.04);
+    const dJawLine = sdTaperedCapsule(px, py, pz, pJaw[0], pJaw[1] - 0.012, pJaw[2], pNose[0], pNose[1] - 0.014, pNose[2] - 0.018, isStag ? 0.058 : 0.048, isStag ? 0.034 : 0.028, 1.08);
+    let dHead = smin(dCran, dJaw, 0.045);
+    dHead = smin(dHead, dMuz1, 0.04);
+    dHead = smin(dHead, dMuz2, 0.035);
+    dHead = smin(dHead, dJawLine, 0.035);
+    d = smin(d, dHead, 0.055);
+
+    // 4. SEAMLESS BLENDED FRONT LEGS (Broad muscular shoulder -> forearm -> straight crisp knee -> slim vertical cannon!)
+    //    Evaluated symmetrically via `ax = |px|` with subtle natural stance stride offset by sign of px!
+    const fStride = px < 0 ? 0.032 : -0.032;
+    const fx = Math.abs(flX);
+    const dShld   = sdTaperedCapsule(ax, py, pz, fx * 0.92, 0.98, 0.35, fx * 0.98, 0.68, 0.39 + fStride * 0.25, 0.112 * wMul, 0.066 * wMul, 1.25);
+    const dFArm   = sdTaperedCapsule(ax, py, pz, fx * 0.98, 0.68, 0.39 + fStride * 0.25, fx * 0.92, 0.43, 0.41 + fStride * 0.65, 0.064 * wMul, 0.030, 1.14);
+    const dFCann  = sdTaperedCapsule(ax, py, pz, fx * 0.92, 0.43, 0.41 + fStride * 0.65, fx * 0.90, 0.13, 0.40 + fStride * 0.85, 0.026, 0.020, 1.12);
+    const dFPast  = sdTaperedCapsule(ax, py, pz, fx * 0.90, 0.13, 0.40 + fStride * 0.85, fx * 0.90, 0.048, 0.435 + fStride, 0.022, 0.023, 1.08);
+    let dFront = smin(dShld, dFArm, 0.045);
+    dFront = smin(dFront, dFCann, 0.028);
+    dFront = smin(dFront, dFPast, 0.018);
+    d = smin(d, dFront, 0.085); // Smooth anatomical shoulder-to-ribcage muscle blend!
+
+    // 5. SEAMLESS BLENDED HINDQUARTERS & HIND LEGS (MASSIVE vertical-backed haunch -> smooth stifle -> natural hock -> straight cannon!)
+    const bStride = px < 0 ? -0.032 : 0.032;
+    const bx = Math.abs(blX);
+    const dHaunch = sdTaperedCapsule(ax, py, pz, bx * 0.86, 1.02, -0.44, bx * 0.96, 0.72, -0.45 + bStride * 0.20, 0.155 * wMul, 0.108 * wMul, 1.22);
+    const dStifle = sdEllipsoid(ax, py, pz, bx * 0.88, 0.77, -0.35, 0.095 * wMul, 0.115, 0.135); // Organic muscular stifle-to-flank bridge (ZERO flat flap!)
+    const dGaskin = sdTaperedCapsule(ax, py, pz, bx * 0.96, 0.72, -0.45 + bStride * 0.20, bx * 0.90, 0.46, -0.60 + bStride * 0.55, 0.092 * wMul, 0.035, 1.24);
+    const dBCann  = sdTaperedCapsule(ax, py, pz, bx * 0.90, 0.46, -0.60 + bStride * 0.55, bx * 0.88, 0.13, -0.52 + bStride * 0.85, 0.031, 0.021, 1.15);
+    const dBPast  = sdTaperedCapsule(ax, py, pz, bx * 0.88, 0.13, -0.52 + bStride * 0.85, bx * 0.88, 0.048, -0.485 + bStride, 0.023, 0.023, 1.08);
+    let dBack = smin(dHaunch, dStifle, 0.065);
+    dBack = smin(dBack, dGaskin, 0.055);
+    dBack = smin(dBack, dBCann, 0.028);
+    dBack = smin(dBack, dBPast, 0.018);
+    d = smin(d, dBack, 0.095); // Smooth massive gluteal haunch-to-rump blend!
+
+    return d;
+  };
+
+  // Fast 4-tap Tetrahedron SDF Gradient Normal (exact smooth normals, 33% fewer SDF calls!)
+  const evalDeerGrad = (x: number, y: number, z: number): Vec3 => {
+    const e = 0.0028;
+    const f1 = evalDeerSDF(x + e, y - e, z - e);
+    const f2 = evalDeerSDF(x - e, y - e, z + e);
+    const f3 = evalDeerSDF(x - e, y + e, z - e);
+    const f4 = evalDeerSDF(x + e, y + e, z + e);
+    return normalize3(f1 - f2 - f3 + f4, -f1 - f2 + f3 + f4, -f1 + f2 - f3 + f4);
+  };
+
+  // =========================================================================
+  // SEED CANDIDATE POINTS AROUND ALL ANATOMY PRIMITIVES -> NEWTON PROJECT ONTO SDF == 0
+  // -> SPATIAL-HASH DEDUPLICATION (UNIFORM BLUE-NOISE SKIN, ZERO RINGS, ZERO HOLES!)
+  // =========================================================================
+  const fx = Math.abs(flX), bx = Math.abs(blX);
+  const prims: SeedPrim[] = [
+    // Torso, Chest, Belly, Rump
+    { ax: 0, ay: 1.02, az:  0.36, bx: 0, by: 0.99, bz: -0.44, rA: 0.25, rB: 0.24, n: Math.round(16000 * detailMul), xSq: 0.86 * wMul },
+    { ax: 0, ay: 0.91, az:  0.50, bx: 0, by: 0.91, bz:  0.18, rA: 0.25, rB: 0.24, n: Math.round(9000 * detailMul),  xSq: 0.84 * wMul },
+    { ax: 0, ay: 0.98, az: -0.32, bx: 0, by: 0.98, bz: -0.62, rA: 0.24, rB: 0.22, n: Math.round(9000 * detailMul),  xSq: 0.86 * wMul },
+    // Neck & Shaggy Stag Mane
+    { ax: 0, ay: 0.96, az: 0.38, bx: neckMid[0], by: neckMid[1], bz: neckMid[2], rA: isStag ? 0.22 : 0.16, rB: isStag ? 0.17 : 0.12, n: Math.round(9500 * detailMul), xSq: 0.88 * wMul },
+    { ax: neckMid[0], ay: neckMid[1], az: neckMid[2], bx: pollPos[0], by: pollPos[1], bz: pollPos[2], rA: isStag ? 0.17 : 0.12, rB: isStag ? 0.11 : 0.08, n: Math.round(7500 * detailMul), xSq: 0.88 * wMul },
+    // Sculpted Noble Head (high density for razor-sharp facial anatomy!)
+    { ax: pCranium[0], ay: pCranium[1], az: pCranium[2], bx: pNose[0], by: pNose[1], bz: pNose[2], rA: 0.105, rB: 0.052, n: Math.round(11500 * detailMul), xSq: 0.95 },
+    { ax: pJaw[0], ay: pJaw[1], az: pJaw[2], bx: pNose[0], by: pNose[1] - 0.01, bz: pNose[2], rA: 0.088, rB: 0.044, n: Math.round(6500 * detailMul), xSq: 0.92 },
+  ];
+
+  // Add all 4 legs to the seed list (high density on slender lower cannons & joints!)
+  for (const side of [-1, 1]) {
+    const fS = side < 0 ? 0.032 : -0.032;
+    const bS = side < 0 ? -0.032 : 0.032;
+    prims.push(
+      { ax: side * fx * 0.92, ay: 0.98, az: 0.35, bx: side * fx * 0.98, by: 0.68, bz: 0.39 + fS * 0.25, rA: 0.12, rB: 0.07, n: Math.round(3200 * detailMul), xSq: 0.85 },
+      { ax: side * fx * 0.98, ay: 0.68, az: 0.39 + fS * 0.25, bx: side * fx * 0.92, by: 0.43, bz: 0.41 + fS * 0.65, rA: 0.07, rB: 0.036, n: Math.round(2800 * detailMul), xSq: 0.92 },
+      { ax: side * fx * 0.92, ay: 0.43, az: 0.41 + fS * 0.65, bx: side * fx * 0.90, by: 0.05, bz: 0.42 + fS, rA: 0.034, rB: 0.028, n: Math.round(3800 * detailMul), xSq: 0.94 },
+      { ax: side * bx * 0.86, ay: 1.02, az: -0.44, bx: side * bx * 0.96, by: 0.72, bz: -0.45 + bS * 0.20, rA: 0.16, rB: 0.11, n: Math.round(4200 * detailMul), xSq: 0.86 },
+      { ax: side * bx * 0.96, ay: 0.72, az: -0.45 + bS * 0.20, bx: side * bx * 0.90, by: 0.46, bz: -0.60 + bS * 0.55, rA: 0.10, rB: 0.042, n: Math.round(3200 * detailMul), xSq: 0.88 },
+      { ax: side * bx * 0.90, ay: 0.46, az: -0.60 + bS * 0.55, bx: side * bx * 0.88, by: 0.05, bz: -0.50 + bS, rA: 0.038, rB: 0.028, n: Math.round(3800 * detailMul), xSq: 0.94 }
+    );
   }
 
-  // Longer, leaner aristocratic deer head (0.395 m stag/hind, 0.29 m fawn) with sculpted jawline & muzzle!
-  const headLen = isFawn ? 0.29 : 0.395;
-  const hSteps = Math.round(88 * detailMul);
-  const hCirc  = Math.round(56 * detailMul);
-  for (let is = 0; is <= hSteps; ++is) {
-    const u = is / hSteps; // 0 = rear poll (-0.085), 0.32 = broad brow/eyes, 1.0 = wet black nose (+0.310)
-    const hz = mix(-0.085, -0.085 + headLen, u);
-    const backRound = u < 0.14 ? Math.sin(safePow(clamp(u / 0.14, 0.0, 1.0), 0.62) * Math.PI * 0.5) : 1.0;
-    const noseRound = u > 0.93 ? Math.sqrt(Math.max(0.06, 1.0 - Math.pow((u - 0.93) / 0.07, 2.0))) : 1.0;
+  // Adaptive spatial hash: finer cell size on head & slim legs (~8 mm), crisp plush density on torso (~13 mm)!
+  const occupied = new Set<number>();
+  const hashCell = (x: number, y: number, z: number, cell: number): number => {
+    const ix = Math.floor((x + 2.0) / cell) & 1023;
+    const iy = Math.floor((y + 1.0) / cell) & 1023;
+    const iz = Math.floor((z + 2.0) / cell) & 1023;
+    return ix + iy * 1024 + iz * 1048576;
+  };
 
-    const browWidth  = Math.exp(-Math.pow((u - 0.31) / 0.17, 2.0)) * (isStag ? 0.042 : 0.032);
-    const jawCheek   = Math.exp(-Math.pow((u - 0.24) / 0.17, 2.0)) * (isStag ? 0.046 : 0.036);
-    const craniumTop = Math.exp(-Math.pow((u - 0.25) / 0.18, 2.0)) * 0.040;
-    const muzzlePad  = Math.exp(-Math.pow((u - 0.91) / 0.09, 2.0)) * 0.008;
+  for (const pr of prims) {
+    for (let i = 0; i < pr.n; ++i) {
+      const t = rng();
+      const a = rng() * Math.PI * 2.0;
+      const rad = mix(pr.rA, pr.rB, t) * (0.94 + 0.14 * rng());
+      // Sample around capsule hull
+      let x = mix(pr.ax, pr.bx, t) + Math.cos(a) * rad * (pr.xSq ?? 1.0);
+      let y = mix(pr.ay, pr.by, t) + Math.sin(a) * rad;
+      let z = mix(pr.az, pr.bz, t) + (rng() - 0.5) * rad * 0.85;
 
-    const rx = Math.max(0.010, (mix(0.062, 0.038, safePow(u, 0.82)) + browWidth + muzzlePad) * backRound * noseRound * (isStag ? 1.02 : 0.90));
-    const ryTop = Math.max(0.010, (mix(0.054, 0.030, safePow(u, 0.80)) + craniumTop + muzzlePad * 0.6) * backRound * noseRound);
-    const ryBot = Math.max(0.010, (mix(0.056, 0.028, safePow(u, 0.84)) + jawCheek + muzzlePad * 0.7) * backRound * noseRound);
-    const hyC = -smoothstepJS(0.30, 0.52, u) * 0.020 - smoothstepJS(0.52, 1.0, u) * 0.008;
-    const angOff = (is & 1) * (Math.PI / hCirc);
-
-    for (let ic = 0; ic < hCirc; ++ic) {
-      const a = (ic / hCirc) * Math.PI * 2.0 + angOff + (rng() - 0.5) * 0.08;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const absCa = Math.abs(ca);
-      // Prominent shaded supraorbital brow ridge arching cleanly OVER the recessed eye socket!
-      const browArch = Math.exp(-Math.pow((u - 0.34) / 0.075, 2.0)) * smoothstepJS(0.20, 0.62, sa) * smoothstepJS(0.45, 0.88, absCa) * 0.014;
-      // Deep recessed eye orbit hollow right beneath the brow arch (so eye sits NATURALLY recessed — ZERO frog bulge!)
-      const orbitHollow = -Math.exp(-Math.pow((u - 0.35) / 0.055, 2.0)) * Math.exp(-Math.pow((sa - 0.10) / 0.20, 2.0)) * smoothstepJS(0.70, 0.96, absCa) * 0.010;
-      const sqMuzzle = smoothstepJS(0.72, 0.94, u) * 0.12 * (1.0 - Math.abs(Math.abs(ca) - Math.abs(sa)));
-
-      const ry = sa >= 0 ? ryTop : ryBot;
-      const hx = ca * (rx + browArch + orbitHollow + sqMuzzle * rx);
-      const hy = hyC + sa * (ry + browArch * 0.5 + sqMuzzle * ry);
-
-      // Smooth blended natural deer face fur (NO harsh beige band cutoff!)
-      const faceTex = (fbm3(hx * 28, hy * 28, hz * 28) - 0.5) * 0.22;
-      let col = mixCol(COL_COAT_RUSSET, COL_FACE_BRIDGE, clamp(smoothstepJS(0.18, 0.78, u) * 0.78 + faceTex, 0.0, 1.0));
-      let sub = 0.26;
-      let glyph = 12;
-
-      // Rich dark-brown crown & nasal bridge shadow (10964, 10965, 10973!)
-      if (sa > 0.45 && absCa < 0.52 && u > 0.14 && u < 0.88) {
-        col = mixCol(col, COL_COAT_DEEP, smoothstepJS(0.45, 0.82, sa) * 0.52);
+      // Fast 2-step Newton-Raphson projection straight onto exact SDF(p) == 0!
+      let dVal = evalDeerSDF(x, y, z);
+      if (Math.abs(dVal) > 0.14) continue;
+      for (let it = 0; it < 2; ++it) {
+        if (Math.abs(dVal) < 0.0018) break;
+        const g = evalDeerGrad(x, y, z);
+        x -= dVal * g[0];
+        y -= dVal * g[1];
+        z -= dVal * g[2];
+        dVal = evalDeerSDF(x, y, z);
       }
-      if (isFawn && u < 0.46 && sa > 0.28) {
-        col = mixCol(col, COL_FAWN_STRIPE, smoothstepJS(0.28, 0.70, sa) * 0.90);
-      }
+      if (Math.abs(dVal) > 0.010 || y < 0.042) continue;
 
-      // Glossy moist black rhinarium nose pad at tip (u > 0.925) + dark upper-lip & mouth cleft!
-      const isMouthLine = (u > 0.78 && u < 0.94 && sa < -0.20 && sa > -0.45);
-      if (u > 0.925 && sa > -0.38) {
-        col = COL_HOOF_BLACK;
-        sub = 0.96;
-        glyph = 0;
-      } else if (isMouthLine) {
-        col = mixCol(col, COL_HOOF_BLACK, 0.72);
-        sub = 0.34;
-      } else if (u > 0.84 && sa < -0.32) {
-        // Soft natural pale chin tucked cleanly below the mouth line
-        col = mixCol(col, COL_MUZZLE_CHIN, smoothstepJS(0.84, 0.92, u) * 0.78);
-        sub = 0.62;
-        glyph = 10;
-      } else if (u < 0.55 && sa < -0.68) {
-        col = mixCol(col, COL_MUZZLE_CHIN, 0.35);
+      // Classify anatomical region (partKind, rigParam) & adaptive spatial density!
+      const hCoord = localToHead(x, y, z);
+      const isHeadRegion = (hCoord[2] > -0.095 && Math.hypot(hCoord[0], hCoord[1]) < 0.16 && y > (grazingPose ? 0.04 : 1.18));
+      const isLowerLeg = (y < 0.72);
+      const cellSz = isHeadRegion ? (0.0085 / Math.max(0.7, detailMul))
+                   : (isLowerLeg ? (0.0105 / Math.max(0.7, detailMul)) : (0.0145 / Math.max(0.7, detailMul)));
+      const key = hashCell(x, y, z, cellSz);
+      if (occupied.has(key)) continue;
+      occupied.add(key);
+
+      const n = evalDeerGrad(x, y, z);
+
+      // Compute clean skeletal partKind & smooth rigParam for Alert / Graze / Bound animation!
+      let partKind = 0;
+      let rigParam = 0.0;
+      const inNeckOrHead = isHeadRegion || (z > 0.44 && y > 0.80) || (grazingPose && z > 0.56);
+      if (inNeckOrHead) {
+        partKind = 1;
+        if (isHeadRegion) {
+          rigParam = 1.0;
+        } else {
+          // Smooth neck weight 0 at shoulder (z=0.44, y=0.92) -> 0.88 at poll!
+          const neckDist = Math.hypot(y - 0.96, z - 0.42);
+          rigParam = clamp(smoothstepJS(0.05, 0.56, neckDist) * 0.88, 0.0, 0.88);
+        }
+      } else if (y < 0.82 && z > 0.08) {
+        partKind = x < 0 ? 2 : 3; // Front-Left / Front-Right
+        rigParam = clamp((0.84 - y) / 0.80, 0.0, 1.0);
+      } else if (y < 0.82 && z < -0.18) {
+        partKind = x < 0 ? 4 : 5; // Back-Left / Back-Right
+        rigParam = clamp((0.84 - y) / 0.80, 0.0, 1.0);
       }
 
-      // Preorbital tear-duct slit forward of each eye
-      const tearSlit = Math.exp(-Math.pow((u - 0.46) / 0.028, 2.0)) * Math.exp(-Math.pow((sa - 0.02) / 0.075, 2.0)) * smoothstepJS(0.75, 0.96, absCa);
-      if (tearSlit > 0.35) col = mixCol(col, COL_HOOF_BLACK, tearSlit * 0.82);
+      // =====================================================================
+      // PHOTOGRAPHIC NATURAL RED DEER PELAGE COLORING (10964_2, 10965_2, 10973_2, 10969, 10970!)
+      // Smooth coarse hair streaking — ZERO black polka-dot pepper rash!
+      // =====================================================================
+      const hairFlow = (fbm3(x * 11.0, y * 16.0, z * 8.0) - 0.5) * 0.28;
+      const macroVar = (fbm3(x * 3.8, y * 3.8, z * 3.8) - 0.5) * 0.18;
+      let col = mixCol(COL_COAT_RUSSET, COL_COAT_WARM, clamp((isStag ? 0.30 : 0.66) + hairFlow + macroVar, 0.0, 1.0));
+      let sub = 0.24;
+      let glyph = hairFlow > 0.03 ? 12 : (hairFlow < -0.04 ? 3 : 13);
 
-      const [r, g, bl] = jitterCol(col, rng, 0.008);
-      const loc = headToLocal(hx, hy, hz);
-      const nLoc = headNormLocal(ca / Math.max(rx, 0.008), sa / Math.max(ry, 0.008), (u - 0.4) * 0.3);
-      const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
-      const [nx, ny, nz] = xfn(nLoc[0], nLoc[1], nLoc[2]);
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, 1, glyph, 0.0155 * sc, 1.0, seedTag, sub);
+      // 1. Dorsal mahogany-chestnut spine ridge & upper withers depth
+      col = mixCol(col, COL_COAT_DEEP, smoothstepJS(0.55, 0.95, n[1]) * 0.62);
+
+      // 2. Dark chocolate-black lower legs & knees (10965_2, 10973_2, 10964_2!)
+      if (y < 0.68) {
+        const legDarkAmt = smoothstepJS(0.68, 0.36, y);
+        col = mixCol(col, isStag ? COL_LEG_STAG : COL_LEG_HIND, legDarkAmt * 0.94);
+        if (legDarkAmt > 0.45) sub = 0.44;
+      }
+
+      // 3. Deep dark espresso-umber stag belly & brisket (vs pale cream hind/fawn belly!)
+      if (y < 0.84 && n[1] < -0.25 && z > -0.45 && z < 0.55) {
+        const bAmt = smoothstepJS(-0.25, -0.78, n[1]);
+        col = mixCol(col, isStag ? COL_BELLY_DARK : COL_BELLY_CREAM, bAmt * 0.92);
+        sub = isStag ? 0.42 : 0.62;
+      }
+
+      // 4. THICK CONTINUOUS DARK SMOKY GREY-BROWN STAG NECK & SHAGGY MANE (10964_2, 10965_2, 10973_2!)
+      //    Smooth rich dark umber/grey-brown coat covering neck, brisket & front shoulders (ZERO peppery speckles!)
+      if (isStag && z > 0.28 && !isHeadRegion) {
+        const neckZone = smoothstepJS(0.28, 0.56, z) * smoothstepJS(0.62, 0.82, y);
+        const maneFront = smoothstepJS(0.32, -0.45, n[1]) * 0.45 + 0.55;
+        const mStrand = clamp(0.45 + (fbm3(x * 16, y * 10, z * 16) - 0.5) * 0.55, 0.0, 1.0);
+        const maneCol = mixCol(COL_MANE_DARK, COL_MANE_TIP, mStrand * 0.65);
+        col = mixCol(col, maneCol, clamp(neckZone * maneFront * 0.94, 0.0, 0.95));
+        if (neckZone > 0.45) sub = 0.42;
+      }
+
+      // 5. CREAM-BUFF RUMP MIRROR FRAMED BY CRISP DARK VERTICAL UMBER BORDER (10964_2, 10965_2!)
+      if (z < -0.52 && y > 0.72) {
+        const rumpInner = smoothstepJS(-0.58, -0.66, z) * (1.0 - smoothstepJS(0.11, 0.175, Math.abs(x))) * smoothstepJS(0.74, 0.88, y);
+        const rumpEdge  = smoothstepJS(-0.52, -0.59, z) * (1.0 - smoothstepJS(-0.62, -0.68, z)) * smoothstepJS(0.08, 0.16, Math.abs(x));
+        if (rumpEdge > 0.15) col = mixCol(col, COL_RUMP_EDGE, rumpEdge * 0.85);
+        if (rumpInner > 0.15) {
+          col = mixCol(col, COL_RUMP_CREAM, rumpInner * 0.95);
+          sub = 0.64;
+          glyph = 10;
+        }
+      }
+
+      // 6. SPRING SPOTTED FAWN COAT (10970.jpg!)
+      if (isFawn && z > -0.52 && z < 0.46 && y > 0.84) {
+        if (n[1] > 0.82 && Math.abs(x) < 0.055) {
+          col = mixCol(col, COL_FAWN_STRIPE, smoothstepJS(0.82, 0.94, n[1]) * 0.90);
+        } else if (n[1] > -0.10) {
+          const sF = clamp((z + 0.55) / 1.05, 0.0, 1.0);
+          const rowU = sF * 11.0;
+          const rowV = Math.acos(clamp(n[1], -1.0, 1.0)) * 5.2;
+          const rIdx = Math.floor(rowV);
+          const fU = (rowU + (rIdx & 1) * 0.48) % 1.0;
+          const fV = rowV % 1.0;
+          const jit = (vnoise3(sF * 16, x * 14, 3.3) - 0.5) * 0.24;
+          const dSp = Math.hypot((fU - 0.50 + jit) * 1.45, (fV - 0.50) * 1.65);
+          const spM = (1.0 - smoothstepJS(0.24, 0.46, dSp)) * smoothstepJS(0.0, 0.26, n[1]) * (1.0 - smoothstepJS(0.78, 0.92, n[1]));
+          if (spM > 0.20) {
+            col = mixCol(col, COL_FAWN_SPOT, spM * 0.94);
+            sub = 0.68;
+            glyph = 10;
+          }
+        }
+      }
+
+      // 7. NOBLE SCULPTED HEAD COLORING (10964_2, 10965_2, 10973_2!)
+      if (isHeadRegion) {
+        const uH = clamp((hCoord[2] + 0.08) / hLen, 0.0, 1.0);
+        const absHx = Math.abs(hCoord[0]);
+        col = mixCol(isStag ? COL_FACE_DARK : COL_COAT_RUSSET, COL_FACE_BRIDGE, clamp(smoothstepJS(0.22, 0.78, uH) * 0.75 + hairFlow * 0.5, 0.0, 1.0));
+        if (isFawn && uH < 0.45 && hCoord[1] > 0.025) col = mixCol(col, COL_FAWN_STRIPE, 0.88);
+
+        // Dark forehead & dorsal nasal stripe
+        if (hCoord[1] > 0.015 && absHx < 0.042 && uH > 0.15 && uH < 0.88) {
+          col = mixCol(col, COL_COAT_DEEP, 0.48);
+        }
+        // Wet glossy black rhinarium nose pad + twin nostrils at tip!
+        if (uH > 0.89 && hCoord[1] > -0.036) {
+          col = COL_HOOF_BLACK;
+          sub = 0.96;
+          glyph = 0;
+        } else if (uH > 0.80 && hCoord[1] < -0.032) {
+          // Soft natural pale-cream lower chin & lip margin (10964_2, 10965_2!)
+          col = mixCol(col, COL_MUZZLE_CHIN, smoothstepJS(0.80, 0.90, uH) * 0.82);
+          sub = 0.62;
+          glyph = 10;
+        }
+      }
+
+      // Subtle coarse shag displacement on stag mane for authentic silhouette fluff (ZERO detached dots!)
+      let sx = x, sy2 = y, sz = z;
+      if (isStag && z > 0.34 && !isHeadRegion && n[1] < 0.15 && y > 0.68) {
+        const shag = fbm3(x * 18, y * 14, z * 18) * 0.018;
+        sx += n[0] * shag;
+        sy2 += (n[1] - 0.35) * shag;
+        sz += n[2] * shag;
+      }
+
+      const [r, g, bl] = jitterCol(col, rng, 0.009);
+      const [pxW, pyW, pzW] = xf(sx, sy2, sz);
+      const [nxW, nyW, nzW] = xfn(n[0], n[1], n[2]);
+      const ptSz = isHeadRegion ? 0.0155 : (isLowerLeg ? 0.0185 : 0.0255);
+      b.push(pxW, pyW, pzW, nxW, nyW, nzW, r, g, bl, partKind, glyph, ptSz * sc, rigParam, seedTag, sub);
     }
   }
 
-  // C2) DEEP-SET ALMOND LIQUID DARK DEER EYES (FIXED v2 GOOGLY WHITE FROG EYES! — 10964, 10965, 10973!)
-  //     Zero white cartoon ring! Flush dark espresso-black almond eye framed strictly by dark shaded eyelids!
-  const eyeZ = -0.085 + headLen * 0.35;
-  const eyeXAbs = (isStag ? 0.084 : (isFawn ? 0.065 : 0.072));
+  // =========================================================================
+  // FINE SCULPTED ANATOMICAL FEATURES MOUNTED FLUSH ON THE SDF SURFACE
+  // =========================================================================
+
+  // 0. Lightweight Recessed Opaque Inner Core (zero sky-bleed at extreme grazing angles!)
+  for (let i = 0; i < 160; ++i) {
+    const t = i / 159;
+    const cz = mix(-0.52, 0.44, t);
+    const cy0 = 0.96;
+    const [px, py, pz] = xf((rng() - 0.5) * 0.12 * wMul, cy0 + (rng() - 0.5) * 0.18, cz);
+    b.push(px, py, pz, 0, 1, 0, COL_COAT_DEEP[0], COL_COAT_DEEP[1], COL_COAT_DEEP[2], 0, 0, 0.046 * sc, 0.0, seedTag, 0.16);
+  }
+
+  // 1. DEEP-SET ALMOND LIQUID DARK DEER EYES (FLUSH ON SCULPTED ORBIT — ZERO WHITE RINGS!)
+  const eyeZ = hLen * 0.24;
   for (const side of [-1, 1]) {
-    const ex = side * eyeXAbs;
-    const ey = 0.006;
-    const ez = eyeZ;
-    const eyeR = isFawn ? 0.0175 : 0.0165;
-    const eYaw = side * 0.58;
+    // Ray-find exact skull surface right at eye height!
+    let ex = side * (isStag ? 0.088 : 0.074);
+    const ey = 0.014;
+    for (let it = 0; it < 5; ++it) {
+      const loc = headToLocal(ex, ey, eyeZ);
+      const dv = evalDeerSDF(loc[0], loc[1], loc[2]);
+      ex -= side * dv;
+    }
+    const eyeR = isFawn ? 0.017 : 0.0165;
+    const eYaw = side * 0.56;
     const ec = Math.cos(eYaw), es = Math.abs(Math.sin(eYaw));
     const rings = [
-      { f: 0.16, n: 10, col: [0.004, 0.004, 0.005] as Vec3, sub: 0.99, out: 0.0052 },
-      { f: 0.48, n: 18, col: [0.012, 0.008, 0.006] as Vec3, sub: 0.98, out: 0.0044 },
-      { f: 0.80, n: 24, col: [0.032, 0.018, 0.010] as Vec3, sub: 0.97, out: 0.0030 },
-      { f: 1.04, n: 28, col: [0.018, 0.013, 0.011] as Vec3, sub: 0.30, out: 0.0014 }, // Dark natural shaded deer eyelid ONLY!
+      { f: 0.16, n: 10, col: [0.004, 0.004, 0.005] as Vec3, sub: 0.99, out: 0.0048 },
+      { f: 0.50, n: 18, col: [0.012, 0.008, 0.006] as Vec3, sub: 0.98, out: 0.0040 },
+      { f: 0.82, n: 24, col: [0.030, 0.017, 0.010] as Vec3, sub: 0.97, out: 0.0026 },
+      { f: 1.06, n: 28, col: [0.018, 0.013, 0.011] as Vec3, sub: 0.30, out: 0.0012 },
     ];
     for (const rg of rings) {
       for (let k = 0; k < rg.n; ++k) {
         const a = (k / rg.n) * Math.PI * 2.0;
-        // True horizontal almond deer eye shape (wider horizontally, softly squinted under brow!)
         const dy = Math.sin(a) * eyeR * rg.f * 0.68;
-        const du = Math.cos(a) * eyeR * rg.f * 1.12;
+        const du = Math.cos(a) * eyeR * rg.f * 1.10;
         const dx = side * (rg.out * ec) - side * du * es;
         const dz = rg.out * es + du * ec;
-        const loc = headToLocal(ex + dx, ey + dy, ez + dz);
+        const loc = headToLocal(ex + dx, ey + dy, eyeZ + dz);
         const nLoc = headNormLocal(side * ec, dy * 18.0, es + 0.25);
         const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
         const [nx, ny, nz] = xfn(nLoc[0], nLoc[1], nLoc[2]);
-        b.push(px, py, pz, nx, ny, nz, rg.col[0], rg.col[1], rg.col[2], 1, 0, 0.0072 * sc, 1.0, seedTag, rg.sub);
+        b.push(px, py, pz, nx, ny, nz, rg.col[0], rg.col[1], rg.col[2], 1, 0, 0.0070 * sc, 1.0, seedTag, rg.sub);
       }
     }
-    // Tiny realistic pinpoint sky catchlight (NOT a giant white dot!)
-    const cLoc = headToLocal(ex + side * 0.0058 * ec, ey + 0.0032, ez + 0.0058 * es + 0.0025);
+    const cLoc = headToLocal(ex + side * 0.0054 * ec, ey + 0.0030, eyeZ + 0.0054 * es + 0.0022);
     const [cx, cy2, cz] = xf(cLoc[0], cLoc[1], cLoc[2]);
-    b.push(cx, cy2, cz, side * 0.6, 0.5, 0.6, 0.86, 0.90, 0.96, 1, 0, 0.0045 * sc, 1.0, seedTag, 0.99);
+    b.push(cx, cy2, cz, side * 0.6, 0.5, 0.6, 0.88, 0.92, 0.98, 1, 0, 0.0044 * sc, 1.0, seedTag, 0.99);
   }
 
-  // C3) SOFT FEATHERED 3D TULIP-CUPPED DEER EARS (NO HARSH BLACK STICKER BORDER! — 10964, 10969, 10973!)
-  const earLen = isFawn ? 0.195 : (isStag ? 0.200 : 0.218);
-  const earMaxW = isFawn ? 0.076 : 0.084;
+  // 2. LARGE EXPRESSIVE FEATHERED 3D TULIP-CUPPED DEER EARS (10964_2, 10965_2, 10973_2!)
+  const earLen = isFawn ? 0.195 : (isStag ? 0.195 : 0.215);
+  const earMaxW = isFawn ? 0.078 : 0.084;
   for (const side of [-1, 1]) {
-    const eRoot: Vec3 = [side * 0.062, 0.056, -0.042];
-    const eDir = normalize3(side * 0.78, 0.56, 0.26);
-    const eWid = normalize3(-side * 0.26, 0.04, 0.96);
-    const eCup = normalize3(side * 0.52, -0.78, 0.34);
+    const eRoot: Vec3 = [side * 0.064, 0.056, -0.036];
+    const eDir = normalize3(side * 0.82, 0.52, 0.22);
+    const eWid = normalize3(-side * 0.22, 0.04, 0.97);
+    const eCup = normalize3(side * 0.48, -0.82, 0.32);
     for (let iu = 0; iu <= 32; ++iu) {
       const u = iu / 32;
       const env = u < 0.24 ? mix(0.42, 1.0, u / 0.24) : Math.sin(clamp(1.0 - (u - 0.24) / 0.76, 0.0, 1.0) * Math.PI * 0.5);
@@ -881,11 +949,10 @@ export function appendRedDeer(
           const nLoc = headNormLocal(eCup[0] * surf, eCup[1] * surf, eCup[2] * surf);
           const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
           const [nx, ny, nz] = xfn(nLoc[0], nLoc[1], nLoc[2]);
-          // Subtle natural dark-brown ear tip & delicate edge shading (NOT a thick black outline!)
-          const tipDark = smoothstepJS(0.84, 1.0, u) * 0.65 + smoothstepJS(0.86, 0.99, Math.abs(v)) * 0.35;
+          const tipDark = smoothstepJS(0.84, 1.0, u) * 0.65 + smoothstepJS(0.86, 0.99, Math.abs(v)) * 0.32;
           let col = surf > 0
-            ? mixCol(COL_EAR_INNER, COL_COAT_DEEP, clamp(tipDark, 0.0, 0.85))
-            : mixCol(COL_FACE_BRIDGE, COL_COAT_DEEP, clamp(tipDark + 0.25, 0.0, 0.90));
+            ? mixCol(COL_EAR_INNER, COL_COAT_DEEP, clamp(tipDark, 0.0, 0.82))
+            : mixCol(COL_FACE_DARK, COL_COAT_DEEP, clamp(tipDark + 0.25, 0.0, 0.90));
           col = jitterCol(col, rng, 0.010);
           b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 1, surf > 0 ? 10 : 12, 0.0125 * sc, 1.0, seedTag, surf > 0 ? 0.62 : 0.28);
         }
@@ -893,79 +960,36 @@ export function appendRedDeer(
     }
   }
 
-  // C4) ORGANIC LYRE-SWEPT 12-POINT ROYAL CROWN ANTLERS (STAG ONLY!)
+  // 3. WIDE SWEEPING CHALICE 12-POINT ROYAL ANTLERS (STAG ONLY!)
   if (isStag) {
     const xfAntler = (lx: number, ly: number, lz: number): Vec3 => {
       const hl = headToLocal(lx, ly, lz);
       return xf(hl[0], hl[1], hl[2]);
     };
-    addRoyalAntlerRack(b, rng, [0.0, 0.024, -0.022], xfAntler, sc, seedTag, detailMul);
+    addRoyalAntlerRack(b, rng, [0.0, 0.025, -0.014], xfAntler, sc, seedTag, detailMul);
   }
 
-  // =========================================================================
-  // D. TRUE SLENDER ATHLETIC CERVID LEGS + SOLID WEDGE CLOVEN HOOVES AT y = 0!
-  //    * NO bulbous rubber-toy upper leg balloons!
-  //    * NO rectangular groin waffle flap!
-  //    * Ultra-slim sculpted cannons, crisp knees/hocks, solid twin-toed black hooves!
-  // =========================================================================
-  const legColor = (t: number, ca: number): { col: Vec3; sub: number; glyph: number } => {
-    const darkLower = smoothstepJS(0.32, 0.80, t);
-    const upperCol = isStag ? COL_COAT_RUSSET : COL_COAT_WARM;
-    const lowerCol = isStag ? COL_LEG_DARK : COL_LEG_HIND;
-    const innerPale = (!isStag && t < 0.42 && ca < -0.35) ? 0.32 : 0.0;
-    let c = mixCol(upperCol, lowerCol, darkLower);
-    c = mixCol(c, COL_BELLY_CREAM, innerPale);
-    return {
-      col: c,
-      sub: darkLower > 0.42 ? 0.44 : 0.24,
+  // 4. SHORT TAPERED TAIL OVER CREAM RUMP MIRROR
+  addSmoothOrganicSplineTube(
+    b, rng,
+    [xf(0.0, 1.04, -0.62), xf(0.0, 0.96, -0.70), xf(0.0, 0.86, -0.72)],
+    [0.036 * sc, 0.024 * sc, 0.008 * sc],
+    [0.028 * sc, 0.020 * sc, 0.008 * sc],
+    0, 0.0, 0.0,
+    (t, _ca, sa) => ({
+      col: sa > 0 ? mixCol(COL_COAT_RUSSET, COL_RUMP_CREAM, 0.30 + t * 0.25) : COL_RUMP_CREAM,
+      sub: sa > 0 ? 0.28 : 0.64,
       glyph: 12,
-    };
-  };
+    }),
+    0.008 * sc, 0.017 * sc, seedTag, 0.0, true
+  );
 
-  const legStep = (0.0086 / Math.max(0.65, detailMul)) * sc;
-
+  // 5. FOUR SOLID TWIN-TOED WEDGE CLOVEN HOOVES AT y = 0!
   for (const side of [-1, 1]) {
-    const fPart = side < 0 ? 2 : 3;
-    const bPart = side < 0 ? 4 : 5;
-    const strideOff = side < 0 ? 0.040 : -0.040;
-
-    // ---- FRONT LEG: Lean blended shoulder -> muscular forearm -> crisp knee -> ULTRA-SLIM deer cannon -> pastern -> solid hoof! ----
-    const fx0 = side * 0.115 * wMul;
-    const frontFootLocal: Vec3 = [fx0 * 0.86, 0.005, 0.44 + strideOff];
-    const frontCtrl: Vec3[] = [
-      xf(fx0 * 0.65, 1.04,  0.34),                   // Tapered upper scapula nested cleanly inside withers
-      xf(fx0 * 0.96, 0.84,  0.42),                   // Lean muscular shoulder (NO outward balloon!)
-      xf(fx0 * 0.94, 0.66,  0.38 + strideOff * 0.2), // Clean tucked elbow/forearm
-      xf(fx0 * 0.88, 0.44,  0.41 + strideOff * 0.6), // Crisp narrow carpal knee
-      xf(fx0 * 0.86, 0.14,  0.39 + strideOff * 0.8), // Ultra-slender straight deer cannon!
-      xf(fx0 * 0.86, 0.05,  0.43 + strideOff),       // Angled pastern meeting solid cloven hoof
-    ];
-    addSmoothOrganicSplineTube(
-      b, rng, frontCtrl,
-      [0.048 * wMul * sc, 0.068 * wMul * sc, 0.048 * wMul * sc, 0.025 * sc, 0.0185 * sc, 0.020 * sc],
-      [0.088 * sc,        0.105 * sc,        0.064 * sc,        0.030 * sc, 0.0215 * sc, 0.024 * sc],
-      fPart, 0.0, 1.0, legColor, legStep, 0.0175 * sc, seedTag, 0.0, false
-    );
-    addClovenHoof(b, rng, xf(frontFootLocal[0], frontFootLocal[1], frontFootLocal[2]), yawRad, sc, fPart, seedTag);
-
-    // ---- HIND LEG: Flat-sided athletic thigh -> curved gaskin -> crisp backward-angled hock -> ULTRA-SLIM cannon -> solid hoof! ----
-    const bx0 = side * 0.118 * wMul;
-    const backFootLocal: Vec3 = [bx0 * 0.86, 0.005, -0.47 - strideOff];
-    const backCtrl: Vec3[] = [
-      xf(bx0 * 0.68, 1.06, -0.42),                   // Upper gluteus merged cleanly inside croup/pelvis
-      xf(bx0 * 0.98, 0.84, -0.44),                   // Athletic muscular thigh (narrower X, deep Z — NO leg-of-lamb balloon!)
-      xf(bx0 * 0.94, 0.65, -0.42 - strideOff * 0.2), // Lean curved gaskin sweeping smoothly down
-      xf(bx0 * 0.88, 0.47, -0.57 - strideOff * 0.5), // Crisp refined calcaneus hock!
-      xf(bx0 * 0.86, 0.14, -0.51 - strideOff * 0.8), // Ultra-slender straight rear cannon!
-      xf(bx0 * 0.86, 0.05, -0.47 - strideOff),       // Angled pastern meeting solid cloven hoof
-    ];
-    addSmoothOrganicSplineTube(
-      b, rng, backCtrl,
-      [0.058 * wMul * sc, 0.084 * wMul * sc, 0.056 * wMul * sc, 0.026 * sc, 0.0185 * sc, 0.020 * sc],
-      [0.115 * sc,        0.142 * sc,        0.084 * sc,        0.035 * sc, 0.0220 * sc, 0.024 * sc],
-      bPart, 0.0, 1.0, legColor, legStep, 0.0175 * sc, seedTag, 0.0, false
-    );
-    addClovenHoof(b, rng, xf(backFootLocal[0], backFootLocal[1], backFootLocal[2]), yawRad, sc, bPart, seedTag);
+    const fS = side < 0 ? 0.032 : -0.032;
+    const bS = side < 0 ? -0.032 : 0.032;
+    addClovenHoof(b, rng, xf(side * fx * 0.90, 0.004, 0.435 + fS), yawRad, sc, side < 0 ? 2 : 3, seedTag);
+    addClovenHoof(b, rng, xf(side * bx * 0.88, 0.004, -0.485 + bS), yawRad, sc, side < 0 ? 4 : 5, seedTag);
   }
 }
 
@@ -1100,7 +1124,7 @@ void main() {
   float isMainCoat = 1.0 - smoothstep(0.32, 0.36, subTag);
   if (isMainCoat > 0.1) {
     float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
-    vec3 winterGreyBrown = mix(vec3(luma * 0.92, luma * 0.85, luma * 0.76), albedo * vec3(0.72, 0.78, 0.84), 0.38);
+    vec3 winterGreyBrown = mix(vec3(luma * 0.90, luma * 0.83, luma * 0.74), albedo * vec3(0.70, 0.76, 0.82), 0.36);
     vec3 autumnCopper = albedo * vec3(0.92, 0.84, 0.78);
     vec3 seasonal = mix(albedo, autumnCopper, uAutumnAmt);
     seasonal = mix(seasonal, winterGreyBrown, uWinterAmt);
@@ -1130,7 +1154,7 @@ void main() {
     } else if (part > 1.5) {
       bool isFront = (part < 3.5);
       float ang = (part < 2.5) ? uFrontLegL : ((part < 3.5) ? uFrontLegR : ((part < 4.5) ? uBackLegL : uBackLegR));
-      float swingW = smoothstep(0.14, 0.45, rig);
+      float swingW = smoothstep(0.10, 0.42, rig);
       vec3 lp = pos - vec3(0.0, uLegPivotY, isFront ? uLegPivotYZ.x : uLegPivotYZ.y);
       float lowerFold = max(0.0, -ang) * 0.34 * rig * rig;
       lp = rotX(lp, ang * swingW + lowerFold);
@@ -1520,8 +1544,8 @@ export class RedDeerLab {
       this.camYaw = 2.65; this.camPitch = 0.56; this.camDist = baseDist * 1.02;
       this.camTarget = [0.0, cy * 0.9, 0.0];
     } else if (c === 'portrait') {
-      this.camYaw = 0.58; this.camPitch = 0.06; this.camDist = (this.state.view === 'stag' ? 1.48 : 0.98 * sc);
-      this.camTarget = isHerd ? [-0.65, 1.56, 0.88] : [0.0, (this.state.view === 'stag' ? 1.56 : 1.44 * sc), 0.90 * sc];
+      this.camYaw = 0.54; this.camPitch = 0.06; this.camDist = (this.state.view === 'stag' ? 1.55 : 0.98 * sc);
+      this.camTarget = isHerd ? [-0.65, 1.56, 0.86] : [0.0, (this.state.view === 'stag' ? 1.56 : 1.44 * sc), 0.86 * sc];
     } else {
       if (isHerd) {
         this.camYaw = 0.56; this.camPitch = 0.14; this.camDist = 6.4;
@@ -1657,9 +1681,9 @@ export class RedDeerLab {
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uAutumnAmt'), autumnAmt);
     gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uBodyOffset'), bodyOffset);
     gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uBodyAngles'), bodyYaw, bodyPitch, 0.0);
-    gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uNeckPivot'), 0.0, 0.98 * sc, 0.40 * sc);
-    gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uHeadPivot'), 0.0, 1.50 * sc, 0.80 * sc);
-    gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uLegPivotYZ'), 0.42 * sc, -0.44 * sc);
+    gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uNeckPivot'), 0.0, 0.96 * sc, 0.40 * sc);
+    gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uHeadPivot'), 0.0, 1.54 * sc, 0.78 * sc);
+    gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uLegPivotYZ'), 0.40 * sc, -0.45 * sc);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uLegPivotY'), 0.88 * sc);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uNeckPitch'), neckPitch);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uHeadYaw'), headYaw);

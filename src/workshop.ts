@@ -25,7 +25,7 @@ let lab: InsectsLab;
 try {
   lab = new InsectsLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `MEADOW INSECTS · ${s.view.replace('_', ' ').toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `MEADOW INSECTS v2 · ${s.view.replace('_', ' ').toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {

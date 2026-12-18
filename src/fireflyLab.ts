@@ -1,25 +1,41 @@
-// PIXELASCIILL Asset Workshop — 1. Sky & Canopy: Fireflies (Luciola / Glow-Beetles) v1 Ultra-Hyper-Realistic (Insect Only)
+// PIXELASCIILL Asset Workshop — 1. Sky & Canopy: Fireflies (Luciola / Glow-Beetles) v2 Ultra-Hyper-Realistic (Insect Only)
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (FIREFLY_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
-//   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: ~0.014 m beetle length, ~0.023 m open wingspan)
+//   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: ~0.014 m beetle length, ~0.024 m open wingspan)
 //   loc 1: aNormal(vec3) -> nx, ny, nz
 //   loc 2: aColor (vec3) -> r, g, b
 //   loc 3: aAttr  (vec4) -> partKind, glyphId (0..15), size (m), rigParam (0..1)
 //                           partKind:
-//                             0 = Beetle Body (glossy compound eyes, serrated antennae, coral-terracotta pronotum,
-//                                 segmented dark abdomen, glowing chartreuse-gold lantern organ & 6 jointed legs)
-//                             1 = Left Elytron (hard dark tan-rimmed wing cover — closed when perched, lifted in flight)
+//                             0 = Beetle Body (cradled glossy compound eyes, serrated antennae, rosy-coral pronotum hood,
+//                                 scutellum, dark glossy segmented abdomen, incandescent chartreuse-gold lantern & 3-segment legs)
+//                             1 = Left Elytron (sleek pebbled obsidian-black wing cover w/ delicate golden-tan margin)
 //                             2 = Right Elytron (mirrored hard wing cover)
-//                             3 = Left Membranous Hindwing (rapid-beating smoky translucent flight wing)
-//                             4 = Right Membranous Hindwing (mirrored smoky flight wing)
-//                             5 = Swarm Firefly Point (independent drifting bioluminescent lantern in Night Swarm view)
+//                             3 = Left Membranous Hindwing (continuous smoky-veined flight wing — zero pegboard dots!)
+//                             4 = Right Membranous Hindwing (mirrored smoky-veined flight wing)
+//                             5 = Swarm Firefly Point (crisp luminous drifting chartreuse-gold lantern in Night Swarm view)
 //   loc 4: aLife  (vec2) -> animSeed (0..1), subTag (0..1 optical material tag):
-//                           0.00..0.34 = matte-pebbled charcoal elytra, dark legs & antennae
-//                           0.36..0.56 = warm rosy-coral / terracotta pronotum chitin sheen & subtle warm bounce
-//                           0.62..0.78 = SELF-ILLUMINATED BIOLUMINESCENT LANTERN (warm chartreuse-gold core pulsing!)
-//                           0.79..0.85 = soft breathing bioluminescent lantern halo aura (scales cleanly with pulse!)
+//                           0.00..0.34 = pebbled obsidian-charcoal elytra, dark legs, dark abdomen & antennae
+//                           0.36..0.56 = rosy-crimson / terracotta pronotum chitin sheen & warm russet femora
+//                           0.64..0.78 = SELF-ILLUMINATED BIOLUMINESCENT LANTERN (incandescent lemon-white -> chartreuse-gold!)
 //                           0.88..1.00 = glossy obsidian compound eyes + translucent smoky hindwing specular sheen
 //
-// Built with every proven anti-artifact lock + Close-Up Anti-Split Micro-ASCII Freeze (128 px + 10x14 px anchored tiling > 14 px).
+// v2 Ultra-Hyper-Realism Overhaul (audited frame-by-frame against video_1.mp4 & photos 10948..10957.jpg):
+//   1. REMOVED ALL FLOATING OPAQUE YELLOW BUBBLE DOTS: eliminated the 90 floating halo spheres around the lantern
+//      (00:01-00:12, 00:23-00:25) and replaced lumpy popcorn clusters in Summer Night Swarm (00:13-00:21) with crisp
+//      pinpoint-glowing drifting firefly lanterns!
+//   2. SCULPTED SEAMLESS PRONOTUM, SCUTELLUM & CRADLED EYES (10949, 10950, 10951, 10955.jpg):
+//      * Rich glossy rosy-crimson/coral dome pronotum cleanly cradling slightly smaller recessed obsidian compound eyes
+//        (eliminating v1's detached black golf-ball eyes & hollow neck gap!).
+//      * Added crisp triangular scutellum bridging pronotum -> closed elytra cleanly; deepened ventral thorax & S1-S4
+//        from pale tan cylinder to rich glossy dark mahogany-black chitin with warm russet coxae!
+//   3. NATURAL CURVED FLYING ELYTRA & CONTINUOUS VEINED SMOKY HINDWINGS (10948, 10954.jpg):
+//      * Angled lifted flying elytra gracefully backward & upward (~42 deg yaw, ~24 deg lift, curved carapace — zero
+//        flat horizontal plank boards!) with a hairline golden-tan border.
+//      * Rebuilt membranous hindwings with continuous unbroken dark costal/radial veins & sleek smoky translucent sheen
+//        (eliminating v1's grey chain-link / pegboard dot grid!).
+//   4. 3-SEGMENT CURVED BEETLE LEGS & CLEAN PORTRAIT CAMERA FRAMING:
+//      * Upgraded stiff 2-stick legs to organic 3-segment beetle legs (warm amber femur -> dark tibia -> angled tarsus/claw).
+//      * Fixed sky star aspect-ratio distortion (zero vertical star dashes on tall mobile screens!) and tuned camera
+//        distances so the entire beetle, antennae & lantern fit comfortably inside portrait viewports.
 
 export type FireflyView = 'flying' | 'perched' | 'pair' | 'night_swarm';
 export type FireflyPulseMode = 'soft_blink' | 'courtship' | 'steady_glow' | 'inspect';
@@ -104,7 +120,7 @@ function mixCol(a: Vec3, b: Vec3, t: number): Vec3 {
   return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 }
 
-function jitterCol(c: Vec3, rng: () => number, amp = 0.010): Vec3 {
+function jitterCol(c: Vec3, rng: () => number, amp = 0.009): Vec3 {
   const d = (rng() - 0.5) * 2.0 * amp;
   return [
     clamp(c[0] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
@@ -145,26 +161,25 @@ class PointCloudBuilder {
 }
 
 // -----------------------------------------------------------------------------
-// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE LUCIOLA FIREFLY PALETTE (10948..10957.jpg)
+// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE LUCIOLA FIREFLY PALETTE (v2 — 10948..10957.jpg!)
+// Deeper rosy-crimson pronotum, obsidian-charcoal pebbled elytra, hairline golden rim,
+// glossy dark mahogany-black abdomen & blazing incandescent chartreuse-gold lantern!
 // -----------------------------------------------------------------------------
-const COL_PRONOTUM_CORAL: Vec3  = [0.680, 0.145, 0.042]; // Warm rosy-terracotta / coral pronotum shield (10949, 10950, 10951!)
-const COL_PRONOTUM_APRICOT: Vec3= [0.840, 0.340, 0.088]; // Sunlit apricot-peach outer hood rim (10948, 10954, 10955!)
-const COL_PRONOTUM_MARK: Vec3   = [0.160, 0.045, 0.025]; // Subtle dark central discal pronotum smudge
-const COL_ELYTRA_CHARCOAL: Vec3 = [0.022, 0.021, 0.025]; // Deep pebbled matte-glossy obsidian-charcoal elytra (10949, 10950, 10955!)
-const COL_ELYTRA_RIM: Vec3      = [0.540, 0.365, 0.140]; // Delicate pale golden-tan elytral border rim (10949, 10950, 10951!)
-const COL_ABD_DARK: Vec3        = [0.036, 0.026, 0.020]; // Dark glossy mahogany-black upper abdominal segments
-const COL_LEG_AMBER: Vec3       = [0.280, 0.125, 0.042]; // Warm amber-brown upper femora (10948, 10949, 10954!)
-const COL_LEG_DARK: Vec3        = [0.025, 0.022, 0.022]; // Dark charcoal tibiae, tarsi & serrated antennae
-const COL_WING_SMOKE: Vec3      = [0.085, 0.088, 0.098]; // Translucent smoky-slate membranous flight wings (10948, 10954!)
-const COL_LANTERN_GOLD: Vec3    = [0.860, 0.990, 0.055]; // Iconic electric chartreuse-gold bioluminescent lantern! (10949..10957!)
-const COL_LANTERN_CORE: Vec3    = [0.990, 1.000, 0.560]; // Incandescent warm lemon-white lantern heart!
-const COL_LANTERN_HALO: Vec3    = [0.680, 0.960, 0.040]; // Soft atmospheric chartreuse-green glow aura (10949, 10957!)
+const COL_PRONOTUM_CRIMSON: Vec3 = [0.640, 0.072, 0.032]; // Deep glossy rosy-crimson/coral pronotum (10950, 10951, 10948!)
+const COL_PRONOTUM_CORAL: Vec3   = [0.800, 0.220, 0.055]; // Warm sunlit terracotta-peach pronotum rim (10949, 10955!)
+const COL_PRONOTUM_MARK: Vec3    = [0.140, 0.025, 0.018]; // Subtle dark central discal pronotum mark
+const COL_ELYTRA_CHARCOAL: Vec3  = [0.018, 0.018, 0.022]; // Rich pebbled matte-glossy obsidian-charcoal elytra (10949, 10950!)
+const COL_ELYTRA_RIM: Vec3       = [0.460, 0.310, 0.115]; // Hairline delicate golden-tan outer elytral border
+const COL_ABD_DARK: Vec3         = [0.028, 0.018, 0.014]; // Deep glossy dark mahogany-black thorax & S1-S4 chitin!
+const COL_COXA_RUSSET: Vec3      = [0.340, 0.105, 0.032]; // Warm russet-amber leg coxae & upper femora (10948, 10949!)
+const COL_LEG_DARK: Vec3         = [0.020, 0.018, 0.020]; // Sleek dark charcoal tibiae, tarsi & serrated antennae
+const COL_WING_VEIN: Vec3        = [0.032, 0.030, 0.036]; // Crisp continuous dark smoky flight wing veins (10948, 10954!)
+const COL_WING_FILAMENT: Vec3    = [0.078, 0.080, 0.092]; // Ultra-fine translucent smoky membrane filament
+const COL_LANTERN_GOLD: Vec3     = [0.880, 0.995, 0.045]; // Electric chartreuse-gold bioluminescent lantern (10949..10957!)
+const COL_LANTERN_CORE: Vec3     = [0.995, 1.000, 0.620]; // Incandescent warm lemon-white glowing lantern heart!
 
 // =============================================================================
-// ULTRA-HYPER-REALISTIC LUCIOLA FIREFLY / GLOW-BEETLE GENERATOR
-//   * flying = true  -> diagonal nocturnal hover posture (10948, 10954): raised elytra,
-//                       beating smoky hindwings, curled hanging beetle legs, vivid glowing lantern!
-//   * flying = false -> sleek elongated perched posture seated cleanly at y = 0 (10949, 10950, 10951, 10955!)
+// ULTRA-HYPER-REALISTIC LUCIOLA FIREFLY / GLOW-BEETLE GENERATOR (v2!)
 // =============================================================================
 export function appendLuciolaFirefly(
   b: PointCloudBuilder,
@@ -178,11 +193,10 @@ export function appendLuciolaFirefly(
 ): void {
   const rng = createRng(seed ^ (flying ? 0x5c2e91b3 : 0x3b7a44d9));
 
-  // Flying fireflies hang diagonally upright (~46 deg pitch — 10948, 10954!); perched fireflies stand low (~10 deg pitch — 10949, 10950!)
-  const bodyPitch = flying ? 0.78 : 0.16;
+  const bodyPitch = flying ? 0.72 : 0.14;
   const cp = Math.cos(bodyPitch), sp = Math.sin(bodyPitch);
   const cy = Math.cos(yawRad), sy = Math.sin(yawRad);
-  const baseLiftY = flying ? 0.0 : 0.0029; // Seated so all 6 feet touch y = 0 cleanly when perched!
+  const baseLiftY = flying ? 0.0 : 0.0028;
 
   const toWorld = (ax: number, ay: number, az: number): Vec3 => {
     const py = baseLiftY + ay * cp + az * sp;
@@ -199,283 +213,317 @@ export function appendLuciolaFirefly(
     return [nx * cy + pz * sy, py, -nx * sy + pz * cy];
   };
 
-  // A) GLOSSY JET-BLACK COMPOUND EYES & TINY BEETLE HEAD TUCKED BENEATH PRONOTUM HOOD (10949, 10950, 10948!)
+  // A) CRADLED GLOSSY OBSIDIAN COMPOUND EYES & DARK HEAD CAPSULE TUCKED CLEANLY UNDER PRONOTUM LIP! (10949, 10950!)
   const goldenAng = Math.PI * (3.0 - Math.sqrt(5.0));
   for (const side of [-1, 1]) {
-    const ex = side * 0.00092, ey = -0.00018, ez = 0.00565;
-    const eyePts = Math.round(180 * detailMul);
+    // Slightly smaller, sleeker, cleanly nestled right beneath the anterior pronotum hood (ZERO detached golf balls!)
+    const ex = side * 0.00074, ey = -0.00010, ez = 0.00530;
+    const eyePts = Math.round(160 * detailMul);
     for (let i = 0; i < eyePts; ++i) {
       const syE = 1.0 - ((i + 0.5) / eyePts) * 2.0;
       const rad = Math.sqrt(Math.max(0.0, 1.0 - syE * syE));
       const th = goldenAng * i;
       const sx = Math.cos(th) * rad, sz = Math.sin(th) * rad;
-      const [px, py, pz] = toWorld(ex + sx * 0.00072, ey + syE * 0.00070, ez + sz * 0.00072);
+      const [px, py, pz] = toWorld(ex + sx * 0.00056, ey + syE * 0.00054, ez + sz * 0.00056);
       const [nx, ny, nz] = toNorm(sx, syE, sz);
-      b.push(px, py, pz, nx, ny, nz, 0.010, 0.010, 0.014, 0, 0, 0.00024 * scale, 0.0, pulsePhaseSeed, 0.98);
+      b.push(px, py, pz, nx, ny, nz, 0.008, 0.008, 0.012, 0, 0, 0.00021 * scale, 0.0, pulsePhaseSeed, 0.98);
     }
   }
-  // Tiny dark head capsule & palps between eyes
-  for (let i = 0; i < 80; ++i) {
-    const syH = 1.0 - ((i + 0.5) / 80) * 2.0;
+  // Smooth dark head capsule & mouthparts tucked between eyes
+  for (let i = 0; i < 110; ++i) {
+    const syH = 1.0 - ((i + 0.5) / 110) * 2.0;
     const rad = Math.sqrt(Math.max(0.0, 1.0 - syH * syH));
     const th = goldenAng * i;
     const sx = Math.cos(th) * rad, sz = Math.sin(th) * rad;
-    const [px, py, pz] = toWorld(sx * 0.00085, -0.00025 + syH * 0.00062, 0.00555 + sz * 0.00078);
+    const [px, py, pz] = toWorld(sx * 0.00078, -0.00018 + syH * 0.00056, 0.00505 + sz * 0.00080);
     const [nx, ny, nz] = toNorm(sx, syH, sz);
-    b.push(px, py, pz, nx, ny, nz, 0.032, 0.022, 0.018, 0, 0, 0.00026 * scale, 0.0, pulsePhaseSeed, 0.34);
+    b.push(px, py, pz, nx, ny, nz, 0.024, 0.016, 0.014, 0, 0, 0.00024 * scale, 0.0, pulsePhaseSeed, 0.34);
   }
 
-  // Pair of long graceful curved SERRATED DARK ANTENNAE (54 dense steps -> razor-crisp continuous filaments! 10949, 10950, 10954!)
+  // Pair of long graceful curved SERRATED DARK ANTENNAE (62 dense continuous steps — 10949, 10950, 10954!)
   for (const side of [-1, 1]) {
-    for (let i = 0; i <= 54; ++i) {
-      const t = i / 54;
-      const segBump = 1.0 + Math.sin(t * 11.0 * Math.PI * 2.0) * 0.16;
-      const ax = side * (0.00048 + t * 0.0028 + Math.sin(t * Math.PI) * 0.0006);
-      const ay = -0.0001 + t * 0.0022 + safePow(t, 1.8) * 0.0008;
-      const az = 0.0061 + t * 0.0044 - safePow(t, 2.4) * 0.0008;
+    for (let i = 0; i <= 62; ++i) {
+      const t = i / 62;
+      const segBump = 1.0 + Math.sin(t * 11.0 * Math.PI * 2.0) * 0.14;
+      const ax = side * (0.00038 + t * 0.0026 + Math.sin(t * Math.PI) * 0.00055);
+      const ay = -0.00005 + t * 0.0021 + safePow(t, 1.8) * 0.00075;
+      const az = 0.00565 + t * 0.0044 - safePow(t, 2.4) * 0.0008;
       const [px, py, pz] = toWorld(ax, ay, az);
       const [nx, ny, nz] = toNorm(side * 0.4, 0.8, 0.4);
-      const col = jitterCol(COL_LEG_DARK, rng, 0.008);
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.00020 * segBump * scale, 0.0, pulsePhaseSeed, 0.30);
+      const col = jitterCol(COL_LEG_DARK, rng, 0.006);
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.00018 * segBump * scale, 0.0, pulsePhaseSeed, 0.30);
     }
   }
 
-  // B) ICONIC ROSY-CORAL / TERRACOTTA PRONOTUM SHIELD (PROTHORAX HOOD — 10948, 10949, 10950, 10951, 10955!)
-  const prU = Math.round(34 * detailMul);
-  const prV = Math.round(32 * detailMul);
+  // B) RICH GLOSSY ROSY-CRIMSON / CORAL PRONOTUM DOME HOOD + CRISP TRIANGULAR SCUTELLUM! (10949, 10950, 10951!)
+  const prU = Math.round(40 * detailMul);
+  const prV = Math.round(36 * detailMul);
   for (let iu = 0; iu <= prU; ++iu) {
-    const u = iu / prU; // 0 = rear seam meeting elytra (z=+0.0030), 1 = rounded front rim over eyes (z=+0.0060)
-    const az = mix(0.0029, 0.0060, u);
-    // Broad dome-shield flaring cleanly at rear corners and rounding smoothly over the head!
-    const widthEnv = Math.sin(safePow(clamp(0.18 + u * 0.82, 0.0, 1.0), 0.72) * Math.PI);
-    const halfW = 0.00215 * Math.max(0.20, widthEnv);
+    const u = iu / prU; // 0 = rear seam meeting elytra (z=+0.0027), 1 = rounded front lip over eyes (z=+0.00585)
+    const az = mix(0.0027, 0.00585, u);
+    const widthEnv = Math.sin(safePow(clamp(0.16 + u * 0.84, 0.0, 1.0), 0.70) * Math.PI);
+    const halfW = 0.00208 * Math.max(0.22, widthEnv);
     for (let iv = 0; iv <= prV; ++iv) {
-      const v = (iv / prV) * 2.0 - 1.0; // -1..+1 left to right
+      const v = (iv / prV) * 2.0 - 1.0;
       const absV = Math.abs(v);
       const ax = v * halfW;
-      // Convex dome arch with subtly upturned translucent shield flange along edges (10950, 10949!)
-      const domeY = 0.00045 + (1.0 - v * v) * 0.00105 * (1.0 - safePow(u, 2.2) * 0.42) + smoothstepJS(0.76, 1.0, absV) * 0.00012;
-      const flangeRim = smoothstepJS(0.68, 0.96, absV) + smoothstepJS(0.75, 1.0, u) * 0.55;
-      const centerMark = (1.0 - smoothstepJS(0.08, 0.36, absV)) * smoothstepJS(0.15, 0.72, u) * (1.0 - smoothstepJS(0.78, 0.96, u));
+      // Full rounded dome curving snugly down around the prothorax sides (ZERO floating triangular visor!)
+      const domeY = 0.00020 + (1.0 - v * v) * 0.00118 * (1.0 - safePow(u, 2.4) * 0.40);
+      const flangeRim = smoothstepJS(0.72, 0.96, absV) + smoothstepJS(0.78, 1.0, u) * 0.45;
+      const centerMark = (1.0 - smoothstepJS(0.08, 0.34, absV)) * smoothstepJS(0.14, 0.70, u) * (1.0 - smoothstepJS(0.78, 0.96, u));
 
       for (const surf of [1, -1]) {
         const ay = domeY + surf * 0.00016;
-        let col = mixCol(COL_PRONOTUM_CORAL, COL_PRONOTUM_APRICOT, clamp(flangeRim * 0.82, 0.0, 1.0));
-        col = mixCol(col, COL_PRONOTUM_MARK, centerMark * 0.52);
-        const [r, g, bl] = jitterCol(col, rng, 0.010);
+        let col = mixCol(COL_PRONOTUM_CRIMSON, COL_PRONOTUM_CORAL, clamp(flangeRim * 0.85, 0.0, 1.0));
+        col = mixCol(col, COL_PRONOTUM_MARK, centerMark * 0.48);
+        const [r, g, bl] = jitterCol(col, rng, 0.009);
         const [px, py, pz] = toWorld(ax, ay, az);
-        const [nx, ny, nz] = toNorm(v * 0.65, surf * 0.85, (u - 0.45) * 0.35);
-        b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, 3, 0.00032 * scale, 0.0, pulsePhaseSeed, 0.46);
+        const [nx, ny, nz] = toNorm(v * 0.68, surf * 0.82, (u - 0.42) * 0.35);
+        b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, 3, 0.00030 * scale, 0.0, pulsePhaseSeed, 0.46);
       }
     }
   }
+  // Crisp triangular coral-dark scutellum bridging pronotum -> elytra suture seamlessly! (10949, 10950!)
+  for (let iu = 0; iu <= 12; ++iu) {
+    const u = iu / 12;
+    const az = mix(0.0029, 0.0018, u);
+    const hw = 0.00052 * (1.0 - u);
+    for (let iv = -3; iv <= 3; ++iv) {
+      const ax = (iv / 3) * hw;
+      const [px, py, pz] = toWorld(ax, 0.00130, az);
+      const [nx, ny, nz] = toNorm(0.0, 1.0, 0.0);
+      const col = mixCol(COL_PRONOTUM_CRIMSON, COL_ELYTRA_CHARCOAL, u * 0.55);
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 3, 0.00024 * scale, 0.0, pulsePhaseSeed, 0.44);
+    }
+  }
 
-  // C) SEGMENTED THORAX & ABDOMEN WITH LUMINOUS CHARTREUSE-GOLD BIOLUMINESCENT LANTERN! (10948..10955!)
-  const abdSteps = Math.round(74 * detailMul);
-  const abdCirc = Math.round(34 * detailMul);
+  // C) GLOSSY DARK MAHOGANY-BLACK THORAX & SEGMENTED ABDOMEN + INCANDESCENT CHARTREUSE-GOLD LANTERN!
+  //    ZERO FLOATING HALO BUBBLES! Pure ultra-dense self-illuminated segmented lantern organ (S5-S7 — 10948..10955!)
+  const abdSteps = Math.round(92 * detailMul);
+  const abdCirc  = Math.round(42 * detailMul);
   for (let is = 0; is <= abdSteps; ++is) {
-    const s = is / abdSteps; // 0 = rear tip (z=-0.0068), 1 = front thorax under pronotum (z=+0.0038)
-    const az = mix(-0.0068, 0.0038, s);
-    // Elongated tapered beetle body (slender tapering rear tip, broader thorax)
-    const env = Math.sin(safePow(clamp(s, 0.0, 1.0), 0.68) * Math.PI);
-    const rx = Math.max(0.00045, env * 0.00195);
-    const ryTop = Math.max(0.00038, env * 0.00115);
-    const ryBot = Math.max(0.00045, env * 0.00155);
-    // Rhythmic chitin abdominal segment rings (7 segments)
-    const segFrac = (s * 7.0) % 1.0;
-    const segGroove = 1.0 - Math.exp(-Math.pow((segFrac - 0.08) / 0.10, 2.0)) * 0.08;
+    const s = is / abdSteps; // 0 = tapered posterior tip (z=-0.0068), 1 = front prothorax under pronotum (z=+0.0044)
+    const az = mix(-0.0068, 0.0044, s);
+    // Natural beetle silhouette: full thoracic sternum tapering smoothly through S1-S4 into glowing S5-S7 tip!
+    const env = Math.sin(safePow(clamp(s, 0.0, 1.0), 0.66) * Math.PI);
+    const rx = Math.max(0.00042, env * 0.00192);
+    const ryTop = Math.max(0.00036, env * 0.00112);
+    const ryBot = Math.max(0.00042, env * 0.00150);
+    // Crisp 7-segment chitin abdominal sternite rings (10948, 10950, 10954!)
+    const segF = s * 7.5;
+    const segFrac = segF - Math.floor(segF);
+    const segGroove = 1.0 - Math.exp(-Math.pow((segFrac - 0.07) / 0.09, 2.0)) * 0.09;
 
-    // Iconic Luciola bioluminescent lantern covers the last 2.5 abdominal segments (s in 0.06..0.38 — 10948, 10949, 10950, 10954!)
-    const lanternBand = smoothstepJS(0.04, 0.10, s) * (1.0 - smoothstepJS(0.32, 0.40, s));
+    // Iconic Luciola glowing lantern organ: S5, S6 & glowing tip (s in 0.05..0.38!)
+    const lanternBand = smoothstepJS(0.03, 0.09, s) * (1.0 - smoothstepJS(0.32, 0.39, s));
     const lanternCenter = 1.0 - smoothstepJS(0.0, 0.14, Math.abs(s - 0.21));
+    // Crisp dark micro-suture dividing the two bright glowing lantern segments (10948, 10950!)
+    const lanternSegSeam = Math.exp(-Math.pow((s - 0.21) / 0.010, 2.0)) * 0.32;
 
     for (let ic = 0; ic < abdCirc; ++ic) {
-      const a = (ic / abdCirc) * Math.PI * 2.0 + (rng() - 0.5) * 0.06;
+      const a = (ic / abdCirc) * Math.PI * 2.0 + (rng() - 0.5) * 0.05;
       const ca = Math.cos(a), sa = Math.sin(a);
       const ry = (sa >= 0 ? ryTop : ryBot) * segGroove;
       const ax = ca * rx * segGroove;
-      const ay = -0.0001 + sa * ry;
+      const ay = -0.00012 + sa * ry;
 
-      // Lantern glows strongest ventrally & wraps generously around both sides (shining out beneath the dark elytra! 10949, 10950, 10951!)
-      const lanternMask = lanternBand * smoothstepJS(0.55, -0.25, sa);
+      const lanternMask = lanternBand * smoothstepJS(0.55, -0.20, sa);
       let col: Vec3;
-      let sub = 0.28;
+      let sub = 0.26;
       let glyph = 3;
 
       if (lanternMask > 0.25) {
-        // SELF-ILLUMINATED CHARTREUSE-GOLD BIOLUMINESCENT LANTERN!
-        const hotCore = clamp(lanternCenter * smoothstepJS(0.15, -0.85, sa), 0.0, 1.0);
-        col = mixCol(COL_LANTERN_GOLD, COL_LANTERN_CORE, hotCore * 0.78);
-        sub = 0.74; // Dedicated bioluminescent emissive material tag!
+        // ULTRA-CLEAN SOLID INCANDESCENT CHARTREUSE-GOLD BIOLUMINESCENT LANTERN (ZERO EXTERNAL BUBBLES!)
+        const hotCore = clamp(lanternCenter * smoothstepJS(0.20, -0.82, sa) * (1.0 - lanternSegSeam), 0.0, 1.0);
+        col = mixCol(COL_LANTERN_GOLD, COL_LANTERN_CORE, hotCore * 0.85);
+        col = mixCol(col, [0.46, 0.52, 0.04], lanternSegSeam);
+        sub = 0.74;
         glyph = 10;
-      } else if (s > 0.70 && sa < 0.0) {
-        // Warm rosy-amber ventral thorax base beneath pronotum (10948, 10954!)
-        col = mixCol(COL_LEG_AMBER, COL_PRONOTUM_APRICOT, 0.42);
+      } else if (s > 0.76 && sa < 0.05) {
+        // Warm rosy-coral ventral prothorax right behind head (10948, 10954!)
+        col = mixCol(COL_COXA_RUSSET, COL_PRONOTUM_CRIMSON, 0.45);
         sub = 0.42;
         glyph = 12;
       } else {
-        // Dark mahogany-black chitin segments catching subtle warm chartreuse bounce right adjacent to the lantern!
-        const nearGlow = smoothstepJS(0.56, 0.34, s) * smoothstepJS(0.35, -0.65, sa) * 0.32;
-        col = mixCol(COL_ABD_DARK, COL_LANTERN_GOLD, nearGlow);
+        // Glossy dark mahogany-black abdominal segments (FIXED v1 pale tan tube!) + soft chartreuse bounce right near lantern!
+        const nearGlow = smoothstepJS(0.54, 0.34, s) * smoothstepJS(0.30, -0.70, sa) * 0.35;
+        const darkBase = mixCol(COL_ABD_DARK, COL_COXA_RUSSET, smoothstepJS(0.58, 0.82, s) * 0.22);
+        col = mixCol(darkBase, COL_LANTERN_GOLD, nearGlow);
         sub = nearGlow > 0.12 ? 0.52 : 0.26;
       }
 
-      const [r, g, bl] = jitterCol(col, rng, 0.008);
+      const [r, g, bl] = jitterCol(col, rng, 0.007);
       const [px, py, pz] = toWorld(ax, ay, az);
       const [nx, ny, nz] = toNorm(ca / Math.max(rx, 0.0003), sa / Math.max(ry, 0.0003), 0.0);
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.00034 * scale, lanternMask, pulsePhaseSeed + rng() * 0.02, sub);
+      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.00032 * scale, lanternMask, pulsePhaseSeed + rng() * 0.02, sub);
     }
   }
 
-  // C2) SOFT BREATHING BIOLUMINESCENT LANTERN AURA HALO (subtle warm chartreuse-gold glow surrounding lantern — 10949, 10950, 10954!)
-  const haloCount = Math.round(90 * detailMul);
-  for (let i = 0; i < haloCount; ++i) {
-    const syH = 1.0 - ((i + 0.5) / haloCount) * 2.0;
-    const radH = Math.sqrt(Math.max(0.0, 1.0 - syH * syH));
-    const th = goldenAng * i + rng() * 0.4;
-    const shell = mix(0.0017, 0.0031, rng());
-    const ax = Math.cos(th) * radH * shell * 0.95;
-    const ay = -0.0013 + syH * shell * 0.78;
-    const az = -0.0046 + Math.sin(th) * radH * shell * 1.15;
-    const [px, py, pz] = toWorld(ax, ay, az);
-    const col = jitterCol(mixCol(COL_LANTERN_HALO, COL_LANTERN_GOLD, rng() * 0.55), rng, 0.015);
-    b.push(px, py, pz, 0.0, 1.0, 0.0, col[0], col[1], col[2], 0, 10, 0.00036 * scale, 1.0, pulsePhaseSeed, 0.82);
-  }
-
-  // D) PAIR OF SLEEK ELONGATED PEBBLED CHARCOAL-BLACK ELYTRA WITH DELICATE GOLDEN-TAN RIM (10948, 10949, 10950, 10951!)
-  //    partKind 1 = Left Elytron, partKind 2 = Right Elytron (closed over back when perched, lifted outward in flight!)
-  const elU = Math.round(62 * detailMul);
-  const elV = Math.round(24 * detailMul);
+  // D) SLEEK CURVED PEBBLED OBSIDIAN-CHARCOAL ELYTRA WITH DELICATE HAIRLINE GOLDEN-TAN RIM (10948..10955!)
+  //    In flight, curved gracefully BACKWARD & UPWARD in a realistic swept beetle V (NOT stiff horizontal ruler planks!)
+  const elU = Math.round(68 * detailMul);
+  const elV = Math.round(26 * detailMul);
   for (const side of [-1, 1]) {
     const ePart = side < 0 ? 1 : 2;
     for (let iu = 0; iu <= elU; ++iu) {
-      const u = iu / elU; // 0 = front shoulder hinge (z=+0.0030), 1 = rounded posterior elytron tip (z=-0.0066)
-      const az = mix(0.0030, -0.0066, u);
-      // Sleek elongated boat-shaped oval wing cover
+      const u = iu / elU;
+      const az = mix(0.0029, -0.0067, u);
       const widthTaper = u < 0.14
-        ? mix(0.76, 1.0, u / 0.14)
+        ? mix(0.78, 1.0, u / 0.14)
         : (u < 0.74 ? mix(1.0, 0.94, (u - 0.14) / 0.60) : Math.sqrt(Math.max(0.04, 1.0 - Math.pow((u - 0.74) / 0.26, 2.0))) * 0.94);
-      const maxW = 0.00215 * widthTaper;
+      const maxW = 0.00208 * widthTaper;
 
       for (let iv = 0; iv <= elV; ++iv) {
-        const v = iv / elV; // 0 = midline suture seam, 1 = outer golden-tan lateral rim
-        const ax = side * (0.00008 + v * maxW);
-        // Smooth convex carapace curvature wrapping cleanly down over the flanks of the abdomen!
-        const archY = 0.00125 * (1.0 - safePow(u, 2.4) * 0.55) - safePow(v, 1.75) * 0.00115;
+        const v = iv / elV; // 0 = midline suture, 1 = outer rim
+        const ax = side * (0.00006 + v * maxW);
+        // Smooth organic domed beetle shell curvature (both lengthwise & crosswise!)
+        const archY = 0.00126 * (1.0 - safePow(u, 2.2) * 0.56) - safePow(v, 1.70) * 0.00112;
 
-        const isOuterRim = smoothstepJS(0.86, 0.98, v) + smoothstepJS(0.92, 1.0, u) * 0.65;
-        const isSutureRim = (1.0 - smoothstepJS(0.0, 0.08, v)) * 0.45;
-        // Subtle longitudinal elytral micro-ridges & fine pebbled chitin grain (10950, 10955!)
-        const pebble = (vnoise3(ax * 2200, archY * 2200, az * 2200) - 0.5) * 0.018;
-        const fineRib = smoothstepJS(0.80, 0.98, Math.abs(Math.sin(v * Math.PI * 3.5))) * 0.012;
+        // Delicate HAIRLINE golden-tan outer edge (v > 0.93 — FIXED v1 thick yellow picture-frame border!)
+        const isOuterRim = smoothstepJS(0.92, 0.99, v) + smoothstepJS(0.94, 1.0, u) * 0.55;
+        const pebble = (vnoise3(ax * 2200, archY * 2200, az * 2200) - 0.5) * 0.016;
+        const fineRib = smoothstepJS(0.82, 0.98, Math.abs(Math.sin(v * Math.PI * 3.5))) * 0.010;
 
         for (const surf of [1, -1]) {
-          const ay = archY + surf * 0.00014;
+          const ay = archY + surf * 0.00013;
           let col: Vec3 = [
             COL_ELYTRA_CHARCOAL[0] + pebble + fineRib,
             COL_ELYTRA_CHARCOAL[1] + pebble + fineRib,
             COL_ELYTRA_CHARCOAL[2] + pebble + fineRib,
           ];
-          col = mixCol(col, COL_ELYTRA_RIM, clamp(Math.max(isOuterRim, isSutureRim), 0.0, 1.0) * 0.90);
-          const [r, g, bl] = jitterCol(col, rng, 0.006);
+          col = mixCol(col, COL_ELYTRA_RIM, clamp(isOuterRim, 0.0, 1.0) * 0.85);
+          const [r, g, bl] = jitterCol(col, rng, 0.005);
 
-          // In flying posture, lift both elytra cleanly outward & upward (~58 deg yaw + 26 deg elevation — 10948, 10954!)
           let lx = ax, ly = ay, lz = az;
           let nx0 = side * v * 0.72, ny0 = surf * 0.85, nz0 = (0.3 - u) * 0.25;
           if (flying) {
-            const hx = side * 0.0009, hy = 0.0012, hz = 0.0029;
-            let dx = lx - hx, dy = ly - hy, dz = lz - hz;
-            // Swing outward around Y (yaw = -side * 1.10 rad) & lift upward around Z (roll = side * 0.48 rad)
-            const ya = -side * 1.12;
+            // Graceful natural swept-back elevated beetle flight elytra (10948, 10954.jpg — ZERO horizontal planks!)
+            const hx = side * 0.00085, hy = 0.00118, hz = 0.00285;
+            const dx = lx - hx, dy = ly - hy, dz = lz - hz;
+            // Pitch upward (+0.52 rad around X) + splay outward (-side * 0.74 rad around Y) + subtle wing-camber roll
+            const pa = 0.50;
+            const cpa = Math.cos(pa), spa = Math.sin(pa);
+            const py1 = dy * cpa - dz * spa;
+            const pz1 = dy * spa + dz * cpa;
+            const ya = -side * 0.74;
             const cya = Math.cos(ya), sya = Math.sin(ya);
-            const rx1 = dx * cya + dz * sya;
-            const rz1 = -dx * sya + dz * cya;
-            const ra = side * 0.46;
+            const rx2 = dx * cya + pz1 * sya;
+            const rz2 = -dx * sya + pz1 * cya;
+            const ra = side * 0.28;
             const cra = Math.cos(ra), sra = Math.sin(ra);
-            const rx2 = rx1 * cra - dy * sra;
-            const ry2 = rx1 * sra + dy * cra;
-            lx = hx + rx2; ly = hy + ry2; lz = hz + rz1;
+            lx = hx + (rx2 * cra - py1 * sra);
+            ly = hy + (rx2 * sra + py1 * cra);
+            lz = hz + rz2;
 
-            const nrx1 = nx0 * cya + nz0 * sya;
-            const nrz1 = -nx0 * sya + nz0 * cya;
-            nx0 = nrx1 * cra - ny0 * sra;
-            ny0 = nrx1 * sra + ny0 * cra;
-            nz0 = nrz1;
+            const npy1 = ny0 * cpa - nz0 * spa;
+            const npz1 = ny0 * spa + nz0 * cpa;
+            const nrx2 = nx0 * cya + npz1 * sya;
+            const nrz2 = -nx0 * sya + npz1 * cya;
+            nx0 = nrx2 * cra - npy1 * sra;
+            ny0 = nrx2 * sra + npy1 * cra;
+            nz0 = nrz2;
           }
           const [px, py, pz] = toWorld(lx, ly, lz);
           const [nx, ny, nz] = toNorm(nx0, ny0, nz0);
-          b.push(px, py, pz, nx, ny, nz, r, g, bl, ePart, 3, 0.00032 * scale, u, pulsePhaseSeed, 0.30);
+          b.push(px, py, pz, nx, ny, nz, r, g, bl, ePart, 3, 0.00030 * scale, u, pulsePhaseSeed, 0.30);
         }
       }
     }
   }
 
-  // E) PAIR OF RAPID-BEATING SMOKY TRANSLUCENT MEMBRANOUS HINDWINGS (ONLY IN FLYING VIEW — 10948, 10954!)
-  //    partKind 3 = Left Hindwing, partKind 4 = Right Hindwing
+  // E) CONTINUOUS SMOKY-VEINED MEMBRANOUS HINDWINGS (ONLY IN FLYING VIEW — ZERO PEGBOARD DOTS! 10948, 10954!)
   if (flying) {
     for (const side of [-1, 1]) {
       const wPart = side < 0 ? 3 : 4;
-      const wu = Math.round(46 * detailMul);
-      const wv = Math.round(20 * detailMul);
-      for (let iu = 0; iu <= wu; ++iu) {
-        const u = iu / wu; // 0 = wing root -> 1 = rounded wingtip (~11.5 mm span per wing!)
-        const chordEnv = u < 0.20
-          ? mix(0.42, 1.0, u / 0.20)
-          : (u < 0.76 ? mix(1.0, 0.92, (u - 0.20) / 0.56) : Math.sqrt(Math.max(0.05, 1.0 - Math.pow((u - 0.76) / 0.24, 2.0))) * 0.92);
-        const chord = 0.0044 * chordEnv;
-        for (let iv = 0; iv <= wv; ++iv) {
-          const v = iv / wv; // 0 = trailing edge -> 1 = leading costal vein
-          const lx = side * (0.0014 + u * 0.0112);
-          const leadZ = 0.0012 - u * 0.0016 + Math.sin(u * Math.PI * 0.7) * 0.0008;
-          const lz = mix(leadZ - chord, leadZ, v);
-          const ly = 0.0008 + Math.sin(u * Math.PI) * 0.0004;
+      const wingPos = (u: number, v: number): Vec3 => {
+        const chordEnv = u < 0.22
+          ? mix(0.40, 1.0, u / 0.22)
+          : (u < 0.74 ? mix(1.0, 0.90, (u - 0.22) / 0.52) : Math.sqrt(Math.max(0.05, 1.0 - Math.pow((u - 0.74) / 0.26, 2.0))) * 0.90);
+        const chord = 0.0046 * chordEnv;
+        const lx = side * (0.0012 + u * 0.0114);
+        const leadZ = 0.0012 - u * 0.0018 + Math.sin(u * Math.PI * 0.72) * 0.0009;
+        const lz = mix(leadZ - chord, leadZ, v);
+        const ly = 0.0007 + Math.sin(u * Math.PI) * 0.00045;
+        return [lx, ly, lz];
+      };
 
-          // Radiating dark membranous wing veins + smoky translucent sheen!
-          const onCostal = v > 0.90;
-          const onVein = onCostal || (Math.abs(Math.sin((v * 4.5 + u * 0.6) * Math.PI)) > 0.94);
-          // Leave subtle gossamer translucency by keeping membrane points delicate & smoky
-          if (!onVein && ((iu + iv) % 2 === 1)) continue;
-          const col = jitterCol(onVein ? [0.032, 0.030, 0.036] : COL_WING_SMOKE, rng, 0.010);
-          const [px, py, pz] = toWorld(lx, ly, lz);
+      // E1. Continuous Razor-Crisp Costal Leading Edge & Trailing Rim (110 dense micro-steps!)
+      for (let iu = 0; iu <= 110; ++iu) {
+        const u = iu / 110;
+        const lPt = wingPos(u, 1.0), tPt = wingPos(u, 0.0);
+        const [px, py, pz] = toWorld(lPt[0], lPt[1], lPt[2]);
+        const [tx, ty, tz] = toWorld(tPt[0], tPt[1], tPt[2]);
+        const [nx, ny, nz] = toNorm(0.0, 1.0, 0.0);
+        b.push(px, py, pz, nx, ny, nz, COL_WING_VEIN[0], COL_WING_VEIN[1], COL_WING_VEIN[2], wPart, 7, 0.00022 * scale, u, pulsePhaseSeed, 0.34);
+        b.push(tx, ty, tz, nx, ny, nz, COL_WING_FILAMENT[0], COL_WING_FILAMENT[1], COL_WING_FILAMENT[2], wPart, 7, 0.00017 * scale, u, pulsePhaseSeed, 0.36);
+      }
+
+      // E2. 7 Continuous Unbroken Radiating Beetle Hindwing Veins (85 dense steps each — ZERO dotted chains!)
+      const veinVs = [0.86, 0.72, 0.58, 0.44, 0.30, 0.18, 0.08];
+      for (let lv = 0; lv < veinVs.length; ++lv) {
+        const vBase = veinVs[lv];
+        const uMax = vBase < 0.22 ? 0.62 : (vBase < 0.42 ? 0.86 : 0.97);
+        const steps = Math.round(85 * uMax * detailMul);
+        for (let iu = 0; iu <= steps; ++iu) {
+          const u = (iu / steps) * uMax;
+          const vC = clamp(vBase + Math.sin(u * Math.PI) * 0.045 * (0.5 - vBase), 0.02, 0.98);
+          const pt = wingPos(u, vC);
+          const [px, py, pz] = toWorld(pt[0], pt[1], pt[2]);
           const [nx, ny, nz] = toNorm(0.0, 1.0, 0.0);
-          b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], wPart, onVein ? 7 : 10, (onVein ? 0.00024 : 0.00022) * scale, u, pulsePhaseSeed, onVein ? 0.34 : 0.90);
+          const col = jitterCol(lv < 2 ? COL_WING_VEIN : COL_WING_FILAMENT, rng, 0.007);
+          b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], wPart, 11, 0.00018 * scale, u, pulsePhaseSeed, 0.36);
+        }
+      }
+
+      // E3. Ultra-Fine Smoky Cross-Filaments & Delicate Translucent Membrane Shimmer (10948, 10954!)
+      const crossN = Math.round(22 * detailMul);
+      for (let ic = 1; ic < crossN; ++ic) {
+        const uBase = (ic / crossN) * 0.95;
+        for (let iv = 0; iv <= 18; ++iv) {
+          const v = iv / 18;
+          const pt = wingPos(clamp(uBase + (v - 0.5) * 0.018, 0.02, 0.98), v);
+          const [px, py, pz] = toWorld(pt[0], pt[1], pt[2]);
+          const [nx, ny, nz] = toNorm(0.0, 1.0, 0.0);
+          const col = jitterCol([0.072, 0.076, 0.088], rng, 0.008);
+          b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], wPart, 10, 0.00016 * scale, uBase, pulsePhaseSeed, 0.90);
         }
       }
     }
   }
 
-  // F) 6 CONTINUOUS JOINTED SEGMENTED BEETLE LEGS (32 steps/segment -> ZERO DOTTED STICKS! 10949, 10950, 10954!)
+  // F) 6 ANATOMICAL 3-SEGMENT CURVED BEETLE LEGS (Warm Russet Femur -> Dark Tibia -> Delicate Angled Tarsus!)
   for (const side of [-1, 1]) {
     for (let li = 0; li < 3; ++li) {
-      const zRoot = 0.0036 - li * 0.0020;
-      const root: Vec3 = toWorld(side * 0.0009, -0.0008, zRoot);
-      let knee: Vec3;
-      let foot: Vec3;
+      const zRoot = 0.0033 - li * 0.0019;
+      const root: Vec3 = toWorld(side * 0.00085, -0.00075, zRoot);
+      let knee: Vec3, ankle: Vec3, foot: Vec3;
       if (flying) {
-        // Classic curled hanging beetle flight legs (10948, 10954!)
-        knee = toWorld(side * (0.0024 + li * 0.0003), -0.0018 - li * 0.0002, zRoot + (li === 0 ? 0.0014 : -0.0006 * li));
-        foot = toWorld(side * (0.0016 + li * 0.0004), -0.0034 - li * 0.0003, zRoot + (li === 0 ? 0.0022 : -0.0014 * li));
+        // Organic curved curled hanging flight legs (10948, 10954.jpg)
+        knee  = toWorld(side * (0.0022 + li * 0.00025), -0.0014 - li * 0.00018, zRoot + (li === 0 ? 0.0014 : -0.0005 * li));
+        ankle = toWorld(side * (0.0018 + li * 0.00030), -0.0028 - li * 0.00026, zRoot + (li === 0 ? 0.0020 : -0.0012 * li));
+        foot  = toWorld(side * (0.0011 + li * 0.00025), -0.0034 - li * 0.00022, zRoot + (li === 0 ? 0.0025 : -0.0016 * li));
       } else {
-        // Natural standing beetle tripod gripping cleanly at y = 0! (10949, 10950!)
-        const kLocal = toWorld(side * (0.0026 + li * 0.0004), -0.0006, zRoot + (li === 0 ? 0.0016 : (li === 1 ? -0.0002 : -0.0020)));
-        knee = kLocal;
-        const fSpreadX = side * (0.0036 + li * 0.0005);
-        const fSpreadZ = zRoot + (li === 0 ? 0.0034 : (li === 1 ? -0.0004 : -0.0044));
-        const fWorld = toWorld(fSpreadX, -0.0028, fSpreadZ);
-        foot = [fWorld[0], oy, fWorld[2]]; // Seated EXACTLY at y = 0!
+        // Natural graceful 3-joint beetle tripod gripping cleanly at y = 0! (10949, 10950.jpg)
+        knee  = toWorld(side * (0.0023 + li * 0.00032), -0.00045, zRoot + (li === 0 ? 0.0014 : (li === 1 ? -0.0002 : -0.0016)));
+        const aW = toWorld(side * (0.0031 + li * 0.00040), -0.0022, zRoot + (li === 0 ? 0.0026 : (li === 1 ? -0.0003 : -0.0032)));
+        ankle = [aW[0], oy + 0.00045 * scale, aW[2]];
+        const fW = toWorld(side * (0.0038 + li * 0.00048), -0.0027, zRoot + (li === 0 ? 0.0036 : (li === 1 ? -0.0004 : -0.0044)));
+        foot  = [fW[0], oy, fW[2]]; // Seated EXACTLY at y = 0!
       }
 
-      for (let seg = 0; seg < 2; ++seg) {
-        const p0 = seg === 0 ? root : knee;
-        const p1 = seg === 0 ? knee : foot;
-        const legCol = seg === 0 ? COL_LEG_AMBER : COL_LEG_DARK;
-        for (let s = 0; s <= 28; ++s) {
-          const t = s / 28;
-          const col = jitterCol(legCol, rng, 0.008);
+      const segPts: [Vec3, Vec3, Vec3, number][] = [
+        [root,  knee,  COL_COXA_RUSSET, 0.00022],
+        [knee,  ankle, COL_LEG_DARK,    0.00017],
+        [ankle, foot,  COL_LEG_DARK,    0.00013],
+      ];
+      for (const [p0, p1, cBase, rad] of segPts) {
+        for (let s = 0; s <= 24; ++s) {
+          const t = s / 24;
+          const col = jitterCol(cBase, rng, 0.006);
           b.push(
             mix(p0[0], p1[0], t), mix(p0[1], p1[1], t), mix(p0[2], p1[2], t),
             side * 0.5, 0.6, 0.0, col[0], col[1], col[2],
-            0, 0, (seg === 0 ? 0.00024 : 0.00018) * scale, 0.0, pulsePhaseSeed, 0.34
+            0, 0, rad * scale, 0.0, pulsePhaseSeed, 0.34
           );
         }
       }
@@ -484,37 +532,32 @@ export function appendLuciolaFirefly(
 }
 
 // =============================================================================
-// 4. SUMMER NIGHT SWARM GENERATOR (Hero Macro Flying Beetle + 44 Drifting Pulsing Fireflies!)
-//    Matched to 10952, 10953, 10956, 10957.jpg!
+// 4. SUMMER NIGHT SWARM GENERATOR (v2: CRISP LUMINOUS PINPOINT LANTERNS — ZERO POPCORN CLUSTERS!)
+//    Hero flying beetle + 56 sleek drifting bioluminescent fireflies (10952, 10953, 10956, 10957.jpg!)
 // =============================================================================
 export function appendFireflyNightSwarm(b: PointCloudBuilder, seed: number): void {
   const rng = createRng(seed ^ 0x91e10da5);
-  // Hero flying Luciola firefly centered gently in foreground!
   appendLuciolaFirefly(b, seed + 1, 0.0, 0.0, 0.0, 0.35, 1.0, true, 0.90, 0.0);
 
-  // 44 drifting bioluminescent Luciola fireflies suspended around a calm Summer damp meadow volume!
-  // Each swarm firefly has a tiny dark silhouette beetle core + glowing lantern core + soft chartreuse aura motes!
-  const swarmCount = 44;
+  const swarmCount = 56;
   for (let i = 0; i < swarmCount; ++i) {
     const a = rng() * Math.PI * 2.0;
-    const rad = mix(0.032, 0.165, safePow(rng(), 0.72));
+    const rad = mix(0.036, 0.175, safePow(rng(), 0.70));
     const sx = Math.cos(a) * rad;
-    const sy = mix(-0.048, 0.058, rng());
-    const sz = Math.sin(a) * rad - 0.015;
-    const ph = (i + 1) / (swarmCount + 1); // Unique per-firefly drift & blink phase!
+    const sy = mix(-0.052, 0.062, rng());
+    const sz = Math.sin(a) * rad - 0.012;
+    const ph = (i + 1) / (swarmCount + 1);
 
-    // Bright incandescent lemon-white center + glowing chartreuse-gold lantern ring + soft green-gold halo!
-    b.push(sx, sy, sz, 0.0, 1.0, 0.0, COL_LANTERN_CORE[0], COL_LANTERN_CORE[1], COL_LANTERN_CORE[2], 5, 10, 0.00145, 0.10, ph, 0.76);
-    for (let k = 0; k < 10; ++k) {
-      const ka = (k / 10) * Math.PI * 2.0;
-      const kr = 0.0008 + rng() * 0.0011;
-      const ky = (rng() - 0.5) * 0.0014;
-      const col = jitterCol(mixCol(COL_LANTERN_GOLD, COL_LANTERN_HALO, rng() * 0.55), rng, 0.015);
-      b.push(sx + Math.cos(ka) * kr, sy + ky, sz + Math.sin(ka) * kr,
-             0.0, 1.0, 0.0, col[0], col[1], col[2], 5, 10, 0.00115, 0.60, ph, 0.82);
+    // Sleek crisp incandescent firefly lantern (tight compact 1+4 micro-cluster — ZERO cauliflower blobs!)
+    b.push(sx, sy, sz, 0.0, 1.0, 0.0, COL_LANTERN_CORE[0], COL_LANTERN_CORE[1], COL_LANTERN_CORE[2], 5, 10, 0.00125, 0.0, ph, 0.74);
+    for (let k = 0; k < 4; ++k) {
+      const ka = (k / 4) * Math.PI * 2.0;
+      const kr = 0.00028;
+      b.push(sx + Math.cos(ka) * kr, sy + (k % 2 === 0 ? 0.00018 : -0.00018), sz + Math.sin(ka) * kr,
+             0.0, 1.0, 0.0, COL_LANTERN_GOLD[0], COL_LANTERN_GOLD[1], COL_LANTERN_GOLD[2], 5, 10, 0.00090, 0.3, ph, 0.74);
     }
-    // Tiny dark beetle silhouette perched right above each lantern!
-    b.push(sx, sy + 0.0014, sz + 0.0006, 0.0, 1.0, 0.0, 0.06, 0.04, 0.03, 5, 0, 0.00095, 0.0, ph, 0.28);
+    // Tiny dark beetle body silhouette sitting cleanly above the lantern!
+    b.push(sx, sy + 0.00095, sz + 0.00045, 0.0, 1.0, 0.0, 0.04, 0.025, 0.02, 5, 0, 0.00072, 0.0, ph, 0.28);
   }
 }
 
@@ -525,9 +568,8 @@ export function generateFireflyScene(seed: number, view: FireflyView): Generated
   } else if (view === 'perched') {
     appendLuciolaFirefly(b, seed, 0.0, 0.0, 0.0, 0.0, 1.0, false, 1.0, 0.0);
   } else if (view === 'pair') {
-    // Courting pair (10955.jpg) resting closely with alternating mating lantern flashes!
-    appendLuciolaFirefly(b, seed + 1, -0.0062, 0.0,  0.0022,  0.22, 1.0, false, 0.90, 0.0);
-    appendLuciolaFirefly(b, seed + 2,  0.0062, 0.0, -0.0022, -2.92, 0.92, false, 0.90, 0.50);
+    appendLuciolaFirefly(b, seed + 1, -0.0066, 0.0,  0.0020,  0.22, 1.0, false, 0.90, 0.0);
+    appendLuciolaFirefly(b, seed + 2,  0.0066, 0.0, -0.0020, -2.92, 0.92, false, 0.90, 0.50);
   } else {
     appendFireflyNightSwarm(b, seed);
   }
@@ -535,8 +577,8 @@ export function generateFireflyScene(seed: number, view: FireflyView): Generated
 }
 
 // -----------------------------------------------------------------------------
-// EXACT GLSL ES 300 SHADERS (TRUE SELF-ILLUMINATED CHARTREUSE-GOLD BIOLUMINESCENCE
-// + WEATHER HIDING IN RAIN/HIGH WIND + 128 PX CLOSE-UP ANTI-SPLIT FREEZE!)
+// EXACT GLSL ES 300 SHADERS (ASPECT-CORRECT PINPOINT STARS, CLEAN BIOLUMINESCENT LANTERN,
+// WEATHER HIDE IN RAIN/WIND + 128 PX CLOSE-UP ANTI-SPLIT MICRO-ASCII FREEZE!)
 // -----------------------------------------------------------------------------
 
 const SKY_VS = `#version 300 es
@@ -554,8 +596,7 @@ precision highp float;
 in vec2 vUv;
 uniform vec3 uZenithCol;
 uniform vec3 uHorizonCol;
-uniform vec3 uSunDir;
-uniform vec3 uSunCol;
+uniform vec2 uRes;
 uniform float uTime;
 uniform float uStarAmt;
 out vec4 outColor;
@@ -578,11 +619,15 @@ void main() {
              + noise2(vec2(vUv.x * 9.0 - uTime * 0.012, vUv.y * 5.2)) * 0.35;
   float mMask = smoothstep(0.55, 0.86, mist) * (1.0 - smoothstep(0.45, 0.95, h));
   col = mix(col, uHorizonCol * 1.25 + vec3(0.02, 0.05, 0.03), mMask * 0.22);
-  if (uStarAmt > 0.3) {
-    vec2 sc = floor(vUv * vec2(260.0, 150.0));
-    float st = hash21(sc);
-    if (st > 0.996 && h > 0.28) {
-      col += vec3(0.75, 0.85, 1.0) * smoothstep(0.996, 1.0, st) * uStarAmt * 0.55;
+  // Aspect-correct crisp circular pinpoint stars (FIXED v1 stretched vertical tick-marks!)
+  if (uStarAmt > 0.3 && h > 0.28) {
+    vec2 cell = floor(gl_FragCoord.xy / 14.0);
+    vec2 local = fract(gl_FragCoord.xy / 14.0) - 0.5;
+    float st = hash21(cell);
+    if (st > 0.992) {
+      float d = length(local);
+      float star = smoothstep(0.16, 0.02, d) * smoothstep(0.992, 1.0, st);
+      col += vec3(0.76, 0.86, 1.0) * star * uStarAmt * 0.60;
     }
   }
   outColor = vec4(clamp(col, 0.0, 1.0), 1.0);
@@ -602,7 +647,7 @@ uniform mat4 uViewProj;
 uniform vec3 uCamPos;
 uniform float uProjScale;
 uniform float uTime;
-uniform float uWeatherHide; // 0 = calm dry Summer night (full emergence), 1 = rain/high wind (hide!)
+uniform float uWeatherHide;
 uniform vec3 uSunDir;
 uniform vec3 uSunCol;
 uniform vec3 uSkyCol;
@@ -610,7 +655,7 @@ uniform vec3 uSkyCol;
 uniform vec3 uBodyOffset;
 uniform vec3 uBodyAngles;
 uniform float uWingFlap;
-uniform float uPulseMode; // 0=soft_blink, 1=courtship, 2=steady_glow, 3=inspect
+uniform float uPulseMode;
 uniform float uIsFlying;
 uniform float uStillFreeze;
 
@@ -633,7 +678,6 @@ vec3 rotZ(vec3 p, float a) {
   return vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
 }
 
-// Authentic Luciola bioluminescent pulse curve: smooth rapid rise + gentle warm lingering fade!
 float luciolaPulse(float t, float ph) {
   float c = fract(t * 0.38 + ph);
   float rise = smoothstep(0.04, 0.16, c);
@@ -645,7 +689,6 @@ void main() {
   float part = aAttr.x;
   float glyphId = aAttr.y;
   float baseSize = aAttr.z;
-  float rig = aAttr.w;
   float animSeed = aLife.x;
   float subTag = aLife.y;
 
@@ -656,12 +699,10 @@ void main() {
   vec3 albedo = aColor;
   float activeM = 1.0 - uStillFreeze;
 
-  // Individual smooth bioluminescent flash intensity (0..1)
   float pulse = 1.0;
   if (uPulseMode < 0.5) {
     pulse = mix(0.10, 1.0, luciolaPulse(uTime, animSeed));
   } else if (uPulseMode < 1.5) {
-    // Double courtship flash rhythm (quick twin blink!)
     float c = fract(uTime * 0.44 + animSeed);
     float b1 = smoothstep(0.02, 0.10, c) * (1.0 - smoothstep(0.14, 0.28, c));
     float b2 = smoothstep(0.32, 0.40, c) * (1.0 - smoothstep(0.45, 0.64, c));
@@ -669,12 +710,9 @@ void main() {
   } else {
     pulse = 1.0;
   }
-  // Rain / high wind authentically dims & hides fireflies!
-  float weatherVis = 1.0 - uWeatherHide;
-  pulse *= weatherVis;
+  pulse *= (1.0 - uWeatherHide);
 
   if (part > 4.5) {
-    // Drifting Summer Night Swarm firefly: lazy organic figure-8 hover drift!
     float ph = animSeed * 6.2831853;
     vec3 drift = vec3(
       sin(uTime * (0.42 + animSeed * 0.25) + ph) * 0.012,
@@ -682,24 +720,21 @@ void main() {
       cos(uTime * (0.38 + animSeed * 0.22) + ph * 1.3) * 0.012
     );
     pos += drift * activeM;
-    // Hide swarm completely when rain/high wind is toggled!
     if (uWeatherHide > 0.75) vDiscard = 1.0;
   } else {
     if (part > 2.5 && part < 4.5) {
-      // Rapid beating smoky translucent hindwings!
       float side = (part < 3.5) ? -1.0 : 1.0;
-      vec3 hinge = vec3(side * 0.0014, 0.0016, 0.0004);
+      vec3 hinge = vec3(side * 0.0012, 0.0014, 0.0004);
       vec3 lp = pos - hinge;
       float ang = side * uWingFlap;
       lp = rotZ(lp, ang);
       N = rotZ(N, ang);
       pos = lp + hinge;
     } else if (part > 0.5 && part < 2.5 && uIsFlying > 0.5) {
-      // Subtle aerodynamic flight hum on lifted elytra!
       float side = (part < 1.5) ? -1.0 : 1.0;
-      vec3 hinge = vec3(side * 0.0009, 0.0028, 0.0012);
+      vec3 hinge = vec3(side * 0.00085, 0.0026, 0.0012);
       vec3 lp = pos - hinge;
-      float hum = side * sin(uTime * 42.0) * 0.045 * activeM;
+      float hum = side * sin(uTime * 42.0) * 0.04 * activeM;
       lp = rotZ(lp, hum);
       N = rotZ(N, hum);
       pos = lp + hinge;
@@ -710,15 +745,9 @@ void main() {
     N = normalize(rotY(rotX(rotZ(N, uBodyAngles.z), uBodyAngles.y), uBodyAngles.x));
   }
 
-  // Material classification:
-  float isLantern = smoothstep(0.64, 0.70, subTag) * (1.0 - smoothstep(0.77, 0.79, subTag));
-  float isHalo    = smoothstep(0.79, 0.81, subTag) * (1.0 - smoothstep(0.85, 0.87, subTag));
+  float isLantern = smoothstep(0.64, 0.70, subTag) * (1.0 - smoothstep(0.78, 0.82, subTag));
   float isGloss   = smoothstep(0.88, 0.94, subTag);
   float isCoral   = smoothstep(0.38, 0.42, subTag) * (1.0 - smoothstep(0.54, 0.58, subTag));
-
-  if (isHalo > 0.5 && pulse < 0.08) {
-    vDiscard = 1.0;
-  }
 
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
@@ -727,24 +756,19 @@ void main() {
   float wrapNdl = clamp((dot(N, L) + 0.55) / 1.55, 0.0, 1.0);
   float ndh = max(dot(N, H), 0.0);
 
-  // Local warm bioluminescent bounce light cast onto the beetle's own dark chitin & coral pronotum!
-  float spec = (isGloss * 1.45 + isCoral * 0.35 + 0.14) * pow(ndh, mix(26.0, 115.0, isGloss));
+  float spec = (isGloss * 1.45 + isCoral * 0.40 + 0.16) * pow(ndh, mix(26.0, 115.0, isGloss));
   vec3 hemi = mix(vec3(0.09, 0.12, 0.09), uSkyCol * 0.55 + vec3(0.05, 0.08, 0.10), N.y * 0.5 + 0.5) * 0.72;
   vec3 direct = uSunCol * (ndl * 0.92 + wrapNdl * 0.28);
-  vec3 localLanternBounce = vec3(0.34, 0.42, 0.04) * pulse * smoothstep(0.004, -0.006, aPos.z) * (1.0 - isLantern);
+  vec3 localLanternBounce = vec3(0.36, 0.44, 0.04) * pulse * smoothstep(0.003, -0.006, aPos.z) * (1.0 - isLantern);
 
   vec3 lit = albedo * (hemi + direct + localLanternBounce) + vec3(0.95, 0.98, 1.0) * spec * uSunCol;
 
-  // TRUE SELF-ILLUMINATED CHARTREUSE-GOLD BIOLUMINESCENCE (glows brilliantly against dark Summer nights!)
   if (isLantern > 0.5) {
-    vec3 dimLantern = vec3(0.18, 0.19, 0.06) * (hemi + direct);
-    vec3 emissive = albedo * (1.45 + 1.35 * pulse);
+    vec3 dimLantern = vec3(0.16, 0.18, 0.05) * (hemi + direct);
+    vec3 emissive = albedo * (1.55 + 1.45 * pulse);
     lit = mix(dimLantern, emissive, clamp(pulse, 0.0, 1.0));
+    if (part > 4.5) baseSize *= (0.45 + 0.72 * pulse);
     vGlowBoost = pulse;
-  } else if (isHalo > 0.5) {
-    lit = albedo * (0.85 + 1.15 * pulse);
-    baseSize *= (0.45 + 0.95 * pulse);
-    vGlowBoost = pulse * 0.85;
   }
 
   lit = lit / (lit + vec3(0.65));
@@ -761,7 +785,7 @@ void main() {
   } else {
     // CLOSE-UP ANTI-SPLIT FREEZE: near solidBoost + continuous 1/dist up to 128 px!
     float solidBoost = mix(1.28, 1.0, smoothstep(0.015, 0.065, dist));
-    float ptSize = clamp((baseSize * solidBoost * uProjScale) / dist, 1.7, 128.0);
+    float ptSize = clamp((baseSize * solidBoost * uProjScale) / dist, 1.6, 128.0);
     gl_PointSize = ptSize;
     vPointSize = ptSize;
   }
@@ -939,7 +963,7 @@ export class FireflyLab {
 
   private camYaw = 0.72;
   private camPitch = 0.14;
-  private camDist = 0.036;
+  private camDist = 0.044;
   private camTarget: Vec3 = [0.0, 0.0, 0.0];
   private dragging = false;
   private lastX = 0;
@@ -1095,33 +1119,32 @@ export class FireflyLab {
     const isSwarm = this.state.view === 'night_swarm';
     const isPair  = this.state.view === 'pair';
     const isPerch = this.state.view === 'perched';
-    const baseDist = isSwarm ? 0.145 : (isPair ? 0.044 : (isPerch ? 0.028 : 0.036));
-    const cy = isPerch || isPair ? 0.0028 : 0.0;
+    const baseDist = isSwarm ? 0.145 : (isPair ? 0.056 : (isPerch ? 0.036 : 0.044));
+    const cy = isPerch || isPair ? 0.0026 : 0.0;
     if (c === 'dorsal') {
       this.camYaw = 0.08; this.camPitch = 1.24; this.camDist = baseDist * 0.96;
       this.camTarget = [0.0, cy, 0.0];
     } else if (c === 'side') {
-      this.camYaw = 1.54; this.camPitch = 0.08; this.camDist = baseDist * 0.96;
+      this.camYaw = 1.54; this.camPitch = 0.10; this.camDist = baseDist * 0.96;
       this.camTarget = [0.0, cy, 0.0];
     } else if (c === 'underside') {
-      // Highlights the vivid chartreuse-gold ventral lantern shining underneath the beetle!
       this.camYaw = 0.92; this.camPitch = -0.62; this.camDist = baseDist * 0.94;
       this.camTarget = [0.0, cy, -0.002];
     } else if (c === 'macro') {
-      this.camYaw = 1.15; this.camPitch = -0.10; this.camDist = 0.017;
-      this.camTarget = [0.0, isPerch ? 0.0020 : -0.0022, -0.0022];
+      this.camYaw = 1.15; this.camPitch = -0.10; this.camDist = 0.022;
+      this.camTarget = [0.0, isPerch ? 0.0020 : -0.0024, -0.0022];
     } else {
       if (isSwarm) {
         this.camYaw = 0.42; this.camPitch = 0.12; this.camDist = 0.145;
         this.camTarget = [0.0, 0.0, 0.0];
       } else if (isPair) {
-        this.camYaw = 0.65; this.camPitch = 0.34; this.camDist = 0.042;
+        this.camYaw = 0.65; this.camPitch = 0.36; this.camDist = 0.056;
         this.camTarget = [0.0, 0.0026, 0.0];
       } else if (isPerch) {
-        this.camYaw = 1.12; this.camPitch = 0.22; this.camDist = 0.027;
+        this.camYaw = 1.12; this.camPitch = 0.24; this.camDist = 0.036;
         this.camTarget = [0.0, 0.0026, 0.0005];
       } else {
-        this.camYaw = 0.68; this.camPitch = 0.10; this.camDist = 0.036;
+        this.camYaw = 0.68; this.camPitch = 0.12; this.camDist = 0.044;
         this.camTarget = [0.0, 0.0, 0.0];
       }
     }
@@ -1154,7 +1177,6 @@ export class FireflyLab {
     gl.clearColor(0.01, 0.02, 0.015, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    // Rich deep velvety Summer night-meadow backdrop so warm chartreuse-gold lanterns glow like magic!
     let sunDir: Vec3 = [0.46, 0.72, 0.52];
     let sunCol: Vec3 = [0.85, 0.92, 1.02];
     let skyCol: Vec3 = [0.18, 0.28, 0.24];
@@ -1182,8 +1204,7 @@ export class FireflyLab {
     gl.useProgram(this.skyProg);
     gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uZenithCol'), zenith);
     gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uHorizonCol'), horizon);
-    gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uSunDir'), sunDir);
-    gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uSunCol'), sunCol);
+    gl.uniform2f(gl.getUniformLocation(this.skyProg, 'uRes'), w, h);
     gl.uniform1f(gl.getUniformLocation(this.skyProg, 'uTime'), elapsed);
     gl.uniform1f(gl.getUniformLocation(this.skyProg, 'uStarAmt'), starAmt);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
@@ -1210,7 +1231,6 @@ export class FireflyLab {
     let wingFlap = 0.0;
 
     if (isFlying && !isStill) {
-      // Slow, dreamy, lazy nocturnal firefly drift!
       bodyOffset = [
         Math.sin(elapsed * 0.85) * 0.0022,
         Math.sin(elapsed * 1.35) * 0.0018,

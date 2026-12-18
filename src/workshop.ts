@@ -25,7 +25,7 @@ let lab: FireflyLab;
 try {
   lab = new FireflyLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `FIREFLIES (LUCIOLA) · ${s.view.replace('_', ' ').toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `FIREFLIES v2 (LUCIOLA) · ${s.view.replace('_', ' ').toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {

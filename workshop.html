@@ -4,28 +4,35 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Fireflies v2 (Luciola / Glow-Beetles) Ultra-Hyper-Realistic</title>
+  <title>PIXELASCIILL Workshop — Red Deer (Cervus elaphus) Ultra-Hyper-Realistic</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Fireflies Pure 3D ASCII Wildlife Lab"></canvas>
+  <canvas id="skyCanvas" aria-label="Red Deer Pure 3D ASCII Wildlife Lab"></canvas>
 
-  <nav id="chipBar" aria-label="Fireflies Controls">
-    <span id="statusChip" class="chip chip-status">FIREFLIES v2 (LUCIOLA) · FLYING · 60 FPS</span>
+  <nav id="chipBar" aria-label="Red Deer Controls">
+    <span id="statusChip" class="chip chip-status">RED DEER · STAG · SUMMER · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="dnaBtn" class="chip" type="button">New DNA</button>
-    <button class="chip active" data-view="flying" type="button">Glowing Flight</button>
-    <button class="chip" data-view="perched" type="button">Perched Lantern</button>
-    <button class="chip" data-view="pair" type="button">Courting Pair</button>
-    <button class="chip" data-view="night_swarm" type="button">Summer Night Swarm</button>
+    <button class="chip active" data-view="stag" type="button">Royal Stag</button>
+    <button class="chip" data-view="hind" type="button">Graceful Hind</button>
+    <button class="chip" data-view="fawn" type="button">Spotted Fawn</button>
+    <button class="chip" data-view="herd" type="button">Meadow Herd</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip active" data-pulse="soft_blink" type="button">Soft Blink</button>
-    <button class="chip" data-pulse="courtship" type="button">Double Flash</button>
-    <button class="chip" data-pulse="steady_glow" type="button">Steady Glow</button>
-    <button class="chip" data-pulse="inspect" type="button">Still Inspect</button>
+    <button class="chip active" data-behav="alert" type="button">Alert Freeze</button>
+    <button class="chip" data-behav="graze" type="button">Meadow Graze</button>
+    <button class="chip" data-behav="bound" type="button">Forest Bound</button>
+    <button class="chip" data-behav="inspect" type="button">Still Inspect</button>
+
+    <span class="chip-sep" aria-hidden="true"></span>
+
+    <button class="chip" data-season="spring" type="button">Spring</button>
+    <button class="chip active" data-season="summer" type="button">Summer</button>
+    <button class="chip" data-season="autumn" type="button">Autumn</button>
+    <button class="chip" data-season="winter" type="button">Winter Coat</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -35,25 +42,18 @@
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip active" data-weather="calm_summer" type="button">Calm Summer</button>
-    <button class="chip" data-weather="warm_mist" type="button">Warm Mist</button>
-    <button class="chip" data-weather="high_wind" type="button">High Wind (Hide)</button>
-    <button class="chip" data-weather="rain" type="button">Rain (Hide)</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip active" data-time="summer_night" type="button">Summer Night</button>
-    <button class="chip" data-time="twilight" type="button">Twilight</button>
-    <button class="chip" data-time="moonlight" type="button">Moonlight</button>
+    <button class="chip" data-time="dawn" type="button">Dawn</button>
+    <button class="chip" data-time="noon" type="button">Noon</button>
+    <button class="chip active" data-time="golden" type="button">Golden</button>
     <button class="chip" data-time="dusk" type="button">Dusk</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip active" data-cam="hero" type="button">Hero</button>
-    <button class="chip" data-cam="dorsal" type="button">Dorsal</button>
+    <button class="chip" data-cam="front" type="button">Front</button>
     <button class="chip" data-cam="side" type="button">Profile</button>
-    <button class="chip" data-cam="underside" type="button">Lantern View</button>
-    <button class="chip" data-cam="macro" type="button">Lantern Macro</button>
+    <button class="chip" data-cam="dorsal" type="button">Dorsal</button>
+    <button class="chip" data-cam="portrait" type="button">Head &amp; Antlers</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

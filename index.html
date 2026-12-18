@@ -4,28 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — European Robin (Erithacus rubecula) v2 Ultra-Hyper-Realistic</title>
+  <title>PIXELASCIILL Workshop — Barn Owl (Tyto alba) Ultra-Hyper-Realistic</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="European Robin Pure 3D ASCII Wildlife Lab"></canvas>
+  <canvas id="skyCanvas" aria-label="Barn Owl Pure 3D ASCII Wildlife Lab"></canvas>
 
-  <nav id="chipBar" aria-label="European Robin Controls">
-    <span id="statusChip" class="chip chip-status">EUROPEAN ROBIN v2 · PERCHED · 60 FPS</span>
+  <nav id="chipBar" aria-label="Barn Owl Controls">
+    <span id="statusChip" class="chip chip-status">BARN OWL · GLIDING · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button id="dnaBtn" class="chip" type="button">New DNA</button>
-    <button class="chip active" data-view="perched" type="button">Alert Perch</button>
-    <button class="chip" data-view="winter_fluff" type="button">Winter Fluff Ball</button>
-    <button class="chip" data-view="foraging" type="button">Floor Foraging</button>
-    <button class="chip" data-view="fluttering" type="button">Shrub Flutter</button>
+    <button class="chip active" data-view="gliding" type="button">Silent Glide</button>
+    <button class="chip" data-view="hovering" type="button">Prey Hover</button>
+    <button class="chip" data-view="perched" type="button">Perched</button>
+    <button class="chip" data-view="dorsal_spread" type="button">Wings Spread</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip active" data-behav="curious" type="button">Curious Head-Cock</button>
-    <button class="chip" data-behav="hop" type="button">Log Hop</button>
-    <button class="chip" data-behav="song" type="button">Dawn Song</button>
-    <button class="chip" data-behav="inspect" type="button">Still Inspect</button>
+    <button class="chip active" data-flight="silent_glide" type="button">Ghostly Glide</button>
+    <button class="chip" data-flight="prey_hover" type="button">Turf Drop Hover</button>
+    <button class="chip" data-flight="head_scan" type="button">Silent Scan</button>
+    <button class="chip" data-flight="inspect" type="button">Still Inspect</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -37,23 +37,23 @@
 
     <button class="chip active" data-weather="clear" type="button">Clear</button>
     <button class="chip" data-weather="breeze" type="button">Breeze</button>
-    <button class="chip" data-weather="snow" type="button">Snow</button>
+    <button class="chip" data-weather="mist" type="button">Mist</button>
     <button class="chip" data-weather="rain" type="button">Rain</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip" data-time="dawn" type="button">Dawn</button>
-    <button class="chip active" data-time="noon" type="button">Noon</button>
+    <button class="chip" data-time="moonlight" type="button">Moonlight</button>
+    <button class="chip active" data-time="dusk" type="button">Dusk</button>
     <button class="chip" data-time="golden" type="button">Golden</button>
-    <button class="chip" data-time="night" type="button">Night</button>
+    <button class="chip" data-time="noon" type="button">Noon</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
     <button class="chip active" data-cam="hero" type="button">Hero</button>
     <button class="chip" data-cam="front" type="button">Front</button>
+    <button class="chip" data-cam="underside" type="button">Underside</button>
     <button class="chip" data-cam="dorsal" type="button">Dorsal</button>
-    <button class="chip" data-cam="side" type="button">Profile</button>
-    <button class="chip" data-cam="portrait" type="button">Head Macro</button>
+    <button class="chip" data-cam="portrait" type="button">Face Macro</button>
   </nav>
 
   <script type="module" src="/src/workshop.ts"></script>

@@ -1,23 +1,38 @@
-// PIXELASCIILL Asset Workshop — 1. Sky & Canopy: Barn Owl (Tyto alba) v1 Ultra-Hyper-Realistic (Bird Only)
+// PIXELASCIILL Asset Workshop — 1. Sky & Canopy: Barn Owl (Tyto alba) v2 Ultra-Hyper-Realistic (Bird Only)
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (BARN_OWL_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
-//   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: ~0.92 m wingspan × ~0.35 m body length)
+//   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: ~0.94 m wingspan × ~0.35 m body length)
 //   loc 1: aNormal(vec3) -> nx, ny, nz
 //   loc 2: aColor (vec3) -> r, g, b
 //   loc 3: aAttr  (vec4) -> partKind, glyphId (0..15), size (m), rigParam (0..1)
 //                           partKind:
-//                             0 = Seamless Body, Rounded Head, Snow-White Heart-Shaped Facial Disc w/ Chestnut-Umber Rim,
-//                                 Recessed Liquid Black Eyes, Pale Hooked Owl Bill, Snow-White Belly, Golden-Buff &
-//                                 Silvery-Grey Pearl-Speckled Mantle/Folded Wings, & Long White Feathered Legs/Talons
-//                             1 = Left Broad Buoyant Silent-Flight Wing (barred golden-buff dorsal / ghostly white ventral)
+//                             0 = Seamless Plush Body, Broad Hooded Owl Head, Large Luminous Snow-White Heart Disc
+//                                 w/ Fine Velvety Golden-Chestnut Rim, Recessed Liquid Black Eyes, Half-Buried Hooked
+//                                 Ivory Bill, Snow-White Belly, Golden-Apricot & Silvery-Grey Mottled Back & Legs/Talons
+//                             1 = Left Broad Buoyant Silent-Flight Wing (anchored directly into shoulder — ZERO floating!)
 //                             2 = Right Broad Buoyant Silent-Flight Wing (mirrored articulated wing)
-//                             3 = 12-Feather Broad Barred Owl Tail (fanned / pitch-stabilized rig)
-//   loc 4: aLife  (vec2) -> animSeed (0..1), subTag (0..1 optical material tag):
-//                           0.00..0.35 = warm golden-buff & silvery-grey speckled dorsal plumage, dark wing bars & core
-//                           0.36..0.58 = velvety golden-chestnut facial disc rim & warm tawny shoulder accents
-//                           0.59..0.84 = luminous ghostly snow-white heart disc, belly & backlit translucent underwings!
-//                           0.88..1.00 = deep-set liquid obsidian eyes + catchlight, pale ivory-pink hooked bill & sharp talons
+//                             3 = 12-Feather Broad Barred Owl Tail (smooth rump blend + frosted scalloped edge)
+//   loc 4: aLife  (vec2) -> animSeed (0..1), subTag (0..1 optical material tag)
 //
-// Built with every proven anti-artifact lock + Close-Up Anti-Split Micro-ASCII Freeze (128 px + 10x14 px anchored tiling > 14 px).
+// v2 Ultra-Hyper-Realism Overhaul (audited frame-by-frame against video_1.mp4 & photos 10917..10926.jpg):
+//   1. FIXED FLOATING WINGS IN WINGS SPREAD: wings now anchor directly to the pitched torso shoulder coordinates
+//      in ALL winged views (gliding, hovering, dorsal_spread) with plush scapular feather collars bridging body->wing!
+//   2. REBUILT HEART-SHAPED FACIAL DISC & HEAD:
+//      * Full-size authentic Tyto alba snow-white heart disc filling ~88% of the front face (eliminating v1's tiny
+//        heart on a huge bald beige helmet), bordered by a continuous fine velvety golden-chestnut & umber ruff
+//        (eliminating v1's beaded brown necklace dots!).
+//      * Uniform Fibonacci/area-distributed skull points + triplanar dorsal mottling -> ZERO north-pole bullseye ring!
+//      * Larger soulful deep-set liquid obsidian eyes framed by soft cinnamon inner tear-shadows + shorter delicate
+//        pale pinkish-ivory hooked bill nestled naturally in the white central nose-bridge ridge (zero ice-pick spike!).
+//   3. SEAMLESS PLUSH OWL BODY & PERCHED SILHOUETTE (10923, 10924, 10925.jpg):
+//      * Fuller plush owl chest/shoulders smoothly blending neck->head (eliminating v1's hot-dog tube & neck pinch!).
+//      * Perched owl now wears full-length shingled golden-apricot & silvery-grey pearl-mottled folded wings sweeping
+//        elegantly past the rump, plus natural angled downy legs & curved zygodactyl grasping talons (zero stilt tubes/rakes!).
+//   4. ORGANIC CURVED SILENT-FLIGHT WINGS & DORSAL PLUMAGE (10917, 10918, 10920, 10922, 10926.jpg):
+//      * Graceful forward-bowed wrist, smooth scalloped trailing edge, and dense zero-gap feathering (eliminating
+//        v1's flat straight plank-boards & louver slats in dorsal_spread!).
+//      * Rich apricot-golden buff + misty silvery ash-grey organic mottling & crisp charcoal-umber bars (zero uniform grid dots!).
+//   5. FIXED FACE MACRO CAMERA PRESET: now locks dead-center onto the exact heart-shaped face in ALL 4 views
+//      (including Wings Spread, which previously aimed at the feet!).
 
 export type BarnOwlView = 'gliding' | 'hovering' | 'perched' | 'dorsal_spread';
 export type BarnOwlFlightMode = 'silent_glide' | 'prey_hover' | 'head_scan' | 'inspect';
@@ -95,9 +110,10 @@ function vnoise3(x: number, y: number, z: number): number {
   return mix(mix(x00, x10, uy), mix(x01, x11, uy), uz);
 }
 
-function posMod(x: number): number {
-  const m = x % 1.0;
-  return m < 0.0 ? m + 1.0 : m;
+function fbm3(x: number, y: number, z: number): number {
+  return 0.56 * vnoise3(x, y, z)
+       + 0.30 * vnoise3(x * 2.07 + 3.1, y * 2.07 - 1.7, z * 2.07 + 5.3)
+       + 0.14 * vnoise3(x * 4.19 - 2.3, y * 4.19 + 4.1, z * 4.19 - 1.9);
 }
 
 type Vec3 = [number, number, number];
@@ -107,7 +123,7 @@ function mixCol(a: Vec3, b: Vec3, t: number): Vec3 {
   return [mix(a[0], b[0], k), mix(a[1], b[1], k), mix(a[2], b[2], k)];
 }
 
-function jitterCol(c: Vec3, rng: () => number, amp = 0.011): Vec3 {
+function jitterCol(c: Vec3, rng: () => number, amp = 0.010): Vec3 {
   const d = (rng() - 0.5) * 2.0 * amp;
   return [
     clamp(c[0] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
@@ -148,55 +164,58 @@ class PointCloudBuilder {
 }
 
 // -----------------------------------------------------------------------------
-// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE EUROPEAN BARN OWL PALETTE (10917..10926.jpg)
-// Ghostly snow-white heart disc & belly, warm golden-ochre/apricot back, silvery ash-grey
-// mottled pearl veil, crisp dark charcoal bars & golden-chestnut heart outline!
+// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE EUROPEAN BARN OWL PALETTE (v2 — 10917..10926.jpg!)
+// Rich apricot-tawny gold back, silky pearlescent blue-grey veil, crisp dark-umber bars,
+// glowing pure snow-white heart disc, belly & underwings!
 // -----------------------------------------------------------------------------
-const COL_SNOW_WHITE: Vec3    = [0.955, 0.945, 0.920]; // Luminous ghostly snow-white face, belly & underwings (10918, 10924!)
-const COL_CREAM_IVORY: Vec3   = [0.895, 0.850, 0.765]; // Soft warm ivory feather shading under wings & chest
-const COL_GOLD_BUFF: Vec3     = [0.640, 0.355, 0.110]; // Rich golden-apricot buff dorsal plumage (10924, 10926!)
-const COL_GOLD_WARM: Vec3     = [0.760, 0.455, 0.165]; // Luminous sunlit tawny-gold mantle & wing wash
-const COL_SILVER_VEIL: Vec3   = [0.275, 0.275, 0.305]; // Exquisite silvery-slate ash-grey dorsal feather veil (10925, 10923!)
-const COL_RIM_CHESTNUT: Vec3  = [0.380, 0.170, 0.048]; // Crisp golden-chestnut outer facial-disc ruff border (10917, 10922!)
-const COL_RIM_UMBER: Vec3     = [0.055, 0.038, 0.028]; // Fine dark charcoal-umber heart rim edge & dorsal bars (10923, 10925, 10926!)
-const COL_TEAR_CINNAMON: Vec3 = [0.460, 0.220, 0.075]; // Soft warm cinnamon smudge at inner eye corners (10917, 10922, 10925!)
-const COL_BILL_IVORY: Vec3    = [0.720, 0.595, 0.515]; // Pale pinkish-ivory hooked barn owl bill (10923, 10924!)
-const COL_TOE_TAN: Vec3       = [0.340, 0.265, 0.220]; // Pale dusky pinkish-tan toes beneath white leg down (10918, 10923, 10924!)
-const COL_TALON_DARK: Vec3    = [0.025, 0.022, 0.026]; // Sharp curved glossy dark-charcoal talons
+const COL_SNOW_WHITE: Vec3    = [0.960, 0.950, 0.928]; // Ghostly luminous snow-white heart disc, belly & underwings
+const COL_CREAM_IVORY: Vec3   = [0.895, 0.840, 0.745]; // Soft warm ivory shading along inner feathers
+const COL_GOLD_DEEP: Vec3     = [0.540, 0.245, 0.055]; // Rich deep apricot-ochre dorsal gold (10924, 10926!)
+const COL_GOLD_WARM: Vec3     = [0.760, 0.420, 0.125]; // Warm sunlit golden-tawny mantle & wing coverts
+const COL_SILVER_VEIL: Vec3   = [0.220, 0.235, 0.275]; // Soft pearlescent silvery-slate ash-grey veil (10925, 10923!)
+const COL_RIM_CHESTNUT: Vec3  = [0.460, 0.210, 0.055]; // Warm golden-chestnut facial disc ruff border
+const COL_RIM_UMBER: Vec3     = [0.055, 0.036, 0.024]; // Fine dark charcoal-umber heart edge & wing/tail bars
+const COL_TEAR_CINNAMON: Vec3 = [0.440, 0.195, 0.062]; // Delicate warm cinnamon smudge at inner eye corners (10917, 10925!)
+const COL_BILL_IVORY: Vec3    = [0.740, 0.615, 0.540]; // Pale pinkish-ivory hooked owl bill
+const COL_TOE_TAN: Vec3       = [0.350, 0.275, 0.230]; // Pale dusky pinkish-tan toes beneath white down
+const COL_TALON_DARK: Vec3    = [0.024, 0.022, 0.026]; // Sharp curved glossy dark talons
 
 // -----------------------------------------------------------------------------
-// SHARED GOLDEN-BUFF & SILVERY-GREY PEARL-SPECKLED DORSAL PLUMAGE (10925, 10923, 10926!)
-// Staggered rows of tiny paired dark-charcoal & bright snow-white teardrop pearls on silvery veil!
+// ORGANIC 3D-NOISE DORSAL PLUMAGE EVALUATOR (ZERO POLKA-DOT GRIDS OR POLE BULLSEYES!)
+// Models the real Tyto alba apricot-gold back overlaid with misty blue-grey feather-tip
+// mottling and organic tiny paired dark-drop / snow-pearl flecks (10923, 10924, 10925, 10926!)
 // -----------------------------------------------------------------------------
-function evalBarnOwlDorsalSpeckle(u: number, v: number, veilStrength: number, warmMix: number): { col: Vec3; sub: number; glyph: number } {
-  const row = u * 16.0;
-  const rIdx = Math.floor(row);
-  const fu = posMod(row);
-  const fv = posMod(v * 11.0 + (rIdx & 1) * 0.5);
+function evalBarnOwlDorsalPlumage(
+  x: number, y: number, z: number,
+  veilStrength: number, warmMix: number
+): { col: Vec3; sub: number; glyph: number } {
+  const macro = fbm3(x * 18.0 + 1.3, y * 18.0 - 0.7, z * 18.0 + 2.1);
+  const fine  = fbm3(x * 58.0 - 3.2, y * 58.0 + 1.4, z * 58.0 - 2.6);
 
-  // Each dorsal feather tip has a crisp silvery-grey veil + paired tiny dark drop & white pearl dot (10925.jpg!)
-  const dDark = Math.hypot((fv - 0.50) * 1.9, (fu - 0.58) * 1.7);
-  const dWhite = Math.hypot((fv - 0.50) * 2.2, (fu - 0.40) * 2.1);
-  const darkDot = 1.0 - smoothstepJS(0.18, 0.34, dDark);
-  const whitePearl = 1.0 - smoothstepJS(0.14, 0.28, dWhite);
-
-  const fineVerm = (vnoise3(u * 42.0, v * 42.0, 2.7) - 0.5) * 0.14;
-  let c = mixCol(COL_GOLD_BUFF, COL_GOLD_WARM, clamp(warmMix + fineVerm, 0.0, 1.0));
-  const veil = clamp(veilStrength * (0.55 + 0.45 * smoothstepJS(0.25, 0.75, fu) + fineVerm), 0.0, 0.92);
+  // Rich organic apricot-gold base with dappled silvery-slate clouding (10924, 10925!)
+  let c = mixCol(COL_GOLD_DEEP, COL_GOLD_WARM, clamp(warmMix + (macro - 0.5) * 0.55, 0.0, 1.0));
+  const veil = clamp(veilStrength * smoothstepJS(0.32, 0.72, macro * 0.70 + fine * 0.30), 0.0, 0.90);
   c = mixCol(c, COL_SILVER_VEIL, veil);
-  c = mixCol(c, COL_RIM_UMBER, darkDot * veilStrength * 0.88);
-  c = mixCol(c, COL_SNOW_WHITE, whitePearl * veilStrength * 0.92);
 
-  const glyph = whitePearl > 0.45 ? 10 : (darkDot > 0.45 ? 2 : 3);
+  // Subtle organic paired dark/white pearl flecks along grey-veiled feathers (NO uniform repeating grid!)
+  const f1 = vnoise3(x * 115.0 + 0.5, y * 115.0, z * 95.0);
+  const f2 = vnoise3(x * 115.0 + 0.5, y * 115.0, z * 95.0 - 0.42);
+  const darkDrop = smoothstepJS(0.76, 0.88, f1) * veilStrength;
+  const whitePearl = smoothstepJS(0.79, 0.90, f2) * veilStrength * (1.0 - darkDrop * 0.8);
+
+  c = mixCol(c, COL_RIM_UMBER, darkDrop * 0.82);
+  c = mixCol(c, COL_SNOW_WHITE, whitePearl * 0.88);
+  const glyph = whitePearl > 0.45 ? 10 : (darkDrop > 0.45 ? 2 : 3);
   return { col: c, sub: whitePearl > 0.45 ? 0.68 : 0.28, glyph };
 }
 
 // -----------------------------------------------------------------------------
-// 1. UNMISTAKABLE BARN OWL HEAD:
-//    Sculpted 3D Snow-White Heart-Shaped Facial Disc, Crisp Golden-Chestnut & Dark-Umber Rim,
-//    Deep-Set Liquid Black Eyes, Center White Nose-Bridge Ridge, Pale Hooked Ivory Bill,
-//    and Golden-Buff & Silvery-Grey Speckled Rounded Owl Dome (ZERO ear tufts, ZERO shear!)
-//    Matched directly to 10917, 10918, 10920, 10922, 10923, 10924, 10925.jpg
+// 1. UNMISTAKABLE BARN OWL HEAD (v2 OVERHAUL!):
+//    * Golden-spiral uniform Fibonacci surface distribution -> ZERO north-pole crown bullseye!
+//    * Large full-face snow-white heart-shaped facial disc (~88% of face width/height — 10917, 10920, 10923, 10924!)
+//    * Smooth continuous fine golden-chestnut & delicate umber heart rim (ZERO beaded necklace dots!)
+//    * Larger deep-set liquid jet-black eyes nestled close beside the white nose-bridge ridge
+//    * Delicate pale pinkish-ivory hooked bill half-tucked into the facial feathers (ZERO long ice-pick spike!)
 // -----------------------------------------------------------------------------
 function addSculptedBarnOwlHead(
   b: PointCloudBuilder,
@@ -217,206 +236,193 @@ function addSculptedBarnOwlHead(
     ny * sp + nz * cp,
   ];
 
-  // Classic full rounded Barn Owl head (~9.4 cm wide × 9.6 cm tall × 9.2 cm deep)
-  const rxBase = 0.047;
-  const ryBase = 0.048;
-  const rzBase = 0.046;
+  // Classic full rounded Barn Owl head (~10.4 cm wide × 10.2 cm tall × 9.6 cm deep — generous plush hood!)
+  const rxBase = 0.052;
+  const ryBase = 0.051;
+  const rzBase = 0.048;
 
-  // Exact parametric heart distance on the front facial plane (sx, sy in unit sphere coords):
-  //   dHeart < 0.91 -> luminous snow-white facial disc
-  //   dHeart in 0.91..1.04 -> crisp raised golden-chestnut & dark-umber heart ruff outline!
+  // Full-face authentic Barn Owl heart contour (fills ~88% of the front silhouette just like 10917, 10920, 10924!):
   const evalHeartDist = (sx: number, sy: number): number => {
     const absX = Math.abs(sx);
-    // Crisp lower heart-chin V-taper + wide rounded cheeks + twin upper brow lobes with center forehead cleft!
+    // Wide lush cheeks, crisp tapering V-chin at bottom, unmistakable twin brow arches with central forehead V-dip!
     const xHalf = sy < 0.0
-      ? mix(0.84, 0.30, safePow(clamp(-sy / 0.84, 0.0, 1.0), 1.32))
-      : mix(0.84, 0.72, safePow(clamp(sy / 0.82, 0.0, 1.0), 1.50));
-    const upperCleft = 0.24 * safePow(clamp(absX / 0.68, 0.0, 1.0), 0.78);
-    const yShifted = sy - upperCleft + 0.12;
-    return Math.hypot(absX / Math.max(0.24, xHalf), yShifted / 0.72);
+      ? mix(0.93, 0.34, safePow(clamp(-sy / 0.88, 0.0, 1.0), 1.38))
+      : mix(0.93, 0.80, safePow(clamp(sy / 0.84, 0.0, 1.0), 1.55));
+    const upperCleft = 0.25 * safePow(clamp(absX / 0.66, 0.0, 1.0), 0.76);
+    const yShifted = sy - upperCleft + 0.11;
+    return Math.hypot(absX / Math.max(0.28, xHalf), yShifted / 0.80);
   };
 
-  // A) Solid Opaque Inner Cranial Core (WITH rigParam = 1.0 -> rotates seamlessly with head!)
-  for (let iv = 1; iv < 14; ++iv) {
-    const v = (iv / 14) * Math.PI;
-    const sv = Math.sin(v), cv = Math.cos(v);
-    for (let iu = 0; iu < 22; ++iu) {
-      const u = (iu / 22) * Math.PI * 2.0;
-      const sx = sv * Math.cos(u), sy = cv, sz = sv * Math.sin(u);
-      const [px, py, pz] = xf(sx * rxBase * 0.76, sy * ryBase * 0.76, sz * rzBase * 0.76);
-      const [nx, ny, nz] = xfn(sx, sy, sz);
-      const col = sz > 0.1 ? COL_CREAM_IVORY : COL_GOLD_BUFF;
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.0115 * scale, 1.0, 0.5, 0.16);
-    }
+  // A) Solid Opaque Inner Cranial Core (Fibonacci sphere, rigParam = 1.0 -> rotates seamlessly with head!)
+  const coreN = 320;
+  const goldenAng = Math.PI * (3.0 - Math.sqrt(5.0));
+  for (let i = 0; i < coreN; ++i) {
+    const sy = 1.0 - ((i + 0.5) / coreN) * 2.0;
+    const rad = Math.sqrt(Math.max(0.0, 1.0 - sy * sy));
+    const th = goldenAng * i;
+    const sx = Math.cos(th) * rad;
+    const sz = Math.sin(th) * rad;
+    const [px, py, pz] = xf(sx * rxBase * 0.76, sy * ryBase * 0.76, sz * rzBase * 0.76);
+    const [nx, ny, nz] = xfn(sx, sy, sz);
+    const col = sz > 0.0 ? COL_SNOW_WHITE : COL_GOLD_DEEP;
+    b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.0125 * scale, 1.0, 0.5, 0.16);
   }
 
-  // B) Outer Sculpted Barn Owl Head Dome + 3D Heart-Shaped Facial Disc & Crisp Chestnut-Umber Ruff Rim!
-  const vSteps = 56;
-  const uSteps = 78;
-  for (let iv = 0; iv <= vSteps; ++iv) {
-    const v = (iv / vSteps) * Math.PI;
-    for (let iu = 0; iu < uSteps; ++iu) {
-      const u = (iu / uSteps) * Math.PI * 2.0;
-      const jU = u + (rng() - 0.5) * 0.045;
-      const jV = clamp(v + (rng() - 0.5) * 0.036, 0.025, Math.PI - 0.025);
-      const sv = Math.sin(jV), cv = Math.cos(jV);
-      const sx = sv * Math.cos(jU);
-      const sy = cv;
-      const sz = sv * Math.sin(jU);
-      const absSx = Math.abs(sx);
+  // B) Uniform Area-Sampled Fibonacci Head Dome + Sculpted 3D Heart Facial Disc (ZERO POLE BULLSEYE!)
+  const headPts = 4600;
+  for (let i = 0; i < headPts; ++i) {
+    const sy0 = 1.0 - ((i + 0.5) / headPts) * 2.0;
+    const rad0 = Math.sqrt(Math.max(0.0, 1.0 - sy0 * sy0));
+    const th = goldenAng * i + (rng() - 0.5) * 0.06;
+    const sx = Math.cos(th) * rad0;
+    const sy = clamp(sy0 + (rng() - 0.5) * 0.015, -0.999, 0.999);
+    const sz = Math.sin(th) * rad0;
+    const absSx = Math.abs(sx);
 
-      const dHeart = evalHeartDist(sx, sy);
-      const onFront = sz > 0.05;
-      const inDisc = onFront && dHeart < 0.93;
-      const onRim = onFront && dHeart >= 0.89 && dHeart <= 1.05;
+    const dHeart = evalHeartDist(sx, sy);
+    const onFront = sz > -0.02;
+    const inDisc = onFront && dHeart < 0.935;
+    const onRim = onFront && dHeart >= 0.915 && dHeart <= 1.025;
 
-      // Sculpt true 3D owl facial disc relief:
-      //   * Slightly flattened, gently dished acoustic bowl inside the heart
-      //   * Soft raised vertical white nose-bridge ridge right down the center (|sx| < 0.14)
-      //   * Subtle raised ruff collar lip around the exact heart perimeter (dHeart ≈ 0.96)
-      let lx = sx * rxBase;
-      let ly = sy * ryBase;
-      let lz = sz * rzBase;
-      if (onFront && dHeart < 1.08) {
-        const bowlFlatten = (1.0 - smoothstepJS(0.75, 1.06, dHeart)) * 0.22;
-        const eyeDish = (1.0 - smoothstepJS(0.08, 0.34, Math.hypot(absSx - 0.34, sy - 0.14))) * 0.0042;
-        const noseRidge = (1.0 - smoothstepJS(0.02, 0.18, absSx)) * smoothstepJS(-0.42, 0.38, sy) * (1.0 - smoothstepJS(0.45, 0.65, sy)) * 0.0048;
-        const ruffLip = Math.exp(-Math.pow((dHeart - 0.96) / 0.065, 2.0)) * 0.0036;
-        lz = lz * (1.0 - bowlFlatten) - eyeDish + noseRidge + ruffLip;
-        lx *= (1.0 + ruffLip * 5.0);
-        ly *= (1.0 + ruffLip * 3.5);
-      }
+    // Sculpt authentic 3D acoustic dish + soft raised white central nose-bridge + delicate feathered ruff lip
+    let lx = sx * rxBase;
+    let ly = sy * ryBase;
+    let lz = sz * rzBase;
+    if (onFront && dHeart < 1.06) {
+      const bowlFlatten = (1.0 - smoothstepJS(0.76, 1.04, dHeart)) * 0.24;
+      const eyeDish = (1.0 - smoothstepJS(0.06, 0.34, Math.hypot(absSx - 0.30, sy - 0.14))) * 0.0046;
+      const noseRidge = (1.0 - smoothstepJS(0.02, 0.18, absSx)) * smoothstepJS(-0.40, 0.36, sy) * (1.0 - smoothstepJS(0.46, 0.66, sy)) * 0.0052;
+      const ruffLip = Math.exp(-Math.pow((dHeart - 0.965) / 0.050, 2.0)) * 0.0032;
+      lz = lz * (1.0 - bowlFlatten) - eyeDish + noseRidge + ruffLip;
+      lx *= (1.0 + ruffLip * 4.5);
+      ly *= (1.0 + ruffLip * 3.0);
+    }
 
-      // Smooth neck weight blend only at very bottom-rear base
-      const neckFade = 1.0 - smoothstepJS(-0.45, -0.92, sy) * smoothstepJS(-0.15, -0.75, sz) * 0.40;
+    const neckFade = 1.0 - smoothstepJS(-0.46, -0.94, sy) * smoothstepJS(-0.10, -0.78, sz) * 0.42;
 
-      let col: Vec3;
-      let sub = 0.28;
-      let glyph = 12;
+    let col: Vec3;
+    let sub = 0.28;
+    let glyph = 12;
 
-      if (onRim) {
-        // ICONIC CRISP HEART-SHAPED GOLDEN-CHESTNUT & DARK-UMBER FACIAL RUFF OUTLINE (10917, 10922, 10923, 10925!)
-        const darkLine = Math.exp(-Math.pow((dHeart - 0.975) / 0.028, 2.0));
-        const warmBand = Math.exp(-Math.pow((dHeart - 0.945) / 0.055, 2.0));
-        col = mixCol(COL_GOLD_WARM, COL_RIM_CHESTNUT, warmBand * 0.85);
-        col = mixCol(col, COL_RIM_UMBER, darkLine * 0.90);
-        sub = 0.44;
-        glyph = 2;
-      } else if (inDisc) {
-        // LUMINOUS SNOW-WHITE HEART FACIAL DISC with subtle warm cinnamon tear-smudge at inner eye corners (10917, 10922, 10925!)
-        const tearDist = Math.hypot((absSx - 0.25) * 1.15, (sy - 0.14) * 1.35);
-        const tearSmudge = (1.0 - smoothstepJS(0.06, 0.22, tearDist)) * 0.45;
-        const softEdgeWarm = smoothstepJS(0.76, 0.91, dHeart) * 0.18;
-        col = mixCol(COL_SNOW_WHITE, COL_CREAM_IVORY, softEdgeWarm);
-        col = mixCol(col, COL_TEAR_CINNAMON, tearSmudge);
-        sub = 0.72; // Luminous ghostly moonlight glow!
-        glyph = 10;
+    if (onRim) {
+      // Smooth continuous fine velvety golden-chestnut & delicate umber heart ruff (ZERO polka-dot beads!)
+      const darkHairline = Math.exp(-Math.pow((dHeart - 0.978) / 0.020, 2.0));
+      const goldBand = Math.exp(-Math.pow((dHeart - 0.950) / 0.042, 2.0));
+      col = mixCol(COL_GOLD_WARM, COL_RIM_CHESTNUT, goldBand * 0.85);
+      col = mixCol(col, COL_RIM_UMBER, darkHairline * 0.78);
+      sub = 0.44;
+      glyph = 12;
+    } else if (inDisc) {
+      // Pure luminous snow-white heart disc + delicate warm cinnamon inner eye-corner smudge (10917, 10924, 10925!)
+      const tearDist = Math.hypot((absSx - 0.22) * 1.25, (sy - 0.14) * 1.45);
+      const tearSmudge = (1.0 - smoothstepJS(0.05, 0.20, tearDist)) * 0.48;
+      const softEdgeWarm = smoothstepJS(0.80, 0.93, dHeart) * 0.22;
+      col = mixCol(COL_SNOW_WHITE, COL_CREAM_IVORY, softEdgeWarm);
+      col = mixCol(col, COL_TEAR_CINNAMON, tearSmudge);
+      sub = 0.74;
+      glyph = 10;
+    } else {
+      // Organic apricot-gold & pearlescent silvery-grey dappled crown/nape hood (triplanar -> ZERO bullseye!)
+      const veil = smoothstepJS(-0.20, 0.65, sy) * 0.58 * (1.0 - smoothstepJS(0.10, 0.55, sz) * 0.50);
+      const st = evalBarnOwlDorsalPlumage(lx * 3.8, ly * 3.8, lz * 3.8, veil, 0.65);
+      if (sy < -0.50 && sz > -0.25) {
+        const chinT = smoothstepJS(-0.50, -0.78, sy);
+        col = mixCol(st.col, COL_SNOW_WHITE, chinT * 0.94);
+        sub = chinT > 0.5 ? 0.72 : st.sub;
+        glyph = chinT > 0.5 ? 10 : st.glyph;
       } else {
-        // Golden-buff & silvery-ash pearl-speckled owl crown, nape & sides of head (10925, 10923!)
-        const napeVeil = smoothstepJS(-0.15, 0.75, sy) * 0.65 * (1.0 - smoothstepJS(0.20, 0.55, sz) * 0.45);
-        const st = evalBarnOwlDorsalSpeckle((1.0 - sy) * 0.55, sx * 0.85 + 0.5, napeVeil, 0.60);
-        // Smooth blend to pure snow-white throat right under the heart chin!
-        if (sy < -0.52 && sz > -0.20) {
-          const chinT = smoothstepJS(-0.52, -0.78, sy);
-          col = mixCol(st.col, COL_SNOW_WHITE, chinT * 0.92);
-          sub = chinT > 0.5 ? 0.70 : st.sub;
-          glyph = chinT > 0.5 ? 10 : st.glyph;
-        } else {
-          col = st.col;
-          sub = st.sub;
-          glyph = st.glyph;
-        }
+        col = st.col; sub = st.sub; glyph = st.glyph;
       }
-
-      const [r, g, bl] = jitterCol(col, rng, 0.008);
-      const [px, py, pz] = xf(lx, ly, lz);
-      const [nx, ny, nz] = xfn(sx / rxBase, sy / ryBase, sz / rzBase);
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0068 * scale, neckFade, rng(), sub);
     }
+
+    const [r, g, bl] = jitterCol(col, rng, 0.007);
+    const [px, py, pz] = xf(lx, ly, lz);
+    const [nx, ny, nz] = xfn(sx / rxBase, sy / ryBase, sz / rzBase);
+    b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0068 * scale, neckFade, rng(), sub);
   }
 
-  // C) EXTRA HIGH-RESOLUTION HEART FACIAL DISC & CRISP RIM PASS (ensures razor-sharp iconic heart silhouette even in macro!)
-  for (let i = 0; i < 620; ++i) {
-    const a = (i / 620) * Math.PI * 2.0;
-    // Trace exact heart perimeter at dHeart = 0.965
-    let lo = 0.20, hi = 1.05;
+  // C) RAZOR-SMOOTH CONTINUOUS HEART RUFF ACCENT LINE (dense overlapping micro-feathers — ZERO dotted beads!)
+  for (let i = 0; i < 420; ++i) {
+    const a = (i / 420) * Math.PI * 2.0;
     const dx = Math.cos(a), dy = Math.sin(a);
+    let lo = 0.20, hi = 1.05;
     for (let it = 0; it < 7; ++it) {
       const mid = (lo + hi) * 0.5;
-      if (evalHeartDist(dx * mid, dy * mid) < 0.97) lo = mid; else hi = mid;
+      if (evalHeartDist(dx * mid, dy * mid) < 0.975) lo = mid; else hi = mid;
     }
     const rad = (lo + hi) * 0.5;
     const sx = dx * rad, sy = dy * rad;
-    const sz = Math.sqrt(Math.max(0.08, 1.0 - sx * sx - sy * sy));
-    const lx = sx * rxBase * 1.018;
-    const ly = sy * ryBase * 1.012;
-    const lz = sz * rzBase * 0.90 + 0.0038;
-    const isOuterDark = (i % 2 === 0);
-    const col = jitterCol(isOuterDark ? COL_RIM_UMBER : COL_RIM_CHESTNUT, rng, 0.012);
+    const sz = Math.sqrt(Math.max(0.06, 1.0 - sx * sx - sy * sy));
+    const lx = sx * rxBase * 1.015;
+    const ly = sy * ryBase * 1.010;
+    const lz = sz * rzBase * 0.88 + 0.0032;
+    // Continuous warm chestnut-umber feather hairline (slightly darker at chin V just like 10917, 10923, 10925!)
+    const chinDark = smoothstepJS(0.10, -0.65, sy) * 0.65;
+    const col = jitterCol(mixCol(COL_RIM_CHESTNUT, COL_RIM_UMBER, 0.35 + chinDark * 0.55), rng, 0.010);
     const [px, py, pz] = xf(lx, ly, lz);
     const [nx, ny, nz] = xfn(sx * 0.4, sy * 0.4, 0.92);
-    b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 2, 0.0046 * scale, 1.0, rng(), 0.44);
+    b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 12, 0.0038 * scale, 1.0, rng(), 0.44);
   }
 
-  // D) DEEP-SET SOULFUL LIQUID JET-BLACK BARN OWL EYES (FLUSH INSIDE THE WHITE HEART HOLLOWS — 10917, 10922, 10924!)
+  // D) LARGER DEEP-SET SOULFUL LIQUID JET-BLACK BARN OWL EYES (10917, 10920, 10924!)
   for (const side of [-1, 1]) {
-    const ex = side * 0.0158;
-    const ey = 0.0068;
+    const ex = side * 0.0155;
+    const ey = 0.0072;
     const ez = 0.0365;
-    const eyeRad = 0.0064;
-    const eYaw = side * 0.24; // Forward-facing binocular owl gaze!
+    const eyeRad = 0.0074;
+    const eYaw = side * 0.20;
     const ec = Math.cos(eYaw), es = Math.sin(eYaw);
     const rings = [
-      { f: 0.14, n: 8,  col: [0.004, 0.004, 0.007] as Vec3, sub: 0.99, out: 0.0024 },
-      { f: 0.46, n: 16, col: [0.007, 0.006, 0.010] as Vec3, sub: 0.98, out: 0.0021 },
-      { f: 0.78, n: 24, col: [0.014, 0.012, 0.016] as Vec3, sub: 0.97, out: 0.0014 },
-      { f: 1.00, n: 28, col: [0.160, 0.085, 0.045] as Vec3, sub: 0.36, out: 0.0005 }, // Delicate dark-cinnamon eyelid rim
+      { f: 0.14, n: 8,  col: [0.004, 0.004, 0.007] as Vec3, sub: 0.99, out: 0.0022 },
+      { f: 0.46, n: 18, col: [0.006, 0.006, 0.010] as Vec3, sub: 0.98, out: 0.0019 },
+      { f: 0.78, n: 26, col: [0.012, 0.011, 0.015] as Vec3, sub: 0.97, out: 0.0012 },
+      { f: 1.00, n: 30, col: [0.180, 0.095, 0.048] as Vec3, sub: 0.36, out: 0.0004 },
     ];
     for (const rg of rings) {
       for (let k = 0; k < rg.n; ++k) {
         const a = (k / rg.n) * Math.PI * 2.0;
-        // Subtle characteristic Barn Owl almond-oval eye slant!
-        const du = Math.cos(a) * eyeRad * rg.f * 0.92;
-        const dy = Math.sin(a) * eyeRad * rg.f * 1.06;
+        const du = Math.cos(a) * eyeRad * rg.f * 0.90;
+        const dy = Math.sin(a) * eyeRad * rg.f * 1.08;
         const lx = ex + du * ec + rg.out * es;
         const ly = ey + dy;
         const lz = ez - du * es + rg.out * ec;
         const [px, py, pz] = xf(lx, ly, lz);
         const [nx, ny, nz] = xfn(es + Math.cos(a) * 0.2, Math.sin(a) * 0.2, ec);
-        b.push(px, py, pz, nx, ny, nz, rg.col[0], rg.col[1], rg.col[2], 0, 0, 0.0032 * scale, 1.0, 0.5, rg.sub);
+        b.push(px, py, pz, nx, ny, nz, rg.col[0], rg.col[1], rg.col[2], 0, 0, 0.0034 * scale, 1.0, 0.5, rg.sub);
       }
     }
-    // Bright crisp moonlight/sky specular catchlight on upper-front cornea
-    const [cx, cy2, cz] = xf(ex - side * 0.0012 + 0.0025 * es, ey + 0.0018, ez + 0.0025 * ec);
+    // Crisp moonlight/sky catchlight
+    const [cx, cy2, cz] = xf(ex - side * 0.0015 + 0.0024 * es, ey + 0.0020, ez + 0.0024 * ec);
     const [cnx, cny, cnz] = xfn(es, 0.35, ec);
     b.push(cx, cy2, cz, cnx, cny, cnz, 0.96, 0.98, 1.0, 0, 0, 0.0024 * scale, 1.0, 0.5, 0.99);
   }
 
-  // E) SLENDER PALE IVORY-PINKISH DOWN-HOOKED OWL BILL NESTLED IN THE CENTER WHITE RIDGE (10917, 10923, 10924!)
-  const bSteps = 26;
+  // E) DELICATE HALF-BURIED PALE PINKISH-IVORY HOOKED OWL BILL (FIXED v1 LONG ICE-PICK SPIKE! — 10917, 10920, 10924!)
+  const bSteps = 22;
   for (let s = 0; s <= bSteps; ++s) {
     const t = s / bSteps;
-    // Gently curves down from the nose-bridge cleft to a sharp pale owl hook!
-    const zPos = 0.036 + Math.sin(t * Math.PI * 0.62) * 0.0145;
-    const yPos = -0.002 - t * 0.0135 - safePow(t, 2.2) * 0.0075;
+    // Nestled tightly into the white nose-bridge ridge and curving smoothly DOWNWARD (barely protruding forward!)
+    const zPos = 0.0365 + Math.sin(t * Math.PI * 0.58) * 0.0095;
+    const yPos = -0.0045 - t * 0.0115 - safePow(t, 2.0) * 0.0065;
     const taper = 1.0 - safePow(t, 0.95) * 0.92;
-    const hw = 0.0052 * taper;
-    const hh = 0.0062 * taper;
+    const hw = 0.0042 * taper;
+    const hh = 0.0052 * taper;
     const ringN = Math.max(6, Math.round(14 * (1.0 - t * 0.38)));
     for (let k = 0; k < ringN; ++k) {
       const a = (k / ringN) * Math.PI * 2.0;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const col = mixCol(COL_BILL_IVORY, [0.52, 0.42, 0.38], smoothstepJS(0.65, 1.0, t) * 0.55);
+      const col = mixCol(COL_BILL_IVORY, [0.54, 0.44, 0.40], smoothstepJS(0.65, 1.0, t) * 0.50);
       const [px, py, pz] = xf(ca * hw, yPos + sa * hh, zPos);
-      const [nx, ny, nz] = xfn(ca * 1.4, sa - 0.25, 0.55);
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.0030 * scale * mix(1.0, 0.62, t), 1.0, 0.5, 0.94);
+      const [nx, ny, nz] = xfn(ca * 1.4, sa - 0.30, 0.55);
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.0028 * scale * mix(1.0, 0.62, t), 1.0, 0.5, 0.94);
     }
   }
 }
 
 // -----------------------------------------------------------------------------
-// 2. LONG SNOW-WHITE FEATHERED BARN OWL LEGS & SHARP CURVED DARK TALONS (10918, 10921, 10923, 10924!)
-//    Fully clothed in soft snow-white down down to the toes — pale dusky toes + dark curved talons!
+// 2. ANATOMICAL SNOW-WHITE DOWNY BARN OWL LEGS & CURVED ZYGODACTYL TALONS (10918, 10921, 10923, 10924!)
+//    FIXED v1 straight stilt tubes & flat pitchfork rakes!
+//    Natural angled thigh -> backward-bending ankle -> slender forward-angled downy tarsus -> curved grasping toes!
 // -----------------------------------------------------------------------------
 function addBarnOwlLegs(
   b: PointCloudBuilder,
@@ -425,89 +431,89 @@ function addBarnOwlLegs(
   scale: number,
   mode: 'perched' | 'gliding' | 'strike'
 ): void {
-  // Ankle joint & foot target based on hunting/perching pose!
-  let kneeX = hipX * 1.04, kneeY = hipY - 0.044 * scale, kneeZ = hipZ - 0.012 * scale;
-  let footX = hipX * 1.12, footY = 0.008 * scale, footZ = hipZ + 0.016 * scale;
+  let kneeX = hipX * 1.04, kneeY = hipY - 0.046 * scale, kneeZ = hipZ - 0.022 * scale;
+  let footX = hipX * 1.16, footY = 0.012 * scale, footZ = hipZ + 0.018 * scale;
 
   if (mode === 'gliding') {
-    // Long white downy legs trailed smoothly straight back beneath the snow-white undertail (10917, 10920!)
-    kneeX = hipX * 0.90; kneeY = hipY - 0.016 * scale; kneeZ = hipZ - 0.045 * scale;
-    footX = hipX * 0.85; footY = hipY - 0.024 * scale; footZ = hipZ - 0.095 * scale;
+    kneeX = hipX * 0.88; kneeY = hipY - 0.014 * scale; kneeZ = hipZ - 0.048 * scale;
+    footX = hipX * 0.82; footY = hipY - 0.022 * scale; footZ = hipZ - 0.098 * scale;
   } else if (mode === 'strike') {
-    // Dramatic Prey Hover / Meadow Turf Pounce: long white feathered legs thrust forward & downward (10918, 10921!)
-    kneeX = hipX * 1.12; kneeY = hipY - 0.046 * scale; kneeZ = hipZ + 0.024 * scale;
-    footX = hipX * 1.24; footY = hipY - 0.096 * scale; footZ = hipZ + 0.058 * scale;
+    kneeX = hipX * 1.12; kneeY = hipY - 0.048 * scale; kneeZ = hipZ + 0.026 * scale;
+    footX = hipX * 1.24; footY = hipY - 0.098 * scale; footZ = hipZ + 0.062 * scale;
   }
 
-  // A) Plush snow-white downy upper thigh / tibia (thick soft white trouser feathers — 10918, 10924!)
+  // A) Plush soft snow-white feathered upper thigh (tapers organically from wide belly down to slender ankle!)
   for (let s = 0; s <= 18; ++s) {
     const t = s / 18;
     const cx = mix(hipX, kneeX, t);
     const cy = mix(hipY, kneeY, t);
     const cz = mix(hipZ, kneeZ, t);
-    const rad = mix(0.0185, 0.0095, t) * scale;
-    const ringN = Math.round(mix(18, 12, t));
+    const rad = mix(0.0240, 0.0082, safePow(t, 0.85)) * scale;
+    const ringN = Math.round(mix(20, 12, t));
     for (let k = 0; k < ringN; ++k) {
       const a = (k / ringN) * Math.PI * 2.0 + s * 0.4;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const [r, g, bl] = jitterCol(COL_SNOW_WHITE, rng, 0.012);
-      b.push(cx + ca * rad, cy, cz + sa * rad, ca, -0.15, sa, r, g, bl, 0, 10, 0.0068 * scale, 0.0, rng(), 0.72);
+      const [r, g, bl] = jitterCol(COL_SNOW_WHITE, rng, 0.010);
+      b.push(cx + ca * rad, cy, cz + sa * rad, ca, -0.15, sa, r, g, bl, 0, 10, 0.0072 * scale, 0.0, rng(), 0.72);
     }
   }
 
-  // B) Slender white-feathered tarsus thinning gently into fine white down near the toes (10921, 10923, 10924!)
-  for (let s = 0; s <= 22; ++s) {
-    const t = s / 22;
+  // B) Slender downy white-to-dusky-tan tarsus angling naturally forward from ankle to toes! (10923, 10924!)
+  for (let s = 0; s <= 24; ++s) {
+    const t = s / 24;
     const cx = mix(kneeX, footX, t);
     const cy = mix(kneeY, footY, t);
     const cz = mix(kneeZ, footZ, t);
-    const rad = mix(0.0085, 0.0042, t) * scale;
+    const rad = mix(0.0075, 0.0038, t) * scale;
     for (let k = 0; k < 10; ++k) {
       const a = (k / 10) * Math.PI * 2.0 + s * 0.5;
       const ca = Math.cos(a), sa = Math.sin(a);
-      const col = jitterCol(mixCol(COL_SNOW_WHITE, COL_TOE_TAN, smoothstepJS(0.68, 1.0, t) * 0.65), rng, 0.012);
-      b.push(cx + ca * rad, cy, cz + sa * rad, ca, 0.05, sa, col[0], col[1], col[2], 0, 12, 0.0050 * scale, 0.0, rng(), 0.68);
+      const col = jitterCol(mixCol(COL_SNOW_WHITE, COL_TOE_TAN, smoothstepJS(0.55, 1.0, t) * 0.78), rng, 0.010);
+      b.push(cx + ca * rad, cy, cz + sa * rad, ca, 0.05, sa, col[0], col[1], col[2], 0, 12, 0.0046 * scale, 0.0, rng(), 0.66);
     }
   }
 
-  // C) 4 Strong Owl Toes (zygodactyl grasping arrangement) tipped with razor-curved glossy dark talons!
+  // C) Curved Zygodactyl Grasping Owl Toes + Sharp Curved Glossy Dark Talons (ZERO flat pitchfork sticks!)
   const toes: [number, number, number, number][] = mode === 'gliding'
     ? [
-        [ 0.25, -0.30, -0.92, 0.022],
-        [-0.25, -0.30, -0.92, 0.022],
-        [ 0.00, -0.45, -0.88, 0.025],
-        [ 0.00, -0.20,  0.96, 0.018],
+        [ 0.22, -0.35, -0.90, 0.020],
+        [-0.22, -0.35, -0.90, 0.020],
+        [ 0.00, -0.48, -0.86, 0.022],
+        [ 0.00, -0.24,  0.94, 0.016],
       ]
     : (mode === 'strike'
         ? [
-            [ 0.62, -0.58,  0.52, 0.032],
-            [-0.58, -0.58,  0.56, 0.032],
-            [ 0.02, -0.48,  0.88, 0.036],
-            [ 0.00, -0.52, -0.85, 0.030],
+            [ 0.64, -0.54,  0.54, 0.032],
+            [-0.60, -0.54,  0.58, 0.032],
+            [ 0.04, -0.44,  0.88, 0.036],
+            [ 0.00, -0.50, -0.86, 0.028],
           ]
         : [
-            [ 0.45, -0.10,  0.88, 0.030],
-            [ 0.00, -0.06,  0.99, 0.035],
-            [-0.48, -0.12,  0.86, 0.028],
-            [ 0.00, -0.14, -0.98, 0.026],
+            // True zygodactyl owl perch grasp: 2 arched forward toes + 1 outer reversible toe + 1 arched rear hallux!
+            [ 0.34, -0.22,  0.91, 0.026],
+            [-0.26, -0.22,  0.93, 0.028],
+            [ 0.58, -0.30, -0.75, 0.022],
+            [-0.18, -0.26, -0.95, 0.024],
           ]);
 
   for (const [dx, dy, dz, toeLen] of toes) {
-    for (let s = 0; s <= 15; ++s) {
-      const t = s / 15;
-      const isTalon = t > 0.66;
-      const curlY = mode === 'perched' ? safePow(t, 1.9) * 0.011 : safePow(t, 2.0) * 0.016;
+    for (let s = 0; s <= 16; ++s) {
+      const t = s / 16;
+      const isTalon = t > 0.68;
+      // Tight organic branch-hugging C-hook curvature!
+      const curlY = mode === 'perched' ? safePow(t, 1.75) * 0.016 : safePow(t, 1.95) * 0.018;
+      const curlIn = mode === 'perched' && t > 0.55 ? safePow((t - 0.55) / 0.45, 2.0) * 0.007 * Math.sign(dz) : 0.0;
       const px = footX + dx * t * toeLen * scale;
-      const py = (mode === 'perched' ? Math.max(0.0, footY + (dy * t * toeLen - curlY) * scale) : (footY + (dy * t * toeLen - curlY) * scale));
-      const pz = footZ + dz * t * toeLen * scale;
+      const py = footY + (dy * t * toeLen - curlY) * scale;
+      const pz = footZ + (dz * t * toeLen - curlIn) * scale;
       const col = isTalon ? COL_TALON_DARK : COL_TOE_TAN;
-      b.push(px, py, pz, dx, dy + 0.3, dz, col[0], col[1], col[2], 0, 0, (isTalon ? 0.0032 : 0.0044) * scale, 0.0, 0.5, isTalon ? 0.96 : 0.34);
+      b.push(px, py, pz, dx, dy + 0.3, dz, col[0], col[1], col[2], 0, 0, (isTalon ? 0.0028 : 0.0040) * scale, 0.0, 0.5, isTalon ? 0.96 : 0.34);
     }
   }
 }
 
 // -----------------------------------------------------------------------------
-// 3. BROAD SILENT-FLIGHT BARN OWL FEATHER BLADE (ROUNDED VELVETY TIP, ZERO COMB GAPS!)
+// 3. BROAD VELVETY SILENT-FLIGHT BARN OWL FEATHER BLADE (ZERO LOUVER GAPS!)
 // -----------------------------------------------------------------------------
 function addBarnOwlFeather(
   b: PointCloudBuilder,
@@ -526,7 +532,7 @@ function addBarnOwlFeather(
   lenSteps: number,
   widSteps: number,
   ptScale: number,
-  ptSizeBase = 0.0076
+  ptSizeBase = 0.0080
 ): void {
   const [dx, dy, dz] = normalize3(dir[0], dir[1], dir[2]);
   const [wx, wy, wz] = normalize3(widthDir[0], widthDir[1], widthDir[2]);
@@ -535,11 +541,11 @@ function addBarnOwlFeather(
   for (let iu = 0; iu <= lenSteps; ++iu) {
     const u = iu / lenSteps;
     let env: number;
-    if (u < 0.08) env = mix(0.76, 1.0, u / 0.08);
-    else if (u < 0.78) env = mix(1.0, 0.92, (u - 0.08) / 0.70);
+    if (u < 0.08) env = mix(0.78, 1.0, u / 0.08);
+    else if (u < 0.74) env = mix(1.0, 0.92, (u - 0.08) / 0.66);
     else {
-      const tt = (u - 0.78) / 0.22;
-      env = Math.sqrt(Math.max(0.05, 1.0 - tt * tt)) * 0.92; // Broad velvety rounded owl remex tip!
+      const tt = (u - 0.74) / 0.26;
+      env = Math.sqrt(Math.max(0.05, 1.0 - tt * tt)) * 0.92;
     }
 
     const halfW = maxWidth * 0.5 * Math.max(0.10, env);
@@ -549,7 +555,7 @@ function addBarnOwlFeather(
     const cz = root[2] + dz * (u * length) + nz * lift;
     const rigP = mix(rigStart, rigEnd, u);
 
-    const wCount = Math.max(4, Math.round(widSteps * clamp(env * 1.08, 0.38, 1.0)));
+    const wCount = Math.max(4, Math.round(widSteps * clamp(env * 1.08, 0.40, 1.0)));
     for (let iw = 0; iw <= wCount; ++iw) {
       const v = (iw / wCount) * 2.0 - 1.0;
       const offW = v * halfW;
@@ -581,10 +587,10 @@ function addBarnOwlFeather(
 }
 
 // -----------------------------------------------------------------------------
-// 4. AIRBORNE / SPREAD-WING BARN OWL:
-//    - 'gliding': Ghostly low-meadow glide (10917, 10920)
-//    - 'hovering': Moonlit hovering / turf-drop strike w/ high wings & thrust-forward white legs (10918, 10921)
-//    - 'dorsal_spread': Dramatic arched barred dorsal showcase on perched legs (10926)
+// 4. AIRBORNE / SPREAD-WING BARN OWL (v2: ZERO FLOATING WINGS, PLUSH TORSO, ORGANIC CURVED AIRFOIL!):
+//    - 'gliding': Ghostly buoyant gull-bow low-meadow glide (10917, 10920, 10922!)
+//    - 'hovering': Moonlit turf-drop hover w/ high braking wings & thrust-forward white legs (10918, 10921!)
+//    - 'dorsal_spread': Dramatic arched barred dorsal display anchored cleanly into the torso shoulders (10926!)
 // -----------------------------------------------------------------------------
 export function appendBarnOwlWinged(
   b: PointCloudBuilder,
@@ -597,10 +603,9 @@ export function appendBarnOwlWinged(
   const isHover = mode === 'hovering';
   const isSpread = mode === 'dorsal_spread';
 
-  // Pitch torso upright for hovering/turf-drop & dorsal_spread, sleek horizontal for silent glide!
-  const bodyPitch = isHover ? 0.62 : (isSpread ? 0.52 : 0.06);
+  const bodyPitch = isHover ? 0.58 : (isSpread ? 0.52 : 0.06);
   const cp = Math.cos(bodyPitch), sp = Math.sin(bodyPitch);
-  const baseLiftY = isSpread ? 0.145 : 0.0;
+  const baseLiftY = isSpread ? 0.148 : 0.0;
 
   const toWorld = (ax: number, ay: number, az: number): Vec3 => [
     ax * scale,
@@ -613,16 +618,16 @@ export function appendBarnOwlWinged(
     -ny * sp + nz * cp,
   ];
 
-  // Compact buoyant owl fuselage (s=0 tail base z=-0.12 -> s=1 neck junction z=+0.10)
+  // Plush buoyant owl fuselage (fuller chest & broad scapular shoulders — ZERO skinny hot-dog tube!)
   const torsoRadii = (s: number): { az: number; rx: number; ryTop: number; ryBot: number } => {
-    const az = mix(-0.120, 0.095, s);
-    const env = Math.sin(safePow(clamp(s, 0.0, 1.0), 0.74) * Math.PI);
-    const neckJoin = smoothstepJS(0.76, 1.0, s);
+    const az = mix(-0.125, 0.105, s);
+    const env = Math.sin(safePow(clamp(s, 0.0, 1.0), 0.72) * Math.PI);
+    const neckJoin = smoothstepJS(0.70, 1.0, s);
     return {
       az,
-      rx: Math.max(0.015, env * 0.058 + neckJoin * 0.032),
-      ryTop: Math.max(0.014, env * 0.048 + neckJoin * 0.028),
-      ryBot: Math.max(0.014, env * 0.056 + neckJoin * 0.028),
+      rx: Math.max(0.018, env * 0.068 + neckJoin * 0.044),
+      ryTop: Math.max(0.016, env * 0.056 + neckJoin * 0.038),
+      ryBot: Math.max(0.016, env * 0.066 + neckJoin * 0.040),
     };
   };
 
@@ -636,14 +641,14 @@ export function appendBarnOwlWinged(
       const ry = (sa >= 0 ? tr.ryTop : tr.ryBot) * 0.80;
       const [px, py, pz] = toWorld(ca * tr.rx * 0.80, sa * ry, tr.az);
       const [nx, ny, nz] = toNorm(ca, sa, 0.0);
-      const col = sa > 0 ? COL_GOLD_BUFF : COL_SNOW_WHITE;
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.013 * scale, 0.0, 0.5, 0.16);
+      const col = sa > 0 ? COL_GOLD_DEEP : COL_SNOW_WHITE;
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.014 * scale, 0.0, 0.5, 0.16);
     }
   }
 
-  // A1) Luminous Snow-White Underparts & Golden-Buff Silvery-Speckled Mantle/Back
-  const sSteps = Math.round(74 * detailMul);
-  const cSteps = Math.round(54 * detailMul);
+  // A1) Luminous Snow-White Underparts & Organic Golden-Apricot Silvery-Mottled Back!
+  const sSteps = Math.round(78 * detailMul);
+  const cSteps = Math.round(58 * detailMul);
   for (let is = 0; is <= sSteps; ++is) {
     const s = is / sSteps;
     const tr = torsoRadii(s);
@@ -651,88 +656,93 @@ export function appendBarnOwlWinged(
       const a = (ic / cSteps) * Math.PI * 2.0 + (rng() - 0.5) * 0.06;
       const ca = Math.cos(a), sa = Math.sin(a);
       const ry = sa >= 0 ? tr.ryTop : tr.ryBot;
-      const ax = ca * tr.rx;
-      const ay = sa * ry;
-      const az = tr.az + (rng() - 0.5) * 0.0015;
+      const ax = ca * tr.rx, ay = sa * ry, az = tr.az + (rng() - 0.5) * 0.0015;
       const [px, py, pz] = toWorld(ax, ay, az);
       const [nx, ny, nz] = toNorm(ca / Math.max(tr.rx, 0.004), sa / Math.max(ry, 0.004), (s - 0.5) * 0.25);
 
       let col: Vec3;
-      let sub = 0.72;
+      let sub = 0.74;
       let glyph = 10;
-      if (sa > 0.05) {
-        const veil = 0.62 * smoothstepJS(0.15, 0.85, sa);
-        const st = evalBarnOwlDorsalSpeckle(s * 1.1, ca * 0.75 + 0.5, veil, 0.55);
+      if (sa > 0.04) {
+        const veil = 0.64 * smoothstepJS(0.14, 0.85, sa);
+        const st = evalBarnOwlDorsalPlumage(ax * 4.2, ay * 4.2, az * 4.2, veil, 0.60);
         col = st.col; sub = st.sub; glyph = st.glyph;
       } else {
-        // Pure ghostly luminous snow-white breast & belly with very faint sparse side flecks! (10918, 10924!)
-        const flankTint = smoothstepJS(0.65, 0.96, Math.abs(ca)) * smoothstepJS(0.15, 0.75, s) * 0.22;
+        // Pure ghostly luminous snow-white breast & belly with very faint warm upper-flank wash!
+        const flankTint = smoothstepJS(0.68, 0.96, Math.abs(ca)) * smoothstepJS(0.15, 0.78, s) * 0.18;
         col = mixCol(COL_SNOW_WHITE, COL_GOLD_WARM, flankTint);
         const fleckN = vnoise3(ax * 95, ay * 95, az * 95);
-        if (Math.abs(ca) > 0.45 && fleckN > 0.87) {
-          col = mixCol(col, COL_RIM_UMBER, 0.65);
+        if (Math.abs(ca) > 0.52 && fleckN > 0.89) {
+          col = mixCol(col, COL_RIM_UMBER, 0.55);
           sub = 0.34;
         }
       }
       const [r, g, bl] = jitterCol(col, rng, 0.008);
-      const neckRig = smoothstepJS(0.82, 1.0, s) * 0.62;
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0084 * scale, neckRig, rng(), sub);
+      const neckRig = smoothstepJS(0.80, 1.0, s) * 0.62;
+      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0086 * scale, neckRig, rng(), sub);
     }
   }
 
-  // B) Unmistakable Barn Owl Heart-Shaped Head + Long Snow-White Feathered Legs & Dark Talons
+  // B) Full-Face Heart-Shaped Barn Owl Head + Anatomical Snow-White Feathered Legs & Curved Talons
   const headPos = isHover
-    ? toWorld(0.0, -0.005, 0.112)
-    : (isSpread ? toWorld(0.0, 0.004, 0.110) : toWorld(0.0, 0.010, 0.115));
-  const headPitch = isHover ? 0.18 : (isSpread ? 0.05 : 0.04);
+    ? toWorld(0.0, 0.002, 0.114)
+    : (isSpread ? toWorld(0.0, 0.006, 0.114) : toWorld(0.0, 0.012, 0.118));
+  const headPitch = isHover ? 0.16 : (isSpread ? 0.04 : 0.04);
   addSculptedBarnOwlHead(b, rng, headPos[0], headPos[1], headPos[2], scale, headPitch);
 
   const legMode = isHover ? 'strike' : (isSpread ? 'perched' : 'gliding');
-  const [lhx, lhy, lhz] = toWorld(-0.024, -0.036, -0.025);
-  const [rhx, rhy, rhz] = toWorld( 0.024, -0.036, -0.025);
+  const [lhx, lhy, lhz] = toWorld(-0.026, -0.036, -0.022);
+  const [rhx, rhy, rhz] = toWorld( 0.026, -0.036, -0.022);
   addBarnOwlLegs(b, rng, lhx, lhy, lhz, scale, legMode);
   addBarnOwlLegs(b, rng, rhx, rhy, rhz, scale, legMode);
 
-  // C) BROAD BUOYANT SILENT-FLIGHT BARN OWL WINGS (~0.92 m FULL WINGSPAN! — 10917, 10918, 10920, 10922, 10926!)
-  const wingSpan = 0.415;
+  // C) BROAD BUOYANT SILENT-FLIGHT BARN OWL WINGS — ANCHORED DIRECTLY INTO PITCHED TORSO SHOULDERS!
+  //    Compute exact world shoulder socket from toWorld(±0.038, 0.018, 0.036) -> ZERO FLOATING GAP IN ANY VIEW!
+  const shL = toWorld(-0.038, 0.018, 0.036);
+  const shR = toWorld( 0.038, 0.018, 0.036);
+
+  const wingSpan = 0.420;
   const wingLeadingCurve = (s: number, side: number): Vec3 => {
-    const x = side * (0.038 + s * wingSpan);
-    const wristArch = Math.sin(safePow(clamp(s / 0.44, 0.0, 1.0), 0.78) * Math.PI * 0.5);
-    const outerSweep = safePow(Math.max(0.0, (s - 0.44) / 0.56), 1.32);
+    const sh = side < 0 ? shL : shR;
+    const x = sh[0] + side * s * wingSpan * scale;
+    // Graceful forward wrist sweep (s in 0..0.44) tapering smoothly back into rounded primary wingtip!
+    const wristArch = Math.sin(safePow(clamp(s / 0.44, 0.0, 1.0), 0.74) * Math.PI * 0.5);
+    const outerSweep = safePow(Math.max(0.0, (s - 0.40) / 0.60), 1.38);
     if (isHover) {
-      // Dramatic high V-upstroke braking wings (10918, 10921.jpg!)
-      const y = 0.055 + safePow(s, 0.82) * 0.215 + Math.sin(s * Math.PI) * 0.028;
-      const z = 0.045 + wristArch * 0.055 - outerSweep * 0.095;
+      // Dramatic high V-upstroke braking wings anchored right at shoulder socket (10918, 10921!)
+      const y = sh[1] + (safePow(s, 0.80) * 0.215 + Math.sin(s * Math.PI) * 0.028) * scale;
+      const z = sh[2] + (wristArch * 0.075 - outerSweep * 0.120) * scale;
       return [x, y, z];
     }
     if (isSpread) {
-      // Arched owl display bow matching 10926.jpg!
-      const y = baseLiftY + 0.075 + Math.sin(s * Math.PI * 0.82) * 0.115 - outerSweep * 0.065;
-      const z = 0.035 + wristArch * 0.045 - outerSweep * 0.090;
+      // Dramatic arched owl display bow anchored directly into the mantle shoulders (10926.jpg — ZERO floating!)
+      const y = sh[1] + (Math.sin(s * Math.PI * 0.80) * 0.125 - outerSweep * 0.068) * scale;
+      const z = sh[2] + (wristArch * 0.062 - outerSweep * 0.115) * scale;
       return [x, y, z];
     }
-    // Iconic ghostly buoyant gull-bow Barn Owl gliding arch (10917, 10920, 10922.jpg!)
-    const y = 0.018 + wristArch * 0.048 - outerSweep * 0.088;
-    const z = 0.048 + wristArch * 0.052 - outerSweep * 0.095;
+    // Iconic ghostly buoyant gull-bow Barn Owl gliding arch (10917, 10920, 10922!)
+    const y = sh[1] + (wristArch * 0.056 - outerSweep * 0.098) * scale;
+    const z = sh[2] + (wristArch * 0.078 - outerSweep * 0.125) * scale;
     return [x, y, z];
   };
 
   for (const side of [-1, 1]) {
     const wPart = side < 0 ? 1 : 2;
 
-    // C1. Broad Plush Cambered Wing Coverts (Golden-Buff + Silvery Pearl-Speckled Top / Ghostly Snow-White Underside!)
-    const armSteps = Math.round(74 * detailMul);
-    const covSteps = Math.round(22 * detailMul);
+    // C1. Broad Plush Cambered Wing Coverts + Scapular Shoulder Blend (ZERO leading-edge grid dots!)
+    const armSteps = Math.round(80 * detailMul);
+    const covSteps = Math.round(24 * detailMul);
     for (let is = 0; is <= armSteps; ++is) {
       const s = (is / armSteps) * 0.78;
       const [lx0, ly0, lz0] = wingLeadingCurve(s, side);
-      const covDepth = mix(0.115, 0.048, smoothstepJS(0.0, 0.78, s));
+      const covDepth = mix(0.132, 0.052, smoothstepJS(0.0, 0.78, s)) * scale;
       for (let ic = 0; ic <= covSteps; ++ic) {
         const c = ic / covSteps;
-        const camber = Math.sin(c * Math.PI * 0.85) * 0.014 * (1.0 - s * 0.52);
-        const thick = Math.sin(safePow(c, 0.55) * Math.PI) * 0.012 * (1.0 - s * 0.62);
-        const wx = lx0 + (rng() - 0.5) * 0.0018;
-        const wz = lz0 - c * covDepth + (rng() - 0.5) * 0.0018;
+        // Soft natural airfoil camber + subtle trailing covert scallop
+        const camber = Math.sin(c * Math.PI * 0.85) * 0.015 * (1.0 - s * 0.50) * scale;
+        const thick = Math.sin(safePow(c, 0.55) * Math.PI) * 0.013 * (1.0 - s * 0.60) * scale;
+        const wx = lx0 + (rng() - 0.5) * 0.0018 * scale;
+        const wz = lz0 - c * covDepth + (rng() - 0.5) * 0.0018 * scale;
 
         for (const surf of [1, -1]) {
           const wy = ly0 + camber + surf * thick * 0.5;
@@ -741,149 +751,145 @@ export function appendBarnOwlWinged(
           let glyph = 3;
 
           if (surf > 0) {
-            // Dorsal coverts: golden-buff & silvery-ash pearl-spotted veil (10925, 10926!)
-            const veil = 0.58 * (1.0 - smoothstepJS(0.55, 0.80, s) * 0.45);
-            const st = evalBarnOwlDorsalSpeckle(c * 1.15, s * 2.2, veil, 0.62 - c * 0.2);
+            const veil = 0.62 * (1.0 - smoothstepJS(0.55, 0.80, s) * 0.42);
+            const st = evalBarnOwlDorsalPlumage(wx * 4.0, wy * 4.0, wz * 4.0, veil, 0.62 - c * 0.18);
             col = st.col; sub = st.sub; glyph = st.glyph;
           } else {
-            // Ventral underwing coverts: GHOSTLY LUMINOUS SNOW-WHITE with tiny sparse carpal flecks (10918, 10921!)
-            const warmLeading = (1.0 - smoothstepJS(0.05, 0.22, c)) * 0.16;
+            // Silky ghostly snow-white underwing coverts with subtle golden wash along leading wrist!
+            const warmLeading = (1.0 - smoothstepJS(0.04, 0.22, c)) * 0.18;
             col = mixCol(COL_SNOW_WHITE, COL_GOLD_WARM, warmLeading);
-            const speck = vnoise3(wx * 60, wy * 60, wz * 60);
-            if (s > 0.24 && s < 0.60 && c > 0.25 && c < 0.70 && speck > 0.88) {
-              col = mixCol(col, COL_RIM_UMBER, 0.55);
-            }
-            sub = 0.74;
+            sub = 0.76;
             glyph = 10;
           }
 
-          const [r, g, bl] = jitterCol(col, rng, 0.008);
-          b.push(wx * scale, wy * scale, wz * scale,
+          const [r, g, bl] = jitterCol(col, rng, 0.007);
+          b.push(wx, wy, wz,
                  side * -0.05, surf * 0.95, (0.25 - c) * 0.28,
-                 r, g, bl, wPart, glyph, 0.0082 * scale, s, rng(), sub);
+                 r, g, bl, wPart, glyph, 0.0086 * scale, s, rng(), sub);
         }
       }
     }
 
-    // C2. 12 Broad Tightly-Overlapping Silent Secondaries (S1..S12) — Barred Golden-Buff Top / Luminous White Bottom!
+    // C2. 12 Broad Tightly-Overlapping Silent Secondaries (S1..S12) — Smooth Scalloped Trailing Edge!
     const numSec = 12;
     for (let i = 0; i < numSec; ++i) {
       const f = i / (numSec - 1);
       const s = mix(0.00, 0.44, f);
       const [rx, ry, rz] = wingLeadingCurve(s, side);
-      const root: Vec3 = [rx * scale, (ry + 0.001 - i * 0.0004) * scale, (rz - 0.044) * scale];
-      const fLen = mix(0.145, 0.175, Math.sin(f * Math.PI * 0.80)) * scale;
-      const fWid = 0.044 * scale; // Broad >65% overlap -> 100% solid silent owl airfoil!
+      const root: Vec3 = [rx, ry + (0.001 - i * 0.0004) * scale, rz - 0.048 * scale];
+      const fLen = mix(0.155, 0.185, Math.sin(f * Math.PI * 0.80)) * scale;
+      const fWid = 0.048 * scale; // Wide >70% overlap -> ZERO vertical louver slats!
       const fanOut = side * mix(-0.08, 0.16, f);
-      const dirY = isHover ? 0.24 : (isSpread ? -0.18 : -0.05);
+      const dirY = isHover ? 0.18 : (isSpread ? -0.10 : -0.05);
       addBarnOwlFeather(
         b, rng, root,
         [fanOut, dirY, -0.96], [side * 0.96, dirY * 0.2, fanOut], [0.0, 1.0, 0.04],
         fLen, fWid, -0.006 * scale,
         wPart, s, clamp(s + 0.08, 0.0, 1.0),
         (u, v, surf) => {
-          // 4 Crisp dark charcoal-umber transverse owl wing bars (10926, 10922!)
-          const barWave = Math.sin(u * 4.0 * Math.PI * 2.0 - 0.6);
-          const barMask = smoothstepJS(0.58, 0.90, barWave) * smoothstepJS(0.14, 0.26, u) * (1.0 - smoothstepJS(0.86, 0.96, u));
+          // Organic mottled transverse owl wing bars (subtle noise wobble -> natural plumage, NOT printed stripes!)
+          const barWob = (vnoise3(u * 14.0 + i * 1.7, v * 5.0, side * 3.1) - 0.5) * 0.42;
+          const barWave = Math.sin((u * 4.0 + barWob * 0.12) * Math.PI * 2.0 - 0.6);
+          const barMask = smoothstepJS(0.56, 0.90, barWave) * smoothstepJS(0.14, 0.26, u) * (1.0 - smoothstepJS(0.86, 0.96, u));
           const trailingFringe = smoothstepJS(0.88, 1.0, u);
           if (surf > 0) {
-            let c = mixCol(COL_GOLD_BUFF, COL_GOLD_WARM, 0.55 * (1.0 - u * 0.35));
-            const tipFrost = smoothstepJS(0.76, 0.94, u) * 0.48;
+            let c = mixCol(COL_GOLD_DEEP, COL_GOLD_WARM, 0.60 * (1.0 - u * 0.35));
+            const tipFrost = smoothstepJS(0.72, 0.94, u) * 0.52;
             c = mixCol(c, COL_SILVER_VEIL, tipFrost);
             c = mixCol(c, COL_RIM_UMBER, barMask * 0.86);
             c = mixCol(c, COL_CREAM_IVORY, trailingFringe * 0.72);
-            if (Math.abs(v) < 0.07) c = mixCol(c, COL_RIM_UMBER, 0.35);
+            if (Math.abs(v) < 0.07) c = mixCol(c, COL_RIM_UMBER, 0.32);
             return { col: c, sub: trailingFringe > 0.5 ? 0.74 : 0.30, glyph: 7 };
           } else {
-            // Luminous ghostly snow-white translucent underside with subtle ghosted bars (10918, 10920, 10922!)
-            let c = mixCol(COL_SNOW_WHITE, COL_CREAM_IVORY, u * 0.22);
-            c = mixCol(c, [0.42, 0.35, 0.29], barMask * 0.32);
-            return { col: c, sub: 0.76, glyph: 10 };
+            let c = mixCol(COL_SNOW_WHITE, COL_CREAM_IVORY, u * 0.20);
+            c = mixCol(c, [0.45, 0.38, 0.32], barMask * 0.28);
+            return { col: c, sub: 0.78, glyph: 10 };
           }
         },
-        Math.round(22 * detailMul), Math.round(9 * detailMul), scale, 0.0078
+        Math.round(24 * detailMul), Math.round(9 * detailMul), scale, 0.0082
       );
     }
 
-    // C3. 10 Long Broad Rounded Silent-Flight Primaries (P1..P10) — Iconic Buoyant Barn Owl Wingtip!
+    // C3. 10 Long Broad Rounded Silent-Flight Primaries (P1..P10) — Smooth Curved Wingtip Arch!
     const numPrim = 10;
     for (let p = 0; p < numPrim; ++p) {
       const pf = p / (numPrim - 1);
       const s = mix(0.45, 0.78, pf);
       const [rx, ry, rz] = wingLeadingCurve(s, side);
-      const root: Vec3 = [rx * scale, (ry + 0.001 - p * 0.0004) * scale, (rz - mix(0.042, 0.010, pf)) * scale];
-      const fanAng = mix(-1.26, -0.22, safePow(pf, 0.84));
+      const root: Vec3 = [rx, ry + (0.001 - p * 0.0004) * scale, rz - mix(0.045, 0.012, pf) * scale];
+      const fanAng = mix(-1.24, -0.24, safePow(pf, 0.84));
       const tipEnv = Math.sin(clamp(0.24 + pf * 0.72, 0.0, 1.0) * Math.PI);
-      const fLen = mix(0.165, 0.225, tipEnv) * scale;
-      const fWid = mix(0.044, 0.032, pf) * scale;
-      const dirY = isHover ? mix(0.28, 0.52, pf) : (isSpread ? mix(-0.18, -0.32, pf) : mix(-0.06, -0.14, pf));
+      const fLen = mix(0.172, 0.232, tipEnv) * scale;
+      const fWid = mix(0.048, 0.036, pf) * scale;
+      const dirY = isHover ? mix(0.22, 0.44, pf) : (isSpread ? mix(-0.10, -0.22, pf) : mix(-0.06, -0.15, pf));
 
       addBarnOwlFeather(
         b, rng, root,
         [side * Math.cos(fanAng), dirY, Math.sin(fanAng)],
         [-Math.sin(fanAng) * side, 0.0, Math.cos(fanAng)],
         [0.0, 1.0, 0.0],
-        fLen, fWid, (isHover ? 0.018 : 0.006) * pf * scale,
+        fLen, fWid, (isHover ? 0.016 : 0.006) * pf * scale,
         wPart, s, clamp(s + 0.24, 0.0, 1.0),
         (u, v, surf) => {
-          const barWave = Math.sin(u * 4.5 * Math.PI * 2.0 - 0.4);
+          const barWob = (vnoise3(u * 14.0 + p * 2.1, v * 5.0, side * 1.9) - 0.5) * 0.38;
+          const barWave = Math.sin((u * 4.5 + barWob * 0.12) * Math.PI * 2.0 - 0.4);
           const barMask = smoothstepJS(0.55, 0.90, barWave) * smoothstepJS(0.12, 0.24, u);
           const tipMottle = smoothstepJS(0.74, 0.98, u);
           if (surf > 0) {
-            let c = mixCol(COL_GOLD_WARM, COL_GOLD_BUFF, u * 0.55);
-            c = mixCol(c, COL_SILVER_VEIL, tipMottle * 0.52);
+            let c = mixCol(COL_GOLD_WARM, COL_GOLD_DEEP, u * 0.50);
+            c = mixCol(c, COL_SILVER_VEIL, tipMottle * 0.55);
             c = mixCol(c, COL_RIM_UMBER, barMask * 0.88 + tipMottle * 0.35);
-            if (Math.abs(v) < 0.07) c = mixCol(c, COL_CREAM_IVORY, 0.30);
+            if (Math.abs(v) < 0.07) c = mixCol(c, COL_CREAM_IVORY, 0.28);
             return { col: c, sub: 0.32, glyph: 7 };
           } else {
-            // Ghostly luminous white underwing primaries with soft warm-smoky outer tip bars (10918, 10920, 10922!)
-            let c = mixCol(COL_SNOW_WHITE, COL_CREAM_IVORY, smoothstepJS(0.35, 0.95, u) * 0.35);
-            c = mixCol(c, [0.34, 0.28, 0.24], (barMask * (0.28 + 0.32 * pf) + tipMottle * 0.32 * pf));
+            let c = mixCol(COL_SNOW_WHITE, COL_CREAM_IVORY, smoothstepJS(0.35, 0.95, u) * 0.30);
+            c = mixCol(c, [0.36, 0.30, 0.26], (barMask * (0.24 + 0.30 * pf) + tipMottle * 0.28 * pf));
             return { col: c, sub: 0.78, glyph: 10 };
           }
         },
-        Math.round(26 * detailMul), Math.round(9 * detailMul), scale, 0.0076
+        Math.round(28 * detailMul), Math.round(9 * detailMul), scale, 0.0080
       );
     }
   }
 
-  // D) 12-FEATHER BROAD SHORT BARRED OWL TAIL (~0.13 m — fanned wide in Hover & Dorsal Spread! 10926, 10922, 10918!)
+  // D) 12-FEATHER BROAD BARRED OWL TAIL (~0.135 m — natural mottled bars + frosted scalloped tip! 10926!)
   const numRect = 12;
   const spreadMul = isSpread ? 0.56 : (isHover ? 0.48 : 0.24);
   for (let i = 0; i < numRect; ++i) {
     const u = (i / (numRect - 1)) * 2.0 - 1.0;
     const absU = Math.abs(u);
-    const len = mix(0.132, 0.120, absU * absU) * scale;
+    const len = mix(0.136, 0.124, absU * absU) * scale;
     const spreadAng = u * spreadMul;
-    const root = toWorld(u * 0.022, -0.004, -0.112);
-    const dir = toNorm(Math.sin(spreadAng), isHover ? -0.18 : (isSpread ? -0.25 : -0.03), -Math.cos(spreadAng));
+    const root = toWorld(u * 0.022, -0.004, -0.115);
+    const dir = toNorm(Math.sin(spreadAng), isHover ? -0.16 : (isSpread ? -0.22 : -0.03), -Math.cos(spreadAng));
     const wid = toNorm(Math.cos(spreadAng), 0.0, Math.sin(spreadAng));
     const nrm = toNorm(0.0, 1.0, -0.05);
     addBarnOwlFeather(
-      b, rng, root, dir, wid, nrm, len, 0.030 * scale, 0.0, 3, 0.0, 1.0,
+      b, rng, root, dir, wid, nrm, len, 0.032 * scale, 0.0, 3, 0.0, 1.0,
       (t, _v, surf) => {
-        // 4 Crisp dark transverse tail bars + frosted white scalloped tip edge (10926.jpg!)
-        const bar = smoothstepJS(0.56, 0.88, Math.sin(t * 4.0 * Math.PI * 2.0 - 0.5)) * smoothstepJS(0.14, 0.28, t) * (1.0 - smoothstepJS(0.88, 0.96, t));
+        const wob = (vnoise3(t * 14.0 + i * 1.3, 0.5, 1.1) - 0.5) * 0.25;
+        const bar = smoothstepJS(0.56, 0.88, Math.sin((t * 4.0 + wob * 0.10) * Math.PI * 2.0 - 0.5)) * smoothstepJS(0.14, 0.28, t) * (1.0 - smoothstepJS(0.88, 0.96, t));
         const tipEdge = smoothstepJS(0.88, 1.0, t);
         if (surf > 0) {
-          let c = mixCol(COL_GOLD_BUFF, COL_CREAM_IVORY, absU * 0.38 + tipEdge * 0.55);
-          c = mixCol(c, COL_RIM_UMBER, bar * 0.88);
+          let c = mixCol(COL_GOLD_DEEP, COL_CREAM_IVORY, absU * 0.42 + tipEdge * 0.62);
+          c = mixCol(c, COL_RIM_UMBER, bar * 0.86);
           return { col: c, sub: tipEdge > 0.5 ? 0.72 : 0.30, glyph: 7 };
         }
         let c = mixCol(COL_SNOW_WHITE, COL_CREAM_IVORY, 0.15);
-        c = mixCol(c, [0.45, 0.38, 0.32], bar * 0.26);
+        c = mixCol(c, [0.45, 0.38, 0.32], bar * 0.22);
         return { col: c, sub: 0.76, glyph: 10 };
       },
-      Math.round(22 * detailMul), Math.round(7 * detailMul), scale, 0.0074
+      Math.round(22 * detailMul), Math.round(7 * detailMul), scale, 0.0078
     );
   }
 }
 
 // -----------------------------------------------------------------------------
-// 5. STATELY PERCHED BARN OWL SENTINEL (MATCHING 10923, 10924, 10925.jpg!)
-//    Upright slender teardrop body, luminous snow-white chest & belly, heart-shaped white face
-//    turned alertly, shingled golden-buff & silvery-grey pearl-spotted folded wing shields,
-//    short barred tail & long white downy legs gripping cleanly at y = 0!
+// 5. COMPLETE REBUILD: STATELY PERCHED BARN OWL (EXACT 10923, 10924, 10925.jpg!)
+//    * Plush upright pear-teardrop body flowing smoothly into full-face heart-shaped head
+//    * Full-length shingled golden-apricot & silvery-grey pearl-mottled folded wing shields sweeping
+//      gracefully around BOTH flanks all the way down past the rump (eliminating v1's tiny back cap!)
+//    * Natural angled plush white thighs -> slender forward-angled downy tarsi -> curved zygodactyl talons!
 // -----------------------------------------------------------------------------
 export function appendBarnOwlPerchedPure(
   b: PointCloudBuilder,
@@ -892,10 +898,10 @@ export function appendBarnOwlPerchedPure(
 ): void {
   const rng = createRng(seed ^ 0x3c91a24b);
 
-  // Classic stately upright perched Barn Owl stance (~58 deg torso tilt — 10924, 10925!)
-  const bodyPitch = 1.02;
+  // Classic stately upright perched Barn Owl stance (~56 deg torso tilt — 10924, 10925!)
+  const bodyPitch = 0.98;
   const cp = Math.cos(bodyPitch), sp = Math.sin(bodyPitch);
-  const baseLiftY = 0.165;
+  const baseLiftY = 0.168;
 
   const toWorld = (ax: number, ay: number, az: number): Vec3 => [
     ax * scale,
@@ -909,14 +915,14 @@ export function appendBarnOwlPerchedPure(
   ];
 
   const torsoRadii = (s: number): { az: number; rx: number; ryTop: number; ryBot: number } => {
-    const az = mix(-0.125, 0.100, s);
+    const az = mix(-0.130, 0.105, s);
     const env = Math.sin(safePow(clamp(s, 0.0, 1.0), 0.72) * Math.PI);
-    const neckJoin = smoothstepJS(0.75, 1.0, s);
+    const neckJoin = smoothstepJS(0.70, 1.0, s);
     return {
       az,
-      rx: Math.max(0.018, env * 0.062 + neckJoin * 0.036),
-      ryTop: Math.max(0.016, env * 0.052 + neckJoin * 0.032),
-      ryBot: Math.max(0.016, env * 0.060 + neckJoin * 0.032),
+      rx: Math.max(0.020, env * 0.068 + neckJoin * 0.044),
+      ryTop: Math.max(0.018, env * 0.056 + neckJoin * 0.038),
+      ryBot: Math.max(0.018, env * 0.066 + neckJoin * 0.040),
     };
   };
 
@@ -930,14 +936,14 @@ export function appendBarnOwlPerchedPure(
       const ry = (sa >= 0 ? tr.ryTop : tr.ryBot) * 0.80;
       const [px, py, pz] = toWorld(ca * tr.rx * 0.80, sa * ry, tr.az);
       const [nx, ny, nz] = toNorm(ca, sa, 0.0);
-      const col = sa > 0 ? COL_GOLD_BUFF : COL_SNOW_WHITE;
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.013 * scale, 0.0, 0.5, 0.16);
+      const col = sa > 0 ? COL_GOLD_DEEP : COL_SNOW_WHITE;
+      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 0, 0, 0.014 * scale, 0.0, 0.5, 0.16);
     }
   }
 
-  // A1) Luminous Snow-White Upright Chest/Belly + Golden-Buff & Silvery-Grey Speckled Upper Mantle!
-  const sSteps = 84;
-  const cSteps = 60;
+  // A1) Luminous Snow-White Upright Chest/Belly + Golden-Apricot Silvery-Speckled Mantle!
+  const sSteps = 86;
+  const cSteps = 62;
   for (let is = 0; is <= sSteps; ++is) {
     const s = is / sSteps;
     const tr = torsoRadii(s);
@@ -950,109 +956,110 @@ export function appendBarnOwlPerchedPure(
       const [nx, ny, nz] = toNorm(ca / Math.max(tr.rx, 0.004), sa / Math.max(ry, 0.004), (s - 0.5) * 0.25);
 
       let col: Vec3;
-      let sub = 0.72;
+      let sub = 0.74;
       let glyph = 10;
-      if (sa > 0.04) {
-        const veil = 0.68 * smoothstepJS(0.12, 0.85, sa);
-        const st = evalBarnOwlDorsalSpeckle(s * 1.15, ca * 0.78 + 0.5, veil, 0.58);
+      if (sa > 0.02) {
+        const veil = 0.68 * smoothstepJS(0.10, 0.85, sa);
+        const st = evalBarnOwlDorsalPlumage(ax * 4.4, ay * 4.4, az * 4.4, veil, 0.62);
         col = st.col; sub = st.sub; glyph = st.glyph;
       } else {
-        // Pure ghostly luminous snow-white breast & belly with very delicate sparse specks (10923, 10924!)
-        const sideWarm = smoothstepJS(0.68, 0.96, Math.abs(ca)) * smoothstepJS(0.15, 0.75, s) * 0.20;
+        const sideWarm = smoothstepJS(0.68, 0.96, Math.abs(ca)) * smoothstepJS(0.15, 0.75, s) * 0.18;
         col = mixCol(COL_SNOW_WHITE, COL_GOLD_WARM, sideWarm);
         const fleck = vnoise3(ax * 92, ay * 92, az * 92);
-        if (Math.abs(ca) > 0.35 && s > 0.25 && s < 0.82 && fleck > 0.885) {
-          col = mixCol(col, COL_RIM_UMBER, 0.65);
+        if (Math.abs(ca) > 0.35 && s > 0.25 && s < 0.82 && fleck > 0.895) {
+          col = mixCol(col, COL_RIM_UMBER, 0.60);
           sub = 0.32;
         }
       }
       const [r, g, bl] = jitterCol(col, rng, 0.008);
-      const neckRig = smoothstepJS(0.80, 1.0, s) * 0.62;
-      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0082 * scale, neckRig, rng(), sub);
+      const neckRig = smoothstepJS(0.78, 1.0, s) * 0.62;
+      b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, glyph, 0.0084 * scale, neckRig, rng(), sub);
     }
   }
 
-  // B) EXQUISITE SHINGLED GOLDEN-BUFF & SILVERY-GREY PEARL-SPOTTED FOLDED WING SHIELDS (10923, 10924, 10925!)
+  // B) FULL-LENGTH SHINGLED GOLDEN-APRICOT & SILVERY-GREY FOLDED WING SHIELDS (EXACT 10924, 10925.jpg!)
+  //    Wraps generously around BOTH flanks from high shoulders all the way past the rump!
   for (const side of [-1, 1]) {
-    // B1. Flush-tapered upper wing coverts & mantle cape with paired black/white pearl drops
-    const uSteps = 50;
-    const vSteps = 26;
+    // B1. Plush folded upper wing coverts & scapular cape hugging deep down the flanks (endAng up to 1.85 rad!)
+    const uSteps = 56;
+    const vSteps = 30;
     for (let iu = 0; iu <= uSteps; ++iu) {
       const u = iu / uSteps;
-      const az = mix(0.052, -0.092, u);
-      const startAng = mix(0.26, 0.36, u);
-      const endAng = mix(1.48, 1.12, u);
+      const az = mix(0.068, -0.108, u);
+      const startAng = mix(0.18, 0.32, u);
+      const endAng = mix(1.82, 1.38, safePow(u, 1.15)); // Wraps richly around the sides just like 10924 & 10925!
       const edgeTaper = smoothstepJS(0.0, 0.16, u);
-      const sBody = clamp((az + 0.125) / 0.225, 0.05, 0.95);
+      const sBody = clamp((az + 0.130) / 0.235, 0.05, 0.95);
       const tr = torsoRadii(sBody);
       for (let iv = 0; iv <= vSteps; ++iv) {
         const v = iv / vSteps;
         const ang = mix(startAng, endAng, v);
-        const bulge = 0.0042 * edgeTaper * Math.sin(v * Math.PI);
+        const bulge = 0.0060 * edgeTaper * Math.sin(v * Math.PI);
         const ax = side * Math.sin(ang) * (tr.rx + bulge);
-        const ay = Math.cos(ang) * (tr.ryTop + bulge * 0.78);
+        const ay = Math.cos(ang) * ((Math.cos(ang) >= 0 ? tr.ryTop : tr.ryBot) + bulge * 0.78);
         const [px, py, pz] = toWorld(ax, ay, az);
-        const [nx, ny, nz] = toNorm(side * Math.sin(ang), Math.cos(ang), -0.15);
+        const [nx, ny, nz] = toNorm(side * Math.sin(ang), Math.cos(ang), -0.14);
 
-        const veil = 0.72 * (1.0 - smoothstepJS(0.70, 1.0, u) * 0.35);
-        const st = evalBarnOwlDorsalSpeckle(u * 1.25, v * 0.95 + (side < 0 ? 0.1 : 0.4), veil, 0.64 - v * 0.22);
+        // Rich apricot-gold flank edge transitioning into pearlescent silvery-grey mottled wing covert cape! (10924, 10925!)
+        const veil = 0.74 * (1.0 - smoothstepJS(0.68, 0.98, v) * 0.55) * (1.0 - smoothstepJS(0.74, 1.0, u) * 0.30);
+        const st = evalBarnOwlDorsalPlumage(ax * 4.6, ay * 4.6, az * 4.6, veil, 0.68);
         const [r, g, bl] = jitterCol(st.col, rng, 0.008);
-        b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, st.glyph, 0.0074 * scale, 0.0, rng(), st.sub);
+        b.push(px, py, pz, nx, ny, nz, r, g, bl, 0, st.glyph, 0.0076 * scale, 0.0, rng(), st.sub);
       }
     }
 
-    // B2. 6 Broad Layered Folded Barred Golden-Buff & Ivory-Tipped Primaries Extending Past Tail Base (10924, 10925!)
-    for (let p = 0; p < 6; ++p) {
-      const pf = p / 5;
-      const root = toWorld(side * mix(0.056, 0.028, pf), mix(-0.008, 0.016, pf), mix(-0.040, -0.088, pf));
-      const dir = toNorm(-side * mix(0.24, 0.12, pf), -0.04 + pf * 0.02, -0.96);
-      const wid = toNorm(side * 0.80, 0.56, -0.16);
-      const nrm = toNorm(side * 0.56, 0.80, 0.14);
-      const fLen = mix(0.115, 0.152, pf) * scale;
+    // B2. 7 Broad Layered Folded Barred Golden-Apricot & Silvery-Tipped Primaries Crossing Behind Tail (10924, 10925!)
+    for (let p = 0; p < 7; ++p) {
+      const pf = p / 6;
+      const root = toWorld(side * mix(0.062, 0.024, pf), mix(-0.018, 0.016, pf), mix(-0.042, -0.100, pf));
+      const dir = toNorm(-side * mix(0.24, 0.10, pf), -0.02 + pf * 0.02, -0.96);
+      const wid = toNorm(side * 0.78, 0.58, -0.16);
+      const nrm = toNorm(side * 0.58, 0.78, 0.14);
+      const fLen = mix(0.125, 0.168, pf) * scale;
       addBarnOwlFeather(
-        b, rng, root, dir, wid, nrm, fLen, 0.026 * scale, 0.002 * scale, 0, 0.0, 0.0,
+        b, rng, root, dir, wid, nrm, fLen, 0.030 * scale, 0.002 * scale, 0, 0.0, 0.0,
         (u, v, _surf) => {
           const bar = smoothstepJS(0.58, 0.90, Math.sin(u * 3.5 * Math.PI * 2.0)) * smoothstepJS(0.15, 0.30, u);
-          const frostTip = smoothstepJS(0.75, 1.0, u);
-          let c = mixCol(COL_GOLD_WARM, COL_CREAM_IVORY, smoothstepJS(0.35, 0.95, v) * 0.55 + frostTip * 0.45);
-          c = mixCol(c, COL_SILVER_VEIL, frostTip * 0.45);
-          c = mixCol(c, COL_RIM_UMBER, bar * 0.82);
+          const frostTip = smoothstepJS(0.74, 1.0, u);
+          let c = mixCol(COL_GOLD_WARM, COL_CREAM_IVORY, smoothstepJS(0.35, 0.95, v) * 0.52 + frostTip * 0.45);
+          c = mixCol(c, COL_SILVER_VEIL, frostTip * 0.48);
+          c = mixCol(c, COL_RIM_UMBER, bar * 0.84);
           return { col: c, sub: 0.32, glyph: 7 };
         },
-        24, 6, scale, 0.0064
+        24, 6, scale, 0.0068
       );
     }
   }
 
-  // C) Neat Closed Short Barred Owl Tail Tucked Under the Crossed Wingtips (10924, 10925!)
+  // C) Neat Closed Short Barred Owl Tail Tucked Under the Crossed Wingtips
   for (let i = 0; i < 8; ++i) {
     const u = (i / 7) * 2.0 - 1.0;
     const len = mix(0.118, 0.108, u * u) * scale;
-    const root = toWorld(u * 0.016, -0.008, -0.112);
-    const dir = toNorm(u * 0.06, -0.05, -0.995);
-    const wid = toNorm(1.0, 0.0, u * 0.06);
+    const root = toWorld(u * 0.016, -0.008, -0.115);
+    const dir = toNorm(u * 0.05, -0.05, -0.996);
+    const wid = toNorm(1.0, 0.0, u * 0.05);
     const nrm = toNorm(0.0, 1.0, -0.05);
     addBarnOwlFeather(
       b, rng, root, dir, wid, nrm, len, 0.022 * scale, 0.0, 3, 0.0, 1.0,
       (t, _v, surf) => {
         const bar = smoothstepJS(0.58, 0.88, Math.sin(t * 3.5 * Math.PI * 2.0)) * smoothstepJS(0.15, 0.30, t);
         if (surf > 0) {
-          let c = mixCol(COL_GOLD_BUFF, COL_CREAM_IVORY, 0.35);
-          c = mixCol(c, COL_RIM_UMBER, bar * 0.85);
+          let c = mixCol(COL_GOLD_DEEP, COL_CREAM_IVORY, 0.35);
+          c = mixCol(c, COL_RIM_UMBER, bar * 0.84);
           return { col: c, sub: 0.32, glyph: 7 };
         }
         return { col: COL_SNOW_WHITE, sub: 0.74, glyph: 10 };
       },
-      20, 6, scale, 0.0062
+      20, 6, scale, 0.0064
     );
   }
 
-  // D) Unmistakable Heart-Shaped Barn Owl Head Perched Proudly Atop Shoulders + Long White Downy Legs at y = 0!
-  const [hx, hy, hz] = toWorld(0.0, 0.006, 0.112);
+  // D) Full-Face Heart-Shaped Barn Owl Head Perched Smoothly Atop Shoulders + Anatomical Downy Legs at y = 0!
+  const [hx, hy, hz] = toWorld(0.0, 0.008, 0.116);
   addSculptedBarnOwlHead(b, rng, hx, hy, hz, scale, 0.04);
 
-  const [lhx, lhy, lhz] = toWorld(-0.026, -0.038, -0.032);
-  const [rhx, rhy, rhz] = toWorld( 0.026, -0.038, -0.032);
+  const [lhx, lhy, lhz] = toWorld(-0.028, -0.040, -0.028);
+  const [rhx, rhy, rhz] = toWorld( 0.028, -0.040, -0.028);
   addBarnOwlLegs(b, rng, lhx, lhy, lhz, scale, 'perched');
   addBarnOwlLegs(b, rng, rhx, rhy, rhz, scale, 'perched');
 }
@@ -1072,7 +1079,7 @@ export function generateBarnOwlScene(seed: number, view: BarnOwlView): Generated
 }
 
 // -----------------------------------------------------------------------------
-// EXACT GLSL ES 300 SHADERS (MOONLIT GHOST-WHITE LUMINESCENCE + 128 PX CLOSE-UP ANTI-SPLIT FREEZE!)
+// EXACT GLSL ES 300 SHADERS (EXACT SHOULDER WING PIVOT + 128 PX CLOSE-UP ANTI-SPLIT FREEZE!)
 // -----------------------------------------------------------------------------
 
 const SKY_VS = `#version 300 es
@@ -1149,6 +1156,7 @@ uniform vec3 uSkyCol;
 uniform vec3 uBodyOffset;
 uniform vec3 uBodyAngles;
 uniform vec3 uHeadPivot;
+uniform vec3 uWingPivot; // Exact positive-X shoulder socket (x, y, z) for the active view!
 uniform float uWingFlap;
 uniform float uWingDihed;
 uniform float uTailPitch;
@@ -1194,15 +1202,15 @@ void main() {
     float breath = sin(uTime * 1.9) * 0.0012 * activeM;
     pos.y += breath * smoothstep(0.05, 0.22, pos.y);
     if (part > 0.5 && part < 2.5) {
-      // Gentle display wing breath in Dorsal Spread view
+      // Anchored directly to exact shoulder socket uWingPivot -> ZERO shoulder detachment!
       float side = (part < 1.5) ? -1.0 : 1.0;
-      vec3 lp = pos - vec3(side * 0.038, 0.22, 0.0);
-      float sway = side * sin(uTime * 1.6) * 0.06 * rig * activeM;
+      vec3 sp = vec3(side * uWingPivot.x, uWingPivot.y, uWingPivot.z);
+      vec3 lp = pos - sp;
+      float sway = side * sin(uTime * 1.5) * 0.05 * rig * activeM;
       lp = rotZ(lp, sway);
       N = rotZ(N, sway);
-      pos = lp + vec3(side * 0.038, 0.22, 0.0);
+      pos = lp + sp;
     } else if (rig > 0.01 && part < 0.5) {
-      // Iconic smooth silent owl head scan (wide silent yaw + listening tilt!)
       float w = clamp(rig, 0.0, 1.0);
       vec3 hp = pos - uHeadPivot;
       hp = rotY(rotX(rotZ(hp, uHeadTilt * w), uHeadPitch * w), uHeadYaw * w);
@@ -1212,26 +1220,23 @@ void main() {
     pos = rotY(pos, uBodyAngles.x) + uBodyOffset;
     N = normalize(rotY(N, uBodyAngles.x));
   } else {
-    // Slow, ghostly, buoyant silent-flight owl wingbeats!
     if (part > 0.5 && part < 2.5) {
       float side = (part < 1.5) ? -1.0 : 1.0;
-      float shoulderX = side * 0.038;
-      vec3 lp = pos - vec3(shoulderX, 0.02, 0.0);
-      float outerSpan = max(0.0, rig - 0.38);
-      // Graceful owl wrist-lag wave so broad soft wings undulate silently like silk!
+      vec3 sp = vec3(side * uWingPivot.x, uWingPivot.y, uWingPivot.z);
+      vec3 lp = pos - sp;
+      float outerSpan = max(0.0, rig - 0.36);
       float flapAng = side * (uWingFlap * (0.68 + 0.58 * rig) + uWingDihed * (1.0 - outerSpan * 0.45));
-      float featherSilk = sin(uTime * 7.5 + animSeed * 17.0) * 0.0022 * outerSpan * (0.30 + uWind) * activeM;
+      float featherSilk = sin(uTime * 7.5 + animSeed * 17.0) * 0.0020 * outerSpan * (0.30 + uWind) * activeM;
       lp = rotZ(lp, flapAng);
-      lp.y += featherSilk + outerSpan * outerSpan * uWingFlap * 0.048;
+      lp.y += featherSilk + outerSpan * outerSpan * uWingFlap * 0.044;
       N = rotZ(N, flapAng);
-      pos = lp + vec3(shoulderX, 0.02, 0.0);
+      pos = lp + sp;
     } else if (part > 2.5) {
-      vec3 tp = pos - vec3(0.0, -0.004, -0.112);
+      vec3 tp = pos - vec3(0.0, -0.004, -0.115);
       tp = rotX(tp, uTailPitch);
       N = rotX(N, uTailPitch);
-      pos = tp + vec3(0.0, -0.004, -0.112);
+      pos = tp + vec3(0.0, -0.004, -0.115);
     } else if (rig > 0.01) {
-      // Stabilized predatory nocturnal acoustic gaze scanning meadow grass below!
       float w = clamp(rig, 0.0, 1.0);
       vec3 hp = pos - uHeadPivot;
       hp = rotY(rotX(rotZ(hp, uHeadTilt * w), uHeadPitch * w), uHeadYaw * w);
@@ -1253,14 +1258,12 @@ void main() {
   float ndv = abs(dot(N, V));
   float ndh = max(dot(N, H), 0.0);
 
-  // Ghostly Luminous Snow-White Owl Plumage & Translucent Backlit Feathers (10918, 10920, 10922!)
   float isGloss = smoothstep(0.88, 0.95, subTag);
   float isGhostWhite = smoothstep(0.62, 0.70, subTag) * (1.0 - smoothstep(0.84, 0.89, subTag));
   float fresnel = pow(1.0 - ndv, 2.3);
   float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 1.4);
 
   float spec = (isGloss * 1.30 + uWet * 0.14) * pow(ndh, mix(36.0, 118.0, isGloss));
-  // Soft velvety moonlit/backlit translucency across the white heart disc & broad owl flight feathers!
   float sss = isGhostWhite * (0.34 * fresnel + 0.68 * backLight);
 
   vec3 hemi = mix(vec3(0.14, 0.16, 0.19), uSkyCol * 0.56 + vec3(0.08, 0.10, 0.14), N.y * 0.5 + 0.5) * 0.68;
@@ -1547,6 +1550,29 @@ export class BarnOwlLab {
     }, { passive: false });
   }
 
+  private getHeadPivot(): Vec3 {
+    if (this.state.view === 'perched') {
+      const p = 0.98;
+      return [0.0, 0.168 + 0.008 * Math.cos(p) + 0.116 * Math.sin(p), -0.008 * Math.sin(p) + 0.116 * Math.cos(p)];
+    }
+    if (this.state.view === 'dorsal_spread') {
+      const p = 0.52;
+      return [0.0, 0.148 + 0.006 * Math.cos(p) + 0.114 * Math.sin(p), -0.006 * Math.sin(p) + 0.114 * Math.cos(p)];
+    }
+    if (this.state.view === 'hovering') {
+      const p = 0.58;
+      return [0.0, 0.002 * Math.cos(p) + 0.114 * Math.sin(p), -0.002 * Math.sin(p) + 0.114 * Math.cos(p)];
+    }
+    const p = 0.06;
+    return [0.0, 0.012 * Math.cos(p) + 0.118 * Math.sin(p), -0.012 * Math.sin(p) + 0.118 * Math.cos(p)];
+  }
+
+  private getWingPivot(): Vec3 {
+    const p = this.state.view === 'hovering' ? 0.58 : (this.state.view === 'dorsal_spread' ? 0.52 : 0.06);
+    const liftY = this.state.view === 'dorsal_spread' ? 0.148 : 0.0;
+    return [0.038, liftY + 0.018 * Math.cos(p) + 0.036 * Math.sin(p), -0.018 * Math.sin(p) + 0.036 * Math.cos(p)];
+  }
+
   private rebuildGeometry(): void {
     const cloud = generateBarnOwlScene(this.state.seed, this.state.view);
     this.state.pointCount = cloud.pointCount;
@@ -1609,7 +1635,7 @@ export class BarnOwlLab {
   private applyCamPreset(c: BarnOwlCamPreset): void {
     const isPerch = this.state.view === 'perched';
     const isSpread = this.state.view === 'dorsal_spread';
-    const cy = isPerch ? 0.165 : (isSpread ? 0.18 : 0.02);
+    const cy = isPerch ? 0.165 : (isSpread ? 0.175 : 0.02);
     if (c === 'front') {
       this.camYaw = 0.06; this.camPitch = 0.04; this.camDist = isPerch ? 0.56 : 0.92;
       this.camTarget = [0.0, cy, 0.02];
@@ -1620,16 +1646,17 @@ export class BarnOwlLab {
       this.camYaw = 2.82; this.camPitch = 0.46; this.camDist = isPerch ? 0.58 : 0.94;
       this.camTarget = [0.0, cy, -0.02];
     } else if (c === 'portrait') {
-      // Heart-shaped facial disc macro showcase!
-      this.camYaw = 0.22; this.camPitch = 0.04; this.camDist = 0.27;
-      this.camTarget = isPerch ? [0.0, 0.262, 0.060] : (this.state.view === 'hovering' ? [0.0, 0.064, 0.098] : [0.0, 0.018, 0.115]);
+      // EXACT heart-shaped facial disc lock across ALL 4 views (FIXED v1 dorsal_spread feet zoom!)
+      const hp = this.getHeadPivot();
+      this.camYaw = 0.18; this.camPitch = 0.04; this.camDist = 0.26;
+      this.camTarget = [hp[0], hp[1], hp[2] + 0.015];
     } else {
       if (isPerch) {
         this.camYaw = 0.72; this.camPitch = 0.10; this.camDist = 0.58;
         this.camTarget = [0.0, 0.165, 0.0];
       } else if (isSpread) {
         this.camYaw = 2.94; this.camPitch = 0.18; this.camDist = 0.92;
-        this.camTarget = [0.0, 0.18, 0.0];
+        this.camTarget = [0.0, 0.175, 0.0];
       } else if (this.state.view === 'hovering') {
         this.camYaw = 0.34; this.camPitch = 0.06; this.camDist = 0.96;
         this.camTarget = [0.0, 0.04, 0.02];
@@ -1675,13 +1702,11 @@ export class BarnOwlLab {
     let nightAmt = 0.0;
 
     if (this.state.timePreset === 'moonlight') {
-      // Crisp silvery moonlit meadow night sky — makes the snow-white Barn Owl glow like a ghost!
       sunDir = [0.42, 0.68, 0.60]; sunCol = [0.88, 0.96, 1.18];
       zenith = [0.015, 0.028, 0.075]; horizon = [0.045, 0.078, 0.155];
       skyCol = [0.24, 0.34, 0.54];
       nightAmt = 1.0;
     } else if (this.state.timePreset === 'dusk') {
-      // Soft twilight blue-gold dusk (prime Barn Owl hunting hour!)
       sunDir = [0.68, 0.32, 0.66]; sunCol = [1.34, 1.06, 0.84];
       zenith = [0.09, 0.16, 0.36]; horizon = [0.48, 0.42, 0.48];
       skyCol = [0.46, 0.52, 0.68];
@@ -1720,12 +1745,8 @@ export class BarnOwlLab {
     const isPerched = (this.state.view === 'perched' || this.state.view === 'dorsal_spread');
     const isStill = this.state.flightMode === 'inspect';
 
-    // Exact view-matched head pivot matching addSculptedBarnOwlHead() center!
-    const headPivot: Vec3 = this.state.view === 'perched'
-      ? [0.0, 0.263, 0.054]
-      : (this.state.view === 'dorsal_spread'
-          ? [0.0, 0.203, 0.094]
-          : (this.state.view === 'hovering' ? [0.0, 0.061, 0.094] : [0.0, 0.017, 0.114]));
+    const headPivot = this.getHeadPivot();
+    const wingPivot = this.getWingPivot();
 
     let bodyOffset: Vec3 = [0.0, 0.0, 0.0];
     let bodyYaw = 0.0, bodyPitch = 0.0, bodyBank = 0.0;
@@ -1735,34 +1756,31 @@ export class BarnOwlLab {
     if (isStill) {
       wingFlap = 0.0;
     } else if (isPerched) {
-      // Classic eerie silent Barn Owl acoustic head scan!
-      headYaw = Math.sin(elapsed * 0.55) * 0.72;
-      headTilt = Math.sin(elapsed * 0.82 + 0.6) * 0.18;
-      headPitch = Math.sin(elapsed * 0.64) * 0.10;
+      headYaw = Math.sin(elapsed * 0.55) * 0.68;
+      headTilt = Math.sin(elapsed * 0.82 + 0.6) * 0.16;
+      headPitch = Math.sin(elapsed * 0.64) * 0.09;
     } else if (this.state.view === 'hovering' || this.state.flightMode === 'prey_hover') {
-      // Ghostly meadow hover -> sudden downward drop pause over turf!
-      wingFlap = Math.sin(elapsed * 5.2) * 0.42;
-      bodyOffset = [0.0, Math.sin(elapsed * 2.6) * 0.028, 0.0];
+      wingFlap = Math.sin(elapsed * 5.2) * 0.40;
+      bodyOffset = [0.0, Math.sin(elapsed * 2.6) * 0.025, 0.0];
       bodyPitch = 0.08 + Math.cos(elapsed * 5.2) * 0.04;
       tailPitch = -0.18;
-      headPitch = 0.22; // Locked straight onto meadow vole below!
+      headPitch = 0.20;
       headYaw = Math.sin(elapsed * 0.8) * 0.14;
     } else if (this.state.flightMode === 'head_scan') {
       wingFlap = Math.sin(elapsed * 2.8) * 0.14;
       wingDihed = 0.05;
-      headYaw = Math.sin(elapsed * 0.75) * 0.68;
-      headTilt = Math.sin(elapsed * 1.1) * 0.20;
+      headYaw = Math.sin(elapsed * 0.75) * 0.64;
+      headTilt = Math.sin(elapsed * 1.1) * 0.18;
       headPitch = 0.14;
     } else {
-      // 'silent_glide': Slow, deep, buoyant ghostly wingbeats alternating with silent low-meadow glides!
       const beatBurst = Math.max(0.0, Math.sin(elapsed * 0.72) - 0.15) / 0.85;
-      wingFlap = Math.sin(elapsed * 3.8) * 0.40 * beatBurst;
-      bodyOffset = [Math.sin(elapsed * 0.62) * 0.045, Math.sin(elapsed * 1.24) * 0.022, 0.0];
-      bodyBank = 0.28 * Math.sin(elapsed * 0.62);
+      wingFlap = Math.sin(elapsed * 3.8) * 0.38 * beatBurst;
+      bodyOffset = [Math.sin(elapsed * 0.62) * 0.042, Math.sin(elapsed * 1.24) * 0.020, 0.0];
+      bodyBank = 0.26 * Math.sin(elapsed * 0.62);
       bodyYaw = 0.12 * Math.cos(elapsed * 0.62);
       wingDihed = 0.04;
       tailPitch = -0.05;
-      headYaw = Math.sin(elapsed * 0.62) * -0.18;
+      headYaw = Math.sin(elapsed * 0.62) * -0.16;
       headPitch = 0.10;
     }
 
@@ -1785,6 +1803,7 @@ export class BarnOwlLab {
     gl.uniform3fv(gl.getUniformLocation(this.owlProg, 'uBodyOffset'), bodyOffset);
     gl.uniform3f(gl.getUniformLocation(this.owlProg, 'uBodyAngles'), bodyYaw, bodyPitch, bodyBank);
     gl.uniform3fv(gl.getUniformLocation(this.owlProg, 'uHeadPivot'), headPivot);
+    gl.uniform3fv(gl.getUniformLocation(this.owlProg, 'uWingPivot'), wingPivot);
     gl.uniform1f(gl.getUniformLocation(this.owlProg, 'uWingFlap'), wingFlap);
     gl.uniform1f(gl.getUniformLocation(this.owlProg, 'uWingDihed'), wingDihed);
     gl.uniform1f(gl.getUniformLocation(this.owlProg, 'uTailPitch'), tailPitch);

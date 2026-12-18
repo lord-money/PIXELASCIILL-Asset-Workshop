@@ -25,7 +25,8 @@ let lab: RedDeerLab;
 try {
   lab = new RedDeerLab(canvas, (s) => {
     if (statusChip) {
-      statusChip.textContent = `RED DEER v10 · ${s.view.toUpperCase()} · ${s.season.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      const dnaTag = s.dnaLabel ? ` · ${s.dnaLabel}` : '';
+      statusChip.textContent = `RED DEER v11 · ${s.view.toUpperCase()}${dnaTag} · ${s.season.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {

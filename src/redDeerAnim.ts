@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — Red Deer (Cervus elaphus) v14 8-State Animation Engine
+// PIXELASCIILL Asset Workshop — Red Deer (Cervus elaphus) v15 Seamless Cervical Arc + Kneeling Bank Drinking
 // Exact 1:1 Behavioral FSM (8 States · 13 Transitions) + Volume-Preserving Cervical Arc & 2-Bone FK Solver:
 //   Entry    -> Idle
 //   Idle     --[Finds grass]-------> Grazing  --[Finishes feeding]--> Idle
@@ -146,6 +146,10 @@ export interface DeerRigLandmarks {
   legPivotYZ: [number, number];
   legKneeY: [number, number];
   legKneeZ: [number, number];
+  kneeRestPos: [
+    [number, number, number],
+    [number, number, number],
+  ];
   hoofRestPos: [
     [number, number, number],
     [number, number, number],
@@ -240,7 +244,7 @@ function solveMuzzleXZ(pose: DeerPose, lm: DeerRigLandmarks): [number, number] {
   const Ux = vx / L, Uy = vy / L, Uz = vz / L;
   const Vy = -Uz, Vz = Uy;
 
-  const u0 = -0.18, u1 = 0.62;
+  const u0 = -0.16, u1 = 0.48;
   const Lb = (u1 - u0) * L;
   const Pstart: [number, number, number] = [P0[0] + u0 * L * Ux, P0[1] + u0 * L * Uy, P0[2] + u0 * L * Uz];
   const dx = p[0] - P0[0], dy = p[1] - P0[1], dz = p[2] - P0[2];
@@ -248,15 +252,17 @@ function solveMuzzleXZ(pose: DeerPose, lm: DeerRigLandmarks): [number, number] {
   const r: [number, number, number] = [dx - u * L * Ux, dy - u * L * Uy, dz - u * L * Uz];
 
   const theta = pose.neckPitch;
-  let endU = Lb * (1.0 + pose.neckStretch);
+  let endU = Lb * (1.0 + pose.neckStretch * 0.65);
   let endV = 0.0;
   if (Math.abs(theta) > 1e-4) {
-    const R = (Lb * (1.0 + pose.neckStretch)) / theta;
+    const R = (Lb * (1.0 + pose.neckStretch * 0.65)) / theta;
     endU = R * Math.sin(theta);
     endV = R * (1.0 - Math.cos(theta));
   }
   const Urot = rotX3([Ux, Uy, Uz], theta);
-  const rem = (u - u1) * L;
+  const neckRem = Math.min(u - u1, 1.0 - u1) * L * (1.0 + pose.neckStretch);
+  const headRem = Math.max(0.0, u - 1.0) * L;
+  const rem = neckRem + headRem;
   const rr = rotX3(r, theta);
   let out: [number, number, number] = [
     Pstart[0] + endU * Ux + rem * Urot[0] + rr[0],
@@ -330,8 +336,30 @@ export function solveGroundedPose(
     preHooves.push([bp[0], bp[1] + lm.bodyCenterY, bp[2]]);
   }
 
-  const minPreY = Math.min(preHooves[0][1], preHooves[1][1], preHooves[2][1], preHooves[3][1]);
-  const groundedY = -minPreY + pose.flightLift;
+  // Also compute FK world positions of both front carpal knees (touching ground while Drinking!)
+  const preKnees: [number, number, number][] = [];
+  const kneeRad = 0.032 * sc;
+  for (let i = 0; i < 2; i++) {
+    const k = lm.kneeRestPos[i];
+    const hipZ = lm.legPivotYZ[0];
+    let lp = rotX3([0, k[1] - lm.legPivotY, k[2] - hipZ], pose.legUpper[i]);
+    let p: [number, number, number] = [k[0], lp[1] + lm.legPivotY, lp[2] + hipZ];
+    if (Math.abs(pose.frontSplay) > 0.0001) {
+      const side = p[0] >= 0 ? 1 : -1;
+      const sx = side * 0.13 * sc;
+      const sp = rotZ3([p[0] - sx, p[1] - lm.legPivotY, 0], side * pose.frontSplay);
+      p[0] = sp[0] + sx;
+      p[1] = sp[1] + lm.legPivotY;
+    }
+    let bp: [number, number, number] = [p[0], p[1] - lm.bodyCenterY, p[2]];
+    bp = rotY3(rotZ3(rotX3(bp, pose.bodyPitch), pose.bodyRoll), pose.bodyYaw);
+    preKnees.push([bp[0], bp[1] + lm.bodyCenterY, bp[2]]);
+  }
+
+  const minHoofY = Math.min(preHooves[0][1], preHooves[1][1], preHooves[2][1], preHooves[3][1]);
+  const minKneeBotY = Math.min(preKnees[0][1] - kneeRad, preKnees[1][1] - kneeRad);
+  const minContactY = Math.min(minHoofY, minKneeBotY);
+  const groundedY = -minContactY + pose.flightLift;
   pose.bodyOffset[1] = lerp(groundedY, rawPose.bodyOffset[1], pose.legFold);
 
   const hoofWorld = preHooves.map((p): [number, number, number] => [
@@ -339,6 +367,21 @@ export function solveGroundedPose(
     p[1] + pose.bodyOffset[1],
     p[2] + pose.bodyOffset[2],
   ]) as GroundedPoseResult['hoofWorld'];
+
+  // When kneeling on front knees (Drinking), anchor the 2 front contact shadows directly beneath the kneeling knees!
+  const kneeContactBlend = clamp(pose.drinkRipple * 1.4, 0.0, 1.0);
+  if (kneeContactBlend > 0.01) {
+    for (let i = 0; i < 2; i++) {
+      const kx = preKnees[i][0] + pose.bodyOffset[0];
+      const ky = Math.max(0.0, preKnees[i][1] - kneeRad + pose.bodyOffset[1]);
+      const kz = preKnees[i][2] + pose.bodyOffset[2];
+      hoofWorld[i] = [
+        lerp(hoofWorld[i][0], kx, kneeContactBlend),
+        lerp(hoofWorld[i][1], ky, kneeContactBlend),
+        lerp(hoofWorld[i][2], kz, kneeContactBlend),
+      ];
+    }
+  }
 
   const hoofAlpha = hoofWorld.map((h) => {
     const hNorm = Math.max(0, h[1]) / Math.max(sc, 0.25);
@@ -428,54 +471,59 @@ export function evaluateDeerStatePose(
     }
 
     case 'grazing': {
-      // Smooth, natural straight-diagonal cervical arc (ZERO zigzag, ZERO throat bulge!)
-      const nibble = Math.sin(t * 5.0) * 0.026 + Math.sin(t * 1.85) * 0.022;
+      // Straight-diagonal natural grazing neck: bends at thoracic inlet (uStart=-0.16..uEnd=0.48),
+      // flows smoothly into skull with minimal poll tilt (-0.14 rad) -> ZERO V-notch between head & neck!
+      const nibble = Math.sin(t * 5.0) * 0.022 + Math.sin(t * 1.85) * 0.020;
       const sweep = Math.sin(t * 0.56);
       const shift = Math.sin(t * 0.36);
       p.breath = 0.010 * Math.sin(t * 1.9);
-      p.bodyPitch = 0.055;
-      p.bodyRoll = 0.014 * sweep;
-      // Smooth diagonal neck reaching meadow grass with antlers sweeping naturally up & back
-      p.neckPitch = (isStag ? 2.16 : 2.08) + nibble;
-      p.neckStretch = 0.20;
-      p.neckYaw = 0.18 * sweep;
-      p.neckRoll = 0.03 * sweep;
-      p.headPitch = (isStag ? -0.78 : -0.58) - nibble * 0.55;
-      p.headYaw = 0.10 * Math.sin(t * 1.25);
+      p.bodyPitch = 0.038;
+      p.bodyRoll = 0.012 * sweep;
+      p.neckPitch = (isStag ? 1.98 : 1.92) + nibble;
+      p.neckStretch = 0.30;
+      p.neckYaw = 0.16 * sweep;
+      p.neckRoll = 0.025 * sweep;
+      p.headPitch = (isStag ? -0.14 : -0.08) - nibble * 0.35;
+      p.headYaw = 0.08 * Math.sin(t * 1.25);
       p.earAlert = -0.15 + 0.08 * Math.sin(t * 1.1);
       p.tailLift = 0.03;
       p.tailWag = 0.08 * Math.sin(t * 2.4);
-      // Natural grazing foreleg stagger (stable tripod base)
-      p.legUpper = [-0.22 - 0.02 * shift, 0.10 + 0.02 * shift, 0.04, -0.04];
-      p.legLower = [0.06, 0.05, -0.04, -0.04];
-      p.frontSplay = 0.06;
+      // Stable staggered grazing stance with all 4 hooves planted firmly on y = 0.000 m
+      p.legUpper = [-0.24 - 0.02 * shift, 0.14 + 0.02 * shift, 0.02, -0.06];
+      p.legLower = [0.05, 0.05, -0.03, -0.03];
+      p.frontSplay = 0.18;
+      p.hindSplay = 0.03;
       break;
     }
 
     case 'drinking': {
-      // Riverbank Drinking: first two legs clearly BENT at carpal knees & splayed wide on the bank,
-      // lowering shoulders so the smooth extended neck reaches straight down to touch & sip water!
+      // Authentic Kneeling Bank Drinking: BOTH front carpal knees rest directly ON THE GROUND (y = 0.000 m)
+      // with front cannons folded backward along the bank, BOTH hind legs stand firmly planted on the bank,
+      // and the smooth straight neck extends down to kiss & sip the water surface (ZERO V-notch!)
+      const isFawn = !isStag && sc < 0.72;
       const sipCycle = Math.sin(t * 1.15);
-      const sipDip = Math.max(0, sipCycle) * 0.055; // Gentle rhythmic dip into water
-      const lapPulse = Math.sin(t * 6.4) * 0.014 * Math.max(0, sipCycle); // Fine lapping motion
+      const sipDip = Math.max(0, sipCycle) * 0.042;
+      const lapPulse = Math.sin(t * 6.2) * 0.012 * Math.max(0, sipCycle);
       const vigilantEar = Math.sin(t * 2.1);
       p.breath = 0.012 * Math.sin(t * 2.2) + 0.005 * Math.sin(t * 4.5);
-      p.bodyPitch = 0.195;
-      p.bodyRoll = 0.010 * Math.sin(t * 0.55);
-      // Long straight-diagonal neck extending smoothly down to kiss the water surface (y ~ 0.02-0.06 m)
-      p.neckPitch = (isStag ? 2.16 : 2.10) + sipDip + lapPulse;
-      p.neckStretch = 0.24;
-      p.neckYaw = 0.04 * Math.sin(t * 0.45);
-      p.headPitch = (isStag ? -0.84 : -0.66) - sipDip * 0.45;
-      p.headYaw = 0.04 * Math.sin(t * 0.72);
-      // Deer stay alert at water: periodic cautious ear swivel while drinking
+      p.bodyPitch = isStag ? 0.48 : (isFawn ? 0.56 : 0.52);
+      p.bodyRoll = 0.008 * Math.sin(t * 0.55);
+      p.neckPitch = (isStag ? 1.06 : 1.02) + sipDip + lapPulse;
+      p.neckStretch = 0.16;
+      p.neckYaw = 0.035 * Math.sin(t * 0.45);
+      p.headPitch = (isStag ? -0.08 : -0.04) - sipDip * 0.25;
+      p.headYaw = 0.035 * Math.sin(t * 0.72);
       p.earAlert = 0.35 + 0.30 * vigilantEar;
-      p.tailLift = 0.05;
+      p.tailLift = 0.04;
       p.tailWag = 0.04 * Math.sin(t * 1.8);
-      // First two legs clearly bent at knees & splayed wide on the riverbank; hind legs braced solidly behind!
-      p.legUpper = [-0.82, -0.74, 0.08, 0.04];
-      p.legLower = [1.32, 1.24, 0.02, 0.02];
-      p.frontSplay = 0.22;
+      // Front legs kneel straight down onto BOTH front knees on ground; hind legs stand vertical on bank!
+      p.legUpper = isStag
+        ? [-0.52, -0.49, -0.44, -0.42]
+        : (isFawn ? [-0.62, -0.59, -0.52, -0.50] : [-0.58, -0.55, -0.48, -0.46]);
+      p.legLower = isStag
+        ? [1.74, 1.72, -0.04, -0.04]
+        : [1.80, 1.78, -0.04, -0.04];
+      p.frontSplay = 0.09;
       p.hindSplay = 0.04;
       p.drinkRipple = 0.72 + 0.28 * Math.max(0, sipCycle);
       break;

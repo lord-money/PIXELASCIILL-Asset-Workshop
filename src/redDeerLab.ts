@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v14 Volume-Preserving Cervical Arc + Round 3D Resting + Bank Drinking
+// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v15 Seamless Zero-V Neck Arc + Kneeling Bank Drinking
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (RED_DEER_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
 //   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: Stag ~1.24 m shoulder / ~2.38 m crown, Hind ~1.09 m, Fawn ~0.75 m)
 //   loc 1: aNormal(vec3) -> nx, ny, nz (exact analytical smooth-SDF surface normals!)
@@ -3385,16 +3385,16 @@ void main() {
 
         vec3 rel0 = pos - uNeckPivot;
         float u0Axis = dot(rel0, U) / L;
-        float uStart = -0.18;
-        float uEnd = 0.62;
+        float uStart = -0.16;
+        float uEnd = 0.48;
 
         if (u0Axis > uStart) {
           vec3 rPerp0 = rel0 - (u0Axis * L) * U;
           float vOff = dot(rPerp0, Vdown);
-          float chestAnchor = 1.0 - smoothstep(0.14 * sc, 0.28 * sc, vOff) * (1.0 - smoothstep(-0.05, 0.28, u0Axis));
+          float chestAnchor = 1.0 - smoothstep(0.15 * sc, 0.29 * sc, vOff) * (1.0 - smoothstep(-0.06, 0.24, u0Axis));
 
-          // Step A: Rigid head/skull/ears/antlers rotation around poll (uHeadPivot) BEFORE cervical arc transport
-          float wHead = smoothstep(0.76, 0.94, u0Axis) * step(0.5, part);
+          // Step A: Gentle poll alignment distributed smoothly across upper neck -> cranium (u=0.62..0.98, ZERO V-notch!)
+          float wHead = smoothstep(0.62, 0.98, u0Axis) * step(0.5, part);
           if (part > 0.5 && pos.y > uHeadPivot.y + 0.02 * sc) {
             wHead = 1.0;
           }
@@ -3416,7 +3416,8 @@ void main() {
             pos = hp + uHeadPivot;
           }
 
-          // Step B: Parallel-transport cross-sections rigidly along smooth circular cervical arc (uStart..uEnd)
+          // Step B: Parallel-transport cross-sections rigidly along thoracic-inlet cervical arc (uStart..uEnd),
+          // then extend straight & seamlessly through upper neck into skull (ZERO V-notch, ZERO throat bulge!)
           vec3 rel2 = pos - uNeckPivot;
           float u2 = dot(rel2, U) / L;
           if (u2 > uStart) {
@@ -3439,10 +3440,10 @@ void main() {
               phi = t * theta;
               yawLocal = t * yaw;
               rollLocal = t * roll;
-              float sU = t * Lb * (1.0 + stretch);
+              float sU = t * Lb * (1.0 + stretch * 0.65);
               float sV = 0.0;
               if (abs(theta) > 0.0005) {
-                float R = (Lb * (1.0 + stretch)) / theta;
+                float R = (Lb * (1.0 + stretch * 0.65)) / theta;
                 sU = R * sin(phi);
                 sV = R * (1.0 - cos(phi));
               }
@@ -3451,15 +3452,17 @@ void main() {
               phi = theta;
               yawLocal = yaw;
               rollLocal = roll;
-              float endU = Lb * (1.0 + stretch);
+              float endU = Lb * (1.0 + stretch * 0.65);
               float endV = 0.0;
               if (abs(theta) > 0.0005) {
-                float R = (Lb * (1.0 + stretch)) / theta;
+                float R = (Lb * (1.0 + stretch * 0.65)) / theta;
                 endU = R * sin(theta);
                 endV = R * (1.0 - cos(theta));
               }
               vec3 Urot = rotX(U, theta);
-              float rem = (u2 - uEnd) * L * (1.0 + stretch * 0.45 * clamp((1.0 - u2) / 0.38, 0.0, 1.0));
+              float neckRem = min(u2 - uEnd, 1.0 - uEnd) * L * (1.0 + stretch);
+              float headRem = max(0.0, u2 - 1.0) * L;
+              float rem = neckRem + headRem;
               center = Pstart + endU * U + endV * Vdown + rem * Urot;
             }
 
@@ -4147,6 +4150,10 @@ export class RedDeerLab {
       legPivotYZ,
       legKneeY,
       legKneeZ,
+      kneeRestPos: [
+        [-fxHoof, legKneeY[0], legKneeZ[0]],
+        [ fxHoof, legKneeY[0], legKneeZ[0]],
+      ],
       hoofRestPos: [
         [-fxHoof, 0.0, fzHoof + (stagDna ? stagDna.fStrideL * sc : 0.042 * sc)],
         [ fxHoof, 0.0, fzHoof + (stagDna ? stagDna.fStrideR * sc : -0.042 * sc)],

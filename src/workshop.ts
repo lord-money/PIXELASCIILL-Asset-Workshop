@@ -56,7 +56,7 @@ try {
     const stateLabel = s.stillFreeze ? 'STILL' : DEER_STATE_LABELS[s.animState].toUpperCase();
     if (statusChip) {
       const dnaTag = s.dnaLabel ? ` · ${s.dnaLabel}` : '';
-      statusChip.textContent = `RED DEER v14 · ${s.view.toUpperCase()}${dnaTag} · ${stateLabel} · ${s.season.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `RED DEER v15 · ${s.view.toUpperCase()}${dnaTag} · ${stateLabel} · ${s.season.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
 
     autoAiBtn?.classList.toggle('active', s.autoMode && !s.stillFreeze);

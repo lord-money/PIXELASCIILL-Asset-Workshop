@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — Red Deer (Cervus elaphus) v15 Seamless Cervical Arc + Kneeling Bank Drinking
+// PIXELASCIILL Asset Workshop — Red Deer (Cervus elaphus) v19 Bite-Tug-Chew Grazing + 3D Muzzle Tracking + Kneeling Drinking
 // Exact 1:1 Behavioral FSM (8 States · 13 Transitions) + Volume-Preserving Cervical Arc & 2-Bone FK Solver:
 //   Entry    -> Idle
 //   Idle     --[Finds grass]-------> Grazing  --[Finishes feeding]--> Idle
@@ -135,6 +135,8 @@ export interface DeerPose {
   hindSplay: number;      // Outward hind-leg Z-splay (rad) for Resting hip clearance
   legFold: number;        // 0 = standing/moving, 1 = bedded down (Resting)
   drinkRipple: number;    // 0..1 water surface ripple intensity beneath muzzle while Drinking
+  grazeAmt: number;       // 0..1 active grazing meadow turf + grass-pulling blend
+  grazePull: number;      // 0..1 rhythmic bite -> tug -> chew pull phase synchronized with grass blades
 }
 
 export interface DeerRigLandmarks {
@@ -167,6 +169,7 @@ export interface GroundedPoseResult {
     [number, number, number],
   ];
   hoofAlpha: [number, number, number, number];
+  muzzleWorld: [number, number, number];
   muzzleWorldXZ: [number, number];
 }
 
@@ -194,6 +197,8 @@ export function createNeutralPose(): DeerPose {
     hindSplay: 0,
     legFold: 0,
     drinkRipple: 0,
+    grazeAmt: 0,
+    grazePull: 0,
   };
 }
 
@@ -230,7 +235,7 @@ function rotZ3(p: [number, number, number], a: number): [number, number, number]
 /**
  * Computes exact world-space muzzle XZ after cervical arc transport (used to anchor Drinking water ripples).
  */
-function solveMuzzleXZ(pose: DeerPose, lm: DeerRigLandmarks): [number, number] {
+function solveMuzzleWorld(pose: DeerPose, lm: DeerRigLandmarks): [number, number, number] {
   const P0 = lm.neckPivot;
   const P1 = lm.headPivot;
   const sc = lm.sc;
@@ -273,7 +278,11 @@ function solveMuzzleXZ(pose: DeerPose, lm: DeerRigLandmarks): [number, number] {
   out = [rel[0] + Pstart[0], rel[1] + Pstart[1], rel[2] + Pstart[2]];
 
   let bp = rotY3(rotZ3(rotX3([out[0], out[1] - lm.bodyCenterY, out[2]], pose.bodyPitch), pose.bodyRoll), pose.bodyYaw);
-  return [bp[0] + pose.bodyOffset[0], bp[2] + pose.bodyOffset[2]];
+  return [
+    bp[0] + pose.bodyOffset[0],
+    Math.max(0.02, bp[1] + lm.bodyCenterY + pose.bodyOffset[1]),
+    bp[2] + pose.bodyOffset[2],
+  ];
 }
 
 /**
@@ -388,8 +397,9 @@ export function solveGroundedPose(
     return Math.exp(-hNorm * 6.2);
   }) as [number, number, number, number];
 
-  const muzzleWorldXZ = solveMuzzleXZ(pose, lm);
-  return { pose, hoofWorld, hoofAlpha, muzzleWorldXZ };
+  const muzzleWorld = solveMuzzleWorld(pose, lm);
+  const muzzleWorldXZ: [number, number] = [muzzleWorld[0], muzzleWorld[2]];
+  return { pose, hoofWorld, hoofAlpha, muzzleWorld, muzzleWorldXZ };
 }
 
 export function blendDeerPose(
@@ -439,6 +449,8 @@ export function blendDeerPose(
     hindSplay: lerp(a.hindSplay, b.hindSplay, tLeg),
     legFold: lerp(a.legFold, b.legFold, tBody),
     drinkRipple: lerp(a.drinkRipple, b.drinkRipple, smoothstepRange(0.35, 0.95, t)),
+    grazeAmt: lerp(a.grazeAmt, b.grazeAmt, smoothstepRange(0.25, 0.90, t)),
+    grazePull: lerp(a.grazePull, b.grazePull, t),
   };
 }
 
@@ -471,20 +483,27 @@ export function evaluateDeerStatePose(
     }
 
     case 'grazing': {
-      // Straight-diagonal natural grazing neck: bends at thoracic inlet (uStart=-0.16..uEnd=0.48),
-      // flows smoothly into skull with minimal poll tilt (-0.14 rad) -> ZERO V-notch between head & neck!
-      const nibble = Math.sin(t * 5.0) * 0.022 + Math.sin(t * 1.85) * 0.020;
-      const sweep = Math.sin(t * 0.56);
-      const shift = Math.sin(t * 0.36);
+      // Straight-diagonal natural grazing neck (ZERO V-notch!) with rhythmic Bite -> Pull/Tug -> Chew cycle
+      // synchronized 1:1 with the animated 3D emerald meadow grass-pulling shader around the mouth!
+      const cyc = ((t * 0.56) % 1.0 + 1.0) % 1.0;
+      // 0.00..0.34: dip into grass tuft to clamp blades; 0.34..0.60: upward pull/tug; 0.60..1.00: chew
+      const dipEnv  = smoothstepRange(0.02, 0.18, cyc) * (1.0 - smoothstepRange(0.28, 0.42, cyc));
+      const pullEnv = smoothstepRange(0.32, 0.46, cyc) * (1.0 - smoothstepRange(0.56, 0.72, cyc));
+      const chewEnv = smoothstepRange(0.54, 0.66, cyc) * (1.0 - smoothstepRange(0.92, 1.00, cyc));
+      const chewBob = Math.sin(t * 8.4) * 0.016 * chewEnv;
+      const biteMotion = dipEnv * 0.052 - pullEnv * 0.068 + chewBob;
+
+      const sweep = Math.sin(t * 0.44);
+      const shift = Math.sin(t * 0.32);
       p.breath = 0.010 * Math.sin(t * 1.9);
       p.bodyPitch = 0.038;
-      p.bodyRoll = 0.012 * sweep;
-      p.neckPitch = (isStag ? 1.98 : 1.92) + nibble;
-      p.neckStretch = 0.30;
-      p.neckYaw = 0.16 * sweep;
-      p.neckRoll = 0.025 * sweep;
-      p.headPitch = (isStag ? -0.14 : -0.08) - nibble * 0.35;
-      p.headYaw = 0.08 * Math.sin(t * 1.25);
+      p.bodyRoll = 0.010 * sweep;
+      p.neckPitch = (isStag ? 1.98 : 1.92) + biteMotion;
+      p.neckStretch = 0.30 + dipEnv * 0.03 - pullEnv * 0.02;
+      p.neckYaw = 0.12 * sweep;
+      p.neckRoll = 0.022 * sweep + pullEnv * 0.028 * Math.sin(t * 3.1);
+      p.headPitch = (isStag ? -0.14 : -0.08) - pullEnv * 0.055 + chewBob * 0.65;
+      p.headYaw = 0.06 * Math.sin(t * 1.25) + Math.sin(t * 7.6) * 0.022 * chewEnv;
       p.earAlert = -0.15 + 0.08 * Math.sin(t * 1.1);
       p.tailLift = 0.03;
       p.tailWag = 0.08 * Math.sin(t * 2.4);
@@ -493,6 +512,8 @@ export function evaluateDeerStatePose(
       p.legLower = [0.05, 0.05, -0.03, -0.03];
       p.frontSplay = 0.18;
       p.hindSplay = 0.03;
+      p.grazeAmt = 1.0;
+      p.grazePull = clamp(pullEnv * 1.0 + chewEnv * 0.28, 0.0, 1.0);
       break;
     }
 

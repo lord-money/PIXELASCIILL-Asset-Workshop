@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v18 Master Spotted Fawn (Cutiepie Baby Dome/Button Nose/Big Eyes/Multi-Row Spots + 5-Morph DNA)
+// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v19 Dense Surface-Projected Fawn Spots + Straight Grazing Herd Hind + 3D Grass-Pulling Animation
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (RED_DEER_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
 //   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: Stag ~1.24 m shoulder / ~2.38 m crown, Hind ~1.09 m, Fawn ~0.75 m)
 //   loc 1: aNormal(vec3) -> nx, ny, nz (exact analytical smooth-SDF surface normals!)
@@ -3319,7 +3319,7 @@ export function deriveGracefulHindDNA(seed: number): GracefulHindDNA {
 }
 
 function getHindPollPos(grazingPose: boolean, torsoLenMul = 1.0): Vec3 {
-  if (grazingPose) return [0.0, 0.28, 1.08 * torsoLenMul];
+  if (grazingPose) return [0.0, 0.31, 0.37 * torsoLenMul + 0.65];
   return [0.0, 1.54, 0.37 * torsoLenMul + 0.35];
 }
 
@@ -3359,11 +3359,12 @@ export function appendGracefulHind(
   const fzOff = 0.37 * tMul;
   const bzOff = -0.45 * tMul;
   const pollPos: Vec3 = getHindPollPos(grazingPose, tMul);
+  // Smooth straight-diagonal grazing cervical line (ZERO kink, ZERO V-notch!)
   const neckMid: Vec3 = grazingPose
-    ? [0.0, 0.72, fzOff + 0.42]
+    ? [0.0, 0.64, fzOff + 0.34]
     : [0.0, 1.27, fzOff + 0.20];
 
-  const headPitch = grazingPose ? 1.32 : dna.headPitchAlert;
+  const headPitch = grazingPose ? 0.84 : dna.headPitchAlert;
   const chp = Math.cos(headPitch), shp = Math.sin(headPitch);
   const headToLocal = (hx: number, hy: number, hz: number): Vec3 => [
     pollPos[0] + hx,
@@ -3392,7 +3393,7 @@ export function appendGracefulHind(
 
   const fShldX = 0.118 * plush, fKneeX = 0.104 * plush, fFootX = 0.098;
   const bHipX  = 0.124 * plush, bHockX = 0.108 * plush, bFootX = 0.102;
-  const fStrideL = grazingPose ?  0.09 : dna.fStrideL;
+  const fStrideL = grazingPose ?  0.13 : dna.fStrideL;
   const fStrideR = grazingPose ? -0.09 : dna.fStrideR;
   const bStrideL = grazingPose ? -0.03 : dna.bStrideL;
   const bStrideR = grazingPose ?  0.03 : dna.bStrideR;
@@ -3444,8 +3445,10 @@ export function appendGracefulHind(
       const rTop = 0.074 * nFull;
       const dNeckLo = sdOvalLimbCapsule(px, py, pz, 0.0, 0.992, fzOff + 0.00, neckMid[0], neckMid[1], neckMid[2], rLo * 0.88, rLo * 1.10, rMid * 0.88, rMid * 1.10);
       const dNeckHi = sdOvalLimbCapsule(px, py, pz, neckMid[0], neckMid[1], neckMid[2], pollPos[0], pollPos[1] - 0.018, pollPos[2] - 0.015, rMid * 0.88, rMid * 1.10, rTop * 0.90, rTop * 1.06);
-      // Soft rounded anterior brisket-to-throat curve (plush, cozy, never skinny!)
-      const dThroat = sdTaperedCapsule(px, py, pz, 0.0, 0.930, fzOff + 0.096, neckMid[0], neckMid[1] + 0.09, neckMid[2] + 0.046, 0.108 * nFull, 0.066 * nFull, 1.15);
+      // Soft rounded anterior brisket-to-throat curve (follows sleek ventral underside when grazing -> ZERO hump!)
+      const dThroat = grazingPose
+        ? sdTaperedCapsule(px, py, pz, 0.0, 0.875, fzOff + 0.055, neckMid[0], neckMid[1] - 0.055, neckMid[2] - 0.030, 0.092 * nFull, 0.060 * nFull, 1.12)
+        : sdTaperedCapsule(px, py, pz, 0.0, 0.930, fzOff + 0.096, neckMid[0], neckMid[1] + 0.09, neckMid[2] + 0.046, 0.108 * nFull, 0.066 * nFull, 1.15);
       let dNeck = smin(dNeckLo, dNeckHi, 0.082);
       dNeck = smin(dNeck, dThroat, 0.084);
       d = d > 1e8 ? dNeck : smin(d, dNeck, 0.100);
@@ -4282,46 +4285,7 @@ export function appendSpottedFawn(
   const bStrideL = grazingPose ? -0.03 : dna.bStrideL;
   const bStrideR = grazingPose ?  0.03 : dna.bStrideR;
 
-  // Deterministic procedural multi-row baby spot centers (twin dorsal rows + organic flank & haunch clusters)
-  interface FawnSpot { x: number; y: number; z: number; rx: number; ry: number; rz: number; bright: number; }
-  const spots: FawnSpot[] = [];
-  const sRng = createRng((seed ^ 0x71f4a21d) >>> 0);
 
-  // 1. Twin neat paravertebral spot rows framing the soft dark spine
-  const nRow = Math.round(13 * dna.spotDensity);
-  for (let i = 0; i < nRow; ++i) {
-    const t = i / Math.max(1, nRow - 1);
-    const zBase = mix(bzOff - 0.08, fzOff + 0.04, t);
-    for (const side of [-1, 1]) {
-      spots.push({
-        x: side * (0.048 + (sRng() - 0.5) * 0.016),
-        y: 1.155 + (sRng() - 0.5) * 0.026,
-        z: zBase + (sRng() - 0.5) * 0.032,
-        rx: 0.022 + sRng() * 0.008,
-        ry: 0.020 + sRng() * 0.007,
-        rz: 0.026 + sRng() * 0.010,
-        bright: 0.88 + sRng() * 0.12,
-      });
-    }
-  }
-  // 2. Cascading mid-flank, shoulder & upper-haunch creamy spot clusters
-  const nFlank = Math.round(42 * dna.spotDensity);
-  for (let i = 0; i < nFlank; ++i) {
-    const side = (i & 1) ? 1 : -1;
-    const zPos = mix(bzOff - 0.15, fzOff + 0.08, sRng());
-    const inHaunch = zPos < bzOff + 0.04;
-    const yPos = inHaunch ? mix(0.84, 1.14, sRng()) : mix(0.90, 1.15, sRng());
-    const rad = (0.018 + sRng() * 0.014) * (inHaunch ? 0.90 : 1.0);
-    spots.push({
-      x: side * mix(0.085, 0.185, sRng()),
-      y: yPos,
-      z: zPos,
-      rx: rad * 0.95,
-      ry: rad * 0.90,
-      rz: rad * (1.12 + sRng() * 0.28),
-      bright: 0.72 + sRng() * 0.28,
-    });
-  }
 
   const boxDist = (
     ax: number, py: number, pz: number,
@@ -4458,6 +4422,85 @@ export function appendSpottedFawn(
       (-f1 + f2 - f3 + f4) * inv,
     ];
   };
+
+  // SDF-SURFACE-PROJECTED ABUNDANT STARRY BABY SPOTS (~140 crisp creamy-white spots!)
+  // Every spot center is ray-marched directly onto evalFawnSDF == 0 so 100% of spots render vividly on the skin!
+  interface FawnSpot { x: number; y: number; z: number; rx: number; ry: number; rz: number; bright: number; }
+  const spots: FawnSpot[] = [];
+  const sRng = createRng((seed ^ 0x71f4a21d) >>> 0);
+  const projectSpot = (side: number, xInit: number, yInit: number, zInit: number, rx: number, ry: number, rz: number, bright: number): void => {
+    let sx = xInit, sy = yInit, sz = zInit;
+    for (let it = 0; it < 6; ++it) {
+      const dv = evalFawnSDF(sx, sy, sz);
+      if (Math.abs(dv) < 0.0012) break;
+      const gr = evalFawnGradRaw(sx, sy, sz);
+      const g2 = Math.max(gr[0] * gr[0] + gr[1] * gr[1] + gr[2] * gr[2], 0.25);
+      const step = dv / g2;
+      sx -= step * gr[0];
+      sy -= step * gr[1];
+      sz -= step * gr[2];
+    }
+    if (Math.abs(evalFawnSDF(sx, sy, sz)) > 0.010) return;
+    if (sx * side < 0.022 || sy < 0.84) return;
+    const gr = evalFawnGradRaw(sx, sy, sz);
+    const nS = normalize3(gr[0], gr[1], gr[2]);
+    if (nS[1] < 0.02) return; // Strictly keep spots off the cream belly!
+    spots.push({ x: sx, y: sy, z: sz, rx, ry, rz, bright });
+  };
+
+  // Row A: Twin crisp paravertebral dorsal rows framing the narrow dark chestnut spine (16 per side = 32)
+  const nRowA = Math.round(16 * dna.spotDensity);
+  for (let i = 0; i < nRowA; ++i) {
+    const t = i / Math.max(1, nRowA - 1);
+    const zBase = mix(bzOff - 0.14, fzOff + 0.07, t);
+    for (const side of [-1, 1]) {
+      const r = 0.021 + sRng() * 0.008;
+      projectSpot(
+        side,
+        side * (0.062 + (sRng() - 0.5) * 0.016),
+        1.175 + (sRng() - 0.5) * 0.018,
+        zBase + (sRng() - 0.5) * 0.024,
+        r * 1.15, r * 1.05, r * 1.28,
+        0.92 + sRng() * 0.08
+      );
+    }
+  }
+
+  // Row B: Secondary upper-flank neat speckled rows (14 per side = 28)
+  const nRowB = Math.round(14 * dna.spotDensity);
+  for (let i = 0; i < nRowB; ++i) {
+    const t = (i + 0.35) / Math.max(1, nRowB);
+    const zBase = mix(bzOff - 0.17, fzOff + 0.09, t);
+    for (const side of [-1, 1]) {
+      const r = 0.020 + sRng() * 0.009;
+      projectSpot(
+        side,
+        side * 0.155,
+        1.105 + (sRng() - 0.5) * 0.032,
+        zBase + (sRng() - 0.5) * 0.028,
+        r * 1.12, r * 1.02, r * 1.24,
+        0.88 + sRng() * 0.12
+      );
+    }
+  }
+
+  // Cluster C: Abundant organic starry mid-flank, shoulder & upper-haunch spots (42 per side = 84!)
+  const nCluster = Math.round(84 * dna.spotDensity);
+  for (let i = 0; i < nCluster; ++i) {
+    const side = (i & 1) ? 1 : -1;
+    const zPos = mix(bzOff - 0.19, fzOff + 0.10, sRng());
+    const inHaunch = zPos < bzOff + 0.05;
+    const yPos = inHaunch ? mix(0.86, 1.13, sRng()) : mix(0.91, 1.14, sRng());
+    const rad = (0.017 + sRng() * 0.012) * (inHaunch ? 0.94 : 1.02);
+    projectSpot(
+      side,
+      side * 0.195,
+      yPos,
+      zPos,
+      rad * 1.15, rad * 1.00, rad * (1.16 + sRng() * 0.22),
+      0.82 + sRng() * 0.18
+    );
+  }
 
   const classifyRig = (x: number, y: number, z: number, isHead: boolean): [number, number] => {
     const neckAxisT = clamp(((y - 0.96) * 0.84 + (z - (fzOff - 0.02)) * 0.54) / 0.62, 0.0, 1.0);
@@ -4645,30 +4688,30 @@ export function appendSpottedFawn(
                 col = mixCol(col, bCol, bellyW * 0.86);
               }
 
-              // 5. ORGANIC MULTI-ROW CREAMY-WHITE FAWN SPOTS (shoulders, flanks & upper haunches — zero belly bleed!)
-              if (y > 0.82 && z > bzOff - 0.18 && z < fzOff + 0.12 && nSurf[1] > -0.05 && headMask < 0.1) {
-                const spotJitter = (fbm3(x * 34.0 + dna.spotSeed, y * 34.0, z * 34.0) - 0.5) * 0.28;
+              // 5. ABUNDANT CRISP SURFACE-PROJECTED CREAMY-WHITE FAWN SPOTS (her true starry identity!)
+              if (y > 0.83 && z > bzOff - 0.21 && z < fzOff + 0.13 && nSurf[1] > -0.06 && headMask < 0.1) {
+                const spotJitter = (fbm3(x * 36.0 + dna.spotSeed, y * 36.0, z * 36.0) - 0.5) * 0.22;
                 let maxSpot = 0.0;
                 for (let s = 0; s < spots.length; ++s) {
                   const sp = spots[s];
                   const dzS = (z - sp.z) / sp.rz;
-                  if (Math.abs(dzS) > 1.55) continue;
+                  if (Math.abs(dzS) > 1.45) continue;
                   const dyS = (y - sp.y) / sp.ry;
-                  if (Math.abs(dyS) > 1.55) continue;
+                  if (Math.abs(dyS) > 1.45) continue;
                   const dxS = (x - sp.x) / sp.rx;
                   const d2 = dxS * dxS + dyS * dyS + dzS * dzS;
-                  if (d2 < 2.1) {
+                  if (d2 < 1.95) {
                     const dist = Math.sqrt(d2) + spotJitter;
-                    const m = (1.0 - smoothstepJS(0.42, 1.08, dist)) * sp.bright;
+                    const m = (1.0 - smoothstepJS(0.46, 1.12, dist)) * sp.bright;
                     if (m > maxSpot) maxSpot = m;
                   }
                 }
-                const spotZoneMask = smoothstepJS(-0.05, 0.22, nSurf[1]) * (1.0 - spineM * 0.85) * (1.0 - bellyW);
+                const spotZoneMask = smoothstepJS(-0.04, 0.16, nSurf[1]) * (1.0 - spineM * 0.82) * (1.0 - bellyW);
                 const sAmt = clamp(maxSpot * spotZoneMask, 0.0, 1.0);
-                if (sAmt > 0.04) {
-                  const sCol = mixCol(C.spotHalo, C.spotCore, smoothstepJS(0.28, 0.85, sAmt));
-                  col = mixCol(col, sCol, sAmt * 0.94);
-                  sub = mix(sub, 0.60, sAmt);
+                if (sAmt > 0.03) {
+                  const sCol = mixCol(C.spotHalo, C.spotCore, smoothstepJS(0.22, 0.78, sAmt));
+                  col = mixCol(col, sCol, sAmt * 0.96);
+                  sub = mix(sub, 0.66, sAmt);
                   glyph = 10;
                 }
               }
@@ -4903,6 +4946,26 @@ export function generateRedDeerScene(seed: number, view: RedDeerView): Generated
   return b.build(seed);
 }
 
+/** Exact world-space nose/mouth coordinates of the Grazing Hind in Meadow Herd (for grass-pulling FX). */
+function getHerdGrazingMuzzleWorld(seed: number): Vec3 {
+  const dna = deriveGracefulHindDNA(seed + 2);
+  const sc = dna.bodyScale, tMul = dna.torsoLenMul;
+  const poll = getHindPollPos(true, tMul);
+  const headPitch = 0.84;
+  const hLen = 0.212 * dna.skullLenMul;
+  const chp = Math.cos(headPitch), shp = Math.sin(headPitch);
+  const lx = 0.0;
+  const ly = poll[1] + (-0.018) * chp - (hLen * 0.94) * shp;
+  const lz = poll[2] + (-0.018) * shp + (hLen * 0.94) * chp;
+  const yaw = -0.65;
+  const cy = Math.cos(yaw), sy = Math.sin(yaw);
+  return [
+    0.65 + (lx * cy + lz * sy) * sc,
+    Math.max(0.06, ly * sc),
+    -0.45 + (-lx * sy + lz * cy) * sc,
+  ];
+}
+
 // -----------------------------------------------------------------------------
 // EXACT GLSL ES 300 SHADERS (SEASONAL MOLTING + ARTICULATED RIG + 128 PX CLOSE-UP FREEZE!)
 // -----------------------------------------------------------------------------
@@ -4985,6 +5048,10 @@ uniform float uLiftFade;
 uniform float uRestBlend;
 uniform vec2 uDrinkPos;
 uniform float uDrinkRipple;
+uniform vec2 uGrazePos;
+uniform float uGrazeAmt;
+uniform float uWinterAmt;
+uniform float uAutumnAmt;
 uniform float uTime;
 uniform float uStudioMode;
 uniform float uIsHerd;
@@ -5041,15 +5108,37 @@ void main() {
     rippleRing = (ring1 + ring2) * 0.48 * uDrinkRipple * smoothstep(0.52, 0.05, dist);
   }
 
-  float totalAlpha = max(s * mix(0.68, 0.48, uStudioMode), waterMask + rippleRing);
+  // Soft organic emerald meadow grass-tuft turf footprint beneath grazing muzzle (solo Grazing & Meadow Herd!)
+  float grassMask = 0.0;
+  float grassRing = 0.0;
+  if (uGrazeAmt > 0.01) {
+    vec2 gd = vWorldXZ - uGrazePos;
+    float gDist = length(gd);
+    float ang = atan(gd.y, gd.x);
+    float tuftWave = 1.0 + 0.18 * sin(ang * 5.0 + 1.2) + 0.12 * sin(ang * 9.0 - 0.6);
+    float rEff = gDist / max(0.05, 0.34 * tuftWave);
+    grassMask = exp(-rEff * rEff * 2.10) * 0.42 * uGrazeAmt;
+    float pBeat = fract(uTime * 0.56 + 0.62);
+    grassRing = exp(-pow((gDist - pBeat * 0.34) / 0.034, 2.0)) * (1.0 - pBeat) * 0.28 * uGrazeAmt * smoothstep(0.42, 0.04, gDist);
+  }
+
+  float fxAlpha = max(waterMask + rippleRing, grassMask + grassRing);
+  float totalAlpha = max(s * mix(0.68, 0.48, uStudioMode), fxAlpha);
   if (totalAlpha < 0.008) discard;
 
   vec3 shadowTint = mix(vec3(0.06, 0.08, 0.11), vec3(0.08, 0.08, 0.10), uStudioMode);
   vec3 waterTint = mix(vec3(0.18, 0.36, 0.52), vec3(0.32, 0.52, 0.68), uStudioMode);
   vec3 rippleCol = mix(vec3(0.72, 0.88, 0.98), vec3(0.45, 0.68, 0.85), uStudioMode);
+  vec3 meadowBase = vec3(0.14, 0.34, 0.11);
+  meadowBase = mix(meadowBase, vec3(0.34, 0.28, 0.10), uAutumnAmt * 0.72);
+  meadowBase = mix(meadowBase, vec3(0.34, 0.38, 0.34), uWinterAmt * 0.75);
+  vec3 meadowTip = mix(meadowBase * 1.45 + vec3(0.06, 0.12, 0.02), vec3(0.55, 0.62, 0.48), uWinterAmt * 0.55);
+
   float wBlend = clamp((waterMask + rippleRing) / max(totalAlpha, 0.001), 0.0, 1.0);
+  float gBlend = clamp((grassMask + grassRing) / max(totalAlpha, 0.001), 0.0, 1.0);
   vec3 col = mix(shadowTint, mix(waterTint, rippleCol, clamp(rippleRing * 2.2, 0.0, 1.0)), wBlend);
-  outColor = vec4(col, clamp(totalAlpha, 0.0, 0.78));
+  col = mix(col, mix(meadowBase, meadowTip, clamp(grassRing * 2.4, 0.0, 1.0)), gBlend);
+  outColor = vec4(col, clamp(totalAlpha, 0.0, 0.80));
 }
 `;
 
@@ -5155,8 +5244,18 @@ void main() {
     pos.y += breath * smoothstep(0.30, 1.15, pos.y);
     if (part > 0.5 && part < 1.5 && activeM > 0.5) {
       float w = clamp(rig, 0.0, 1.0);
-      pos.y += sin(uTime * 1.15 + phase * 1.7) * 0.014 * w;
-      pos.x += sin(uTime * 0.55 + phase) * 0.018 * w;
+      if (abs(animSeed - 0.30) < 0.06) {
+        // Grazing Hind in Meadow Herd: rhythmic Bite -> Pull/Tug -> Chew motion synced to 3D grass blades!
+        float cyc = fract(uTime * 0.56);
+        float dip  = smoothstep(0.02, 0.18, cyc) * (1.0 - smoothstep(0.28, 0.42, cyc));
+        float pull = smoothstep(0.32, 0.46, cyc) * (1.0 - smoothstep(0.56, 0.72, cyc));
+        float chew = smoothstep(0.54, 0.66, cyc) * (1.0 - smoothstep(0.92, 1.00, cyc));
+        pos.y += (-dip * 0.032 + pull * 0.044 + sin(uTime * 8.4) * 0.010 * chew) * w;
+        pos.x += sin(uTime * 0.85) * 0.016 * w;
+      } else {
+        pos.y += sin(uTime * 1.15 + phase * 1.7) * 0.014 * w;
+        pos.x += sin(uTime * 0.55 + phase) * 0.018 * w;
+      }
     }
   } else if (activeM > 0.001) {
     float sc = max(uScale, 0.1);
@@ -5455,6 +5554,195 @@ void main() {
 }
 `;
 
+// -----------------------------------------------------------------------------
+// PROCEDURAL 3D ANIMATED MEADOW GRASS-PULLING & CHEWING FX (PURE ASCII POINTS!)
+// Renders 2,400 zero-VBO procedural ASCII points around the grazing mouth:
+//   * 112 lush curved emerald meadow grass blades rooted around the grazing spot
+//   *  24 active mouth-pulled blades that stretch & tug upward directly into the lips
+//   * 224 flying nibbled emerald grass wisps & flecks bursting gently while chewing
+// -----------------------------------------------------------------------------
+const GRASS_VS = `#version 300 es
+precision highp float;
+
+uniform mat4 uViewProj;
+uniform float uProjScale;
+uniform float uTime;
+uniform vec3 uMuzzlePos;
+uniform vec2 uGrazePos;
+uniform float uGrazeAmt;
+uniform float uGrazePull;
+uniform float uScale;
+uniform float uWinterAmt;
+uniform float uAutumnAmt;
+uniform vec3 uSunDir;
+uniform vec3 uSunCol;
+uniform vec3 uSkyCol;
+
+out vec3 vColor;
+out float vGlyphId;
+out float vAlpha;
+
+float hash1(float n) {
+  return fract(sin(n * 127.1 + 311.7) * 43758.5453123);
+}
+
+void main() {
+  int id = gl_VertexID;
+  float sc = max(uScale, 0.55);
+  vec3 worldPos = vec3(0.0, -10.0, 0.0);
+  vec3 col = vec3(0.18, 0.48, 0.14);
+  float ptSize = 0.018 * sc;
+  float glyph = 11.0;
+  float alpha = uGrazeAmt;
+
+  // Seasonal emerald meadow palette (Spring/Summer lush green -> Autumn golden -> Winter frosted sage)
+  vec3 colRoot = vec3(0.08, 0.24, 0.06);
+  vec3 colMid  = vec3(0.16, 0.48, 0.12);
+  vec3 colTip  = vec3(0.36, 0.68, 0.18);
+  colRoot = mix(colRoot, vec3(0.24, 0.19, 0.07), uAutumnAmt * 0.72);
+  colMid  = mix(colMid,  vec3(0.46, 0.36, 0.12), uAutumnAmt * 0.74);
+  colTip  = mix(colTip,  vec3(0.66, 0.52, 0.18), uAutumnAmt * 0.74);
+  colRoot = mix(colRoot, vec3(0.24, 0.28, 0.25), uWinterAmt * 0.76);
+  colMid  = mix(colMid,  vec3(0.38, 0.44, 0.39), uWinterAmt * 0.76);
+  colTip  = mix(colTip,  vec3(0.62, 0.68, 0.64), uWinterAmt * 0.76);
+
+  if (id < 2176) {
+    // 136 grass blades x 16 segments each (blades 0..23 are actively pulled into the deer's mouth!)
+    int bladeId = id / 16;
+    int segId = id - bladeId * 16;
+    float s = float(segId) / 15.0;
+    float fb = float(bladeId);
+    float r1 = hash1(fb * 1.31 + 3.7);
+    float r2 = hash1(fb * 2.73 + 9.1);
+    float r3 = hash1(fb * 4.19 + 1.9);
+    float r4 = hash1(fb * 5.87 + 7.3);
+
+    bool isPulled = bladeId < 24;
+    float ang = r1 * 6.283185;
+    float rad = isPulled
+      ? (0.008 + sqrt(r2) * 0.085) * sc
+      : (0.045 + sqrt(r2) * 0.300) * sc;
+    vec2 rootXZ = uGrazePos + vec2(cos(ang), sin(ang)) * rad;
+
+    float hBase = (isPulled ? (0.14 + r3 * 0.11) : (0.08 + r3 * 0.15)) * sc;
+    float archAmt = (0.03 + r4 * 0.075) * sc;
+    float wind = sin(uTime * 2.6 + fb * 0.75 + rootXZ.x * 9.0) * 0.018 * sc * s * s;
+
+    vec3 pNat = vec3(
+      rootXZ.x + cos(ang) * archAmt * s * s + wind,
+      hBase * s * (1.0 - 0.12 * s * s),
+      rootXZ.y + sin(ang) * archAmt * s * s + wind * 0.5
+    );
+
+    if (isPulled) {
+      // Active mouth-pulled blades: stretch taut & lift straight into the lips on every tug/chew beat!
+      float cyc = fract(uTime * 0.56);
+      float tugPulse = max(uGrazePull, smoothstep(0.30, 0.46, cyc) * (1.0 - smoothstep(0.56, 0.74, cyc)));
+      float chewWave = smoothstep(0.52, 0.64, cyc) * (1.0 - smoothstep(0.92, 1.00, cyc));
+      float mouthY = clamp(uMuzzlePos.y, 0.07 * sc, 0.30 * sc);
+      vec3 lipTarget = vec3(
+        uMuzzlePos.x + (r1 - 0.5) * 0.042 * sc + sin(uTime * 9.5 + fb) * 0.008 * sc * chewWave,
+        mouthY + (r4 - 0.45) * 0.028 * sc,
+        uMuzzlePos.z + (r2 - 0.5) * 0.042 * sc
+      );
+      float pullW = smoothstep(0.12, 0.92, s) * clamp(tugPulse * 1.15 + 0.25, 0.0, 1.0);
+      vec3 shiver = vec3(sin(uTime * 24.0 + fb * 3.1), 0.0, cos(uTime * 22.0 + fb * 2.3)) * 0.0055 * sc * tugPulse * s;
+      if (bladeId < 8 && chewWave > 0.05) {
+        float retract = smoothstep(0.55, 0.95, cyc);
+        vec3 strandEnd = lipTarget + vec3(
+          cos(ang) * 0.055 * (1.0 - retract * 0.65) * sc,
+          -0.045 * (1.0 - s) * sc + sin(uTime * 10.0 + fb) * 0.012 * sc,
+          sin(ang) * 0.055 * (1.0 - retract * 0.65) * sc
+        );
+        worldPos = mix(strandEnd, lipTarget, s);
+      } else {
+        worldPos = mix(pNat, mix(vec3(rootXZ.x, 0.0, rootXZ.y), lipTarget, s), pullW) + shiver;
+      }
+      ptSize = mix(0.016, 0.011, s) * sc;
+      glyph = (s > 0.65) ? 13.0 : 11.0;
+    } else {
+      float rustle = uGrazePull * exp(-rad / (0.18 * sc)) * 0.022 * sc * s;
+      pNat.xz += vec2(cos(ang), sin(ang)) * rustle;
+      worldPos = pNat;
+      ptSize = mix(0.019, 0.011, s) * sc;
+      glyph = (s > 0.72) ? 13.0 : (s > 0.35 ? 11.0 : 12.0);
+    }
+
+    vec3 baseCol = mix(colRoot, mix(colMid, colTip, smoothstep(0.32, 1.0, s)), smoothstep(0.0, 0.85, s));
+    baseCol *= (0.84 + r4 * 0.34);
+    vec3 nBlade = normalize(vec3(cos(ang) * 0.35, 0.86, sin(ang) * 0.35));
+    float ndl = max(dot(nBlade, normalize(uSunDir)), 0.0);
+    float trans = pow(clamp(dot(-normalize(uSunDir), nBlade) * 0.5 + 0.5, 0.0, 1.0), 2.0) * s * 0.38;
+    col = baseCol * (uSkyCol * 0.56 + uSunCol * (0.34 + ndl * 0.72 + trans));
+    alpha = uGrazeAmt * (0.94 - s * 0.14);
+  } else {
+    // 224 flying nibbled/cut emerald grass wisps & flecks popping off during tug & chew!
+    float fp = float(id - 2176);
+    float p1 = hash1(fp * 1.71 + 4.3);
+    float p2 = hash1(fp * 3.13 + 8.9);
+    float p3 = hash1(fp * 5.47 + 2.1);
+    float p4 = hash1(fp * 7.19 + 6.7);
+
+    float life = fract(uTime * 0.56 + p1 * 0.62);
+    float burstMask = smoothstep(0.02, 0.14, life) * (1.0 - smoothstep(0.55, 0.96, life));
+    float ang = p2 * 6.283185;
+    float spd = (0.045 + p3 * 0.115) * sc;
+    float liftV = (0.095 + p4 * 0.120) * sc;
+    float grav = 0.24 * sc;
+
+    float mouthY = clamp(uMuzzlePos.y, 0.08 * sc, 0.28 * sc);
+    vec3 origin = vec3(
+      uMuzzlePos.x + (p1 - 0.5) * 0.055 * sc,
+      mouthY - 0.015 * sc + (p4 - 0.5) * 0.030 * sc,
+      uMuzzlePos.z + (p3 - 0.5) * 0.055 * sc
+    );
+    worldPos = origin + vec3(
+      cos(ang) * spd * life + sin(uTime * 6.0 + fp) * 0.012 * sc * life,
+      max(-origin.y + 0.01, liftV * life - 0.5 * grav * life * life),
+      sin(ang) * spd * life + cos(uTime * 5.2 + fp) * 0.012 * sc * life
+    );
+    col = mix(colMid, colTip * 1.15, p4) * (uSkyCol * 0.52 + uSunCol * 0.78);
+    ptSize = (0.0085 + p3 * 0.0065) * sc * (1.0 - life * 0.35);
+    glyph = (p2 > 0.5) ? 13.0 : 10.0;
+    alpha = uGrazeAmt * burstMask * (0.45 + 0.55 * clamp(uGrazePull + 0.35, 0.0, 1.0));
+  }
+
+  vec4 clip = uViewProj * vec4(worldPos, 1.0);
+  gl_Position = clip;
+  float invW = 1.0 / max(clip.w, 0.08);
+  gl_PointSize = clamp(ptSize * uProjScale * invW, 1.8, 42.0);
+  vColor = col;
+  vGlyphId = glyph;
+  vAlpha = alpha;
+}
+`;
+
+const GRASS_FS = `#version 300 es
+precision highp float;
+in vec3 vColor;
+in float vGlyphId;
+in float vAlpha;
+uniform sampler2D uAtlas;
+uniform float uGlyphCount;
+out vec4 outColor;
+
+void main() {
+  if (vAlpha < 0.02) discard;
+  vec2 uv = gl_PointCoord;
+  vec2 d = uv - vec2(0.5);
+  if (dot(d, d) > 0.25) discard;
+  float colIdx = clamp(floor(vGlyphId + 0.5), 0.0, uGlyphCount - 1.0);
+  vec2 atlasUv = vec2((colIdx + uv.x) / uGlyphCount, uv.y);
+  float glyphMask = textureLod(uAtlas, atlasUv, 0.0).r;
+  float ink = mix(0.76, 1.08, glyphMask);
+  vec3 c = vColor * ink;
+  c = c / (vec3(1.0) + c * 0.55);
+  c = pow(max(c, vec3(0.0)), vec3(1.0 / 2.2));
+  outColor = vec4(c, vAlpha);
+}
+`;
+
+
 function buildPureAsciiAtlas(gl: WebGL2RenderingContext): WebGLTexture {
   const cellW = 32;
   const cellH = 44;
@@ -5560,6 +5848,7 @@ export class RedDeerLab {
   private skyProg: WebGLProgram;
   private shadowProg: WebGLProgram;
   private deerProg: WebGLProgram;
+  private grassProg: WebGLProgram;
   private atlasTex: WebGLTexture;
   private vao: WebGLVertexArrayObject;
   private vbo: WebGLBuffer;
@@ -5609,6 +5898,7 @@ export class RedDeerLab {
     this.skyProg = compileProgram(gl, SKY_VS, SKY_FS);
     this.shadowProg = compileProgram(gl, SHADOW_VS, SHADOW_FS);
     this.deerProg = compileProgram(gl, RED_DEER_VS, RED_DEER_FS);
+    this.grassProg = compileProgram(gl, GRASS_VS, GRASS_FS);
     this.atlasTex = buildPureAsciiAtlas(gl);
 
     const vao = gl.createVertexArray();
@@ -5994,14 +6284,24 @@ export class RedDeerLab {
     if (transitioned) {
       this.emitState();
     }
-    const { pose, hoofWorld, hoofAlpha, muzzleWorldXZ } = isStill
+    const { pose, hoofWorld, hoofAlpha, muzzleWorld, muzzleWorldXZ } = isStill
       ? {
           pose: rawPose,
           hoofWorld: landmarks.hoofRestPos,
           hoofAlpha: [1.0, 1.0, 1.0, 1.0] as [number, number, number, number],
+          muzzleWorld: [0.0, 0.16 * sc, 1.0 * sc] as [number, number, number],
           muzzleWorldXZ: [0.0, 1.0 * sc] as [number, number],
         }
       : solveGroundedPose(rawPose, landmarks);
+
+    // Active grazing grass-pulling coordinates (solo Grazing state OR Grazing Hind in Meadow Herd!)
+    const herdMuzzle = isHerd ? getHerdGrazingMuzzleWorld(this.state.seed) : muzzleWorld;
+    const activeGrazeMuzzle: Vec3 = isHerd ? herdMuzzle : muzzleWorld;
+    const activeGrazeAmt = isHerd ? 1.0 : (isStill ? 0.0 : pose.grazeAmt);
+    const herdCyc = ((elapsed * 0.56) % 1.0 + 1.0) % 1.0;
+    const herdPull = smoothstepJS(0.32, 0.46, herdCyc) * (1.0 - smoothstepJS(0.56, 0.72, herdCyc));
+    const activeGrazePull = isHerd ? (isStill ? 0.15 : herdPull) : (isStill ? 0.0 : pose.grazePull);
+    const activeGrazeScale = isHerd ? 0.90 : sc;
 
     const desiredCamDrop = (!isHerd && !isStill) ? (pose.legFold * -0.34 * sc) : 0.0;
     this.smoothCamDropY += (desiredCamDrop - this.smoothCamDropY) * Math.min(1.0, dt * 4.5);
@@ -6045,6 +6345,10 @@ export class RedDeerLab {
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uRestBlend'), isStill ? 0.0 : pose.legFold);
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uDrinkPos'), muzzleWorldXZ[0], muzzleWorldXZ[1]);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uDrinkRipple'), isStill ? 0.0 : pose.drinkRipple);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uGrazePos'), activeGrazeMuzzle[0], activeGrazeMuzzle[2]);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uGrazeAmt'), activeGrazeAmt);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uWinterAmt'), winterAmt);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uAutumnAmt'), autumnAmt);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uTime'), elapsed);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uStudioMode'), this.state.timePreset === 'studio' ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uIsHerd'), isHerd ? 1.0 : 0.0);
@@ -6094,6 +6398,34 @@ export class RedDeerLab {
     gl.bindVertexArray(this.vao);
     gl.drawArrays(gl.POINTS, 0, this.state.pointCount);
     gl.bindVertexArray(null);
+
+    // 3D Animated Grazing Grass-Pulling & Chewing Pass (emerald meadow tuft + mouth-pulled blades + flying wisps!)
+    if (activeGrazeAmt > 0.01) {
+      gl.enable(gl.DEPTH_TEST);
+      gl.depthMask(true);
+      gl.enable(gl.BLEND);
+      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+      gl.useProgram(this.grassProg);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
+      gl.uniform1i(gl.getUniformLocation(this.grassProg, 'uAtlas'), 0);
+      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uGlyphCount'), PURE_ASCII_GLYPHS.length);
+      gl.uniformMatrix4fv(gl.getUniformLocation(this.grassProg, 'uViewProj'), false, vp);
+      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uProjScale'), projScale);
+      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uTime'), isStill ? 0.85 : elapsed);
+      gl.uniform3fv(gl.getUniformLocation(this.grassProg, 'uMuzzlePos'), activeGrazeMuzzle);
+      gl.uniform2f(gl.getUniformLocation(this.grassProg, 'uGrazePos'), activeGrazeMuzzle[0], activeGrazeMuzzle[2]);
+      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uGrazeAmt'), activeGrazeAmt);
+      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uGrazePull'), activeGrazePull);
+      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uScale'), activeGrazeScale);
+      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uWinterAmt'), winterAmt);
+      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uAutumnAmt'), autumnAmt);
+      gl.uniform3fv(gl.getUniformLocation(this.grassProg, 'uSunDir'), sunDir);
+      gl.uniform3fv(gl.getUniformLocation(this.grassProg, 'uSunCol'), sunCol);
+      gl.uniform3fv(gl.getUniformLocation(this.grassProg, 'uSkyCol'), skyCol);
+      gl.drawArrays(gl.POINTS, 0, 2400);
+      gl.disable(gl.BLEND);
+    }
 
     this.frameCount++;
     if (nowMs - this.lastFpsMs >= 500) {

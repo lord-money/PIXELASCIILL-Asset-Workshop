@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v17 Master Graceful Hind (Plush Neck/Legs + Cute Short Muzzle + 5-Morph DNA)
+// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v18 Master Spotted Fawn (Cutiepie Baby Dome/Button Nose/Big Eyes/Multi-Row Spots + 5-Morph DNA)
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (RED_DEER_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
 //   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: Stag ~1.24 m shoulder / ~2.38 m crown, Hind ~1.09 m, Fawn ~0.75 m)
 //   loc 1: aNormal(vec3) -> nx, ny, nz (exact analytical smooth-SDF surface normals!)
@@ -3976,6 +3976,916 @@ export function appendGracefulHind(
   addRoyalStagClovenHoof(b, rng, xf( bFootX, 0.000, bzOff - 0.040 + bStrideR), yawRad, sc * 0.95, 5, seedTag, C.legDark);
 }
 
+
+
+// =============================================================================
+// 5. MASTER ANATOMICAL SPOTTED FAWN (Cervus elaphus) v18 — PHOTOREALISTIC CUTIEPIE + DNA
+//    * Built to Royal Stag & Graceful Hind v17 craftsmanship standard:
+//      1. Round fluffy baby dome cranium, ultra-short cute button muzzle (hLen = 0.186 m),
+//         big soulful SDF-inset dark eyes with dual specular catchlights, crisp cream nose halo
+//         & gentle smiling lip, plus oversized furry tulip ears overflowing with snowy inner tufts.
+//      2. Soft narrow feathered dark chestnut dorsal midline flanked by twin paravertebral spot rows
+//         and cascading organic creamy-white flank & upper-haunch spots (zero belly spot bleed!).
+//      3. Recessed smooth inguinal stifle (zero hanging ball lump), compact baby torso,
+//         plush smoky-taupe fuzzy neck, sturdy softly rounded baby legs & delicate cloven hooves.
+//      4. Soft compact fuzzy tawny-buff baby rump + plump fluffy russet-crested tail (isolated rig 0->1).
+//      5. High-density combed baby fur-flow surface (~52K+ pts, 3-tap SDF crease AO, zero speckles)
+//         and 5 wild biological coat/build DNA morphs wired 1:1 to all 8 v15 animations.
+// =============================================================================
+
+export interface SpottedFawnCoatPalette {
+  morphName: string;
+  coatDeep: Vec3;
+  coatRich: Vec3;
+  coatWarm: Vec3;
+  dorsalSpine: Vec3;
+  spotCore: Vec3;
+  spotHalo: Vec3;
+  neckTaupe: Vec3;
+  neckLight: Vec3;
+  bellyCream: Vec3;
+  legMid: Vec3;
+  legDark: Vec3;
+  rumpBuff: Vec3;
+  rumpCore: Vec3;
+  faceCrown: Vec3;
+  faceCheek: Vec3;
+  muzzleHalo: Vec3;
+  earBack: Vec3;
+}
+
+const COL_FAWN_NOSE: Vec3      = [0.015, 0.013, 0.014];
+const COL_FAWN_NOSTRIL: Vec3   = [0.004, 0.004, 0.005];
+const COL_FAWN_LIP_DARK: Vec3  = [0.020, 0.015, 0.014];
+const COL_FAWN_EAR_INNER: Vec3 = [0.215, 0.165, 0.140];
+const COL_FAWN_EAR_TUFT: Vec3  = [0.640, 0.595, 0.530];
+
+const FAWN_COAT_MORPHS: SpottedFawnCoatPalette[] = [
+  {
+    morphName: 'MEADOW',
+    coatDeep:    [0.125, 0.068, 0.036],
+    coatRich:    [0.242, 0.132, 0.068],
+    coatWarm:    [0.345, 0.200, 0.105],
+    dorsalSpine: [0.072, 0.040, 0.022],
+    spotCore:    [0.740, 0.675, 0.560],
+    spotHalo:    [0.520, 0.425, 0.305],
+    neckTaupe:   [0.210, 0.165, 0.132],
+    neckLight:   [0.355, 0.298, 0.242],
+    bellyCream:  [0.495, 0.425, 0.335],
+    legMid:      [0.175, 0.122, 0.086],
+    legDark:     [0.078, 0.056, 0.042],
+    rumpBuff:    [0.420, 0.315, 0.215],
+    rumpCore:    [0.575, 0.475, 0.355],
+    faceCrown:   [0.245, 0.155, 0.088],
+    faceCheek:   [0.285, 0.215, 0.155],
+    muzzleHalo:  [0.585, 0.515, 0.425],
+    earBack:     [0.095, 0.072, 0.056],
+  },
+  {
+    morphName: 'CHESTNUT',
+    coatDeep:    [0.102, 0.046, 0.022],
+    coatRich:    [0.212, 0.098, 0.044],
+    coatWarm:    [0.312, 0.154, 0.070],
+    dorsalSpine: [0.058, 0.028, 0.015],
+    spotCore:    [0.725, 0.650, 0.525],
+    spotHalo:    [0.485, 0.380, 0.260],
+    neckTaupe:   [0.185, 0.138, 0.106],
+    neckLight:   [0.320, 0.262, 0.208],
+    bellyCream:  [0.460, 0.388, 0.298],
+    legMid:      [0.155, 0.102, 0.068],
+    legDark:     [0.066, 0.046, 0.034],
+    rumpBuff:    [0.395, 0.285, 0.185],
+    rumpCore:    [0.545, 0.440, 0.320],
+    faceCrown:   [0.215, 0.122, 0.062],
+    faceCheek:   [0.255, 0.185, 0.128],
+    muzzleHalo:  [0.555, 0.480, 0.390],
+    earBack:     [0.080, 0.058, 0.044],
+  },
+  {
+    morphName: 'COCOA',
+    coatDeep:    [0.105, 0.068, 0.046],
+    coatRich:    [0.195, 0.130, 0.088],
+    coatWarm:    [0.285, 0.195, 0.132],
+    dorsalSpine: [0.062, 0.042, 0.028],
+    spotCore:    [0.765, 0.720, 0.640],
+    spotHalo:    [0.515, 0.455, 0.375],
+    neckTaupe:   [0.215, 0.182, 0.156],
+    neckLight:   [0.365, 0.322, 0.278],
+    bellyCream:  [0.480, 0.425, 0.358],
+    legMid:      [0.165, 0.128, 0.100],
+    legDark:     [0.072, 0.056, 0.045],
+    rumpBuff:    [0.395, 0.325, 0.255],
+    rumpCore:    [0.555, 0.485, 0.400],
+    faceCrown:   [0.205, 0.148, 0.105],
+    faceCheek:   [0.268, 0.218, 0.175],
+    muzzleHalo:  [0.595, 0.545, 0.475],
+    earBack:     [0.085, 0.068, 0.056],
+  },
+  {
+    morphName: 'HONEY',
+    coatDeep:    [0.148, 0.086, 0.042],
+    coatRich:    [0.282, 0.168, 0.082],
+    coatWarm:    [0.392, 0.244, 0.124],
+    dorsalSpine: [0.088, 0.052, 0.026],
+    spotCore:    [0.775, 0.715, 0.595],
+    spotHalo:    [0.560, 0.470, 0.340],
+    neckTaupe:   [0.242, 0.192, 0.146],
+    neckLight:   [0.395, 0.335, 0.268],
+    bellyCream:  [0.530, 0.462, 0.365],
+    legMid:      [0.198, 0.140, 0.094],
+    legDark:     [0.088, 0.064, 0.046],
+    rumpBuff:    [0.460, 0.355, 0.242],
+    rumpCore:    [0.615, 0.515, 0.388],
+    faceCrown:   [0.285, 0.188, 0.105],
+    faceCheek:   [0.325, 0.248, 0.175],
+    muzzleHalo:  [0.615, 0.550, 0.455],
+    earBack:     [0.105, 0.080, 0.060],
+  },
+  {
+    morphName: 'CINNAMON',
+    coatDeep:    [0.136, 0.064, 0.030],
+    coatRich:    [0.264, 0.128, 0.058],
+    coatWarm:    [0.372, 0.192, 0.090],
+    dorsalSpine: [0.078, 0.040, 0.020],
+    spotCore:    [0.755, 0.685, 0.565],
+    spotHalo:    [0.530, 0.430, 0.305],
+    neckTaupe:   [0.218, 0.165, 0.126],
+    neckLight:   [0.365, 0.302, 0.240],
+    bellyCream:  [0.505, 0.432, 0.338],
+    legMid:      [0.180, 0.122, 0.082],
+    legDark:     [0.080, 0.055, 0.040],
+    rumpBuff:    [0.438, 0.328, 0.220],
+    rumpCore:    [0.592, 0.488, 0.362],
+    faceCrown:   [0.262, 0.158, 0.085],
+    faceCheek:   [0.298, 0.218, 0.152],
+    muzzleHalo:  [0.595, 0.522, 0.430],
+    earBack:     [0.096, 0.070, 0.052],
+  },
+];
+
+export interface SpottedFawnDNA {
+  bodyScale: number;
+  torsoLenMul: number;
+  bodyFluff: number;
+  skullCute: number;
+  earScale: number;
+  earDirL: Vec3;
+  earDirR: Vec3;
+  spotSeed: number;
+  spotDensity: number;
+  headPitchAlert: number;
+  fStrideL: number;
+  fStrideR: number;
+  bStrideL: number;
+  bStrideR: number;
+  coat: SpottedFawnCoatPalette;
+  dnaLabel: string;
+}
+
+export function deriveSpottedFawnDNA(seed: number): SpottedFawnDNA {
+  if (seed === 20261218) {
+    return {
+      bodyScale: 0.64,
+      torsoLenMul: 0.85,
+      bodyFluff: 1.00,
+      skullCute: 1.00,
+      earScale: 1.06,
+      earDirL: normalize3(-0.68, 0.72, -0.06),
+      earDirR: normalize3( 0.68, 0.72, -0.06),
+      spotSeed: 1.37,
+      spotDensity: 1.00,
+      headPitchAlert: 0.14,
+      fStrideL:  0.036,
+      fStrideR: -0.036,
+      bStrideL: -0.038,
+      bStrideR:  0.038,
+      coat: FAWN_COAT_MORPHS[0],
+      dnaLabel: 'CUTIEPIE · MEADOW',
+    };
+  }
+
+  const r = createRng((seed ^ 0x9e3779b1) >>> 0);
+  const coat = FAWN_COAT_MORPHS[Math.floor(r() * FAWN_COAT_MORPHS.length)];
+  const bodyScale = 0.60 + r() * 0.07;
+  const torsoLenMul = 0.81 + r() * 0.08;
+  const bodyFluff = 0.96 + r() * 0.10;
+  const skullCute = 0.95 + r() * 0.08;
+  const earScale = 1.00 + r() * 0.14;
+  const earDirL = normalize3(-0.62 - r() * 0.14, 0.66 + r() * 0.12, -0.03 - r() * 0.08);
+  const earDirR = normalize3( 0.62 + r() * 0.14, 0.66 + r() * 0.12, -0.03 - r() * 0.08);
+  const spotSeed = r() * 37.0;
+  const spotDensity = 0.88 + r() * 0.24;
+  const headPitchAlert = 0.11 + r() * 0.07;
+  const sgn = r() > 0.5 ? 1 : -1;
+  const fS = (0.026 + r() * 0.026) * sgn;
+  const bS = (0.028 + r() * 0.028) * -sgn;
+
+  const buildTag =
+    earScale > 1.08 ? 'BIG-EAR' :
+    (bodyFluff > 1.02 ? 'FLUFFY' : (spotDensity > 1.04 ? 'STARRY' : 'CUTIEPIE'));
+
+  return {
+    bodyScale,
+    torsoLenMul,
+    bodyFluff,
+    skullCute,
+    earScale,
+    earDirL,
+    earDirR,
+    spotSeed,
+    spotDensity,
+    headPitchAlert,
+    fStrideL:  fS,
+    fStrideR: -fS,
+    bStrideL:  bS,
+    bStrideR: -bS,
+    coat,
+    dnaLabel: `${buildTag} · ${coat.morphName}`,
+  };
+}
+
+function getFawnPollPos(grazingPose: boolean, torsoLenMul = 0.85): Vec3 {
+  if (grazingPose) return [0.0, 0.30, 0.96 * torsoLenMul];
+  return [0.0, 1.46, 0.36 * torsoLenMul + 0.31];
+}
+
+export function appendSpottedFawn(
+  b: PointCloudBuilder,
+  seed: number,
+  ox = 0.0,
+  oy = 0.0,
+  oz = 0.0,
+  yawRad = 0.0,
+  grazingPose = false,
+  detailMul = 1.0,
+  seedTag = 0.0
+): void {
+  const dna = deriveSpottedFawnDNA(seed);
+  const C = dna.coat;
+  const rng = createRng((seed ^ 0x52c1b7a3) >>> 0);
+
+  const sc = dna.bodyScale;
+  const tMul = dna.torsoLenMul;
+  const fluff = dna.bodyFluff;
+
+  const cy = Math.cos(yawRad), sy = Math.sin(yawRad);
+  const xf = (lx: number, ly: number, lz: number): Vec3 => [
+    ox + (lx * cy + lz * sy) * sc,
+    oy + ly * sc,
+    oz + (-lx * sy + lz * cy) * sc,
+  ];
+  const xfn = (nx: number, ny: number, nz: number): Vec3 => [
+    nx * cy + nz * sy,
+    ny,
+    -nx * sy + nz * cy,
+  ];
+
+  // Compact cute baby landmarks (matched 1:1 with v15 8-state animation rig!)
+  const fzOff = 0.36 * tMul;
+  const bzOff = -0.43 * tMul;
+  const pollPos: Vec3 = getFawnPollPos(grazingPose, tMul);
+  const neckMid: Vec3 = grazingPose
+    ? [0.0, 0.72, fzOff + 0.38]
+    : [0.0, 1.22, fzOff + 0.17];
+
+  const headPitch = grazingPose ? 1.28 : dna.headPitchAlert;
+  const chp = Math.cos(headPitch), shp = Math.sin(headPitch);
+  const headToLocal = (hx: number, hy: number, hz: number): Vec3 => [
+    pollPos[0] + hx,
+    pollPos[1] + hy * chp - hz * shp,
+    pollPos[2] + hy * shp + hz * chp,
+  ];
+  const localToHead = (lx: number, ly: number, lz: number): Vec3 => {
+    const dy = ly - pollPos[1], dz = lz - pollPos[2];
+    return [lx - pollPos[0], dy * chp + dz * shp, -dy * shp + dz * chp];
+  };
+  const headNormLocal = (nx: number, ny: number, nz: number): Vec3 => normalize3(
+    nx,
+    ny * chp - nz * shp,
+    ny * shp + nz * chp
+  );
+
+  // Adorable baby-fawn dome cranium & ultra-short cute button muzzle (hLen = 0.186 m!)
+  const hLen = 0.186 * dna.skullCute;
+  const pCranium = headToLocal(0.0,   0.015,  0.002);
+  const pJaw     = headToLocal(0.0,  -0.038,  0.032);
+  const pFore    = headToLocal(0.0,   0.014,  hLen * 0.34);
+  const pBridge  = headToLocal(0.0,  -0.004,  hLen * 0.64);
+  const pNose    = headToLocal(0.0,  -0.012,  hLen * 0.92);
+  const pLipLow  = headToLocal(0.0,  -0.030,  hLen * 0.84);
+  const pBrowL   = headToLocal(0.056, 0.034,  hLen * 0.30);
+
+  const fShldX = 0.114 * fluff, fKneeX = 0.100 * fluff, fFootX = 0.094;
+  const bHipX  = 0.120 * fluff, bHockX = 0.104 * fluff, bFootX = 0.098;
+  const fStrideL = grazingPose ?  0.08 : dna.fStrideL;
+  const fStrideR = grazingPose ? -0.08 : dna.fStrideR;
+  const bStrideL = grazingPose ? -0.03 : dna.bStrideL;
+  const bStrideR = grazingPose ?  0.03 : dna.bStrideR;
+
+  // Deterministic procedural multi-row baby spot centers (twin dorsal rows + organic flank & haunch clusters)
+  interface FawnSpot { x: number; y: number; z: number; rx: number; ry: number; rz: number; bright: number; }
+  const spots: FawnSpot[] = [];
+  const sRng = createRng((seed ^ 0x71f4a21d) >>> 0);
+
+  // 1. Twin neat paravertebral spot rows framing the soft dark spine
+  const nRow = Math.round(13 * dna.spotDensity);
+  for (let i = 0; i < nRow; ++i) {
+    const t = i / Math.max(1, nRow - 1);
+    const zBase = mix(bzOff - 0.08, fzOff + 0.04, t);
+    for (const side of [-1, 1]) {
+      spots.push({
+        x: side * (0.048 + (sRng() - 0.5) * 0.016),
+        y: 1.155 + (sRng() - 0.5) * 0.026,
+        z: zBase + (sRng() - 0.5) * 0.032,
+        rx: 0.022 + sRng() * 0.008,
+        ry: 0.020 + sRng() * 0.007,
+        rz: 0.026 + sRng() * 0.010,
+        bright: 0.88 + sRng() * 0.12,
+      });
+    }
+  }
+  // 2. Cascading mid-flank, shoulder & upper-haunch creamy spot clusters
+  const nFlank = Math.round(42 * dna.spotDensity);
+  for (let i = 0; i < nFlank; ++i) {
+    const side = (i & 1) ? 1 : -1;
+    const zPos = mix(bzOff - 0.15, fzOff + 0.08, sRng());
+    const inHaunch = zPos < bzOff + 0.04;
+    const yPos = inHaunch ? mix(0.84, 1.14, sRng()) : mix(0.90, 1.15, sRng());
+    const rad = (0.018 + sRng() * 0.014) * (inHaunch ? 0.90 : 1.0);
+    spots.push({
+      x: side * mix(0.085, 0.185, sRng()),
+      y: yPos,
+      z: zPos,
+      rx: rad * 0.95,
+      ry: rad * 0.90,
+      rz: rad * (1.12 + sRng() * 0.28),
+      bright: 0.72 + sRng() * 0.28,
+    });
+  }
+
+  const boxDist = (
+    ax: number, py: number, pz: number,
+    x0: number, x1: number, y0: number, y1: number, z0: number, z1: number
+  ): number => {
+    const dx = Math.max(x0 - ax, 0.0, ax - x1);
+    const dy = Math.max(y0 - py, 0.0, py - y1);
+    const dz = Math.max(z0 - pz, 0.0, pz - z1);
+    return Math.hypot(dx, dy, dz);
+  };
+
+  const evalFawnSDF = (px: number, py: number, pz: number): number => {
+    const ax = Math.abs(px);
+    let d = 1e9;
+
+    const lbBody  = boxDist(ax, py, pz, 0.0, 0.26, 0.66, 1.24, bzOff - 0.30, fzOff + 0.26);
+    const lbNeck  = boxDist(ax, py, pz, 0.0, 0.22, grazingPose ? 0.14 : 0.76, 1.60, fzOff - 0.16, grazingPose ? 1.20 : pollPos[2] + 0.16);
+    const lbHead  = boxDist(ax, py, pz, 0.0, 0.18, grazingPose ? 0.00 : 1.22, grazingPose ? 0.56 : 1.66, pollPos[2] - 0.16, pollPos[2] + hLen + 0.10);
+    const lbFront = boxDist(ax, py, pz, 0.0, 0.24, 0.02, 1.15, fzOff - 0.22, fzOff + 0.24);
+    const lbBack  = boxDist(ax, py, pz, 0.0, 0.27, 0.02, 1.18, bzOff - 0.32, bzOff + 0.30);
+    const lbMin   = Math.min(lbBody, lbNeck, lbHead, lbFront, lbBack);
+
+    // 1. COMPACT SOFTLY ROUNDED FLUFFY BABY TORSO (short-backed, cozy, zero protruding stifle!)
+    if (lbBody <= lbMin + 0.20) {
+      const dWithers = sdEllipsoid(px, py, pz, 0.0, 1.058, fzOff - 0.04, 0.136 * fluff, 0.150, 0.195);
+      const dRibs    = sdTaperedCapsule(px, py, pz, 0.0, 1.032, fzOff - 0.01, 0.0, 1.040, bzOff + 0.04, 0.174 * fluff, 0.168 * fluff, 1.13);
+      const dChest   = sdEllipsoid(px, py, pz, 0.0, 0.958, fzOff + 0.00, 0.140 * fluff, 0.166, 0.190);
+      const dBelly   = sdTaperedCapsule(px, py, pz, 0.0, 0.942, fzOff - 0.01, 0.0, 0.992, bzOff + 0.13, 0.156 * fluff, 0.132 * fluff, 1.16);
+      const dCroup   = sdEllipsoid(px, py, pz, 0.0, 1.044, bzOff - 0.01, 0.148 * fluff, 0.158, 0.204);
+      const dButtock = sdEllipsoid(ax, py, pz, 0.046, 0.968, bzOff - 0.070, 0.104 * fluff, 0.152, 0.168);
+
+      let dBody = smin(dWithers, dRibs, 0.090);
+      dBody = smin(dBody, dChest, 0.088);
+      dBody = smin(dBody, dBelly, 0.088);
+      dBody = smin(dBody, dCroup, 0.084);
+      dBody = smin(dBody, dButtock, 0.072);
+      d = dBody;
+    }
+
+    // 2. PLUSH, FUZZY, GENTLY CURVED BABY NECK (never a skinny stick!)
+    if (lbNeck <= Math.min(d, lbMin + 0.18) + 0.10) {
+      const dNeckLo = sdOvalLimbCapsule(px, py, pz, 0.0, 0.988, fzOff + 0.00, neckMid[0], neckMid[1], neckMid[2], 0.118 * fluff, 0.140 * fluff, 0.086 * fluff, 0.104 * fluff);
+      const dNeckHi = sdOvalLimbCapsule(px, py, pz, neckMid[0], neckMid[1], neckMid[2], pollPos[0], pollPos[1] - 0.018, pollPos[2] - 0.014, 0.086 * fluff, 0.104 * fluff, 0.068, 0.078);
+      const dThroat = sdTaperedCapsule(px, py, pz, 0.0, 0.930, fzOff + 0.086, neckMid[0], neckMid[1] + 0.08, neckMid[2] + 0.040, 0.098 * fluff, 0.060, 1.15);
+      let dNeck = smin(dNeckLo, dNeckHi, 0.076);
+      dNeck = smin(dNeck, dThroat, 0.078);
+      d = d > 1e8 ? dNeck : smin(d, dNeck, 0.096);
+    }
+
+    // 3. ADORABLE ROUND BABY DOME CRANIUM + ULTRA-SHORT SOFT BUTTON MUZZLE
+    if (lbHead <= Math.min(d, lbMin + 0.18) + 0.06) {
+      const dCran  = sdEllipsoid(px, py, pz, pCranium[0], pCranium[1], pCranium[2], 0.084, 0.075, 0.084);
+      const dJaw   = sdEllipsoid(px, py, pz, pJaw[0], pJaw[1], pJaw[2], 0.068, 0.058, 0.066);
+      const dMuz0  = sdTaperedCapsule(px, py, pz, pCranium[0], pCranium[1] - 0.002, pCranium[2] + 0.008, pFore[0], pFore[1], pFore[2], 0.068, 0.056, 1.03);
+      const dMuz1  = sdTaperedCapsule(px, py, pz, pFore[0], pFore[1] - 0.003, pFore[2], pBridge[0], pBridge[1], pBridge[2], 0.053, 0.041, 1.05);
+      const dMuz2  = sdTaperedCapsule(px, py, pz, pBridge[0], pBridge[1], pBridge[2], pNose[0], pNose[1], pNose[2], 0.040, 0.0315, 0.95);
+      const dJawLn = sdTaperedCapsule(px, py, pz, pJaw[0], pJaw[1] - 0.004, pJaw[2], pLipLow[0], pLipLow[1], pLipLow[2], 0.052, 0.0245, 1.05);
+      const dBrow  = sdEllipsoid(ax, py, pz, pBrowL[0], pBrowL[1], pBrowL[2], 0.025, 0.017, 0.030);
+
+      let dHead = smin(dCran, dJaw, 0.040);
+      dHead = smin(dHead, dMuz0, 0.036);
+      dHead = smin(dHead, dMuz1, 0.030);
+      dHead = smin(dHead, dMuz2, 0.026);
+      dHead = smin(dHead, dJawLn, 0.026);
+      dHead = smin(dHead, dBrow, 0.022);
+      d = d > 1e8 ? dHead : smin(d, dHead, 0.058);
+    }
+
+    // 4. STURDY FUZZY BABY FRONT LEGS (plush forearms & cute rounded baby knees!)
+    if (lbFront <= Math.min(d, lbMin + 0.18) + 0.08) {
+      const fS  = px < 0 ? fStrideL : fStrideR;
+      const shZ = fzOff + 0.014 + fS * 0.12;
+      const eZ  = fzOff - 0.038 + fS * 0.24;
+      const kZ  = fzOff + 0.006 + fS * 0.64;
+      const fZ  = fzOff - 0.004 + fS * 0.86;
+      const pZ  = fzOff + 0.036 + fS;
+
+      const dShld  = sdOvalLimbCapsule(ax, py, pz, fShldX * 0.86, 0.98, shZ, fShldX * 0.92, 0.72, eZ, 0.070, 0.088, 0.048, 0.062);
+      const dElbow = sdEllipsoid(ax, py, pz, fShldX * 0.92, 0.725, eZ - 0.010, 0.038, 0.042, 0.048);
+      const dFArm  = sdOvalLimbCapsule(ax, py, pz, fShldX * 0.92, 0.72, eZ, fKneeX, 0.445, kZ, 0.048, 0.060, 0.0285, 0.0355);
+      const dCarp  = sdEllipsoid(ax, py, pz, fKneeX, 0.445, kZ + 0.004, 0.0295, 0.036, 0.035);
+      const dMeta  = sdOvalLimbCapsule(ax, py, pz, fKneeX, 0.445, kZ, fFootX, 0.148, fZ, 0.0242, 0.0300, 0.0215, 0.0268);
+      const dFFet  = sdEllipsoid(ax, py, pz, fFootX, 0.148, fZ - 0.004, 0.0242, 0.0270, 0.0290);
+      const dFPast = sdOvalLimbCapsule(ax, py, pz, fFootX, 0.148, fZ, fFootX, 0.048, pZ, 0.0228, 0.0268, 0.0238, 0.0280);
+
+      let dFront = smin(dShld, dElbow, 0.026);
+      dFront = smin(dFront, dFArm, 0.032);
+      dFront = smin(dFront, dCarp, 0.016);
+      dFront = smin(dFront, dMeta, 0.018);
+      dFront = smin(dFront, dFFet, 0.014);
+      dFront = smin(dFront, dFPast, 0.015);
+      d = d > 1e8 ? dFront : smin(d, dFront, 0.072);
+    }
+
+    // 5. STURDY FUZZY BABY HIND LEGS + RECESSED STIFLE (zero hanging ball lump!)
+    if (lbBack <= Math.min(d, lbMin + 0.18) + 0.09) {
+      const bS  = px < 0 ? bStrideL : bStrideR;
+      const hkZ = bzOff - 0.158 + bS * 0.56;
+      const ftZ = bzOff - 0.084 + bS * 0.86;
+      const psZ = bzOff - 0.038 + bS;
+
+      const dThigh = sdOvalLimbCapsule(ax, py, pz, bHipX * 0.84, 1.00, bzOff - 0.01, bHipX * 0.90, 0.75, bzOff + 0.010 + bS * 0.16, 0.108, 0.136, 0.074, 0.096);
+      const dStif  = sdEllipsoid(ax, py, pz, bHipX * 0.74, 0.880, bzOff + 0.056 + bS * 0.10, 0.046, 0.060, 0.064);
+      const dGask  = sdOvalLimbCapsule(ax, py, pz, bHipX * 0.90, 0.75, bzOff + 0.002 + bS * 0.16, bHockX, 0.470, hkZ + 0.008, 0.066, 0.086, 0.0295, 0.0405);
+      const dAchil = sdOvalLimbCapsule(ax, py, pz, bHipX * 0.84, 0.77, bzOff - 0.102 + bS * 0.22, bHockX, 0.484, hkZ - 0.016, 0.029, 0.040, 0.018, 0.028);
+      const dHock  = sdEllipsoid(ax, py, pz, bHockX, 0.474, hkZ - 0.008, 0.0285, 0.040, 0.043);
+      const dMetat = sdOvalLimbCapsule(ax, py, pz, bHockX, 0.470, hkZ, bFootX, 0.148, ftZ, 0.0252, 0.0340, 0.0218, 0.0280);
+      const dBFet  = sdEllipsoid(ax, py, pz, bFootX, 0.148, ftZ - 0.005, 0.0244, 0.0272, 0.0292);
+      const dBPast = sdOvalLimbCapsule(ax, py, pz, bFootX, 0.148, ftZ, bFootX, 0.048, psZ, 0.0230, 0.0270, 0.0240, 0.0282);
+
+      let dBack = smin(dThigh, dStif, 0.056);
+      dBack = smin(dBack, dGask, 0.044);
+      dBack = smin(dBack, dAchil, 0.024);
+      dBack = smin(dBack, dHock, 0.016);
+      dBack = smin(dBack, dMetat, 0.020);
+      dBack = smin(dBack, dBFet, 0.014);
+      dBack = smin(dBack, dBPast, 0.015);
+      d = d > 1e8 ? dBack : smin(d, dBack, 0.076);
+    }
+
+    return d;
+  };
+
+  const evalFawnGradRaw = (x: number, y: number, z: number): [number, number, number] => {
+    const e = 0.0022;
+    const f1 = evalFawnSDF(x + e, y - e, z - e);
+    const f2 = evalFawnSDF(x - e, y - e, z + e);
+    const f3 = evalFawnSDF(x - e, y + e, z - e);
+    const f4 = evalFawnSDF(x + e, y + e, z + e);
+    const inv = 0.25 / e;
+    return [
+      (f1 - f2 - f3 + f4) * inv,
+      (-f1 - f2 + f3 + f4) * inv,
+      (-f1 + f2 - f3 + f4) * inv,
+    ];
+  };
+
+  const classifyRig = (x: number, y: number, z: number, isHead: boolean): [number, number] => {
+    const neckAxisT = clamp(((y - 0.96) * 0.84 + (z - (fzOff - 0.02)) * 0.54) / 0.62, 0.0, 1.0);
+    const inNeckOrHead = isHead || (z > fzOff + 0.02 && y > 0.85) || (y > 1.22 && z > fzOff - 0.05) || (grazingPose && z > fzOff + 0.14);
+    if (inNeckOrHead) {
+      return [1, isHead ? 1.0 : smoothstepJS(0.06, 0.94, neckAxisT)];
+    }
+    if (y < 0.86 && z > 0.03) {
+      return [x < 0 ? 2 : 3, clamp((0.88 - y) / 0.84, 0.0, 1.0)];
+    }
+    if (y < 0.86 && z < -0.10) {
+      return [x < 0 ? 4 : 5, clamp((0.88 - y) / 0.84, 0.0, 1.0)];
+    }
+    return [0, 0.0];
+  };
+
+  // High-density 2-level watertight extractor (~54K pts solo, matching Stag & Hind v17!)
+  const xMin = -0.26, xMax = 0.26;
+  const yMin =  0.04, yMax = grazingPose ? 1.28 : 1.66;
+  const zMin = bzOff - 0.34, zMax = grazingPose ? 1.32 : (pollPos[2] + hLen + 0.10);
+  const B = 0.054;
+  const nxB = Math.ceil((xMax - xMin) / B);
+  const nyB = Math.ceil((yMax - yMin) / B);
+  const nzB = Math.ceil((zMax - zMin) / B);
+
+  const isSolo = detailMul >= 0.90;
+  const subBody = isSolo ? 6 : 4;
+  const subLeg  = isSolo ? 7 : 5;
+  const subHead = isSolo ? 9 : 6;
+
+  const occupied = new Set<number>();
+  const hashCell = (x: number, y: number, z: number, cell: number): number => {
+    const ix = Math.floor((x + 2.0) / cell) & 1023;
+    const iy = Math.floor((y + 1.0) / cell) & 1023;
+    const iz = Math.floor((z + 2.0) / cell) & 1023;
+    return ix + iy * 1024 + iz * 1048576;
+  };
+
+  for (let bx = 0; bx < nxB; ++bx) {
+    const x0 = xMin + bx * B, cx = x0 + B * 0.5;
+    for (let by = 0; by < nyB; ++by) {
+      const y0 = yMin + by * B, cy0 = y0 + B * 0.5;
+      for (let bz = 0; bz < nzB; ++bz) {
+        const z0 = zMin + bz * B, cz = z0 + B * 0.5;
+
+        const dBlock = evalFawnSDF(cx, cy0, cz);
+        if (dBlock < -0.026 && dBlock > -0.068 && cy0 > 0.70) {
+          const [ixW, iyW, izW] = xf(cx, cy0, cz);
+          const inCol = cz > fzOff + 0.06 ? C.neckTaupe : C.coatRich;
+          const shaded = scaleCol(inCol, 0.50);
+          const [pk, rp] = classifyRig(cx, cy0, cz, false);
+          b.push(ixW, iyW, izW, 0, 1, 0, shaded[0], shaded[1], shaded[2], pk, 0, 0.036 * sc, rp, seedTag, 0.20);
+        }
+        if (Math.abs(dBlock) > B * 1.35) continue;
+
+        const hcB = localToHead(cx, cy0, cz);
+        const blockNearHead = (hcB[2] > -0.14 && hcB[2] < hLen + 0.10 && Math.hypot(hcB[0], hcB[1]) < 0.18 && cy0 > (grazingPose ? 0.01 : 1.18));
+        const blockLowerLeg = (!blockNearHead && cy0 < 0.78);
+        const subDiv = blockNearHead ? subHead : (blockLowerLeg ? subLeg : subBody);
+        const cell = B / subDiv;
+
+        for (let ix = 0; ix < subDiv; ++ix) {
+          const vx = x0 + (ix + 0.5) * cell;
+          for (let iy = 0; iy < subDiv; ++iy) {
+            const vy = y0 + (iy + 0.5) * cell;
+            for (let iz = 0; iz < subDiv; ++iz) {
+              const vz = z0 + (iz + 0.5) * cell;
+              if (Math.abs(evalFawnSDF(vx, vy, vz)) > cell * 0.86) continue;
+
+              let x = vx + (rng() - 0.5) * cell * 0.72;
+              let y = vy + (rng() - 0.5) * cell * 0.72;
+              let z = vz + (rng() - 0.5) * cell * 0.72;
+
+              let dVal = evalFawnSDF(x, y, z);
+              let gx = 0.0, gy = 1.0, gz = 0.0;
+              for (let it = 0; it < 3; ++it) {
+                const gr = evalFawnGradRaw(x, y, z);
+                gx = gr[0]; gy = gr[1]; gz = gr[2];
+                if (Math.abs(dVal) < 0.0008) break;
+                const g2 = Math.max(gx * gx + gy * gy + gz * gz, 0.25);
+                const step = dVal / g2;
+                x -= step * gx; y -= step * gy; z -= step * gz;
+                dVal = evalFawnSDF(x, y, z);
+              }
+              if (Math.abs(dVal) > 0.008 || y < 0.044) continue;
+
+              const dedupKey = hashCell(x, y, z, cell * 0.76);
+              if (occupied.has(dedupKey)) continue;
+              occupied.add(dedupKey);
+
+              const nSurf = normalize3(gx, gy, gz);
+              const hCoord = localToHead(x, y, z);
+              const headMask = smoothstepJS(-0.085, -0.020, hCoord[2])
+                             * (1.0 - smoothstepJS(0.115, 0.165, Math.hypot(hCoord[0], hCoord[1])))
+                             * smoothstepJS(grazingPose ? 0.01 : 1.30, grazingPose ? 0.06 : 1.39, y);
+              const isHeadRegion = headMask > 0.05;
+              const [partKind, rigParam] = classifyRig(x, y, z, isHeadRegion);
+
+              // 3-tap analytical SDF crease AO
+              const ao1 = clamp(evalFawnSDF(x + nSurf[0] * 0.024, y + nSurf[1] * 0.024, z + nSurf[2] * 0.024) / 0.024, 0.0, 1.0);
+              const ao2 = clamp(evalFawnSDF(x + nSurf[0] * 0.064, y + nSurf[1] * 0.064, z + nSurf[2] * 0.064) / 0.064, 0.0, 1.0);
+              const ao3 = clamp(evalFawnSDF(x + nSurf[0] * 0.140, y + nSurf[1] * 0.140, z + nSurf[2] * 0.140) / 0.140, 0.0, 1.0);
+              const sdfAO = mix(0.42, 1.0, clamp(ao1 * 0.48 + ao2 * 0.34 + ao3 * 0.18, 0.0, 1.0));
+
+              // Soft fuzzy baby fur-flow field
+              let fDir: Vec3;
+              if (headMask > 0.5) {
+                fDir = hCoord[1] > -0.004 ? headNormLocal(Math.sign(x) * 0.18, 0.12, 0.96) : headNormLocal(Math.sign(x) * 0.24, -0.45, -0.85);
+              } else if (y < 0.76) {
+                fDir = normalize3(Math.sign(x) * 0.08, -0.98, -0.16);
+              } else if (z > fzOff - 0.04) {
+                fDir = normalize3(Math.sign(x) * 0.14, -0.86, -0.48);
+              } else {
+                fDir = normalize3(Math.sign(x) * 0.12, -0.34, -0.93);
+              }
+              const dotFN = fDir[0] * nSurf[0] + fDir[1] * nSurf[1] + fDir[2] * nSurf[2];
+              const furTan = normalize3(fDir[0] - nSurf[0] * dotFN, fDir[1] - nSurf[1] * dotFN, fDir[2] - nSurf[2] * dotFN);
+              const furCross = normalize3(...cross3(nSurf, furTan));
+
+              const uAlong  = x * furTan[0] + y * furTan[1] + z * furTan[2];
+              const uAcross = x * furCross[0] + y * furCross[1] + z * furCross[2];
+              const uDepth  = x * nSurf[0] + y * nSurf[1] + z * nSurf[2];
+
+              const strandFine  = fbm3(uAcross * 52.0, uAlong * 9.0, uDepth * 24.0) - 0.5;
+              const tuftClump   = fbm3(uAcross * 20.0 + 2.7, uAlong * 5.8 - 1.3, uDepth * 15.0) - 0.5;
+              const macroPelage = fbm3(x * 4.6, y * 4.6, z * 4.6) - 0.5;
+              const featherN    = (fbm3(x * 12.0, y * 12.0, z * 12.0) - 0.5) * 0.14;
+
+              const normPerturb = headMask > 0.5 ? 0.18 : (y < 0.74 ? 0.20 : 0.34);
+              const nFur = normalize3(
+                nSurf[0] + furCross[0] * (strandFine * normPerturb) + furTan[0] * (tuftClump * normPerturb * 0.65),
+                nSurf[1] + furCross[1] * (strandFine * normPerturb) + furTan[1] * (tuftClump * normPerturb * 0.65),
+                nSurf[2] + furCross[2] * (strandFine * normPerturb) + furTan[2] * (tuftClump * normPerturb * 0.65)
+              );
+
+              const coatTone = clamp(0.47 + strandFine * 0.64 + tuftClump * 0.44 + macroPelage * 0.32, 0.0, 1.0);
+              let col = coatTone < 0.42
+                ? mixCol(C.coatDeep, C.coatRich, coatTone / 0.42)
+                : mixCol(C.coatRich, C.coatWarm, (coatTone - 0.42) / 0.58);
+              col = scaleCol(col, 0.86 + (strandFine + 0.5) * 0.30);
+              let sub = 0.24;
+              let glyph = strandFine > 0.07 ? 12 : (strandFine < -0.07 ? 3 : (tuftClump > 0.03 ? 13 : 11));
+              let finalN: Vec3 = nFur;
+
+              // 1. Soft narrow feathered dark-chestnut dorsal spine streak
+              const spineX = Math.abs(x) + featherN * 0.08;
+              const spineM = (1.0 - smoothstepJS(0.010, 0.038, spineX))
+                           * smoothstepJS(0.55, 0.92, nSurf[1])
+                           * smoothstepJS(bzOff - 0.12, bzOff + 0.02, z)
+                           * (1.0 - smoothstepJS(fzOff + 0.02, fzOff + 0.18, z));
+              col = mixCol(col, C.dorsalSpine, spineM * (0.62 + (tuftClump + 0.5) * 0.22));
+
+              // 2. Signature fuzzy warm-taupe baby neck & chest
+              const neckBlendZ = smoothstepJS(fzOff - 0.16, fzOff + 0.14, z + featherN);
+              const neckBlendY = smoothstepJS(0.72, 0.96, y + featherN * 0.45) * (1.0 - headMask * 0.86);
+              const neckW = clamp(neckBlendZ * neckBlendY, 0.0, 1.0);
+              if (neckW > 0.02) {
+                const strandStr = clamp(0.48 + strandFine * 0.80 + tuftClump * 0.50, 0.0, 1.0);
+                const nCol = mixCol(C.neckTaupe, C.neckLight, smoothstepJS(0.32, 0.88, strandStr) * 0.72);
+                col = mixCol(col, nCol, neckW * 0.82);
+              }
+
+              // 3. Soft cocoa-taupe fuzzy baby legs darkening gently toward ankles
+              if (y < 0.80) {
+                const legUp = smoothstepJS(0.80, 0.48, y);
+                const legLo = smoothstepJS(0.54, 0.20, y);
+                col = mixCol(col, C.legMid, legUp * 0.68);
+                col = mixCol(col, C.legDark, legLo * 0.80);
+                if (legLo > 0.36) {
+                  sub = 0.42;
+                  glyph = 7;
+                }
+              }
+
+              // 4. Silky feathered warm-cream belly (zero spots allowed underneath!)
+              const bellyW = clamp(
+                smoothstepJS(0.98, 0.76, y + featherN * 0.40)
+                * smoothstepJS(-0.10, -0.78, nSurf[1] + strandFine * 0.22)
+                * smoothstepJS(bzOff - 0.02, bzOff + 0.12, z)
+                * (1.0 - smoothstepJS(fzOff + 0.04, fzOff + 0.18, z)),
+                0.0, 1.0
+              );
+              if (bellyW > 0.02) {
+                const bCol = scaleCol(C.bellyCream, 0.90 + (strandFine + 0.5) * 0.20);
+                col = mixCol(col, bCol, bellyW * 0.86);
+              }
+
+              // 5. ORGANIC MULTI-ROW CREAMY-WHITE FAWN SPOTS (shoulders, flanks & upper haunches — zero belly bleed!)
+              if (y > 0.82 && z > bzOff - 0.18 && z < fzOff + 0.12 && nSurf[1] > -0.05 && headMask < 0.1) {
+                const spotJitter = (fbm3(x * 34.0 + dna.spotSeed, y * 34.0, z * 34.0) - 0.5) * 0.28;
+                let maxSpot = 0.0;
+                for (let s = 0; s < spots.length; ++s) {
+                  const sp = spots[s];
+                  const dzS = (z - sp.z) / sp.rz;
+                  if (Math.abs(dzS) > 1.55) continue;
+                  const dyS = (y - sp.y) / sp.ry;
+                  if (Math.abs(dyS) > 1.55) continue;
+                  const dxS = (x - sp.x) / sp.rx;
+                  const d2 = dxS * dxS + dyS * dyS + dzS * dzS;
+                  if (d2 < 2.1) {
+                    const dist = Math.sqrt(d2) + spotJitter;
+                    const m = (1.0 - smoothstepJS(0.42, 1.08, dist)) * sp.bright;
+                    if (m > maxSpot) maxSpot = m;
+                  }
+                }
+                const spotZoneMask = smoothstepJS(-0.05, 0.22, nSurf[1]) * (1.0 - spineM * 0.85) * (1.0 - bellyW);
+                const sAmt = clamp(maxSpot * spotZoneMask, 0.0, 1.0);
+                if (sAmt > 0.04) {
+                  const sCol = mixCol(C.spotHalo, C.spotCore, smoothstepJS(0.28, 0.85, sAmt));
+                  col = mixCol(col, sCol, sAmt * 0.94);
+                  sub = mix(sub, 0.60, sAmt);
+                  glyph = 10;
+                }
+              }
+
+              // 6. Soft, compact, fuzzy tawny-buff baby rump (replaces adult white egg!)
+              if (z < bzOff - 0.03 && y > 0.74) {
+                const rumpNoise = (fbm3(x * 16, y * 16, z * 16) - 0.5) * 0.020;
+                const rearFacing = smoothstepJS(-0.28, -0.70, nSurf[2]);
+                const yT = clamp((y - 0.76) / 0.34, 0.0, 1.0);
+                const shieldHalfW = 0.022 + Math.sin(safePow(yT, 0.84) * Math.PI) * 0.056;
+                const inShield = (1.0 - smoothstepJS(shieldHalfW * 0.64, shieldHalfW * 1.15, Math.abs(x) + rumpNoise))
+                               * smoothstepJS(0.76, 0.85, y)
+                               * (1.0 - smoothstepJS(1.03, 1.11, y))
+                               * rearFacing;
+                if (inShield > 0.05) {
+                  const rCol = mixCol(C.rumpBuff, C.rumpCore, smoothstepJS(0.25, 0.85, inShield) * 0.62);
+                  col = mixCol(col, rCol, inShield * 0.86);
+                  sub = 0.60;
+                }
+              }
+
+              // 7. ADORABLE CUTIEPIE BABY FACE (golden fuzz dome, cream eye rings, cream nose halo & smiling lip!)
+              if (headMask > 0.02) {
+                const uH = clamp((hCoord[2] + 0.072) / (hLen + 0.072), 0.0, 1.0);
+                const absHx = Math.abs(hCoord[0]);
+                const hy = hCoord[1];
+
+                let hCol = mixCol(C.faceCrown, C.faceCheek, clamp(smoothstepJS(0.18, 0.58, uH) * 0.76 + strandFine * 0.34, 0.0, 1.0));
+                const dEyeOrb = Math.hypot((hCoord[2] - hLen * 0.34) * 1.0, (hy - 0.015) * 1.20);
+                if (absHx > 0.044 && dEyeOrb < 0.044) {
+                  const rimM = smoothstepJS(0.018, 0.028, dEyeOrb) * (1.0 - smoothstepJS(0.032, 0.044, dEyeOrb));
+                  hCol = mixCol(hCol, C.muzzleHalo, rimM * 0.68);
+                }
+                const haloM = smoothstepJS(0.76, 0.90, uH) * (1.0 - smoothstepJS(0.024, 0.044, absHx)) * smoothstepJS(-0.042, -0.020, hy);
+                hCol = mixCol(hCol, C.muzzleHalo, haloM * 0.78);
+
+                col = mixCol(col, hCol, headMask);
+
+                const noseFront = smoothstepJS(0.880, 0.935, uH);
+                const noseUpper = smoothstepJS(-0.023, -0.013, hy) * (1.0 - smoothstepJS(0.004, 0.014, hy));
+                const noseW = hy > -0.015 ? 0.0265 : 0.0125;
+                const noseMask = noseFront * noseUpper * (1.0 - smoothstepJS(noseW * 0.76, noseW * 1.12, absHx)) * headMask;
+                if (noseMask > 0.24) {
+                  const dNostril = Math.hypot((absHx - 0.0122) * 1.15, (hy - (-0.0085)) * 1.45);
+                  const philtrum = (absHx < 0.0030 && hy < -0.011 && uH > 0.920);
+                  if ((dNostril < 0.0076 && uH > 0.910) || philtrum) {
+                    col = COL_FAWN_NOSTRIL;
+                    sub = 0.84;
+                  } else {
+                    const peb = (vnoise3(x * 260.0, y * 260.0, z * 260.0) - 0.5) * 0.22;
+                    finalN = normalize3(nSurf[0] + peb, nSurf[1] + peb * 0.7, nSurf[2]);
+                    col = mixCol(col, COL_FAWN_NOSE, clamp(noseMask * 1.18, 0.0, 1.0));
+                    sub = 0.95;
+                  }
+                  glyph = 0;
+                } else if (headMask > 0.4) {
+                  const smileY = -0.023 + smoothstepJS(0.012, 0.026, absHx) * 0.003;
+                  const mouthSeam = smoothstepJS(0.68, 0.82, uH) * (1.0 - smoothstepJS(0.95, 0.99, uH))
+                                  * (1.0 - smoothstepJS(0.002, 0.008, Math.abs(hy - smileY)));
+                  if (mouthSeam > 0.16) col = mixCol(col, COL_FAWN_LIP_DARK, mouthSeam * 0.80);
+                  if (uH > 0.72 && hy < -0.021) {
+                    const chinM = smoothstepJS(0.75, 0.88, uH) * (1.0 - smoothstepJS(0.018, 0.030, absHx));
+                    if (chinM > 0.14) {
+                      col = mixCol(col, C.muzzleHalo, chinM * 0.90);
+                      sub = 0.62;
+                      glyph = 10;
+                    }
+                  }
+                }
+              }
+
+              if (sub < 0.85) col = scaleCol(col, sdfAO);
+
+              const [r, g, bl] = jitterCol(col, rng, 0.009);
+              const [pxW, pyW, pzW] = xf(x, y, z);
+              const [nxW, nyW, nzW] = xfn(finalN[0], finalN[1], finalN[2]);
+              const ptSz = cell * (isHeadRegion ? 2.24 : (blockLowerLeg ? 2.28 : 2.38));
+              b.push(pxW, pyW, pzW, nxW, nyW, nzW, r, g, bl, partKind, glyph, ptSz * sc, rigParam, seedTag, sub);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // 1. BIG SOULFUL INSET GLOSSY BABY EYES (SDF-projected flush under furry brows — zero bug-eyes!)
+  const eyeZ = hLen * 0.34;
+  for (const side of [-1, 1]) {
+    let ex = side * 0.068;
+    const ey = 0.015;
+    for (let it = 0; it < 6; ++it) {
+      const loc = headToLocal(ex, ey, eyeZ);
+      ex -= side * evalFawnSDF(loc[0], loc[1], loc[2]) * 0.85;
+    }
+    const eyeR = 0.0265;
+    const eYaw = side * 0.64;
+    const ec = Math.cos(eYaw), es = Math.abs(Math.sin(eYaw));
+    const rings = [
+      { fx: 0.40, fy: 0.28, n: 16, col: [0.002, 0.002, 0.003] as Vec3, sub: 0.99, out: 0.0064 },
+      { fx: 0.70, fy: 0.56, n: 24, col: [0.011, 0.006, 0.004] as Vec3, sub: 0.98, out: 0.0054 },
+      { fx: 0.96, fy: 0.80, n: 32, col: [0.032, 0.016, 0.008] as Vec3, sub: 0.97, out: 0.0038 },
+      { fx: 1.12, fy: 0.94, n: 38, col: [0.014, 0.009, 0.007] as Vec3, sub: 0.30, out: 0.0016 },
+    ];
+    for (const rg of rings) {
+      for (let k = 0; k < rg.n; ++k) {
+        const a = (k / rg.n) * Math.PI * 2.0;
+        const dy = Math.sin(a) * eyeR * rg.fy;
+        const du = Math.cos(a) * eyeR * rg.fx;
+        const dx = side * (rg.out * ec) - side * du * es;
+        const dz = rg.out * es + du * ec;
+        const loc = headToLocal(ex + dx, ey + dy, eyeZ + dz);
+        const nLoc = headNormLocal(side * ec, dy * 14.0, es + 0.34);
+        const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
+        const [nx, ny, nz] = xfn(nLoc[0], nLoc[1], nLoc[2]);
+        b.push(px, py, pz, nx, ny, nz, rg.col[0], rg.col[1], rg.col[2], 1, 0, 0.0078 * sc, 1.0, seedTag, rg.sub);
+      }
+    }
+    const c1 = headToLocal(ex + side * 0.0072 * ec, ey + 0.0056, eyeZ + 0.0072 * es + 0.0032);
+    const [c1x, c1y, c1z] = xf(c1[0], c1[1], c1[2]);
+    b.push(c1x, c1y, c1z, side * 0.55, 0.55, 0.62, 0.99, 0.99, 1.00, 1, 0, 0.0056 * sc, 1.0, seedTag, 0.99);
+    const c2 = headToLocal(ex + side * 0.0068 * ec, ey - 0.0042, eyeZ + 0.0068 * es - 0.0028);
+    const [c2x, c2y, c2z] = xf(c2[0], c2[1], c2[2]);
+    b.push(c2x, c2y, c2z, side * 0.55, 0.55, 0.62, 0.92, 0.94, 0.98, 1, 0, 0.0034 * sc, 1.0, seedTag, 0.99);
+  }
+
+  // 2. OVERSIZED FLUFFY FEATHERED BABY TULIP EARS (snowy-white inner tufts + dark rims!)
+  const earLen = 0.228 * dna.earScale;
+  const earMaxW = 0.124 * dna.earScale;
+  for (const side of [-1, 1]) {
+    const isLeft = side < 0;
+    const eRoot: Vec3 = [side * 0.062, 0.040, -0.026];
+    const eDir = isLeft ? dna.earDirL : dna.earDirR;
+    const rawCup: Vec3 = isLeft ? [-0.14, -0.03, 0.99] : [0.14, -0.03, 0.99];
+    const dotCD = rawCup[0] * eDir[0] + rawCup[1] * eDir[1] + rawCup[2] * eDir[2];
+    const eCup = normalize3(rawCup[0] - eDir[0] * dotCD, rawCup[1] - eDir[1] * dotCD, rawCup[2] - eDir[2] * dotCD);
+    const eWid = normalize3(...cross3(eCup, eDir));
+
+    const uSteps = Math.round(36 * Math.max(0.75, detailMul));
+    const vSteps = Math.round(20 * Math.max(0.75, detailMul));
+    const earPtSz = (0.0145 / Math.sqrt(Math.max(0.68, detailMul))) * sc;
+
+    for (let iu = 0; iu <= uSteps; ++iu) {
+      for (let iv = 0; iv <= vSteps; ++iv) {
+        const u = clamp((iu + (rng() - 0.5) * 0.85) / uSteps, 0.0, 1.0);
+        const v = clamp(((iv + (rng() - 0.5) * 0.85) / vSteps) * 2.0 - 1.0, -1.0, 1.0);
+        const absV = Math.abs(v);
+        const env = u < 0.28
+          ? mix(0.32, 1.0, safePow(u / 0.28, 0.70))
+          : safePow(Math.sin(clamp((1.0 - u) / 0.72, 0.0, 1.0) * Math.PI * 0.5), 0.74);
+        const halfW = earMaxW * 0.5 * Math.max(0.05, env);
+        const arch = Math.sin(u * Math.PI) * 0.012;
+        const cupDepth = (1.0 - v * v) * 0.026 * Math.sin(clamp(0.10 + u * 0.90, 0.0, 1.0) * Math.PI);
+
+        const hx0 = eRoot[0] + eDir[0] * (u * earLen) + eWid[0] * (v * halfW) - eCup[0] * (cupDepth - arch);
+        const hy0 = eRoot[1] + eDir[1] * (u * earLen) + eWid[1] * (v * halfW) - eCup[1] * (cupDepth - arch);
+        const hz0 = eRoot[2] + eDir[2] * (u * earLen) + eWid[2] * (v * halfW) - eCup[2] * (cupDepth - arch);
+
+        for (const surf of [1, -1]) {
+          const thk = surf * mix(0.0072, 0.0030, u);
+          const loc = headToLocal(hx0 + eCup[0] * thk, hy0 + eCup[1] * thk, hz0 + eCup[2] * thk);
+          const nLoc = headNormLocal(
+            eCup[0] * surf + eWid[0] * (v * 0.34),
+            eCup[1] * surf + eWid[1] * (v * 0.34),
+            eCup[2] * surf + eWid[2] * (v * 0.34)
+          );
+          const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
+          const [nx, ny, nz] = xfn(nLoc[0], nLoc[1], nLoc[2]);
+
+          const rimDark = smoothstepJS(0.80, 1.0, u) * 0.85 + smoothstepJS(0.80, 0.98, absV) * 0.78;
+          const hairNoise = fbm3(u * 15.0, v * 13.0, side * 4.1);
+          const whiteTufts = clamp(
+            ((1.0 - smoothstepJS(0.15, 0.82, u)) * 0.88 + smoothstepJS(0.28, 0.78, absV) * 0.72)
+            * (0.68 + hairNoise * 0.68) * (1.0 - smoothstepJS(0.80, 0.95, absV)),
+            0.0, 1.0
+          );
+          const innerShade = surf > 0 ? mix(0.66, 1.0, absV * 0.45 + u * 0.55) : 1.0;
+
+          let col: Vec3;
+          if (surf > 0) {
+            col = mixCol(COL_FAWN_EAR_INNER, COL_FAWN_EAR_TUFT, whiteTufts * 0.95);
+            col = scaleCol(mixCol(col, C.earBack, clamp(rimDark, 0.0, 0.90)), innerShade);
+          } else {
+            col = mixCol(C.faceCheek, C.earBack, clamp(rimDark * 0.78 + 0.32, 0.0, 0.94));
+          }
+          col = jitterCol(col, rng, 0.010);
+          b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 1, surf > 0 ? 10 : 12, earPtSz, 1.0, seedTag, surf > 0 ? 0.62 : 0.28);
+        }
+      }
+    }
+  }
+
+  // 3. PLUMP FLUFFY RUSSET-CRESTED BABY TAIL (isolated rig 0 -> 1 for zero-crack animation!)
+  const tailZ0 = bzOff - 0.168;
+  addSmoothOrganicSplineTube(
+    b, rng,
+    [xf(0.0, 1.052, tailZ0), xf(0.0, 0.962, tailZ0 - 0.072), xf(0.0, 0.876, tailZ0 - 0.056)],
+    [0.050 * sc, 0.044 * sc, 0.018 * sc],
+    [0.036 * sc, 0.032 * sc, 0.015 * sc],
+    0, 0.0, 1.0,
+    (t, _ca, sa) => {
+      const upperCol = mixCol(C.coatDeep, C.coatRich, 0.36 + t * 0.38);
+      return {
+        col: sa > -0.24 ? upperCol : C.rumpCore,
+        sub: sa > -0.24 ? 0.24 : 0.62,
+        glyph: 12,
+      };
+    },
+    0.0062 * sc, (0.0190 / Math.sqrt(Math.max(0.68, detailMul))) * sc, seedTag, 0.0, true
+  );
+
+  // 4. FOUR CUTE DELICATE DARK CLOVEN BABY HOOVES + CORONET CUFFS + REAR DEWCLAWS AT y = 0.000!
+  addRoyalStagClovenHoof(b, rng, xf(-fFootX, 0.000, fzOff + 0.036 + fStrideL), yawRad, sc * 0.92, 2, seedTag, C.legDark);
+  addRoyalStagClovenHoof(b, rng, xf( fFootX, 0.000, fzOff + 0.036 + fStrideR), yawRad, sc * 0.92, 3, seedTag, C.legDark);
+  addRoyalStagClovenHoof(b, rng, xf(-bFootX, 0.000, bzOff - 0.038 + bStrideL), yawRad, sc * 0.92, 4, seedTag, C.legDark);
+  addRoyalStagClovenHoof(b, rng, xf( bFootX, 0.000, bzOff - 0.038 + bStrideR), yawRad, sc * 0.92, 5, seedTag, C.legDark);
+}
+
 export function generateRedDeerScene(seed: number, view: RedDeerView): GeneratedRedDeerCloud {
   const b = new PointCloudBuilder();
   if (view === 'stag') {
@@ -3983,12 +4893,12 @@ export function generateRedDeerScene(seed: number, view: RedDeerView): Generated
   } else if (view === 'hind') {
     appendGracefulHind(b, seed, 0.0, 0.0, 0.0, 0.0, false, 1.0, 0.0);
   } else if (view === 'fawn') {
-    appendRedDeer(b, seed, 'fawn', 0.0, 0.0, 0.0, 0.0, false, 1.0, 0.0);
+    appendSpottedFawn(b, seed, 0.0, 0.0, 0.0, 0.0, false, 1.0, 0.0);
   } else {
     appendRoyalStag(b, seed + 1, -0.95, 0.0,  0.20,  0.35, false, 0.72, 0.00);
     appendGracefulHind(b, seed + 2,  0.65, 0.0, -0.45, -0.65, true,  0.68, 0.30);
     appendGracefulHind(b, seed + 3,  1.45, 0.0,  0.55, -1.25, false, 0.68, 0.60);
-    appendRedDeer(b, seed + 4, 'fawn',  0.25, 0.0,  0.78, -0.30, false, 0.72, 0.90);
+    appendSpottedFawn(b, seed + 4,  0.25, 0.0,  0.78, -0.30, false, 0.72, 0.90);
   }
   return b.build(seed);
 }
@@ -4781,7 +5691,9 @@ export class RedDeerLab {
     this.state.pointCount = cloud.pointCount;
     this.state.dnaLabel = this.state.view === 'stag'
       ? deriveRoyalStagDNA(this.state.seed).dnaLabel
-      : (this.state.view === 'hind' ? deriveGracefulHindDNA(this.state.seed).dnaLabel : '');
+      : (this.state.view === 'hind'
+        ? deriveGracefulHindDNA(this.state.seed).dnaLabel
+        : (this.state.view === 'fawn' ? deriveSpottedFawnDNA(this.state.seed).dnaLabel : ''));
     const gl = this.gl;
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
@@ -4881,12 +5793,16 @@ export class RedDeerLab {
     const isHerd = this.state.view === 'herd';
     const isStag = this.state.view === 'stag';
     const isHind = this.state.view === 'hind';
+    const isFawn = this.state.view === 'fawn';
     const arch = this.getArchetype();
     const hindDnaCam = isHind ? deriveGracefulHindDNA(this.state.seed) : null;
-    const sc = hindDnaCam ? hindDnaCam.bodyScale : getArchetypeSpec(arch).sc;
+    const fawnDnaCam = isFawn ? deriveSpottedFawnDNA(this.state.seed) : null;
+    const sc = hindDnaCam ? hindDnaCam.bodyScale : (fawnDnaCam ? fawnDnaCam.bodyScale : getArchetypeSpec(arch).sc);
     const poll = isStag
       ? getStagPollPos(false)
-      : (hindDnaCam ? getHindPollPos(false, hindDnaCam.torsoLenMul) : getPollPos(arch, false));
+      : (hindDnaCam
+        ? getHindPollPos(false, hindDnaCam.torsoLenMul)
+        : (fawnDnaCam ? getFawnPollPos(false, fawnDnaCam.torsoLenMul) : getPollPos(arch, false)));
     const cy = isHerd ? 0.95 : (isStag ? 1.15 : 0.86 * sc);
     const baseDist = isHerd ? 6.4 : (isStag ? 4.15 : 3.25 * sc);
     if (c === 'front') {
@@ -4998,56 +5914,60 @@ export class RedDeerLab {
     const arch = this.getArchetype();
     const isStagView = this.state.view === 'stag';
     const isHindView = this.state.view === 'hind';
+    const isFawnView = this.state.view === 'fawn';
     const stagDna = isStagView ? deriveRoyalStagDNA(this.state.seed) : null;
     const hindDna = isHindView ? deriveGracefulHindDNA(this.state.seed) : null;
+    const fawnDna = isFawnView ? deriveSpottedFawnDNA(this.state.seed) : null;
     const sp = getArchetypeSpec(arch);
-    const sc = stagDna ? stagDna.bodyScale : (hindDna ? hindDna.bodyScale : sp.sc);
+    const sc = stagDna ? stagDna.bodyScale : (hindDna ? hindDna.bodyScale : (fawnDna ? fawnDna.bodyScale : sp.sc));
     const isHerd = this.state.view === 'herd';
     const isStill = this.fsm.stillFreeze;
     const winterAmt = this.state.season === 'winter' ? 1.0 : 0.0;
     const autumnAmt = this.state.season === 'autumn' ? 1.0 : 0.0;
     const poll = stagDna
       ? getStagPollPos(false, stagDna.torsoLenMul)
-      : (hindDna ? getHindPollPos(false, hindDna.torsoLenMul) : getPollPos(arch, false));
+      : (hindDna
+        ? getHindPollPos(false, hindDna.torsoLenMul)
+        : (fawnDna ? getFawnPollPos(false, fawnDna.torsoLenMul) : getPollPos(arch, false)));
 
     // Build archetype-exact skeletal landmarks first so CPU FK matches RED_DEER_VS 1:1
-    const tMul = stagDna ? stagDna.torsoLenMul : (hindDna ? hindDna.torsoLenMul : 1.0);
-    const fzBase = stagDna ? 0.42 * tMul : (hindDna ? 0.37 * tMul : 0.34 * sp.bodyZScale);
-    const bzBase = stagDna ? -0.50 * tMul : (hindDna ? -0.45 * tMul : -0.43 * sp.bodyZScale);
+    const tMul = stagDna ? stagDna.torsoLenMul : (hindDna ? hindDna.torsoLenMul : (fawnDna ? fawnDna.torsoLenMul : 1.0));
+    const fzBase = stagDna ? 0.42 * tMul : (hindDna ? 0.37 * tMul : (fawnDna ? 0.36 * tMul : 0.34 * sp.bodyZScale));
+    const bzBase = stagDna ? -0.50 * tMul : (hindDna ? -0.45 * tMul : (fawnDna ? -0.43 * tMul : -0.43 * sp.bodyZScale));
     const bodyCenterY = (isStagView ? 1.00 : 0.98) * sc;
     const neckPivot: Vec3 = [
       0.0,
       1.02 * sc,
-      (stagDna ? 0.36 * tMul : (hindDna ? 0.34 * tMul : (fzBase + 0.02))) * sc,
+      (stagDna ? 0.36 * tMul : (hindDna ? 0.34 * tMul : (fawnDna ? 0.33 * tMul : (fzBase + 0.02)))) * sc,
     ];
     const headPivot: Vec3 = [poll[0] * sc, poll[1] * sc, poll[2] * sc];
     const legPivotY = (isStagView ? 0.92 : 0.90) * sc;
     const legPivotYZ: [number, number] = [
-      (stagDna ? fzBase : (hindDna ? fzBase : 0.36 * sp.bodyZScale)) * sc,
+      (stagDna ? fzBase : (hindDna ? fzBase : (fawnDna ? fzBase : 0.36 * sp.bodyZScale))) * sc,
       bzBase * sc,
     ];
     const legKneeY: [number, number] = [
-      (isStagView ? 0.45 : (hindDna ? 0.445 : 0.44)) * sc,
-      (isStagView ? 0.485 : (hindDna ? 0.475 : 0.465)) * sc,
+      (isStagView ? 0.45 : ((hindDna || fawnDna) ? 0.445 : 0.44)) * sc,
+      (isStagView ? 0.485 : (hindDna ? 0.475 : (fawnDna ? 0.470 : 0.465))) * sc,
     ];
     const legKneeZ: [number, number] = [
-      (stagDna ? fzBase - 0.008 : (hindDna ? fzBase + 0.002 : fzBase + 0.04)) * sc,
-      (stagDna ? bzBase - 0.162 : (hindDna ? bzBase - 0.166 : bzBase - 0.165)) * sc,
+      (stagDna ? fzBase - 0.008 : (hindDna ? fzBase + 0.002 : (fawnDna ? fzBase + 0.006 : fzBase + 0.04))) * sc,
+      (stagDna ? bzBase - 0.162 : (hindDna ? bzBase - 0.166 : (fawnDna ? bzBase - 0.158 : bzBase - 0.165))) * sc,
     ];
     const tailPivot: Vec3 = [
       0.0,
-      (isStagView ? 1.062 : (hindDna ? 1.058 : (sp.croupY + 0.01))) * sc,
-      (stagDna ? bzBase - 0.188 : (hindDna ? bzBase - 0.182 : bzBase - 0.185)) * sc,
+      (isStagView ? 1.062 : (hindDna ? 1.058 : (fawnDna ? 1.052 : (sp.croupY + 0.01)))) * sc,
+      (stagDna ? bzBase - 0.188 : (hindDna ? bzBase - 0.182 : (fawnDna ? bzBase - 0.168 : bzBase - 0.185))) * sc,
     ];
 
-    const fzHoof = stagDna ? (fzBase + 0.028) * sc : (hindDna ? (fzBase + 0.036) * sc : (fzBase + 0.068) * sc);
-    const bzHoof = stagDna ? (bzBase - 0.038) * sc : (hindDna ? (bzBase - 0.040) * sc : (bzBase - 0.044) * sc);
-    const fxHoof = stagDna ? 0.118 * sc : (hindDna ? 0.098 * sc : sp.fFootX * sc);
-    const bxHoof = stagDna ? 0.122 * sc : (hindDna ? 0.102 * sc : sp.bFootX * sc);
-    const fStrL = stagDna ? stagDna.fStrideL : (hindDna ? hindDna.fStrideL :  0.042);
-    const fStrR = stagDna ? stagDna.fStrideR : (hindDna ? hindDna.fStrideR : -0.042);
-    const bStrL = stagDna ? stagDna.bStrideL : (hindDna ? hindDna.bStrideL : -0.042);
-    const bStrR = stagDna ? stagDna.bStrideR : (hindDna ? hindDna.bStrideR :  0.042);
+    const fzHoof = stagDna ? (fzBase + 0.028) * sc : ((hindDna || fawnDna) ? (fzBase + 0.036) * sc : (fzBase + 0.068) * sc);
+    const bzHoof = stagDna ? (bzBase - 0.038) * sc : (hindDna ? (bzBase - 0.040) * sc : (fawnDna ? (bzBase - 0.038) * sc : (bzBase - 0.044) * sc));
+    const fxHoof = stagDna ? 0.118 * sc : (hindDna ? 0.098 * sc : (fawnDna ? 0.094 * sc : sp.fFootX * sc));
+    const bxHoof = stagDna ? 0.122 * sc : (hindDna ? 0.102 * sc : (fawnDna ? 0.098 * sc : sp.bFootX * sc));
+    const fStrL = stagDna ? stagDna.fStrideL : (hindDna ? hindDna.fStrideL : (fawnDna ? fawnDna.fStrideL :  0.042));
+    const fStrR = stagDna ? stagDna.fStrideR : (hindDna ? hindDna.fStrideR : (fawnDna ? fawnDna.fStrideR : -0.042));
+    const bStrL = stagDna ? stagDna.bStrideL : (hindDna ? hindDna.bStrideL : (fawnDna ? fawnDna.bStrideL : -0.042));
+    const bStrR = stagDna ? stagDna.bStrideR : (hindDna ? hindDna.bStrideR : (fawnDna ? fawnDna.bStrideR :  0.042));
     const landmarks: DeerRigLandmarks = {
       sc,
       bodyCenterY,

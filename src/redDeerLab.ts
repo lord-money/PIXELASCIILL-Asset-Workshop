@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v12 Full 7-State Animation Engine + 2-Bone GPU Rig
+// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v13 Continuous-Skinning Realism Rig + Exact FK Hoof Grounding
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (RED_DEER_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
 //   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: Stag ~1.24 m shoulder / ~2.38 m crown, Hind ~1.09 m, Fawn ~0.75 m)
 //   loc 1: aNormal(vec3) -> nx, ny, nz (exact analytical smooth-SDF surface normals!)
@@ -44,7 +44,9 @@ import {
   DEER_STATE_LABELS,
   DEER_STATE_LIST,
   RedDeerFSM,
+  solveGroundedPose,
   type DeerAnimState,
+  type DeerRigLandmarks,
   type DeerTransitionEdge,
   type DeerTrigger,
 } from './redDeerAnim';
@@ -1519,7 +1521,7 @@ export function appendRedDeer(
     [xf(0.0, tailY0, tailZ0), xf(0.0, tailY0 - 0.085, tailZ0 - 0.052), xf(0.0, tailY0 - 0.170, tailZ0 - 0.044)],
     [0.044 * sc * wMul, 0.036 * sc * wMul, 0.013 * sc * wMul],
     [0.026 * sc, 0.022 * sc, 0.011 * sc],
-    0, 0.0, 0.0,
+    0, 0.0, 1.0,
     (t, _ca, sa) => {
       const dorsalWarm = mixCol(isStag ? COL_COAT_RUSSET : COL_COAT_HIND, COL_RUMP_CREAM, 0.18 + t * 0.28);
       return {
@@ -3062,7 +3064,7 @@ export function appendRoyalStag(
     [xf(0.0, 1.062, tailZ0), xf(0.0, 0.952, tailZ0 - 0.088), xf(0.0, 0.842, tailZ0 - 0.076)],
     [0.056 * sc, 0.048 * sc, 0.017 * sc],
     [0.040 * sc, 0.036 * sc, 0.015 * sc],
-    0, 0.0, 0.0,
+    0, 0.0, 1.0,
     (t, _ca, sa) => {
       const upperCol = mixCol(C.coatDeep, C.coatRich, 0.35 + t * 0.35);
       return {
@@ -3173,6 +3175,7 @@ uniform vec2 uHoofFL;
 uniform vec2 uHoofFR;
 uniform vec2 uHoofBL;
 uniform vec2 uHoofBR;
+uniform vec4 uHoofAlpha;   // Per-hoof height-faded contact shadow opacity [FL, FR, BL, BR]
 uniform vec2 uBodyXZ;
 uniform vec2 uSunShift;
 uniform float uLiftFade;
@@ -3181,19 +3184,19 @@ uniform float uStudioMode;
 uniform float uIsHerd;
 out vec4 outColor;
 
-float hoofShadow(vec2 p, vec2 c) {
-  vec2 d = (p - c) / vec2(0.072, 0.095);
+float hoofShadow(vec2 p, vec2 c, float alpha) {
+  if (alpha < 0.02) return 0.0;
+  vec2 d = (p - c) / vec2(0.068, 0.090);
   float r2 = dot(d, d);
-  float core = exp(-r2 * 2.2) * 0.56;
-  vec2 ds = (p - (c + uSunShift * 0.08)) / vec2(0.125, 0.165);
-  float penumbra = exp(-dot(ds, ds) * 1.35) * 0.22;
-  return core + penumbra;
+  float core = exp(-r2 * 2.4) * 0.56;
+  vec2 ds = (p - (c + uSunShift * 0.07)) / vec2(0.118, 0.155);
+  float penumbra = exp(-dot(ds, ds) * 1.45) * 0.20;
+  return (core + penumbra) * alpha;
 }
 
 void main() {
   float s = 0.0;
   if (uIsHerd > 0.5) {
-    // Soft grounded shadow pool under the 4 herd deer
     vec2 c0 = (vWorldXZ - vec2(-0.95,  0.20)) / vec2(0.55, 0.85);
     vec2 c1 = (vWorldXZ - vec2( 0.65, -0.45)) / vec2(0.52, 0.72);
     vec2 c2 = (vWorldXZ - vec2( 1.45,  0.55)) / vec2(0.52, 0.72);
@@ -3203,16 +3206,15 @@ void main() {
       + exp(-dot(c2, c2) * 1.8) * 0.30
       + exp(-dot(c3, c3) * 1.8) * 0.26;
   } else {
-    float h = max(max(hoofShadow(vWorldXZ, uHoofFL), hoofShadow(vWorldXZ, uHoofFR)),
-                  max(hoofShadow(vWorldXZ, uHoofBL), hoofShadow(vWorldXZ, uHoofBR)));
+    float h = max(max(hoofShadow(vWorldXZ, uHoofFL, uHoofAlpha.x), hoofShadow(vWorldXZ, uHoofFR, uHoofAlpha.y)),
+                  max(hoofShadow(vWorldXZ, uHoofBL, uHoofAlpha.z), hoofShadow(vWorldXZ, uHoofBR, uHoofAlpha.w)));
     // Soft torso cast shadow shifted naturally along -uSunDir.xz (expands into grounded bed pool while Resting!)
-    vec2 bodyRad = mix(vec2(0.34, 0.76), vec2(0.42, 0.88), uRestBlend);
-    vec2 bp = (vWorldXZ - (uBodyXZ + uSunShift * mix(0.52, 0.20, uRestBlend))) / bodyRad;
-    float bodyS = exp(-dot(bp, bp) * mix(1.45, 1.85, uRestBlend)) * mix(0.24, 0.54, uRestBlend);
-    // Tight contact AO directly underneath bedded sternum during Resting
-    vec2 bedP = (vWorldXZ - uBodyXZ) / vec2(0.28, 0.62);
-    float bedContact = exp(-dot(bedP, bedP) * 2.4) * 0.38 * uRestBlend;
-    float standingS = h * uLiftFade * (1.0 - uRestBlend * 0.78) + bodyS * mix(0.45, 1.0, uLiftFade);
+    vec2 bodyRad = mix(vec2(0.34, 0.76), vec2(0.42, 0.86), uRestBlend);
+    vec2 bp = (vWorldXZ - (uBodyXZ + uSunShift * mix(0.50, 0.18, uRestBlend))) / bodyRad;
+    float bodyS = exp(-dot(bp, bp) * mix(1.45, 1.90, uRestBlend)) * mix(0.22, 0.52, uRestBlend);
+    vec2 bedP = (vWorldXZ - uBodyXZ) / vec2(0.28, 0.60);
+    float bedContact = exp(-dot(bedP, bedP) * 2.5) * 0.38 * uRestBlend;
+    float standingS = h * (1.0 - uRestBlend * 0.85) + bodyS * mix(0.50, 1.0, uLiftFade);
     s = clamp(max(standingS, bodyS + bedContact), 0.0, 0.72);
   }
   if (s < 0.008) discard;
@@ -3301,7 +3303,7 @@ void main() {
   vec3 albedo = aColor;
   float activeM = 1.0 - uStillFreeze;
 
-  // Authentic seasonal molting: summer reddish-chestnut -> autumn deep copper -> winter thick grey-brown (10973_2.jpg!)
+  // Authentic seasonal molting: summer reddish-chestnut -> autumn deep copper -> winter thick grey-brown
   float isMainCoat = 1.0 - smoothstep(0.32, 0.36, subTag);
   if (isMainCoat > 0.08) {
     float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
@@ -3317,72 +3319,86 @@ void main() {
   }
 
   if (uIsHerd > 0.5) {
-    // Living herd micro-animation: phase-offset breathing + gentle head/grazing sway per deer
     float phase = animSeed * 6.283185;
     float breath = sin(uTime * 1.65 + phase) * 0.006 * activeM;
     pos.y += breath * smoothstep(0.30, 1.15, pos.y);
     if (part > 0.5 && part < 1.5 && activeM > 0.5) {
       float w = clamp(rig, 0.0, 1.0);
-      float bob = sin(uTime * 1.15 + phase * 1.7) * 0.014 * w;
-      float sway = sin(uTime * 0.55 + phase) * 0.018 * w;
-      pos.y += bob;
-      pos.x += sway;
+      pos.y += sin(uTime * 1.15 + phase * 1.7) * 0.014 * w;
+      pos.x += sin(uTime * 0.55 + phase) * 0.018 * w;
     }
   } else if (activeM > 0.001) {
     float sc = max(uScale, 0.1);
+    float zNorm = pos.z / sc;
 
-    if (part < 0.5) {
-      // 1. Torso volumetric ribcage breathing + gallop lumbar flexion
-      float zNorm = pos.z / sc;
-      float ribMask = smoothstep(-0.42, 0.10, zNorm) * (1.0 - smoothstep(0.28, 0.52, zNorm));
-      pos.x *= 1.0 + uBreath * 1.15 * ribMask;
-      pos.y += uBreath * 0.55 * sc * ribMask;
-      float archMask = max(0.0, 1.0 - abs(zNorm + 0.06) * 2.1);
-      pos.y += uSpineFlex * 0.085 * sc * archMask;
+    // 1. CONTINUOUS TORSO BREATHING & GALLOP FLEX (smoothly spans torso+upper-leg junction -> ZERO rib/flank seam!)
+    float torsoYMask = smoothstep(0.68 * sc, 0.92 * sc, pos.y);
+    float ribMask = smoothstep(-0.42, 0.08, zNorm) * (1.0 - smoothstep(0.24, 0.48, zNorm)) * torsoYMask;
+    pos.x *= 1.0 + uBreath * 1.10 * ribMask;
+    pos.y += uBreath * 0.45 * sc * ribMask;
+    float archMask = max(0.0, 1.0 - abs(zNorm + 0.06) * 2.0) * torsoYMask;
+    pos.y += uSpineFlex * 0.042 * sc * archMask;
 
-      // 2. Articulated tail lift & flick (strictly isolated to posterior tail plume!)
-      if (pos.z < uTailPivot.z + 0.025 * sc && abs(pos.x) < 0.082 * sc && pos.y < uTailPivot.y + 0.05 * sc && pos.y > uTailPivot.y - 0.26 * sc) {
-        float tw = smoothstep(uTailPivot.z + 0.018 * sc, uTailPivot.z - 0.055 * sc, pos.z)
-                 * (1.0 - smoothstep(0.055 * sc, 0.082 * sc, abs(pos.x)));
-        if (tw > 0.001) {
-          vec3 tp = pos - uTailPivot;
-          tp = rotY(rotX(tp, uTailAngles.x * tw), uTailAngles.y * tw);
-          N = rotY(rotX(N, uTailAngles.x * tw), uTailAngles.y * tw);
-          pos = tp + uTailPivot;
-        }
-      }
-    } else if (part < 1.5) {
-      // 3. Chained Cervical Neck -> Skull/Antlers -> Expressive Ears hierarchy
-      float w = clamp(rig, 0.0, 1.0);
-      if (w > 0.45) {
-        vec3 hp = pos - uHeadPivot;
-        float hw = smoothstep(0.45, 0.95, w);
+    if (part < 1.5) {
+      // 2. ISOLATED WELDED TAIL PLUME (ONLY tail tube carries part==0 && rig>0 -> ZERO rump mirror cracks!)
+      if (part < 0.5 && rig > 0.001) {
+        float tw = smoothstep(0.04, 0.85, rig);
+        vec3 tp = pos - uTailPivot;
+        tp = rotY(rotX(tp, uTailAngles.x * tw), uTailAngles.y * tw);
+        N = rotY(rotX(N, uTailAngles.x * tw), uTailAngles.y * tw);
+        pos = tp + uTailPivot;
+      } else {
+        // 3. CONTINUOUS C2 SPATIAL NECK/WITHERS SKINNING (Zero hard part0/part1 split -> ZERO withers tear in Grazing!)
+        vec3 neckVec = uHeadPivot - uNeckPivot;
+        float neckLen2 = max(dot(neckVec, neckVec), 0.01);
+        float along = dot(pos - uNeckPivot, neckVec) / neckLen2;
 
-        // Subtle ear perk (Alert) / pin-back (Fleeing) strictly behind antler pedicles & excluding bone subTag!
-        float isAntlerBone = smoothstep(0.56, 0.62, subTag) * (1.0 - smoothstep(0.76, 0.82, subTag));
-        if (abs(hp.x) > 0.055 * sc && hp.z < -0.022 * sc && hp.y > -0.015 * sc && hp.y < 0.115 * sc && isAntlerBone < 0.15) {
-          float ew = smoothstep(0.055 * sc, 0.110 * sc, abs(hp.x))
-                   * smoothstep(-0.022 * sc, -0.055 * sc, hp.z)
-                   * (1.0 - smoothstep(0.085 * sc, 0.115 * sc, hp.y));
-          float sideSign = (hp.x >= 0.0) ? 1.0 : -1.0;
-          float earYaw = -uHeadAngles.z * 0.24 * sideSign * ew;
-          float earPitch = -uHeadAngles.z * 0.14 * ew;
-          hp = rotY(rotX(hp, earPitch), earYaw);
-          N = rotY(rotX(N, earPitch), earYaw);
+        float wNeck = smoothstep(-0.18, 0.56, along);
+        float brisketGuard = clamp(
+          smoothstep(0.74 * sc, 0.96 * sc, pos.y)
+          + smoothstep(uNeckPivot.z + 0.04 * sc, uNeckPivot.z + 0.20 * sc, pos.z),
+          0.0, 1.0
+        );
+        wNeck *= brisketGuard;
+        if (part > 0.5 && (pos.y > uHeadPivot.y - 0.10 * sc || along > 0.65)) {
+          wNeck = mix(wNeck, 1.0, smoothstep(0.45, 0.68, along));
         }
 
-        hp = rotY(rotX(hp, uHeadAngles.x * hw), uHeadAngles.y * hw);
-        N = rotY(rotX(N, uHeadAngles.x * hw), uHeadAngles.y * hw);
-        pos = hp + uHeadPivot;
-      }
+        // Rigid skull, muzzle, ears & 12-pt antlers around poll (uHeadPivot)
+        float wHead = smoothstep(0.72, 0.92, along) * step(0.5, part);
+        if (part > 0.5 && pos.y > uHeadPivot.y + 0.03 * sc) {
+          wHead = 1.0;
+        }
 
-      vec3 np = pos - uNeckPivot;
-      np = rotZ(rotY(rotX(np, uNeckAngles.x * w), uNeckAngles.y * w), uNeckAngles.z * w);
-      N = rotZ(rotY(rotX(N, uNeckAngles.x * w), uNeckAngles.y * w), uNeckAngles.z * w);
-      pos = np + uNeckPivot;
-      pos.y += uBreath * 0.35 * sc * (1.0 - w);
+        if (wHead > 0.001) {
+          vec3 hp = pos - uHeadPivot;
+          // Subtle ear perk (Alert) / pin-back (Fleeing) strictly behind antler pedicles & excluding antler bone
+          float isAntlerBone = smoothstep(0.56, 0.62, subTag) * (1.0 - smoothstep(0.76, 0.82, subTag));
+          if (abs(hp.x) > 0.055 * sc && hp.z < -0.022 * sc && hp.y > -0.015 * sc && hp.y < 0.115 * sc && isAntlerBone < 0.15) {
+            float ew = smoothstep(0.055 * sc, 0.110 * sc, abs(hp.x))
+                     * smoothstep(-0.022 * sc, -0.055 * sc, hp.z)
+                     * (1.0 - smoothstep(0.085 * sc, 0.115 * sc, hp.y));
+            float sideSign = (hp.x >= 0.0) ? 1.0 : -1.0;
+            float earYaw = -uHeadAngles.z * 0.22 * sideSign * ew;
+            float earPitch = -uHeadAngles.z * 0.13 * ew;
+            hp = rotY(rotX(hp, earPitch), earYaw);
+            N = rotY(rotX(N, earPitch), earYaw);
+          }
+
+          hp = rotY(rotX(hp, uHeadAngles.x * wHead), uHeadAngles.y * wHead);
+          N = rotY(rotX(N, uHeadAngles.x * wHead), uHeadAngles.y * wHead);
+          pos = hp + uHeadPivot;
+        }
+
+        if (wNeck > 0.001) {
+          vec3 np = pos - uNeckPivot;
+          np = rotZ(rotY(rotX(np, uNeckAngles.x * wNeck), uNeckAngles.y * wNeck), uNeckAngles.z * wNeck);
+          N = rotZ(rotY(rotX(N, uNeckAngles.x * wNeck), uNeckAngles.y * wNeck), uNeckAngles.z * wNeck);
+          pos = np + uNeckPivot;
+        }
+      }
     } else {
-      // 4. Hierarchical 2-Bone Leg Articulation (Shoulder/Hip -> Carpal Knee/Hock -> Hoof)
+      // 4. HIERARCHICAL 2-BONE LEG ARTICULATION WITH SEAMLESS SOCKET BLEND (Zero shoulder/flank tearing!)
       bool isFront = (part < 3.5);
       float upperAng = (part < 2.5) ? uLegUpper.x : ((part < 3.5) ? uLegUpper.y : ((part < 4.5) ? uLegUpper.z : uLegUpper.w));
       float lowerAng = (part < 2.5) ? uLegLower.x : ((part < 3.5) ? uLegLower.y : ((part < 4.5) ? uLegLower.z : uLegLower.w));
@@ -3390,8 +3406,8 @@ void main() {
       float kneeZ = isFront ? uLegKneeZ.x : uLegKneeZ.y;
       float hipZ  = isFront ? uLegPivotYZ.x : uLegPivotYZ.y;
 
-      // Step A: Lower-limb bend around carpal knee / calcaneal hock (seamless smoothstep weight!)
-      float wLow = smoothstep(kneeY + 0.055 * sc, kneeY - 0.045 * sc, pos.y);
+      // Step A: Lower-limb bend around carpal knee / calcaneal hock
+      float wLow = smoothstep(kneeY + 0.050 * sc, kneeY - 0.045 * sc, pos.y);
       if (wLow > 0.001) {
         vec3 kp = pos - vec3(pos.x, kneeY, kneeZ);
         kp = rotX(kp, lowerAng * wLow);
@@ -3399,33 +3415,39 @@ void main() {
         pos = kp + vec3(pos.x, kneeY, kneeZ);
       }
 
-      // Step B: Upper-limb swing around shoulder / hip (carries bent lower leg seamlessly!)
-      float wUp = smoothstep(0.06, 0.36, rig);
+      // Step B: Upper-limb swing starting cleanly below torso/belly junction (rig 0.12 -> 0.44)
+      float wUp = smoothstep(0.12, 0.44, rig);
       vec3 lp = pos - vec3(pos.x, uLegPivotY, hipZ);
       lp = rotX(lp, upperAng * wUp);
       N = rotX(N, upperAng * wUp);
       pos = lp + vec3(pos.x, uLegPivotY, hipZ);
 
-      // Step C: Bedded-down lateral leg tuck during Resting (zero clipping, natural sternum tuck)
+      // Step C: Authentic sternal-recumbency leg tuck during Resting (compact under chest & alongside flank!)
       if (uLegFold > 0.001) {
-        float splayOut = (!isFront) ? mix(1.0, 1.12, uLegFold * wUp * (1.0 - wLow)) : 1.0;
-        float tuckIn = mix(1.0, isFront ? 0.78 : 0.72, uLegFold * wLow);
-        pos.x *= splayOut * tuckIn;
-        pos.y += uLegFold * 0.08 * sc * wLow;
+        if (isFront) {
+          pos.x *= mix(1.0, 0.84, uLegFold * wLow);
+          pos.y += uLegFold * 0.09 * sc * wLow;
+          pos.z -= uLegFold * 0.08 * sc * wUp;
+        } else {
+          float splayOut = mix(1.0, 1.18, uLegFold * wUp * (1.0 - wLow));
+          float tuckIn = mix(1.0, 0.72, uLegFold * wLow);
+          pos.x *= splayOut * tuckIn;
+          pos.y += uLegFold * 0.14 * sc * wLow;
+        }
       }
     }
 
-    // 5. Whole-body pitch, roll & yaw around true torso COM height (keeps hooves anchored cleanly!)
+    // 5. Whole-body COM pitch, roll & yaw + exact FK grounded vertical offset
     vec3 bp = pos - vec3(0.0, uBodyCenterY, 0.0);
     bp = rotY(rotZ(rotX(bp, uBodyAngles.y), uBodyAngles.z), uBodyAngles.x);
     N = normalize(rotY(rotZ(rotX(N, uBodyAngles.y), uBodyAngles.z), uBodyAngles.x));
     pos = bp + vec3(0.0, uBodyCenterY, 0.0) + uBodyOffset;
 
-    // Ground plane turf cushion during Resting fold so tucked hooves rest flush on grass (y >= 1.2 cm)
+    // Gentle progressive turf bed cushion during Resting (preserves round lower-leg volume, zero pancake flat!)
     if (part > 1.5 && uLegFold > 0.001) {
       float floorY = 0.012 * sc;
       if (pos.y < floorY) {
-        pos.y = mix(pos.y, floorY, uLegFold);
+        pos.y = mix(pos.y, floorY + (pos.y - floorY) * 0.10, uLegFold);
       }
     }
   }
@@ -3440,31 +3462,25 @@ void main() {
   float ndh = max(dot(N, H), 0.0);
   float fresnel = safePow(1.0 - ndv, 2.5);
 
-  // Material separation: anisotropic combed fur vs dry fluted bone vs satin keratin hooves vs glossy wet eyes/nose!
   float isGloss   = smoothstep(0.93, 0.97, subTag);
   float isKeratin = smoothstep(0.86, 0.91, subTag) * (1.0 - isGloss);
   float isBone    = smoothstep(0.58, 0.64, subTag) * (1.0 - smoothstep(0.76, 0.82, subTag));
   float isFur     = (1.0 - isGloss) * (1.0 - isKeratin) * (1.0 - isBone);
 
-  // Kajiya-Kay-style anisotropic hair sheen along biological fur-growth flow (zero extra vertex attrs!)
   vec3 flowRef = (part > 1.5) ? vec3(0.0, -0.98, -0.18) : vec3(0.0, -0.44, -0.90);
   vec3 furT = flowRef - N * dot(flowRef, N);
   float tLen = length(furT);
   furT = (tLen > 0.001) ? (furT / tLen) : vec3(0.0, 0.0, -1.0);
-  // Subtle cuticle tilt shift along surface normal for natural wild-coat sheen band
   vec3 shiftedT = normalize(furT + N * 0.14);
   float tdh = clamp(dot(shiftedT, H), -1.0, 1.0);
   float sinTH = sqrt(max(1.0 - tdh * tdh, 0.0));
   float anisoSheen = isFur * safePow(sinTH, 18.0) * 0.095 * smoothstep(-0.08, 0.58, rawNdl);
 
-  // Crisp specular strictly isolated to wet eyes/moist nose, satin hoof keratin, and dry weathered bone
   float spec = (isGloss * 1.22 + isKeratin * 0.44 + isBone * 0.15) * safePow(ndh, mix(28.0, 132.0, isGloss));
   float furRim = isFur * fresnel * 0.19 * max(L.y + 0.35, 0.0) * smoothstep(-0.25, 0.65, rawNdl);
-  // Subtle warm fur subsurface scattering near grazing terminator
   float furScatter = isFur * smoothstep(-0.35, 0.20, rawNdl) * (1.0 - smoothstep(0.20, 0.75, rawNdl)) * 0.095;
   float groundAO = mix(0.80, 1.0, smoothstep(0.0, 0.44, pos.y));
 
-  // Natural outdoor sky + warm meadow ground bounce so backlit shadow side retains rich muscular & fur texture!
   vec3 bounceDir = normalize(vec3(-L.x, 0.35, -L.z));
   float skyBounce = max(dot(N, bounceDir), 0.0) * 0.18;
   vec3 hemi = (mix(vec3(0.115, 0.105, 0.075), uSkyCol * 0.52 + vec3(0.06, 0.07, 0.09), N.y * 0.5 + 0.5) * 0.62
@@ -4006,11 +4022,67 @@ export class RedDeerLab {
     const autumnAmt = this.state.season === 'autumn' ? 1.0 : 0.0;
     const poll = stagDna ? getStagPollPos(false, stagDna.torsoLenMul) : getPollPos(arch, false);
 
-    // Advance 7-State Animation Engine & smooth-follow camera gently when Resting
-    const { pose, transitioned } = this.fsm.update(dt, sc, isStagView);
+    // Build archetype-exact skeletal landmarks first so CPU FK matches RED_DEER_VS 1:1
+    const tMul = stagDna ? stagDna.torsoLenMul : 1.0;
+    const fzBase = stagDna ? 0.42 * tMul : 0.34 * sp.bodyZScale;
+    const bzBase = stagDna ? -0.50 * tMul : -0.43 * sp.bodyZScale;
+    const bodyCenterY = (isStagView ? 1.00 : 0.98) * sc;
+    const neckPivot: Vec3 = [
+      0.0,
+      (stagDna ? 0.99 : sp.neckBaseY) * sc,
+      (stagDna ? 0.36 * tMul : (fzBase + (arch === 'fawn' ? 0.01 : 0.02))) * sc,
+    ];
+    const headPivot: Vec3 = [poll[0] * sc, poll[1] * sc, poll[2] * sc];
+    const legPivotY = (isStagView ? 0.92 : 0.90) * sc;
+    const legPivotYZ: [number, number] = [
+      (stagDna ? fzBase : 0.36 * sp.bodyZScale) * sc,
+      bzBase * sc,
+    ];
+    const legKneeY: [number, number] = [
+      (isStagView ? 0.45 : 0.44) * sc,
+      (isStagView ? 0.485 : 0.465) * sc,
+    ];
+    const legKneeZ: [number, number] = [
+      (stagDna ? fzBase - 0.008 : fzBase + 0.04) * sc,
+      (stagDna ? bzBase - 0.162 : bzBase - 0.165) * sc,
+    ];
+    const tailPivot: Vec3 = [
+      0.0,
+      (isStagView ? 1.062 : (sp.croupY + 0.01)) * sc,
+      (stagDna ? bzBase - 0.188 : bzBase - 0.185) * sc,
+    ];
+
+    const fzHoof = stagDna ? (fzBase + 0.028) * sc : (fzBase + 0.068) * sc;
+    const bzHoof = stagDna ? (bzBase - 0.038) * sc : (bzBase - 0.044) * sc;
+    const fxHoof = stagDna ? 0.118 * sc : sp.fFootX * sc;
+    const bxHoof = stagDna ? 0.122 * sc : sp.bFootX * sc;
+    const landmarks: DeerRigLandmarks = {
+      sc,
+      bodyCenterY,
+      legPivotY,
+      legPivotYZ,
+      legKneeY,
+      legKneeZ,
+      hoofRestPos: [
+        [-fxHoof, 0.0, fzHoof + (stagDna ? stagDna.fStrideL * sc : 0.042 * sc)],
+        [ fxHoof, 0.0, fzHoof + (stagDna ? stagDna.fStrideR * sc : -0.042 * sc)],
+        [-bxHoof, 0.0, bzHoof + (stagDna ? stagDna.bStrideL * sc : -0.042 * sc)],
+        [ bxHoof, 0.0, bzHoof + (stagDna ? stagDna.bStrideR * sc : 0.042 * sc)],
+      ],
+    };
+
+    // Advance 7-State Animation Engine & solve exact 2-bone FK ground-lock + per-hoof shadow tracking
+    const { pose: rawPose, transitioned } = this.fsm.update(dt, sc, isStagView);
     if (transitioned) {
       this.emitState();
     }
+    const { pose, hoofWorld, hoofAlpha } = isStill
+      ? {
+          pose: rawPose,
+          hoofWorld: landmarks.hoofRestPos,
+          hoofAlpha: [1.0, 1.0, 1.0, 1.0] as [number, number, number, number],
+        }
+      : solveGroundedPose(rawPose, landmarks);
 
     const desiredCamDrop = (!isHerd && !isStill) ? (pose.legFold * -0.34 * sc) : 0.0;
     this.smoothCamDropY += (desiredCamDrop - this.smoothCamDropY) * Math.min(1.0, dt * 4.5);
@@ -4032,35 +4104,7 @@ export class RedDeerLab {
     const modeMul = this.state.asciiMode === 'ultra' ? 1.16 : (this.state.asciiMode === 'cinema' ? 0.88 : 1.00);
     const projScale = (h / (2.0 * Math.tan(fovY * 0.5))) * modeMul;
 
-    const tMul = stagDna ? stagDna.torsoLenMul : 1.0;
-    const fzBase = stagDna ? 0.42 * tMul : 0.34 * sp.bodyZScale;
-    const bzBase = stagDna ? -0.50 * tMul : -0.43 * sp.bodyZScale;
-    const neckPivot: Vec3 = [
-      0.0,
-      (stagDna ? 0.985 : sp.neckBaseY) * sc,
-      (stagDna ? fzBase : (fzBase + sp.neckBaseZOff)) * sc,
-    ];
-    const headPivot: Vec3 = [poll[0] * sc, poll[1] * sc, poll[2] * sc];
-    const legPivotY = (isStagView ? 0.94 : 0.90) * sc;
-    const legPivotYZ: [number, number] = [
-      (stagDna ? fzBase : 0.36 * sp.bodyZScale) * sc,
-      bzBase * sc,
-    ];
-    const legKneeY: [number, number] = [
-      (isStagView ? 0.45 : 0.44) * sc,
-      (isStagView ? 0.485 : 0.465) * sc,
-    ];
-    const legKneeZ: [number, number] = [
-      (stagDna ? fzBase - 0.008 : fzBase + 0.04) * sc,
-      (stagDna ? bzBase - 0.162 : bzBase - 0.165) * sc,
-    ];
-    const tailPivot: Vec3 = [
-      0.0,
-      (isStagView ? 1.062 : (sp.croupY + 0.01)) * sc,
-      (stagDna ? bzBase - 0.188 : bzBase - 0.185) * sc,
-    ];
-
-    // Grounded 4-hoof contact shadows + soft body cast shadow / resting bed pool at y = 0.001
+    // Grounded 4-hoof FK contact shadows (height-faded individually!) + body cast shadow / resting bed pool
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(false);
@@ -4069,27 +4113,16 @@ export class RedDeerLab {
     gl.useProgram(this.shadowProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.shadowProg, 'uViewProj'), false, vp);
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uCenterXZ'), isHerd ? 0.25 : pose.bodyOffset[0], isHerd ? 0.20 : pose.bodyOffset[2]);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uHalfExtent'), isHerd ? 3.2 : 1.95 * sc);
-
-    const fzHoof = stagDna ? (fzBase + 0.028) * sc : (fzBase + 0.068) * sc;
-    const bzHoof = stagDna ? (bzBase - 0.038) * sc : (bzBase - 0.044) * sc;
-    const fxHoof = stagDna ? 0.118 * sc : sp.fFootX * sc;
-    const bxHoof = stagDna ? 0.122 * sc : sp.bFootX * sc;
-    // Exact rotX sign parity: negative legUpper swings hoof forward (+Z), positive swings backward (-Z)
-    const swingReach = 0.62 * sc;
-    const kneeReach = 0.24 * sc;
-    const flZ = fzHoof + (stagDna ? stagDna.fStrideL * sc : 0.042 * sc) - Math.sin(pose.legUpper[0]) * swingReach - Math.sin(pose.legLower[0]) * kneeReach;
-    const frZ = fzHoof + (stagDna ? stagDna.fStrideR * sc : -0.042 * sc) - Math.sin(pose.legUpper[1]) * swingReach - Math.sin(pose.legLower[1]) * kneeReach;
-    const blZ = bzHoof + (stagDna ? stagDna.bStrideL * sc : -0.042 * sc) - Math.sin(pose.legUpper[2]) * swingReach - Math.sin(pose.legLower[2]) * kneeReach;
-    const brZ = bzHoof + (stagDna ? stagDna.bStrideR * sc : 0.042 * sc) - Math.sin(pose.legUpper[3]) * swingReach - Math.sin(pose.legLower[3]) * kneeReach;
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFL'), -fxHoof + pose.bodyOffset[0], flZ + pose.bodyOffset[2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFR'),  fxHoof + pose.bodyOffset[0], frZ + pose.bodyOffset[2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofBL'), -bxHoof + pose.bodyOffset[0], blZ + pose.bodyOffset[2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofBR'),  bxHoof + pose.bodyOffset[0], brZ + pose.bodyOffset[2]);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uHalfExtent'), isHerd ? 3.2 : 2.05 * sc);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFL'), hoofWorld[0][0], hoofWorld[0][2]);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFR'), hoofWorld[1][0], hoofWorld[1][2]);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofBL'), hoofWorld[2][0], hoofWorld[2][2]);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofBR'), hoofWorld[3][0], hoofWorld[3][2]);
+    gl.uniform4f(gl.getUniformLocation(this.shadowProg, 'uHoofAlpha'), hoofAlpha[0], hoofAlpha[1], hoofAlpha[2], hoofAlpha[3]);
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uBodyXZ'), pose.bodyOffset[0], pose.bodyOffset[2] - 0.03 * sc);
     const sunInvY = 1.0 / Math.max(sunDir[1], 0.36);
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uSunShift'), -sunDir[0] * sunInvY * 0.35, -sunDir[2] * sunInvY * 0.35);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uLiftFade'), clamp(1.0 - Math.max(0.0, pose.bodyOffset[1]) * 2.5, 0.22, 1.0));
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uLiftFade'), clamp(1.0 - Math.max(0.0, pose.bodyOffset[1]) * 3.0, 0.28, 1.0));
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uRestBlend'), isStill ? 0.0 : pose.legFold);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uStudioMode'), this.state.timePreset === 'studio' ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uIsHerd'), isHerd ? 1.0 : 0.0);
@@ -4115,7 +4148,7 @@ export class RedDeerLab {
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uScale'), sc);
     gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uBodyOffset'), pose.bodyOffset);
     gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uBodyAngles'), pose.bodyYaw, pose.bodyPitch, pose.bodyRoll);
-    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uBodyCenterY'), (isStagView ? 1.00 : 0.98) * sc);
+    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uBodyCenterY'), bodyCenterY);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uSpineFlex'), pose.spineFlex);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uBreath'), pose.breath);
     gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uNeckPivot'), neckPivot);

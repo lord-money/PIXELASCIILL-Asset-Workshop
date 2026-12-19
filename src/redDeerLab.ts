@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v13 Continuous-Skinning Realism Rig + Exact FK Hoof Grounding
+// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v14 Volume-Preserving Cervical Arc + Round 3D Resting + Bank Drinking
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (RED_DEER_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
 //   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: Stag ~1.24 m shoulder / ~2.38 m crown, Hind ~1.09 m, Fawn ~0.75 m)
 //   loc 1: aNormal(vec3) -> nx, ny, nz (exact analytical smooth-SDF surface normals!)
@@ -3180,6 +3180,9 @@ uniform vec2 uBodyXZ;
 uniform vec2 uSunShift;
 uniform float uLiftFade;
 uniform float uRestBlend;
+uniform vec2 uDrinkPos;
+uniform float uDrinkRipple;
+uniform float uTime;
 uniform float uStudioMode;
 uniform float uIsHerd;
 out vec4 outColor;
@@ -3208,7 +3211,6 @@ void main() {
   } else {
     float h = max(max(hoofShadow(vWorldXZ, uHoofFL, uHoofAlpha.x), hoofShadow(vWorldXZ, uHoofFR, uHoofAlpha.y)),
                   max(hoofShadow(vWorldXZ, uHoofBL, uHoofAlpha.z), hoofShadow(vWorldXZ, uHoofBR, uHoofAlpha.w)));
-    // Soft torso cast shadow shifted naturally along -uSunDir.xz (expands into grounded bed pool while Resting!)
     vec2 bodyRad = mix(vec2(0.34, 0.76), vec2(0.42, 0.86), uRestBlend);
     vec2 bp = (vWorldXZ - (uBodyXZ + uSunShift * mix(0.50, 0.18, uRestBlend))) / bodyRad;
     float bodyS = exp(-dot(bp, bp) * mix(1.45, 1.90, uRestBlend)) * mix(0.22, 0.52, uRestBlend);
@@ -3217,10 +3219,34 @@ void main() {
     float standingS = h * (1.0 - uRestBlend * 0.85) + bodyS * mix(0.50, 1.0, uLiftFade);
     s = clamp(max(standingS, bodyS + bedContact), 0.0, 0.72);
   }
-  if (s < 0.008) discard;
+
+  // Subtle translucent riverbank water surface + concentric sipping ripples under muzzle while Drinking
+  float waterMask = 0.0;
+  float rippleRing = 0.0;
+  if (uIsHerd < 0.5 && uDrinkRipple > 0.01) {
+    vec2 wd = vWorldXZ - uDrinkPos;
+    float dist = length(wd);
+    // Gentle shoreline water pool extending forward from muzzle
+    vec2 poolCoord = (vWorldXZ - (uDrinkPos + vec2(0.0, 0.14))) / vec2(0.58, 0.38);
+    float poolEnv = exp(-dot(poolCoord, poolCoord) * 1.65);
+    waterMask = poolEnv * 0.34 * uDrinkRipple;
+    // Two expanding concentric sipping ripples radiating from muzzle contact point
+    float r1 = fract(uTime * 0.58);
+    float r2 = fract(uTime * 0.58 + 0.5);
+    float ring1 = exp(-pow((dist - r1 * 0.44) / 0.022, 2.0)) * (1.0 - r1);
+    float ring2 = exp(-pow((dist - r2 * 0.44) / 0.022, 2.0)) * (1.0 - r2);
+    rippleRing = (ring1 + ring2) * 0.48 * uDrinkRipple * smoothstep(0.52, 0.05, dist);
+  }
+
+  float totalAlpha = max(s * mix(0.68, 0.48, uStudioMode), waterMask + rippleRing);
+  if (totalAlpha < 0.008) discard;
+
   vec3 shadowTint = mix(vec3(0.06, 0.08, 0.11), vec3(0.08, 0.08, 0.10), uStudioMode);
-  float alphaMul = mix(0.68, 0.48, uStudioMode);
-  outColor = vec4(shadowTint, s * alphaMul);
+  vec3 waterTint = mix(vec3(0.18, 0.36, 0.52), vec3(0.32, 0.52, 0.68), uStudioMode);
+  vec3 rippleCol = mix(vec3(0.72, 0.88, 0.98), vec3(0.45, 0.68, 0.85), uStudioMode);
+  float wBlend = clamp((waterMask + rippleRing) / max(totalAlpha, 0.001), 0.0, 1.0);
+  vec3 col = mix(shadowTint, mix(waterTint, rippleCol, clamp(rippleRing * 2.2, 0.0, 1.0)), wBlend);
+  outColor = vec4(col, clamp(totalAlpha, 0.0, 0.78));
 }
 `;
 
@@ -3252,6 +3278,7 @@ uniform float uBreath;
 uniform vec3 uNeckPivot;
 uniform vec3 uHeadPivot;
 uniform vec3 uNeckAngles;   // x: neckPitch, y: neckYaw, z: neckRoll
+uniform float uNeckStretch; // Natural cervical reach extension (Grazing/Drinking)
 uniform vec3 uHeadAngles;   // x: headPitch, y: headYaw, z: earAlert
 uniform vec2 uLegPivotYZ;   // x: frontShoulderZ, y: backHipZ
 uniform float uLegPivotY;
@@ -3259,6 +3286,7 @@ uniform vec2 uLegKneeY;     // x: frontKneeY, y: backHockY
 uniform vec2 uLegKneeZ;     // x: frontKneeZ, y: backHockZ
 uniform vec4 uLegUpper;     // [FL, FR, BL, BR] upper limb swing (rad)
 uniform vec4 uLegLower;     // [FL, FR, BL, BR] lower knee/hock bend (rad)
+uniform vec2 uLegSplay;     // x: frontSplay (rad), y: hindSplay (rad)
 uniform float uLegFold;     // 0 = standing/moving, 1 = bedded down (Resting)
 uniform vec3 uTailPivot;
 uniform vec2 uTailAngles;   // x: tailLift, y: tailWag
@@ -3331,7 +3359,7 @@ void main() {
     float sc = max(uScale, 0.1);
     float zNorm = pos.z / sc;
 
-    // 1. CONTINUOUS TORSO BREATHING & GALLOP FLEX (smoothly spans torso+upper-leg junction -> ZERO rib/flank seam!)
+    // 1. CONTINUOUS TORSO BREATHING & GALLOP FLEX (zero flank/rib seam)
     float torsoYMask = smoothstep(0.68 * sc, 0.92 * sc, pos.y);
     float ribMask = smoothstep(-0.42, 0.08, zNorm) * (1.0 - smoothstep(0.24, 0.48, zNorm)) * torsoYMask;
     pos.x *= 1.0 + uBreath * 1.10 * ribMask;
@@ -3340,7 +3368,7 @@ void main() {
     pos.y += uSpineFlex * 0.042 * sc * archMask;
 
     if (part < 1.5) {
-      // 2. ISOLATED WELDED TAIL PLUME (ONLY tail tube carries part==0 && rig>0 -> ZERO rump mirror cracks!)
+      // 2. ISOLATED WELDED TAIL PLUME (part == 0 && rig > 0 exclusively)
       if (part < 0.5 && rig > 0.001) {
         float tw = smoothstep(0.04, 0.85, rig);
         vec3 tp = pos - uTailPivot;
@@ -3348,57 +3376,107 @@ void main() {
         N = rotY(rotX(N, uTailAngles.x * tw), uTailAngles.y * tw);
         pos = tp + uTailPivot;
       } else {
-        // 3. CONTINUOUS C2 SPATIAL NECK/WITHERS SKINNING (Zero hard part0/part1 split -> ZERO withers tear in Grazing!)
+        // 3. VOLUME-PRESERVING CERVICAL ARC TRANSPORT (ZERO zigzag, ZERO dorsal hump, ZERO throat bulge!)
         vec3 neckVec = uHeadPivot - uNeckPivot;
-        float neckLen2 = max(dot(neckVec, neckVec), 0.01);
-        float along = dot(pos - uNeckPivot, neckVec) / neckLen2;
+        float L = max(length(neckVec), 0.1);
+        vec3 U = neckVec / L;
+        // rotX(U, +pi/2) = (0, -U.z, U.y) -> perpendicular forward-down normal in YZ plane
+        vec3 Vdown = vec3(0.0, -U.z, U.y);
 
-        float wNeck = smoothstep(-0.18, 0.56, along);
-        float brisketGuard = clamp(
-          smoothstep(0.74 * sc, 0.96 * sc, pos.y)
-          + smoothstep(uNeckPivot.z + 0.04 * sc, uNeckPivot.z + 0.20 * sc, pos.z),
-          0.0, 1.0
-        );
-        wNeck *= brisketGuard;
-        if (part > 0.5 && (pos.y > uHeadPivot.y - 0.10 * sc || along > 0.65)) {
-          wNeck = mix(wNeck, 1.0, smoothstep(0.45, 0.68, along));
-        }
+        vec3 rel0 = pos - uNeckPivot;
+        float u0Axis = dot(rel0, U) / L;
+        float uStart = -0.18;
+        float uEnd = 0.62;
 
-        // Rigid skull, muzzle, ears & 12-pt antlers around poll (uHeadPivot)
-        float wHead = smoothstep(0.72, 0.92, along) * step(0.5, part);
-        if (part > 0.5 && pos.y > uHeadPivot.y + 0.03 * sc) {
-          wHead = 1.0;
-        }
+        if (u0Axis > uStart) {
+          vec3 rPerp0 = rel0 - (u0Axis * L) * U;
+          float vOff = dot(rPerp0, Vdown);
+          float chestAnchor = 1.0 - smoothstep(0.14 * sc, 0.28 * sc, vOff) * (1.0 - smoothstep(-0.05, 0.28, u0Axis));
 
-        if (wHead > 0.001) {
-          vec3 hp = pos - uHeadPivot;
-          // Subtle ear perk (Alert) / pin-back (Fleeing) strictly behind antler pedicles & excluding antler bone
-          float isAntlerBone = smoothstep(0.56, 0.62, subTag) * (1.0 - smoothstep(0.76, 0.82, subTag));
-          if (abs(hp.x) > 0.055 * sc && hp.z < -0.022 * sc && hp.y > -0.015 * sc && hp.y < 0.115 * sc && isAntlerBone < 0.15) {
-            float ew = smoothstep(0.055 * sc, 0.110 * sc, abs(hp.x))
-                     * smoothstep(-0.022 * sc, -0.055 * sc, hp.z)
-                     * (1.0 - smoothstep(0.085 * sc, 0.115 * sc, hp.y));
-            float sideSign = (hp.x >= 0.0) ? 1.0 : -1.0;
-            float earYaw = -uHeadAngles.z * 0.22 * sideSign * ew;
-            float earPitch = -uHeadAngles.z * 0.13 * ew;
-            hp = rotY(rotX(hp, earPitch), earYaw);
-            N = rotY(rotX(N, earPitch), earYaw);
+          // Step A: Rigid head/skull/ears/antlers rotation around poll (uHeadPivot) BEFORE cervical arc transport
+          float wHead = smoothstep(0.76, 0.94, u0Axis) * step(0.5, part);
+          if (part > 0.5 && pos.y > uHeadPivot.y + 0.02 * sc) {
+            wHead = 1.0;
+          }
+          if (wHead > 0.001) {
+            vec3 hp = pos - uHeadPivot;
+            float isAntlerBone = smoothstep(0.56, 0.62, subTag) * (1.0 - smoothstep(0.76, 0.82, subTag));
+            if (abs(hp.x) > 0.055 * sc && hp.z < -0.022 * sc && hp.y > -0.015 * sc && hp.y < 0.115 * sc && isAntlerBone < 0.15) {
+              float ew = smoothstep(0.055 * sc, 0.110 * sc, abs(hp.x))
+                       * smoothstep(-0.022 * sc, -0.055 * sc, hp.z)
+                       * (1.0 - smoothstep(0.085 * sc, 0.115 * sc, hp.y));
+              float sideSign = (hp.x >= 0.0) ? 1.0 : -1.0;
+              float earYaw = -uHeadAngles.z * 0.22 * sideSign * ew;
+              float earPitch = -uHeadAngles.z * 0.13 * ew;
+              hp = rotY(rotX(hp, earPitch), earYaw);
+              N = rotY(rotX(N, earPitch), earYaw);
+            }
+            hp = rotY(rotX(hp, uHeadAngles.x * wHead), uHeadAngles.y * wHead);
+            N = rotY(rotX(N, uHeadAngles.x * wHead), uHeadAngles.y * wHead);
+            pos = hp + uHeadPivot;
           }
 
-          hp = rotY(rotX(hp, uHeadAngles.x * wHead), uHeadAngles.y * wHead);
-          N = rotY(rotX(N, uHeadAngles.x * wHead), uHeadAngles.y * wHead);
-          pos = hp + uHeadPivot;
-        }
+          // Step B: Parallel-transport cross-sections rigidly along smooth circular cervical arc (uStart..uEnd)
+          vec3 rel2 = pos - uNeckPivot;
+          float u2 = dot(rel2, U) / L;
+          if (u2 > uStart) {
+            vec3 r2 = rel2 - (u2 * L) * U;
+            float Lb = (uEnd - uStart) * L;
+            vec3 Pstart = uNeckPivot + (uStart * L) * U;
 
-        if (wNeck > 0.001) {
-          vec3 np = pos - uNeckPivot;
-          np = rotZ(rotY(rotX(np, uNeckAngles.x * wNeck), uNeckAngles.y * wNeck), uNeckAngles.z * wNeck);
-          N = rotZ(rotY(rotX(N, uNeckAngles.x * wNeck), uNeckAngles.y * wNeck), uNeckAngles.z * wNeck);
-          pos = np + uNeckPivot;
+            float theta = uNeckAngles.x * chestAnchor;
+            float yaw = uNeckAngles.y * chestAnchor;
+            float roll = uNeckAngles.z * chestAnchor;
+            float stretch = uNeckStretch * chestAnchor;
+
+            vec3 center;
+            float phi;
+            float yawLocal;
+            float rollLocal;
+
+            if (u2 < uEnd) {
+              float t = (u2 - uStart) / (uEnd - uStart);
+              phi = t * theta;
+              yawLocal = t * yaw;
+              rollLocal = t * roll;
+              float sU = t * Lb * (1.0 + stretch);
+              float sV = 0.0;
+              if (abs(theta) > 0.0005) {
+                float R = (Lb * (1.0 + stretch)) / theta;
+                sU = R * sin(phi);
+                sV = R * (1.0 - cos(phi));
+              }
+              center = Pstart + sU * U + sV * Vdown;
+            } else {
+              phi = theta;
+              yawLocal = yaw;
+              rollLocal = roll;
+              float endU = Lb * (1.0 + stretch);
+              float endV = 0.0;
+              if (abs(theta) > 0.0005) {
+                float R = (Lb * (1.0 + stretch)) / theta;
+                endU = R * sin(theta);
+                endV = R * (1.0 - cos(theta));
+              }
+              vec3 Urot = rotX(U, theta);
+              float rem = (u2 - uEnd) * L * (1.0 + stretch * 0.45 * clamp((1.0 - u2) / 0.38, 0.0, 1.0));
+              center = Pstart + endU * U + endV * Vdown + rem * Urot;
+            }
+
+            pos = center + rotX(r2, phi);
+            N = rotX(N, phi);
+
+            if (abs(yawLocal) > 0.0002 || abs(rollLocal) > 0.0002) {
+              vec3 nRel = pos - Pstart;
+              nRel = rotZ(rotY(nRel, yawLocal), rollLocal);
+              pos = nRel + Pstart;
+              N = rotZ(rotY(N, yawLocal), rollLocal);
+            }
+          }
         }
       }
     } else {
-      // 4. HIERARCHICAL 2-BONE LEG ARTICULATION WITH SEAMLESS SOCKET BLEND (Zero shoulder/flank tearing!)
+      // 4. HIERARCHICAL 2-BONE LEG ARTICULATION + LATERAL SPLAY + FULL-3D ROUND RESTING TUCK
       bool isFront = (part < 3.5);
       float upperAng = (part < 2.5) ? uLegUpper.x : ((part < 3.5) ? uLegUpper.y : ((part < 4.5) ? uLegUpper.z : uLegUpper.w));
       float lowerAng = (part < 2.5) ? uLegLower.x : ((part < 3.5) ? uLegLower.y : ((part < 4.5) ? uLegLower.z : uLegLower.w));
@@ -3406,8 +3484,8 @@ void main() {
       float kneeZ = isFront ? uLegKneeZ.x : uLegKneeZ.y;
       float hipZ  = isFront ? uLegPivotYZ.x : uLegPivotYZ.y;
 
-      // Step A: Lower-limb bend around carpal knee / calcaneal hock
-      float wLow = smoothstep(kneeY + 0.050 * sc, kneeY - 0.045 * sc, pos.y);
+      // Step A: Lower-limb bend around carpal knee / calcaneal hock (crisp localized joint preserves round cannons!)
+      float wLow = smoothstep(kneeY + 0.038 * sc, kneeY - 0.032 * sc, pos.y);
       if (wLow > 0.001) {
         vec3 kp = pos - vec3(pos.x, kneeY, kneeZ);
         kp = rotX(kp, lowerAng * wLow);
@@ -3415,24 +3493,36 @@ void main() {
         pos = kp + vec3(pos.x, kneeY, kneeZ);
       }
 
-      // Step B: Upper-limb swing starting cleanly below torso/belly junction (rig 0.12 -> 0.44)
+      // Step B: Upper-limb swing around shoulder / hip socket
       float wUp = smoothstep(0.12, 0.44, rig);
       vec3 lp = pos - vec3(pos.x, uLegPivotY, hipZ);
       lp = rotX(lp, upperAng * wUp);
       N = rotX(N, upperAng * wUp);
       pos = lp + vec3(pos.x, uLegPivotY, hipZ);
 
-      // Step C: Authentic sternal-recumbency leg tuck during Resting (compact under chest & alongside flank!)
+      // Step C: Outward Z-splay around shoulder/hip socket (for Drinking bank stance & Resting hip clearance)
+      float splay = isFront ? uLegSplay.x : uLegSplay.y;
+      if (abs(splay) > 0.0002) {
+        float side = (pos.x >= 0.0) ? 1.0 : -1.0;
+        float sx = side * 0.13 * sc;
+        vec3 sp = vec3(pos.x - sx, pos.y - uLegPivotY, 0.0);
+        sp = rotZ(sp, side * splay * wUp);
+        pos.x = sp.x + sx;
+        pos.y = sp.y + uLegPivotY;
+        N = rotZ(N, side * splay * wUp);
+      }
+
+      // Step D: Pure rigid-volume 3D Resting tuck (ZERO vertical floor-squashing -> 100% round 3D legs!)
       if (uLegFold > 0.001) {
         if (isFront) {
-          pos.x *= mix(1.0, 0.84, uLegFold * wLow);
-          pos.y += uLegFold * 0.09 * sc * wLow;
-          pos.z -= uLegFold * 0.08 * sc * wUp;
+          pos.x *= mix(1.0, 0.88, uLegFold * wLow);
+          pos.y += uLegFold * 0.14 * sc * wUp;
+          pos.z -= uLegFold * 0.16 * sc * wUp;
         } else {
-          float splayOut = mix(1.0, 1.18, uLegFold * wUp * (1.0 - wLow));
-          float tuckIn = mix(1.0, 0.72, uLegFold * wLow);
+          float splayOut = mix(1.0, 1.15, uLegFold * wUp * (1.0 - wLow));
+          float tuckIn = mix(1.0, 0.86, uLegFold * wLow);
           pos.x *= splayOut * tuckIn;
-          pos.y += uLegFold * 0.14 * sc * wLow;
+          pos.y += uLegFold * 0.24 * sc * wUp;
         }
       }
     }
@@ -3442,14 +3532,6 @@ void main() {
     bp = rotY(rotZ(rotX(bp, uBodyAngles.y), uBodyAngles.z), uBodyAngles.x);
     N = normalize(rotY(rotZ(rotX(N, uBodyAngles.y), uBodyAngles.z), uBodyAngles.x));
     pos = bp + vec3(0.0, uBodyCenterY, 0.0) + uBodyOffset;
-
-    // Gentle progressive turf bed cushion during Resting (preserves round lower-leg volume, zero pancake flat!)
-    if (part > 1.5 && uLegFold > 0.001) {
-      float floorY = 0.012 * sc;
-      if (pos.y < floorY) {
-        pos.y = mix(pos.y, floorY + (pos.y - floorY) * 0.10, uLegFold);
-      }
-    }
   }
 
   vec3 L = normalize(uSunDir);
@@ -4029,8 +4111,8 @@ export class RedDeerLab {
     const bodyCenterY = (isStagView ? 1.00 : 0.98) * sc;
     const neckPivot: Vec3 = [
       0.0,
-      (stagDna ? 0.99 : sp.neckBaseY) * sc,
-      (stagDna ? 0.36 * tMul : (fzBase + (arch === 'fawn' ? 0.01 : 0.02))) * sc,
+      1.02 * sc,
+      (stagDna ? 0.36 * tMul : (fzBase + 0.02)) * sc,
     ];
     const headPivot: Vec3 = [poll[0] * sc, poll[1] * sc, poll[2] * sc];
     const legPivotY = (isStagView ? 0.92 : 0.90) * sc;
@@ -4059,6 +4141,8 @@ export class RedDeerLab {
     const landmarks: DeerRigLandmarks = {
       sc,
       bodyCenterY,
+      neckPivot,
+      headPivot,
       legPivotY,
       legPivotYZ,
       legKneeY,
@@ -4076,11 +4160,12 @@ export class RedDeerLab {
     if (transitioned) {
       this.emitState();
     }
-    const { pose, hoofWorld, hoofAlpha } = isStill
+    const { pose, hoofWorld, hoofAlpha, muzzleWorldXZ } = isStill
       ? {
           pose: rawPose,
           hoofWorld: landmarks.hoofRestPos,
           hoofAlpha: [1.0, 1.0, 1.0, 1.0] as [number, number, number, number],
+          muzzleWorldXZ: [0.0, 1.0 * sc] as [number, number],
         }
       : solveGroundedPose(rawPose, landmarks);
 
@@ -4113,7 +4198,7 @@ export class RedDeerLab {
     gl.useProgram(this.shadowProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.shadowProg, 'uViewProj'), false, vp);
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uCenterXZ'), isHerd ? 0.25 : pose.bodyOffset[0], isHerd ? 0.20 : pose.bodyOffset[2]);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uHalfExtent'), isHerd ? 3.2 : 2.05 * sc);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uHalfExtent'), isHerd ? 3.2 : 2.35 * sc);
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFL'), hoofWorld[0][0], hoofWorld[0][2]);
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFR'), hoofWorld[1][0], hoofWorld[1][2]);
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofBL'), hoofWorld[2][0], hoofWorld[2][2]);
@@ -4124,6 +4209,9 @@ export class RedDeerLab {
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uSunShift'), -sunDir[0] * sunInvY * 0.35, -sunDir[2] * sunInvY * 0.35);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uLiftFade'), clamp(1.0 - Math.max(0.0, pose.bodyOffset[1]) * 3.0, 0.28, 1.0));
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uRestBlend'), isStill ? 0.0 : pose.legFold);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uDrinkPos'), muzzleWorldXZ[0], muzzleWorldXZ[1]);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uDrinkRipple'), isStill ? 0.0 : pose.drinkRipple);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uTime'), elapsed);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uStudioMode'), this.state.timePreset === 'studio' ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uIsHerd'), isHerd ? 1.0 : 0.0);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
@@ -4154,6 +4242,7 @@ export class RedDeerLab {
     gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uNeckPivot'), neckPivot);
     gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uHeadPivot'), headPivot);
     gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uNeckAngles'), pose.neckPitch, pose.neckYaw, pose.neckRoll);
+    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uNeckStretch'), pose.neckStretch);
     gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uHeadAngles'), pose.headPitch, pose.headYaw, pose.earAlert);
     gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uLegPivotYZ'), legPivotYZ[0], legPivotYZ[1]);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uLegPivotY'), legPivotY);
@@ -4161,6 +4250,7 @@ export class RedDeerLab {
     gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uLegKneeZ'), legKneeZ[0], legKneeZ[1]);
     gl.uniform4f(gl.getUniformLocation(this.deerProg, 'uLegUpper'), pose.legUpper[0], pose.legUpper[1], pose.legUpper[2], pose.legUpper[3]);
     gl.uniform4f(gl.getUniformLocation(this.deerProg, 'uLegLower'), pose.legLower[0], pose.legLower[1], pose.legLower[2], pose.legLower[3]);
+    gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uLegSplay'), pose.frontSplay, pose.hindSplay);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uLegFold'), pose.legFold);
     gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uTailPivot'), tailPivot);
     gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uTailAngles'), pose.tailLift, pose.tailWag);

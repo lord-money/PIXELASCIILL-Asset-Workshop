@@ -1,16 +1,19 @@
-// PIXELASCIILL Asset Workshop — Red Deer (Cervus elaphus) v13 Realism-Overhauled 7-State Animation Engine
-// Exact 1:1 Behavioral FSM (7 States · 11 Transitions) + Exact 2-Bone FK Ground-Lock & Per-Hoof Shadow Solver:
-//   Entry -> Idle
-//   Idle    --[Finds grass]--------> Grazing  --[Finishes feeding]--> Idle
-//   Idle    --[Detects sound]------> Alert
-//   Alert   --[Investigates]-------> Walking  --[Stops]-------------> Idle
-//   Walking --[Threat approaches]--> Running  --[Escapes]-----------> Fleeing
-//   Alert   --[Detects danger]-----> Fleeing  --[Reaches safety]----> Alert
-//   Alert   --[Feels safe]---------> Resting  --[Wakes up]----------> Idle
+// PIXELASCIILL Asset Workshop — Red Deer (Cervus elaphus) v14 8-State Animation Engine
+// Exact 1:1 Behavioral FSM (8 States · 13 Transitions) + Volume-Preserving Cervical Arc & 2-Bone FK Solver:
+//   Entry    -> Idle
+//   Idle     --[Finds grass]-------> Grazing  --[Finishes feeding]--> Idle
+//   Idle     --[Finds water]-------> Drinking --[Finishes drinking]-> Idle
+//   Drinking --[Detects sound]-----> Alert
+//   Idle     --[Detects sound]-----> Alert
+//   Alert    --[Investigates]------> Walking  --[Stops]-------------> Idle
+//   Walking  --[Threat approaches]-> Running  --[Escapes]-----------> Fleeing
+//   Alert    --[Detects danger]----> Fleeing  --[Reaches safety]----> Alert
+//   Alert    --[Feels safe]--------> Resting  --[Wakes up]----------> Idle
 
 export type DeerAnimState =
   | 'idle'
   | 'grazing'
+  | 'drinking'
   | 'alert'
   | 'walking'
   | 'running'
@@ -20,6 +23,8 @@ export type DeerAnimState =
 export type DeerTrigger =
   | 'finds_grass'
   | 'finishes_feeding'
+  | 'finds_water'
+  | 'finishes_drinking'
   | 'detects_sound'
   | 'investigates'
   | 'stops'
@@ -41,6 +46,7 @@ export interface DeerTransitionEdge {
 export const DEER_STATE_LIST: readonly DeerAnimState[] = [
   'idle',
   'grazing',
+  'drinking',
   'alert',
   'walking',
   'running',
@@ -51,6 +57,7 @@ export const DEER_STATE_LIST: readonly DeerAnimState[] = [
 export const DEER_STATE_LABELS: Record<DeerAnimState, string> = {
   idle: 'Idle',
   grazing: 'Grazing',
+  drinking: 'Drinking',
   alert: 'Alert',
   walking: 'Walking',
   running: 'Running',
@@ -60,11 +67,16 @@ export const DEER_STATE_LABELS: Record<DeerAnimState, string> = {
 
 export const DEER_FSM_GRAPH: Record<DeerAnimState, DeerTransitionEdge[]> = {
   idle: [
-    { trigger: 'finds_grass', label: 'Finds grass', to: 'grazing', blendSec: 0.80, autoWeight: 0.52 },
-    { trigger: 'detects_sound', label: 'Detects sound', to: 'alert', blendSec: 0.24, autoWeight: 0.48 },
+    { trigger: 'finds_grass', label: 'Finds grass', to: 'grazing', blendSec: 0.85, autoWeight: 0.36 },
+    { trigger: 'finds_water', label: 'Finds water', to: 'drinking', blendSec: 0.92, autoWeight: 0.30 },
+    { trigger: 'detects_sound', label: 'Detects sound', to: 'alert', blendSec: 0.24, autoWeight: 0.34 },
   ],
   grazing: [
-    { trigger: 'finishes_feeding', label: 'Finishes feeding', to: 'idle', blendSec: 0.72, autoWeight: 1.0 },
+    { trigger: 'finishes_feeding', label: 'Finishes feeding', to: 'idle', blendSec: 0.78, autoWeight: 1.0 },
+  ],
+  drinking: [
+    { trigger: 'finishes_drinking', label: 'Finishes drinking', to: 'idle', blendSec: 0.88, autoWeight: 0.65 },
+    { trigger: 'detects_sound', label: 'Detects sound', to: 'alert', blendSec: 0.32, autoWeight: 0.35 },
   ],
   alert: [
     { trigger: 'investigates', label: 'Investigates', to: 'walking', blendSec: 0.36, autoWeight: 0.40 },
@@ -87,46 +99,49 @@ export const DEER_FSM_GRAPH: Record<DeerAnimState, DeerTransitionEdge[]> = {
 };
 
 const AUTO_DWELL_SEC: Record<DeerAnimState, [number, number]> = {
-  idle: [3.2, 5.2],
-  grazing: [4.8, 7.2],
-  alert: [2.2, 3.6],
-  walking: [4.2, 6.4],
-  running: [2.6, 3.8],
-  fleeing: [3.4, 4.8],
-  resting: [5.2, 7.8],
+  idle: [3.0, 4.8],
+  grazing: [4.6, 7.0],
+  drinking: [4.8, 7.2],
+  alert: [2.2, 3.5],
+  walking: [4.0, 6.0],
+  running: [2.5, 3.6],
+  fleeing: [3.2, 4.6],
+  resting: [5.0, 7.4],
 };
 
 /**
  * GPU-ready biomechanical rig pose (right-handed model space: +Z forward, +Y up).
- * Rotation conventions matching RED_DEER_VS rotX/rotY/rotZ:
- *   - Neck/head rotX(+): tilts forward/down; rotX(-): raises/extends upward at poll
- *   - Leg rotX(-): swings lower limb forward (+Z); rotX(+): swings lower limb backward (-Z)
- *   - Tail rotX(+): lifts tail plume gently backward & up
  */
 export interface DeerPose {
-  bodyOffset: [number, number, number]; // World offset; Y is refined by exact FK ground-lock!
-  flightLift: number;                   // Extra aerial suspension above lowest grounded hoof (m)
+  bodyOffset: [number, number, number];
+  flightLift: number;
   bodyYaw: number;
   bodyPitch: number;
   bodyRoll: number;
-  spineFlex: number;                    // Gallop lumbar arch/extension (-1..+1)
-  breath: number;                       // Volumetric ribcage expansion
-  neckPitch: number;
+  spineFlex: number;
+  breath: number;
+  neckPitch: number;      // Total cervical arc bend (rad) — transported smoothly without zigzag/bulge!
   neckYaw: number;
   neckRoll: number;
-  headPitch: number;
+  neckStretch: number;    // Natural cervical extension when reaching grass/water (0..0.24)
+  headPitch: number;      // Poll tilt relative to upper neck
   headYaw: number;
-  earAlert: number;                     // +1 cupped forward (Alert), -1 pinned back (Fleeing)
-  tailLift: number;                     // Subtle realistic Cervus elaphus tail lift (0..0.28 rad)
+  earAlert: number;
+  tailLift: number;
   tailWag: number;
   legUpper: [number, number, number, number]; // [FL, FR, BL, BR] shoulder/hip pitch
   legLower: [number, number, number, number]; // [FL, FR, BL, BR] carpal-knee/hock bend
-  legFold: number;                            // 0 = standing/moving, 1 = bedded down (Resting)
+  frontSplay: number;     // Outward front-leg Z-splay (rad) for bank Drinking & grazing stability
+  hindSplay: number;      // Outward hind-leg Z-splay (rad) for Resting hip clearance
+  legFold: number;        // 0 = standing/moving, 1 = bedded down (Resting)
+  drinkRipple: number;    // 0..1 water surface ripple intensity beneath muzzle while Drinking
 }
 
 export interface DeerRigLandmarks {
   sc: number;
   bodyCenterY: number;
+  neckPivot: [number, number, number];
+  headPivot: [number, number, number];
   legPivotY: number;
   legPivotYZ: [number, number];
   legKneeY: [number, number];
@@ -148,6 +163,7 @@ export interface GroundedPoseResult {
     [number, number, number],
   ];
   hoofAlpha: [number, number, number, number];
+  muzzleWorldXZ: [number, number];
 }
 
 export function createNeutralPose(): DeerPose {
@@ -162,6 +178,7 @@ export function createNeutralPose(): DeerPose {
     neckPitch: 0,
     neckYaw: 0,
     neckRoll: 0,
+    neckStretch: 0,
     headPitch: 0,
     headYaw: 0,
     earAlert: 0,
@@ -169,7 +186,10 @@ export function createNeutralPose(): DeerPose {
     tailWag: 0,
     legUpper: [0, 0, 0, 0],
     legLower: [0, 0, 0, 0],
+    frontSplay: 0,
+    hindSplay: 0,
     legFold: 0,
+    drinkRipple: 0,
   };
 }
 
@@ -204,10 +224,55 @@ function rotZ3(p: [number, number, number], a: number): [number, number, number]
 }
 
 /**
- * Exact mirror of RED_DEER_VS 2-bone leg + body-COM transform for the 4 hooves.
- * Used every frame to:
- *   1. Lock supporting hooves flush onto y = 0.000 m during Idle/Alert/Grazing/Walking/stance phases
- *   2. Feed exact FK hoof (x, z) and height-faded shadow alpha into SHADOW_FS (zero floating shadow dots!)
+ * Computes exact world-space muzzle XZ after cervical arc transport (used to anchor Drinking water ripples).
+ */
+function solveMuzzleXZ(pose: DeerPose, lm: DeerRigLandmarks): [number, number] {
+  const P0 = lm.neckPivot;
+  const P1 = lm.headPivot;
+  const sc = lm.sc;
+  // Rest muzzle tip relative to headPivot
+  let p: [number, number, number] = [P1[0], P1[1] - 0.10 * sc, P1[2] + 0.27 * sc];
+  let hp = rotY3(rotX3([p[0] - P1[0], p[1] - P1[1], p[2] - P1[2]], pose.headPitch), pose.headYaw);
+  p = [hp[0] + P1[0], hp[1] + P1[1], hp[2] + P1[2]];
+
+  const vx = P1[0] - P0[0], vy = P1[1] - P0[1], vz = P1[2] - P0[2];
+  const L = Math.max(Math.hypot(vx, vy, vz), 0.1);
+  const Ux = vx / L, Uy = vy / L, Uz = vz / L;
+  const Vy = -Uz, Vz = Uy;
+
+  const u0 = -0.18, u1 = 0.62;
+  const Lb = (u1 - u0) * L;
+  const Pstart: [number, number, number] = [P0[0] + u0 * L * Ux, P0[1] + u0 * L * Uy, P0[2] + u0 * L * Uz];
+  const dx = p[0] - P0[0], dy = p[1] - P0[1], dz = p[2] - P0[2];
+  const u = (dx * Ux + dy * Uy + dz * Uz) / L;
+  const r: [number, number, number] = [dx - u * L * Ux, dy - u * L * Uy, dz - u * L * Uz];
+
+  const theta = pose.neckPitch;
+  let endU = Lb * (1.0 + pose.neckStretch);
+  let endV = 0.0;
+  if (Math.abs(theta) > 1e-4) {
+    const R = (Lb * (1.0 + pose.neckStretch)) / theta;
+    endU = R * Math.sin(theta);
+    endV = R * (1.0 - Math.cos(theta));
+  }
+  const Urot = rotX3([Ux, Uy, Uz], theta);
+  const rem = (u - u1) * L;
+  const rr = rotX3(r, theta);
+  let out: [number, number, number] = [
+    Pstart[0] + endU * Ux + rem * Urot[0] + rr[0],
+    Pstart[1] + endU * Uy + endV * Vy + rem * Urot[1] + rr[1],
+    Pstart[2] + endU * Uz + endV * Vz + rem * Urot[2] + rr[2],
+  ];
+  let rel = rotZ3(rotY3([out[0] - Pstart[0], out[1] - Pstart[1], out[2] - Pstart[2]], pose.neckYaw), pose.neckRoll);
+  out = [rel[0] + Pstart[0], rel[1] + Pstart[1], rel[2] + Pstart[2]];
+
+  let bp = rotY3(rotZ3(rotX3([out[0], out[1] - lm.bodyCenterY, out[2]], pose.bodyPitch), pose.bodyRoll), pose.bodyYaw);
+  return [bp[0] + pose.bodyOffset[0], bp[2] + pose.bodyOffset[2]];
+}
+
+/**
+ * Exact mirror of RED_DEER_VS 2-bone leg + Z-splay + body-COM transform for the 4 hooves.
+ * Zero vertical floor-squashing: keeps all resting legs 100% round and 3D!
  */
 export function solveGroundedPose(
   rawPose: DeerPose,
@@ -229,52 +294,59 @@ export function solveGroundedPose(
     const kneeZ = isFront ? lm.legKneeZ[0] : lm.legKneeZ[1];
     const hipZ = isFront ? lm.legPivotYZ[0] : lm.legPivotYZ[1];
 
-    // Step A: lower leg bend around carpal knee / hind hock (wLow = 1 at hoof)
+    // Step A: lower leg bend around carpal knee / hind hock
     let kp = rotX3([0, h[1] - kneeY, h[2] - kneeZ], pose.legLower[i]);
     let p: [number, number, number] = [h[0], kp[1] + kneeY, kp[2] + kneeZ];
 
-    // Step B: upper leg swing around shoulder / hip (wUp = 1 at hoof)
+    // Step B: upper leg swing around shoulder / hip
     let lp = rotX3([0, p[1] - lm.legPivotY, p[2] - hipZ], pose.legUpper[i]);
     p = [p[0], lp[1] + lm.legPivotY, lp[2] + hipZ];
 
-    // Step C: resting lateral/vertical tuck
+    // Step C: outward Z-splay around shoulder/hip socket (Drinking bank stance & Resting clearance)
+    const splay = isFront ? pose.frontSplay : pose.hindSplay;
+    if (Math.abs(splay) > 0.0001) {
+      const side = p[0] >= 0 ? 1 : -1;
+      const sx = side * 0.13 * sc;
+      const sp = rotZ3([p[0] - sx, p[1] - lm.legPivotY, 0], side * splay);
+      p[0] = sp[0] + sx;
+      p[1] = sp[1] + lm.legPivotY;
+    }
+
+    // Step D: pure rigid-volume Resting tuck offset (NO vertical compression!)
     if (pose.legFold > 0.001) {
       if (isFront) {
-        p[0] *= lerp(1.0, 0.84, pose.legFold);
-        p[1] += pose.legFold * 0.09 * sc;
-        p[2] -= pose.legFold * 0.08 * sc;
-      } else {
-        p[0] *= lerp(1.0, 0.72, pose.legFold);
+        p[0] *= lerp(1.0, 0.88, pose.legFold);
         p[1] += pose.legFold * 0.14 * sc;
+        p[2] -= pose.legFold * 0.16 * sc;
+      } else {
+        p[0] *= lerp(1.0, 0.86, pose.legFold);
+        p[1] += pose.legFold * 0.24 * sc;
       }
     }
 
-    // Step D: whole-body COM rotation (before adding bodyOffset)
+    // Step E: whole-body COM rotation
     let bp: [number, number, number] = [p[0], p[1] - lm.bodyCenterY, p[2]];
     bp = rotY3(rotZ3(rotX3(bp, pose.bodyPitch), pose.bodyRoll), pose.bodyYaw);
     preHooves.push([bp[0], bp[1] + lm.bodyCenterY, bp[2]]);
   }
 
-  // Exact FK ground-lock for standing & moving states (blends smoothly into resting sternum drop!)
   const minPreY = Math.min(preHooves[0][1], preHooves[1][1], preHooves[2][1], preHooves[3][1]);
   const groundedY = -minPreY + pose.flightLift;
   pose.bodyOffset[1] = lerp(groundedY, rawPose.bodyOffset[1], pose.legFold);
 
-  const hoofWorld = preHooves.map((p): [number, number, number] => {
-    let wy = p[1] + pose.bodyOffset[1];
-    if (pose.legFold > 0.001 && wy < 0.012 * sc) {
-      wy = lerp(wy, 0.012 * sc, pose.legFold);
-    }
-    return [p[0] + pose.bodyOffset[0], wy, p[2] + pose.bodyOffset[2]];
-  }) as GroundedPoseResult['hoofWorld'];
+  const hoofWorld = preHooves.map((p): [number, number, number] => [
+    p[0] + pose.bodyOffset[0],
+    p[1] + pose.bodyOffset[1],
+    p[2] + pose.bodyOffset[2],
+  ]) as GroundedPoseResult['hoofWorld'];
 
-  // Per-hoof shadow opacity: crisp when planted at y=0, smoothly vanishes as hoof lifts off ground!
   const hoofAlpha = hoofWorld.map((h) => {
     const hNorm = Math.max(0, h[1]) / Math.max(sc, 0.25);
     return Math.exp(-hNorm * 6.2);
   }) as [number, number, number, number];
 
-  return { pose, hoofWorld, hoofAlpha };
+  const muzzleWorldXZ = solveMuzzleXZ(pose, lm);
+  return { pose, hoofWorld, hoofAlpha, muzzleWorldXZ };
 }
 
 export function blendDeerPose(
@@ -284,7 +356,6 @@ export function blendDeerPose(
   enteringRest = false,
   leavingRest = false
 ): DeerPose {
-  // Staggered biological kneeling / rising curves for Resting transitions
   const tLeg = enteringRest ? smoothstepRange(0.0, 0.84, t) : (leavingRest ? smoothstepRange(0.10, 1.0, t) : t);
   const tBody = enteringRest ? smoothstepRange(0.14, 1.0, t) : (leavingRest ? smoothstepRange(0.0, 0.88, t) : t);
 
@@ -303,6 +374,7 @@ export function blendDeerPose(
     neckPitch: lerp(a.neckPitch, b.neckPitch, t),
     neckYaw: lerp(a.neckYaw, b.neckYaw, t),
     neckRoll: lerp(a.neckRoll, b.neckRoll, t),
+    neckStretch: lerp(a.neckStretch, b.neckStretch, t),
     headPitch: lerp(a.headPitch, b.headPitch, t),
     headYaw: lerp(a.headYaw, b.headYaw, t),
     earAlert: lerp(a.earAlert, b.earAlert, t),
@@ -320,7 +392,10 @@ export function blendDeerPose(
       lerp(a.legLower[2], b.legLower[2], tLeg),
       lerp(a.legLower[3], b.legLower[3], tLeg),
     ],
+    frontSplay: lerp(a.frontSplay, b.frontSplay, tLeg),
+    hindSplay: lerp(a.hindSplay, b.hindSplay, tLeg),
     legFold: lerp(a.legFold, b.legFold, tBody),
+    drinkRipple: lerp(a.drinkRipple, b.drinkRipple, smoothstepRange(0.35, 0.95, t)),
   };
 }
 
@@ -339,7 +414,6 @@ export function evaluateDeerStatePose(
 
   switch (state) {
     case 'idle': {
-      // Calm standing meadow posture: deep breathing, natural look-around, subtle ear scan, occasional tail flick
       p.breath = 0.011 * Math.sin(t * 1.85);
       p.bodyRoll = 0.010 * Math.sin(t * 0.45);
       p.neckPitch = 0.02 + 0.024 * Math.sin(t * 0.62);
@@ -354,30 +428,60 @@ export function evaluateDeerStatePose(
     }
 
     case 'grazing': {
-      // Deep grass-reaching neck arch + backward poll extension so muzzle grazes turf while antlers sweep UP & BACK!
-      const nibble = Math.sin(t * 5.2) * 0.030 + Math.sin(t * 1.9) * 0.022;
-      const sweep = Math.sin(t * 0.58);
-      const weightShift = Math.sin(t * 0.36);
+      // Smooth, natural straight-diagonal cervical arc (ZERO zigzag, ZERO throat bulge!)
+      const nibble = Math.sin(t * 5.0) * 0.026 + Math.sin(t * 1.85) * 0.022;
+      const sweep = Math.sin(t * 0.56);
+      const shift = Math.sin(t * 0.36);
       p.breath = 0.010 * Math.sin(t * 1.9);
       p.bodyPitch = 0.055;
       p.bodyRoll = 0.014 * sweep;
-      // Continuous C2 neck curve down to meadow; negative headPitch extends poll so antlers stay high above ground!
-      p.neckPitch = (isStag ? 1.78 : 1.66) + nibble;
+      // Smooth diagonal neck reaching meadow grass with antlers sweeping naturally up & back
+      p.neckPitch = (isStag ? 2.16 : 2.08) + nibble;
+      p.neckStretch = 0.20;
       p.neckYaw = 0.18 * sweep;
-      p.neckRoll = 0.035 * sweep;
-      p.headPitch = (isStag ? -0.74 : -0.52) - nibble * 0.65;
+      p.neckRoll = 0.03 * sweep;
+      p.headPitch = (isStag ? -0.78 : -0.58) - nibble * 0.55;
       p.headYaw = 0.10 * Math.sin(t * 1.25);
-      p.earAlert = -0.18 + 0.08 * Math.sin(t * 1.1);
+      p.earAlert = -0.15 + 0.08 * Math.sin(t * 1.1);
       p.tailLift = 0.03;
       p.tailWag = 0.08 * Math.sin(t * 2.4);
-      // Natural grazing foreleg stagger (broad stable base)
-      p.legUpper = [-0.18 - 0.02 * weightShift, 0.12 + 0.02 * weightShift, 0.04, -0.04];
-      p.legLower = [0.05, 0.06, -0.04, -0.04];
+      // Natural grazing foreleg stagger (stable tripod base)
+      p.legUpper = [-0.22 - 0.02 * shift, 0.10 + 0.02 * shift, 0.04, -0.04];
+      p.legLower = [0.06, 0.05, -0.04, -0.04];
+      p.frontSplay = 0.06;
+      break;
+    }
+
+    case 'drinking': {
+      // Riverbank Drinking: first two legs clearly BENT at carpal knees & splayed wide on the bank,
+      // lowering shoulders so the smooth extended neck reaches straight down to touch & sip water!
+      const sipCycle = Math.sin(t * 1.15);
+      const sipDip = Math.max(0, sipCycle) * 0.055; // Gentle rhythmic dip into water
+      const lapPulse = Math.sin(t * 6.4) * 0.014 * Math.max(0, sipCycle); // Fine lapping motion
+      const vigilantEar = Math.sin(t * 2.1);
+      p.breath = 0.012 * Math.sin(t * 2.2) + 0.005 * Math.sin(t * 4.5);
+      p.bodyPitch = 0.195;
+      p.bodyRoll = 0.010 * Math.sin(t * 0.55);
+      // Long straight-diagonal neck extending smoothly down to kiss the water surface (y ~ 0.02-0.06 m)
+      p.neckPitch = (isStag ? 2.16 : 2.10) + sipDip + lapPulse;
+      p.neckStretch = 0.24;
+      p.neckYaw = 0.04 * Math.sin(t * 0.45);
+      p.headPitch = (isStag ? -0.84 : -0.66) - sipDip * 0.45;
+      p.headYaw = 0.04 * Math.sin(t * 0.72);
+      // Deer stay alert at water: periodic cautious ear swivel while drinking
+      p.earAlert = 0.35 + 0.30 * vigilantEar;
+      p.tailLift = 0.05;
+      p.tailWag = 0.04 * Math.sin(t * 1.8);
+      // First two legs clearly bent at knees & splayed wide on the riverbank; hind legs braced solidly behind!
+      p.legUpper = [-0.82, -0.74, 0.08, 0.04];
+      p.legLower = [1.32, 1.24, 0.02, 0.02];
+      p.frontSplay = 0.22;
+      p.hindSplay = 0.04;
+      p.drinkRipple = 0.72 + 0.28 * Math.max(0, sipCycle);
       break;
     }
 
     case 'alert': {
-      // Vigilant freeze on Detecting Sound / Reaching Safety: tall proud neck, sharp scan, forward cupped ears
       const lookSnap = Math.tanh(Math.sin(t * 0.68) * 2.8);
       p.breath = 0.016 * Math.sin(t * 4.0);
       p.bodyPitch = -0.028;
@@ -386,7 +490,6 @@ export function evaluateDeerStatePose(
       p.headYaw = (isStag ? 0.20 : 0.10) + 0.22 * lookSnap;
       p.headPitch = 0.05 + 0.015 * Math.sin(t * 1.7);
       p.earAlert = 0.92;
-      // Authentic European Red Deer alert tail: modestly lifted & still (never cracking rump!)
       p.tailLift = 0.18 + 0.03 * Math.sin(t * 3.8);
       p.tailWag = 0.04 * Math.sin(t * 5.5);
       p.legUpper = [-0.03, 0.03, 0.03, -0.03];
@@ -395,8 +498,6 @@ export function evaluateDeerStatePose(
     }
 
     case 'walking': {
-      // True grounded 4-beat lateral cervid walk: LH (0.00) -> LF (0.25) -> RH (0.50) -> RF (0.75)
-      // Stance hoof is mathematically locked to y = 0.000 m every frame via solveGroundedPose!
       const freq = 0.92 * invSqrtSc;
       const phases = [0.25, 0.75, 0.0, 0.5]; // [FL, FR, BL, BR]
       const stride = t * freq * tau;
@@ -404,17 +505,15 @@ export function evaluateDeerStatePose(
       for (let i = 0; i < 4; i++) {
         const c = (t * freq + phases[i]) * tau;
         const isFront = i < 2;
-        const s = Math.sin(c); // +1 = max forward reach, -1 = max backward push-off
-        const swingForward = Math.max(0, Math.cos(c)); // >0 while leg travels back -> forward (swing phase!)
+        const s = Math.sin(c);
+        const swingForward = Math.max(0, Math.cos(c));
         const liftEnv = swingForward * swingForward * (3 - 2 * swingForward);
 
         if (isFront) {
           p.legUpper[i] = -s * 0.26;
-          // Carpal knee bends gently BACKWARD (+rotX) ONLY during forward swing recovery
           p.legLower[i] = 0.34 * liftEnv;
         } else {
           p.legUpper[i] = -s * 0.25;
-          // Hind hock flexes gently FORWARD (-rotX) during forward swing, straightens gently on push-off (+rotX)
           const pushExt = Math.max(0, -s);
           p.legLower[i] = -0.24 * liftEnv + 0.08 * pushExt;
         }
@@ -434,33 +533,28 @@ export function evaluateDeerStatePose(
     }
 
     case 'running': {
-      // Grounded, rhythmic 3-beat cervid canter (driving stride with brief elastic suspension, zero awkward hind pretzel!)
       const freq = 1.78 * invSqrtSc;
-      const phases = [0.42, 0.56, 0.0, 0.14]; // [FL, FR, BL, BR]
+      const phases = [0.42, 0.56, 0.0, 0.14];
       const g = t * freq * tau;
 
       for (let i = 0; i < 4; i++) {
         const c = (t * freq + phases[i]) * tau;
         const isFront = i < 2;
-        const s = Math.sin(c); // +1 = forward reach, -1 = backward drive
-        const fwdVel = Math.max(0, Math.cos(c)); // moving back -> forward
+        const s = Math.sin(c);
+        const fwdVel = Math.max(0, Math.cos(c));
 
         if (isFront) {
           p.legUpper[i] = -s * 0.44;
-          // Front leg tucks cleanly backward under chest as it recovers forward, extends straight to strike!
           const tuck = Math.max(0, Math.cos(c + 0.35));
           p.legLower[i] = 0.06 + 0.62 * tuck * tuck;
         } else {
           p.legUpper[i] = -s * 0.45;
-          // Hind leg extends LONG and straight during backward propulsion (s < 0),
-          // flexes hock moderately (-0.34 max) ONLY while thigh swings forward under belly!
           const forwardGather = Math.max(0, s * 0.55 + fwdVel * 0.75);
           const rearDrive = Math.max(0, -s);
           p.legLower[i] = -0.34 * Math.min(1.0, forwardGather * forwardGather) + 0.12 * rearDrive;
         }
       }
 
-      // Brief athletic suspension ONLY right after rear drive; grounded through stance!
       const susp = Math.pow(Math.max(0, Math.sin(g - 0.55)), 2.2);
       p.flightLift = 0.068 * sc * susp;
       p.bodyOffset = [0, 0, 0.025 * sc * Math.cos(g)];
@@ -477,9 +571,8 @@ export function evaluateDeerStatePose(
     }
 
     case 'fleeing': {
-      // Explosive full rotary gallop + crisp athletic bounding arcs (long hind drive, clean front reach, zero hover!)
       const freq = 2.28 * invSqrtSc;
-      const phases = [0.46, 0.54, 0.0, 0.08]; // Tight paired rotary gallop
+      const phases = [0.46, 0.54, 0.0, 0.08];
       const g = t * freq * tau;
 
       for (let i = 0; i < 4; i++) {
@@ -490,19 +583,16 @@ export function evaluateDeerStatePose(
 
         if (isFront) {
           p.legUpper[i] = -s * 0.56;
-          // Full forward strike extension (low ~ 0.08) -> sharp elbow tuck under brisket during gather (low ~ 0.86)
           const tuck = Math.max(0, Math.cos(c + 0.42));
           p.legLower[i] = 0.08 + 0.78 * tuck * tuck;
         } else {
           p.legUpper[i] = -s * 0.58;
-          // Powerful straight rear propulsion (s < 0 -> low = +0.15) -> compact forward sweep under belly (low = -0.40)
           const forwardGather = Math.max(0, s * 0.62 + fwdVel * 0.68);
           const rearDrive = Math.max(0, -s);
           p.legLower[i] = -0.40 * Math.min(1.0, forwardGather * forwardGather) + 0.15 * rearDrive;
         }
       }
 
-      // Crisp bounding suspension peaking ONLY during extended flight phase (hooves actually strike ground between leaps!)
       const flight = Math.pow(Math.max(0, Math.sin(g - 0.50)), 2.0);
       const boundPulse = 0.045 * Math.pow(Math.max(0, Math.sin(t * 1.25)), 4);
       p.flightLift = (0.125 * flight + boundPulse) * sc;
@@ -511,7 +601,6 @@ export function evaluateDeerStatePose(
       p.bodyPitch = -0.115 * Math.cos(g) - 0.02;
       p.bodyRoll = 0.024 * Math.sin(g);
       p.spineFlex = 0.78 * Math.sin(g);
-      // Real flight carriage: neck reaches forward, poll extends so antlers sweep streamlined back!
       p.neckPitch = 0.22 + 0.07 * Math.sin(g - 0.55);
       p.headPitch = -0.24 - 0.05 * Math.sin(g - 0.55);
       p.earAlert = -0.85;
@@ -521,23 +610,26 @@ export function evaluateDeerStatePose(
     }
 
     case 'resting': {
-      // Authentic sternal recumbency: chest & belly resting smoothly on meadow turf,
-      // forelegs folded neatly back under brisket, hindlegs tucked FORWARD alongside flank/belly (zero backward shelf!)
+      // 100% ROUND, UNCOMPRESSED 3D RESTING LEGS (Zero floor-squashing clamp!):
+      // Sternum settles cleanly onto folded 3D legs (y >= 0.005 m across Stag, Hind & Fawn!)
+      const dropMul = isStag ? -0.615 : -0.592;
       p.breath = 0.014 * Math.sin(t * 1.25);
-      p.bodyOffset = [0, -0.665 * sc + 0.004 * sc * Math.sin(t * 1.25), 0];
-      p.bodyPitch = -0.018;
-      p.bodyRoll = 0.036 + 0.007 * Math.sin(t * 0.52);
-      p.neckPitch = 0.06 + 0.022 * Math.sin(t * 0.58);
-      p.neckYaw = 0.14 * Math.sin(t * 0.26);
-      p.headYaw = (isStag ? 0.16 : 0.08) + 0.14 * Math.sin(t * 0.34 + 0.8);
+      p.bodyOffset = [0, dropMul * sc + 0.004 * sc * Math.sin(t * 1.25), 0];
+      p.bodyPitch = -0.015;
+      p.bodyRoll = 0.032 + 0.007 * Math.sin(t * 0.52);
+      p.neckPitch = 0.05 + 0.022 * Math.sin(t * 0.58);
+      p.neckYaw = 0.13 * Math.sin(t * 0.26);
+      p.headYaw = (isStag ? 0.15 : 0.08) + 0.13 * Math.sin(t * 0.34 + 0.8);
       p.headPitch = -0.02 + 0.020 * Math.sin(t * 0.65);
       p.earAlert = 0.12 * Math.sin(t * 1.05);
       p.tailLift = -0.02;
       p.tailWag = 0.02 * Math.sin(t * 0.85);
-      // Forelegs: compact under chest (upper -0.36, carpal knee folded back +2.04)
-      // Hindlegs: thigh folded FORWARD beside flank (upper -1.16), cannon folded neatly back underneath belly (+1.56)
-      p.legUpper = [-0.36, -0.32, -1.16, -1.10];
-      p.legLower = [2.04, 1.98, 1.56, 1.50];
+      // Forelegs: upper folded comfortably down-forward (-1.06/-0.98), knee folded cleanly back (+2.66/+2.58)
+      // Hindlegs: thigh tucked forward beside flank (-1.30/-1.22), cannon folded neatly back (+2.80/+2.72 -> horizontal!)
+      p.legUpper = [-1.06, -0.98, -1.30, -1.22];
+      p.legLower = [2.66, 2.58, 2.80, 2.72];
+      p.frontSplay = 0.05;
+      p.hindSplay = 0.09;
       p.legFold = 1.0;
       break;
     }
@@ -557,7 +649,7 @@ export class RedDeerFSM {
   private prevStateTime = 0;
   private blendElapsed = 1;
   private blendDuration = 0.001;
-  private autoTimer = 3.8;
+  private autoTimer = 3.6;
   private rngState = 20261219;
 
   private nextRand(): number {
@@ -581,7 +673,7 @@ export class RedDeerFSM {
     this.stillFreeze = false;
     if (target === this.current) return;
     const edge = DEER_FSM_GRAPH[this.current].find((e) => e.to === target);
-    const dur = blendSec ?? (edge ? edge.blendSec : (target === 'resting' || this.current === 'resting' ? 1.05 : 0.45));
+    const dur = blendSec ?? (edge ? edge.blendSec : (target === 'resting' || this.current === 'resting' ? 1.05 : 0.55));
     const label = edge ? `${edge.label} → ${DEER_STATE_LABELS[target]}` : `Manual → ${DEER_STATE_LABELS[target]}`;
     this.transitionTo(target, dur, label);
   }
@@ -593,7 +685,7 @@ export class RedDeerFSM {
     this.prevStateTime = 0;
     this.blendElapsed = 1;
     this.blendDuration = 0.001;
-    this.autoTimer = 3.8;
+    this.autoTimer = 3.6;
     this.lastTransitionLabel = 'Spawn → Idle';
   }
 

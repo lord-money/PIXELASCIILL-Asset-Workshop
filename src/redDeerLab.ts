@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v11 Ultra-Hyper-Realistic Royal Stag + Biological Individual DNA System
+// PIXELASCIILL Asset Workshop — 2. Land Fauna: Red Deer (Cervus elaphus) v12 Full 7-State Animation Engine + 2-Bone GPU Rig
 // 100% Pure 3D ASCII · Exact 1:1 Main-Game Engine Parity (RED_DEER_STRIDE = 15 floats / 60 bytes, 16-glyph atlas, GLSL ES 300):
 //   loc 0: aPos   (vec3) -> x, y, z (true real-world meters: Stag ~1.24 m shoulder / ~2.38 m crown, Hind ~1.09 m, Fawn ~0.75 m)
 //   loc 1: aNormal(vec3) -> nx, ny, nz (exact analytical smooth-SDF surface normals!)
@@ -39,8 +39,28 @@
 //        domed charcoal crown cap, huge liquid eyes, big ears & vivid ivory spot rows flanking the dark dorsal stripe.
 //      * Natural Meadow Grazing Pose in Herd: long arched neck reaching grass level (y ~ 0.06 m) with splayed front legs.
 
+import {
+  DEER_FSM_GRAPH,
+  DEER_STATE_LABELS,
+  DEER_STATE_LIST,
+  RedDeerFSM,
+  type DeerAnimState,
+  type DeerTransitionEdge,
+  type DeerTrigger,
+} from './redDeerAnim';
+
+export {
+  DEER_FSM_GRAPH,
+  DEER_STATE_LABELS,
+  DEER_STATE_LIST,
+  RedDeerFSM,
+  type DeerAnimState,
+  type DeerTransitionEdge,
+  type DeerTrigger,
+};
+
 export type RedDeerView = 'stag' | 'hind' | 'fawn' | 'herd';
-export type RedDeerBehavior = 'alert' | 'graze' | 'bound' | 'inspect';
+export type RedDeerBehavior = DeerAnimState | 'inspect';
 export type RedDeerSeason = 'spring' | 'summer' | 'autumn' | 'winter';
 export type RedDeerTimePreset = 'dawn' | 'noon' | 'golden' | 'dusk' | 'studio';
 export type RedDeerCamPreset =
@@ -60,6 +80,11 @@ export interface RedDeerLabState {
   seed: number;
   view: RedDeerView;
   behavior: RedDeerBehavior;
+  animState: DeerAnimState;
+  autoMode: boolean;
+  stillFreeze: boolean;
+  lastTransition: string;
+  availableTransitions: DeerTransitionEdge[];
   season: RedDeerSeason;
   timePreset: RedDeerTimePreset;
   camPreset: RedDeerCamPreset;
@@ -3151,6 +3176,7 @@ uniform vec2 uHoofBR;
 uniform vec2 uBodyXZ;
 uniform vec2 uSunShift;
 uniform float uLiftFade;
+uniform float uRestBlend;
 uniform float uStudioMode;
 uniform float uIsHerd;
 out vec4 outColor;
@@ -3179,10 +3205,15 @@ void main() {
   } else {
     float h = max(max(hoofShadow(vWorldXZ, uHoofFL), hoofShadow(vWorldXZ, uHoofFR)),
                   max(hoofShadow(vWorldXZ, uHoofBL), hoofShadow(vWorldXZ, uHoofBR)));
-    // Soft torso cast shadow shifted naturally along -uSunDir.xz
-    vec2 bp = (vWorldXZ - (uBodyXZ + uSunShift * 0.52)) / vec2(0.34, 0.76);
-    float bodyS = exp(-dot(bp, bp) * 1.45) * 0.24;
-    s = clamp(h * uLiftFade + bodyS * mix(0.45, 1.0, uLiftFade), 0.0, 0.68);
+    // Soft torso cast shadow shifted naturally along -uSunDir.xz (expands into grounded bed pool while Resting!)
+    vec2 bodyRad = mix(vec2(0.34, 0.76), vec2(0.42, 0.88), uRestBlend);
+    vec2 bp = (vWorldXZ - (uBodyXZ + uSunShift * mix(0.52, 0.20, uRestBlend))) / bodyRad;
+    float bodyS = exp(-dot(bp, bp) * mix(1.45, 1.85, uRestBlend)) * mix(0.24, 0.54, uRestBlend);
+    // Tight contact AO directly underneath bedded sternum during Resting
+    vec2 bedP = (vWorldXZ - uBodyXZ) / vec2(0.28, 0.62);
+    float bedContact = exp(-dot(bedP, bedP) * 2.4) * 0.38 * uRestBlend;
+    float standingS = h * uLiftFade * (1.0 - uRestBlend * 0.78) + bodyS * mix(0.45, 1.0, uLiftFade);
+    s = clamp(max(standingS, bodyS + bedContact), 0.0, 0.72);
   }
   if (s < 0.008) discard;
   vec3 shadowTint = mix(vec3(0.06, 0.08, 0.11), vec3(0.08, 0.08, 0.10), uStudioMode);
@@ -3210,19 +3241,25 @@ uniform vec3 uSkyCol;
 
 uniform float uWinterAmt;
 uniform float uAutumnAmt;
+uniform float uScale;
 uniform vec3 uBodyOffset;
-uniform vec3 uBodyAngles;
+uniform vec3 uBodyAngles;   // x: bodyYaw, y: bodyPitch, z: bodyRoll
+uniform float uBodyCenterY;
+uniform float uSpineFlex;
+uniform float uBreath;
 uniform vec3 uNeckPivot;
 uniform vec3 uHeadPivot;
-uniform vec2 uLegPivotYZ;
+uniform vec3 uNeckAngles;   // x: neckPitch, y: neckYaw, z: neckRoll
+uniform vec3 uHeadAngles;   // x: headPitch, y: headYaw, z: earAlert
+uniform vec2 uLegPivotYZ;   // x: frontShoulderZ, y: backHipZ
 uniform float uLegPivotY;
-uniform float uNeckPitch;
-uniform float uHeadYaw;
-uniform float uHeadPitch;
-uniform float uFrontLegL;
-uniform float uFrontLegR;
-uniform float uBackLegL;
-uniform float uBackLegR;
+uniform vec2 uLegKneeY;     // x: frontKneeY, y: backHockY
+uniform vec2 uLegKneeZ;     // x: frontKneeZ, y: backHockZ
+uniform vec4 uLegUpper;     // [FL, FR, BL, BR] upper limb swing (rad)
+uniform vec4 uLegLower;     // [FL, FR, BL, BR] lower knee/hock bend (rad)
+uniform float uLegFold;     // 0 = standing/moving, 1 = bedded down (Resting)
+uniform vec3 uTailPivot;
+uniform vec2 uTailAngles;   // x: tailLift, y: tailWag
 uniform float uIsHerd;
 uniform float uStillFreeze;
 
@@ -3244,6 +3281,10 @@ vec3 rotX(vec3 p, float a) {
 vec3 rotY(vec3 p, float a) {
   float c = cos(a), s = sin(a);
   return vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c);
+}
+vec3 rotZ(vec3 p, float a) {
+  float c = cos(a), s = sin(a);
+  return vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z);
 }
 
 void main() {
@@ -3276,39 +3317,117 @@ void main() {
   }
 
   if (uIsHerd > 0.5) {
-    float breath = sin(uTime * 1.6 + animSeed * 6.28) * 0.005 * activeM;
-    pos.y += breath * smoothstep(0.35, 1.15, pos.y);
-  } else {
-    float breath = sin(uTime * 1.7) * 0.005 * activeM;
-    pos.y += breath * smoothstep(0.40, 1.25, pos.y);
+    // Living herd micro-animation: phase-offset breathing + gentle head/grazing sway per deer
+    float phase = animSeed * 6.283185;
+    float breath = sin(uTime * 1.65 + phase) * 0.006 * activeM;
+    pos.y += breath * smoothstep(0.30, 1.15, pos.y);
+    if (part > 0.5 && part < 1.5 && activeM > 0.5) {
+      float w = clamp(rig, 0.0, 1.0);
+      float bob = sin(uTime * 1.15 + phase * 1.7) * 0.014 * w;
+      float sway = sin(uTime * 0.55 + phase) * 0.018 * w;
+      pos.y += bob;
+      pos.x += sway;
+    }
+  } else if (activeM > 0.001) {
+    float sc = max(uScale, 0.1);
 
-    if (part > 0.5 && part < 1.5) {
+    if (part < 0.5) {
+      // 1. Torso volumetric ribcage breathing + gallop lumbar flexion
+      float zNorm = pos.z / sc;
+      float ribMask = smoothstep(-0.42, 0.10, zNorm) * (1.0 - smoothstep(0.28, 0.52, zNorm));
+      pos.x *= 1.0 + uBreath * 1.15 * ribMask;
+      pos.y += uBreath * 0.55 * sc * ribMask;
+      float archMask = max(0.0, 1.0 - abs(zNorm + 0.06) * 2.1);
+      pos.y += uSpineFlex * 0.085 * sc * archMask;
+
+      // 2. Articulated tail lift & flick (strictly isolated to posterior tail plume!)
+      if (pos.z < uTailPivot.z + 0.025 * sc && abs(pos.x) < 0.082 * sc && pos.y < uTailPivot.y + 0.05 * sc && pos.y > uTailPivot.y - 0.26 * sc) {
+        float tw = smoothstep(uTailPivot.z + 0.018 * sc, uTailPivot.z - 0.055 * sc, pos.z)
+                 * (1.0 - smoothstep(0.055 * sc, 0.082 * sc, abs(pos.x)));
+        if (tw > 0.001) {
+          vec3 tp = pos - uTailPivot;
+          tp = rotY(rotX(tp, uTailAngles.x * tw), uTailAngles.y * tw);
+          N = rotY(rotX(N, uTailAngles.x * tw), uTailAngles.y * tw);
+          pos = tp + uTailPivot;
+        }
+      }
+    } else if (part < 1.5) {
+      // 3. Chained Cervical Neck -> Skull/Antlers -> Expressive Ears hierarchy
       float w = clamp(rig, 0.0, 1.0);
       if (w > 0.45) {
         vec3 hp = pos - uHeadPivot;
-        float hw = smoothstep(0.45, 0.96, w);
-        hp = rotY(rotX(hp, uHeadPitch * hw), uHeadYaw * hw);
-        N = rotY(rotX(N, uHeadPitch * hw), uHeadYaw * hw);
+        float hw = smoothstep(0.45, 0.95, w);
+
+        // Subtle ear perk (Alert) / pin-back (Fleeing) strictly behind antler pedicles & excluding bone subTag!
+        float isAntlerBone = smoothstep(0.56, 0.62, subTag) * (1.0 - smoothstep(0.76, 0.82, subTag));
+        if (abs(hp.x) > 0.055 * sc && hp.z < -0.022 * sc && hp.y > -0.015 * sc && hp.y < 0.115 * sc && isAntlerBone < 0.15) {
+          float ew = smoothstep(0.055 * sc, 0.110 * sc, abs(hp.x))
+                   * smoothstep(-0.022 * sc, -0.055 * sc, hp.z)
+                   * (1.0 - smoothstep(0.085 * sc, 0.115 * sc, hp.y));
+          float sideSign = (hp.x >= 0.0) ? 1.0 : -1.0;
+          float earYaw = -uHeadAngles.z * 0.24 * sideSign * ew;
+          float earPitch = -uHeadAngles.z * 0.14 * ew;
+          hp = rotY(rotX(hp, earPitch), earYaw);
+          N = rotY(rotX(N, earPitch), earYaw);
+        }
+
+        hp = rotY(rotX(hp, uHeadAngles.x * hw), uHeadAngles.y * hw);
+        N = rotY(rotX(N, uHeadAngles.x * hw), uHeadAngles.y * hw);
         pos = hp + uHeadPivot;
       }
+
       vec3 np = pos - uNeckPivot;
-      np = rotX(np, uNeckPitch * w);
-      N = rotX(N, uNeckPitch * w);
+      np = rotZ(rotY(rotX(np, uNeckAngles.x * w), uNeckAngles.y * w), uNeckAngles.z * w);
+      N = rotZ(rotY(rotX(N, uNeckAngles.x * w), uNeckAngles.y * w), uNeckAngles.z * w);
       pos = np + uNeckPivot;
-    } else if (part > 1.5) {
+      pos.y += uBreath * 0.35 * sc * (1.0 - w);
+    } else {
+      // 4. Hierarchical 2-Bone Leg Articulation (Shoulder/Hip -> Carpal Knee/Hock -> Hoof)
       bool isFront = (part < 3.5);
-      float ang = (part < 2.5) ? uFrontLegL : ((part < 3.5) ? uFrontLegR : ((part < 4.5) ? uBackLegL : uBackLegR));
-      float swingW = smoothstep(0.10, 0.42, rig);
-      vec3 lp = pos - vec3(0.0, uLegPivotY, isFront ? uLegPivotYZ.x : uLegPivotYZ.y);
-      float lowerFold = max(0.0, -ang) * 0.34 * rig * rig;
-      lp = rotX(lp, ang * swingW + lowerFold);
-      N = rotX(N, ang * swingW);
-      pos = lp + vec3(0.0, uLegPivotY, isFront ? uLegPivotYZ.x : uLegPivotYZ.y);
+      float upperAng = (part < 2.5) ? uLegUpper.x : ((part < 3.5) ? uLegUpper.y : ((part < 4.5) ? uLegUpper.z : uLegUpper.w));
+      float lowerAng = (part < 2.5) ? uLegLower.x : ((part < 3.5) ? uLegLower.y : ((part < 4.5) ? uLegLower.z : uLegLower.w));
+      float kneeY = isFront ? uLegKneeY.x : uLegKneeY.y;
+      float kneeZ = isFront ? uLegKneeZ.x : uLegKneeZ.y;
+      float hipZ  = isFront ? uLegPivotYZ.x : uLegPivotYZ.y;
+
+      // Step A: Lower-limb bend around carpal knee / calcaneal hock (seamless smoothstep weight!)
+      float wLow = smoothstep(kneeY + 0.055 * sc, kneeY - 0.045 * sc, pos.y);
+      if (wLow > 0.001) {
+        vec3 kp = pos - vec3(pos.x, kneeY, kneeZ);
+        kp = rotX(kp, lowerAng * wLow);
+        N = rotX(N, lowerAng * wLow);
+        pos = kp + vec3(pos.x, kneeY, kneeZ);
+      }
+
+      // Step B: Upper-limb swing around shoulder / hip (carries bent lower leg seamlessly!)
+      float wUp = smoothstep(0.06, 0.36, rig);
+      vec3 lp = pos - vec3(pos.x, uLegPivotY, hipZ);
+      lp = rotX(lp, upperAng * wUp);
+      N = rotX(N, upperAng * wUp);
+      pos = lp + vec3(pos.x, uLegPivotY, hipZ);
+
+      // Step C: Bedded-down lateral leg tuck during Resting (zero clipping, natural sternum tuck)
+      if (uLegFold > 0.001) {
+        float splayOut = (!isFront) ? mix(1.0, 1.12, uLegFold * wUp * (1.0 - wLow)) : 1.0;
+        float tuckIn = mix(1.0, isFront ? 0.78 : 0.72, uLegFold * wLow);
+        pos.x *= splayOut * tuckIn;
+        pos.y += uLegFold * 0.08 * sc * wLow;
+      }
     }
 
-    pos = rotX(pos, uBodyAngles.y);
-    pos = rotY(pos, uBodyAngles.x) + uBodyOffset;
-    N = normalize(rotY(rotX(N, uBodyAngles.y), uBodyAngles.x));
+    // 5. Whole-body pitch, roll & yaw around true torso COM height (keeps hooves anchored cleanly!)
+    vec3 bp = pos - vec3(0.0, uBodyCenterY, 0.0);
+    bp = rotY(rotZ(rotX(bp, uBodyAngles.y), uBodyAngles.z), uBodyAngles.x);
+    N = normalize(rotY(rotZ(rotX(N, uBodyAngles.y), uBodyAngles.z), uBodyAngles.x));
+    pos = bp + vec3(0.0, uBodyCenterY, 0.0) + uBodyOffset;
+
+    // Ground plane turf cushion during Resting fold so tucked hooves rest flush on grass (y >= 1.2 cm)
+    if (part > 1.5 && uLegFold > 0.001) {
+      float floorY = 0.012 * sc;
+      if (pos.y < floorY) {
+        pos.y = mix(pos.y, floorY, uLegFold);
+      }
+    }
   }
 
   vec3 L = normalize(uSunDir);
@@ -3541,10 +3660,12 @@ export class RedDeerLab {
   private vao: WebGLVertexArrayObject;
   private vbo: WebGLBuffer;
 
+  private fsm = new RedDeerFSM();
   private camYaw = 0.88;
   private camPitch = 0.14;
   private camDist = 3.95;
   private camTarget: Vec3 = [0.0, 1.08, 0.08];
+  private smoothCamDropY = 0.0;
   private dragging = false;
   private lastX = 0;
   private lastY = 0;
@@ -3552,13 +3673,19 @@ export class RedDeerLab {
 
   private rafId = 0;
   private startMs = performance.now();
+  private lastFrameMs = performance.now();
   private lastFpsMs = performance.now();
   private frameCount = 0;
 
   public state: RedDeerLabState = {
     seed: 20261218,
     view: 'stag',
-    behavior: 'alert',
+    behavior: 'idle',
+    animState: 'idle',
+    autoMode: true,
+    stillFreeze: false,
+    lastTransition: 'Spawn → Idle',
+    availableTransitions: DEER_FSM_GRAPH.idle,
     season: 'summer',
     timePreset: 'golden',
     camPreset: 'hero',
@@ -3589,6 +3716,23 @@ export class RedDeerLab {
     this.bindInput();
     this.rebuildGeometry();
     this.applyCamPreset('hero');
+  }
+
+  private syncFsmState(): void {
+    this.state.animState = this.fsm.current;
+    this.state.autoMode = this.fsm.autoMode;
+    this.state.stillFreeze = this.fsm.stillFreeze;
+    this.state.behavior = this.fsm.stillFreeze ? 'inspect' : this.fsm.current;
+    this.state.lastTransition = this.fsm.stillFreeze ? 'Still Inspect' : this.fsm.lastTransitionLabel;
+    this.state.availableTransitions = this.fsm.getAvailableTransitions();
+  }
+
+  private emitState(): void {
+    this.syncFsmState();
+    this.onState({
+      ...this.state,
+      availableTransitions: [...this.state.availableTransitions],
+    });
   }
 
   private bindInput(): void {
@@ -3658,7 +3802,7 @@ export class RedDeerLab {
     gl.enableVertexAttribArray(4);
     gl.vertexAttribPointer(4, 2, gl.FLOAT, false, stride, 52);
     gl.bindVertexArray(null);
-    this.onState({ ...this.state });
+    this.emitState();
   }
 
   shuffleDNA(): void {
@@ -3672,38 +3816,69 @@ export class RedDeerLab {
     this.applyCamPreset('hero');
   }
 
+  setAnimState(target: DeerAnimState, disableAuto = true): void {
+    if (disableAuto) this.fsm.autoMode = false;
+    this.fsm.setStateDirect(target);
+    this.emitState();
+  }
+
+  triggerTransition(triggerName: DeerTrigger): boolean {
+    const ok = this.fsm.trigger(triggerName);
+    if (ok) this.emitState();
+    return ok;
+  }
+
+  setAutoMode(enabled: boolean): void {
+    this.fsm.autoMode = enabled;
+    if (enabled) this.fsm.stillFreeze = false;
+    this.emitState();
+  }
+
+  toggleAutoMode(): void {
+    this.setAutoMode(!this.fsm.autoMode);
+  }
+
+  setStillFreeze(frozen: boolean): void {
+    this.fsm.stillFreeze = frozen;
+    if (frozen) this.fsm.autoMode = false;
+    this.emitState();
+  }
+
+  toggleStillFreeze(): void {
+    this.setStillFreeze(!this.fsm.stillFreeze);
+  }
+
   setBehavior(b: RedDeerBehavior): void {
-    this.state.behavior = b;
-    this.onState({ ...this.state });
+    if (b === 'inspect') {
+      this.setStillFreeze(true);
+    } else {
+      this.setAnimState(b, true);
+    }
   }
 
   setSeason(s: RedDeerSeason): void {
     this.state.season = s;
-    this.onState({ ...this.state });
+    this.emitState();
   }
 
   setAsciiMode(mode: RedDeerAsciiMode): void {
     this.state.asciiMode = mode;
-    this.onState({ ...this.state });
+    this.emitState();
   }
 
   setTimePreset(t: RedDeerTimePreset): void {
     this.state.timePreset = t;
-    this.onState({ ...this.state });
+    this.emitState();
   }
 
   setCamPreset(c: RedDeerCamPreset): void {
     this.state.camPreset = c;
     this.applyCamPreset(c);
-    this.onState({ ...this.state });
+    this.emitState();
   }
 
   private getArchetype(): DeerArchetype {
     return this.state.view === 'fawn' ? 'fawn' : (this.state.view === 'hind' ? 'hind' : 'stag');
-  }
-
-  private getScale(): number {
-    return getArchetypeSpec(this.getArchetype()).sc;
   }
 
   private applyCamPreset(c: RedDeerCamPreset): void {
@@ -3718,38 +3893,30 @@ export class RedDeerLab {
       this.camYaw = 0.00; this.camPitch = 0.05; this.camDist = baseDist * 0.96;
       this.camTarget = [0.0, cy, 0.14 * sc];
     } else if (c === 'side') {
-      // Full-body left-side profile
       this.camYaw = -Math.PI * 0.5; this.camPitch = 0.04; this.camDist = baseDist;
       this.camTarget = [0.0, cy, 0.02 * sc];
     } else if (c === 'right') {
-      // Full-body right-side profile
       this.camYaw = Math.PI * 0.5; this.camPitch = 0.04; this.camDist = baseDist;
       this.camTarget = [0.0, cy, 0.02 * sc];
     } else if (c === 'rear') {
-      // Direct rear view (rump mirror, tail & antlers)
       this.camYaw = Math.PI; this.camPitch = 0.05; this.camDist = baseDist * 0.98;
       this.camTarget = [0.0, cy, -0.10 * sc];
     } else if (c === 'rear34') {
-      // Rear three-quarter view
       this.camYaw = 2.42; this.camPitch = 0.10; this.camDist = baseDist * 1.02;
       this.camTarget = [0.0, cy, -0.05 * sc];
     } else if (c === 'dorsal') {
       this.camYaw = 2.65; this.camPitch = 0.62; this.camDist = baseDist * 1.04;
       this.camTarget = [0.0, cy * 0.92, 0.0];
     } else if (c === 'portrait') {
-      // Head & 12-point Royal Antlers close-up
       this.camYaw = 0.44; this.camPitch = 0.06; this.camDist = (isStag ? 1.72 : 0.96 * sc);
       this.camTarget = isHerd ? [-0.65, 1.68, 0.86] : [0.0, (isStag ? 1.70 : poll[1] * sc), (poll[2] + 0.06) * sc];
     } else if (c === 'frontHoof') {
-      // Front-leg & cloven hoof close-up
       this.camYaw = 0.72; this.camPitch = 0.06; this.camDist = 1.18 * sc;
       this.camTarget = [0.0, 0.34 * sc, (isStag ? 0.43 : 0.36) * sc];
     } else if (c === 'rearHoof') {
-      // Rear-leg, hock & cloven hoof close-up
       this.camYaw = 2.15; this.camPitch = 0.06; this.camDist = 1.24 * sc;
       this.camTarget = [0.0, 0.36 * sc, (isStag ? -0.60 : -0.48) * sc];
     } else {
-      // Front three-quarter natural Hero view
       if (isHerd) {
         this.camYaw = 0.56; this.camPitch = 0.14; this.camDist = 6.4;
         this.camTarget = [0.20, 0.95, 0.15];
@@ -3761,6 +3928,7 @@ export class RedDeerLab {
   }
 
   start(): void {
+    this.lastFrameMs = performance.now();
     const loop = (now: number) => {
       this.renderFrame(now);
       this.rafId = requestAnimationFrame(loop);
@@ -3774,6 +3942,8 @@ export class RedDeerLab {
 
   private renderFrame(nowMs: number): void {
     const gl = this.gl;
+    const dt = clamp((nowMs - this.lastFrameMs) * 0.001, 0.0, 0.05);
+    this.lastFrameMs = nowMs;
     const elapsed = (nowMs - this.startMs) * 0.001;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
@@ -3810,7 +3980,6 @@ export class RedDeerLab {
       zenith = [0.08, 0.14, 0.34]; horizon = [0.46, 0.38, 0.48];
       skyCol = [0.44, 0.48, 0.64];
     } else if (this.state.timePreset === 'studio') {
-      // Pure clean white background + neutral balanced studio lighting (Sec 13)
       sunDir = [0.45, 0.68, 0.58]; sunCol = [1.18, 1.18, 1.18];
       zenith = [1.0, 1.0, 1.0]; horizon = [1.0, 1.0, 1.0];
       skyCol = [0.92, 0.92, 0.94];
@@ -3826,61 +3995,72 @@ export class RedDeerLab {
     gl.uniform1f(gl.getUniformLocation(this.skyProg, 'uStudioMode'), this.state.timePreset === 'studio' ? 1.0 : 0.0);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    const eye: Vec3 = [
-      this.camTarget[0] + Math.sin(this.camYaw) * Math.cos(this.camPitch) * this.camDist,
-      this.camTarget[1] + Math.sin(this.camPitch) * this.camDist,
-      this.camTarget[2] + Math.cos(this.camYaw) * Math.cos(this.camPitch) * this.camDist,
-    ];
-    const fovY = 40 * Math.PI / 180;
-    const proj = perspectiveMat(fovY, w / h, 0.05, 50.0);
-    const viewM = lookAtMat(eye, this.camTarget);
-    const vp = mulMat4(proj, viewM);
-    const modeMul = this.state.asciiMode === 'ultra' ? 1.16 : (this.state.asciiMode === 'cinema' ? 0.88 : 1.00);
-    const projScale = (h / (2.0 * Math.tan(fovY * 0.5))) * modeMul;
-
     const arch = this.getArchetype();
     const isStagView = this.state.view === 'stag';
     const stagDna = isStagView ? deriveRoyalStagDNA(this.state.seed) : null;
     const sp = getArchetypeSpec(arch);
     const sc = stagDna ? stagDna.bodyScale : sp.sc;
     const isHerd = this.state.view === 'herd';
-    const isStill = this.state.behavior === 'inspect';
+    const isStill = this.fsm.stillFreeze;
     const winterAmt = this.state.season === 'winter' ? 1.0 : 0.0;
     const autumnAmt = this.state.season === 'autumn' ? 1.0 : 0.0;
     const poll = stagDna ? getStagPollPos(false, stagDna.torsoLenMul) : getPollPos(arch, false);
 
-    let bodyOffset: Vec3 = [0.0, 0.0, 0.0];
-    let bodyYaw = 0.0, bodyPitch = 0.0;
-    let neckPitch = 0.0, headYaw = 0.0, headPitch = 0.0;
-    let fLegL = 0.0, fLegR = 0.0, bLegL = 0.0, bLegR = 0.0;
-
-    if (!isHerd && !isStill) {
-      if (this.state.behavior === 'alert') {
-        // Section 11 Primary Pose for Royal Stag: relaxed alert stance with head turned ~15 deg toward Hero viewer!
-        headYaw = isStagView
-          ? (0.26 + Math.sin(elapsed * 0.48) * 0.055)
-          : Math.tanh(Math.sin(elapsed * 0.52) * 2.0) * 0.36;
-        headPitch = Math.sin(elapsed * 0.72) * 0.035;
-        neckPitch = Math.sin(elapsed * 0.42) * 0.022;
-      } else if (this.state.behavior === 'graze') {
-        neckPitch = 1.24 + Math.sin(elapsed * 2.4) * 0.04;
-        headPitch = 0.34 + Math.sin(elapsed * 5.2) * 0.035;
-        headYaw = Math.sin(elapsed * 0.85) * 0.12;
-      } else {
-        const ph = elapsed * 5.8;
-        const s0 = Math.sin(ph);
-        const c0 = Math.cos(ph);
-        bodyOffset = [0.0, Math.max(0.0, s0) * 0.24 * sc, 0.0];
-        bodyPitch = -c0 * 0.14;
-        neckPitch = 0.20 + c0 * 0.07;
-        fLegL = Math.sin(ph) * 0.56;
-        fLegR = Math.sin(ph + 0.45) * 0.56;
-        bLegL = Math.sin(ph + Math.PI) * 0.60;
-        bLegR = Math.sin(ph + Math.PI + 0.45) * 0.60;
-      }
+    // Advance 7-State Animation Engine & smooth-follow camera gently when Resting
+    const { pose, transitioned } = this.fsm.update(dt, sc, isStagView);
+    if (transitioned) {
+      this.emitState();
     }
 
-    // Grounded 4-hoof contact shadows + soft body cast shadow at y = 0.001 (Sec 6 & 13)
+    const desiredCamDrop = (!isHerd && !isStill) ? (pose.legFold * -0.34 * sc) : 0.0;
+    this.smoothCamDropY += (desiredCamDrop - this.smoothCamDropY) * Math.min(1.0, dt * 4.5);
+    const activeTarget: Vec3 = [
+      this.camTarget[0],
+      Math.max(0.22 * sc, this.camTarget[1] + this.smoothCamDropY),
+      this.camTarget[2],
+    ];
+
+    const eye: Vec3 = [
+      activeTarget[0] + Math.sin(this.camYaw) * Math.cos(this.camPitch) * this.camDist,
+      activeTarget[1] + Math.sin(this.camPitch) * this.camDist,
+      activeTarget[2] + Math.cos(this.camYaw) * Math.cos(this.camPitch) * this.camDist,
+    ];
+    const fovY = 40 * Math.PI / 180;
+    const proj = perspectiveMat(fovY, w / h, 0.05, 50.0);
+    const viewM = lookAtMat(eye, activeTarget);
+    const vp = mulMat4(proj, viewM);
+    const modeMul = this.state.asciiMode === 'ultra' ? 1.16 : (this.state.asciiMode === 'cinema' ? 0.88 : 1.00);
+    const projScale = (h / (2.0 * Math.tan(fovY * 0.5))) * modeMul;
+
+    const tMul = stagDna ? stagDna.torsoLenMul : 1.0;
+    const fzBase = stagDna ? 0.42 * tMul : 0.34 * sp.bodyZScale;
+    const bzBase = stagDna ? -0.50 * tMul : -0.43 * sp.bodyZScale;
+    const neckPivot: Vec3 = [
+      0.0,
+      (stagDna ? 0.985 : sp.neckBaseY) * sc,
+      (stagDna ? fzBase : (fzBase + sp.neckBaseZOff)) * sc,
+    ];
+    const headPivot: Vec3 = [poll[0] * sc, poll[1] * sc, poll[2] * sc];
+    const legPivotY = (isStagView ? 0.94 : 0.90) * sc;
+    const legPivotYZ: [number, number] = [
+      (stagDna ? fzBase : 0.36 * sp.bodyZScale) * sc,
+      bzBase * sc,
+    ];
+    const legKneeY: [number, number] = [
+      (isStagView ? 0.45 : 0.44) * sc,
+      (isStagView ? 0.485 : 0.465) * sc,
+    ];
+    const legKneeZ: [number, number] = [
+      (stagDna ? fzBase - 0.008 : fzBase + 0.04) * sc,
+      (stagDna ? bzBase - 0.162 : bzBase - 0.165) * sc,
+    ];
+    const tailPivot: Vec3 = [
+      0.0,
+      (isStagView ? 1.062 : (sp.croupY + 0.01)) * sc,
+      (stagDna ? bzBase - 0.188 : bzBase - 0.185) * sc,
+    ];
+
+    // Grounded 4-hoof contact shadows + soft body cast shadow / resting bed pool at y = 0.001
     gl.enable(gl.DEPTH_TEST);
     gl.depthFunc(gl.LEQUAL);
     gl.depthMask(false);
@@ -3888,31 +4068,36 @@ export class RedDeerLab {
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.shadowProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.shadowProg, 'uViewProj'), false, vp);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uCenterXZ'), isHerd ? 0.25 : bodyOffset[0], isHerd ? 0.20 : bodyOffset[2]);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uHalfExtent'), isHerd ? 3.2 : 1.85 * sc);
-    const tMulSh = stagDna ? stagDna.torsoLenMul : 1.0;
-    const fzHoof = stagDna ? (0.42 * tMulSh + 0.028) * sc : (0.34 * sp.bodyZScale + 0.068) * sc;
-    const bzHoof = stagDna ? (-0.50 * tMulSh - 0.038) * sc : (-0.43 * sp.bodyZScale - 0.044) * sc;
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uCenterXZ'), isHerd ? 0.25 : pose.bodyOffset[0], isHerd ? 0.20 : pose.bodyOffset[2]);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uHalfExtent'), isHerd ? 3.2 : 1.95 * sc);
+
+    const fzHoof = stagDna ? (fzBase + 0.028) * sc : (fzBase + 0.068) * sc;
+    const bzHoof = stagDna ? (bzBase - 0.038) * sc : (bzBase - 0.044) * sc;
     const fxHoof = stagDna ? 0.118 * sc : sp.fFootX * sc;
     const bxHoof = stagDna ? 0.122 * sc : sp.bFootX * sc;
-    const flZ = fzHoof + (stagDna ? stagDna.fStrideL * sc : 0.042 * sc) + Math.sin(fLegL) * 0.45 * sc;
-    const frZ = fzHoof + (stagDna ? stagDna.fStrideR * sc : -0.042 * sc) + Math.sin(fLegR) * 0.45 * sc;
-    const blZ = bzHoof + (stagDna ? stagDna.bStrideL * sc : -0.042 * sc) + Math.sin(bLegL) * 0.45 * sc;
-    const brZ = bzHoof + (stagDna ? stagDna.bStrideR * sc : 0.042 * sc) + Math.sin(bLegR) * 0.45 * sc;
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFL'), -fxHoof + bodyOffset[0], flZ + bodyOffset[2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFR'),  fxHoof + bodyOffset[0], frZ + bodyOffset[2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofBL'), -bxHoof + bodyOffset[0], blZ + bodyOffset[2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofBR'),  bxHoof + bodyOffset[0], brZ + bodyOffset[2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uBodyXZ'), bodyOffset[0], bodyOffset[2] - 0.03 * sc);
+    // Exact rotX sign parity: negative legUpper swings hoof forward (+Z), positive swings backward (-Z)
+    const swingReach = 0.62 * sc;
+    const kneeReach = 0.24 * sc;
+    const flZ = fzHoof + (stagDna ? stagDna.fStrideL * sc : 0.042 * sc) - Math.sin(pose.legUpper[0]) * swingReach - Math.sin(pose.legLower[0]) * kneeReach;
+    const frZ = fzHoof + (stagDna ? stagDna.fStrideR * sc : -0.042 * sc) - Math.sin(pose.legUpper[1]) * swingReach - Math.sin(pose.legLower[1]) * kneeReach;
+    const blZ = bzHoof + (stagDna ? stagDna.bStrideL * sc : -0.042 * sc) - Math.sin(pose.legUpper[2]) * swingReach - Math.sin(pose.legLower[2]) * kneeReach;
+    const brZ = bzHoof + (stagDna ? stagDna.bStrideR * sc : 0.042 * sc) - Math.sin(pose.legUpper[3]) * swingReach - Math.sin(pose.legLower[3]) * kneeReach;
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFL'), -fxHoof + pose.bodyOffset[0], flZ + pose.bodyOffset[2]);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofFR'),  fxHoof + pose.bodyOffset[0], frZ + pose.bodyOffset[2]);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofBL'), -bxHoof + pose.bodyOffset[0], blZ + pose.bodyOffset[2]);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uHoofBR'),  bxHoof + pose.bodyOffset[0], brZ + pose.bodyOffset[2]);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uBodyXZ'), pose.bodyOffset[0], pose.bodyOffset[2] - 0.03 * sc);
     const sunInvY = 1.0 / Math.max(sunDir[1], 0.36);
     gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uSunShift'), -sunDir[0] * sunInvY * 0.35, -sunDir[2] * sunInvY * 0.35);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uLiftFade'), clamp(1.0 - bodyOffset[1] * 2.6, 0.25, 1.0));
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uLiftFade'), clamp(1.0 - Math.max(0.0, pose.bodyOffset[1]) * 2.5, 0.22, 1.0));
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uRestBlend'), isStill ? 0.0 : pose.legFold);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uStudioMode'), this.state.timePreset === 'studio' ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uIsHerd'), isHerd ? 1.0 : 0.0);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.disable(gl.BLEND);
     gl.depthMask(true);
 
+    // Draw Red Deer Pure 3D ASCII Point Cloud with 2-Bone Articulated GPU Rig
     gl.useProgram(this.deerProg);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
@@ -3927,28 +4112,25 @@ export class RedDeerLab {
     gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uSkyCol'), skyCol);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uWinterAmt'), winterAmt);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uAutumnAmt'), autumnAmt);
-    gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uBodyOffset'), bodyOffset);
-    gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uBodyAngles'), bodyYaw, bodyPitch, 0.0);
-    gl.uniform3f(
-      gl.getUniformLocation(this.deerProg, 'uNeckPivot'),
-      0.0,
-      (stagDna ? 0.985 : sp.neckBaseY) * sc,
-      (stagDna ? 0.42 * stagDna.torsoLenMul : (0.34 * sp.bodyZScale + sp.neckBaseZOff)) * sc
-    );
-    gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uHeadPivot'), poll[0] * sc, poll[1] * sc, poll[2] * sc);
-    gl.uniform2f(
-      gl.getUniformLocation(this.deerProg, 'uLegPivotYZ'),
-      (stagDna ? 0.42 * stagDna.torsoLenMul : 0.36 * sp.bodyZScale) * sc,
-      (stagDna ? -0.50 * stagDna.torsoLenMul : -0.43 * sp.bodyZScale) * sc
-    );
-    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uLegPivotY'), (isStagView ? 0.94 : 0.90) * sc);
-    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uNeckPitch'), neckPitch);
-    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uHeadYaw'), headYaw);
-    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uHeadPitch'), headPitch);
-    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uFrontLegL'), fLegL);
-    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uFrontLegR'), fLegR);
-    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uBackLegL'), bLegL);
-    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uBackLegR'), bLegR);
+    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uScale'), sc);
+    gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uBodyOffset'), pose.bodyOffset);
+    gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uBodyAngles'), pose.bodyYaw, pose.bodyPitch, pose.bodyRoll);
+    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uBodyCenterY'), (isStagView ? 1.00 : 0.98) * sc);
+    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uSpineFlex'), pose.spineFlex);
+    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uBreath'), pose.breath);
+    gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uNeckPivot'), neckPivot);
+    gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uHeadPivot'), headPivot);
+    gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uNeckAngles'), pose.neckPitch, pose.neckYaw, pose.neckRoll);
+    gl.uniform3f(gl.getUniformLocation(this.deerProg, 'uHeadAngles'), pose.headPitch, pose.headYaw, pose.earAlert);
+    gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uLegPivotYZ'), legPivotYZ[0], legPivotYZ[1]);
+    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uLegPivotY'), legPivotY);
+    gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uLegKneeY'), legKneeY[0], legKneeY[1]);
+    gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uLegKneeZ'), legKneeZ[0], legKneeZ[1]);
+    gl.uniform4f(gl.getUniformLocation(this.deerProg, 'uLegUpper'), pose.legUpper[0], pose.legUpper[1], pose.legUpper[2], pose.legUpper[3]);
+    gl.uniform4f(gl.getUniformLocation(this.deerProg, 'uLegLower'), pose.legLower[0], pose.legLower[1], pose.legLower[2], pose.legLower[3]);
+    gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uLegFold'), pose.legFold);
+    gl.uniform3fv(gl.getUniformLocation(this.deerProg, 'uTailPivot'), tailPivot);
+    gl.uniform2f(gl.getUniformLocation(this.deerProg, 'uTailAngles'), pose.tailLift, pose.tailWag);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uIsHerd'), isHerd ? 1.0 : 0.0);
     gl.uniform1f(gl.getUniformLocation(this.deerProg, 'uStillFreeze'), isStill ? 1.0 : 0.0);
 
@@ -3961,7 +4143,7 @@ export class RedDeerLab {
       this.state.fps = Math.round((this.frameCount * 1000) / (nowMs - this.lastFpsMs));
       this.frameCount = 0;
       this.lastFpsMs = nowMs;
-      this.onState({ ...this.state });
+      this.emitState();
     }
   }
 }

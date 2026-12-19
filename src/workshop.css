@@ -51,8 +51,44 @@ body {
   scrollbar-width: none;
 }
 
-#chipBar::-webkit-scrollbar {
+#chipBar::-webkit-scrollbar,
+#fsmDock::-webkit-scrollbar {
   display: none;
+}
+
+#fsmDock {
+  position: fixed;
+  bottom: max(10px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 2px max(10px, env(safe-area-inset-right)) 2px max(10px, env(safe-area-inset-left));
+  overflow-x: auto;
+  overflow-y: hidden;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  scrollbar-width: none;
+  pointer-events: none;
+}
+
+#fsmDock.is-hidden {
+  display: none;
+}
+
+#fsmDock .chip,
+#fsmDock .fsm-edges {
+  pointer-events: auto;
+}
+
+.fsm-edges {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
 }
 
 .chip {
@@ -63,7 +99,7 @@ body {
   padding: 0 8px;
   border-radius: 999px;
   border: 1px solid rgba(148, 163, 184, 0.22);
-  background: rgba(5, 6, 11, 0.48);
+  background: rgba(5, 6, 11, 0.52);
   color: #cbd5e1;
   font: 600 9.5px/1 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   letter-spacing: 0.05em;
@@ -78,8 +114,34 @@ body {
 .chip-status {
   cursor: default;
   color: #c4b5fd;
-  border-color: rgba(139, 92, 246, 0.36);
-  background: rgba(5, 6, 11, 0.62);
+  border-color: rgba(139, 92, 246, 0.38);
+  background: rgba(5, 6, 11, 0.66);
+}
+
+.chip-ai.active {
+  background: rgba(16, 185, 129, 0.28);
+  border-color: #10b981;
+  color: #ecfdf5;
+}
+
+.chip-fsm {
+  cursor: default;
+  color: #e9d5ff;
+  border-color: rgba(139, 92, 246, 0.44);
+  background: rgba(5, 6, 11, 0.72);
+}
+
+.chip-edge {
+  border-color: rgba(139, 92, 246, 0.45);
+  background: rgba(139, 92, 246, 0.18);
+  color: #f8fafc;
+}
+
+.chip-edge:hover,
+.chip-edge:active {
+  background: rgba(139, 92, 246, 0.44);
+  border-color: #a78bfa;
+  color: #ffffff;
 }
 
 button.chip:hover,

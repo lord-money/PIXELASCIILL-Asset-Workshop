@@ -1,7 +1,9 @@
 import {
+  DEER_STATE_LABELS,
   RedDeerLab,
+  type DeerAnimState,
+  type DeerTransitionEdge,
   type RedDeerAsciiMode,
-  type RedDeerBehavior,
   type RedDeerCamPreset,
   type RedDeerSeason,
   type RedDeerTimePreset,
@@ -14,20 +16,62 @@ if (!canvas) throw new Error('Missing #skyCanvas');
 
 const statusChip = document.querySelector<HTMLSpanElement>('#statusChip');
 const dnaBtn = document.querySelector<HTMLButtonElement>('#dnaBtn');
+const autoAiBtn = document.querySelector<HTMLButtonElement>('#autoAiBtn');
+const stillBtn = document.querySelector<HTMLButtonElement>('#stillBtn');
+const fsmBadge = document.querySelector<HTMLSpanElement>('#fsmBadge');
+const fsmEdges = document.querySelector<HTMLSpanElement>('#fsmEdges');
+const fsmDock = document.querySelector<HTMLDivElement>('#fsmDock');
+
 const viewBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-view]'));
-const behavBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-behav]'));
+const animBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-anim]'));
 const seasonBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-season]'));
 const asciiBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-ascii]'));
 const timeBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-time]'));
 const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[data-cam]'));
 
+let lastEdgeKey = '';
+
+function renderTransitionButtons(edges: DeerTransitionEdge[], stillFreeze: boolean): void {
+  if (!fsmEdges) return;
+  const key = `${stillFreeze ? '1' : '0'}:${edges.map((e) => e.trigger).join(',')}`;
+  if (key === lastEdgeKey) return;
+  lastEdgeKey = key;
+
+  fsmEdges.textContent = '';
+  for (const edge of edges) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip chip-edge';
+    btn.textContent = `${edge.label} → ${DEER_STATE_LABELS[edge.to]}`;
+    btn.addEventListener('click', () => {
+      lab.triggerTransition(edge.trigger);
+    });
+    fsmEdges.appendChild(btn);
+  }
+}
+
 let lab: RedDeerLab;
 try {
   lab = new RedDeerLab(canvas, (s) => {
+    const stateLabel = s.stillFreeze ? 'STILL' : DEER_STATE_LABELS[s.animState].toUpperCase();
     if (statusChip) {
       const dnaTag = s.dnaLabel ? ` · ${s.dnaLabel}` : '';
-      statusChip.textContent = `RED DEER v11 · ${s.view.toUpperCase()}${dnaTag} · ${s.season.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `RED DEER v12 · ${s.view.toUpperCase()}${dnaTag} · ${stateLabel} · ${s.season.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
+
+    autoAiBtn?.classList.toggle('active', s.autoMode && !s.stillFreeze);
+    stillBtn?.classList.toggle('active', s.stillFreeze);
+    animBtns.forEach((b) => {
+      b.classList.toggle('active', !s.stillFreeze && b.dataset.anim === s.animState);
+    });
+
+    if (fsmDock) {
+      fsmDock.classList.toggle('is-hidden', s.view === 'herd');
+    }
+    if (fsmBadge) {
+      fsmBadge.textContent = `${stateLabel} · ${s.lastTransition}`;
+    }
+    renderTransitionButtons(s.availableTransitions, s.stillFreeze);
   });
 } catch (err) {
   if (statusChip) statusChip.textContent = `WEBGL ERR: ${err instanceof Error ? err.message : String(err)}`;
@@ -35,6 +79,8 @@ try {
 }
 
 dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
+autoAiBtn?.addEventListener('click', () => lab.toggleAutoMode());
+stillBtn?.addEventListener('click', () => lab.toggleStillFreeze());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
@@ -44,11 +90,10 @@ viewBtns.forEach((btn) => {
   });
 });
 
-behavBtns.forEach((btn) => {
+animBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const bh = (btn.dataset.behav as RedDeerBehavior) || 'alert';
-    lab.setBehavior(bh);
-    behavBtns.forEach((b) => b.classList.toggle('active', b === btn));
+    const target = (btn.dataset.anim as DeerAnimState) || 'idle';
+    lab.setAnimState(target, true);
   });
 });
 

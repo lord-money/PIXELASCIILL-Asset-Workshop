@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — Red Fox (Vulpes vulpes) v2 Ultra-Hyper-Realistic Animation Engine
+// PIXELASCIILL Asset Workshop — Red Fox (Vulpes vulpes) v3 Ultra-Hyper-Realistic Animation Engine
 // Calibrated directly to reference photos 11218.jpg (Trotting), 11219.jpg (Listening),
 // 11220.jpg (High-Arc Mousing Pounce), and 11221.jpg (Curled Tail-Wrapped Resting Ball).
 
@@ -499,7 +499,7 @@ export function evaluateFoxStatePose(
       const plungeEnv = smoothstepRange(0.57, 0.64, cyc) * (1.0 - smoothstepRange(0.76, 0.90, cyc));
       const recoverEnv = smoothstepRange(0.80, 0.98, cyc);
 
-      p.flightLift = 0.54 * sc * Math.pow(parabola, 0.85);
+      p.flightLift = 0.56 * sc * Math.pow(parabola, 0.85);
       const fwdSurge = inAir
         ? lerp(-0.10 * sc, 0.16 * sc, smoothstep01(airU))
         : (plungeEnv > 0.01 ? 0.16 * sc * (1.0 - recoverEnv * 0.72) : lerp(0.0, -0.10 * sc, crouchEnv));
@@ -590,7 +590,7 @@ export function evaluateFoxStatePose(
       // PHOTO 7 (11221.jpg): Cozy, low, snug 180-deg Tail-Wrapped Curled Sleeping Ball!
       // Head & nose nestle right ON TOP of the thick fluffy brush tail, peaceful closed smiling eyes!
       p.breath = 0.018 * Math.sin(t * 1.15);
-      p.bodyOffset = [0, -0.215 * sc + 0.0025 * sc * Math.sin(t * 1.15), 0];
+      p.bodyOffset = [0, -0.255 * sc + 0.0025 * sc * Math.sin(t * 1.15), 0];
       p.bodyPitch = 0.02;
       p.bodyRoll = 0.025 + 0.005 * Math.sin(t * 0.55);
       p.curlAmt = 1.0;

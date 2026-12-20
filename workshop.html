@@ -4,40 +4,35 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#05060b" />
-  <title>PIXELASCIILL Workshop — Red Fox v3 (Vulpes vulpes) 7-State Animation Engine</title>
+  <title>PIXELASCIILL Workshop — Still Adult Red Fox v4 (Vulpes vulpes) 360° Reference</title>
 </head>
 <body>
-  <canvas id="skyCanvas" aria-label="Red Fox Pure 3D ASCII Wildlife Lab"></canvas>
+  <canvas id="skyCanvas" aria-label="Still Adult Red Fox Pure 3D ASCII Lab"></canvas>
 
-  <nav id="chipBar" aria-label="Red Fox Controls">
-    <span id="statusChip" class="chip chip-status">RED FOX v3 · ADULT · IDLE · SUMMER · 60 FPS</span>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button id="dnaBtn" class="chip" type="button">New DNA</button>
-    <button class="chip active" data-view="adult" type="button">Adult Fox</button>
-    <button class="chip" data-view="vixen" type="button">Vixen</button>
-    <button class="chip" data-view="kit" type="button">Fox Kit</button>
-    <button class="chip" data-view="den" type="button">Meadow Trio</button>
+  <nav id="chipBar" aria-label="Adult Red Fox 10-View Controls">
+    <span id="statusChip" class="chip chip-status">STILL ADULT RED FOX v4 · ORTHO · 60 FPS</span>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button id="autoAiBtn" class="chip chip-ai active" type="button">Auto AI</button>
-    <button class="chip active" data-anim="idle" type="button">Idle</button>
-    <button class="chip" data-anim="trotting" type="button">Trotting</button>
-    <button class="chip" data-anim="listening" type="button">Listening</button>
-    <button class="chip" data-anim="stalking" type="button">Stalking</button>
-    <button class="chip" data-anim="pouncing" type="button">Mousing Pounce</button>
-    <button class="chip" data-anim="running" type="button">Running</button>
-    <button class="chip" data-anim="resting" type="button">Resting Ball</button>
-    <button id="stillBtn" class="chip" type="button">Still</button>
+    <button class="chip active" data-cam="leftOrtho" type="button">1. Left Ortho</button>
+    <button class="chip" data-cam="rightOrtho" type="button">2. Right Ortho</button>
+    <button class="chip" data-cam="frontOrtho" type="button">3. Front Ortho</button>
+    <button class="chip" data-cam="rearOrtho" type="button">4. Rear Ortho</button>
+    <button class="chip" data-cam="frontLeft34" type="button">5. Front-L 3/4</button>
+    <button class="chip" data-cam="frontRight34" type="button">6. Front-R 3/4</button>
+    <button class="chip" data-cam="rearLeft34" type="button">7. Rear-L 3/4</button>
+    <button class="chip" data-cam="rearRight34" type="button">8. Rear-R 3/4</button>
+    <button class="chip" data-cam="headCloseup" type="button">9. Head Close-Up</button>
+    <button class="chip" data-cam="hero" type="button">10. Hero</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip" data-season="spring" type="button">Spring</button>
-    <button class="chip active" data-season="summer" type="button">Summer</button>
-    <button class="chip" data-season="autumn" type="button">Autumn</button>
-    <button class="chip" data-season="winter" type="button">Winter Coat</button>
+    <button class="chip active" data-time="studioGrey" type="button">Studio Grey</button>
+    <button class="chip" data-time="studioWhite" type="button">Studio White</button>
+    <button class="chip" data-time="golden" type="button">Golden</button>
+    <button class="chip" data-time="noon" type="button">Noon</button>
+    <button class="chip" data-time="dawn" type="button">Dawn</button>
+    <button class="chip" data-time="dusk" type="button">Dusk</button>
 
     <span class="chip-sep" aria-hidden="true"></span>
 
@@ -47,30 +42,8 @@
 
     <span class="chip-sep" aria-hidden="true"></span>
 
-    <button class="chip" data-time="dawn" type="button">Dawn</button>
-    <button class="chip" data-time="noon" type="button">Noon</button>
-    <button class="chip active" data-time="golden" type="button">Golden</button>
-    <button class="chip" data-time="dusk" type="button">Dusk</button>
-    <button class="chip" data-time="studio" type="button">Studio White</button>
-
-    <span class="chip-sep" aria-hidden="true"></span>
-
-    <button class="chip active" data-cam="hero" type="button">Hero</button>
-    <button class="chip" data-cam="front" type="button">Front</button>
-    <button class="chip" data-cam="side" type="button">Left</button>
-    <button class="chip" data-cam="right" type="button">Right</button>
-    <button class="chip" data-cam="rear" type="button">Rear</button>
-    <button class="chip" data-cam="rear34" type="button">Rear 3/4</button>
-    <button class="chip" data-cam="portrait" type="button">Head &amp; Face</button>
-    <button class="chip" data-cam="tail" type="button">Brush Tail</button>
-    <button class="chip" data-cam="socks" type="button">Black Socks</button>
-    <button class="chip" data-cam="dorsal" type="button">Dorsal</button>
+    <button id="dnaBtn" class="chip" type="button">Coat DNA</button>
   </nav>
-
-  <div id="fsmDock" aria-label="Animation Transitions">
-    <span id="fsmBadge" class="chip chip-fsm">IDLE · SPAWN → IDLE</span>
-    <span id="fsmEdges" class="fsm-edges"></span>
-  </div>
 
   <script type="module" src="/src/workshop.ts"></script>
 </body>

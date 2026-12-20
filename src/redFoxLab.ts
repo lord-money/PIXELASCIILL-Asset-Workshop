@@ -1,67 +1,33 @@
-// PIXELASCIILL Asset Workshop — Land Fauna: Red Fox (Vulpes vulpes) v3 TRUE-ANATOMY REBUILD
-// 100% Watertight Continuous High-Density SDF Sculpture (EXACT Royal Stag / Graceful Hind Quality Recipe!)
-// Calibrated millimeter-by-millimeter against European Red Fox photography (11215..11221.jpg):
-//   * True athletic fox proportions: 0.415 m withers height, 0.50 m compact deep plush chest-to-rump body
-//   * Short, thick, plush neck flowing seamlessly from deep furry chest into a full domed vulpine skull
-//   * Graceful medium-slender snout (11.8 cm), rounded cheeks (zero detached lumps!), glossy black button nose
-//   * Broad-based pointed triangular black-backed ears (9.6 cm) packed with soft creamy-white inner tufts
-//   * Forward-set golden-amber vertical-slit almond eyes with crisp dark eyeliner & sleeping lash closure
-//   * Silky combed fiery russet-orange pelage with smooth silvery-buff dorsal frost (ZERO polka dots!)
-//   * Tall slender athletic legs with sleek jet-black "socks" & dainty 4-toed paws seated at y = 0.000
-//   * Seamless plush white-tipped brush tail flowing naturally out of the sloping russet croup!
+// PIXELASCIILL Asset Workshop — Still Adult Red Fox (Vulpes vulpes) v4 Reference Sculpture
+// Laser-focused 360-degree photorealistic 3D ASCII character modelling sculpture calibrated 1:1
+// against the 10-photo multi-angle European Red Fox reference collection (11228..11237.jpg):
+//   * True orthographic camera (zero perspective distortion) for Left, Right, Front & Rear views
+//   * Exact 10 anatomical inspection views + Neutral Studio Grey/White backdrop
+//   * Ultra-dense watertight 2-level SDF sculpture (~82K+ pts) with silky combed directional fur flow
+//   * Calibrated proportions: 0.40 m withers, 0.55 m chest-to-rump, tall slender black-socked digitigrade legs,
+//     plush short neck & white chest ruff, domed skull with forehead stop, sleek pointed snout, forward-set
+//     amber slit eyes, broad black-backed triangular ears, and seamless plush white-tipped brush tail!
+//   * Asymmetric natural coat markings (never blindly mirrored) + 10x14 px Close-Up Anti-Split Freeze!
 
-import {
-  FOX_FSM_GRAPH,
-  FOX_STATE_LABELS,
-  FOX_STATE_LIST,
-  RedFoxFSM,
-  createNeutralFoxPose,
-  solveFoxGroundedPose,
-  type FoxAnimState,
-  type FoxPose,
-  type FoxRigLandmarks,
-  type FoxTransitionEdge,
-  type FoxTrigger,
-} from './redFoxAnim';
-
-export {
-  FOX_FSM_GRAPH,
-  FOX_STATE_LABELS,
-  FOX_STATE_LIST,
-  type FoxAnimState,
-  type FoxTransitionEdge,
-  type FoxTrigger,
-};
-
-export type RedFoxView = 'adult' | 'vixen' | 'kit' | 'den';
-export type RedFoxBehavior = FoxAnimState | 'inspect';
-export type RedFoxSeason = 'spring' | 'summer' | 'autumn' | 'winter';
-export type RedFoxTimePreset = 'dawn' | 'noon' | 'golden' | 'dusk' | 'studio';
+export type RedFoxTimePreset = 'studioGrey' | 'studioWhite' | 'golden' | 'noon' | 'dawn' | 'dusk';
 export type RedFoxCamPreset =
-  | 'hero'
-  | 'front'
-  | 'side'
-  | 'right'
-  | 'rear'
-  | 'rear34'
-  | 'portrait'
-  | 'tail'
-  | 'socks'
-  | 'dorsal';
+  | 'leftOrtho'
+  | 'rightOrtho'
+  | 'frontOrtho'
+  | 'rearOrtho'
+  | 'frontLeft34'
+  | 'frontRight34'
+  | 'rearLeft34'
+  | 'rearRight34'
+  | 'headCloseup'
+  | 'hero';
 export type RedFoxAsciiMode = 'ultra' | 'pixel' | 'cinema';
 
 export interface RedFoxLabState {
   seed: number;
-  view: RedFoxView;
-  behavior: RedFoxBehavior;
-  animState: FoxAnimState;
-  autoMode: boolean;
-  stillFreeze: boolean;
-  lastTransition: string;
-  availableTransitions: FoxTransitionEdge[];
-  season: RedFoxSeason;
   timePreset: RedFoxTimePreset;
   camPreset: RedFoxCamPreset;
+  isOrtho: boolean;
   asciiMode: RedFoxAsciiMode;
   pointCount: number;
   fps: number;
@@ -135,12 +101,12 @@ function mixCol(a: Vec3, b: Vec3, t: number): Vec3 {
 function scaleCol(a: Vec3, s: number): Vec3 {
   return [clamp(a[0] * s, 0.0, 1.0), clamp(a[1] * s, 0.0, 1.0), clamp(a[2] * s, 0.0, 1.0)];
 }
-function jitterCol(c: Vec3, rng: () => number, amp = 0.008): Vec3 {
+function jitterCol(c: Vec3, rng: () => number, amp = 0.007): Vec3 {
   const d = (rng() - 0.5) * 2.0 * amp;
   return [
-    clamp(c[0] + d + (rng() - 0.5) * amp * 0.28, 0.0, 1.0),
-    clamp(c[1] + d + (rng() - 0.5) * amp * 0.28, 0.0, 1.0),
-    clamp(c[2] + d + (rng() - 0.5) * amp * 0.28, 0.0, 1.0),
+    clamp(c[0] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
+    clamp(c[1] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
+    clamp(c[2] + d + (rng() - 0.5) * amp * 0.25, 0.0, 1.0),
   ];
 }
 function smin(a: number, b: number, k: number): number {
@@ -279,380 +245,227 @@ class PointCloudBuilder {
 }
 
 // =============================================================================
-// CALIBRATED NATURAL PHOTOGRAPHIC LINEAR-SPACE RED FOX PALETTES (11215..11221.jpg!)
-// Smooth, rich, deep coppery-russet orange (ZERO yellow-mustard, ZERO polka-dots!)
+// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE EUROPEAN RED FOX PALETTE (11228..11237.jpg)
 // =============================================================================
-const COL_FOX_NOSE: Vec3      = [0.010, 0.009, 0.011];
-const COL_FOX_NOSTRIL: Vec3   = [0.002, 0.002, 0.003];
-const COL_FOX_LIP_DARK: Vec3  = [0.016, 0.012, 0.011];
-const COL_FOX_EAR_BACK: Vec3  = [0.012, 0.010, 0.011];
-const COL_FOX_EAR_INNER: Vec3 = [0.220, 0.160, 0.130];
-const COL_FOX_EAR_TUFT: Vec3  = [0.855, 0.825, 0.770];
+const COL_FOX_NOSE: Vec3      = [0.008, 0.008, 0.010];
+const COL_FOX_NOSTRIL: Vec3   = [0.001, 0.001, 0.002];
+const COL_FOX_LIP_DARK: Vec3  = [0.014, 0.010, 0.010];
+const COL_FOX_EAR_BACK: Vec3  = [0.011, 0.010, 0.011]; // Velvety jet-black upper ear backs (11231, 11237!)
+const COL_FOX_EAR_INNER: Vec3 = [0.185, 0.138, 0.112]; // Soft recessed inner ear cup
+const COL_FOX_EAR_TUFT: Vec3  = [0.855, 0.822, 0.765]; // Warm creamy-white inner ear guard tufts (11234, 11235!)
 const COL_FOX_CLAW: Vec3      = [0.018, 0.015, 0.014];
-const COL_FOX_EYE_IRIS: Vec3  = [0.760, 0.420, 0.048];
-const COL_FOX_EYE_OUTER: Vec3 = [0.380, 0.155, 0.018];
+const COL_FOX_EYE_IRIS: Vec3  = [0.785, 0.435, 0.052]; // Warm glowing golden-amber iris (11235, 11230!)
+const COL_FOX_EYE_OUTER: Vec3 = [0.365, 0.145, 0.016];
 
 export interface RedFoxCoatPalette {
   name: string;
-  coatDeep: Vec3;       // Deep rich burnt-copper shadow undercoat
-  coatRich: Vec3;       // Iconic warm European Red Fox fiery russet-orange (11215, 11216)
-  coatWarm: Vec3;       // Sunlit golden-orange outer shoulder/head highlight
-  saddleFrost: Vec3;    // Soft silky silver-taupe grizzled back/rump frost (blended smoothly!)
-  dorsalSpine: Vec3;    // Subtle darker dorsal ridge / Cross-Fox cross
-  whiteBib: Vec3;       // Warm creamy-white cheeks, throat bib, chest ruff & belly
-  whiteShadow: Vec3;    // Soft warm-ash inner chest ruff depth (smooth fur shading, never blotchy!)
-  sockBlack: Vec3;      // Sleek charcoal-black stockings ("socks") on lower legs & paws
-  sockBlend: Vec3;      // Rich dark-chestnut upper stocking feather
-  tailBase: Vec3;       // Matching fiery russet upper tail root (100% seamless with rump!)
-  tailDark: Vec3;       // Rich dark charcoal-umber mid-brush dorsal wash (11215, 11216)
-  tailUnder: Vec3;      // Soft warm buff-russet brush underside
-  tailWhite: Vec3;      // Fluffy creamy-white brush tip!
-  tearDark: Vec3;       // Soft charcoal tear-mark from eye to upper lip
-  crossStrength: number;
+  coatDeep: Vec3;       // Rich burnt-copper undercoat depth
+  coatRich: Vec3;       // Classic glowing European Red Fox fiery russet-orange (11229, 11233, 11235)
+  coatWarm: Vec3;       // Sunlit golden-orange shoulder/head/upper-flank pelage
+  saddleSilver: Vec3;   // Soft grizzled silver-cream frosted saddle across mid-back & rump (11233, 11231, 11229!)
+  dorsalSpine: Vec3;    // Subtle warm-chestnut dorsal spine shading
+  whiteBib: Vec3;       // Snowy creamy-white chin, cheeks, throat bib, chest ruff & inner hind legs
+  whiteAsh: Vec3;       // Soft warm cool-grey shadow inside fluffy chest ruff (11230, 11234!)
+  sockBlack: Vec3;      // Deep jet-black "socks" on front shins, ankles & paws (11233, 11234!)
+  sockBlend: Vec3;      // Rich dark-chestnut feathered transition above the black stockings
+  tailRoot: Vec3;       // Matching fiery russet tail base
+  tailGland: Vec3;      // Authentic dark smoky dorsal tail-gland smudge ("violet gland" — 11231, 11232!)
+  tailMidDark: Vec3;    // Dark charcoal-brown dorsal guard shading along mid-brush
+  tailUnder: Vec3;      // Soft warm buff-ochre underside of the brush
+  tailWhite: Vec3;      // Fluffy snowy-white brush flag tip (11233, 11228!)
+  tearDark: Vec3;       // Crisp dark charcoal tear-mark & whisker-line shadow
 }
 
 const FOX_COAT_MORPHS: RedFoxCoatPalette[] = [
-  // 0: EUROPEAN RUSSET (Flagship matching 11215.jpg & 11216.jpg!)
+  // 0: CLASSIC EUROPEAN RUSSET (Flagship calibrated directly to 11233.jpg, 11228.jpg, 11234.jpg, 11235.jpg!)
   {
     name: 'EUROPEAN RUSSET',
-    coatDeep:    [0.195, 0.045, 0.008],
-    coatRich:    [0.485, 0.128, 0.018],
-    coatWarm:    [0.685, 0.245, 0.036],
-    saddleFrost: [0.435, 0.345, 0.245],
-    dorsalSpine: [0.140, 0.038, 0.010],
-    whiteBib:    [0.865, 0.835, 0.785],
-    whiteShadow: [0.320, 0.285, 0.255],
-    sockBlack:   [0.014, 0.012, 0.013],
-    sockBlend:   [0.105, 0.042, 0.016],
-    tailBase:    [0.465, 0.132, 0.020],
-    tailDark:    [0.068, 0.048, 0.036],
-    tailUnder:   [0.415, 0.260, 0.135],
-    tailWhite:   [0.915, 0.895, 0.858],
-    tearDark:    [0.032, 0.019, 0.013],
-    crossStrength: 0.22,
+    coatDeep:     [0.195, 0.046, 0.008],
+    coatRich:     [0.515, 0.142, 0.020],
+    coatWarm:     [0.725, 0.278, 0.048],
+    saddleSilver: [0.545, 0.465, 0.365],
+    dorsalSpine:  [0.155, 0.042, 0.011],
+    whiteBib:     [0.885, 0.865, 0.825],
+    whiteAsh:     [0.345, 0.320, 0.298],
+    sockBlack:    [0.012, 0.011, 0.012],
+    sockBlend:    [0.110, 0.044, 0.016],
+    tailRoot:     [0.495, 0.148, 0.024],
+    tailGland:    [0.042, 0.030, 0.024],
+    tailMidDark:  [0.072, 0.052, 0.038],
+    tailUnder:    [0.465, 0.310, 0.165],
+    tailWhite:    [0.935, 0.922, 0.892],
+    tearDark:     [0.028, 0.017, 0.012],
   },
-  // 1: AUTUMN EMBER (Vibrant blazing crimson-russet like 11219.jpg!)
+  // 1: DEEP AUTUMN EMBER
   {
     name: 'AUTUMN EMBER',
-    coatDeep:    [0.235, 0.040, 0.006],
-    coatRich:    [0.585, 0.122, 0.014],
-    coatWarm:    [0.790, 0.240, 0.028],
-    saddleFrost: [0.485, 0.315, 0.195],
-    dorsalSpine: [0.165, 0.032, 0.008],
-    whiteBib:    [0.885, 0.852, 0.795],
-    whiteShadow: [0.295, 0.255, 0.225],
-    sockBlack:   [0.012, 0.010, 0.011],
-    sockBlend:   [0.110, 0.038, 0.014],
-    tailBase:    [0.545, 0.125, 0.016],
-    tailDark:    [0.058, 0.038, 0.026],
-    tailUnder:   [0.465, 0.265, 0.125],
-    tailWhite:   [0.925, 0.905, 0.865],
-    tearDark:    [0.028, 0.016, 0.011],
-    crossStrength: 0.18,
+    coatDeep:     [0.235, 0.040, 0.006],
+    coatRich:     [0.610, 0.132, 0.014],
+    coatWarm:     [0.810, 0.255, 0.032],
+    saddleSilver: [0.525, 0.385, 0.255],
+    dorsalSpine:  [0.170, 0.034, 0.008],
+    whiteBib:     [0.895, 0.868, 0.818],
+    whiteAsh:     [0.315, 0.280, 0.252],
+    sockBlack:    [0.010, 0.009, 0.010],
+    sockBlend:    [0.115, 0.038, 0.013],
+    tailRoot:     [0.560, 0.135, 0.018],
+    tailGland:    [0.038, 0.024, 0.018],
+    tailMidDark:  [0.062, 0.042, 0.028],
+    tailUnder:    [0.495, 0.295, 0.145],
+    tailWhite:    [0.945, 0.930, 0.895],
+    tearDark:     [0.024, 0.014, 0.010],
   },
-  // 2: SILVER FROST (Paler frosty winter highland fox like 11217.jpg!)
+  // 2: FROSTED HIGHLAND
   {
-    name: 'SILVER FROST',
-    coatDeep:    [0.175, 0.088, 0.036],
-    coatRich:    [0.395, 0.215, 0.088],
-    coatWarm:    [0.575, 0.365, 0.175],
-    saddleFrost: [0.585, 0.540, 0.475],
-    dorsalSpine: [0.150, 0.110, 0.082],
-    whiteBib:    [0.905, 0.895, 0.880],
-    whiteShadow: [0.395, 0.388, 0.382],
-    sockBlack:   [0.020, 0.019, 0.021],
-    sockBlend:   [0.135, 0.105, 0.082],
-    tailBase:    [0.395, 0.235, 0.115],
-    tailDark:    [0.095, 0.088, 0.082],
-    tailUnder:   [0.495, 0.415, 0.315],
-    tailWhite:   [0.940, 0.935, 0.920],
-    tearDark:    [0.044, 0.034, 0.028],
-    crossStrength: 0.24,
-  },
-  // 3: CROSS FOX (Dramatic charcoal shoulder cross + fiery russet flanks!)
-  {
-    name: 'CROSS FOX',
-    coatDeep:    [0.125, 0.034, 0.008],
-    coatRich:    [0.435, 0.132, 0.020],
-    coatWarm:    [0.645, 0.245, 0.042],
-    saddleFrost: [0.345, 0.285, 0.225],
-    dorsalSpine: [0.026, 0.020, 0.018],
-    whiteBib:    [0.745, 0.710, 0.665],
-    whiteShadow: [0.185, 0.165, 0.152],
-    sockBlack:   [0.010, 0.009, 0.010],
-    sockBlend:   [0.062, 0.028, 0.014],
-    tailBase:    [0.340, 0.115, 0.022],
-    tailDark:    [0.028, 0.022, 0.020],
-    tailUnder:   [0.335, 0.215, 0.115],
-    tailWhite:   [0.885, 0.870, 0.840],
-    tearDark:    [0.018, 0.013, 0.011],
-    crossStrength: 0.80,
-  },
-  // 4: AMBER MEADOW (Warm golden-copper pouncing fox like 11220.jpg!)
-  {
-    name: 'AMBER MEADOW',
-    coatDeep:    [0.235, 0.074, 0.012],
-    coatRich:    [0.545, 0.215, 0.032],
-    coatWarm:    [0.755, 0.365, 0.068],
-    saddleFrost: [0.520, 0.405, 0.265],
-    dorsalSpine: [0.165, 0.068, 0.020],
-    whiteBib:    [0.875, 0.845, 0.785],
-    whiteShadow: [0.340, 0.305, 0.265],
-    sockBlack:   [0.013, 0.012, 0.013],
-    sockBlend:   [0.105, 0.048, 0.018],
-    tailBase:    [0.515, 0.208, 0.038],
-    tailDark:    [0.072, 0.052, 0.036],
-    tailUnder:   [0.485, 0.335, 0.165],
-    tailWhite:   [0.920, 0.902, 0.865],
-    tearDark:    [0.032, 0.020, 0.014],
-    crossStrength: 0.16,
+    name: 'FROSTED HIGHLAND',
+    coatDeep:     [0.175, 0.082, 0.032],
+    coatRich:     [0.415, 0.222, 0.086],
+    coatWarm:     [0.605, 0.375, 0.172],
+    saddleSilver: [0.645, 0.605, 0.545],
+    dorsalSpine:  [0.150, 0.105, 0.075],
+    whiteBib:     [0.915, 0.908, 0.892],
+    whiteAsh:     [0.415, 0.408, 0.402],
+    sockBlack:    [0.018, 0.017, 0.019],
+    sockBlend:    [0.140, 0.108, 0.082],
+    tailRoot:     [0.415, 0.238, 0.110],
+    tailGland:    [0.055, 0.048, 0.044],
+    tailMidDark:  [0.095, 0.085, 0.078],
+    tailUnder:    [0.525, 0.440, 0.335],
+    tailWhite:    [0.955, 0.952, 0.942],
+    tearDark:     [0.038, 0.028, 0.022],
   },
 ];
 
-export type FoxArchetype = 'adult' | 'vixen' | 'kit';
-
-export interface RedFoxDNA {
-  archetype: FoxArchetype;
+export interface AdultRedFoxDNA {
   dnaLabel: string;
   coat: RedFoxCoatPalette;
   bodyScale: number;
-  torsoLenMul: number;
   fluffMul: number;
-  skullLenMul: number;
-  earScale: number;
-  earDirL: Vec3;
-  earDirR: Vec3;
-  tailLenMul: number;
-  tailBrushMul: number;
   whiteTipStart: number;
-  sockHeightMul: number;
+  sockHeightL: number;
+  sockHeightR: number;
   fStrideL: number;
   fStrideR: number;
   bStrideL: number;
   bStrideR: number;
 }
 
-export function deriveRedFoxDNA(seed: number, archetype: FoxArchetype): RedFoxDNA {
-  const isFlagship = (seed === 20261220);
-  const r = createRng((seed ^ (archetype === 'adult' ? 0x51a7f091 : (archetype === 'vixen' ? 0x6b4e83a5 : 0x9e3779b1))) >>> 0);
-  const range = (a: number, b: number) => a + r() * (b - a);
-
-  if (isFlagship) {
-    if (archetype === 'adult') {
-      return {
-        archetype,
-        dnaLabel: 'HIGHLAND · EUROPEAN RUSSET',
-        coat: FOX_COAT_MORPHS[0],
-        bodyScale: 1.00,
-        torsoLenMul: 1.00,
-        fluffMul: 1.00,
-        skullLenMul: 1.00,
-        earScale: 1.00,
-        earDirL: normalize3(-0.24, 0.94, 0.22),
-        earDirR: normalize3( 0.24, 0.94, 0.22),
-        tailLenMul: 1.00,
-        tailBrushMul: 1.00,
-        whiteTipStart: 0.77,
-        sockHeightMul: 1.00,
-        fStrideL:  0.020,
-        fStrideR: -0.016,
-        bStrideL: -0.018,
-        bStrideR:  0.022,
-      };
-    }
-    if (archetype === 'vixen') {
-      return {
-        archetype,
-        dnaLabel: 'SILKEN · AUTUMN EMBER',
-        coat: FOX_COAT_MORPHS[1],
-        bodyScale: 0.92,
-        torsoLenMul: 0.98,
-        fluffMul: 0.98,
-        skullLenMul: 0.96,
-        earScale: 1.03,
-        earDirL: normalize3(-0.26, 0.94, 0.22),
-        earDirR: normalize3( 0.26, 0.94, 0.22),
-        tailLenMul: 1.02,
-        tailBrushMul: 1.02,
-        whiteTipStart: 0.76,
-        sockHeightMul: 1.00,
-        fStrideL:  0.018,
-        fStrideR: -0.014,
-        bStrideL: -0.016,
-        bStrideR:  0.018,
-      };
-    }
+export function deriveAdultRedFoxDNA(seed: number): AdultRedFoxDNA {
+  if (seed === 20261220) {
     return {
-      archetype: 'kit',
-      dnaLabel: 'CUB · EUROPEAN RUSSET',
+      dnaLabel: 'ADULT · EUROPEAN RUSSET',
       coat: FOX_COAT_MORPHS[0],
-      bodyScale: 0.62,
-      torsoLenMul: 0.88,
-      fluffMul: 1.10,
-      skullLenMul: 0.86,
-      earScale: 1.18,
-      earDirL: normalize3(-0.34, 0.92, 0.20),
-      earDirR: normalize3( 0.34, 0.92, 0.20),
-      tailLenMul: 0.86,
-      tailBrushMul: 0.94,
-      whiteTipStart: 0.78,
-      sockHeightMul: 0.92,
-      fStrideL:  0.015,
-      fStrideR: -0.013,
-      bStrideL: -0.013,
-      bStrideR:  0.015,
+      bodyScale: 1.00,
+      fluffMul: 1.00,
+      whiteTipStart: 0.76,
+      // Subtle natural left/right asymmetry (never blindly mirrored!)
+      sockHeightL: 1.00,
+      sockHeightR: 1.05,
+      fStrideL:  0.016,
+      fStrideR: -0.016,
+      bStrideL: -0.014,
+      bStrideR:  0.018,
     };
   }
-
+  const r = createRng((seed ^ 0x51a7f091) >>> 0);
   const coat = FOX_COAT_MORPHS[Math.floor(r() * FOX_COAT_MORPHS.length)];
-  const baseScale = archetype === 'adult' ? range(0.96, 1.05) : (archetype === 'vixen' ? range(0.89, 0.95) : range(0.58, 0.66));
-  const torsoLenMul = archetype === 'kit' ? range(0.84, 0.91) : range(0.96, 1.04);
-  const fluffMul = archetype === 'kit' ? range(1.04, 1.15) : range(0.95, 1.08);
-  const skullLenMul = archetype === 'kit' ? range(0.82, 0.90) : range(0.95, 1.05);
-  const earScale = archetype === 'kit' ? range(1.12, 1.24) : range(0.95, 1.06);
-  const tailBrushMul = range(0.94, 1.08);
-  const buildTag = fluffMul > 1.04 ? 'PLUSH' : (tailBrushMul > 1.03 ? 'BRUSH' : (archetype === 'kit' ? 'CUB' : 'MEADOW'));
-
   return {
-    archetype,
-    dnaLabel: `${buildTag} · ${coat.name}`,
+    dnaLabel: `ADULT · ${coat.name}`,
     coat,
-    bodyScale: baseScale,
-    torsoLenMul,
-    fluffMul,
-    skullLenMul,
-    earScale,
-    earDirL: normalize3(-range(0.20, 0.34), range(0.90, 0.96), range(0.16, 0.26)),
-    earDirR: normalize3( range(0.20, 0.34), range(0.90, 0.96), range(0.16, 0.26)),
-    tailLenMul: archetype === 'kit' ? range(0.80, 0.90) : range(0.96, 1.06),
-    tailBrushMul,
-    whiteTipStart: range(0.74, 0.81),
-    sockHeightMul: range(0.94, 1.08),
-    fStrideL:  range(0.010, 0.026),
-    fStrideR: -range(0.010, 0.024),
-    bStrideL: -range(0.010, 0.026),
-    bStrideR:  range(0.010, 0.026),
-  };
-}
-
-export function getFoxLandmarks(dna: RedFoxDNA): FoxRigLandmarks {
-  const sc = dna.bodyScale;
-  const tMul = dna.torsoLenMul;
-  // Compact, athletic European Red Fox skeleton (0.415 m withers height, 0.50 m torso length!)
-  const fzOff = 0.148 * tMul;
-  const bzOff = -0.165 * tMul;
-  const isKit = dna.archetype === 'kit';
-  const pollPos: Vec3 = isKit
-    ? [0.0, 0.455, fzOff + 0.132]
-    : [0.0, 0.478, fzOff + 0.146];
-
-  const fFootX = 0.044 * sc;
-  const bFootX = 0.048 * sc;
-  const fzPaw = (fzOff + 0.008) * sc;
-  const bzPaw = (bzOff - 0.036) * sc;
-
-  return {
-    sc,
-    bodyCenterY: 0.340 * sc,
-    neckPivot: [0.0, 0.365 * sc, (fzOff + 0.012) * sc],
-    headPivot: [pollPos[0] * sc, pollPos[1] * sc, pollPos[2] * sc],
-    legPivotY: 0.335 * sc,
-    legPivotYZ: [fzOff * sc, bzOff * sc],
-    legKneeY: [0.185 * sc, 0.138 * sc],
-    legKneeZ: [(fzOff - 0.008) * sc, (bzOff - 0.048) * sc],
-    tailPivot: [0.0, 0.368 * sc, (bzOff - 0.072) * sc],
-    pawRestPos: [
-      [-fFootX, 0.0, fzPaw + dna.fStrideL * sc],
-      [ fFootX, 0.0, fzPaw + dna.fStrideR * sc],
-      [-bFootX, 0.0, bzPaw + dna.bStrideL * sc],
-      [ bFootX, 0.0, bzPaw + dna.bStrideR * sc],
-    ],
+    bodyScale: 0.97 + r() * 0.06,
+    fluffMul: 0.96 + r() * 0.08,
+    whiteTipStart: 0.72 + r() * 0.08,
+    sockHeightL: 0.94 + r() * 0.12,
+    sockHeightR: 0.94 + r() * 0.12,
+    fStrideL:  0.010 + r() * 0.018,
+    fStrideR: -(0.010 + r() * 0.018),
+    bStrideL: -(0.010 + r() * 0.018),
+    bStrideR:  0.010 + r() * 0.020,
   };
 }
 
 // -----------------------------------------------------------------------------
-// DAINTY COMPACT 4-TOED JET-BLACK VULPINE PAWS AT y = 0.000
+// REALISTIC DIGITIGRADE 4-TOED VULPINE PAW WITH HORIZONTAL FORWARD TOES AT y = 0.000
+// (Clearly matching the flat ground-planted oval paws in 11228.jpg & 11233.jpg!)
 // -----------------------------------------------------------------------------
-function addFoxPaw(
+function addFoxDigitigradePaw(
   b: PointCloudBuilder,
   rng: () => number,
-  footBase: Vec3,
-  yawRad: number,
+  anklePos: Vec3,
   sc: number,
   partKind: number,
   seedTag: number,
-  sockBlack: Vec3
+  sockBlack: Vec3,
+  toeFrost: Vec3
 ): void {
-  const cy = Math.cos(yawRad), sy = Math.sin(yawRad);
   const toW = (dx: number, dy: number, dz: number): Vec3 => [
-    footBase[0] + (dx * cy + dz * sy) * sc,
-    footBase[1] + dy * sc,
-    footBase[2] + (-dx * sy + dz * cy) * sc,
-  ];
-  const nW = (nx: number, ny: number, nz: number): Vec3 => [
-    nx * cy + nz * sy, ny, -nx * sy + nz * cy,
+    anklePos[0] + dx * sc,
+    anklePos[1] + dy * sc,
+    anklePos[2] + dz * sc,
   ];
 
-  const toeSpecs = [
-    { x: -0.0115, z: 0.012, r: 0.0056, len: 0.020 },
-    { x: -0.0040, z: 0.018, r: 0.0062, len: 0.024 },
-    { x:  0.0040, z: 0.018, r: 0.0062, len: 0.024 },
-    { x:  0.0115, z: 0.012, r: 0.0056, len: 0.020 },
-  ];
-
-  for (const toe of toeSpecs) {
-    for (let it = 0; it <= 9; ++it) {
-      const f = it / 9;
-      const rad = toe.r * Math.sin(clamp(0.16 + f * 0.80, 0.0, 1.0) * Math.PI);
-      const ringN = 12;
-      for (let k = 0; k < ringN; ++k) {
-        const a = (k / ringN) * Math.PI * 2.0 + (it & 1) * 0.25;
-        const ca = Math.cos(a), sa = Math.sin(a);
-        const dx = toe.x + ca * rad;
-        const dy = Math.max(0.000, 0.0078 + sa * rad * 0.85);
-        const dz = (toe.z - toe.len * 0.5) + f * toe.len;
-        const col = jitterCol(sockBlack, rng, 0.004);
-        const [px, py, pz] = toW(dx, dy, dz);
-        const [nx, ny, nz] = nW(ca, Math.max(-0.2, sa), 0.35 * f);
-        b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 7, 0.0064 * sc, 1.0, seedTag, 0.42);
-      }
-    }
-    for (let ic = 0; ic <= 4; ++ic) {
-      const fc = ic / 4;
-      const [px, py, pz] = toW(toe.x, 0.005 - fc * 0.0038, toe.z + toe.len * 0.50 + fc * 0.0062);
-      const [nx, ny, nz] = nW(0.0, 0.45 - fc * 0.5, 0.85);
-      b.push(px, py, pz, nx, ny, nz, COL_FOX_CLAW[0], COL_FOX_CLAW[1], COL_FOX_CLAW[2], partKind, 0, 0.0034 * sc, 1.0, seedTag, 0.90);
+  // Forward-sloping paw bridge connecting vertical ankle smoothly down onto the horizontal toes!
+  for (let i = 0; i <= 8; ++i) {
+    const f = i / 8;
+    const cy = mix(0.024, 0.011, f);
+    const cz = mix(0.000, 0.020, f);
+    const rx = mix(0.0128, 0.0162, f);
+    const ry = mix(0.0125, 0.0100, f);
+    for (let k = 0; k < 18; ++k) {
+      const a = (k / 18) * Math.PI * 2.0 + (i & 1) * 0.18;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const [px, py, pz] = toW(ca * rx, Math.max(0.000, cy + sa * ry), cz + sa * 0.004);
+      const col = jitterCol(sockBlack, rng, 0.004);
+      b.push(px, py, pz, ca, Math.max(-0.2, sa), 0.32, col[0], col[1], col[2], partKind, 7, 0.0056 * sc, 1.0, seedTag, 0.42);
     }
   }
 
-  for (let iy = 0; iy <= 7; ++iy) {
-    const fy = iy / 7;
-    for (let k = 0; k < 18; ++k) {
-      const a = (k / 18) * Math.PI * 2.0 + (iy & 1) * 0.18;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const rx = mix(0.0160, 0.0128, fy);
-      const rz = mix(0.0200, 0.0150, fy);
-      const [px, py, pz] = toW(ca * rx, fy * 0.021, -0.003 + sa * rz);
-      const [nx, ny, nz] = nW(ca, 0.25, sa);
-      const col = jitterCol(sockBlack, rng, 0.004);
-      b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], partKind, 7, 0.0070 * sc, 0.98, seedTag, 0.42);
+  // 4 sculpted oval fox toes extending cleanly forward (+Z) seated flush at y = 0.000!
+  const toeSpecs = [
+    { x: -0.0120, z0: 0.014, r: 0.0056, len: 0.022 },
+    { x: -0.0042, z0: 0.018, r: 0.0062, len: 0.028 },
+    { x:  0.0042, z0: 0.018, r: 0.0062, len: 0.028 },
+    { x:  0.0120, z0: 0.014, r: 0.0056, len: 0.022 },
+  ];
+
+  for (const toe of toeSpecs) {
+    for (let it = 0; it <= 10; ++it) {
+      const f = it / 10;
+      const rad = toe.r * Math.sin(clamp(0.14 + f * 0.82, 0.0, 1.0) * Math.PI);
+      for (let k = 0; k < 12; ++k) {
+        const a = (k / 12) * Math.PI * 2.0 + (it & 1) * 0.25;
+        const ca = Math.cos(a), sa = Math.sin(a);
+        const dx = toe.x + ca * rad;
+        const dy = Math.max(0.000, 0.0072 + sa * rad * 0.82);
+        const dz = toe.z0 + f * toe.len;
+        const tinyFrost = smoothstepJS(0.84, 1.0, f) * smoothstepJS(0.2, 0.8, sa) * 0.08;
+        const col = jitterCol(mixCol(sockBlack, toeFrost, tinyFrost), rng, 0.004);
+        const [px, py, pz] = toW(dx, dy, dz);
+        b.push(px, py, pz, ca, Math.max(-0.2, sa), 0.35 * f, col[0], col[1], col[2], partKind, 7, 0.0054 * sc, 1.0, seedTag, 0.42);
+      }
+    }
+    // Delicate dark glossy claw at tip of each toe
+    for (let ic = 0; ic <= 4; ++ic) {
+      const fc = ic / 4;
+      const [px, py, pz] = toW(toe.x, Math.max(0.0005, 0.0048 - fc * 0.0040), toe.z0 + toe.len + fc * 0.0062);
+      b.push(px, py, pz, 0.0, 0.4 - fc * 0.5, 0.88, COL_FOX_CLAW[0], COL_FOX_CLAW[1], COL_FOX_CLAW[2], partKind, 0, 0.0030 * sc, 1.0, seedTag, 0.90);
     }
   }
 }
 
 // -----------------------------------------------------------------------------
-// GRACEFUL SILKY WHITE-TIPPED VULPINE BRUSH TAIL (EXACT 11215 & 11216 PROPORTIONS!)
-// Seamless fiery russet root -> lush dark-dorsal grizzled brush -> feathery snowy-white tip!
+// LUSH FULL-LENGTH WHITE-TIPPED BRUSH TAIL (EXACT 11233.jpg, 11228.jpg, 11231.jpg!)
+//   * Flows seamlessly out of the sloping russet croup (0..18% russet + dark violet-gland smudge)
+//   * Sweeps naturally down-back (~44 cm long, ~11 cm plush mid-brush)
+//   * Feathered snowy-white tag on distal 24% tapering gracefully to a soft tip!
 // -----------------------------------------------------------------------------
-function addFoxBrushTail(
+function addAdultFoxBrushTail(
   b: PointCloudBuilder,
   rng: () => number,
   ctrlPts: Vec3[],
   sc: number,
-  brushMul: number,
   whiteTipStart: number,
   C: RedFoxCoatPalette,
-  detailMul: number,
   seedTag: number
 ): void {
   let totalLen = 0.0;
@@ -662,18 +475,18 @@ function addFoxBrushTail(
     totalLen += Math.hypot(cur[0] - prev[0], cur[1] - prev[1], cur[2] - prev[2]);
     prev = cur;
   }
-  const stepDist = (0.0042 / Math.max(0.72, detailMul)) * sc;
-  const steps = Math.max(68, Math.round(totalLen / Math.max(0.0024, stepDist)));
+  const stepDist = 0.0036 * sc;
+  const steps = Math.max(88, Math.round(totalLen / stepDist));
 
   const t0 = evalCatmullRom(ctrlPts, 0.0).tan;
   let uAxis = normalize3(1.0, 0.0, 0.0);
   const dot0 = uAxis[0] * t0[0] + uAxis[1] * t0[1] + uAxis[2] * t0[2];
   uAxis = normalize3(uAxis[0] - t0[0] * dot0, uAxis[1] - t0[1] * dot0, uAxis[2] - t0[2] * dot0);
 
-  // Graceful plush cylindrical fox brush — sleek root tapering smoothly to full mid-brush & soft feathered tip!
-  const radXCurve = [0.030, 0.042, 0.049, 0.049, 0.042, 0.024, 0.004];
-  const radYCurve = [0.034, 0.046, 0.055, 0.055, 0.047, 0.027, 0.004];
-  const ptBase = (0.0112 / Math.sqrt(Math.max(0.68, detailMul))) * sc;
+  // Authentic thick European Red Fox brush profile (narrow root -> very full plush lower brush -> tapered white flag!)
+  const radXCurve = [0.028, 0.044, 0.054, 0.056, 0.050, 0.030, 0.005];
+  const radYCurve = [0.032, 0.048, 0.060, 0.062, 0.055, 0.033, 0.005];
+  const ptBase = 0.0094 * sc;
 
   for (let is = 0; is <= steps; ++is) {
     const t = is / steps;
@@ -682,134 +495,90 @@ function addFoxBrushTail(
     uAxis = normalize3(uAxis[0] - tan[0] * dotUT, uAxis[1] - tan[1] * dotUT, uAxis[2] - tan[2] * dotUT);
     const vAxis = normalize3(...cross3(tan, uAxis));
 
-    const rx = sampleScalarCurve(radXCurve, t) * sc * brushMul;
-    const ry = sampleScalarCurve(radYCurve, t) * sc * brushMul;
+    const rx = sampleScalarCurve(radXCurve, t) * sc;
+    const ry = sampleScalarCurve(radYCurve, t) * sc;
     const circum = Math.PI * 2.0 * Math.max(rx, ry);
-    const ringN = Math.max(16, Math.round(circum / Math.max(0.0042, stepDist * 1.06)));
+    const ringN = Math.max(18, Math.round(circum / (stepDist * 1.05)));
     const angOff = (is & 1) * (Math.PI / ringN);
 
     for (let layer = 0; layer < 2; ++layer) {
       const isOuter = layer === 1;
-      const nCount = isOuter ? Math.round(ringN * 0.90) : ringN;
+      const nCount = isOuter ? Math.round(ringN * 0.92) : ringN;
       for (let ic = 0; ic < nCount; ++ic) {
-        const a = (ic / nCount) * Math.PI * 2.0 + angOff + (rng() - 0.5) * 0.22;
+        const a = (ic / nCount) * Math.PI * 2.0 + angOff + (rng() - 0.5) * 0.20;
         const ca = Math.cos(a), sa = Math.sin(a);
-        const tJit = clamp(t + (rng() - 0.5) * (1.1 / steps), 0.0, 1.0);
+        const tJit = clamp(t + (rng() - 0.5) * (1.0 / steps), 0.0, 1.0);
 
-        // Smooth directional fur-clump relief (soft plush edge, zero jagged blobs!)
-        const furGrain = fbm3(ca * 5.2 + t * 14.0, sa * 5.2, t * 10.0 + layer * 1.7) - 0.5;
-        const fluffR = isOuter ? (1.03 + furGrain * 0.18) : (0.86 + furGrain * 0.10);
-        const backSweep = isOuter ? (0.010 * sc * smoothstepJS(0.04, 0.30, t)) : 0.0;
+        // Smooth directional combed fur grain along the tail (breaks silhouette softly without polka dots!)
+        const furFlow = fbm3(ca * 6.5 + t * 15.0 + 1.3, sa * 6.5 - 0.7, t * 11.0 + layer * 1.8) - 0.5;
+        const fluffR = isOuter ? (1.04 + furFlow * 0.16) : (0.86 + furFlow * 0.09);
+        const backSweep = isOuter ? (0.011 * sc * smoothstepJS(0.05, 0.30, t)) : 0.0;
 
         const ox = uAxis[0] * (ca * rx * fluffR) + vAxis[0] * (sa * ry * fluffR) + tan[0] * backSweep;
         const oy = uAxis[1] * (ca * rx * fluffR) + vAxis[1] * (sa * ry * fluffR) + tan[1] * backSweep;
         const oz = uAxis[2] * (ca * rx * fluffR) + vAxis[2] * (sa * ry * fluffR) + tan[2] * backSweep;
 
         const nOut = normalize3(
-          uAxis[0] * ca + vAxis[0] * sa + tan[0] * 0.30,
-          uAxis[1] * ca + vAxis[1] * sa + tan[1] * 0.30,
-          uAxis[2] * ca + vAxis[2] * sa + tan[2] * 0.30
+          uAxis[0] * ca + vAxis[0] * sa + tan[0] * 0.28,
+          uAxis[1] * ca + vAxis[1] * sa + tan[1] * 0.28,
+          uAxis[2] * ca + vAxis[2] * sa + tan[2] * 0.28
         );
 
-        // Seamless European Red Fox brush gradient (11215, 11216!):
-        //   * Root (t = 0..0.24): glowing fiery russet matching the rump 1:1
-        //   * Mid-brush (t = 0.20..whiteTipStart): warm russet under-brush + silky dark charcoal-brown dorsal shading
-        //   * Tip (t > whiteTipStart): feathered creamy-white snowy brush tip!
-        const featherT = tJit + furGrain * 0.09;
-        const whiteTipM = smoothstepJS(whiteTipStart - 0.05, whiteTipStart + 0.07, featherT);
-        const dorsalM = smoothstepJS(-0.45, 0.60, sa);
-        const midDarkBand = smoothstepJS(0.16, 0.42, tJit) * (1.0 - smoothstepJS(whiteTipStart - 0.06, whiteTipStart + 0.05, featherT));
+        // Natural non-mirrored European Red Fox brush markings (11233, 11231, 11232, 11228):
+        const asym = (vnoise3(p[0] * 8.0 + 4.1, p[1] * 8.0, p[2] * 8.0) - 0.5) * 0.05;
+        const featherT = tJit + furFlow * 0.10 + asym;
+        const whiteTipM = smoothstepJS(whiteTipStart - 0.05, whiteTipStart + 0.08, featherT);
+        const dorsalM = smoothstepJS(-0.45, 0.62, sa);
 
-        let col = mixCol(C.tailUnder, C.tailBase, dorsalM * 0.80 + 0.20);
-        col = mixCol(col, C.saddleFrost, smoothstepJS(0.12, 0.45, tJit) * (1.0 - whiteTipM) * clamp(0.18 + furGrain * 0.38, 0.0, 0.44));
-        const darkWash = midDarkBand * (0.28 + dorsalM * 0.56) * clamp(0.55 + furGrain * 0.72, 0.15, 1.0);
-        col = mixCol(col, C.tailDark, clamp(darkWash, 0.0, 0.86));
+        // Authentic dark smoky "violet gland" patch on upper dorsal tail root (t = 0.10..0.26, 11231.jpg & 11232.jpg!)
+        const glandM = smoothstepJS(0.08, 0.16, tJit) * (1.0 - smoothstepJS(0.22, 0.34, tJit))
+                     * smoothstepJS(0.32, 0.85, sa) * (1.0 - smoothstepJS(0.42, 0.85, Math.abs(ca)));
+        const midGuardM = smoothstepJS(0.20, 0.46, tJit) * (1.0 - smoothstepJS(whiteTipStart - 0.06, whiteTipStart + 0.05, featherT));
+
+        let col = mixCol(C.tailUnder, C.tailRoot, dorsalM * 0.82 + 0.18);
+        // Subtle silver-buff frost near tail base matching rump frost (11233.jpg & 11231.jpg!)
+        col = mixCol(col, C.saddleSilver, smoothstepJS(0.02, 0.24, tJit) * (1.0 - smoothstepJS(0.45, 0.72, tJit)) * clamp(0.22 + furFlow * 0.42, 0.0, 0.48));
+        // Dark smoky dorsal guard wash & violet gland patch
+        const darkWash = midGuardM * (0.24 + dorsalM * 0.54) * clamp(0.55 + furFlow * 0.68, 0.18, 1.0);
+        col = mixCol(col, C.tailMidDark, clamp(darkWash, 0.0, 0.82));
+        col = mixCol(col, C.tailGland, glandM * 0.72);
+        // Snowy-white feathered brush flag tip!
         col = mixCol(col, C.tailWhite, whiteTipM * 0.96);
-        if (!isOuter) col = scaleCol(col, 0.80);
+        if (!isOuter) col = scaleCol(col, 0.78);
 
         const [r, g, bl] = jitterCol(col, rng, 0.008);
-        const glyph = whiteTipM > 0.52 ? 10 : (darkWash > 0.48 ? 7 : 12);
-        const sub = whiteTipM > 0.52 ? 0.64 : (darkWash > 0.48 ? 0.40 : 0.24);
-        const sz = ptBase * mix(1.06, 0.68, t) * (isOuter ? 0.92 : 1.08);
-        const rigP = mix(0.02, 1.00, tJit);
-        b.push(p[0] + ox, p[1] + oy, p[2] + oz, nOut[0], nOut[1], nOut[2], r, g, bl, 0, glyph, sz, rigP, seedTag, sub);
+        const glyph = whiteTipM > 0.50 ? 10 : (darkWash > 0.46 || glandM > 0.4 ? 7 : 12);
+        const sub = whiteTipM > 0.50 ? 0.64 : (darkWash > 0.46 ? 0.40 : 0.24);
+        const sz = ptBase * mix(1.06, 0.68, t) * (isOuter ? 0.90 : 1.08);
+        b.push(p[0] + ox, p[1] + oy, p[2] + oz, nOut[0], nOut[1], nOut[2], r, g, bl, 0, glyph, sz, mix(0.02, 1.0, tJit), seedTag, sub);
       }
     }
   }
 }
 
 // =============================================================================
-// TRUE-PROPORTION SILKY WATERTIGHT RED FOX SCULPTURE (v3 — ZERO POLKA DOTS!)
+// STILL ADULT EUROPEAN RED FOX GENERATOR (1:1 WITH 10-PHOTO REFERENCE SHEET!)
 // =============================================================================
-export function appendRedFox(
-  b: PointCloudBuilder,
-  seed: number,
-  archetype: FoxArchetype = 'adult',
-  ox = 0.0, oy = 0.0, oz = 0.0,
-  yawRad = 0.0,
-  curledResting = false,
-  detailMul = 1.0,
-  seedTag = 0.0
-): void {
-  const dna = deriveRedFoxDNA(seed, archetype);
+export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
+  const b = new PointCloudBuilder();
+  const dna = deriveAdultRedFoxDNA(seed);
   const C = dna.coat;
-  const isKit = archetype === 'kit';
   const rng = createRng((seed ^ 0x51f0c3a9) >>> 0);
   const sc = dna.bodyScale;
-  const tMul = dna.torsoLenMul;
   const fl = dna.fluffMul;
+  const seedTag = 0.15;
 
-  const cy = Math.cos(yawRad), sy = Math.sin(yawRad);
+  const xf = (lx: number, ly: number, lz: number): Vec3 => [lx * sc, ly * sc, lz * sc];
 
-  const xfLocal = (lx: number, ly: number, lz: number, nx: number, ny: number, nz: number): [Vec3, Vec3] => {
-    let x = lx * sc, y = ly * sc, z = lz * sc;
-    let rnx = nx, rny = ny, rnz = nz;
-    if (curledResting) {
-      const R = 0.145 * sc;
-      const cz = -0.015 * sc;
-      const kappa = 1.12 / R;
-      const sRaw = z - cz;
-      const sClamped = clamp(sRaw, -0.25 * sc, 0.22 * sc);
-      const remZ = sRaw - sClamped;
-      const phi = sClamped * kappa;
-      const cP = Math.cos(phi), sP = Math.sin(phi);
-      const dR = R - x;
-      const bx = R - dR * cP;
-      const bz = cz + dR * sP;
-      x = bx + remZ * sP;
-      z = bz + remZ * cP;
-      const headDrop = smoothstepJS(0.08 * sc, 0.22 * sc, sRaw);
-      y = Math.max(0.018 * sc, y - 0.250 * sc - headDrop * 0.105 * sc);
-      const tnx = rnx * cP + rnz * sP;
-      const tnz = -rnx * sP + rnz * cP;
-      rnx = tnx; rnz = tnz;
-    }
-    const wx = ox + (x * cy + z * sy);
-    const wy = oy + y;
-    const wz = oz + (-x * sy + z * cy);
-    const wnx = rnx * cy + rnz * sy;
-    const wny = rny;
-    const wnz = -rnx * sy + rnz * cy;
-    return [[wx, wy, wz], [wnx, wny, wnz]];
-  };
-
-  // =========================================================================
-  // CALIBRATED REAL EUROPEAN RED FOX PROPORTIONS (11215.jpg, 11216.jpg, 11217.jpg)
-  //   * Shoulder/withers height: 0.415 m
-  //   * Compact deep athletic torso: fzOff = +0.148, bzOff = -0.165 (50 cm chest-to-rump!)
-  //   * Short, plush, proud neck sweeping forward-up so head sits naturally low & forward!
-  // =========================================================================
-  const fzOff = 0.148 * tMul;
-  const bzOff = -0.165 * tMul;
-  const pollPos: Vec3 = isKit
-    ? [0.0, 0.455, fzOff + 0.132]
-    : [0.0, 0.478, fzOff + 0.146];
-  const neckMid: Vec3 = isKit
-    ? [0.0, 0.402, fzOff + 0.068]
-    : [0.0, 0.415, fzOff + 0.076];
-
-  const headPitch = isKit ? 0.12 : 0.15;
+  // Calibrated real adult European Red Fox landmarks (11228.jpg, 11233.jpg, 11234.jpg, 11231.jpg):
+  //   Withers height = 0.400 m | Chest-to-rump = 0.55 m | Front leg height = 54% of withers!
+  const fzOff = 0.165;
+  const bzOff = -0.205;
+  const pollPos: Vec3 = [0.0, 0.468, 0.292];
+  const neckMid: Vec3 = [0.0, 0.392, 0.232];
+  const headPitch = 0.20;
   const chp = Math.cos(headPitch), shp = Math.sin(headPitch);
+
   const headToLocal = (hx: number, hy: number, hz: number): Vec3 => [
     pollPos[0] + hx,
     pollPos[1] + hy * chp - hz * shp,
@@ -825,20 +594,16 @@ export function appendRedFox(
     ny * shp + nz * chp
   );
 
-  // Full, plush, natural European Red Fox head (11215, 11216, 11217, 11221!)
-  // Shorter, fuller, balanced muzzle (11.8 cm from cranium — NEVER an anteater needle!)
-  const hLen = (isKit ? 0.098 : 0.118) * dna.skullLenMul;
-  const crMul = isKit ? 1.12 : 1.00;
+  // Sleek elongated pointed fox muzzle with distinct forehead stop & plush wide cheeks (11233, 11234, 11235!)
+  const hLen = 0.138;
   const pCranium = headToLocal(0.0,   0.008,  0.000);
-  const pCheek   = headToLocal(0.036 * crMul, -0.015, 0.016); // Smoothly integrated plush cheeks (ZERO detached lumps!)
-  const pFore    = headToLocal(0.0,   0.006,  hLen * 0.34);
-  const pBridge  = headToLocal(0.0,  -0.010,  hLen * 0.66);
-  const pNose    = headToLocal(0.0,  -0.018,  hLen * 0.96);
+  const pCheek   = headToLocal(0.038, -0.016, 0.016);
+  const pFore    = headToLocal(0.0,   0.001,  hLen * 0.33);
+  const pBridge  = headToLocal(0.0,  -0.015,  hLen * 0.66);
+  const pNose    = headToLocal(0.0,  -0.021,  hLen * 0.97);
   const pJaw     = headToLocal(0.0,  -0.028,  0.020);
-  const pChin    = headToLocal(0.0,  -0.028,  hLen * 0.86);
+  const pChin    = headToLocal(0.0,  -0.030,  hLen * 0.88);
 
-  const fShldX = 0.054 * fl, fKneeX = 0.046, fFootX = 0.044;
-  const bHipX  = 0.058 * fl, bHockX = 0.049, bFootX = 0.048;
   const fStrideL = dna.fStrideL, fStrideR = dna.fStrideR;
   const bStrideL = dna.bStrideL, bStrideR = dna.bStrideR;
 
@@ -856,110 +621,101 @@ export function appendRedFox(
     const ax = Math.abs(px);
     let d = 1e9;
 
-    const lbBody  = boxDist(ax, py, pz, 0.0, 0.14, 0.19, 0.49, bzOff - 0.16, fzOff + 0.16);
-    const lbNeck  = boxDist(ax, py, pz, 0.0, 0.13, 0.24, 0.56, fzOff - 0.08, pollPos[2] + 0.09);
-    const lbHead  = boxDist(ax, py, pz, 0.0, 0.11, 0.36, 0.58, pollPos[2] - 0.08, pollPos[2] + hLen + 0.05);
-    const lbFront = boxDist(ax, py, pz, 0.0, 0.11, 0.01, 0.42, fzOff - 0.12, fzOff + 0.12);
-    const lbBack  = boxDist(ax, py, pz, 0.0, 0.13, 0.01, 0.43, bzOff - 0.15, bzOff + 0.15);
+    const lbBody  = boxDist(ax, py, pz, 0.0, 0.14, 0.18, 0.45, bzOff - 0.15, fzOff + 0.16);
+    const lbNeck  = boxDist(ax, py, pz, 0.0, 0.13, 0.22, 0.55, fzOff - 0.08, pollPos[2] + 0.09);
+    const lbHead  = boxDist(ax, py, pz, 0.0, 0.12, 0.35, 0.57, pollPos[2] - 0.08, pollPos[2] + hLen + 0.05);
+    const lbFront = boxDist(ax, py, pz, 0.0, 0.11, 0.01, 0.39, fzOff - 0.10, fzOff + 0.10);
+    const lbBack  = boxDist(ax, py, pz, 0.0, 0.13, 0.01, 0.40, bzOff - 0.15, bzOff + 0.14);
     const lbMin   = Math.min(lbBody, lbNeck, lbHead, lbFront, lbBack);
 
-    // 1. DEEP, PLUSH, ATHLETIC, UNIFORM-WIDTH TORSO (NO ferret tube, NO peanut butt! — 11215, 11216!)
-    if (lbBody <= lbMin + 0.11) {
-      const dWithers = sdEllipsoid(px, py, pz, 0.0, 0.362, fzOff - 0.02, 0.072 * fl, 0.074 * fl, 0.105);
-      // Deep warm furry ribcage (~18 cm deep from spine to lower chest fur!)
-      const dRibs    = sdTaperedCapsule(px, py, pz, 0.0, 0.342, fzOff, 0.0, 0.348, bzOff + 0.02, 0.088 * fl, 0.080 * fl, 1.14);
-      // Plush full rounded chest tapering smoothly into V-brisket (11217.jpg!)
-      const dChest   = sdEllipsoid(px, py, pz, 0.0, 0.312, fzOff + 0.024, 0.076 * fl, 0.092 * fl, 0.098);
-      // Soft natural belly underline with gentle flank tuck-up before hind leg
-      const dBelly   = sdTaperedCapsule(px, py, pz, 0.0, 0.292, fzOff - 0.01, 0.0, 0.324, bzOff + 0.04, 0.078 * fl, 0.064 * fl, 1.18);
-      // Smooth continuous sloping croup (matches width of ribs so top view is a sleek teardrop, ZERO bulbous hips!)
-      const dCroup   = sdEllipsoid(px, py, pz, 0.0, 0.348, bzOff - 0.01, 0.075 * fl, 0.078 * fl, 0.106);
-      const dHaunch  = sdEllipsoid(ax, py, pz, 0.026, 0.315, bzOff - 0.028, 0.046 * fl, 0.074 * fl, 0.084);
+    // 1. DEEP, PLUSH, ATHLETIC FOX TORSO (11233, 11228, 11229, 11231 — sleek narrow hips, full furry chest!)
+    if (lbBody <= lbMin + 0.10) {
+      const dWithers = sdEllipsoid(px, py, pz, 0.0, 0.342, fzOff - 0.015, 0.068 * fl, 0.062 * fl, 0.105);
+      const dRibs    = sdTaperedCapsule(px, py, pz, 0.0, 0.312, fzOff + 0.01, 0.0, 0.326, bzOff + 0.02, 0.088 * fl, 0.074 * fl, 1.18);
+      const dChest   = sdEllipsoid(px, py, pz, 0.0, 0.288, fzOff + 0.035, 0.072 * fl, 0.086 * fl, 0.095);
+      const dBelly   = sdTaperedCapsule(px, py, pz, 0.0, 0.274, fzOff + 0.01, 0.0, 0.308, bzOff + 0.05, 0.074 * fl, 0.056 * fl, 1.24);
+      const dCroup   = sdEllipsoid(px, py, pz, 0.0, 0.334, bzOff - 0.010, 0.068 * fl, 0.066 * fl, 0.098);
+      const dHaunch  = sdEllipsoid(ax, py, pz, 0.024, 0.292, bzOff - 0.025, 0.044 * fl, 0.070 * fl, 0.080);
 
-      let dBody = smin(dWithers, dRibs, 0.056);
-      dBody = smin(dBody, dChest, 0.056);
-      dBody = smin(dBody, dBelly, 0.052);
-      dBody = smin(dBody, dCroup, 0.056);
+      let dBody = smin(dWithers, dRibs, 0.055);
+      dBody = smin(dBody, dChest, 0.055);
+      dBody = smin(dBody, dBelly, 0.048);
+      dBody = smin(dBody, dCroup, 0.055);
       dBody = smin(dBody, dHaunch, 0.048);
       d = dBody;
     }
 
-    // 2. SHORT, THICK, PLUSH FOX NECK & FLUFFY COLLAR RUFF FLOWING SEAMLESSLY INTO SKULL (11215, 11216, 11217!)
-    if (lbNeck <= Math.min(d, lbMin + 0.11) + 0.06) {
-      const dNeckLo = sdOvalLimbCapsule(px, py, pz, 0.0, 0.340, fzOff + 0.005, neckMid[0], neckMid[1], neckMid[2], 0.076 * fl, 0.086 * fl, 0.064 * fl, 0.072 * fl);
-      const dNeckHi = sdOvalLimbCapsule(px, py, pz, neckMid[0], neckMid[1], neckMid[2], pollPos[0], pollPos[1] - 0.016, pollPos[2] - 0.016, 0.064 * fl, 0.072 * fl, 0.052 * fl, 0.056 * fl);
-      // Soft plush white throat/chest ruff blending forward-down smoothly
-      const dBib    = sdTaperedCapsule(px, py, pz, 0.0, 0.295, fzOff + 0.056, neckMid[0], neckMid[1] + 0.015, neckMid[2] + 0.044, 0.066 * fl, 0.048 * fl, 1.06);
-      let dNeck = smin(dNeckLo, dNeckHi, 0.050);
+    // 2. SHORT, LUSH, CONTINUOUS FURRY NECK & WIDE PLUSH CHEST RUFF (11233, 11234, 11230, 11229!)
+    if (lbNeck <= Math.min(d, lbMin + 0.10) + 0.06) {
+      const dNeckLo = sdOvalLimbCapsule(px, py, pz, 0.0, 0.320, fzOff + 0.01, neckMid[0], neckMid[1], neckMid[2], 0.074 * fl, 0.084 * fl, 0.064 * fl, 0.072 * fl);
+      const dNeckHi = sdOvalLimbCapsule(px, py, pz, neckMid[0], neckMid[1], neckMid[2], pollPos[0], pollPos[1] - 0.018, pollPos[2] - 0.018, 0.064 * fl, 0.072 * fl, 0.054 * fl, 0.058 * fl);
+      const dBib    = sdTaperedCapsule(px, py, pz, 0.0, 0.268, fzOff + 0.068, neckMid[0], neckMid[1] + 0.004, neckMid[2] + 0.040, 0.064 * fl, 0.044 * fl, 1.04);
+      let dNeck = smin(dNeckLo, dNeckHi, 0.048);
       dNeck = smin(dNeck, dBib, 0.052);
-      d = d > 1e8 ? dNeck : smin(d, dNeck, 0.066);
+      d = d > 1e8 ? dNeck : smin(d, dNeck, 0.068);
     }
 
-    // 3. PLUSH DOMED VULPINE CRANIUM, SMOOTHLY BLENDED FLUFFY CHEEKS & BALANCED TAPERED SNOUT!
-    if (lbHead <= Math.min(d, lbMin + 0.10) + 0.04) {
-      const dCran  = sdEllipsoid(px, py, pz, pCranium[0], pCranium[1], pCranium[2], 0.056 * crMul, 0.050 * crMul, 0.060 * crMul);
-      // Softly merged lower-cheek fullness (creates the iconic round-to-wedge fox face with ZERO detached side pillows!)
-      const dCheek = sdEllipsoid(ax, py, pz, pCheek[0], pCheek[1], pCheek[2], 0.036 * fl, 0.032 * fl, 0.044 * fl);
-      const dJaw   = sdEllipsoid(px, py, pz, pJaw[0], pJaw[1], pJaw[2], 0.042 * crMul, 0.030, 0.046);
-      // Natural medium-slender snout with soft forehead stop & rounded nose tip!
-      const dMuz0  = sdTaperedCapsule(px, py, pz, pCranium[0], pCranium[1] - 0.004, pCranium[2] + 0.010, pFore[0], pFore[1], pFore[2], 0.044 * crMul, 0.033 * crMul, 1.05);
-      const dMuz1  = sdTaperedCapsule(px, py, pz, pFore[0], pFore[1] - 0.004, pFore[2], pBridge[0], pBridge[1], pBridge[2], 0.031, 0.022, 1.06);
-      const dMuz2  = sdTaperedCapsule(px, py, pz, pBridge[0], pBridge[1], pBridge[2], pNose[0], pNose[1], pNose[2], 0.021, 0.0138, 1.02);
-      const dJawLn = sdTaperedCapsule(px, py, pz, pJaw[0], pJaw[1], pJaw[2], pChin[0], pChin[1], pChin[2], 0.028, 0.0122, 1.06);
+    // 3. TRUE EUROPEAN RED FOX DIAMOND SKULL, PLUSH CHEEKS, FOREHEAD STOP & ELONGATED POINTED SNOUT!
+    if (lbHead <= Math.min(d, lbMin + 0.09) + 0.04) {
+      const dCran  = sdEllipsoid(px, py, pz, pCranium[0], pCranium[1], pCranium[2], 0.054, 0.047, 0.056);
+      const dCheek = sdEllipsoid(ax, py, pz, pCheek[0], pCheek[1], pCheek[2], 0.038 * fl, 0.030 * fl, 0.042 * fl);
+      const dJaw   = sdEllipsoid(px, py, pz, pJaw[0], pJaw[1], pJaw[2], 0.038, 0.025, 0.044);
+      const dMuz0  = sdTaperedCapsule(px, py, pz, pCranium[0], pCranium[1] - 0.005, pCranium[2] + 0.010, pFore[0], pFore[1], pFore[2], 0.041, 0.030, 1.06);
+      const dMuz1  = sdTaperedCapsule(px, py, pz, pFore[0], pFore[1] - 0.003, pFore[2], pBridge[0], pBridge[1], pBridge[2], 0.028, 0.019, 1.08);
+      const dMuz2  = sdTaperedCapsule(px, py, pz, pBridge[0], pBridge[1], pBridge[2], pNose[0], pNose[1], pNose[2], 0.0185, 0.0112, 1.02);
+      const dJawLn = sdTaperedCapsule(px, py, pz, pJaw[0], pJaw[1], pJaw[2], pChin[0], pChin[1], pChin[2], 0.024, 0.0100, 1.08);
 
       let dHead = smin(dCran, dCheek, 0.038);
-      dHead = smin(dHead, dJaw, 0.030);
-      dHead = smin(dHead, dMuz0, 0.026);
-      dHead = smin(dHead, dMuz1, 0.020);
-      dHead = smin(dHead, dMuz2, 0.016);
-      dHead = smin(dHead, dJawLn, 0.018);
-      d = d > 1e8 ? dHead : smin(d, dHead, 0.048);
+      dHead = smin(dHead, dJaw, 0.028);
+      dHead = smin(dHead, dMuz0, 0.024);
+      dHead = smin(dHead, dMuz1, 0.018);
+      dHead = smin(dHead, dMuz2, 0.014);
+      dHead = smin(dHead, dJawLn, 0.015);
+      d = d > 1e8 ? dHead : smin(d, dHead, 0.046);
     }
 
-    // 4. TALL, STRAIGHT, SLENDER ATHLETIC FRONT LEGS (11215, 11216, 11217!)
-    if (lbFront <= Math.min(d, lbMin + 0.10) + 0.05) {
+    // 4. TALL, STRAIGHT, SLENDER BLACK-SOCKED FRONT LEGS (54% of withers height — 11233, 11234!)
+    if (lbFront <= Math.min(d, lbMin + 0.09) + 0.05) {
       const fS  = px < 0 ? fStrideL : fStrideR;
-      const shZ = fzOff + 0.004 + fS * 0.12;
-      const eZ  = fzOff - 0.022 + fS * 0.24;
-      const cZ  = fzOff - 0.004 + fS * 0.68;
-      const pZ  = fzOff + 0.008 + fS;
+      const shZ = fzOff + 0.005 + fS * 0.10;
+      const eZ  = fzOff - 0.018 + fS * 0.22;
+      const cZ  = fzOff - 0.006 + fS * 0.70;
+      const pZ  = fzOff + 0.004 + fS;
 
-      const dShld  = sdOvalLimbCapsule(ax, py, pz, fShldX * 0.88, 0.340, shZ, fShldX * 0.94, 0.235, eZ, 0.036, 0.044, 0.024, 0.030);
-      const dElbow = sdEllipsoid(ax, py, pz, fShldX * 0.94, 0.236, eZ - 0.005, 0.020, 0.023, 0.025);
-      const dFArm  = sdOvalLimbCapsule(ax, py, pz, fShldX * 0.94, 0.235, eZ, fKneeX, 0.098, cZ, 0.0225, 0.0275, 0.0138, 0.0165);
-      const dCarp  = sdEllipsoid(ax, py, pz, fKneeX, 0.098, cZ + 0.002, 0.0140, 0.0162, 0.0162);
-      const dMeta  = sdOvalLimbCapsule(ax, py, pz, fKneeX, 0.098, cZ, fFootX, 0.016, pZ, 0.0130, 0.0154, 0.0132, 0.0156);
+      const dShld  = sdOvalLimbCapsule(ax, py, pz, 0.048, 0.318, shZ, 0.046, 0.215, eZ, 0.032, 0.042, 0.021, 0.027);
+      const dFArm  = sdOvalLimbCapsule(ax, py, pz, 0.046, 0.215, eZ, 0.041, 0.075, cZ, 0.020, 0.025, 0.0125, 0.0150);
+      const dCarp  = sdEllipsoid(ax, py, pz, 0.041, 0.076, cZ + 0.002, 0.0128, 0.0145, 0.0148);
+      const dMeta  = sdOvalLimbCapsule(ax, py, pz, 0.041, 0.075, cZ, 0.039, 0.018, pZ, 0.0120, 0.0145, 0.0122, 0.0145);
 
-      let dFront = smin(dShld, dElbow, 0.016);
-      dFront = smin(dFront, dFArm, 0.018);
-      dFront = smin(dFront, dCarp, 0.010);
-      dFront = smin(dFront, dMeta, 0.012);
-      d = d > 1e8 ? dFront : smin(d, dFront, 0.046);
+      let dFront = smin(dShld, dFArm, 0.016);
+      dFront = smin(dFront, dCarp, 0.009);
+      dFront = smin(dFront, dMeta, 0.010);
+      d = d > 1e8 ? dFront : smin(d, dFront, 0.042);
     }
 
-    // 5. POISED, GRACEFULLY ANGULATED HIND LEGS (NO exaggerated crouch! — 11215, 11216!)
-    if (lbBack <= Math.min(d, lbMin + 0.10) + 0.05) {
+    // 5. POISED DIGITIGRADE HIND LEGS (clean vertical metatarsus below hock — 11233, 11228, 11231!)
+    if (lbBack <= Math.min(d, lbMin + 0.09) + 0.05) {
       const bS  = px < 0 ? bStrideL : bStrideR;
-      const stZ = bzOff + 0.038 + bS * 0.16;
-      const hkZ = bzOff - 0.048 + bS * 0.56;
-      const psZ = bzOff - 0.036 + bS;
+      const stZ = bzOff + 0.042 + bS * 0.15;
+      const hkZ = bzOff - 0.068 + bS * 0.55;
+      const psZ = bzOff - 0.056 + bS;
 
-      const dThigh = sdOvalLimbCapsule(ax, py, pz, bHipX * 0.86, 0.340, bzOff, bHipX * 0.92, 0.245, stZ, 0.048 * fl, 0.062 * fl, 0.034, 0.044);
-      const dGask  = sdOvalLimbCapsule(ax, py, pz, bHipX * 0.92, 0.245, stZ, bHockX, 0.135, hkZ + 0.004, 0.031, 0.040, 0.0150, 0.0205);
-      const dHock  = sdEllipsoid(ax, py, pz, bHockX, 0.137, hkZ - 0.004, 0.0148, 0.0198, 0.0218);
-      const dMetat = sdOvalLimbCapsule(ax, py, pz, bHockX, 0.135, hkZ, bFootX, 0.016, psZ, 0.0136, 0.0172, 0.0134, 0.0158);
+      const dThigh = sdOvalLimbCapsule(ax, py, pz, 0.048, 0.316, bzOff, 0.050, 0.228, stZ, 0.044, 0.058, 0.031, 0.041);
+      const dGask  = sdOvalLimbCapsule(ax, py, pz, 0.050, 0.228, stZ, 0.045, 0.128, hkZ, 0.028, 0.037, 0.0140, 0.0195);
+      const dHock  = sdEllipsoid(ax, py, pz, 0.045, 0.130, hkZ - 0.004, 0.0138, 0.0185, 0.0205);
+      const dMetat = sdOvalLimbCapsule(ax, py, pz, 0.045, 0.128, hkZ, 0.044, 0.018, psZ, 0.0130, 0.0165, 0.0125, 0.0148);
 
-      let dBack = smin(dThigh, dGask, 0.026);
-      dBack = smin(dBack, dHock, 0.012);
-      dBack = smin(dBack, dMetat, 0.012);
-      d = d > 1e8 ? dBack : smin(d, dBack, 0.048);
+      let dBack = smin(dThigh, dGask, 0.024);
+      dBack = smin(dBack, dHock, 0.010);
+      dBack = smin(dBack, dMetat, 0.010);
+      d = d > 1e8 ? dBack : smin(d, dBack, 0.044);
     }
 
     return d;
   };
 
   const evalFoxGradRaw = (x: number, y: number, z: number): Vec3 => {
-    const e = 0.0014;
+    const e = 0.0012;
     const f1 = evalFoxSDF(x + e, y - e, z - e);
     const f2 = evalFoxSDF(x - e, y - e, z + e);
     const f3 = evalFoxSDF(x - e, y + e, z - e);
@@ -972,37 +728,20 @@ export function appendRedFox(
     ];
   };
 
-  const classifyRig = (x: number, y: number, z: number, isHead: boolean): [number, number] => {
-    const neckAxisT = clamp(((y - 0.340) * 0.65 + (z - (fzOff - 0.01)) * 0.76) / 0.24, 0.0, 1.0);
-    const inNeckOrHead = isHead || (z > fzOff + 0.02 && y > 0.315) || (y > 0.42 && z > fzOff - 0.03);
-    if (inNeckOrHead) {
-      return [1, isHead ? 1.0 : smoothstepJS(0.06, 0.94, neckAxisT)];
-    }
-    if (y < 0.300 && z > 0.00) {
-      return [x < 0 ? 2 : 3, clamp((0.300 - y) / 0.285, 0.0, 1.0)];
-    }
-    if (y < 0.310 && z < -0.04) {
-      return [x < 0 ? 4 : 5, clamp((0.310 - y) / 0.295, 0.0, 1.0)];
-    }
-    return [0, 0.0];
-  };
-
   // =========================================================================
-  // ULTRA-DENSE CONTINUOUS WATERTIGHT SURFACE EXTRACTOR (EXACT ROYAL STAG / HIND RECIPE!)
-  // ZERO random floating dots, ZERO polka-dots — pure silky combed fur at 0.0040 m resolution!
+  // ULTRA-HIGH-DENSITY CONTINUOUS WATERTIGHT EXTRACTOR (ZERO FLOATING DOTS!)
   // =========================================================================
-  const xMin = -0.15, xMax = 0.15;
-  const yMin =  0.014, yMax = 0.58;
-  const zMin = bzOff - 0.16, zMax = pollPos[2] + hLen + 0.04;
-  const B = 0.024;
+  const xMin = -0.14, xMax = 0.14;
+  const yMin =  0.016, yMax = 0.56;
+  const zMin = bzOff - 0.15, zMax = pollPos[2] + hLen + 0.03;
+  const B = 0.022;
   const nxB = Math.ceil((xMax - xMin) / B);
   const nyB = Math.ceil((yMax - yMin) / B);
   const nzB = Math.ceil((zMax - zMin) / B);
 
-  const isSolo = detailMul >= 0.90;
-  const subBody = isSolo ? 6 : 4;
-  const subLeg  = isSolo ? 7 : 5;
-  const subHead = isSolo ? 9 : 6;
+  const subBody = 6; // 3.6 mm ultra-fine body fur surface
+  const subLeg  = 7; // 3.1 mm crisp slender legs
+  const subHead = 9; // 2.4 mm hyper-detailed snout, cheeks & eye sockets!
 
   const occupied = new Set<number>();
   const hashCell = (x: number, y: number, z: number, cell: number): number => {
@@ -1020,17 +759,16 @@ export function appendRedFox(
         const z0 = zMin + bz * B, cz = z0 + B * 0.5;
 
         const dBlock = evalFoxSDF(cx, cy0, cz);
-        if (dBlock < -0.015 && dBlock > -0.042 && cy0 > 0.22) {
-          const [pk, rp] = classifyRig(cx, cy0, cz, false);
-          const [[iwX, iwY, iwZ]] = xfLocal(cx, cy0, cz, 0, 1, 0);
-          const shaded = scaleCol(C.coatRich, 0.48);
-          b.push(iwX, iwY, iwZ, 0, 1, 0, shaded[0], shaded[1], shaded[2], pk, 0, 0.018 * sc, rp, seedTag, 0.20);
+        if (dBlock < -0.014 && dBlock > -0.040 && cy0 > 0.21) {
+          const [iwX, iwY, iwZ] = xf(cx, cy0, cz);
+          const shaded = scaleCol(C.coatRich, 0.45);
+          b.push(iwX, iwY, iwZ, 0, 1, 0, shaded[0], shaded[1], shaded[2], 0, 0, 0.016 * sc, 0.0, seedTag, 0.20);
         }
         if (Math.abs(dBlock) > B * 1.35) continue;
 
         const hcB = localToHead(cx, cy0, cz);
-        const blockNearHead = (hcB[2] > -0.07 && hcB[2] < hLen + 0.05 && Math.hypot(hcB[0], hcB[1]) < 0.11 && cy0 > 0.37);
-        const blockLowerLeg = (!blockNearHead && cy0 < 0.25);
+        const blockNearHead = (hcB[2] > -0.07 && hcB[2] < hLen + 0.05 && Math.hypot(hcB[0], hcB[1]) < 0.11 && cy0 > 0.36);
+        const blockLowerLeg = (!blockNearHead && cy0 < 0.23);
         const subDiv = blockNearHead ? subHead : (blockLowerLeg ? subLeg : subBody);
         const cell = B / subDiv;
 
@@ -1051,13 +789,13 @@ export function appendRedFox(
               for (let it = 0; it < 3; ++it) {
                 const gr = evalFoxGradRaw(x, y, z);
                 gx = gr[0]; gy = gr[1]; gz = gr[2];
-                if (Math.abs(dVal) < 0.0005) break;
+                if (Math.abs(dVal) < 0.0004) break;
                 const g2 = Math.max(gx * gx + gy * gy + gz * gz, 0.25);
                 const step = dVal / g2;
                 x -= step * gx; y -= step * gy; z -= step * gz;
                 dVal = evalFoxSDF(x, y, z);
               }
-              if (Math.abs(dVal) > 0.005 || y < 0.015) continue;
+              if (Math.abs(dVal) > 0.0045 || y < 0.017) continue;
 
               const dedupKey = hashCell(x, y, z, cell * 0.76);
               if (occupied.has(dedupKey)) continue;
@@ -1067,23 +805,22 @@ export function appendRedFox(
               const hCoord = localToHead(x, y, z);
               const headMask = smoothstepJS(-0.056, -0.012, hCoord[2])
                              * (1.0 - smoothstepJS(0.072, 0.106, Math.hypot(hCoord[0], hCoord[1])))
-                             * smoothstepJS(0.385, 0.425, y);
+                             * smoothstepJS(0.370, 0.415, y);
               const isHeadRegion = headMask > 0.05;
-              const [partKind, rigParam] = classifyRig(x, y, z, isHeadRegion);
 
               // 3-tap analytical SDF crease AO
-              const ao1 = clamp(evalFoxSDF(x + nSurf[0] * 0.014, y + nSurf[1] * 0.014, z + nSurf[2] * 0.014) / 0.014, 0.0, 1.0);
-              const ao2 = clamp(evalFoxSDF(x + nSurf[0] * 0.036, y + nSurf[1] * 0.036, z + nSurf[2] * 0.036) / 0.036, 0.0, 1.0);
-              const ao3 = clamp(evalFoxSDF(x + nSurf[0] * 0.082, y + nSurf[1] * 0.082, z + nSurf[2] * 0.082) / 0.082, 0.0, 1.0);
+              const ao1 = clamp(evalFoxSDF(x + nSurf[0] * 0.013, y + nSurf[1] * 0.013, z + nSurf[2] * 0.013) / 0.013, 0.0, 1.0);
+              const ao2 = clamp(evalFoxSDF(x + nSurf[0] * 0.034, y + nSurf[1] * 0.034, z + nSurf[2] * 0.034) / 0.034, 0.0, 1.0);
+              const ao3 = clamp(evalFoxSDF(x + nSurf[0] * 0.078, y + nSurf[1] * 0.078, z + nSurf[2] * 0.078) / 0.078, 0.0, 1.0);
               const sdfAO = mix(0.40, 1.0, clamp(ao1 * 0.48 + ao2 * 0.34 + ao3 * 0.18, 0.0, 1.0));
 
-              // Biological combed directional fur-growth flow field (EXACT Stag/Hind quality!)
+              // Biological combed directional fur-growth flow field (smooth natural strands, asymmetric left/right!)
               let fDir: Vec3;
               if (headMask > 0.5) {
-                fDir = hCoord[1] > -0.005 ? headNormLocal(Math.sign(x) * 0.28, -0.10, -0.94) : headNormLocal(Math.sign(x) * 0.55, -0.35, -0.74);
-              } else if (y < 0.25) {
+                fDir = hCoord[1] > -0.006 ? headNormLocal(Math.sign(x) * 0.28, -0.10, -0.94) : headNormLocal(Math.sign(x) * 0.56, -0.34, -0.74);
+              } else if (y < 0.23) {
                 fDir = normalize3(Math.sign(x) * 0.08, -0.98, -0.16);
-              } else if (z > fzOff - 0.02) {
+              } else if (z > fzOff - 0.01) {
                 fDir = normalize3(Math.sign(x) * 0.18, -0.82, -0.54);
               } else {
                 fDir = normalize3(Math.sign(x) * 0.12, -0.34, -0.93);
@@ -1096,143 +833,146 @@ export function appendRedFox(
               const uAcross = x * furCross[0] + y * furCross[1] + z * furCross[2];
               const uDepth  = x * nSurf[0] + y * nSurf[1] + z * nSurf[2];
 
-              const strandFine  = fbm3(uAcross * 112.0, uAlong * 16.0, uDepth * 44.0) - 0.5;
-              const tuftClump   = fbm3(uAcross * 38.0 + 3.1, uAlong * 10.0 - 1.7, uDepth * 26.0) - 0.5;
-              const macroPelage = fbm3(x * 8.0, y * 8.0, z * 8.0) - 0.5;
-              const featherN    = (fbm3(x * 22.0, y * 22.0, z * 22.0) - 0.5) * 0.065;
+              // Non-mirrored 3D coordinates (offset X slightly so left & right markings are organically unique!)
+              const strandFine  = fbm3(uAcross * 118.0 + 1.7, uAlong * 17.0 - 0.9, uDepth * 46.0) - 0.5;
+              const tuftClump   = fbm3(uAcross * 40.0 + 3.4, uAlong * 10.5 - 2.1, uDepth * 28.0) - 0.5;
+              const macroPelage = fbm3(x * 7.5 + 2.3, y * 7.5, z * 7.5 - 1.4) - 0.5;
+              const featherN    = (fbm3(x * 20.0 + 1.1, y * 20.0, z * 20.0) - 0.5) * 0.058;
 
-              const normPerturb = headMask > 0.5 ? 0.16 : (y < 0.24 ? 0.18 : 0.32);
+              const normPerturb = headMask > 0.5 ? 0.15 : (y < 0.22 ? 0.17 : 0.30);
               const nFur = normalize3(
-                nSurf[0] + furCross[0] * (strandFine * normPerturb) + furTan[0] * (tuftClump * normPerturb * 0.60),
-                nSurf[1] + furCross[1] * (strandFine * normPerturb) + furTan[1] * (tuftClump * normPerturb * 0.60),
-                nSurf[2] + furCross[2] * (strandFine * normPerturb) + furTan[2] * (tuftClump * normPerturb * 0.60)
+                nSurf[0] + furCross[0] * (strandFine * normPerturb) + furTan[0] * (tuftClump * normPerturb * 0.58),
+                nSurf[1] + furCross[1] * (strandFine * normPerturb) + furTan[1] * (tuftClump * normPerturb * 0.58),
+                nSurf[2] + furCross[2] * (strandFine * normPerturb) + furTan[2] * (tuftClump * normPerturb * 0.58)
               );
 
-              // Silky glowing coppery-russet European Red Fox pelage (ZERO spots, pure combed strand depth!)
-              const coatTone = clamp(0.46 + strandFine * 0.68 + tuftClump * 0.44 + macroPelage * 0.34, 0.0, 1.0);
+              // Glowing coppery-russet European Red Fox base coat (11233, 11229, 11235)
+              const coatTone = clamp(0.46 + strandFine * 0.66 + tuftClump * 0.42 + macroPelage * 0.34, 0.0, 1.0);
               let col = coatTone < 0.40
                 ? mixCol(C.coatDeep, C.coatRich, coatTone / 0.40)
                 : mixCol(C.coatRich, C.coatWarm, (coatTone - 0.40) / 0.60);
-              col = scaleCol(col, 0.84 + (strandFine + 0.5) * 0.34);
+              col = scaleCol(col, 0.85 + (strandFine + 0.5) * 0.32);
               let sub = 0.24;
               let glyph = strandFine > 0.07 ? 12 : (strandFine < -0.07 ? 3 : (tuftClump > 0.03 ? 13 : 11));
               let finalN: Vec3 = nFur;
 
-              // 1. Soft, silky silvery-taupe grizzled back & flank frost (EXACT 11215 & 11216 sheen, ZERO dots!)
-              const frostZ = smoothstepJS(fzOff - 0.03, bzOff + 0.03, z + featherN * 0.8);
-              const frostY = smoothstepJS(0.27, 0.40, y);
-              const frostGrain = clamp(0.32 + strandFine * 0.72 + tuftClump * 0.36, 0.0, 0.82);
+              // 1. Silky frosted silver-buff saddle across mid-back, lumbar & upper rump (EXACT 11233.jpg & 11231.jpg!)
+              const frostZ = smoothstepJS(fzOff - 0.04, bzOff + 0.02, z + featherN * 0.9);
+              const frostY = smoothstepJS(0.26, 0.39, y + featherN * 0.3);
+              const frostAmt = clamp(0.38 + strandFine * 0.65 + tuftClump * 0.34 + macroPelage * 0.24, 0.0, 0.88);
               if (frostZ > 0.04 && frostY > 0.04) {
-                col = mixCol(col, C.saddleFrost, frostZ * frostY * frostGrain * 0.52);
+                col = mixCol(col, C.saddleSilver, frostZ * frostY * frostAmt * 0.60);
               }
 
-              // 2. Subtle dark dorsal spine & Cross-Fox shoulder-cross wash
-              const dorsalM = smoothstepJS(0.56, 0.94, nSurf[1]) * (1.0 - smoothstepJS(0.028, 0.068, Math.abs(x)));
-              const shldCross = smoothstepJS(0.02, 0.12, 0.12 - Math.abs(z - (fzOff - 0.01))) * smoothstepJS(0.28, 0.40, y);
-              col = mixCol(col, C.dorsalSpine, clamp((dorsalM + shldCross * 0.70) * C.crossStrength, 0.0, 0.85));
+              // 2. Subtle warm dorsal spine depth
+              const dorsalM = smoothstepJS(0.58, 0.95, nSurf[1]) * (1.0 - smoothstepJS(0.026, 0.064, Math.abs(x)));
+              col = mixCol(col, C.dorsalSpine, dorsalM * 0.24);
 
-              // 3. PLUSH CREAMY-WHITE THROAT BIB, CHEST RUFF & VENTRAL BELLY (soft fur-feathered transitions!)
-              const bibFront = smoothstepJS(fzOff - 0.04, fzOff + 0.10, z + featherN * 0.70)
-                             * smoothstepJS(0.08, 0.60, nSurf[2] - nSurf[1] * 0.45)
-                             * (1.0 - smoothstepJS(0.044, 0.084, Math.abs(x) + featherN * 0.25))
-                             * smoothstepJS(0.22, 0.30, y)
-                             * (1.0 - smoothstepJS(0.42, 0.47, y));
+              // 3. PLUSH SNOWY-WHITE THROAT BIB, WIDE CHEST RUFF & VENTRAL BELLY (11234, 11230, 11233!)
+              const bibFront = smoothstepJS(fzOff - 0.03, fzOff + 0.11, z + featherN * 0.65)
+                             * smoothstepJS(0.04, 0.58, nSurf[2] - nSurf[1] * 0.48)
+                             * (1.0 - smoothstepJS(0.046, 0.086, Math.abs(x) + featherN * 0.22))
+                             * smoothstepJS(0.20, 0.27, y)
+                             * (1.0 - smoothstepJS(0.41, 0.46, y));
               const bellyW = clamp(
-                smoothstepJS(0.32, 0.23, y + featherN * 0.35)
+                smoothstepJS(0.285, 0.215, y + featherN * 0.30)
                 * smoothstepJS(-0.08, -0.74, nSurf[1] + strandFine * 0.20)
                 * smoothstepJS(bzOff - 0.02, bzOff + 0.08, z)
                 * (1.0 - smoothstepJS(fzOff + 0.04, fzOff + 0.14, z)),
                 0.0, 1.0
               );
-              const whiteUnderM = clamp(Math.max(bibFront * 0.96, bellyW * 0.90), 0.0, 1.0);
+              const whiteUnderM = clamp(Math.max(bibFront * 0.96, bellyW * 0.88), 0.0, 1.0);
               if (whiteUnderM > 0.04) {
-                const softRuffShade = clamp(0.24 - strandFine * 0.45 - tuftClump * 0.35, 0.0, 0.55);
-                const wCol = mixCol(C.whiteBib, C.whiteShadow, softRuffShade * (0.35 + bibFront * 0.45));
+                const softRuffShade = clamp(0.26 - strandFine * 0.42 - tuftClump * 0.34, 0.0, 0.56);
+                const wCol = mixCol(C.whiteBib, C.whiteAsh, softRuffShade * (0.38 + bibFront * 0.45));
                 col = mixCol(col, wCol, whiteUnderM * 0.94);
                 sub = 0.60;
                 glyph = strandFine > 0.0 ? 10 : 12;
               }
 
-              // 4. SLEEK DEEP JET-BLACK "SOCKS" (STOCKINGS) + CREAMY INNER HIND HOCKS (11215, 11216!)
-              if (y < 0.265) {
+              // 4. SLEEK JET-BLACK "SOCKS" (front shin + lower ankle) + CREAMY INNER HIND LEGS (11233, 11234, 11228!)
+              if (y < 0.245) {
                 const isFrontLeg = z > 0.0;
-                const innerSide = (x * nSurf[0] < -0.15) ? smoothstepJS(-0.15, -0.65, x * nSurf[0] / Math.max(Math.abs(x), 0.01)) : 0.0;
-                if (!isFrontLeg && innerSide > 0.15 && y > 0.075) {
-                  col = mixCol(col, C.whiteBib, innerSide * smoothstepJS(0.075, 0.19, y) * 0.80);
+                const sockMul = (x < 0) ? dna.sockHeightL : dna.sockHeightR;
+                const innerSide = (x * nSurf[0] < -0.14) ? smoothstepJS(-0.14, -0.64, x * nSurf[0] / Math.max(Math.abs(x), 0.01)) : 0.0;
+                if (!isFrontLeg && innerSide > 0.15 && y > 0.068) {
+                  col = mixCol(col, C.whiteBib, innerSide * smoothstepJS(0.068, 0.185, y) * 0.84);
                 }
-                const frontShinBias = smoothstepJS(-0.10, 0.65, nSurf[2]) * 0.052;
-                const sockTop = (isFrontLeg ? 0.195 : 0.140) * dna.sockHeightMul + frontShinBias + featherN * 0.34;
-                const sockBlendM = smoothstepJS(sockTop + 0.040, sockTop - 0.010, y);
-                const sockCoreM  = smoothstepJS(sockTop + 0.008, sockTop - 0.042, y);
+                // Authentic Red Fox pattern (11233.jpg!): black runs HIGHER up the FRONT of the leg than the back!
+                const frontShinBias = smoothstepJS(-0.12, 0.68, nSurf[2]) * 0.068;
+                const sockTop = (isFrontLeg ? 0.152 : 0.105) * sockMul + frontShinBias + featherN * 0.30;
+                const sockBlendM = smoothstepJS(sockTop + 0.038, sockTop - 0.010, y);
+                const sockCoreM  = smoothstepJS(sockTop + 0.006, sockTop - 0.042, y);
                 if (sockBlendM > 0.04) {
-                  col = mixCol(col, C.sockBlend, sockBlendM * 0.80);
+                  col = mixCol(col, C.sockBlend, sockBlendM * 0.82);
                   col = mixCol(col, C.sockBlack, sockCoreM * 0.96);
                   if (sockCoreM > 0.40) { sub = 0.42; glyph = 7; }
                 }
               }
 
-              // 5. BEAUTIFUL SCULPTED VULPINE FACE: GLOWING RUSSET FOREHEAD/BRIDGE, SOFT WHITE CHEEKS & BLACK NOSE!
+              // 5. PHOTOREALISTIC VULPINE FACE (11234.jpg, 11235.jpg, 11230.jpg, 11233.jpg!)
               if (headMask > 0.02) {
                 const uH = clamp((hCoord[2] + 0.054) / (hLen + 0.054), 0.0, 1.0);
                 const absHx = Math.abs(hCoord[0]);
                 const hy = hCoord[1];
 
-                let hCol = mixCol(C.coatRich, C.coatWarm, clamp(0.50 + strandFine * 0.42 - uH * 0.24, 0.0, 1.0));
-                if (uH < 0.36 && hy > 0.018) {
-                  hCol = mixCol(hCol, C.coatDeep, (1.0 - uH / 0.36) * 0.26);
+                // Glowing fiery russet crown, brow & narrow upper nasal bridge
+                let hCol = mixCol(C.coatRich, C.coatWarm, clamp(0.48 + strandFine * 0.42 - uH * 0.22, 0.0, 1.0));
+                if (uH < 0.34 && hy > 0.018) {
+                  hCol = mixCol(hCol, C.coatDeep, (1.0 - uH / 0.34) * 0.22);
                 }
 
-                // Crisp creamy-white cheeks, upper lip & lower chin curving naturally up around cheek ruffs (11215, 11216!)
-                const cheekLineY = mix(-0.002, -0.018, smoothstepJS(0.18, 0.86, uH)) + featherN * 0.07;
-                const whiteFaceM = smoothstepJS(cheekLineY + 0.009, cheekLineY - 0.007, hy)
-                                 * smoothstepJS(0.08, 0.24, uH)
-                                 * (1.0 - smoothstepJS(0.90, 0.97, uH));
+                // Snowy-white upper whisker pads, chin & wide sweeping cheek ruffs (hugging close up beside the black nose!)
+                const cheekLineY = mix(0.000, -0.017, smoothstepJS(0.16, 0.88, uH)) + featherN * 0.06;
+                const whiteFaceM = smoothstepJS(cheekLineY + 0.008, cheekLineY - 0.006, hy)
+                                 * smoothstepJS(0.06, 0.22, uH)
+                                 * (1.0 - smoothstepJS(0.91, 0.98, uH));
                 if (whiteFaceM > 0.04) {
-                  const ruffCol = mixCol(C.whiteBib, C.whiteShadow, clamp(0.10 - strandFine * 0.28, 0.0, 0.30));
-                  hCol = mixCol(hCol, ruffCol, whiteFaceM * 0.95);
+                  const ruffCol = mixCol(C.whiteBib, C.whiteAsh, clamp(0.08 - strandFine * 0.26, 0.0, 0.26));
+                  hCol = mixCol(hCol, ruffCol, whiteFaceM * 0.96);
                 }
 
-                // Soft dark lacrimal tear-marks from inner eye corners toward upper lip
-                const tearLineY = mix(0.004, -0.018, clamp((uH - 0.42) / 0.46, 0.0, 1.0));
-                const tearLineX = mix(0.026, 0.012, clamp((uH - 0.42) / 0.46, 0.0, 1.0));
+                // Crisp dark charcoal tear-marks & upper-lip whisker line (11235.jpg, 11230.jpg!)
+                const tearLineY = mix(0.004, -0.018, clamp((uH - 0.40) / 0.48, 0.0, 1.0));
+                const tearLineX = mix(0.023, 0.011, clamp((uH - 0.40) / 0.48, 0.0, 1.0));
                 const dTear = Math.hypot((hy - tearLineY) * 1.45, (absHx - tearLineX) * 1.15);
-                if (uH > 0.40 && uH < 0.88 && dTear < 0.0095) {
-                  hCol = mixCol(hCol, C.tearDark, (1.0 - smoothstepJS(0.003, 0.0095, dTear)) * 0.72);
+                if (uH > 0.38 && uH < 0.88 && dTear < 0.0090) {
+                  hCol = mixCol(hCol, C.tearDark, (1.0 - smoothstepJS(0.0028, 0.0090, dTear)) * 0.76);
                 }
 
                 col = mixCol(col, hCol, headMask);
                 if (whiteFaceM * headMask > 0.45) { sub = 0.60; glyph = 10; }
 
-                // Glossy wet jet-black button nose + nostrils + philtrum!
-                const noseFront = smoothstepJS(0.892, 0.942, uH);
-                const noseUpper = smoothstepJS(-0.026, -0.014, hy) * (1.0 - smoothstepJS(-0.001, 0.008, hy));
-                const noseW = hy > -0.016 ? 0.0135 : 0.0070;
-                const noseMask = noseFront * noseUpper * (1.0 - smoothstepJS(noseW * 0.74, noseW * 1.12, absHx)) * headMask;
+                // Glossy wet jet-black button nose + nostrils + philtrum cleft!
+                const noseFront = smoothstepJS(0.895, 0.945, uH);
+                const noseUpper = smoothstepJS(-0.029, -0.016, hy) * (1.0 - smoothstepJS(-0.004, 0.005, hy));
+                const noseW = hy > -0.019 ? 0.0128 : 0.0065;
+                const noseMask = noseFront * noseUpper * (1.0 - smoothstepJS(noseW * 0.72, noseW * 1.12, absHx)) * headMask;
                 if (noseMask > 0.22) {
-                  const dNostril = Math.hypot((absHx - 0.0054) * 1.2, (hy - (-0.0145)) * 1.45);
-                  const philtrum = (absHx < 0.0016 && hy < -0.015 && uH > 0.93);
-                  if ((dNostril < 0.0035 && uH > 0.920) || philtrum) {
+                  const dNostril = Math.hypot((absHx - 0.0050) * 1.2, (hy - (-0.0175)) * 1.45);
+                  const philtrum = (absHx < 0.0015 && hy < -0.018 && uH > 0.93);
+                  if ((dNostril < 0.0033 && uH > 0.922) || philtrum) {
                     col = COL_FOX_NOSTRIL; sub = 0.84;
                   } else {
-                    const peb = (vnoise3(x * 420.0, y * 420.0, z * 420.0) - 0.5) * 0.20;
+                    const peb = (vnoise3(x * 440.0, y * 440.0, z * 440.0) - 0.5) * 0.20;
                     finalN = normalize3(nSurf[0] + peb, nSurf[1] + peb * 0.7, nSurf[2]);
-                    col = mixCol(col, COL_FOX_NOSE, clamp(noseMask * 1.22, 0.0, 1.0));
+                    col = mixCol(col, COL_FOX_NOSE, clamp(noseMask * 1.24, 0.0, 1.0));
                     sub = 0.96;
                   }
                   glyph = 0;
                 } else if (headMask > 0.4) {
-                  const mouthSeam = smoothstepJS(0.56, 0.72, uH) * (1.0 - smoothstepJS(0.94, 0.98, uH))
-                                  * (1.0 - smoothstepJS(0.0015, 0.0046, Math.abs(hy - (-0.024))));
-                  if (mouthSeam > 0.16) col = mixCol(col, COL_FOX_LIP_DARK, mouthSeam * 0.84);
+                  const mouthSeam = smoothstepJS(0.56, 0.74, uH) * (1.0 - smoothstepJS(0.94, 0.98, uH))
+                                  * (1.0 - smoothstepJS(0.0014, 0.0044, Math.abs(hy - (-0.0265))));
+                  if (mouthSeam > 0.16) col = mixCol(col, COL_FOX_LIP_DARK, mouthSeam * 0.88);
                 }
               }
 
               if (sub < 0.85) col = scaleCol(col, sdfAO);
 
-              const [r, g, bl] = jitterCol(col, rng, 0.008);
-              const [[pxW, pyW, pzW], [nxW, nyW, nzW]] = xfLocal(x, y, z, finalN[0], finalN[1], finalN[2]);
+              const [r, g, bl] = jitterCol(col, rng, 0.007);
+              const [pxW, pyW, pzW] = xf(x, y, z);
               const ptSz = cell * (isHeadRegion ? 2.24 : (blockLowerLeg ? 2.26 : 2.34));
-              b.push(pxW, pyW, pzW, nxW, nyW, nzW, r, g, bl, partKind, glyph, ptSz * sc, rigParam, seedTag, sub);
+              b.push(pxW, pyW, pzW, finalN[0], finalN[1], finalN[2], r, g, bl, isHeadRegion ? 1 : 0, glyph, ptSz * sc, 0.0, seedTag, sub);
             }
           }
         }
@@ -1241,89 +981,88 @@ export function appendRedFox(
   }
 
   // =========================================================================
-  // FINE SCULPTED VULPINE FEATURES (AMBER EYES, BROAD TRIANGULAR EARS, BRUSH TAIL, PAWS)
+  // FINE SCULPTED VULPINE FEATURES (FORWARD-SET AMBER EYES, BROAD EARS, BRUSH TAIL, PAWS)
   // =========================================================================
 
-  // 1. EXPRESSIVE FORWARD-SET GOLDEN-AMBER VERTICAL-SLIT VULPINE EYES (11216, 11217!)
-  const eyeZ = hLen * 0.34;
+  // 1. FORWARD-SET SLANTED GOLDEN-AMBER VERTICAL-SLIT EYES (EXACT 11234.jpg, 11235.jpg, 11230.jpg!)
+  const eyeZ = hLen * 0.30;
   for (const side of [-1, 1]) {
-    let ex = side * (isKit ? 0.032 : 0.031);
-    const ey = 0.011;
+    let ex = side * 0.0265;
+    const ey = 0.0095;
     for (let it = 0; it < 6; ++it) {
       const loc = headToLocal(ex, ey, eyeZ);
-      ex -= side * evalFoxSDF(loc[0], loc[1], loc[2]) * 0.85;
+      ex -= side * evalFoxSDF(loc[0], loc[1], loc[2]) * 0.82;
     }
-    const eyeR = isKit ? 0.0148 : 0.0132;
-    const eYaw = side * 0.38;
+    const eyeR = 0.0124;
+    // Forward binocular predator orientation (~15 deg cant, NOT side-facing deer eyes!)
+    const eYaw = side * 0.24;
     const ec = Math.cos(eYaw), es = Math.abs(Math.sin(eYaw));
 
+    // Crisp jet-black slanted almond eyeliner rim
     for (let k = 0; k < 36; ++k) {
       const a = (k / 36) * Math.PI * 2.0;
-      const slant = 0.24 * Math.cos(a) * side;
-      const dy = Math.sin(a) * eyeR * 0.72 + slant * eyeR * 0.40;
-      const du = Math.cos(a) * eyeR * 1.15;
-      const dx = side * (0.0018 * ec) - side * du * es;
-      const dz = 0.0018 * es + du * ec;
+      const slant = 0.28 * Math.cos(a) * side;
+      const dy = Math.sin(a) * eyeR * 0.68 + slant * eyeR * 0.42;
+      const du = Math.cos(a) * eyeR * 1.12;
+      const dx = side * (0.0018 * es) + du * ec;
+      const dz = 0.0022 * ec - side * du * es;
       const loc = headToLocal(ex + dx, ey + dy, eyeZ + dz);
-      const nLoc = headNormLocal(side * ec * 0.7, dy * 18.0, es + 0.55);
-      const [[px, py, pz], [nx, ny, nz]] = xfLocal(loc[0], loc[1], loc[2], nLoc[0], nLoc[1], nLoc[2]);
-      b.push(px, py, pz, nx, ny, nz, 0.012, 0.009, 0.008, 1, 0, 0.0046 * sc, 1.0, seedTag, 0.30);
+      const nLoc = headNormLocal(side * es * 0.7, dy * 18.0, ec);
+      const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
+      b.push(px, py, pz, nLoc[0], nLoc[1], nLoc[2], 0.009, 0.007, 0.007, 1, 0, 0.0042 * sc, 1.0, seedTag, 0.30);
     }
 
     const irisLayers = [
-      { fx: 0.92, fy: 0.66, n: 28, col: COL_FOX_EYE_OUTER, out: 0.0024, sub: 0.985 },
-      { fx: 0.68, fy: 0.52, n: 24, col: COL_FOX_EYE_IRIS,  out: 0.0032, sub: 0.985 },
-      { fx: 0.42, fy: 0.36, n: 18, col: COL_FOX_EYE_IRIS,  out: 0.0038, sub: 0.985 },
-      { fx: 0.14, fy: 0.48, n: 16, col: [0.002, 0.002, 0.003] as Vec3, out: 0.0044, sub: 0.988 },
+      { fx: 0.90, fy: 0.62, n: 28, col: COL_FOX_EYE_OUTER, out: 0.0028, sub: 0.985 },
+      { fx: 0.66, fy: 0.48, n: 24, col: COL_FOX_EYE_IRIS,  out: 0.0036, sub: 0.985 },
+      { fx: 0.42, fy: 0.34, n: 18, col: COL_FOX_EYE_IRIS,  out: 0.0042, sub: 0.985 },
+      { fx: 0.14, fy: 0.46, n: 16, col: [0.002, 0.002, 0.003] as Vec3, out: 0.0047, sub: 0.988 },
     ];
     for (const rg of irisLayers) {
       for (let k = 0; k < rg.n; ++k) {
         const a = (k / rg.n) * Math.PI * 2.0;
-        const slant = 0.20 * Math.cos(a) * side;
-        const dy = Math.sin(a) * eyeR * rg.fy + slant * eyeR * 0.30;
+        const slant = 0.24 * Math.cos(a) * side;
+        const dy = Math.sin(a) * eyeR * rg.fy + slant * eyeR * 0.32;
         const du = Math.cos(a) * eyeR * rg.fx;
-        const dx = side * (rg.out * ec) - side * du * es;
-        const dz = rg.out * es + du * ec;
+        const dx = side * (rg.out * es) + du * ec;
+        const dz = rg.out * ec - side * du * es;
         const loc = headToLocal(ex + dx, ey + dy, eyeZ + dz);
-        const nLoc = headNormLocal(side * ec, dy * 18.0, es + 0.55);
-        const [[px, py, pz], [nx, ny, nz]] = xfLocal(loc[0], loc[1], loc[2], nLoc[0], nLoc[1], nLoc[2]);
-        const col = curledResting ? [0.012, 0.009, 0.008] : rg.col;
-        b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 1, 0, 0.0046 * sc, 1.0, seedTag, curledResting ? 0.30 : rg.sub);
+        const nLoc = headNormLocal(side * es, dy * 18.0, ec);
+        const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
+        b.push(px, py, pz, nLoc[0], nLoc[1], nLoc[2], rg.col[0], rg.col[1], rg.col[2], 1, 0, 0.0042 * sc, 1.0, seedTag, rg.sub);
       }
     }
 
-    if (!curledResting) {
-      const c1 = headToLocal(ex + side * 0.0048 * ec - side * 0.0020 * es, ey + 0.0028, eyeZ + 0.0048 * es + 0.0024);
-      const [[c1x, c1y, c1z]] = xfLocal(c1[0], c1[1], c1[2], side * 0.45, 0.50, 0.74);
-      b.push(c1x, c1y, c1z, side * 0.45, 0.50, 0.74, 0.99, 0.99, 1.00, 1, 0, 0.0034 * sc, 1.0, seedTag, 0.992);
-    }
+    // Crisp lifelike cornea catchlight
+    const cLoc = headToLocal(ex + side * 0.0024, ey + 0.0028, eyeZ + 0.0052);
+    const [cx, cy2, cz] = xf(cLoc[0], cLoc[1], cLoc[2]);
+    b.push(cx, cy2, cz, side * 0.25, 0.45, 0.86, 0.99, 0.99, 1.00, 1, 0, 0.0030 * sc, 1.0, seedTag, 0.992);
   }
 
-  // 2. BROAD-BASED PLUSH POINTED TRIANGULAR BLACK-BACKED EUROPEAN FOX EARS (9.6 cm — 11215, 11216, 11217!)
-  const earLen = 0.096 * dna.earScale;
-  const earMaxW = 0.066 * dna.earScale;
+  // 2. LARGE BROAD-BASED POINTED TRIANGULAR BLACK-BACKED FOX EARS (10.2 cm x 7.2 cm — 11234, 11235, 11230, 11231!)
+  const earLen = 0.102;
+  const earMaxW = 0.072;
   for (const side of [-1, 1]) {
     const isLeft = side < 0;
-    const eRoot: Vec3 = [side * 0.032 * crMul, 0.036 * crMul, -0.006];
-    const eDir = isLeft ? dna.earDirL : dna.earDirR;
-    const rawCup: Vec3 = isLeft ? [-0.14, 0.05, 0.99] : [0.14, 0.05, 0.99];
+    const eRoot: Vec3 = [side * 0.036, 0.032, -0.008];
+    const eDir = normalize3(side * 0.38, 0.90, 0.16);
+    const rawCup: Vec3 = [side * 0.10, 0.04, 0.99];
     const dotCD = rawCup[0] * eDir[0] + rawCup[1] * eDir[1] + rawCup[2] * eDir[2];
     const eCup = normalize3(rawCup[0] - eDir[0] * dotCD, rawCup[1] - eDir[1] * dotCD, rawCup[2] - eDir[2] * dotCD);
     const eWid = normalize3(...cross3(eCup, eDir));
 
-    const uSteps = Math.round(32 * Math.max(0.75, detailMul));
-    const vSteps = Math.round(20 * Math.max(0.75, detailMul));
-    const earPtSz = (0.0082 / Math.sqrt(Math.max(0.68, detailMul))) * sc;
+    const uSteps = 36;
+    const vSteps = 22;
+    const earPtSz = 0.0076 * sc;
 
     for (let iu = 0; iu <= uSteps; ++iu) {
       for (let iv = 0; iv <= vSteps; ++iv) {
         const u = clamp((iu + (rng() - 0.5) * 0.85) / uSteps, 0.0, 1.0);
         const v = clamp(((iv + (rng() - 0.5) * 0.85) / vSteps) * 2.0 - 1.0, -1.0, 1.0);
         const absV = Math.abs(v);
-        // Classic broad plush fox ear triangle (wide seated base tapering smoothly to a crisp pointed tip!)
-        const env = u < 0.24
-          ? mix(0.74, 1.0, safePow(u / 0.24, 0.72))
-          : safePow(clamp(1.0 - (u - 0.24) / 0.76, 0.0, 1.0), 0.80);
+        const env = u < 0.26
+          ? mix(0.76, 1.0, safePow(u / 0.26, 0.72))
+          : safePow(clamp(1.0 - (u - 0.26) / 0.74, 0.0, 1.0), 0.78);
         const halfW = earMaxW * 0.5 * Math.max(0.05, env);
         const cupDepth = (1.0 - v * v) * 0.011 * Math.sin(clamp(0.08 + u * 0.92, 0.0, 1.0) * Math.PI);
 
@@ -1332,107 +1071,63 @@ export function appendRedFox(
         const hz0 = eRoot[2] + eDir[2] * (u * earLen) + eWid[2] * (v * halfW) - eCup[2] * cupDepth;
 
         for (const surf of [1, -1]) {
-          const innerFluff = (surf > 0 && u < 0.80 && absV < 0.82) ? (0.0042 * (1.0 - u) * (0.6 + rng() * 0.8)) : 0.0;
-          const thk = surf * mix(0.0056, 0.0022, u) + innerFluff;
+          const innerFluff = (surf > 0 && u < 0.80 && absV < 0.84) ? (0.0040 * (1.0 - u) * (0.6 + rng() * 0.7)) : 0.0;
+          const thk = surf * mix(0.0056, 0.0020, u) + innerFluff;
           const loc = headToLocal(hx0 + eCup[0] * thk, hy0 + eCup[1] * thk, hz0 + eCup[2] * thk);
           const nLoc = headNormLocal(
             eCup[0] * surf + eWid[0] * (v * 0.34),
             eCup[1] * surf + eWid[1] * (v * 0.34),
             eCup[2] * surf + eWid[2] * (v * 0.34)
           );
-          const [[px, py, pz], [nx, ny, nz]] = xfLocal(loc[0], loc[1], loc[2], nLoc[0], nLoc[1], nLoc[2]);
+          const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
 
-          const rimBlack = smoothstepJS(0.74, 0.97, u) * 0.94 + smoothstepJS(0.76, 0.98, absV) * 0.88;
-          const hairNoise = fbm3(u * 16.0, v * 14.0, side * 3.7);
+          const rimBlack = smoothstepJS(0.76, 0.97, u) * 0.92 + smoothstepJS(0.78, 0.98, absV) * 0.88;
+          const hairNoise = fbm3(u * 16.0 + (isLeft ? 0.0 : 2.3), v * 14.0, side * 3.7);
           const whiteTufts = clamp(
-            ((1.0 - smoothstepJS(0.20, 0.88, u)) * 0.92 + smoothstepJS(0.22, 0.74, absV) * 0.78)
-            * (0.72 + hairNoise * 0.62) * (1.0 - smoothstepJS(0.76, 0.94, absV)),
+            ((1.0 - smoothstepJS(0.20, 0.88, u)) * 0.90 + smoothstepJS(0.22, 0.74, absV) * 0.76)
+            * (0.72 + hairNoise * 0.62) * (1.0 - smoothstepJS(0.78, 0.95, absV)),
             0.0, 1.0
           );
-          const innerShade = surf > 0 ? mix(0.76, 1.0, absV * 0.40 + u * 0.60) : 1.0;
+          const innerShade = surf > 0 ? mix(0.76, 1.0, absV * 0.42 + u * 0.58) : 1.0;
 
           let col: Vec3;
           if (surf > 0) {
-            col = mixCol(COL_FOX_EAR_INNER, COL_FOX_EAR_TUFT, whiteTufts * 0.95);
+            col = mixCol(COL_FOX_EAR_INNER, COL_FOX_EAR_TUFT, whiteTufts * 0.94);
             col = scaleCol(mixCol(col, COL_FOX_EAR_BACK, clamp(rimBlack, 0.0, 0.95)), innerShade);
           } else {
-            const blackBackM = smoothstepJS(0.16, 0.42, u + (hairNoise - 0.5) * 0.10);
-            col = mixCol(C.coatRich, COL_FOX_EAR_BACK, clamp(blackBackM * 0.95 + rimBlack * 0.5, 0.0, 0.98));
+            const blackBackM = smoothstepJS(0.18, 0.44, u + (hairNoise - 0.5) * 0.10);
+            col = mixCol(C.coatRich, COL_FOX_EAR_BACK, clamp(blackBackM * 0.96 + rimBlack * 0.5, 0.0, 0.98));
           }
           col = jitterCol(col, rng, 0.007);
-          b.push(px, py, pz, nx, ny, nz, col[0], col[1], col[2], 1, surf > 0 ? 10 : 7, earPtSz, 1.0, seedTag, surf > 0 ? 0.60 : 0.42);
+          b.push(px, py, pz, nLoc[0], nLoc[1], nLoc[2], col[0], col[1], col[2], 1, surf > 0 ? 10 : 7, earPtSz, 1.0, seedTag, surf > 0 ? 0.60 : 0.42);
         }
       }
     }
   }
 
-  // 3. SEAMLESS PLUSH WHITE-TIPPED BRUSH TAIL (42 cm long — flows directly out of the sloping russet croup!)
-  const tLen = 0.42 * dna.tailLenMul;
+  // 3. LUSH FULL-LENGTH WHITE-TIPPED BRUSH TAIL FLOWING SEAMLESSLY FROM CROUP (11233, 11228, 11231!)
   const tailZ0 = bzOff - 0.072;
-  const tailCtrlLocal: Vec3[] = [
-    [0.0, 0.368, tailZ0],
-    [0.0, 0.315, tailZ0 - tLen * 0.24],
-    [0.0, 0.225, tailZ0 - tLen * 0.52],
-    [0.0, 0.138, tailZ0 - tLen * 0.78],
-    [0.0, 0.094, tailZ0 - tLen * 1.00],
+  const tailCtrl: Vec3[] = [
+    xf(0.0, 0.348, tailZ0),
+    xf(0.0, 0.285, tailZ0 - 0.105),
+    xf(0.0, 0.190, tailZ0 - 0.215),
+    xf(0.0, 0.105, tailZ0 - 0.320),
+    xf(0.0, 0.078, tailZ0 - 0.425),
   ];
-  if (curledResting) {
-    const wrapPts: Vec3[] = [];
-    const R = 0.145 * sc;
-    const cz = -0.015 * sc;
-    const kappa = 1.12 / R;
-    const phi0 = (tailZ0 * sc - cz) * kappa;
-    for (let k = 0; k < 7; ++k) {
-      const f = k / 6;
-      const phi = phi0 - f * 2.75;
-      const rad = R + (0.044 + Math.sin(f * Math.PI) * 0.026) * sc;
-      const x = R - rad * Math.cos(phi);
-      const z = cz + rad * Math.sin(phi);
-      const y = (0.072 + Math.sin(f * Math.PI) * 0.022) * sc;
-      wrapPts.push([ox + (x * cy + z * sy), oy + y, oz + (-x * sy + z * cy)]);
-    }
-    addFoxBrushTail(b, rng, wrapPts, sc, dna.tailBrushMul, dna.whiteTipStart, C, detailMul, seedTag);
-  } else {
-    const worldTailCtrl = tailCtrlLocal.map((q): Vec3 => [
-      ox + (q[0] * cy + q[2] * sy) * sc,
-      oy + q[1] * sc,
-      oz + (-q[0] * sy + q[2] * cy) * sc,
-    ]);
-    addFoxBrushTail(b, rng, worldTailCtrl, sc, dna.tailBrushMul, dna.whiteTipStart, C, detailMul, seedTag);
-  }
+  addAdultFoxBrushTail(b, rng, tailCtrl, sc, dna.whiteTipStart, C, seedTag);
 
-  // 4. FOUR DAINTY JET-BLACK 4-TOED FOX PAWS AT y = 0.000
-  if (!curledResting) {
-    const xfPaw = (lx: number, ly: number, lz: number): Vec3 => [
-      ox + (lx * cy + lz * sy) * sc,
-      oy + ly * sc,
-      oz + (-lx * sy + lz * cy) * sc,
-    ];
-    addFoxPaw(b, rng, xfPaw(-fFootX, 0.000, fzOff + 0.008 + fStrideL), yawRad, sc, 2, seedTag, C.sockBlack);
-    addFoxPaw(b, rng, xfPaw( fFootX, 0.000, fzOff + 0.008 + fStrideR), yawRad, sc, 3, seedTag, C.sockBlack);
-    addFoxPaw(b, rng, xfPaw(-bFootX, 0.000, bzOff - 0.036 + bStrideL), yawRad, sc, 4, seedTag, C.sockBlack);
-    addFoxPaw(b, rng, xfPaw( bFootX, 0.000, bzOff - 0.036 + bStrideR), yawRad, sc, 5, seedTag, C.sockBlack);
-  }
-}
+  // 4. FOUR DIGITIGRADE JET-BLACK 4-TOED FOX PAWS PLANTED FLAT AT y = 0.000!
+  addFoxDigitigradePaw(b, rng, xf(-0.039, 0.000, fzOff + 0.004 + fStrideL), sc, 2, seedTag, C.sockBlack, C.whiteBib);
+  addFoxDigitigradePaw(b, rng, xf( 0.039, 0.000, fzOff + 0.004 + fStrideR), sc, 3, seedTag, C.sockBlack, C.whiteBib);
+  addFoxDigitigradePaw(b, rng, xf(-0.044, 0.000, bzOff - 0.056 + bStrideL), sc, 4, seedTag, C.sockBlack, C.whiteBib);
+  addFoxDigitigradePaw(b, rng, xf( 0.044, 0.000, bzOff - 0.056 + bStrideR), sc, 5, seedTag, C.sockBlack, C.whiteBib);
 
-export function generateRedFoxScene(seed: number, view: RedFoxView): GeneratedRedFoxCloud {
-  const b = new PointCloudBuilder();
-  if (view === 'adult') {
-    appendRedFox(b, seed, 'adult', 0, 0, 0, 0, false, 1.0, 0.12);
-  } else if (view === 'vixen') {
-    appendRedFox(b, seed, 'vixen', 0, 0, 0, 0, false, 1.0, 0.36);
-  } else if (view === 'kit') {
-    appendRedFox(b, seed, 'kit', 0, 0, 0, 0, false, 1.0, 0.68);
-  } else {
-    appendRedFox(b, seed,       'adult', -0.44, 0.0,  0.14,  0.34, false, 0.80, 0.12);
-    appendRedFox(b, seed + 17,  'vixen',  0.38, 0.0, -0.06, -0.78, true,  0.80, 0.42);
-    appendRedFox(b, seed + 43,  'kit',    0.04, 0.0,  0.48, -0.28, false, 0.82, 0.74);
-  }
   return b.build(seed);
 }
 
 // =============================================================================
-// WEBGL2 SHADERS — SKY, GROUND SHADOW / MOSS BED, ZERO-TEAR RED FOX RIG, MEADOW REED FX
+// WEBGL2 SHADERS — NEUTRAL STUDIO / NATURAL SKY, GROUND SHADOW, STILL ADULT FOX
+// Supports BOTH True Orthographic (zero distortion!) & Perspective Projection!
 // =============================================================================
 const SKY_VS = `#version 300 es
 precision highp float;
@@ -1451,12 +1146,14 @@ uniform vec3 uSkyZenith;
 uniform vec3 uSkyHorizon;
 uniform vec3 uGroundCol;
 uniform vec3 uSunCol;
-uniform float uStudioMode;
+uniform float uStudioMode; // 0 = natural sky, 1 = neutral light grey, 2 = neutral white
 out vec4 outColor;
 void main() {
   if (uStudioMode > 0.5) {
-    float vig = 1.0 - smoothstep(0.35, 1.05, length(vUv - vec2(0.5, 0.48)) * 1.15);
-    vec3 studio = mix(vec3(0.84, 0.86, 0.89), vec3(0.96, 0.97, 0.98), vig * 0.8 + vUv.y * 0.2);
+    float vig = 1.0 - smoothstep(0.32, 1.08, length(vUv - vec2(0.5, 0.50)) * 1.12);
+    vec3 lo = (uStudioMode > 1.5) ? vec3(0.90, 0.91, 0.92) : vec3(0.76, 0.78, 0.80);
+    vec3 hi = (uStudioMode > 1.5) ? vec3(0.98, 0.985, 0.99) : vec3(0.86, 0.87, 0.89);
+    vec3 studio = mix(lo, hi, vig * 0.75 + vUv.y * 0.25);
     outColor = vec4(studio, 1.0);
     return;
   }
@@ -1473,7 +1170,6 @@ void main() {
 const SHADOW_VS = `#version 300 es
 precision highp float;
 uniform mat4 uViewProj;
-uniform vec2 uCenterXZ;
 uniform float uHalfExtent;
 out vec2 vWorldXZ;
 void main() {
@@ -1481,7 +1177,7 @@ void main() {
     vec2(-1.0, -1.0), vec2(1.0, -1.0), vec2(1.0, 1.0),
     vec2(-1.0, -1.0), vec2(1.0, 1.0), vec2(-1.0, 1.0)
   );
-  vec2 xz = uCenterXZ + c[gl_VertexID] * uHalfExtent;
+  vec2 xz = vec2(0.0, -0.04) + c[gl_VertexID] * uHalfExtent;
   vWorldXZ = xz;
   gl_Position = uViewProj * vec4(xz.x, 0.001, xz.y, 1.0);
 }
@@ -1494,58 +1190,23 @@ uniform vec2 uPawFL;
 uniform vec2 uPawFR;
 uniform vec2 uPawBL;
 uniform vec2 uPawBR;
-uniform vec4 uPawAlpha;
-uniform vec2 uBodyXZ;
-uniform vec2 uSunShift;
-uniform float uLiftFade;
-uniform float uRestBlend;
-uniform float uBedMossAmt;
-uniform float uWinterAmt;
-uniform float uAutumnAmt;
 uniform float uStudioMode;
-uniform float uIsDen;
 out vec4 outColor;
 
-float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-
 void main() {
-  if (uIsDen > 0.5) {
-    float r = length(vWorldXZ - vec2(0.0, 0.14));
-    float s = exp(-r * r * 1.45) * 0.42;
-    outColor = vec4(0.03, 0.04, 0.03, s);
-    return;
-  }
-
   float sh = 0.0;
-  vec2 bRel = (vWorldXZ - (uBodyXZ + uSunShift * 0.18));
-  float bEll = length(vec2(bRel.x / 0.22, bRel.y / 0.40));
-  sh = max(sh, exp(-bEll * bEll * 2.2) * 0.42 * uLiftFade * (1.0 - uRestBlend * 0.72));
+  vec2 bRel = vWorldXZ - vec2(0.0, -0.05);
+  float bEll = length(vec2(bRel.x / 0.18, bRel.y / 0.46));
+  sh = max(sh, exp(-bEll * bEll * 2.4) * (uStudioMode > 0.5 ? 0.22 : 0.38));
 
-  sh = max(sh, exp(-dot(vWorldXZ - uPawFL, vWorldXZ - uPawFL) * 280.0) * 0.56 * uPawAlpha.x);
-  sh = max(sh, exp(-dot(vWorldXZ - uPawFR, vWorldXZ - uPawFR) * 280.0) * 0.56 * uPawAlpha.y);
-  sh = max(sh, exp(-dot(vWorldXZ - uPawBL, vWorldXZ - uPawBL) * 280.0) * 0.56 * uPawAlpha.z);
-  sh = max(sh, exp(-dot(vWorldXZ - uPawBR, vWorldXZ - uPawBR) * 280.0) * 0.56 * uPawAlpha.w);
+  sh = max(sh, exp(-dot(vWorldXZ - uPawFL, vWorldXZ - uPawFL) * 340.0) * 0.45);
+  sh = max(sh, exp(-dot(vWorldXZ - uPawFR, vWorldXZ - uPawFR) * 340.0) * 0.45);
+  sh = max(sh, exp(-dot(vWorldXZ - uPawBL, vWorldXZ - uPawBL) * 340.0) * 0.45);
+  sh = max(sh, exp(-dot(vWorldXZ - uPawBR, vWorldXZ - uPawBR) * 340.0) * 0.45);
 
-  vec2 restRel = vWorldXZ - vec2(0.14, -0.02);
-  float rRest = length(restRel);
-  sh = max(sh, exp(-rRest * rRest * 14.0) * 0.64 * uRestBlend);
-
-  vec3 baseCol = uStudioMode > 0.5 ? vec3(0.08, 0.09, 0.11) : vec3(0.03, 0.04, 0.02);
-  float alpha = sh;
-
-  if (uBedMossAmt > 0.02 && uStudioMode < 0.5) {
-    float bedMask = (1.0 - smoothstep(0.24, 0.58, rRest)) * uBedMossAmt;
-    float leafN = hash2(floor(vWorldXZ * 48.0));
-    vec3 mossCol = mix(vec3(0.10, 0.18, 0.05), vec3(0.25, 0.13, 0.05), smoothstep(0.42, 0.78, leafN));
-    mossCol = mix(mossCol, vec3(0.32, 0.18, 0.06), uAutumnAmt * 0.6);
-    mossCol = mix(mossCol, vec3(0.55, 0.58, 0.62), uWinterAmt * 0.65);
-    mossCol *= (1.0 - sh * 0.72);
-    baseCol = mix(baseCol, mossCol, bedMask * 0.85);
-    alpha = max(alpha, bedMask * 0.78);
-  }
-
-  if (alpha < 0.008) discard;
-  outColor = vec4(baseCol, clamp(alpha, 0.0, 0.85));
+  if (sh < 0.008) discard;
+  vec3 col = uStudioMode > 0.5 ? vec3(0.10, 0.11, 0.13) : vec3(0.03, 0.04, 0.02);
+  outColor = vec4(col, clamp(sh, 0.0, 0.65));
 }
 `;
 
@@ -1561,39 +1222,11 @@ layout(location = 4) in vec2 aLife;
 uniform mat4 uViewProj;
 uniform vec3 uCamPos;
 uniform float uProjScale;
-uniform float uTime;
+uniform float uIsOrtho;
+uniform float uOrthoDist;
 uniform vec3 uSunDir;
 uniform vec3 uSunCol;
 uniform vec3 uSkyCol;
-
-uniform float uWinterAmt;
-uniform float uAutumnAmt;
-uniform float uScale;
-uniform vec3 uBodyOffset;
-uniform vec3 uBodyAngles;
-uniform float uBodyCenterY;
-uniform float uSpineFlex;
-uniform float uBreath;
-uniform float uCurlAmt;
-uniform float uEyeClose;
-uniform vec3 uNeckPivot;
-uniform vec3 uHeadPivot;
-uniform vec3 uNeckAngles;
-uniform float uNeckStretch;
-uniform vec3 uHeadAngles;
-uniform vec2 uEarParams;
-uniform vec2 uLegPivotYZ;
-uniform float uLegPivotY;
-uniform vec2 uLegKneeY;
-uniform vec2 uLegKneeZ;
-uniform vec4 uLegUpper;
-uniform vec4 uLegLower;
-uniform vec2 uLegSplay;
-uniform float uLegFold;
-uniform vec3 uTailPivot;
-uniform vec4 uTailParams;
-uniform float uIsDen;
-uniform float uStillFreeze;
 
 out vec3 vColor;
 out float vGlyphId;
@@ -1602,283 +1235,25 @@ out float vSubTag;
 
 float safePow(float x, float e) { return x > 0.0 ? pow(x, e) : 0.0; }
 vec3 safePow3(vec3 v, vec3 e) { return vec3(safePow(v.x, e.x), safePow(v.y, e.y), safePow(v.z, e.z)); }
-vec3 rotX(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x, p.y * c - p.z * s, p.y * s + p.z * c); }
-vec3 rotY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x * c + p.z * s, p.y, -p.x * s + p.z * c); }
-vec3 rotZ(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(p.x * c - p.y * s, p.x * s + p.y * c, p.z); }
 
 void main() {
   float part = aAttr.x;
   float glyphId = aAttr.y;
   float baseSize = aAttr.z;
-  float rig = aAttr.w;
-  float animSeed = aLife.x;
   float subTag = aLife.y;
 
   vSubTag = subTag;
   vec3 pos = aPos;
   vec3 N = normalize(aNormal);
   vec3 albedo = aColor;
-  float activeM = 1.0 - uStillFreeze;
 
-  float isMainCoat = 1.0 - smoothstep(0.32, 0.38, subTag);
-  if (isMainCoat > 0.08) {
-    float luma = dot(albedo, vec3(0.299, 0.587, 0.114));
-    vec3 autumnRich = albedo * vec3(1.06, 0.90, 0.78);
-    vec3 winterPlush = mix(albedo * vec3(0.92, 0.94, 0.96), vec3(luma * 1.06, luma * 0.98, luma * 0.90), 0.28);
-    vec3 seasonal = mix(albedo, autumnRich, uAutumnAmt);
-    seasonal = mix(seasonal, winterPlush, uWinterAmt);
-    albedo = mix(albedo, seasonal, isMainCoat);
-  }
-
-  float isOpenEye = smoothstep(0.975, 0.986, subTag);
-  if (isOpenEye > 0.5 && uEyeClose > 0.02 && activeM > 0.5 && uIsDen < 0.5) {
-    albedo = mix(albedo, vec3(0.012, 0.009, 0.008), smoothstep(0.15, 0.85, uEyeClose));
-    subTag = mix(subTag, 0.30, smoothstep(0.15, 0.85, uEyeClose));
-  }
-
-  if (uIsDen > 0.5) {
-    float phase = animSeed * 6.283185;
-    float breath = sin(uTime * 1.9 + phase) * 0.004 * activeM;
-    pos.y += breath * smoothstep(0.08, 0.38, pos.y);
-    if (part > 0.5 && part < 1.5 && activeM > 0.5 && abs(animSeed - 0.42) > 0.08) {
-      float w = clamp(rig, 0.0, 1.0);
-      pos.y += sin(uTime * 1.3 + phase * 1.7) * 0.005 * w;
-      pos.x += sin(uTime * 0.65 + phase) * 0.007 * w;
-    }
-  } else if (activeM > 0.001) {
-    float sc = max(uScale, 0.1);
-    float zNorm = pos.z / sc;
-    bool isTail = (part < 0.5 && rig > 0.001);
-
-    // 1. CONTINUOUS RIB BREATHING
-    if (!isTail) {
-      float torsoYMask = smoothstep(0.22 * sc, 0.33 * sc, pos.y);
-      float ribMask = smoothstep(-0.20, 0.04, zNorm) * (1.0 - smoothstep(0.10, 0.22, zNorm)) * torsoYMask;
-      pos.x *= 1.0 + uBreath * 1.25 * ribMask;
-      pos.y += uBreath * 0.35 * sc * ribMask;
-    }
-
-    if (isTail) {
-      // 2. ARTICULATED BRUSH TAIL + SNUG 180-DEG SLEEPING WRAP (Photo 7: 11221.jpg!)
-      float t = clamp(rig, 0.0, 1.0);
-      vec3 tp = pos - uTailPivot;
-      float bendW = smoothstep(0.02, 0.95, t);
-      float pitchLocal = uTailParams.x * (0.45 + 0.55 * bendW);
-      float yawLocal = uTailParams.y * bendW + uTailParams.z * sin(t * 2.8 - uTime * 3.2) * bendW;
-      vec3 freePos = rotY(rotX(tp, pitchLocal), yawLocal) + uTailPivot;
-      vec3 freeN = rotY(rotX(N, pitchLocal), yawLocal);
-
-      if (uTailParams.w > 0.001) {
-        float restY = mix(uTailPivot.y, 0.094 * sc, t);
-        float restZ = mix(uTailPivot.z, uTailPivot.z - 0.42 * sc, t);
-        vec3 rOff = pos - vec3(0.0, restY, restZ);
-
-        float R = 0.145 * sc;
-        float cz = -0.015 * sc;
-        float kappa = 1.12 / R;
-        float phi0 = (uTailPivot.z - cz) * kappa;
-        float phi = phi0 - t * 2.75;
-        float wrapR = R + (0.044 + sin(t * 3.14159) * 0.026) * sc;
-        vec3 wrapCenter = vec3(
-          R - wrapR * cos(phi),
-          (0.322 + sin(t * 3.14159) * 0.022) * sc,
-          cz + wrapR * sin(phi)
-        );
-        vec3 rWrap = rotY(vec3(rOff.x, rOff.y, rOff.z * 0.32), phi + 1.5708);
-        vec3 wrapPos = wrapCenter + rWrap;
-        vec3 wrapN = normalize(rotY(N, phi + 1.5708));
-
-        pos = mix(freePos, wrapPos, uTailParams.w);
-        N = normalize(mix(freeN, wrapN, uTailParams.w));
-      } else {
-        pos = freePos;
-        N = freeN;
-      }
-    } else if (part < 1.5) {
-      // 3. ZERO-TEAR C2-CONTINUOUS CERVICAL ARC + CURIOUS HEAD-TILT ROLL + RADAR EARS
-      vec3 neckVec = uHeadPivot - uNeckPivot;
-      float L = max(length(neckVec), 0.06);
-      vec3 U = neckVec / L;
-      vec3 Vdown = vec3(0.0, -U.z, U.y);
-
-      vec3 rel0 = pos - uNeckPivot;
-      float u0Axis = dot(rel0, U) / L;
-      float uStart = -0.26;
-      float uEnd = 0.56;
-
-      if (u0Axis > uStart) {
-        vec3 rPerp0 = rel0 - (u0Axis * L) * U;
-        float vOff = dot(rPerp0, Vdown);
-        float entryEase = smoothstep(uStart, uStart + 0.30, u0Axis);
-        float chestAnchor = mix(1.0, 1.0 - smoothstep(0.070 * sc, 0.150 * sc, vOff), 1.0 - smoothstep(-0.08, 0.28, u0Axis));
-        float neckMask = entryEase * chestAnchor;
-
-        float wHead = smoothstep(0.60, 0.96, u0Axis) * step(0.5, part);
-        if (part > 0.5 && pos.y > uHeadPivot.y + 0.012 * sc) {
-          wHead = 1.0;
-        }
-        if (wHead > 0.001) {
-          vec3 hp = pos - uHeadPivot;
-          if (abs(hp.x) > 0.022 * sc && hp.y > 0.024 * sc && hp.z < 0.028 * sc) {
-            float ew = smoothstep(0.022 * sc, 0.048 * sc, abs(hp.x)) * smoothstep(0.024 * sc, 0.046 * sc, hp.y);
-            float sideSign = (hp.x >= 0.0) ? 1.0 : -1.0;
-            float earYaw = (-uEarParams.x * 0.24 * sideSign + uEarParams.y * 0.34) * ew;
-            float earPitch = (-uEarParams.x * 0.16 + uEarParams.y * 0.08 * sideSign) * ew;
-            hp = rotY(rotX(hp, earPitch), earYaw);
-            N = rotY(rotX(N, earPitch), earYaw);
-          }
-          hp = rotY(rotZ(rotX(hp, uHeadAngles.x * wHead), uHeadAngles.z * wHead), uHeadAngles.y * wHead);
-          N = rotY(rotZ(rotX(N, uHeadAngles.x * wHead), uHeadAngles.z * wHead), uHeadAngles.y * wHead);
-          pos = hp + uHeadPivot;
-        }
-
-        vec3 rel2 = pos - uNeckPivot;
-        float u2 = dot(rel2, U) / L;
-        if (u2 > uStart) {
-          vec3 r2 = rel2 - (u2 * L) * U;
-          float Lb = (uEnd - uStart) * L;
-          vec3 Pstart = uNeckPivot + (uStart * L) * U;
-
-          float theta = uNeckAngles.x * neckMask;
-          float yaw = uNeckAngles.y * neckMask;
-          float roll = uNeckAngles.z * neckMask;
-          float stretch = uNeckStretch * neckMask;
-
-          vec3 center;
-          float phi;
-          float yawLocal;
-          float rollLocal;
-
-          if (u2 < uEnd) {
-            float tRaw = (u2 - uStart) / (uEnd - uStart);
-            float t = tRaw * tRaw * (3.0 - 2.0 * tRaw);
-            phi = t * theta;
-            yawLocal = t * yaw;
-            rollLocal = t * roll;
-            float sU = tRaw * Lb * (1.0 + stretch * 0.65);
-            float sV = 0.0;
-            if (abs(theta) > 0.0005) {
-              float R = (Lb * (1.0 + stretch * 0.65)) / theta;
-              sU = R * sin(phi);
-              sV = R * (1.0 - cos(phi));
-            }
-            center = Pstart + sU * U + sV * Vdown;
-          } else {
-            phi = theta;
-            yawLocal = yaw;
-            rollLocal = roll;
-            float endU = Lb * (1.0 + stretch * 0.65);
-            float endV = 0.0;
-            if (abs(theta) > 0.0005) {
-              float R = (Lb * (1.0 + stretch * 0.65)) / theta;
-              endU = R * sin(theta);
-              endV = R * (1.0 - cos(theta));
-            }
-            vec3 Urot = rotX(U, theta);
-            float neckRem = min(u2 - uEnd, 1.0 - uEnd) * L * (1.0 + stretch);
-            float headRem = max(0.0, u2 - 1.0) * L;
-            float rem = neckRem + headRem;
-            center = Pstart + endU * U + endV * Vdown + rem * Urot;
-          }
-
-          pos = center + rotX(r2, phi);
-          N = rotX(N, phi);
-
-          if (abs(yawLocal) > 0.0002 || abs(rollLocal) > 0.0002) {
-            vec3 nRel = pos - Pstart;
-            nRel = rotZ(rotY(nRel, yawLocal), rollLocal);
-            pos = nRel + Pstart;
-            N = rotZ(rotY(N, yawLocal), rollLocal);
-          }
-        }
-      }
-    } else {
-      // 4. ZERO-TEAR 2-BONE LEG ARTICULATION
-      bool isFront = (part < 3.5);
-      float upperAng = (part < 2.5) ? uLegUpper.x : ((part < 3.5) ? uLegUpper.y : ((part < 4.5) ? uLegUpper.z : uLegUpper.w));
-      float lowerAng = (part < 2.5) ? uLegLower.x : ((part < 3.5) ? uLegLower.y : ((part < 4.5) ? uLegLower.z : uLegLower.w));
-      float kneeY = isFront ? uLegKneeY.x : uLegKneeY.y;
-      float kneeZ = isFront ? uLegKneeZ.x : uLegKneeZ.y;
-      float hipZ  = isFront ? uLegPivotYZ.x : uLegPivotYZ.y;
-
-      float wLow = smoothstep(kneeY + 0.022 * sc, kneeY - 0.018 * sc, pos.y);
-      if (wLow > 0.001) {
-        vec3 kp = pos - vec3(pos.x, kneeY, kneeZ);
-        kp = rotX(kp, lowerAng * wLow);
-        N = rotX(N, lowerAng * wLow);
-        pos = kp + vec3(pos.x, kneeY, kneeZ);
-      }
-
-      float wUp = smoothstep(0.22, 0.56, rig);
-      vec3 lp = pos - vec3(pos.x, uLegPivotY, hipZ);
-      lp = rotX(lp, upperAng * wUp);
-      N = rotX(N, upperAng * wUp);
-      pos = lp + vec3(pos.x, uLegPivotY, hipZ);
-
-      float splay = isFront ? uLegSplay.x : uLegSplay.y;
-      if (abs(splay) > 0.0002) {
-        float side = (pos.x >= 0.0) ? 1.0 : -1.0;
-        float sx = side * 0.046 * sc;
-        vec3 sp = vec3(pos.x - sx, pos.y - uLegPivotY, 0.0);
-        sp = rotZ(sp, side * splay * wUp);
-        pos.x = sp.x + sx;
-        pos.y = sp.y + uLegPivotY;
-        N = rotZ(N, side * splay * wUp);
-      }
-
-      if (uLegFold > 0.001) {
-        pos.x *= mix(1.0, 0.80, uLegFold * wUp);
-        pos.y += uLegFold * (isFront ? 0.105 : 0.130) * sc * wUp;
-        pos.z += uLegFold * (isFront ? -0.056 : 0.052) * sc * wUp;
-      }
-    }
-
-    // 5. CONTINUOUS WHOLE-BODY PARABOLIC RAINBOW ARCH (Photo 6: 11220.jpg mousing pounce!)
-    if (abs(uSpineFlex) > 0.001) {
-      float zA = clamp((pos.z / sc + 0.015) / 0.27, -1.25, 1.25);
-      float archY = uSpineFlex * (0.068 - 0.052 * zA * zA) * sc;
-      float archSlope = -uSpineFlex * 0.32 * clamp(zA, -1.0, 1.0);
-      pos.y += archY;
-      N = normalize(rotX(N, -archSlope));
-    }
-
-    // 6. VOLUME-PRESERVING CYLINDRICAL SPINE C-CURL (Photo 7: 11221.jpg!)
-    if (uCurlAmt > 0.001 && !isTail) {
-      float R = 0.145 * sc;
-      float cz = -0.015 * sc;
-      float kappa = (uCurlAmt * 1.12) / R;
-      if (kappa > 0.0005) {
-        float Rcur = 1.0 / kappa;
-        float sRaw = pos.z - cz;
-        float sClamped = clamp(sRaw, -0.25 * sc, 0.22 * sc);
-        float remZ = sRaw - sClamped;
-        float phi = sClamped * kappa;
-        float cP = cos(phi), sP = sin(phi);
-        float dR = Rcur - pos.x;
-        float bx = Rcur - dR * cP;
-        float bz = cz + dR * sP;
-        pos.x = bx + remZ * sP;
-        pos.z = bz + remZ * cP;
-        N = rotY(N, phi);
-        float headDrop = smoothstep(0.08 * sc, 0.22 * sc, sRaw) * uCurlAmt;
-        pos.y -= headDrop * 0.105 * sc;
-      }
-    }
-
-    // 7. Whole-body COM pitch, roll & yaw + exact FK grounded vertical offset
-    vec3 bp = pos - vec3(0.0, uBodyCenterY, 0.0);
-    bp = rotY(rotZ(rotX(bp, uBodyAngles.y), uBodyAngles.z), uBodyAngles.x);
-    N = normalize(rotY(rotZ(rotX(N, uBodyAngles.y), uBodyAngles.z), uBodyAngles.x));
-    pos = bp + vec3(0.0, uBodyCenterY, 0.0) + uBodyOffset;
-  }
-
-  // Photographic calibrated vulpine fur lighting w/ golden backlight rim (EXACT Stag/Hind quality!)
+  // Photorealistic directional vulpine fur shading + glossy black nose & glowing amber eyes
   vec3 L = normalize(uSunDir);
   vec3 V = normalize(uCamPos - pos);
   vec3 H = normalize(L + V);
   float rawNdl = dot(N, L);
   float ndl = max(rawNdl, 0.0);
-  float wrapNdl = clamp((rawNdl + 0.48) / 1.48, 0.0, 1.0);
+  float wrapNdl = clamp((rawNdl + 0.52) / 1.52, 0.0, 1.0);
   float ndv = abs(dot(N, V));
   float ndh = max(dot(N, H), 0.0);
   float fresnel = safePow(1.0 - ndv, 2.4);
@@ -1891,26 +1266,26 @@ void main() {
   vec3 furT = flowRef - N * dot(flowRef, N);
   float tLen = length(furT);
   furT = (tLen > 0.001) ? (furT / tLen) : vec3(0.0, 0.0, -1.0);
-  vec3 shiftedT = normalize(furT + N * 0.15);
+  vec3 shiftedT = normalize(furT + N * 0.14);
   float tdh = clamp(dot(shiftedT, H), -1.0, 1.0);
   float sinTH = sqrt(max(1.0 - tdh * tdh, 0.0));
-  float anisoSheen = isFur * safePow(sinTH, 16.0) * 0.115 * smoothstep(-0.08, 0.58, rawNdl);
+  float anisoSheen = isFur * safePow(sinTH, 16.0) * 0.105 * smoothstep(-0.08, 0.58, rawNdl);
 
   float spec = (isGloss * 1.35 + isKeratin * 0.44) * safePow(ndh, mix(28.0, 136.0, isGloss));
-  float furRim = isFur * fresnel * 0.24 * max(L.y + 0.35, 0.0) * smoothstep(-0.28, 0.65, rawNdl);
-  float furScatter = isFur * smoothstep(-0.35, 0.22, rawNdl) * (1.0 - smoothstep(0.22, 0.78, rawNdl)) * 0.11;
-  float groundAO = mix(0.78, 1.0, smoothstep(0.0, 0.22, pos.y));
+  float furRim = isFur * fresnel * 0.22 * max(L.y + 0.35, 0.0) * smoothstep(-0.30, 0.65, rawNdl);
+  float furScatter = isFur * smoothstep(-0.35, 0.22, rawNdl) * (1.0 - smoothstep(0.22, 0.78, rawNdl)) * 0.105;
+  float groundAO = mix(0.82, 1.0, smoothstep(0.0, 0.20, pos.y));
 
   vec3 bounceDir = normalize(vec3(-L.x, 0.35, -L.z));
-  float skyBounce = max(dot(N, bounceDir), 0.0) * 0.16;
-  vec3 hemi = (mix(vec3(0.10, 0.09, 0.065), uSkyCol * 0.52 + vec3(0.055, 0.065, 0.085), N.y * 0.5 + 0.5) * 0.60
+  float skyBounce = max(dot(N, bounceDir), 0.0) * 0.18;
+  vec3 hemi = (mix(vec3(0.14, 0.13, 0.11), uSkyCol * 0.56 + vec3(0.06, 0.07, 0.09), N.y * 0.5 + 0.5) * 0.64
             + uSkyCol * skyBounce) * groundAO;
-  vec3 direct = uSunCol * (ndl * 0.96 + wrapNdl * 0.17);
+  vec3 direct = uSunCol * (ndl * 0.94 + wrapNdl * 0.18);
   vec3 lit = albedo * (hemi + direct)
-           + albedo * vec3(1.22, 0.86, 0.52) * furScatter * uSunCol
-           + mix(albedo * 1.38 + vec3(0.02), vec3(1.0, 0.96, 0.88), 0.24) * anisoSheen * uSunCol
+           + albedo * vec3(1.20, 0.86, 0.54) * furScatter * uSunCol
+           + mix(albedo * 1.35 + vec3(0.02), vec3(1.0, 0.96, 0.90), 0.24) * anisoSheen * uSunCol
            + vec3(1.0, 0.98, 0.94) * spec * uSunCol
-           + albedo * vec3(1.16, 1.00, 0.80) * furRim * uSunCol;
+           + albedo * vec3(1.14, 1.00, 0.82) * furRim * uSunCol;
 
   lit = lit / (lit + vec3(0.62));
   vColor = safePow3(clamp(lit, 0.0, 1.0), vec3(1.0 / 2.2));
@@ -1918,9 +1293,9 @@ void main() {
 
   vec4 clip = uViewProj * vec4(pos, 1.0);
   gl_Position = clip;
-  float dist = max(clip.w, 0.06);
-  float solidBoost = mix(1.30, 1.0, smoothstep(0.28, 1.35, dist));
-  float ptSize = clamp((baseSize * solidBoost * uProjScale) / dist, 1.8, 128.0);
+  float effDist = mix(max(clip.w, 0.06), max(uOrthoDist, 0.10), uIsOrtho);
+  float solidBoost = mix(1.30, 1.0, smoothstep(0.28, 1.35, effDist));
+  float ptSize = clamp((baseSize * solidBoost * uProjScale) / effDist, 1.8, 128.0);
   gl_PointSize = ptSize;
   vPointSize = ptSize;
 }
@@ -1953,6 +1328,7 @@ void main() {
     float glyphMask = 1.0;
 
     if (vPointSize > 14.0) {
+      // CLOSE-UP ANTI-SPLIT FREEZE (exact 1:1 main-game 10x14 px micro-ASCII tiling)
       vec2 subPos = ((gl_PointCoord - 0.5) * vPointSize) / vec2(10.0, 14.0) + 0.5;
       vec2 subCell = floor(subPos);
       vec2 localUv = fract(subPos);
@@ -1982,158 +1358,6 @@ void main() {
   } else {
     outColor = vec4(vColor, 1.0);
   }
-}
-`;
-
-const FOX_GRASS_VS = `#version 300 es
-precision highp float;
-
-uniform mat4 uViewProj;
-uniform float uProjScale;
-uniform float uTime;
-uniform float uTargetZ;
-uniform float uGrassAmt;
-uniform float uPounceBurst;
-uniform float uScale;
-uniform float uWinterAmt;
-uniform float uAutumnAmt;
-uniform vec3 uSunDir;
-uniform vec3 uSunCol;
-uniform vec3 uSkyCol;
-
-out vec3 vColor;
-out float vGlyphId;
-out float vPointSize;
-out float vAlpha;
-
-float safePow(float x, float e) { return x > 0.0 ? pow(x, e) : 0.0; }
-float hash1(float n) { return fract(sin(n * 127.1 + 311.7) * 43758.5453123); }
-
-void main() {
-  int id = gl_VertexID;
-  float sc = max(uScale, 0.55);
-  vec3 worldPos = vec3(0.0, -10.0, 0.0);
-  vec3 col = vec3(0.22, 0.34, 0.11);
-  float ptSize = 0.011 * sc;
-  float glyph = 11.0;
-  float alpha = uGrassAmt;
-
-  vec3 colRoot = vec3(0.08, 0.14, 0.04);
-  vec3 colMid  = vec3(0.18, 0.33, 0.09);
-  vec3 colTip  = vec3(0.44, 0.46, 0.18);
-  vec3 colDry  = vec3(0.56, 0.48, 0.32);
-  colRoot = mix(colRoot, vec3(0.22, 0.17, 0.08), uAutumnAmt * 0.78);
-  colMid  = mix(colMid,  vec3(0.48, 0.37, 0.17), uAutumnAmt * 0.80);
-  colTip  = mix(colTip,  vec3(0.72, 0.58, 0.32), uAutumnAmt * 0.82);
-  colRoot = mix(colRoot, vec3(0.28, 0.30, 0.28), uWinterAmt * 0.80);
-  colMid  = mix(colMid,  vec3(0.52, 0.54, 0.50), uWinterAmt * 0.82);
-  colTip  = mix(colTip,  vec3(0.78, 0.78, 0.74), uWinterAmt * 0.82);
-
-  if (id < 2400) {
-    int bladeId = id / 24;
-    int segId = id - bladeId * 24;
-    float s = float(segId) / 23.0;
-    float fb = float(bladeId);
-    float r1 = hash1(fb * 1.37 + 2.9);
-    float r2 = hash1(fb * 2.81 + 8.3);
-    float r3 = hash1(fb * 4.27 + 1.5);
-    float r4 = hash1(fb * 6.11 + 7.1);
-    float r5 = hash1(fb * 9.13 + 3.4);
-
-    float ang = r1 * 6.283185;
-    float rad = (0.02 + sqrt(r2) * 0.42) * sc;
-    vec2 center = vec2(0.0, uTargetZ * sc);
-    vec2 rootXZ = center + vec2(cos(ang), sin(ang)) * rad;
-
-    float hBase = (0.12 + r3 * 0.18) * sc;
-    float leanAng = r5 * 6.283185;
-    float archAmt = (0.04 + r4 * 0.10) * sc;
-    float wind = sin(uTime * 2.2 + fb * 0.7 + rootXZ.x * 11.0) * 0.015 * sc * s * s;
-
-    float shock = uPounceBurst * exp(-rad / (0.22 * sc)) * 0.15 * sc * s;
-    float flatten = uPounceBurst * exp(-rad / (0.18 * sc)) * 0.38;
-
-    worldPos = vec3(
-      rootXZ.x + cos(leanAng) * archAmt * s * s + cos(ang) * shock + wind,
-      hBase * s * (1.0 - 0.16 * s * s) * (1.0 - flatten),
-      rootXZ.y + sin(leanAng) * archAmt * s * s + sin(ang) * shock + wind * 0.5
-    );
-
-    vec3 baseCol = mix(colRoot, mix(colMid, colTip, smoothstep(0.28, 1.0, s)), smoothstep(0.0, 0.80, s));
-    if (r5 > 0.62) baseCol = mix(baseCol, colDry * (0.65 + 0.50 * s), 0.78);
-    baseCol *= (0.78 + r4 * 0.38);
-    vec3 nBlade = normalize(vec3(cos(leanAng) * 0.35, 0.86, sin(leanAng) * 0.35));
-    float ndl = max(dot(nBlade, normalize(uSunDir)), 0.0);
-    float trans = safePow(clamp(dot(-normalize(uSunDir), nBlade) * 0.5 + 0.5, 0.0, 1.0), 2.0) * s * 0.32;
-    col = baseCol * (uSkyCol * 0.54 + uSunCol * (0.34 + ndl * 0.72 + trans));
-    ptSize = mix(0.0125, 0.0068, s) * sc;
-    glyph = (s > 0.74) ? 13.0 : 11.0;
-    alpha = uGrassAmt * (0.96 - s * 0.12);
-  } else {
-    float fp = float(id - 2400);
-    float p1 = hash1(fp * 1.73 + 5.1);
-    float p2 = hash1(fp * 3.19 + 9.7);
-    float p3 = hash1(fp * 5.51 + 2.3);
-    float p4 = hash1(fp * 7.23 + 6.9);
-
-    float life = clamp(uPounceBurst * 1.15 - p1 * 0.25, 0.0, 1.0);
-    float burstMask = smoothstep(0.02, 0.15, life) * (1.0 - smoothstep(0.55, 1.0, life));
-    float ang = p2 * 6.283185;
-    float spd = (0.14 + p3 * 0.26) * sc;
-    float liftV = (0.24 + p4 * 0.28) * sc;
-    float grav = 0.58 * sc;
-
-    worldPos = vec3(
-      (p1 - 0.5) * 0.09 * sc + cos(ang) * spd * life,
-      max(0.01, 0.04 * sc + liftV * life - 0.5 * grav * life * life),
-      uTargetZ * sc + (p3 - 0.5) * 0.09 * sc + sin(ang) * spd * life
-    );
-    col = mix(colMid, colDry, p4) * (uSkyCol * 0.52 + uSunCol * 0.80);
-    ptSize = (0.0058 + p3 * 0.0042) * sc * (1.0 - life * 0.3);
-    glyph = (p2 > 0.5) ? 13.0 : 10.0;
-    alpha = uGrassAmt * burstMask * smoothstep(0.05, 0.25, uPounceBurst);
-  }
-
-  vec4 clip = uViewProj * vec4(worldPos, 1.0);
-  gl_Position = clip;
-  float invW = 1.0 / max(clip.w, 0.06);
-  float pPx = clamp(ptSize * uProjScale * invW, 1.8, 32.0);
-  gl_PointSize = pPx;
-  vPointSize = pPx;
-  vColor = col;
-  vGlyphId = glyph;
-  vAlpha = alpha;
-}
-`;
-
-const FOX_GRASS_FS = `#version 300 es
-precision highp float;
-in vec3 vColor;
-in float vGlyphId;
-in float vPointSize;
-in float vAlpha;
-uniform sampler2D uAtlas;
-uniform float uGlyphCount;
-out vec4 outColor;
-void main() {
-  if (vAlpha < 0.02 || vPointSize < 1.0) discard;
-  vec2 d = gl_PointCoord - vec2(0.5);
-  if (dot(d, d) > 0.244) discard;
-  float g = clamp(floor(vGlyphId + 0.5), 0.0, uGlyphCount - 1.0);
-  vec2 cellUv = clamp(gl_PointCoord, 0.04, 0.96);
-  float glyphMask = 1.0;
-  if (vPointSize > 14.0) {
-    vec2 subPos = ((gl_PointCoord - 0.5) * vPointSize) / vec2(10.0, 14.0) + 0.5;
-    vec2 localUv = fract(subPos);
-    if (localUv.x < 0.08 || localUv.x > 0.92 || localUv.y < 0.07 || localUv.y > 0.93) glyphMask = 0.0;
-    cellUv = clamp((localUv - vec2(0.08, 0.07)) / vec2(0.84, 0.86), 0.01, 0.99);
-  }
-  vec2 atlasUv = vec2((g + cellUv.x) / uGlyphCount, cellUv.y);
-  float ink = textureLod(uAtlas, atlasUv, 0.0).r * glyphMask;
-  vec3 c = vColor * mix(0.80, 1.08, ink);
-  c = c / (vec3(1.0) + c * 0.55);
-  c = pow(max(c, vec3(0.0)), vec3(1.0 / 2.2));
-  outColor = vec4(c, vAlpha);
 }
 `;
 
@@ -2227,6 +1451,16 @@ function perspectiveMat(fovY: number, aspect: number, near: number, far: number)
   ]);
 }
 
+function orthoMat(halfW: number, halfH: number, near: number, far: number): Float32Array {
+  const nf = 1.0 / (near - far);
+  return new Float32Array([
+    1.0 / halfW, 0, 0, 0,
+    0, 1.0 / halfH, 0, 0,
+    0, 0, 2.0 * nf, 0,
+    0, 0, (far + near) * nf, 1,
+  ]);
+}
+
 function lookAtMat(eye: Vec3, target: Vec3): Float32Array {
   const f = normalize3(target[0] - eye[0], target[1] - eye[1], target[2] - eye[2]);
   const r = normalize3(...cross3(f, [0, 1, 0]));
@@ -2263,46 +1497,33 @@ export class RedFoxLab {
   private skyProg: WebGLProgram;
   private shadowProg: WebGLProgram;
   private foxProg: WebGLProgram;
-  private grassProg: WebGLProgram;
   private atlasTex: WebGLTexture;
   private vao: WebGLVertexArrayObject;
   private vbo: WebGLBuffer;
   private emptyVao: WebGLVertexArrayObject;
 
-  private fsm = new RedFoxFSM();
-  private camYaw = 0.86;
-  private camPitch = 0.14;
-  private camDist = 1.48;
-  private camTarget: Vec3 = [0.0, 0.30, -0.02];
-  private smoothCamDropY = 0.0;
-  private smoothCamLiftY = 0.0;
+  private camYaw = Math.PI * 0.5;
+  private camPitch = 0.0;
+  private camDist = 1.62;
+  private camTarget: Vec3 = [0.0, 0.275, -0.09];
   private dragging = false;
   private lastX = 0;
   private lastY = 0;
   private pinchDist = 0;
 
   private rafId = 0;
-  private startMs = performance.now();
-  private lastFrameMs = performance.now();
   private lastFpsMs = performance.now();
   private frameCount = 0;
 
   public state: RedFoxLabState = {
     seed: 20261220,
-    view: 'adult',
-    behavior: 'idle',
-    animState: 'idle',
-    autoMode: true,
-    stillFreeze: false,
-    lastTransition: 'Spawn → Idle',
-    availableTransitions: FOX_FSM_GRAPH.idle,
-    season: 'summer',
-    timePreset: 'golden',
-    camPreset: 'hero',
+    timePreset: 'studioGrey',
+    camPreset: 'leftOrtho',
+    isOrtho: true,
     asciiMode: 'pixel',
     pointCount: 0,
     fps: 60,
-    dnaLabel: 'HIGHLAND · EUROPEAN RUSSET',
+    dnaLabel: 'ADULT · EUROPEAN RUSSET',
   };
 
   constructor(canvas: HTMLCanvasElement, onState: (s: RedFoxLabState) => void) {
@@ -2315,7 +1536,6 @@ export class RedFoxLab {
     this.skyProg = compileProgram(gl, SKY_VS, SKY_FS);
     this.shadowProg = compileProgram(gl, SHADOW_VS, SHADOW_FS);
     this.foxProg = compileProgram(gl, RED_FOX_VS, RED_FOX_FS);
-    this.grassProg = compileProgram(gl, FOX_GRASS_VS, FOX_GRASS_FS);
     this.atlasTex = buildPureAsciiAtlas(gl);
 
     const vao = gl.createVertexArray();
@@ -2328,28 +1548,11 @@ export class RedFoxLab {
 
     this.bindInput();
     this.rebuildGeometry();
-    this.applyCamPreset('hero');
-  }
-
-  private getArchetype(): FoxArchetype {
-    return this.state.view === 'vixen' ? 'vixen' : (this.state.view === 'kit' ? 'kit' : 'adult');
-  }
-
-  private syncFsmState(): void {
-    this.state.animState = this.fsm.current;
-    this.state.autoMode = this.fsm.autoMode;
-    this.state.stillFreeze = this.fsm.stillFreeze;
-    this.state.behavior = this.fsm.stillFreeze ? 'inspect' : this.fsm.current;
-    this.state.lastTransition = this.fsm.stillFreeze ? 'Still Inspect' : this.fsm.lastTransitionLabel;
-    this.state.availableTransitions = this.fsm.getAvailableTransitions();
+    this.applyCamPreset('leftOrtho');
   }
 
   private emitState(): void {
-    this.syncFsmState();
-    this.onState({
-      ...this.state,
-      availableTransitions: [...this.state.availableTransitions],
-    });
+    this.onState({ ...this.state });
   }
 
   private bindInput(): void {
@@ -2374,7 +1577,7 @@ export class RedFoxLab {
         const pts = Array.from(pointers.values());
         const d = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
         if (this.pinchDist > 1) {
-          this.camDist = clamp(this.camDist * (this.pinchDist / Math.max(d, 1)), 0.24, 5.5);
+          this.camDist = clamp(this.camDist * (this.pinchDist / Math.max(d, 1)), 0.22, 5.5);
         }
         this.pinchDist = d;
       } else if (this.dragging) {
@@ -2395,16 +1598,14 @@ export class RedFoxLab {
     this.canvas.addEventListener('pointercancel', endPtr);
     this.canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      this.camDist = clamp(this.camDist * (1 + Math.sign(e.deltaY) * 0.09), 0.24, 5.5);
+      this.camDist = clamp(this.camDist * (1 + Math.sign(e.deltaY) * 0.09), 0.22, 5.5);
     }, { passive: false });
   }
 
   private rebuildGeometry(): void {
-    const cloud = generateRedFoxScene(this.state.seed, this.state.view);
+    const cloud = generateStillAdultRedFox(this.state.seed);
     this.state.pointCount = cloud.pointCount;
-    this.state.dnaLabel = this.state.view === 'den'
-      ? 'MEADOW TRIO'
-      : deriveRedFoxDNA(this.state.seed, this.getArchetype()).dnaLabel;
+    this.state.dnaLabel = deriveAdultRedFoxDNA(this.state.seed).dnaLabel;
     const gl = this.gl;
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
@@ -2429,74 +1630,61 @@ export class RedFoxLab {
     this.rebuildGeometry();
   }
 
-  setView(view: RedFoxView): void {
-    this.state.view = view;
-    this.rebuildGeometry();
-    this.applyCamPreset('hero');
-  }
-
-  setAnimState(target: FoxAnimState, disableAuto = true): void {
-    if (disableAuto) this.fsm.autoMode = false;
-    this.fsm.setStateDirect(target);
-    this.emitState();
-  }
-
-  triggerTransition(triggerName: FoxTrigger): boolean {
-    const ok = this.fsm.trigger(triggerName);
-    if (ok) this.emitState();
-    return ok;
-  }
-
-  toggleAutoMode(): void {
-    this.fsm.autoMode = !this.fsm.autoMode;
-    if (this.fsm.autoMode) this.fsm.stillFreeze = false;
-    this.emitState();
-  }
-
-  toggleStillFreeze(): void {
-    this.fsm.stillFreeze = !this.fsm.stillFreeze;
-    if (this.fsm.stillFreeze) this.fsm.autoMode = false;
-    this.emitState();
-  }
-
-  setSeason(season: RedFoxSeason): void { this.state.season = season; this.emitState(); }
   setTimePreset(preset: RedFoxTimePreset): void { this.state.timePreset = preset; this.emitState(); }
   setAsciiMode(mode: RedFoxAsciiMode): void { this.state.asciiMode = mode; this.emitState(); }
   setCamPreset(preset: RedFoxCamPreset): void { this.state.camPreset = preset; this.applyCamPreset(preset); this.emitState(); }
 
   private applyCamPreset(p: RedFoxCamPreset): void {
-    const isDen = this.state.view === 'den';
-    const sc = isDen ? 1.0 : deriveRedFoxDNA(this.state.seed, this.getArchetype()).bodyScale;
-    const midY = 0.30 * sc;
-    if (isDen && p === 'hero') {
-      this.camYaw = 0.62; this.camPitch = 0.26; this.camDist = 2.05; this.camTarget = [0.0, 0.26, 0.14]; return;
-    }
+    const sc = deriveAdultRedFoxDNA(this.state.seed).bodyScale;
+    // All 10 exact reference views with zero cropped paws, ears, or tail!
     switch (p) {
-      case 'hero':     this.camYaw = 0.86; this.camPitch = 0.14; this.camDist = 1.48 * sc; this.camTarget = [0.0, midY, -0.02 * sc]; break;
-      case 'front':    this.camYaw = 0.08; this.camPitch = 0.14; this.camDist = 1.12 * sc; this.camTarget = [0.0, 0.34 * sc, 0.16 * sc]; break;
-      case 'side':     this.camYaw = 1.57; this.camPitch = 0.08; this.camDist = 1.50 * sc; this.camTarget = [0.0, midY, -0.05 * sc]; break;
-      case 'right':    this.camYaw = -1.57; this.camPitch = 0.08; this.camDist = 1.50 * sc; this.camTarget = [0.0, midY, -0.05 * sc]; break;
-      case 'rear':     this.camYaw = 3.14; this.camPitch = 0.16; this.camDist = 1.38 * sc; this.camTarget = [0.0, midY, -0.24 * sc]; break;
-      case 'rear34':   this.camYaw = 2.35; this.camPitch = 0.18; this.camDist = 1.46 * sc; this.camTarget = [0.0, midY, -0.14 * sc]; break;
-      case 'portrait': this.camYaw = 0.42; this.camPitch = 0.10; this.camDist = 0.54 * sc; this.camTarget = [0.0, 0.46 * sc, 0.30 * sc]; break;
-      case 'tail':     this.camYaw = 2.05; this.camPitch = 0.14; this.camDist = 0.92 * sc; this.camTarget = [0.0, 0.24 * sc, -0.40 * sc]; break;
-      case 'socks':    this.camYaw = 0.72; this.camPitch = 0.06; this.camDist = 0.56 * sc; this.camTarget = [0.0, 0.12 * sc, 0.14 * sc]; break;
-      case 'dorsal':   this.camYaw = 0.78; this.camPitch = 1.18; this.camDist = 1.40 * sc; this.camTarget = [0.0, 0.28 * sc, -0.04 * sc]; break;
+      case 'leftOrtho':    // 1. Left-side orthographic — animal facing left
+        this.state.isOrtho = true;
+        this.camYaw = Math.PI * 0.5; this.camPitch = 0.0; this.camDist = 1.62 * sc; this.camTarget = [0.0, 0.28 * sc, -0.09 * sc]; break;
+      case 'rightOrtho':   // 2. Right-side orthographic — animal facing right
+        this.state.isOrtho = true;
+        this.camYaw = -Math.PI * 0.5; this.camPitch = 0.0; this.camDist = 1.62 * sc; this.camTarget = [0.0, 0.28 * sc, -0.09 * sc]; break;
+      case 'frontOrtho':   // 3. Straight front orthographic
+        this.state.isOrtho = true;
+        this.camYaw = 0.0; this.camPitch = 0.0; this.camDist = 1.18 * sc; this.camTarget = [0.0, 0.29 * sc, 0.05 * sc]; break;
+      case 'rearOrtho':    // 4. Straight rear orthographic
+        this.state.isOrtho = true;
+        this.camYaw = Math.PI; this.camPitch = 0.0; this.camDist = 1.18 * sc; this.camTarget = [0.0, 0.29 * sc, -0.15 * sc]; break;
+      case 'frontLeft34':  // 5. Front-left three-quarter view
+        this.state.isOrtho = false;
+        this.camYaw = 0.78; this.camPitch = 0.14; this.camDist = 1.56 * sc; this.camTarget = [0.0, 0.28 * sc, -0.04 * sc]; break;
+      case 'frontRight34': // 6. Front-right three-quarter view
+        this.state.isOrtho = false;
+        this.camYaw = -0.78; this.camPitch = 0.14; this.camDist = 1.56 * sc; this.camTarget = [0.0, 0.28 * sc, -0.04 * sc]; break;
+      case 'rearLeft34':   // 7. Rear-left three-quarter view
+        this.state.isOrtho = false;
+        this.camYaw = 2.36; this.camPitch = 0.16; this.camDist = 1.58 * sc; this.camTarget = [0.0, 0.28 * sc, -0.12 * sc]; break;
+      case 'rearRight34':  // 8. Rear-right three-quarter view
+        this.state.isOrtho = false;
+        this.camYaw = -2.36; this.camPitch = 0.16; this.camDist = 1.58 * sc; this.camTarget = [0.0, 0.28 * sc, -0.12 * sc]; break;
+      case 'headCloseup':  // 9. Head and facial close-up
+        this.state.isOrtho = false;
+        this.camYaw = 0.32; this.camPitch = 0.06; this.camDist = 0.48 * sc; this.camTarget = [0.0, 0.455 * sc, 0.34 * sc]; break;
+      case 'hero':         // 10. Full-body natural hero view
+        this.state.isOrtho = false;
+        this.camYaw = 0.94; this.camPitch = 0.13; this.camDist = 1.56 * sc; this.camTarget = [0.0, 0.28 * sc, -0.06 * sc]; break;
     }
   }
 
-  private getLighting(): { sunDir: Vec3; sunCol: Vec3; skyCol: Vec3; zenith: Vec3; horizon: Vec3; ground: Vec3 } {
+  private getLighting(): { sunDir: Vec3; sunCol: Vec3; skyCol: Vec3; zenith: Vec3; horizon: Vec3; ground: Vec3; studioMode: number } {
     switch (this.state.timePreset) {
+      case 'studioGrey':
+        return { sunDir: normalize3(0.42, 0.78, 0.46), sunCol: [1.06, 1.05, 1.04], skyCol: [0.76, 0.78, 0.80], zenith: [0.85, 0.86, 0.88], horizon: [0.80, 0.82, 0.84], ground: [0.76, 0.78, 0.80], studioMode: 1.0 };
+      case 'studioWhite':
+        return { sunDir: normalize3(0.42, 0.78, 0.46), sunCol: [1.08, 1.07, 1.06], skyCol: [0.82, 0.84, 0.86], zenith: [0.96, 0.97, 0.98], horizon: [0.92, 0.93, 0.94], ground: [0.90, 0.91, 0.92], studioMode: 2.0 };
       case 'dawn':
-        return { sunDir: normalize3(0.75, 0.34, 0.56), sunCol: [1.18, 0.84, 0.62], skyCol: [0.46, 0.52, 0.68], zenith: [0.16, 0.24, 0.42], horizon: [0.76, 0.52, 0.42], ground: [0.14, 0.17, 0.12] };
+        return { sunDir: normalize3(0.75, 0.34, 0.56), sunCol: [1.18, 0.84, 0.62], skyCol: [0.46, 0.52, 0.68], zenith: [0.16, 0.24, 0.42], horizon: [0.76, 0.52, 0.42], ground: [0.14, 0.17, 0.12], studioMode: 0.0 };
       case 'noon':
-        return { sunDir: normalize3(0.36, 0.88, 0.30), sunCol: [1.12, 1.08, 1.02], skyCol: [0.52, 0.68, 0.92], zenith: [0.20, 0.44, 0.78], horizon: [0.64, 0.78, 0.92], ground: [0.18, 0.24, 0.13] };
+        return { sunDir: normalize3(0.36, 0.88, 0.30), sunCol: [1.12, 1.08, 1.02], skyCol: [0.52, 0.68, 0.92], zenith: [0.20, 0.44, 0.78], horizon: [0.64, 0.78, 0.92], ground: [0.18, 0.24, 0.13], studioMode: 0.0 };
       case 'dusk':
-        return { sunDir: normalize3(-0.74, 0.30, 0.60), sunCol: [1.15, 0.70, 0.46], skyCol: [0.36, 0.40, 0.62], zenith: [0.10, 0.14, 0.30], horizon: [0.64, 0.38, 0.32], ground: [0.10, 0.12, 0.10] };
-      case 'studio':
-        return { sunDir: normalize3(0.48, 0.76, 0.44), sunCol: [1.08, 1.06, 1.04], skyCol: [0.78, 0.80, 0.84], zenith: [0.92, 0.94, 0.96], horizon: [0.88, 0.90, 0.92], ground: [0.82, 0.84, 0.86] };
-      default:
-        return { sunDir: normalize3(0.68, 0.46, 0.56), sunCol: [1.26, 0.96, 0.68], skyCol: [0.46, 0.58, 0.76], zenith: [0.18, 0.32, 0.56], horizon: [0.78, 0.62, 0.44], ground: [0.18, 0.21, 0.11] };
+        return { sunDir: normalize3(-0.74, 0.30, 0.60), sunCol: [1.15, 0.70, 0.46], skyCol: [0.36, 0.40, 0.62], zenith: [0.10, 0.14, 0.30], horizon: [0.64, 0.38, 0.32], ground: [0.10, 0.12, 0.10], studioMode: 0.0 };
+      default: // golden
+        return { sunDir: normalize3(0.68, 0.46, 0.56), sunCol: [1.24, 0.96, 0.68], skyCol: [0.48, 0.60, 0.78], zenith: [0.18, 0.32, 0.56], horizon: [0.78, 0.62, 0.44], ground: [0.18, 0.21, 0.11], studioMode: 0.0 };
     }
   }
 
@@ -2511,10 +1699,6 @@ export class RedFoxLab {
   stop(): void { cancelAnimationFrame(this.rafId); }
 
   private renderFrame(nowMs: number): void {
-    const dt = clamp((nowMs - this.lastFrameMs) / 1000, 0.0, 0.05);
-    this.lastFrameMs = nowMs;
-    const elapsed = (nowMs - this.startMs) / 1000;
-
     const dpr = Math.min(window.devicePixelRatio || 1, 2.0);
     const w = Math.max(1, Math.floor(this.canvas.clientWidth * dpr));
     const h = Math.max(1, Math.floor(this.canvas.clientHeight * dpr));
@@ -2525,50 +1709,37 @@ export class RedFoxLab {
 
     const gl = this.gl;
     gl.viewport(0, 0, w, h);
-    gl.clearColor(0.05, 0.06, 0.09, 1.0);
+    gl.clearColor(0.80, 0.82, 0.84, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    const isDen = this.state.view === 'den';
-    const dna = deriveRedFoxDNA(this.state.seed, this.getArchetype());
-    const lm = getFoxLandmarks(dna);
-    const sc = lm.sc;
-    const isStill = this.fsm.stillFreeze;
-    const winterAmt = this.state.season === 'winter' ? 1.0 : 0.0;
-    const autumnAmt = this.state.season === 'autumn' ? 1.0 : 0.0;
-
-    const { pose: rawPose, transitioned } = this.fsm.update(dt, sc);
-    if (transitioned) this.emitState();
-    const { pose, pawWorld, pawAlpha } = isStill
-      ? { pose: createNeutralFoxPose(), pawWorld: lm.pawRestPos, pawAlpha: [1, 1, 1, 1] as [number, number, number, number] }
-      : solveFoxGroundedPose(rawPose, lm);
-
-    const tgtDropY = isDen ? 0.0 : (-0.14 * sc * pose.curlAmt);
-    const tgtLiftY = isDen ? 0.0 : (0.42 * pose.flightLift);
-    const camSmooth = 1.0 - Math.exp(-dt * 7.5);
-    this.smoothCamDropY += (tgtDropY - this.smoothCamDropY) * camSmooth;
-    this.smoothCamLiftY += (tgtLiftY - this.smoothCamLiftY) * camSmooth;
-
-    const target: Vec3 = [
-      this.camTarget[0] + (isDen ? 0.0 : 0.14 * sc * pose.curlAmt),
-      Math.max(0.08, this.camTarget[1] + this.smoothCamDropY + this.smoothCamLiftY),
-      this.camTarget[2],
-    ];
+    const dna = deriveAdultRedFoxDNA(this.state.seed);
+    const sc = dna.bodyScale;
+    const target = this.camTarget;
     const cosP = Math.cos(this.camPitch);
     const eye: Vec3 = [
       target[0] + Math.sin(this.camYaw) * cosP * this.camDist,
-      Math.max(0.04, target[1] + Math.sin(this.camPitch) * this.camDist),
+      Math.max(0.03, target[1] + Math.sin(this.camPitch) * this.camDist),
       target[2] + Math.cos(this.camYaw) * cosP * this.camDist,
     ];
 
     const fovY = 0.72;
     const aspect = w / h;
-    const vp = mulMat4(perspectiveMat(fovY, aspect, 0.03, 40.0), lookAtMat(eye, target));
+    const halfH = this.camDist * Math.tan(fovY * 0.5);
+    // Keep full fox width comfortably inside portrait phone screens on Left/Right orthographic views!
+    const minHalfW = this.state.isOrtho ? 0.64 * sc : 0.0;
+    const effHalfH = (aspect < 1.0 && halfH * aspect < minHalfW) ? (minHalfW / aspect) : halfH;
+    const proj = this.state.isOrtho
+      ? orthoMat(effHalfH * aspect, effHalfH, 0.03, 40.0)
+      : perspectiveMat(fovY, aspect, 0.03, 40.0);
+    const vp = mulMat4(proj, lookAtMat(eye, target));
+
     const asciiScaleMul = this.state.asciiMode === 'ultra' ? 0.86 : (this.state.asciiMode === 'cinema' ? 1.18 : 1.0);
     const projScale = (h * 0.5 / Math.tan(fovY * 0.5)) * asciiScaleMul;
+    const orthoDist = effHalfH / Math.tan(fovY * 0.5);
 
-    const { sunDir, sunCol, skyCol, zenith, horizon, ground } = this.getLighting();
+    const { sunDir, sunCol, skyCol, zenith, horizon, ground, studioMode } = this.getLighting();
 
-    // 1. Sky
+    // 1. Background
     gl.disable(gl.DEPTH_TEST);
     gl.depthMask(false);
     gl.useProgram(this.skyProg);
@@ -2577,38 +1748,27 @@ export class RedFoxLab {
     gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uSkyHorizon'), horizon);
     gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uGroundCol'), ground);
     gl.uniform3fv(gl.getUniformLocation(this.skyProg, 'uSunCol'), sunCol);
-    gl.uniform1f(gl.getUniformLocation(this.skyProg, 'uStudioMode'), this.state.timePreset === 'studio' ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(this.skyProg, 'uStudioMode'), studioMode);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
 
-    // 2. Shadow + Mossy Bed
+    // 2. Soft grounding shadow
     gl.enable(gl.DEPTH_TEST);
     gl.depthMask(false);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.useProgram(this.shadowProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.shadowProg, 'uViewProj'), false, vp);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uCenterXZ'), isDen ? 0.0 : pose.bodyOffset[0], isDen ? 0.14 : pose.bodyOffset[2]);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uHalfExtent'), isDen ? 1.55 : 1.05 * sc);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawFL'), pawWorld[0][0], pawWorld[0][2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawFR'), pawWorld[1][0], pawWorld[1][2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawBL'), pawWorld[2][0], pawWorld[2][2]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawBR'), pawWorld[3][0], pawWorld[3][2]);
-    gl.uniform4f(gl.getUniformLocation(this.shadowProg, 'uPawAlpha'), pawAlpha[0], pawAlpha[1], pawAlpha[2], pawAlpha[3]);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uBodyXZ'), pose.bodyOffset[0], pose.bodyOffset[2]);
-    const sunInvY = 1.0 / Math.max(sunDir[1], 0.36);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uSunShift'), -sunDir[0] * sunInvY * 0.25, -sunDir[2] * sunInvY * 0.25);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uLiftFade'), clamp(1.0 - Math.max(0.0, pose.flightLift) * 1.35, 0.20, 1.0));
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uRestBlend'), isStill ? 0.0 : pose.curlAmt);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uBedMossAmt'), isStill ? 0.0 : pose.bedMossAmt);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uWinterAmt'), winterAmt);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uAutumnAmt'), autumnAmt);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uStudioMode'), this.state.timePreset === 'studio' ? 1.0 : 0.0);
-    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uIsDen'), isDen ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uHalfExtent'), 0.95 * sc);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawFL'), -0.039 * sc, (0.165 + 0.022 + dna.fStrideL) * sc);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawFR'),  0.039 * sc, (0.165 + 0.022 + dna.fStrideR) * sc);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawBL'), -0.044 * sc, (-0.205 - 0.036 + dna.bStrideL) * sc);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawBR'),  0.044 * sc, (-0.205 - 0.036 + dna.bStrideR) * sc);
+    gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uStudioMode'), studioMode);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.disable(gl.BLEND);
     gl.depthMask(true);
 
-    // 3. Draw Red Fox Pure 3D ASCII Point Cloud
+    // 3. Draw Still Adult Red Fox Pure 3D ASCII Point Cloud
     gl.useProgram(this.foxProg);
     gl.activeTexture(gl.TEXTURE0);
     gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
@@ -2617,70 +1777,15 @@ export class RedFoxLab {
     gl.uniformMatrix4fv(gl.getUniformLocation(this.foxProg, 'uViewProj'), false, vp);
     gl.uniform3fv(gl.getUniformLocation(this.foxProg, 'uCamPos'), eye);
     gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uProjScale'), projScale);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uTime'), elapsed);
+    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uIsOrtho'), this.state.isOrtho ? 1.0 : 0.0);
+    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uOrthoDist'), orthoDist);
     gl.uniform3fv(gl.getUniformLocation(this.foxProg, 'uSunDir'), sunDir);
     gl.uniform3fv(gl.getUniformLocation(this.foxProg, 'uSunCol'), sunCol);
     gl.uniform3fv(gl.getUniformLocation(this.foxProg, 'uSkyCol'), skyCol);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uWinterAmt'), winterAmt);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uAutumnAmt'), autumnAmt);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uScale'), sc);
-    gl.uniform3fv(gl.getUniformLocation(this.foxProg, 'uBodyOffset'), pose.bodyOffset);
-    gl.uniform3f(gl.getUniformLocation(this.foxProg, 'uBodyAngles'), pose.bodyYaw, pose.bodyPitch, pose.bodyRoll);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uBodyCenterY'), lm.bodyCenterY);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uSpineFlex'), pose.spineFlex);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uBreath'), pose.breath);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uCurlAmt'), pose.curlAmt);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uEyeClose'), pose.eyeClose);
-    gl.uniform3fv(gl.getUniformLocation(this.foxProg, 'uNeckPivot'), lm.neckPivot);
-    gl.uniform3fv(gl.getUniformLocation(this.foxProg, 'uHeadPivot'), lm.headPivot);
-    gl.uniform3f(gl.getUniformLocation(this.foxProg, 'uNeckAngles'), pose.neckPitch, pose.neckYaw, pose.neckRoll);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uNeckStretch'), pose.neckStretch);
-    gl.uniform3f(gl.getUniformLocation(this.foxProg, 'uHeadAngles'), pose.headPitch, pose.headYaw, pose.headRoll);
-    gl.uniform2f(gl.getUniformLocation(this.foxProg, 'uEarParams'), pose.earAlert, pose.earSwivel);
-    gl.uniform2f(gl.getUniformLocation(this.foxProg, 'uLegPivotYZ'), lm.legPivotYZ[0], lm.legPivotYZ[1]);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uLegPivotY'), lm.legPivotY);
-    gl.uniform2f(gl.getUniformLocation(this.foxProg, 'uLegKneeY'), lm.legKneeY[0], lm.legKneeY[1]);
-    gl.uniform2f(gl.getUniformLocation(this.foxProg, 'uLegKneeZ'), lm.legKneeZ[0], lm.legKneeZ[1]);
-    gl.uniform4f(gl.getUniformLocation(this.foxProg, 'uLegUpper'), pose.legUpper[0], pose.legUpper[1], pose.legUpper[2], pose.legUpper[3]);
-    gl.uniform4f(gl.getUniformLocation(this.foxProg, 'uLegLower'), pose.legLower[0], pose.legLower[1], pose.legLower[2], pose.legLower[3]);
-    gl.uniform2f(gl.getUniformLocation(this.foxProg, 'uLegSplay'), pose.frontSplay, pose.hindSplay);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uLegFold'), pose.legFold);
-    gl.uniform3fv(gl.getUniformLocation(this.foxProg, 'uTailPivot'), lm.tailPivot);
-    gl.uniform4f(gl.getUniformLocation(this.foxProg, 'uTailParams'), pose.tailPitch, pose.tailYaw, pose.tailWag, pose.tailCurl);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uIsDen'), isDen ? 1.0 : 0.0);
-    gl.uniform1f(gl.getUniformLocation(this.foxProg, 'uStillFreeze'), isStill ? 1.0 : 0.0);
 
     gl.bindVertexArray(this.vao);
     gl.drawArrays(gl.POINTS, 0, this.state.pointCount);
     gl.bindVertexArray(null);
-
-    // 4. Dense Continuous 3D Meadow Reeds & Pounce Burst FX (2,800 pts)
-    if (!isDen && !isStill && pose.pounceGrassAmt > 0.02) {
-      gl.enable(gl.DEPTH_TEST);
-      gl.depthMask(true);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(this.grassProg);
-      gl.bindVertexArray(this.emptyVao);
-      gl.activeTexture(gl.TEXTURE0);
-      gl.bindTexture(gl.TEXTURE_2D, this.atlasTex);
-      gl.uniform1i(gl.getUniformLocation(this.grassProg, 'uAtlas'), 0);
-      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uGlyphCount'), PURE_ASCII_GLYPHS.length);
-      gl.uniformMatrix4fv(gl.getUniformLocation(this.grassProg, 'uViewProj'), false, vp);
-      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uProjScale'), projScale);
-      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uTime'), elapsed);
-      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uTargetZ'), pose.pounceTargetZ);
-      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uGrassAmt'), pose.pounceGrassAmt);
-      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uPounceBurst'), pose.pounceBurst);
-      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uScale'), sc);
-      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uWinterAmt'), winterAmt);
-      gl.uniform1f(gl.getUniformLocation(this.grassProg, 'uAutumnAmt'), autumnAmt);
-      gl.uniform3fv(gl.getUniformLocation(this.grassProg, 'uSunDir'), sunDir);
-      gl.uniform3fv(gl.getUniformLocation(this.grassProg, 'uSunCol'), sunCol);
-      gl.uniform3fv(gl.getUniformLocation(this.grassProg, 'uSkyCol'), skyCol);
-      gl.drawArrays(gl.POINTS, 0, 2800);
-      gl.disable(gl.BLEND);
-    }
 
     this.frameCount++;
     if (nowMs - this.lastFpsMs >= 500) {

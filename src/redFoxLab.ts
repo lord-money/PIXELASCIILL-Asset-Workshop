@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — Still Adult Red Fox (Vulpes vulpes) v5 CUTE PHOTOREALISTIC FACE REBUILD
+// PIXELASCIILL Asset Workshop — Still Adult Red Fox (Vulpes vulpes) v7 CUTE PHOTOREALISTIC FACE REBUILD
 // Laser-focused facial anatomy & expression overhaul calibrated directly to 11234_2.jpg, 11216_2.jpg & 11221_2.jpg:
 //   * Broad, plush, heart/diamond-shaped fox face w/ wide fluffy white-frosted cheek ruffs (+/- 7.4 cm)
 //   * Distinct rounded forehead dome + soft furry brow ridges + real canid "stop" stepping cleanly into a sleek muzzle
@@ -247,101 +247,104 @@ class PointCloudBuilder {
 }
 
 // =============================================================================
-// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE EUROPEAN RED FOX PALETTES (11234_2, 11216_2, 11221_2)
+// CALIBRATED PHOTOGRAPHIC LINEAR-SPACE EUROPEAN RED FOX PALETTES (v7 ULTRA-HYPER-REALISTIC)
 // =============================================================================
-const COL_FOX_NOSE: Vec3      = [0.008, 0.008, 0.010];
+const COL_FOX_NOSE: Vec3      = [0.007, 0.007, 0.009];
 const COL_FOX_NOSTRIL: Vec3   = [0.001, 0.001, 0.002];
-const COL_FOX_LIP_DARK: Vec3  = [0.016, 0.012, 0.012];
-const COL_FOX_EAR_BACK: Vec3  = [0.014, 0.012, 0.013]; // Velvety dark charcoal-black outer ear backs
-const COL_FOX_EAR_RIM: Vec3   = [0.360, 0.175, 0.068]; // Soft warm russet-tan front ear edge (ZERO cartoon black outline!)
-const COL_FOX_EAR_DEEP: Vec3  = [0.075, 0.055, 0.045]; // Soft recessed inner ear hollow shadow
-const COL_FOX_EAR_TUFT: Vec3  = [0.815, 0.770, 0.695]; // Warm creamy-buff inner ear guard-hair tufts (11234_2!)
-const COL_FOX_CLAW: Vec3      = [0.018, 0.015, 0.014];
-// Deep soulful warm honey-chestnut real fox eyes (11234_2.jpg & 11216_2.jpg — NEVER bright neon yellow!)
-const COL_FOX_EYE_RIM: Vec3   = [0.165, 0.062, 0.012];
-const COL_FOX_EYE_MID: Vec3   = [0.465, 0.215, 0.032];
-const COL_FOX_EYE_GLOW: Vec3  = [0.640, 0.345, 0.055];
+const COL_FOX_LIP_DARK: Vec3  = [0.012, 0.009, 0.009];
+const COL_FOX_EAR_BACK: Vec3  = [0.011, 0.010, 0.011]; // Velvety jet-black upper ear backs & tips
+const COL_FOX_EAR_DEEP: Vec3  = [0.052, 0.036, 0.028]; // Deep shadowed inner ear canal hollow (11234_2, 11235!)
+const COL_FOX_EAR_TUFT: Vec3  = [0.845, 0.795, 0.715]; // Long creamy-buff streaky inner ear guard tufts
+const COL_FOX_CLAW: Vec3      = [0.020, 0.016, 0.015];
+// Authentic wild Red Fox daylight eyes (11234_2, 11216_2, 11230 — warm dark burnt-amber, NEVER neon yellow!)
+const COL_FOX_EYE_RIM: Vec3   = [0.115, 0.042, 0.008];
+const COL_FOX_EYE_MID: Vec3   = [0.345, 0.142, 0.018];
+const COL_FOX_EYE_GLOW: Vec3  = [0.540, 0.245, 0.032];
 
 export interface RedFoxCoatPalette {
   name: string;
-  coatDeep: Vec3;       // Deep rich burnt-copper undercoat depth
-  coatRich: Vec3;       // Classic glowing European Red Fox fiery russet-orange
-  coatWarm: Vec3;       // Sunlit golden-orange forehead, nasal bridge & shoulder pelage
-  cheekFrost: Vec3;     // Soft pale-apricot / cream frost around outer fluffy cheek ring (11234_2!)
-  saddleSilver: Vec3;   // Soft grizzled silver-buff frosted back & rump sheen
-  dorsalSpine: Vec3;    // Subtle warm-chestnut dorsal spine depth
-  whiteBib: Vec3;       // Crisp snowy creamy-white muzzle pads, cheeks, throat & chest ruff
-  whiteAsh: Vec3;       // Soft charcoal-ash underfur inside fluffy chest ruff (11234_2!)
+  coatDeep: Vec3;       // Deep rich burnt-mahogany undercoat shadow between combed hair locks
+  coatRich: Vec3;       // Classic glowing European Red Fox fiery coppery-russet pelage
+  coatWarm: Vec3;       // Sunlit golden-orange outer guard-hair tips
+  cheekFrost: Vec3;     // Soft warm frosted apricot-cream around outer diamond cheek ruff (11234_2!)
+  saddleSilver: Vec3;   // Crisp silver-buff agouti hair tips along back, flanks & rump
+  agoutiDark: Vec3;     // Fine dark-umber agouti guard-hair tips (micro-strand level, NEVER polka dots!)
+  dorsalSpine: Vec3;    // Subtle rich dark-chestnut dorsal spine depth
+  whiteBib: Vec3;       // Crisp snowy creamy-white muzzle pads, cheeks, V-chest ruff & inner hind legs
+  whiteAsh: Vec3;       // Natural cool charcoal-ash underfur parting inside fluffy chest ruff (11234_2!)
   sockBlack: Vec3;      // Deep jet-black "socks" on front shins, ankles & paws
   sockBlend: Vec3;      // Rich dark-chestnut upper stocking feather
-  tailRoot: Vec3;       // Matching fiery russet tail base
+  tailRoot: Vec3;       // Glowing fiery russet upper brush matching the croup 1:1
   tailGland: Vec3;      // Authentic dark smoky dorsal violet-gland smudge
-  tailMidDark: Vec3;    // Dark charcoal-brown dorsal guard wash along mid-brush
-  tailUnder: Vec3;      // Warm buff-ochre brush underside
-  tailWhite: Vec3;      // Fluffy snowy-white brush flag tip
-  tearDark: Vec3;       // Subtle warm dark-brown lacrimal eye shadow
+  tailMidDark: Vec3;    // Bold dark charcoal-black dorsal & mid-brush guard-hair streaks (11216_2, 11233!)
+  tailUnder: Vec3;      // Warm tawny-ochre brush underside
+  tailWhite: Vec3;      // Fluffy feathered snowy-white brush flag tip!
+  tearDark: Vec3;       // Crisp charcoal-umber lacrimal tear-stripe from inner eye down muzzle side
 }
 
 const FOX_COAT_MORPHS: RedFoxCoatPalette[] = [
-  // 0: CLASSIC EUROPEAN RUSSET (Flagship matching 11234_2.jpg & 11216_2.jpg!)
+  // 0: CLASSIC EUROPEAN RUSSET (Flagship calibrated directly to 11234_2.jpg, 11216_2.jpg, 11233.jpg!)
   {
     name: 'EUROPEAN RUSSET',
-    coatDeep:     [0.185, 0.044, 0.008],
-    coatRich:     [0.495, 0.135, 0.019],
-    coatWarm:     [0.715, 0.275, 0.048],
-    cheekFrost:   [0.645, 0.455, 0.285],
-    saddleSilver: [0.525, 0.445, 0.345],
-    dorsalSpine:  [0.145, 0.040, 0.010],
-    whiteBib:     [0.895, 0.875, 0.840],
-    whiteAsh:     [0.235, 0.215, 0.205],
-    sockBlack:    [0.012, 0.011, 0.012],
-    sockBlend:    [0.105, 0.042, 0.016],
-    tailRoot:     [0.475, 0.142, 0.022],
-    tailGland:    [0.040, 0.028, 0.022],
-    tailMidDark:  [0.068, 0.048, 0.036],
-    tailUnder:    [0.455, 0.300, 0.160],
-    tailWhite:    [0.935, 0.922, 0.892],
-    tearDark:     [0.055, 0.028, 0.016],
+    coatDeep:     [0.145, 0.032, 0.005],
+    coatRich:     [0.495, 0.132, 0.017],
+    coatWarm:     [0.735, 0.285, 0.044],
+    cheekFrost:   [0.675, 0.485, 0.315],
+    saddleSilver: [0.585, 0.495, 0.385],
+    agoutiDark:   [0.085, 0.036, 0.014],
+    dorsalSpine:  [0.125, 0.032, 0.008],
+    whiteBib:     [0.905, 0.885, 0.848],
+    whiteAsh:     [0.195, 0.178, 0.172],
+    sockBlack:    [0.011, 0.010, 0.011],
+    sockBlend:    [0.115, 0.044, 0.015],
+    tailRoot:     [0.535, 0.155, 0.022],
+    tailGland:    [0.032, 0.022, 0.017],
+    tailMidDark:  [0.034, 0.025, 0.020],
+    tailUnder:    [0.455, 0.275, 0.125],
+    tailWhite:    [0.945, 0.932, 0.902],
+    tearDark:     [0.036, 0.019, 0.012],
   },
   // 1: DEEP AUTUMN EMBER
   {
     name: 'AUTUMN EMBER',
-    coatDeep:     [0.225, 0.038, 0.006],
-    coatRich:     [0.595, 0.128, 0.014],
-    coatWarm:     [0.805, 0.252, 0.032],
-    cheekFrost:   [0.695, 0.445, 0.245],
-    saddleSilver: [0.515, 0.375, 0.245],
-    dorsalSpine:  [0.165, 0.034, 0.008],
-    whiteBib:     [0.905, 0.880, 0.835],
-    whiteAsh:     [0.215, 0.190, 0.175],
+    coatDeep:     [0.185, 0.028, 0.004],
+    coatRich:     [0.605, 0.124, 0.012],
+    coatWarm:     [0.825, 0.258, 0.028],
+    cheekFrost:   [0.715, 0.465, 0.265],
+    saddleSilver: [0.565, 0.405, 0.265],
+    agoutiDark:   [0.080, 0.028, 0.010],
+    dorsalSpine:  [0.145, 0.026, 0.006],
+    whiteBib:     [0.915, 0.888, 0.842],
+    whiteAsh:     [0.185, 0.165, 0.155],
     sockBlack:    [0.010, 0.009, 0.010],
-    sockBlend:    [0.110, 0.038, 0.013],
-    tailRoot:     [0.550, 0.132, 0.018],
-    tailGland:    [0.036, 0.022, 0.017],
-    tailMidDark:  [0.058, 0.040, 0.026],
-    tailUnder:    [0.485, 0.290, 0.140],
-    tailWhite:    [0.945, 0.930, 0.895],
-    tearDark:     [0.048, 0.024, 0.014],
+    sockBlend:    [0.118, 0.038, 0.012],
+    tailRoot:     [0.595, 0.142, 0.018],
+    tailGland:    [0.028, 0.018, 0.014],
+    tailMidDark:  [0.028, 0.020, 0.015],
+    tailUnder:    [0.495, 0.270, 0.115],
+    tailWhite:    [0.950, 0.935, 0.902],
+    tearDark:     [0.030, 0.015, 0.010],
   },
   // 2: FROSTED HIGHLAND
   {
     name: 'FROSTED HIGHLAND',
-    coatDeep:     [0.170, 0.080, 0.030],
-    coatRich:     [0.405, 0.218, 0.084],
-    coatWarm:     [0.595, 0.370, 0.168],
-    cheekFrost:   [0.725, 0.655, 0.575],
-    saddleSilver: [0.640, 0.600, 0.540],
-    dorsalSpine:  [0.148, 0.102, 0.072],
-    whiteBib:     [0.920, 0.912, 0.898],
-    whiteAsh:     [0.345, 0.340, 0.338],
-    sockBlack:    [0.018, 0.017, 0.019],
-    sockBlend:    [0.135, 0.105, 0.080],
-    tailRoot:     [0.410, 0.235, 0.108],
-    tailGland:    [0.052, 0.046, 0.042],
-    tailMidDark:  [0.092, 0.082, 0.076],
-    tailUnder:    [0.520, 0.435, 0.330],
-    tailWhite:    [0.955, 0.952, 0.942],
-    tearDark:     [0.068, 0.048, 0.036],
+    coatDeep:     [0.135, 0.064, 0.024],
+    coatRich:     [0.405, 0.215, 0.080],
+    coatWarm:     [0.615, 0.378, 0.170],
+    cheekFrost:   [0.745, 0.675, 0.595],
+    saddleSilver: [0.680, 0.640, 0.580],
+    agoutiDark:   [0.105, 0.084, 0.068],
+    dorsalSpine:  [0.135, 0.092, 0.064],
+    whiteBib:     [0.925, 0.918, 0.902],
+    whiteAsh:     [0.295, 0.292, 0.290],
+    sockBlack:    [0.016, 0.015, 0.017],
+    sockBlend:    [0.138, 0.105, 0.078],
+    tailRoot:     [0.435, 0.245, 0.108],
+    tailGland:    [0.045, 0.038, 0.035],
+    tailMidDark:  [0.052, 0.046, 0.042],
+    tailUnder:    [0.525, 0.435, 0.325],
+    tailWhite:    [0.958, 0.954, 0.944],
+    tearDark:     [0.052, 0.036, 0.026],
   },
 ];
 
@@ -366,7 +369,7 @@ export function deriveAdultRedFoxDNA(seed: number): AdultRedFoxDNA {
       coat: FOX_COAT_MORPHS[0],
       bodyScale: 1.00,
       fluffMul: 1.00,
-      whiteTipStart: 0.76,
+      whiteTipStart: 0.74,
       sockHeightL: 1.00,
       sockHeightR: 1.05,
       fStrideL:  0.016,
@@ -382,7 +385,7 @@ export function deriveAdultRedFoxDNA(seed: number): AdultRedFoxDNA {
     coat,
     bodyScale: 0.97 + r() * 0.06,
     fluffMul: 0.96 + r() * 0.08,
-    whiteTipStart: 0.72 + r() * 0.08,
+    whiteTipStart: 0.71 + r() * 0.08,
     sockHeightL: 0.94 + r() * 0.12,
     sockHeightR: 0.94 + r() * 0.12,
     fStrideL:  0.010 + r() * 0.018,
@@ -410,9 +413,9 @@ function addFoxDigitigradePaw(
   for (let i = 0; i <= 8; ++i) {
     const f = i / 8;
     const cy = mix(0.024, 0.011, f);
-    const cz = mix(0.000, 0.020, f);
-    const rx = mix(0.0128, 0.0162, f);
-    const ry = mix(0.0125, 0.0100, f);
+    const cz = mix(0.000, 0.019, f);
+    const rx = mix(0.0124, 0.0156, f);
+    const ry = mix(0.0122, 0.0098, f);
     for (let k = 0; k < 18; ++k) {
       const a = (k / 18) * Math.PI * 2.0 + (i & 1) * 0.18;
       const ca = Math.cos(a), sa = Math.sin(a);
@@ -422,10 +425,10 @@ function addFoxDigitigradePaw(
     }
   }
   const toeSpecs = [
-    { x: -0.0120, z0: 0.014, r: 0.0056, len: 0.022 },
-    { x: -0.0042, z0: 0.018, r: 0.0062, len: 0.028 },
-    { x:  0.0042, z0: 0.018, r: 0.0062, len: 0.028 },
-    { x:  0.0120, z0: 0.014, r: 0.0056, len: 0.022 },
+    { x: -0.0115, z0: 0.013, r: 0.0055, len: 0.021 },
+    { x: -0.0040, z0: 0.017, r: 0.0061, len: 0.026 },
+    { x:  0.0040, z0: 0.017, r: 0.0061, len: 0.026 },
+    { x:  0.0115, z0: 0.013, r: 0.0055, len: 0.021 },
   ];
   for (const toe of toeSpecs) {
     for (let it = 0; it <= 10; ++it) {
@@ -437,20 +440,25 @@ function addFoxDigitigradePaw(
         const dx = toe.x + ca * rad;
         const dy = Math.max(0.000, 0.0072 + sa * rad * 0.82);
         const dz = toe.z0 + f * toe.len;
-        const tinyFrost = smoothstepJS(0.84, 1.0, f) * smoothstepJS(0.2, 0.8, sa) * 0.08;
+        const tinyFrost = smoothstepJS(0.86, 1.0, f) * smoothstepJS(0.3, 0.85, sa) * 0.07;
         const col = jitterCol(mixCol(sockBlack, toeFrost, tinyFrost), rng, 0.004);
         const [px, py, pz] = toW(dx, dy, dz);
         b.push(px, py, pz, ca, Math.max(-0.2, sa), 0.35 * f, col[0], col[1], col[2], partKind, 7, 0.0054 * sc, 1.0, seedTag, 0.42);
       }
     }
-    for (let ic = 0; ic <= 4; ++ic) {
-      const fc = ic / 4;
-      const [px, py, pz] = toW(toe.x, Math.max(0.0005, 0.0048 - fc * 0.0040), toe.z0 + toe.len + fc * 0.0062);
-      b.push(px, py, pz, 0.0, 0.4 - fc * 0.5, 0.88, COL_FOX_CLAW[0], COL_FOX_CLAW[1], COL_FOX_CLAW[2], partKind, 0, 0.0030 * sc, 1.0, seedTag, 0.90);
+    // Delicate neatly tucked claws (never spiky forks!)
+    for (let ic = 0; ic <= 3; ++ic) {
+      const fc = ic / 3;
+      const [px, py, pz] = toW(toe.x, Math.max(0.0005, 0.0040 - fc * 0.0032), toe.z0 + toe.len + fc * 0.0038);
+      b.push(px, py, pz, 0.0, 0.35 - fc * 0.5, 0.88, COL_FOX_CLAW[0], COL_FOX_CLAW[1], COL_FOX_CLAW[2], partKind, 0, 0.0026 * sc, 1.0, seedTag, 0.90);
     }
   }
 }
 
+// -----------------------------------------------------------------------------
+// RICH FIERY-RUSSET + CHARCOAL-BANDED + SNOWY-TIPPED BRUSH TAIL (11216_2, 11233!)
+// Embedded seamlessly into the croup with rich combed fur plumes & ZERO grey washout!
+// -----------------------------------------------------------------------------
 function addAdultFoxBrushTail(
   b: PointCloudBuilder,
   rng: () => number,
@@ -468,15 +476,16 @@ function addAdultFoxBrushTail(
     prev = cur;
   }
   const stepDist = 0.0036 * sc;
-  const steps = Math.max(88, Math.round(totalLen / stepDist));
+  const steps = Math.max(96, Math.round(totalLen / stepDist));
 
   const t0 = evalCatmullRom(ctrlPts, 0.0).tan;
   let uAxis = normalize3(1.0, 0.0, 0.0);
   const dot0 = uAxis[0] * t0[0] + uAxis[1] * t0[1] + uAxis[2] * t0[2];
   uAxis = normalize3(uAxis[0] - t0[0] * dot0, uAxis[1] - t0[1] * dot0, uAxis[2] - t0[2] * dot0);
 
-  const radXCurve = [0.028, 0.044, 0.054, 0.056, 0.050, 0.030, 0.005];
-  const radYCurve = [0.032, 0.048, 0.060, 0.062, 0.055, 0.033, 0.005];
+  // Seamless fuller root (0.038) tapering into lush plush brush (0.058) and feathery pointed snowy flag!
+  const radXCurve = [0.038, 0.048, 0.056, 0.058, 0.052, 0.032, 0.005];
+  const radYCurve = [0.040, 0.052, 0.062, 0.064, 0.057, 0.035, 0.005];
   const ptBase = 0.0094 * sc;
 
   for (let is = 0; is <= steps; ++is) {
@@ -489,51 +498,58 @@ function addAdultFoxBrushTail(
     const rx = sampleScalarCurve(radXCurve, t) * sc;
     const ry = sampleScalarCurve(radYCurve, t) * sc;
     const circum = Math.PI * 2.0 * Math.max(rx, ry);
-    const ringN = Math.max(18, Math.round(circum / (stepDist * 1.05)));
+    const ringN = Math.max(18, Math.round(circum / (stepDist * 1.04)));
     const angOff = (is & 1) * (Math.PI / ringN);
 
     for (let layer = 0; layer < 2; ++layer) {
       const isOuter = layer === 1;
-      const nCount = isOuter ? Math.round(ringN * 0.92) : ringN;
+      const nCount = isOuter ? Math.round(ringN * 0.94) : ringN;
       for (let ic = 0; ic < nCount; ++ic) {
         const a = (ic / nCount) * Math.PI * 2.0 + angOff + (rng() - 0.5) * 0.20;
         const ca = Math.cos(a), sa = Math.sin(a);
         const tJit = clamp(t + (rng() - 0.5) * (1.0 / steps), 0.0, 1.0);
 
-        const furFlow = fbm3(ca * 6.5 + t * 15.0 + 1.3, sa * 6.5 - 0.7, t * 11.0 + layer * 1.8) - 0.5;
-        const fluffR = isOuter ? (1.04 + furFlow * 0.16) : (0.86 + furFlow * 0.09);
-        const backSweep = isOuter ? (0.011 * sc * smoothstepJS(0.05, 0.30, t)) : 0.0;
+        // High-frequency longitudinal brush hair strands + soft feathery plume relief!
+        const furStrand = fbm3(ca * 14.0 + t * 18.0 + 1.1, sa * 14.0 - 0.6, t * 14.0 + layer * 1.7) - 0.5;
+        const furClump  = fbm3(ca * 5.2 + t * 10.0 + 2.4, sa * 5.2 + 0.9, t * 8.0) - 0.5;
+        const fluffR = isOuter ? (1.05 + furClump * 0.18 + furStrand * 0.08) : (0.86 + furClump * 0.08);
+        const backSweep = isOuter ? ((0.012 + Math.max(0.0, furClump) * 0.010) * sc * smoothstepJS(0.04, 0.28, t)) : 0.0;
 
         const ox = uAxis[0] * (ca * rx * fluffR) + vAxis[0] * (sa * ry * fluffR) + tan[0] * backSweep;
         const oy = uAxis[1] * (ca * rx * fluffR) + vAxis[1] * (sa * ry * fluffR) + tan[1] * backSweep;
         const oz = uAxis[2] * (ca * rx * fluffR) + vAxis[2] * (sa * ry * fluffR) + tan[2] * backSweep;
 
         const nOut = normalize3(
-          uAxis[0] * ca + vAxis[0] * sa + tan[0] * 0.28,
-          uAxis[1] * ca + vAxis[1] * sa + tan[1] * 0.28,
-          uAxis[2] * ca + vAxis[2] * sa + tan[2] * 0.28
+          uAxis[0] * ca + vAxis[0] * sa + tan[0] * 0.34,
+          uAxis[1] * ca + vAxis[1] * sa + tan[1] * 0.34,
+          uAxis[2] * ca + vAxis[2] * sa + tan[2] * 0.34
         );
 
         const asym = (vnoise3(p[0] * 8.0 + 4.1, p[1] * 8.0, p[2] * 8.0) - 0.5) * 0.05;
-        const featherT = tJit + furFlow * 0.10 + asym;
-        const whiteTipM = smoothstepJS(whiteTipStart - 0.05, whiteTipStart + 0.08, featherT);
-        const dorsalM = smoothstepJS(-0.45, 0.62, sa);
-        const glandM = smoothstepJS(0.08, 0.16, tJit) * (1.0 - smoothstepJS(0.22, 0.34, tJit))
+        const featherT = tJit + furClump * 0.12 + furStrand * 0.05 + asym;
+        const whiteTipM = smoothstepJS(whiteTipStart - 0.04, whiteTipStart + 0.09, featherT);
+        const dorsalM = smoothstepJS(-0.45, 0.60, sa);
+        const glandM = smoothstepJS(0.10, 0.19, tJit) * (1.0 - smoothstepJS(0.25, 0.36, tJit))
                      * smoothstepJS(0.32, 0.85, sa) * (1.0 - smoothstepJS(0.42, 0.85, Math.abs(ca)));
-        const midGuardM = smoothstepJS(0.20, 0.46, tJit) * (1.0 - smoothstepJS(whiteTipStart - 0.06, whiteTipStart + 0.05, featherT));
+        const midGuardM = smoothstepJS(0.22, 0.46, tJit) * (1.0 - smoothstepJS(whiteTipStart - 0.06, whiteTipStart + 0.06, featherT));
 
-        let col = mixCol(C.tailUnder, C.tailRoot, dorsalM * 0.82 + 0.18);
-        col = mixCol(col, C.saddleSilver, smoothstepJS(0.02, 0.24, tJit) * (1.0 - smoothstepJS(0.45, 0.72, tJit)) * clamp(0.22 + furFlow * 0.42, 0.0, 0.48));
-        const darkWash = midGuardM * (0.24 + dorsalM * 0.54) * clamp(0.55 + furFlow * 0.68, 0.18, 1.0);
-        col = mixCol(col, C.tailMidDark, clamp(darkWash, 0.0, 0.82));
-        col = mixCol(col, C.tailGland, glandM * 0.72);
+        // Rich glowing russet-orange brush body (matches 11216_2, 11232, 11233 — NEVER pale grey!)
+        let col = mixCol(C.tailUnder, C.tailRoot, dorsalM * 0.78 + 0.22);
+        col = scaleCol(col, 0.84 + (furStrand + 0.5) * 0.36);
+        // Subtle silver-buff frost right at tail-base joining the rump frost
+        col = mixCol(col, C.saddleSilver, smoothstepJS(0.02, 0.20, tJit) * (1.0 - smoothstepJS(0.36, 0.58, tJit)) * clamp(0.18 + furStrand * 0.35, 0.0, 0.36));
+        // Bold rich charcoal-black guard-hair streaking across mid-to-lower brush (EXACT 11216_2 & 11233!)
+        const darkStreak = midGuardM * (0.26 + dorsalM * 0.56) * clamp(0.46 + furClump * 0.78 + furStrand * 0.65, 0.0, 1.0);
+        col = mixCol(col, C.tailMidDark, clamp(darkStreak, 0.0, 0.86));
+        col = mixCol(col, C.tailGland, glandM * 0.78);
+        // Fluffy jagged snowy-white brush flag!
         col = mixCol(col, C.tailWhite, whiteTipM * 0.96);
-        if (!isOuter) col = scaleCol(col, 0.78);
+        if (!isOuter) col = scaleCol(col, 0.76);
 
         const [r, g, bl] = jitterCol(col, rng, 0.008);
-        const glyph = whiteTipM > 0.50 ? 10 : (darkWash > 0.46 || glandM > 0.4 ? 7 : 12);
-        const sub = whiteTipM > 0.50 ? 0.64 : (darkWash > 0.46 ? 0.40 : 0.24);
-        const sz = ptBase * mix(1.06, 0.68, t) * (isOuter ? 0.90 : 1.08);
+        const glyph = whiteTipM > 0.50 ? 10 : (darkStreak > 0.44 || glandM > 0.4 ? 7 : (isOuter ? 13 : 12));
+        const sub = whiteTipM > 0.50 ? 0.64 : (darkStreak > 0.44 ? 0.40 : 0.24);
+        const sz = ptBase * mix(1.06, 0.68, t) * (isOuter ? 0.88 : 1.08);
         b.push(p[0] + ox, p[1] + oy, p[2] + oz, nOut[0], nOut[1], nOut[2], r, g, bl, 0, glyph, sz, mix(0.02, 1.0, tJit), seedTag, sub);
       }
     }
@@ -541,7 +557,7 @@ function addAdultFoxBrushTail(
 }
 
 // =============================================================================
-// STILL ADULT EUROPEAN RED FOX GENERATOR — v5 CUTE PHOTOREALISTIC FACE!
+// STILL ADULT EUROPEAN RED FOX GENERATOR — v7 ULTRA-HYPER-REALISTIC!
 // =============================================================================
 export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
   const b = new PointCloudBuilder();
@@ -556,7 +572,6 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
 
   const fzOff = 0.165;
   const bzOff = -0.205;
-  // Natural alert level head carriage (11234_2.jpg & 11216_2.jpg — muzzle horizontal, NOT pointing down!)
   const pollPos: Vec3 = [0.0, 0.452, 0.266];
   const neckMid: Vec3 = [0.0, 0.378, 0.210];
   const headPitch = 0.08;
@@ -577,22 +592,21 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
     ny * shp + nz * chp
   );
 
-  // v6 SLEEK, GENTLE, CUTE EUROPEAN RED FOX HEAD SDF (calibrated 1:1 to 11234_2.jpg & 11216_2.jpg!)
-  //   * ZERO bulging caveman brow ridge, ZERO carved eye caves, ZERO chipmunk cheek balloons!
-  //   * Smooth sloping fox forehead -> gentle concave stop -> slender tapered snout -> dainty button nose!
-  //   * Single silky heart/teardrop cheek ruff sweeping smoothly backward!
+  // v7 DIAMOND-RUFF VULPINE HEAD SDF (11234_2.jpg & 11216_2.jpg!):
+  //   * Slightly flatter broad crown + wide flared diamond cheek ruff (x ~ ±0.076)
+  //   * Graceful concave fox forehead-to-muzzle slope + slender tapered snout + dainty lip pillows!
   const evalHeadLocalSDF = (hx: number, hy: number, hz: number): number => {
     const ax = Math.abs(hx);
-    const dCran  = sdEllipsoid(hx, hy, hz, 0.0, 0.012, -0.004, 0.054, 0.044, 0.058);
-    const dCheek = sdTaperedCapsule(ax, hy, hz, 0.036 * fl, -0.008, -0.014, 0.022 * fl, -0.016, 0.042, 0.034 * fl, 0.022 * fl, 1.0);
-    const dMuzUp = sdTaperedCapsule(hx, hy, hz, 0.0, 0.004, 0.026, 0.0, -0.014, 0.118, 0.028, 0.0108, 1.12);
-    const dLip   = sdEllipsoid(ax, hy, hz, 0.0095, -0.019, 0.088, 0.0115, 0.0095, 0.024);
-    const dJaw   = sdTaperedCapsule(hx, hy, hz, 0.0, -0.024, 0.006, 0.0, -0.024, 0.104, 0.026, 0.0082, 1.10);
+    const dCran  = sdEllipsoid(hx, hy, hz, 0.0, 0.011, -0.005, 0.056, 0.042, 0.058);
+    const dCheek = sdTaperedCapsule(ax, hy, hz, 0.044 * fl, -0.009, -0.014, 0.020 * fl, -0.015, 0.044, 0.034 * fl, 0.021 * fl, 1.0);
+    const dMuzUp = sdTaperedCapsule(hx, hy, hz, 0.0, 0.003, 0.024, 0.0, -0.013, 0.122, 0.0265, 0.0102, 1.14);
+    const dLip   = sdEllipsoid(ax, hy, hz, 0.0088, -0.0185, 0.092, 0.0108, 0.0090, 0.024);
+    const dJaw   = sdTaperedCapsule(hx, hy, hz, 0.0, -0.023, 0.008, 0.0, -0.023, 0.106, 0.024, 0.0078, 1.12);
 
-    let d = smin(dCran, dCheek, 0.032);
-    d = smin(d, dMuzUp, 0.024);
-    d = smin(d, dLip, 0.014);
-    d = smin(d, dJaw, 0.020);
+    let d = smin(dCran, dCheek, 0.030);
+    d = smin(d, dMuzUp, 0.023);
+    d = smin(d, dLip, 0.013);
+    d = smin(d, dJaw, 0.018);
     return d;
   };
 
@@ -613,31 +627,33 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
     const ax = Math.abs(px);
     let d = 1e9;
 
-    const lbBody  = boxDist(ax, py, pz, 0.0, 0.14, 0.19, 0.45, bzOff - 0.15, fzOff + 0.14);
+    const lbBody  = boxDist(ax, py, pz, 0.0, 0.14, 0.19, 0.45, bzOff - 0.18, fzOff + 0.14);
     const lbNeck  = boxDist(ax, py, pz, 0.0, 0.12, 0.22, 0.52, fzOff - 0.07, pollPos[2] + 0.07);
-    const lbHead  = boxDist(ax, py, pz, 0.0, 0.12, 0.36, 0.55, pollPos[2] - 0.08, pollPos[2] + 0.16);
+    const lbHead  = boxDist(ax, py, pz, 0.0, 0.13, 0.36, 0.55, pollPos[2] - 0.08, pollPos[2] + 0.16);
     const lbFront = boxDist(ax, py, pz, 0.0, 0.11, 0.01, 0.39, fzOff - 0.10, fzOff + 0.10);
     const lbBack  = boxDist(ax, py, pz, 0.0, 0.13, 0.01, 0.40, bzOff - 0.15, bzOff + 0.14);
     const lbMin   = Math.min(lbBody, lbNeck, lbHead, lbFront, lbBack);
 
-    // 1. TRIM, ATHLETIC, NATURAL FOX TORSO (ZERO barrel chest — 11234_2.jpg & 11216_2.jpg!)
+    // 1. CONTINUOUS SLEEK TORSO + INTEGRATED TAIL-ROOT (ZERO dorsal waist pinch, ZERO hip bulge, ZERO tail pinch!)
     if (lbBody <= lbMin + 0.10) {
-      const dWithers = sdEllipsoid(px, py, pz, 0.0, 0.340, fzOff - 0.015, 0.062 * fl, 0.060 * fl, 0.102);
-      const dRibs    = sdTaperedCapsule(px, py, pz, 0.0, 0.312, fzOff, 0.0, 0.326, bzOff + 0.02, 0.078 * fl, 0.068 * fl, 1.24);
-      const dChest   = sdEllipsoid(px, py, pz, 0.0, 0.292, fzOff + 0.008, 0.056 * fl, 0.072 * fl, 0.076);
-      const dBelly   = sdTaperedCapsule(px, py, pz, 0.0, 0.280, fzOff, 0.0, 0.310, bzOff + 0.05, 0.064 * fl, 0.052 * fl, 1.26);
-      const dCroup   = sdEllipsoid(px, py, pz, 0.0, 0.334, bzOff - 0.010, 0.064 * fl, 0.064 * fl, 0.098);
-      const dHaunch  = sdEllipsoid(ax, py, pz, 0.024, 0.292, bzOff - 0.025, 0.044 * fl, 0.070 * fl, 0.080);
+      const dWithers  = sdEllipsoid(px, py, pz, 0.0, 0.340, fzOff - 0.015, 0.064 * fl, 0.060 * fl, 0.108);
+      const dRibs     = sdTaperedCapsule(px, py, pz, 0.0, 0.316, fzOff, 0.0, 0.328, bzOff + 0.01, 0.080 * fl, 0.074 * fl, 1.18);
+      const dChest    = sdEllipsoid(px, py, pz, 0.0, 0.292, fzOff + 0.008, 0.058 * fl, 0.072 * fl, 0.078);
+      const dBelly    = sdTaperedCapsule(px, py, pz, 0.0, 0.280, fzOff, 0.0, 0.312, bzOff + 0.04, 0.066 * fl, 0.056 * fl, 1.20);
+      const dCroup    = sdEllipsoid(px, py, pz, 0.0, 0.332, bzOff - 0.018, 0.060 * fl, 0.064 * fl, 0.104);
+      const dHaunch   = sdEllipsoid(ax, py, pz, 0.020, 0.292, bzOff - 0.024, 0.040 * fl, 0.068 * fl, 0.078);
+      const dTailRoot = sdTaperedCapsule(px, py, pz, 0.0, 0.338, bzOff - 0.040, 0.0, 0.305, bzOff - 0.135, 0.044 * fl, 0.036 * fl, 1.05);
 
-      let dBody = smin(dWithers, dRibs, 0.054);
+      let dBody = smin(dWithers, dRibs, 0.056);
       dBody = smin(dBody, dChest, 0.048);
       dBody = smin(dBody, dBelly, 0.046);
-      dBody = smin(dBody, dCroup, 0.054);
-      dBody = smin(dBody, dHaunch, 0.046);
+      dBody = smin(dBody, dCroup, 0.058);
+      dBody = smin(dBody, dHaunch, 0.048);
+      dBody = smin(dBody, dTailRoot, 0.042);
       d = dBody;
     }
 
-    // 2. GRACEFUL SLENDER FURRY NECK & NATURAL CHEST RUFF (narrower than cheeks so head shines!)
+    // 2. GRACEFUL PLUSH NECK & NATURAL CHEST RUFF
     if (lbNeck <= Math.min(d, lbMin + 0.10) + 0.06) {
       const dNeckLo = sdOvalLimbCapsule(px, py, pz, 0.0, 0.322, fzOff, neckMid[0], neckMid[1], neckMid[2], 0.056 * fl, 0.064 * fl, 0.048 * fl, 0.054 * fl);
       const dNeckHi = sdOvalLimbCapsule(px, py, pz, neckMid[0], neckMid[1], neckMid[2], pollPos[0], pollPos[1] - 0.018, pollPos[2] - 0.016, 0.048 * fl, 0.054 * fl, 0.042 * fl, 0.046 * fl);
@@ -647,7 +663,7 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
       d = d > 1e8 ? dNeck : smin(d, dNeck, 0.052);
     }
 
-    // 3. CUTE SLEEK VULPINE HEAD
+    // 3. CUTE DIAMOND-RUFF VULPINE HEAD
     if (lbHead <= Math.min(d, lbMin + 0.09) + 0.04) {
       const hc = localToHead(px, py, pz);
       const dHead = evalHeadLocalSDF(hc[0], hc[1], hc[2]);
@@ -680,8 +696,8 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
       const hkZ = bzOff - 0.068 + bS * 0.55;
       const psZ = bzOff - 0.056 + bS;
 
-      const dThigh = sdOvalLimbCapsule(ax, py, pz, 0.046, 0.316, bzOff, 0.048, 0.228, stZ, 0.044, 0.058, 0.031, 0.041);
-      const dGask  = sdOvalLimbCapsule(ax, py, pz, 0.048, 0.228, stZ, 0.044, 0.128, hkZ, 0.028, 0.037, 0.0140, 0.0195);
+      const dThigh = sdOvalLimbCapsule(ax, py, pz, 0.044, 0.316, bzOff, 0.046, 0.228, stZ, 0.042, 0.056, 0.030, 0.040);
+      const dGask  = sdOvalLimbCapsule(ax, py, pz, 0.046, 0.228, stZ, 0.044, 0.128, hkZ, 0.028, 0.037, 0.0140, 0.0195);
       const dHock  = sdEllipsoid(ax, py, pz, 0.044, 0.130, hkZ - 0.004, 0.0138, 0.0185, 0.0205);
       const dMetat = sdOvalLimbCapsule(ax, py, pz, 0.044, 0.128, hkZ, 0.043, 0.018, psZ, 0.0130, 0.0165, 0.0125, 0.0148);
 
@@ -710,7 +726,7 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
 
   const xMin = -0.14, xMax = 0.14;
   const yMin =  0.016, yMax = 0.54;
-  const zMin = bzOff - 0.15, zMax = pollPos[2] + 0.15;
+  const zMin = bzOff - 0.18, zMax = pollPos[2] + 0.15;
   const B = 0.022;
   const nxB = Math.ceil((xMax - xMin) / B);
   const nyB = Math.ceil((yMax - yMin) / B);
@@ -738,13 +754,13 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
         const dBlock = evalFoxSDF(cx, cy0, cz);
         if (dBlock < -0.014 && dBlock > -0.040 && cy0 > 0.21) {
           const [iwX, iwY, iwZ] = xf(cx, cy0, cz);
-          const shaded = scaleCol(C.coatRich, 0.45);
+          const shaded = scaleCol(C.coatRich, 0.44);
           b.push(iwX, iwY, iwZ, 0, 1, 0, shaded[0], shaded[1], shaded[2], 0, 0, 0.016 * sc, 0.0, seedTag, 0.20);
         }
         if (Math.abs(dBlock) > B * 1.35) continue;
 
         const hcB = localToHead(cx, cy0, cz);
-        const blockNearHead = (hcB[2] > -0.075 && hcB[2] < 0.145 && Math.hypot(hcB[0], hcB[1]) < 0.115 && cy0 > 0.36);
+        const blockNearHead = (hcB[2] > -0.075 && hcB[2] < 0.145 && Math.hypot(hcB[0], hcB[1]) < 0.120 && cy0 > 0.36);
         const blockLowerLeg = (!blockNearHead && cy0 < 0.23);
         const subDiv = blockNearHead ? subHead : (blockLowerLeg ? subLeg : subBody);
         const cell = B / subDiv;
@@ -781,22 +797,23 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
               const nSurf = normalize3(gx, gy, gz);
               const hCoord = localToHead(x, y, z);
               const headMask = smoothstepJS(-0.062, -0.014, hCoord[2])
-                             * (1.0 - smoothstepJS(0.080, 0.108, Math.hypot(hCoord[0], hCoord[1])))
+                             * (1.0 - smoothstepJS(0.084, 0.114, Math.hypot(hCoord[0], hCoord[1])))
                              * smoothstepJS(0.388, 0.420, y);
               const isHeadRegion = headMask > 0.05;
 
               const ao1 = clamp(evalFoxSDF(x + nSurf[0] * 0.012, y + nSurf[1] * 0.012, z + nSurf[2] * 0.012) / 0.012, 0.0, 1.0);
               const ao2 = clamp(evalFoxSDF(x + nSurf[0] * 0.032, y + nSurf[1] * 0.032, z + nSurf[2] * 0.032) / 0.032, 0.0, 1.0);
               const ao3 = clamp(evalFoxSDF(x + nSurf[0] * 0.072, y + nSurf[1] * 0.072, z + nSurf[2] * 0.072) / 0.072, 0.0, 1.0);
-              const sdfAO = mix(0.42, 1.0, clamp(ao1 * 0.48 + ao2 * 0.34 + ao3 * 0.18, 0.0, 1.0));
+              const sdfAO = mix(0.40, 1.0, clamp(ao1 * 0.48 + ao2 * 0.34 + ao3 * 0.18, 0.0, 1.0));
 
+              // Biological directional fur growth field
               let fDir: Vec3;
               if (headMask > 0.5) {
-                fDir = headNormLocal(hCoord[0] * 8.5, (hCoord[1] + 0.010) * 4.5 - 0.18, -0.78);
+                fDir = headNormLocal(hCoord[0] * 9.5, (hCoord[1] + 0.010) * 4.5 - 0.18, -0.76);
               } else if (y < 0.23) {
                 fDir = normalize3(Math.sign(x) * 0.08, -0.98, -0.16);
               } else if (z > fzOff - 0.01) {
-                fDir = normalize3(Math.sign(x) * 0.18, -0.86, -0.46);
+                fDir = normalize3(Math.sign(x) * 0.16, -0.90, -0.40);
               } else {
                 fDir = normalize3(Math.sign(x) * 0.12, -0.34, -0.93);
               }
@@ -808,44 +825,51 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
               const uAcross = x * furCross[0] + y * furCross[1] + z * furCross[2];
               const uDepth  = x * nSurf[0] + y * nSurf[1] + z * nSurf[2];
 
-              const strandFine  = fbm3(uAcross * 135.0 + 1.7, uAlong * 20.0 - 0.9, uDepth * 52.0) - 0.5;
-              const tuftClump   = fbm3(uAcross * 46.0 + 3.4, uAlong * 12.0 - 2.1, uDepth * 30.0) - 0.5;
+              // 3-SCALE HIGH-FREQUENCY COMBED HAIR STRANDS (kills smooth clay/plush look WITHOUT polka dots!)
+              const strandMicro = vnoise3(uAcross * 220.0 + 1.3, uAlong * 26.0 - 0.7, uDepth * 70.0) - 0.5;
+              const strandFine  = fbm3(uAcross * 110.0 + 1.7, uAlong * 18.0 - 0.9, uDepth * 44.0) - 0.5;
+              const tuftClump   = fbm3(uAcross * 42.0 + 3.4, uAlong * 11.0 - 2.1, uDepth * 26.0) - 0.5;
               const macroPelage = fbm3(x * 7.8 + 2.3, y * 7.8, z * 7.8 - 1.4) - 0.5;
               const featherN    = (fbm3(x * 24.0 + 1.1, y * 24.0, z * 24.0) - 0.5) * 0.048;
 
-              const normPerturb = headMask > 0.5 ? 0.22 : (y < 0.22 ? 0.18 : 0.34);
+              const normPerturb = headMask > 0.5 ? 0.28 : (y < 0.22 ? 0.20 : 0.40);
               const nFur = normalize3(
-                nSurf[0] + furCross[0] * (strandFine * normPerturb) + furTan[0] * (tuftClump * normPerturb * 0.62),
-                nSurf[1] + furCross[1] * (strandFine * normPerturb) + furTan[1] * (tuftClump * normPerturb * 0.62),
-                nSurf[2] + furCross[2] * (strandFine * normPerturb) + furTan[2] * (tuftClump * normPerturb * 0.62)
+                nSurf[0] + furCross[0] * ((strandFine * 0.72 + strandMicro * 0.48) * normPerturb) + furTan[0] * (tuftClump * normPerturb * 0.68),
+                nSurf[1] + furCross[1] * ((strandFine * 0.72 + strandMicro * 0.48) * normPerturb) + furTan[1] * (tuftClump * normPerturb * 0.68),
+                nSurf[2] + furCross[2] * ((strandFine * 0.72 + strandMicro * 0.48) * normPerturb) + furTan[2] * (tuftClump * normPerturb * 0.68)
               );
 
-              const coatTone = clamp(0.46 + strandFine * 0.76 + tuftClump * 0.46 + macroPelage * 0.34, 0.0, 1.0);
-              let col = coatTone < 0.40
-                ? mixCol(C.coatDeep, C.coatRich, coatTone / 0.40)
-                : mixCol(C.coatRich, C.coatWarm, (coatTone - 0.40) / 0.60);
-              col = scaleCol(col, 0.82 + (strandFine + 0.5) * 0.38);
+              // Rich multi-toned combed coppery-russet hair strands (mahogany roots -> fiery copper -> golden tips!)
+              const coatTone = clamp(0.46 + strandFine * 0.85 + strandMicro * 0.52 + tuftClump * 0.46 + macroPelage * 0.30, 0.0, 1.0);
+              let col = coatTone < 0.38
+                ? mixCol(C.coatDeep, C.coatRich, coatTone / 0.38)
+                : mixCol(C.coatRich, C.coatWarm, (coatTone - 0.38) / 0.62);
+              col = scaleCol(col, 0.76 + (strandFine * 0.65 + strandMicro * 0.35 + 0.5) * 0.48);
               let sub = 0.24;
-              let glyph = strandFine > 0.06 ? 12 : (strandFine < -0.06 ? 3 : (tuftClump > 0.02 ? 13 : 11));
+              let glyph = strandMicro > 0.08 ? 13 : (strandFine > 0.05 ? 12 : (strandFine < -0.07 ? 3 : 11));
               let finalN: Vec3 = nFur;
+              let isNose = false;
 
-              // 1. Silky silver-buff frosted back & rump saddle
-              const frostZ = smoothstepJS(fzOff - 0.04, bzOff + 0.02, z + featherN * 0.9);
-              const frostY = smoothstepJS(0.26, 0.39, y + featherN * 0.3);
-              const frostAmt = clamp(0.38 + strandFine * 0.66 + tuftClump * 0.35 + macroPelage * 0.24, 0.0, 0.88);
-              if (frostZ > 0.04 && frostY > 0.04) {
-                col = mixCol(col, C.saddleSilver, frostZ * frostY * frostAmt * 0.60);
+              // 1. FINE HAIR-STRAND AGOUTI SILVER-BUFF & DARK-UMBER TICKING ON BACK, FLANKS & RUMP (11216_2, 11233!)
+              const frostZ = smoothstepJS(fzOff - 0.03, bzOff + 0.01, z + featherN * 0.9);
+              const frostY = smoothstepJS(0.25, 0.39, y + featherN * 0.3);
+              const agoutiM = frostZ * frostY;
+              if (agoutiM > 0.04) {
+                const silverStrand = smoothstepJS(0.06, 0.36, strandMicro * 0.62 + strandFine * 0.52 + tuftClump * 0.25);
+                const darkStrand   = smoothstepJS(0.14, 0.42, -strandMicro * 0.58 - strandFine * 0.42 + tuftClump * 0.20);
+                col = mixCol(col, C.saddleSilver, agoutiM * silverStrand * 0.68);
+                col = mixCol(col, C.agoutiDark,   agoutiM * darkStrand   * 0.42);
               }
 
               // 2. Subtle warm dorsal spine depth
               const dorsalM = smoothstepJS(0.58, 0.95, nSurf[1]) * (1.0 - smoothstepJS(0.026, 0.064, Math.abs(x)));
-              col = mixCol(col, C.dorsalSpine, dorsalM * 0.24);
+              col = mixCol(col, C.dorsalSpine, dorsalM * 0.26);
 
-              // 3. SOFT FEATHERED V-SHAPED WHITE CHEST RUFF (natural narrower fur blend into orange shoulders — 11234_2!)
-              const bibHalfW = mix(0.026, 0.052, smoothstepJS(0.22, 0.37, y));
-              const bibFront = smoothstepJS(fzOff - 0.02, fzOff + 0.07, z + featherN * 0.70)
+              // 3. SHAGGY V-PARTED WHITE-OVER-CHARCOAL CHEST RUFF & VENTRAL BELLY (EXACT 11234_2.jpg & 11230.jpg!)
+              const bibHalfW = mix(0.024, 0.050, smoothstepJS(0.22, 0.37, y));
+              const bibFront = smoothstepJS(fzOff - 0.02, fzOff + 0.07, z + featherN * 0.72)
                              * smoothstepJS(0.14, 0.62, nSurf[2] - nSurf[1] * 0.38)
-                             * (1.0 - smoothstepJS(bibHalfW * 0.68, bibHalfW * 1.25, Math.abs(x) + featherN * 0.30))
+                             * (1.0 - smoothstepJS(bibHalfW * 0.64, bibHalfW * 1.24, Math.abs(x) + featherN * 0.32))
                              * smoothstepJS(0.21, 0.28, y)
                              * (1.0 - smoothstepJS(0.40, 0.45, y));
               const bellyW = clamp(
@@ -855,16 +879,18 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
                 * (1.0 - smoothstepJS(fzOff + 0.04, fzOff + 0.14, z)),
                 0.0, 1.0
               );
-              const whiteUnderM = clamp(Math.max(bibFront * 0.95, bellyW * 0.86), 0.0, 1.0);
+              const whiteUnderM = clamp(Math.max(bibFront * 0.96, bellyW * 0.88), 0.0, 1.0);
               if (whiteUnderM > 0.04) {
-                const ruffParting = clamp(0.28 - strandFine * 0.72 - tuftClump * 0.46, 0.0, 0.66);
-                const wCol = mixCol(C.whiteBib, C.whiteAsh, ruffParting * (0.30 + bibFront * 0.50));
-                col = mixCol(col, wCol, whiteUnderM * 0.92);
+                // Fine vertical charcoal-ash hair partings + subtle center chest V-cleft shadow (11234_2.jpg!)
+                const centerPart = (1.0 - smoothstepJS(0.004, 0.020, Math.abs(x))) * smoothstepJS(0.25, 0.36, y) * 0.22;
+                const ruffParting = clamp(0.32 + centerPart - strandFine * 0.88 - strandMicro * 0.45 - tuftClump * 0.52, 0.0, 0.78);
+                const wCol = mixCol(C.whiteBib, C.whiteAsh, ruffParting * (0.34 + bibFront * 0.56));
+                col = mixCol(col, wCol, whiteUnderM * 0.94);
                 sub = 0.60;
                 glyph = strandFine > 0.02 ? 10 : 7;
               }
 
-              // 4. SLEEK JET-BLACK "SOCKS" + CREAMY INNER HIND LEGS
+              // 4. BRIGHT RUSSET UPPER FOREARMS FEATHERING INTO JET-BLACK "SOCKS" (higher up front shin — 11233, 11216_2!)
               if (y < 0.245) {
                 const isFrontLeg = z > 0.0;
                 const sockMul = (x < 0) ? dna.sockHeightL : dna.sockHeightR;
@@ -872,10 +898,10 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
                 if (!isFrontLeg && innerSide > 0.15 && y > 0.068) {
                   col = mixCol(col, C.whiteBib, innerSide * smoothstepJS(0.068, 0.185, y) * 0.84);
                 }
-                const frontShinBias = smoothstepJS(-0.12, 0.68, nSurf[2]) * 0.068;
-                const sockTop = (isFrontLeg ? 0.152 : 0.105) * sockMul + frontShinBias + featherN * 0.30;
-                const sockBlendM = smoothstepJS(sockTop + 0.038, sockTop - 0.010, y);
-                const sockCoreM  = smoothstepJS(sockTop + 0.006, sockTop - 0.042, y);
+                const frontShinBias = smoothstepJS(-0.08, 0.72, nSurf[2]) * 0.074;
+                const sockTop = (isFrontLeg ? 0.132 : 0.098) * sockMul + frontShinBias + featherN * 0.32;
+                const sockBlendM = smoothstepJS(sockTop + 0.042, sockTop - 0.010, y);
+                const sockCoreM  = smoothstepJS(sockTop + 0.004, sockTop - 0.044, y);
                 if (sockBlendM > 0.04) {
                   col = mixCol(col, C.sockBlend, sockBlendM * 0.82);
                   col = mixCol(col, C.sockBlack, sockCoreM * 0.96);
@@ -883,75 +909,97 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
                 }
               }
 
-              // 5. GENTLE, CUTE, PHOTOREALISTIC VULPINE FACE (11234_2.jpg & 11216_2.jpg!)
+              // 5. ULTRA-HYPER-REALISTIC CUTE VULPINE FACE (11234_2.jpg, 11216_2.jpg, 11235.jpg!)
+              let isCheekFringe = false;
               if (headMask > 0.02) {
                 const absHx = Math.abs(hCoord[0]);
                 const hy = hCoord[1];
                 const hz = hCoord[2];
 
-                // Rich glowing fiery-russet forehead, crown & slender nasal bridge
-                let hCol = mixCol(C.coatRich, C.coatWarm, clamp(0.46 + strandFine * 0.54 + tuftClump * 0.26, 0.0, 1.0));
-                // Subtle delicate cream-apricot outer cheek & temple frost (authentic 11234_2.jpg softness!)
-                const templeFrost = smoothstepJS(0.030, 0.062, absHx) * smoothstepJS(-0.020, 0.022, hy) * (1.0 - smoothstepJS(0.032, 0.060, hz));
+                // Rich multi-toned fiery russet forehead & sleek bridge with fine darker-tipped crown fur grain!
+                let hCol = mixCol(C.coatRich, C.coatWarm, clamp(0.46 + strandFine * 0.62 + strandMicro * 0.36, 0.0, 1.0));
+                const crownGrain = smoothstepJS(0.016, 0.046, hy) * (1.0 - smoothstepJS(0.018, 0.055, hz));
+                if (crownGrain > 0.05) {
+                  // Authentic ticked dark-umber + frosted-cream crown hairs between ears (11234_2.jpg!)
+                  hCol = mixCol(hCol, C.agoutiDark, crownGrain * smoothstepJS(0.10, 0.42, -strandMicro - strandFine * 0.5) * 0.46);
+                  hCol = mixCol(hCol, C.cheekFrost, crownGrain * smoothstepJS(0.12, 0.44,  strandMicro + strandFine * 0.5) * 0.44);
+                }
+                // Warm frosted-cream diamond halo sweeping around the fluffy outer cheek ruffs!
+                const templeFrost = smoothstepJS(0.032, 0.068, absHx) * smoothstepJS(-0.022, 0.024, hy) * (1.0 - smoothstepJS(0.032, 0.062, hz));
                 if (templeFrost > 0.04) {
-                  hCol = mixCol(hCol, C.cheekFrost, templeFrost * clamp(0.42 + strandFine * 0.65, 0.15, 0.78));
+                  hCol = mixCol(hCol, C.cheekFrost, templeFrost * clamp(0.48 + strandFine * 0.65, 0.18, 0.84));
+                  isCheekFringe = true;
                 }
 
-                // Clean snowy-white upper lip, whisker pads, lower cheeks & chin!
-                const cheekLineY = mix(-0.005, -0.014, smoothstepJS(0.008, 0.106, hz))
-                                 + smoothstepJS(0.026, 0.058, absHx) * 0.007
-                                 + featherN * 0.09;
-                const onBridge = (hz > 0.046 && absHx < 0.011 && hy > -0.0155);
-                const whiteFaceM = smoothstepJS(cheekLineY + 0.008, cheekLineY - 0.006, hy)
-                                 * smoothstepJS(-0.034, 0.012, hz)
-                                 * (1.0 - smoothstepJS(0.110, 0.123, hz))
+                // Crisp snowy-white upper whisker pads, cheeks & chin (narrow russet bridge tapering straight to nose!)
+                const cheekLineY = mix(-0.004, -0.0135, smoothstepJS(0.006, 0.110, hz))
+                                 + smoothstepJS(0.026, 0.062, absHx) * 0.008
+                                 + featherN * 0.10;
+                const onBridge = (hz > 0.046 && absHx < 0.0102 && hy > -0.0150);
+                const whiteFaceM = smoothstepJS(cheekLineY + 0.007, cheekLineY - 0.006, hy)
+                                 * smoothstepJS(-0.036, 0.012, hz)
+                                 * (1.0 - smoothstepJS(0.112, 0.125, hz))
                                  * (onBridge ? 0.0 : 1.0);
                 if (whiteFaceM > 0.04) {
-                  const ruffCol = mixCol(C.whiteBib, C.whiteAsh, clamp(0.09 - strandFine * 0.30, 0.0, 0.25));
+                  const ruffCol = mixCol(C.whiteBib, C.whiteAsh, clamp(0.10 - strandFine * 0.34 - strandMicro * 0.20, 0.0, 0.28));
                   hCol = mixCol(hCol, ruffCol, whiteFaceM * 0.96);
                 }
 
-                // Very subtle warm russet-umber tear-line accent below inner eye (ZERO harsh dark smudge!)
-                const tearY = mix(0.004, -0.016, clamp((hz - 0.052) / 0.052, 0.0, 1.0));
-                const tearX = mix(0.022, 0.010, clamp((hz - 0.052) / 0.052, 0.0, 1.0));
-                const dTear = Math.hypot((hy - tearY) * 1.6, (absHx - tearX) * 1.3);
-                if (hz > 0.050 && hz < 0.100 && dTear < 0.0065) {
-                  hCol = mixCol(hCol, C.tearDark, (1.0 - smoothstepJS(0.0020, 0.0065, dTear)) * 0.45);
+                // Signature sleek dark charcoal-umber lacrimal tear-stripes curving from inner eye down to upper lip (11235, 11230!)
+                const tearU = clamp((hz - 0.056) / 0.048, 0.0, 1.0);
+                const tearY = mix(0.0045, -0.0165, tearU);
+                const tearX = mix(0.0215, 0.0100, tearU);
+                const dTear = Math.hypot((hy - tearY) * 1.65, (absHx - tearX) * 1.45);
+                if (hz > 0.054 && hz < 0.104 && dTear < 0.0062) {
+                  hCol = mixCol(hCol, C.tearDark, (1.0 - smoothstepJS(0.0018, 0.0062, dTear)) * 0.68);
                 }
 
                 col = mixCol(col, hCol, headMask);
                 if (whiteFaceM * headMask > 0.45) { sub = 0.60; glyph = 10; }
 
-                // DAINTY COMPACT OVAL GLOSSY BLACK FOX BUTTON NOSE (NOT a blocky bear nose! — 11234_2.jpg!)
-                const noseFront = smoothstepJS(0.111, 0.119, hz);
-                const noseUpper = smoothstepJS(-0.021, -0.015, hy) * (1.0 - smoothstepJS(-0.008, -0.003, hy));
-                const noseW = hy > -0.016 ? 0.0096 : 0.0052;
-                const noseMask = noseFront * noseUpper * (1.0 - smoothstepJS(noseW * 0.72, noseW * 1.12, absHx)) * headMask;
+                // DAINTY ROUNDED T-SHAPED GLOSSY WET BLACK BUTTON NOSE (11234_2.jpg!)
+                const noseFront = smoothstepJS(0.114, 0.122, hz);
+                const noseUpper = smoothstepJS(-0.0205, -0.0145, hy) * (1.0 - smoothstepJS(-0.0075, -0.0025, hy));
+                const noseW = hy > -0.0155 ? 0.0094 : 0.0050;
+                const noseMask = noseFront * noseUpper * (1.0 - smoothstepJS(noseW * 0.72, noseW * 1.10, absHx)) * headMask;
                 if (noseMask > 0.22) {
-                  const dNostril = Math.hypot((absHx - 0.0039) * 1.25, (hy - (-0.0145)) * 1.5);
-                  const philtrum = (absHx < 0.0012 && hy < -0.015 && hz > 0.116);
-                  if ((dNostril < 0.0025 && hz > 0.115) || philtrum) {
+                  isNose = true;
+                  const dNostril = Math.hypot((absHx - 0.0038) * 1.30, (hy - (-0.0140)) * 1.55);
+                  const philtrum = (absHx < 0.0011 && hy < -0.0145 && hz > 0.119);
+                  if ((dNostril < 0.0024 && hz > 0.118) || philtrum) {
                     col = COL_FOX_NOSTRIL; sub = 0.84;
                   } else {
-                    const peb = (vnoise3(x * 480.0, y * 480.0, z * 480.0) - 0.5) * 0.16;
+                    const peb = (vnoise3(x * 520.0, y * 520.0, z * 520.0) - 0.5) * 0.10;
                     finalN = normalize3(nSurf[0] + peb, nSurf[1] + peb * 0.7, nSurf[2]);
                     col = mixCol(col, COL_FOX_NOSE, clamp(noseMask * 1.25, 0.0, 1.0));
-                    sub = 0.96;
+                    sub = 0.945; // Smooth wet sheen without harsh faceted specular blob
                   }
                   glyph = 0;
                 } else if (headMask > 0.4 && hz > 0.056) {
-                  // Delicate subtle fox smile line
-                  const smileY = -0.0235 + smoothstepJS(0.006, 0.020, absHx) * 0.0020;
-                  const mouthSeam = smoothstepJS(0.060, 0.076, hz) * (1.0 - smoothstepJS(0.110, 0.118, hz))
-                                  * (1.0 - smoothstepJS(0.0010, 0.0030, Math.abs(hy - smileY)));
-                  if (mouthSeam > 0.16) col = mixCol(col, COL_FOX_LIP_DARK, mouthSeam * 0.80);
+                  const smileY = -0.0228 + smoothstepJS(0.006, 0.020, absHx) * 0.0018;
+                  const mouthSeam = smoothstepJS(0.062, 0.078, hz) * (1.0 - smoothstepJS(0.114, 0.121, hz))
+                                  * (1.0 - smoothstepJS(0.0010, 0.0028, Math.abs(hy - smileY)));
+                  if (mouthSeam > 0.16) col = mixCol(col, COL_FOX_LIP_DARK, mouthSeam * 0.82);
                 }
+              }
+
+              // COLOR-MATCHED COMBED SILHOUETTE FLUFF DISPLACEMENT (breaks plastic egg outline into soft real fur!)
+              let px0 = x, py0 = y, pz0 = z;
+              if (!isNose && y > 0.215) {
+                const fluffZone = isCheekFringe ? 1.0
+                  : (bibFront > 0.25 ? 0.90
+                    : (headMask < 0.10 ? (0.45 + smoothstepJS(0.24, 0.36, y) * 0.35) : 0.12));
+                const lockLift = Math.max(0.0, tuftClump * 0.72 + strandFine * 0.38) * 0.0052 * fluffZone * fl;
+                const lockSweep = lockLift * 0.75;
+                px0 += nSurf[0] * lockLift + furTan[0] * lockSweep;
+                py0 += nSurf[1] * lockLift + furTan[1] * lockSweep;
+                pz0 += nSurf[2] * lockLift + furTan[2] * lockSweep;
               }
 
               if (sub < 0.85) col = scaleCol(col, sdfAO);
 
               const [r, g, bl] = jitterCol(col, rng, 0.007);
-              const [pxW, pyW, pzW] = xf(x, y, z);
+              const [pxW, pyW, pzW] = xf(px0, py0, pz0);
               const ptSz = cell * (isHeadRegion ? 2.24 : (blockLowerLeg ? 2.26 : 2.34));
               b.push(pxW, pyW, pzW, finalN[0], finalN[1], finalN[2], r, g, bl, isHeadRegion ? 1 : 0, glyph, ptSz * sc, 0.0, seedTag, sub);
             }
@@ -962,15 +1010,17 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
   }
 
   // =========================================================================
-  // FINE SCULPTED VULPINE FACIAL FEATURES — CONFORMAL FLUSH EYES & SLEEK EARS
+  // FINE SCULPTED VULPINE FACIAL FEATURES — REAL ALMOND HOODED EYES & 3D CUPPED EARS
   // =========================================================================
 
-  // 1. GENTLE, SOULFUL, CONFORMAL SURFACE-PROJECTED AMBER FOX EYES (VISIBLE IN FRONT, 3/4 AND SIDE!!)
-  //    Marched directly onto the smooth 32-deg angled skull plane (ZERO dark cave, ZERO angry frown!)
-  const eyCenter = 0.0105;
-  const eAng = 0.56; // ~32 deg outward — naturally visible from both front (11234_2) & side (11216_2)!
+  // 1. SLEEK, TILTED ALMOND HOODED WILD-FOX EYES (EXACT 11234_2.jpg, 11216_2.jpg, 11235.jpg!)
+  //    * Narrow ~2.1:1 tilted almond aperture (NEVER round teddy-bear circles!)
+  //    * Softly hooded dark upper eyelid covering top ~24% of the warm burnt-amber iris
+  //    * Vertical elliptical vulpine cat-slit pupil + crisp tiny upper sky catchlight!
+  const eyCenter = 0.0092;
+  const eAng = 0.52; // ~30 deg outward — calm binocular look from Front, 3/4, AND Side!
   for (const side of [-1, 1]) {
-    const ox0 = side * 0.004, oz0 = 0.018;
+    const ox0 = side * 0.003, oz0 = 0.018;
     const rdx = side * Math.sin(eAng), rdz = Math.cos(eAng);
     let tHit = 0.065;
     for (let it = 0; it < 14; ++it) {
@@ -980,19 +1030,20 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
     const ex = ox0 + rdx * tHit;
     const ez = oz0 + rdz * tHit;
 
-    // Exact tangent basis aligned to the smooth cheek-bridge surface!
-    const eN = normalize3(side * 0.58, 0.18, 0.79); // Gently forward-and-outward predator gaze!
+    const eN = normalize3(side * 0.54, 0.16, 0.82);
     const upRef: Vec3 = [0, 1, 0];
     const dotUN = upRef[0] * eN[0] + upRef[1] * eN[1] + upRef[2] * eN[2];
     const eUp = normalize3(upRef[0] - eN[0] * dotUN, upRef[1] - eN[1] * dotUN, upRef[2] - eN[2] * dotUN);
-    const eRight = normalize3(...cross3(eUp, eN)); // +eRight goes outward-left/right cleanly
+    const eRight = normalize3(...cross3(eUp, eN));
+    // Ensure uOut = +1 always points toward the OUTER temple corner for both left & right eyes!
+    const sideSign = (eRight[0] * side >= 0) ? 1.0 : -1.0;
 
-    const eyeR = 0.0110;
-    // Project any local (du, dv) eye point flush onto the smooth head SDF + spherical dome bulge!
-    const placeEyePt = (du: number, dv: number, domeOut: number, col: Vec3, sub: number, sz: number) => {
-      let hx = ex + eRight[0] * du + eUp[0] * dv + eN[0] * 0.012;
-      let hy = eyCenter + eRight[1] * du + eUp[1] * dv + eN[1] * 0.012;
-      let hz = ez + eRight[2] * du + eUp[2] * dv + eN[2] * 0.012;
+    const eyeR = 0.0108;
+    const placeEyePt = (uOut: number, vUp: number, domeOut: number, col: Vec3, sub: number, sz: number) => {
+      const du = uOut * sideSign;
+      let hx = ex + eRight[0] * du + eUp[0] * vUp + eN[0] * 0.012;
+      let hy = eyCenter + eRight[1] * du + eUp[1] * vUp + eN[1] * 0.012;
+      let hz = ez + eRight[2] * du + eUp[2] * vUp + eN[2] * 0.012;
       for (let it = 0; it < 6; ++it) {
         const dS = evalHeadLocalSDF(hx, hy, hz);
         hx -= eN[0] * dS * 0.85;
@@ -1003,129 +1054,171 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
       hy += eN[1] * domeOut;
       hz += eN[2] * domeOut;
       const loc = headToLocal(hx, hy, hz);
-      const nLoc = headNormLocal(eN[0] + eRight[0] * du * 24.0 + eUp[0] * dv * 24.0,
-                                 eN[1] + eRight[1] * du * 24.0 + eUp[1] * dv * 24.0,
-                                 eN[2] + eRight[2] * du * 24.0 + eUp[2] * dv * 24.0);
+      const nLoc = headNormLocal(
+        eN[0] + eRight[0] * du * 22.0 + eUp[0] * vUp * 22.0,
+        eN[1] + eRight[1] * du * 22.0 + eUp[1] * vUp * 22.0,
+        eN[2] + eRight[2] * du * 22.0 + eUp[2] * vUp * 22.0
+      );
       const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
       b.push(px, py, pz, nLoc[0], nLoc[1], nLoc[2], col[0], col[1], col[2], 1, 0, sz * sc, 1.0, seedTag, sub);
     };
 
-    // A. Crisp dark-umber almond eyeliner rim hugging flush against the fur
-    for (let k = 0; k < 40; ++k) {
-      const a = (k / 40) * Math.PI * 2.0;
-      const ca = Math.cos(a), sa = Math.sin(a);
-      const slant = 0.20 * ca * side;
-      const du = ca * eyeR * 1.12;
-      const dv = sa * eyeR * 0.78 + slant * eyeR * 0.36;
-      placeEyePt(du, dv, 0.0010, [0.016, 0.011, 0.009], 0.32, 0.0034);
-    }
+    // Exact tilted almond upper & lower eyelid curves (inner tear-duct slightly lower, outer corner slanted UP!)
+    const upperLidV = (uNorm: number): number => {
+      const arch = Math.sqrt(Math.max(0.0, 1.0 - uNorm * uNorm));
+      return (0.48 * arch + 0.24 * uNorm) * eyeR;
+    };
+    const lowerLidV = (uNorm: number): number => {
+      const arch = Math.sqrt(Math.max(0.0, 1.0 - uNorm * uNorm));
+      return (-0.42 * arch + 0.22 * uNorm) * eyeR;
+    };
 
-    // B. Warm soulful honey-chestnut iris + large glossy dark pupil (cute gentle expression, NOT scary yellow!)
-    const irisRings = [
-      { fx: 0.90, fy: 0.68, n: 32, col: COL_FOX_EYE_RIM,  out: 0.0018, sub: 0.980 },
-      { fx: 0.72, fy: 0.58, n: 28, col: COL_FOX_EYE_MID,  out: 0.0026, sub: 0.985 },
-      { fx: 0.54, fy: 0.46, n: 24, col: COL_FOX_EYE_GLOW, out: 0.0032, sub: 0.985 },
-      { fx: 0.36, fy: 0.42, n: 20, col: [0.005, 0.004, 0.005] as Vec3, out: 0.0038, sub: 0.992 },
-      { fx: 0.16, fy: 0.24, n: 12, col: [0.001, 0.001, 0.002] as Vec3, out: 0.0041, sub: 0.992 },
-    ];
-    for (const rg of irisRings) {
-      for (let k = 0; k < rg.n; ++k) {
-        const a = (k / rg.n) * Math.PI * 2.0;
-        const ca = Math.cos(a), sa = Math.sin(a);
-        const slant = 0.16 * ca * side;
-        const du = ca * eyeR * rg.fx;
-        const dv = sa * eyeR * rg.fy + slant * eyeR * 0.26;
-        placeEyePt(du, dv, rg.out, rg.col, rg.sub, 0.0036);
+    // A. Dense tilted almond eyeball interior (dark burnt-amber iris + vertical vulpine slit pupil!)
+    for (let iu = -12; iu <= 12; ++iu) {
+      const uNorm = iu / 12;
+      const uPos = uNorm * eyeR * 1.15;
+      const vLo = lowerLidV(uNorm);
+      const vHi = upperLidV(uNorm);
+      if (vHi - vLo < 0.0004) continue;
+      for (let iv = 0; iv <= 8; ++iv) {
+        const f = iv / 8;
+        const vPos = mix(vLo, vHi, f);
+        // Normalized radius from center of iris (shifted slightly upward under upper lid!)
+        const rx = (uPos / (eyeR * 0.72));
+        const ry = ((vPos - 0.0006) / (eyeR * 0.62));
+        const rIris = Math.hypot(rx, ry);
+        // Vertical elliptical vulpine slit pupil!
+        const rPupil = Math.hypot(uPos / (eyeR * 0.20), (vPos - 0.0005) / (eyeR * 0.46));
+
+        let col: Vec3;
+        let sub = 0.985;
+        if (rPupil < 1.0) {
+          col = [0.002, 0.002, 0.003];
+          sub = 0.992;
+        } else if (rIris < 0.72) {
+          col = mixCol(COL_FOX_EYE_GLOW, COL_FOX_EYE_MID, smoothstepJS(0.28, 0.72, rIris));
+        } else if (rIris < 1.02) {
+          col = mixCol(COL_FOX_EYE_MID, COL_FOX_EYE_RIM, smoothstepJS(0.72, 1.02, rIris));
+        } else {
+          // Dark corner sclera / caruncle (real foxes show dark brown corners, NEVER bright white eyeballs!)
+          col = [0.032, 0.018, 0.012];
+          sub = 0.96;
+        }
+        // Subtle natural shadow cast by the hooded upper eyelid across top 25% of iris!
+        const lidShadow = mix(1.0, 0.36, smoothstepJS(0.68, 1.0, f));
+        col = scaleCol(col, lidShadow);
+        const dome = 0.0014 + Math.max(0.0, 1.0 - rIris * rIris * 0.55) * 0.0022;
+        placeEyePt(uPos, vPos, dome, col, sub, 0.0030);
       }
     }
 
-    // C. Lively specular white sky catchlights
-    placeEyePt(-0.0020 * side,  0.0024, 0.0045, [0.99, 0.99, 1.00], 0.995, 0.0026);
-    placeEyePt( 0.0022 * side, -0.0018, 0.0040, [0.85, 0.90, 0.96], 0.995, 0.0016);
+    // B. Thick softly hooded dark-brown upper eyelid + delicate lower lid rim + inner tear-duct point!
+    for (let k = 0; k <= 26; ++k) {
+      const uNorm = -1.04 + (k / 26) * 2.08;
+      const uClamp = clamp(uNorm, -1.0, 1.0);
+      const uPos = uNorm * eyeR * 1.15;
+      // Upper dark lash hood (double row so it softly hoods the upper iris like 11234_2.jpg!)
+      const vHi = upperLidV(uClamp);
+      placeEyePt(uPos, vHi + 0.0004, 0.0024, [0.012, 0.008, 0.007], 0.32, 0.0032);
+      placeEyePt(uPos, vHi + 0.0018, 0.0016, C.coatDeep, 0.24, 0.0034);
+      // Crisp slender lower eyeliner rim
+      const vLo = lowerLidV(uClamp);
+      placeEyePt(uPos, vLo - 0.0003, 0.0018, [0.016, 0.010, 0.008], 0.32, 0.0028);
+    }
+
+    // C. Tiny lively sky catchlight tucked near upper-inner edge of pupil!
+    placeEyePt(-0.0018, 0.0018, 0.0040, [0.98, 0.98, 1.00], 0.995, 0.0020);
   }
 
-  // 2. SLEEK, POINTED TRIANGULAR EUROPEAN FOX EARS (9.2 cm tall x 5.8 cm base — 11234_2.jpg & 11216_2.jpg!)
-  //    Clean warm creamy-buff inner hair (NO ugly grey blob!), russet front trim, velvety black backs!
-  const earLen = 0.092;
-  const earMaxW = 0.058;
+  // 2. 3D CUPPED FURRY TRIANGULAR EUROPEAN FOX EARS (11234_2.jpg & 11235.jpg!)
+  //    * Wider natural outward splay (NOT vertical rabbit ears!)
+  //    * Glowing fiery-russet lower outer rim + velvety jet-black upper tips & backs
+  //    * Deep warm dark-brown inner hollow veiled by streaky creamy-buff guard hairs sweeping inward!
+  const earLen = 0.094;
+  const earMaxW = 0.062;
   for (const side of [-1, 1]) {
     const isLeft = side < 0;
-    const eRoot: Vec3 = [side * 0.034, 0.032, -0.010];
-    const eDir = normalize3(side * 0.34, 0.92, 0.16);
-    const rawCup: Vec3 = [side * 0.08, 0.04, 0.995];
+    const eRoot: Vec3 = [side * 0.036, 0.028, -0.008];
+    const eDir = normalize3(side * 0.44, 0.88, 0.16);
+    const rawCup: Vec3 = [side * 0.04, 0.04, 0.998];
     const dotCD = rawCup[0] * eDir[0] + rawCup[1] * eDir[1] + rawCup[2] * eDir[2];
     const eCup = normalize3(rawCup[0] - eDir[0] * dotCD, rawCup[1] - eDir[1] * dotCD, rawCup[2] - eDir[2] * dotCD);
     const eWid = normalize3(...cross3(eCup, eDir));
+    const medSign = (eWid[0] * side < 0) ? 1.0 : -1.0; // +1 = medial (inner) rim where long white tufts grow!
 
-    const uSteps = 36;
-    const vSteps = 22;
-    const earPtSz = 0.0068 * sc;
+    const uSteps = 38;
+    const vSteps = 24;
+    const earPtSz = 0.0066 * sc;
 
     for (let iu = 0; iu <= uSteps; ++iu) {
       for (let iv = 0; iv <= vSteps; ++iv) {
         const u = clamp((iu + (rng() - 0.5) * 0.85) / uSteps, 0.0, 1.0);
         const v = clamp(((iv + (rng() - 0.5) * 0.85) / vSteps) * 2.0 - 1.0, -1.0, 1.0);
         const absV = Math.abs(v);
-        // Classic crisp pointed European fox ear triangle!
-        const env = u < 0.24
-          ? mix(0.74, 1.0, safePow(u / 0.24, 0.72))
-          : safePow(clamp(1.0 - (u - 0.24) / 0.76, 0.0, 1.0), 0.80);
+        const env = u < 0.25
+          ? mix(0.76, 1.0, safePow(u / 0.25, 0.72))
+          : safePow(clamp(1.0 - (u - 0.25) / 0.75, 0.0, 1.0), 0.78);
         const halfW = earMaxW * 0.5 * Math.max(0.05, env);
-        const cupDepth = (1.0 - v * v) * 0.010 * Math.sin(clamp(0.08 + u * 0.92, 0.0, 1.0) * Math.PI);
+        const cupDepth = (1.0 - v * v) * 0.012 * Math.sin(clamp(0.08 + u * 0.92, 0.0, 1.0) * Math.PI);
 
         const hx0 = eRoot[0] + eDir[0] * (u * earLen) + eWid[0] * (v * halfW) - eCup[0] * cupDepth;
         const hy0 = eRoot[1] + eDir[1] * (u * earLen) + eWid[1] * (v * halfW) - eCup[1] * cupDepth;
         const hz0 = eRoot[2] + eDir[2] * (u * earLen) + eWid[2] * (v * halfW) - eCup[2] * cupDepth;
 
         for (const surf of [1, -1]) {
-          const innerFluff = (surf > 0 && u < 0.78 && absV < 0.84) ? (0.0040 * (1.0 - u * 0.75) * (0.55 + rng() * 0.75)) : 0.0;
-          const thk = surf * mix(0.0052, 0.0020, u) + innerFluff;
+          const isMedialSide = (v * medSign > -0.15);
+          const innerFluff = (surf > 0 && u < 0.76 && isMedialSide) ? (0.0046 * (1.0 - u * 0.8) * (0.5 + rng() * 0.8)) : 0.0;
+          const thk = surf * mix(0.0054, 0.0020, u) + innerFluff;
           const loc = headToLocal(hx0 + eCup[0] * thk, hy0 + eCup[1] * thk, hz0 + eCup[2] * thk);
           const nLoc = headNormLocal(
-            eCup[0] * surf + eWid[0] * (v * 0.34),
-            eCup[1] * surf + eWid[1] * (v * 0.34),
-            eCup[2] * surf + eWid[2] * (v * 0.34)
+            eCup[0] * surf + eWid[0] * (v * 0.36),
+            eCup[1] * surf + eWid[1] * (v * 0.36),
+            eCup[2] * surf + eWid[2] * (v * 0.36)
           );
           const [px, py, pz] = xf(loc[0], loc[1], loc[2]);
 
-          const hairNoise = fbm3(u * 18.0 + (isLeft ? 0.0 : 2.3), v * 15.0, side * 3.7);
+          // Directional streaky inner ear hair grain (streaking diagonally across the ear cup!)
+          const hairStreak = fbm3(u * 26.0 + (isLeft ? 0.0 : 2.3), v * 10.0 + u * 8.0, side * 3.7) - 0.5;
           let col: Vec3;
           if (surf > 0) {
-            // Soft warm pale-gold/cream inner ear hair over a gentle tawny-brown inner ear shade (ZERO grey blotch!)
-            const depthShade = (1.0 - smoothstepJS(0.10, 0.55, absV)) * smoothstepJS(0.18, 0.48, u) * (1.0 - smoothstepJS(0.65, 0.88, u));
-            const warmRim = smoothstepJS(0.76, 0.98, absV) * 0.82 + smoothstepJS(0.78, 0.96, u) * 0.70;
-            const darkTip = smoothstepJS(0.86, 1.00, u) * 0.65;
-            const tuftM = clamp(0.76 + (hairNoise - 0.5) * 0.45 - depthShade * 0.42, 0.28, 1.0);
-            col = mixCol([0.24, 0.14, 0.09], COL_FOX_EAR_TUFT, tuftM);
-            col = mixCol(col, COL_FOX_EAR_RIM, clamp(warmRim, 0.0, 0.86));
-            col = mixCol(col, COL_FOX_EAR_BACK, darkTip);
+            // Deep shadowed lower-outer ear canal hollow veiled by streaky creamy-buff medial guard hairs!
+            const hollowZone = smoothstepJS(0.08, 0.38, u) * (1.0 - smoothstepJS(0.58, 0.86, u))
+                             * smoothstepJS(-0.55, 0.25, -v * medSign) * (1.0 - smoothstepJS(0.60, 0.88, absV));
+            const tuftDensity = clamp(0.72 + (v * medSign) * 0.25 + hairStreak * 0.85 - hollowZone * 0.82, 0.04, 1.0);
+            col = mixCol(COL_FOX_EAR_DEEP, COL_FOX_EAR_TUFT, tuftDensity);
+            // Rich fiery-russet front fur wrapping cleanly around the lower/mid edges + dark tip!
+            const edgeFur = smoothstepJS(0.74, 0.96, absV) * (1.0 - smoothstepJS(0.74, 0.96, u));
+            const tipDark = smoothstepJS(0.78, 0.98, u) * 0.88;
+            col = mixCol(col, C.coatRich, edgeFur * 0.88);
+            col = mixCol(col, COL_FOX_EAR_BACK, tipDark);
           } else {
-            const blackBackM = smoothstepJS(0.20, 0.46, u + (hairNoise - 0.5) * 0.10);
-            col = mixCol(C.coatRich, COL_FOX_EAR_BACK, clamp(blackBackM * 0.96, 0.0, 0.98));
+            // Back of ear: fiery russet lower base transitioning cleanly into velvety jet-black upper 65%!
+            const blackBackM = smoothstepJS(0.18, 0.44, u + hairStreak * 0.14);
+            col = mixCol(C.coatRich, COL_FOX_EAR_BACK, clamp(blackBackM * 0.97, 0.0, 0.98));
           }
           col = jitterCol(col, rng, 0.007);
-          b.push(px, py, pz, nLoc[0], nLoc[1], nLoc[2], col[0], col[1], col[2], 1, surf > 0 ? 10 : 7, earPtSz, 1.0, seedTag, surf > 0 ? 0.60 : 0.42);
+          b.push(px, py, pz, nLoc[0], nLoc[1], nLoc[2], col[0], col[1], col[2], 1, surf > 0 ? 12 : 7, earPtSz, 1.0, seedTag, surf > 0 ? 0.56 : 0.42);
         }
       }
     }
   }
 
-  // 4. LUSH FULL-LENGTH WHITE-TIPPED BRUSH TAIL
-  const tailZ0 = bzOff - 0.072;
+  // 3. SEAMLESS RICH RUSSET & CHARCOAL-BANDED WHITE-TIPPED BRUSH TAIL (starts inside croup -> ZERO pinch!)
+  const tailZ0 = bzOff - 0.045;
   const tailCtrl: Vec3[] = [
-    xf(0.0, 0.348, tailZ0),
-    xf(0.0, 0.285, tailZ0 - 0.105),
-    xf(0.0, 0.190, tailZ0 - 0.215),
-    xf(0.0, 0.105, tailZ0 - 0.320),
-    xf(0.0, 0.078, tailZ0 - 0.425),
+    xf(0.0, 0.340, tailZ0),
+    xf(0.0, 0.285, tailZ0 - 0.110),
+    xf(0.0, 0.185, tailZ0 - 0.225),
+    xf(0.0, 0.098, tailZ0 - 0.335),
+    xf(0.0, 0.072, tailZ0 - 0.445),
   ];
   addAdultFoxBrushTail(b, rng, tailCtrl, sc, dna.whiteTipStart, C, seedTag);
 
-  // 5. FOUR DIGITIGRADE JET-BLACK 4-TOED FOX PAWS AT y = 0.000
-  addFoxDigitigradePaw(b, rng, xf(-0.038, 0.000, fzOff + 0.004 + fStrideL), sc, 2, seedTag, C.sockBlack, C.whiteBib);
-  addFoxDigitigradePaw(b, rng, xf( 0.038, 0.000, fzOff + 0.004 + fStrideR), sc, 3, seedTag, C.sockBlack, C.whiteBib);
-  addFoxDigitigradePaw(b, rng, xf(-0.044, 0.000, bzOff - 0.056 + bStrideL), sc, 4, seedTag, C.sockBlack, C.whiteBib);
-  addFoxDigitigradePaw(b, rng, xf( 0.044, 0.000, bzOff - 0.056 + bStrideR), sc, 5, seedTag, C.sockBlack, C.whiteBib);
+  // 4. FOUR DIGITIGRADE JET-BLACK 4-TOED FOX PAWS AT y = 0.000
+  addFoxDigitigradePaw(b, rng, xf(-0.037, 0.000, fzOff + 0.004 + fStrideL), sc, 2, seedTag, C.sockBlack, C.whiteBib);
+  addFoxDigitigradePaw(b, rng, xf( 0.037, 0.000, fzOff + 0.004 + fStrideR), sc, 3, seedTag, C.sockBlack, C.whiteBib);
+  addFoxDigitigradePaw(b, rng, xf(-0.043, 0.000, bzOff - 0.056 + bStrideL), sc, 4, seedTag, C.sockBlack, C.whiteBib);
+  addFoxDigitigradePaw(b, rng, xf( 0.043, 0.000, bzOff - 0.056 + bStrideR), sc, 5, seedTag, C.sockBlack, C.whiteBib);
 
   return b.build(seed);
 }

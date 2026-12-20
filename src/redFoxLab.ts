@@ -1,4 +1,4 @@
-// PIXELASCIILL Asset Workshop — Still Adult Red Fox (Vulpes vulpes) v7 CUTE PHOTOREALISTIC FACE REBUILD
+// PIXELASCIILL Asset Workshop — Still Adult Red Fox (v7) & Vixen (v8) 360° Reference Lab
 // Laser-focused facial anatomy & expression overhaul calibrated directly to 11234_2.jpg, 11216_2.jpg & 11221_2.jpg:
 //   * Broad, plush, heart/diamond-shaped fox face w/ wide fluffy white-frosted cheek ruffs (+/- 7.4 cm)
 //   * Distinct rounded forehead dome + soft furry brow ridges + real canid "stop" stepping cleanly into a sleek muzzle
@@ -8,6 +8,7 @@
 //   * Plush russet-rimmed triangular ears seated on outer forehead corners w/ thick creamy-white inner tufts & black backs
 //   * Clean chin/jaw overhang & natural non-bulging furry chest ruff (zero penguin chest!)
 
+export type RedFoxView = 'adult' | 'vixen';
 export type RedFoxTimePreset = 'studioGrey' | 'studioWhite' | 'golden' | 'noon' | 'dawn' | 'dusk';
 export type RedFoxCamPreset =
   | 'faceFront'
@@ -24,6 +25,7 @@ export type RedFoxAsciiMode = 'ultra' | 'pixel' | 'cinema';
 
 export interface RedFoxLabState {
   seed: number;
+  view: RedFoxView;
   timePreset: RedFoxTimePreset;
   camPreset: RedFoxCamPreset;
   isOrtho: boolean;
@@ -348,7 +350,21 @@ const FOX_COAT_MORPHS: RedFoxCoatPalette[] = [
   },
 ];
 
+const VIXEN_APRICOT_TINT = (base: RedFoxCoatPalette): RedFoxCoatPalette => ({
+  ...base,
+  // Warmer russet-apricot facial & shoulder glow + silkier cream-white V-bib & softer parting shadow
+  coatRich:     [Math.min(1, base.coatRich[0] * 1.05), Math.min(1, base.coatRich[1] * 1.08), Math.min(1, base.coatRich[2] * 1.05)],
+  coatWarm:     [Math.min(1, base.coatWarm[0] * 1.06), Math.min(1, base.coatWarm[1] * 1.12), Math.min(1, base.coatWarm[2] * 1.16)],
+  cheekFrost:   [Math.min(1, base.cheekFrost[0] * 1.05), Math.min(1, base.cheekFrost[1] * 1.06), Math.min(1, base.cheekFrost[2] * 1.05)],
+  saddleSilver: [Math.min(1, base.saddleSilver[0] * 1.02), Math.min(1, base.saddleSilver[1] * 1.02), Math.min(1, base.saddleSilver[2] * 1.00)],
+  whiteBib:     [Math.min(1, base.whiteBib[0] * 1.03), Math.min(1, base.whiteBib[1] * 1.03), Math.min(1, base.whiteBib[2] * 1.02)],
+  whiteAsh:     [Math.min(1, base.whiteAsh[0] * 1.32), Math.min(1, base.whiteAsh[1] * 1.30), Math.min(1, base.whiteAsh[2] * 1.28)],
+  tailRoot:     [Math.min(1, base.tailRoot[0] * 1.04), Math.min(1, base.tailRoot[1] * 1.07), Math.min(1, base.tailRoot[2] * 1.04)],
+  tailWhite:    [Math.min(1, base.tailWhite[0] * 1.02), Math.min(1, base.tailWhite[1] * 1.02), Math.min(1, base.tailWhite[2] * 1.01)],
+});
+
 export interface AdultRedFoxDNA {
+  view: RedFoxView;
   dnaLabel: string;
   coat: RedFoxCoatPalette;
   bodyScale: number;
@@ -362,9 +378,27 @@ export interface AdultRedFoxDNA {
   bStrideR: number;
 }
 
-export function deriveAdultRedFoxDNA(seed: number): AdultRedFoxDNA {
+export function deriveRedFoxDNA(seed: number, view: RedFoxView = 'adult'): AdultRedFoxDNA {
+  const isVixen = view === 'vixen';
   if (seed === 20261220) {
+    if (isVixen) {
+      return {
+        view,
+        dnaLabel: 'VIXEN · RUSSET APRICOT',
+        coat: VIXEN_APRICOT_TINT(FOX_COAT_MORPHS[0]),
+        bodyScale: 0.92,
+        fluffMul: 0.98,
+        whiteTipStart: 0.74,
+        sockHeightL: 1.02,
+        sockHeightR: 0.98,
+        fStrideL:  0.015,
+        fStrideR: -0.014,
+        bStrideL: -0.013,
+        bStrideR:  0.016,
+      };
+    }
     return {
+      view,
       dnaLabel: 'ADULT · EUROPEAN RUSSET',
       coat: FOX_COAT_MORPHS[0],
       bodyScale: 1.00,
@@ -378,13 +412,15 @@ export function deriveAdultRedFoxDNA(seed: number): AdultRedFoxDNA {
       bStrideR:  0.018,
     };
   }
-  const r = createRng((seed ^ 0x51a7f091) >>> 0);
-  const coat = FOX_COAT_MORPHS[Math.floor(r() * FOX_COAT_MORPHS.length)];
+  const r = createRng((seed ^ (isVixen ? 0x6b4e83a5 : 0x51a7f091)) >>> 0);
+  const rawCoat = FOX_COAT_MORPHS[Math.floor(r() * FOX_COAT_MORPHS.length)];
+  const coat = isVixen ? VIXEN_APRICOT_TINT(rawCoat) : rawCoat;
   return {
-    dnaLabel: `ADULT · ${coat.name}`,
+    view,
+    dnaLabel: `${isVixen ? 'VIXEN' : 'ADULT'} · ${rawCoat.name}`,
     coat,
-    bodyScale: 0.97 + r() * 0.06,
-    fluffMul: 0.96 + r() * 0.08,
+    bodyScale: isVixen ? (0.89 + r() * 0.05) : (0.97 + r() * 0.06),
+    fluffMul: isVixen ? (0.94 + r() * 0.07) : (0.96 + r() * 0.08),
     whiteTipStart: 0.71 + r() * 0.08,
     sockHeightL: 0.94 + r() * 0.12,
     sockHeightR: 0.94 + r() * 0.12,
@@ -395,6 +431,10 @@ export function deriveAdultRedFoxDNA(seed: number): AdultRedFoxDNA {
   };
 }
 
+export function deriveAdultRedFoxDNA(seed: number): AdultRedFoxDNA {
+  return deriveRedFoxDNA(seed, 'adult');
+}
+
 function addFoxDigitigradePaw(
   b: PointCloudBuilder,
   rng: () => number,
@@ -403,12 +443,14 @@ function addFoxDigitigradePaw(
   partKind: number,
   seedTag: number,
   sockBlack: Vec3,
-  toeFrost: Vec3
+  toeFrost: Vec3,
+  pawMul = 1.0
 ): void {
+  const psc = sc * pawMul;
   const toW = (dx: number, dy: number, dz: number): Vec3 => [
-    anklePos[0] + dx * sc,
-    anklePos[1] + dy * sc,
-    anklePos[2] + dz * sc,
+    anklePos[0] + dx * psc,
+    anklePos[1] + dy * psc,
+    anklePos[2] + dz * psc,
   ];
   for (let i = 0; i <= 8; ++i) {
     const f = i / 8;
@@ -466,7 +508,8 @@ function addAdultFoxBrushTail(
   sc: number,
   whiteTipStart: number,
   C: RedFoxCoatPalette,
-  seedTag: number
+  seedTag: number,
+  radMul = 1.0
 ): void {
   let totalLen = 0.0;
   let prev = evalCatmullRom(ctrlPts, 0.0).p;
@@ -495,8 +538,8 @@ function addAdultFoxBrushTail(
     uAxis = normalize3(uAxis[0] - tan[0] * dotUT, uAxis[1] - tan[1] * dotUT, uAxis[2] - tan[2] * dotUT);
     const vAxis = normalize3(...cross3(tan, uAxis));
 
-    const rx = sampleScalarCurve(radXCurve, t) * sc;
-    const ry = sampleScalarCurve(radYCurve, t) * sc;
+    const rx = sampleScalarCurve(radXCurve, t) * sc * radMul;
+    const ry = sampleScalarCurve(radYCurve, t) * sc * radMul;
     const circum = Math.PI * 2.0 * Math.max(rx, ry);
     const ringN = Math.max(18, Math.round(circum / (stepDist * 1.04)));
     const angOff = (is & 1) * (Math.PI / ringN);
@@ -559,14 +602,15 @@ function addAdultFoxBrushTail(
 // =============================================================================
 // STILL ADULT EUROPEAN RED FOX GENERATOR — v7 ULTRA-HYPER-REALISTIC!
 // =============================================================================
-export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
+export function generateStillRedFox(seed: number, view: RedFoxView = 'adult'): GeneratedRedFoxCloud {
+  const isVixen = view === 'vixen';
   const b = new PointCloudBuilder();
-  const dna = deriveAdultRedFoxDNA(seed);
+  const dna = deriveRedFoxDNA(seed, view);
   const C = dna.coat;
-  const rng = createRng((seed ^ 0x51f0c3a9) >>> 0);
+  const rng = createRng((seed ^ (isVixen ? 0x6b4e83a5 : 0x51f0c3a9)) >>> 0);
   const sc = dna.bodyScale;
   const fl = dna.fluffMul;
-  const seedTag = 0.15;
+  const seedTag = isVixen ? 0.37 : 0.15;
 
   const xf = (lx: number, ly: number, lz: number): Vec3 => [lx * sc, ly * sc, lz * sc];
 
@@ -597,16 +641,26 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
   //   * Graceful concave fox forehead-to-muzzle slope + slender tapered snout + dainty lip pillows!
   const evalHeadLocalSDF = (hx: number, hy: number, hz: number): number => {
     const ax = Math.abs(hx);
-    const dCran  = sdEllipsoid(hx, hy, hz, 0.0, 0.011, -0.005, 0.056, 0.042, 0.058);
-    const dCheek = sdTaperedCapsule(ax, hy, hz, 0.044 * fl, -0.009, -0.014, 0.020 * fl, -0.015, 0.044, 0.034 * fl, 0.021 * fl, 1.0);
-    const dMuzUp = sdTaperedCapsule(hx, hy, hz, 0.0, 0.003, 0.024, 0.0, -0.013, 0.122, 0.0265, 0.0102, 1.14);
-    const dLip   = sdEllipsoid(ax, hy, hz, 0.0088, -0.0185, 0.092, 0.0108, 0.0090, 0.024);
-    const dJaw   = sdTaperedCapsule(hx, hy, hz, 0.0, -0.023, 0.008, 0.0, -0.023, 0.106, 0.024, 0.0078, 1.12);
+    const dCran  = isVixen
+      ? sdEllipsoid(hx, hy, hz, 0.0, 0.011, -0.005, 0.052, 0.041, 0.056)
+      : sdEllipsoid(hx, hy, hz, 0.0, 0.011, -0.005, 0.056, 0.042, 0.058);
+    const dCheek = isVixen
+      ? sdTaperedCapsule(ax, hy, hz, 0.040 * fl, -0.009, -0.014, 0.0185 * fl, -0.015, 0.042, 0.031 * fl, 0.0195 * fl, 1.0)
+      : sdTaperedCapsule(ax, hy, hz, 0.044 * fl, -0.009, -0.014, 0.020 * fl, -0.015, 0.044, 0.034 * fl, 0.021 * fl, 1.0);
+    const dMuzUp = isVixen
+      ? sdTaperedCapsule(hx, hy, hz, 0.0, 0.003, 0.023, 0.0, -0.013, 0.118, 0.0245, 0.0094, 1.15)
+      : sdTaperedCapsule(hx, hy, hz, 0.0, 0.003, 0.024, 0.0, -0.013, 0.122, 0.0265, 0.0102, 1.14);
+    const dLip   = isVixen
+      ? sdEllipsoid(ax, hy, hz, 0.0080, -0.0180, 0.090, 0.0098, 0.0084, 0.023)
+      : sdEllipsoid(ax, hy, hz, 0.0088, -0.0185, 0.092, 0.0108, 0.0090, 0.024);
+    const dJaw   = isVixen
+      ? sdTaperedCapsule(hx, hy, hz, 0.0, -0.022, 0.008, 0.0, -0.022, 0.102, 0.022, 0.0072, 1.12)
+      : sdTaperedCapsule(hx, hy, hz, 0.0, -0.023, 0.008, 0.0, -0.023, 0.106, 0.024, 0.0078, 1.12);
 
-    let d = smin(dCran, dCheek, 0.030);
-    d = smin(d, dMuzUp, 0.023);
-    d = smin(d, dLip, 0.013);
-    d = smin(d, dJaw, 0.018);
+    let d = smin(dCran, dCheek, isVixen ? 0.028 : 0.030);
+    d = smin(d, dMuzUp, isVixen ? 0.021 : 0.023);
+    d = smin(d, dLip, isVixen ? 0.012 : 0.013);
+    d = smin(d, dJaw, isVixen ? 0.017 : 0.018);
     return d;
   };
 
@@ -636,13 +690,15 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
 
     // 1. CONTINUOUS SLEEK TORSO + INTEGRATED TAIL-ROOT (ZERO dorsal waist pinch, ZERO hip bulge, ZERO tail pinch!)
     if (lbBody <= lbMin + 0.10) {
-      const dWithers  = sdEllipsoid(px, py, pz, 0.0, 0.340, fzOff - 0.015, 0.064 * fl, 0.060 * fl, 0.108);
-      const dRibs     = sdTaperedCapsule(px, py, pz, 0.0, 0.316, fzOff, 0.0, 0.328, bzOff + 0.01, 0.080 * fl, 0.074 * fl, 1.18);
-      const dChest    = sdEllipsoid(px, py, pz, 0.0, 0.292, fzOff + 0.008, 0.058 * fl, 0.072 * fl, 0.078);
-      const dBelly    = sdTaperedCapsule(px, py, pz, 0.0, 0.280, fzOff, 0.0, 0.312, bzOff + 0.04, 0.066 * fl, 0.056 * fl, 1.20);
-      const dCroup    = sdEllipsoid(px, py, pz, 0.0, 0.332, bzOff - 0.018, 0.060 * fl, 0.064 * fl, 0.104);
-      const dHaunch   = sdEllipsoid(ax, py, pz, 0.020, 0.292, bzOff - 0.024, 0.040 * fl, 0.068 * fl, 0.078);
-      const dTailRoot = sdTaperedCapsule(px, py, pz, 0.0, 0.338, bzOff - 0.040, 0.0, 0.305, bzOff - 0.135, 0.044 * fl, 0.036 * fl, 1.05);
+      const bW = isVixen ? 0.92 : 1.00;
+      const bT = isVixen ? 0.94 : 1.00;
+      const dWithers  = sdEllipsoid(px, py, pz, 0.0, 0.340, fzOff - 0.015, 0.064 * bW * fl, 0.060 * bT * fl, 0.108);
+      const dRibs     = sdTaperedCapsule(px, py, pz, 0.0, 0.316, fzOff, 0.0, 0.328, bzOff + 0.01, 0.080 * bW * fl, 0.074 * bW * fl, 1.18);
+      const dChest    = sdEllipsoid(px, py, pz, 0.0, 0.292, fzOff + 0.008, 0.058 * (isVixen ? 0.89 : 1.0) * fl, 0.072 * bT * fl, 0.078 * bT);
+      const dBelly    = sdTaperedCapsule(px, py, pz, 0.0, isVixen ? 0.285 : 0.280, fzOff, 0.0, isVixen ? 0.318 : 0.312, bzOff + 0.04, 0.066 * bW * fl, 0.056 * (isVixen ? 0.88 : 1.0) * fl, 1.20);
+      const dCroup    = sdEllipsoid(px, py, pz, 0.0, 0.332, bzOff - 0.018, 0.060 * bW * fl, 0.064 * bT * fl, 0.104);
+      const dHaunch   = sdEllipsoid(ax, py, pz, 0.020 * bW, 0.292, bzOff - 0.024, 0.040 * bW * fl, 0.068 * bT * fl, 0.078);
+      const dTailRoot = sdTaperedCapsule(px, py, pz, 0.0, 0.338, bzOff - 0.040, 0.0, 0.305, bzOff - 0.135, 0.044 * bT * fl, 0.036 * bT * fl, 1.05);
 
       let dBody = smin(dWithers, dRibs, 0.056);
       dBody = smin(dBody, dChest, 0.048);
@@ -655,9 +711,10 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
 
     // 2. GRACEFUL PLUSH NECK & NATURAL CHEST RUFF
     if (lbNeck <= Math.min(d, lbMin + 0.10) + 0.06) {
-      const dNeckLo = sdOvalLimbCapsule(px, py, pz, 0.0, 0.322, fzOff, neckMid[0], neckMid[1], neckMid[2], 0.056 * fl, 0.064 * fl, 0.048 * fl, 0.054 * fl);
-      const dNeckHi = sdOvalLimbCapsule(px, py, pz, neckMid[0], neckMid[1], neckMid[2], pollPos[0], pollPos[1] - 0.018, pollPos[2] - 0.016, 0.048 * fl, 0.054 * fl, 0.042 * fl, 0.046 * fl);
-      const dBib    = sdTaperedCapsule(px, py, pz, 0.0, 0.282, fzOff + 0.026, neckMid[0], neckMid[1] + 0.004, neckMid[2] + 0.018, 0.046 * fl, 0.034 * fl, 1.06);
+      const nW = isVixen ? 0.89 : 1.00;
+      const dNeckLo = sdOvalLimbCapsule(px, py, pz, 0.0, 0.322, fzOff, neckMid[0], neckMid[1], neckMid[2], 0.056 * nW * fl, 0.064 * nW * fl, 0.048 * nW * fl, 0.054 * nW * fl);
+      const dNeckHi = sdOvalLimbCapsule(px, py, pz, neckMid[0], neckMid[1], neckMid[2], pollPos[0], pollPos[1] - 0.018, pollPos[2] - 0.016, 0.048 * nW * fl, 0.054 * nW * fl, 0.042 * nW * fl, 0.046 * nW * fl);
+      const dBib    = sdTaperedCapsule(px, py, pz, 0.0, 0.282, fzOff + 0.026, neckMid[0], neckMid[1] + 0.004, neckMid[2] + 0.018, 0.046 * nW * fl, 0.034 * nW * fl, 1.06);
       let dNeck = smin(dNeckLo, dNeckHi, 0.042);
       dNeck = smin(dNeck, dBib, 0.042);
       d = d > 1e8 ? dNeck : smin(d, dNeck, 0.052);
@@ -678,10 +735,12 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
       const cZ  = fzOff - 0.006 + fS * 0.70;
       const pZ  = fzOff + 0.004 + fS;
 
-      const dShld  = sdOvalLimbCapsule(ax, py, pz, 0.044, 0.318, shZ, 0.042, 0.215, eZ, 0.030, 0.038, 0.020, 0.025);
-      const dFArm  = sdOvalLimbCapsule(ax, py, pz, 0.042, 0.215, eZ, 0.039, 0.075, cZ, 0.0190, 0.0235, 0.0120, 0.0145);
-      const dCarp  = sdEllipsoid(ax, py, pz, 0.039, 0.076, cZ + 0.002, 0.0122, 0.0140, 0.0142);
-      const dMeta  = sdOvalLimbCapsule(ax, py, pz, 0.039, 0.075, cZ, 0.037, 0.018, pZ, 0.0116, 0.0140, 0.0118, 0.0142);
+      const lW = isVixen ? 0.91 : 1.00;
+      const lX = isVixen ? 0.93 : 1.00;
+      const dShld  = sdOvalLimbCapsule(ax, py, pz, 0.044 * lX, 0.318, shZ, 0.042 * lX, 0.215, eZ, 0.030 * lW, 0.038 * lW, 0.020 * lW, 0.025 * lW);
+      const dFArm  = sdOvalLimbCapsule(ax, py, pz, 0.042 * lX, 0.215, eZ, 0.039 * lX, 0.075, cZ, 0.0190 * lW, 0.0235 * lW, 0.0120 * lW, 0.0145 * lW);
+      const dCarp  = sdEllipsoid(ax, py, pz, 0.039 * lX, 0.076, cZ + 0.002, 0.0122 * lW, 0.0140 * lW, 0.0142 * lW);
+      const dMeta  = sdOvalLimbCapsule(ax, py, pz, 0.039 * lX, 0.075, cZ, 0.037 * lX, 0.018, pZ, 0.0116 * lW, 0.0140 * lW, 0.0118 * lW, 0.0142 * lW);
 
       let dFront = smin(dShld, dFArm, 0.016);
       dFront = smin(dFront, dCarp, 0.009);
@@ -696,10 +755,12 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
       const hkZ = bzOff - 0.068 + bS * 0.55;
       const psZ = bzOff - 0.056 + bS;
 
-      const dThigh = sdOvalLimbCapsule(ax, py, pz, 0.044, 0.316, bzOff, 0.046, 0.228, stZ, 0.042, 0.056, 0.030, 0.040);
-      const dGask  = sdOvalLimbCapsule(ax, py, pz, 0.046, 0.228, stZ, 0.044, 0.128, hkZ, 0.028, 0.037, 0.0140, 0.0195);
-      const dHock  = sdEllipsoid(ax, py, pz, 0.044, 0.130, hkZ - 0.004, 0.0138, 0.0185, 0.0205);
-      const dMetat = sdOvalLimbCapsule(ax, py, pz, 0.044, 0.128, hkZ, 0.043, 0.018, psZ, 0.0130, 0.0165, 0.0125, 0.0148);
+      const lW = isVixen ? 0.91 : 1.00;
+      const lX = isVixen ? 0.93 : 1.00;
+      const dThigh = sdOvalLimbCapsule(ax, py, pz, 0.044 * lX, 0.316, bzOff, 0.046 * lX, 0.228, stZ, 0.042 * lW, 0.056 * lW, 0.030 * lW, 0.040 * lW);
+      const dGask  = sdOvalLimbCapsule(ax, py, pz, 0.046 * lX, 0.228, stZ, 0.044 * lX, 0.128, hkZ, 0.028 * lW, 0.037 * lW, 0.0140 * lW, 0.0195 * lW);
+      const dHock  = sdEllipsoid(ax, py, pz, 0.044 * lX, 0.130, hkZ - 0.004, 0.0138 * lW, 0.0185 * lW, 0.0205 * lW);
+      const dMetat = sdOvalLimbCapsule(ax, py, pz, 0.044 * lX, 0.128, hkZ, 0.043 * lX, 0.018, psZ, 0.0130 * lW, 0.0165 * lW, 0.0125 * lW, 0.0148 * lW);
 
       let dBack = smin(dThigh, dGask, 0.024);
       dBack = smin(dBack, dHock, 0.010);
@@ -866,7 +927,7 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
               col = mixCol(col, C.dorsalSpine, dorsalM * 0.26);
 
               // 3. SHAGGY V-PARTED WHITE-OVER-CHARCOAL CHEST RUFF & VENTRAL BELLY (EXACT 11234_2.jpg & 11230.jpg!)
-              const bibHalfW = mix(0.024, 0.050, smoothstepJS(0.22, 0.37, y));
+              const bibHalfW = mix(isVixen ? 0.021 : 0.024, isVixen ? 0.046 : 0.050, smoothstepJS(0.22, 0.37, y));
               const bibFront = smoothstepJS(fzOff - 0.02, fzOff + 0.07, z + featherN * 0.72)
                              * smoothstepJS(0.14, 0.62, nSurf[2] - nSurf[1] * 0.38)
                              * (1.0 - smoothstepJS(bibHalfW * 0.64, bibHalfW * 1.24, Math.abs(x) + featherN * 0.32))
@@ -958,14 +1019,14 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
                 if (whiteFaceM * headMask > 0.45) { sub = 0.60; glyph = 10; }
 
                 // DAINTY ROUNDED T-SHAPED GLOSSY WET BLACK BUTTON NOSE (11234_2.jpg!)
-                const noseFront = smoothstepJS(0.114, 0.122, hz);
+                const noseFront = isVixen ? smoothstepJS(0.110, 0.118, hz) : smoothstepJS(0.114, 0.122, hz);
                 const noseUpper = smoothstepJS(-0.0205, -0.0145, hy) * (1.0 - smoothstepJS(-0.0075, -0.0025, hy));
-                const noseW = hy > -0.0155 ? 0.0094 : 0.0050;
+                const noseW = hy > -0.0155 ? (isVixen ? 0.0085 : 0.0094) : (isVixen ? 0.0046 : 0.0050);
                 const noseMask = noseFront * noseUpper * (1.0 - smoothstepJS(noseW * 0.72, noseW * 1.10, absHx)) * headMask;
                 if (noseMask > 0.22) {
                   isNose = true;
-                  const dNostril = Math.hypot((absHx - 0.0038) * 1.30, (hy - (-0.0140)) * 1.55);
-                  const philtrum = (absHx < 0.0011 && hy < -0.0145 && hz > 0.119);
+                  const dNostril = Math.hypot((absHx - (isVixen ? 0.0034 : 0.0038)) * 1.30, (hy - (-0.0140)) * 1.55);
+                  const philtrum = (absHx < 0.0011 && hy < -0.0145 && hz > (isVixen ? 0.115 : 0.119));
                   if ((dNostril < 0.0024 && hz > 0.118) || philtrum) {
                     col = COL_FOX_NOSTRIL; sub = 0.84;
                   } else {
@@ -977,7 +1038,7 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
                   glyph = 0;
                 } else if (headMask > 0.4 && hz > 0.056) {
                   const smileY = -0.0228 + smoothstepJS(0.006, 0.020, absHx) * 0.0018;
-                  const mouthSeam = smoothstepJS(0.062, 0.078, hz) * (1.0 - smoothstepJS(0.114, 0.121, hz))
+                  const mouthSeam = smoothstepJS(0.062, 0.078, hz) * (1.0 - smoothstepJS(isVixen ? 0.110 : 0.114, isVixen ? 0.117 : 0.121, hz))
                                   * (1.0 - smoothstepJS(0.0010, 0.0028, Math.abs(hy - smileY)));
                   if (mouthSeam > 0.16) col = mixCol(col, COL_FOX_LIP_DARK, mouthSeam * 0.82);
                 }
@@ -1134,12 +1195,12 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
   //    * Wider natural outward splay (NOT vertical rabbit ears!)
   //    * Glowing fiery-russet lower outer rim + velvety jet-black upper tips & backs
   //    * Deep warm dark-brown inner hollow veiled by streaky creamy-buff guard hairs sweeping inward!
-  const earLen = 0.094;
-  const earMaxW = 0.062;
+  const earLen = isVixen ? 0.098 : 0.094;
+  const earMaxW = isVixen ? 0.059 : 0.062;
   for (const side of [-1, 1]) {
     const isLeft = side < 0;
-    const eRoot: Vec3 = [side * 0.036, 0.028, -0.008];
-    const eDir = normalize3(side * 0.44, 0.88, 0.16);
+    const eRoot: Vec3 = [side * (isVixen ? 0.033 : 0.036), 0.028, -0.008];
+    const eDir = normalize3(side * (isVixen ? 0.42 : 0.44), isVixen ? 0.90 : 0.88, 0.16);
     const rawCup: Vec3 = [side * 0.04, 0.04, 0.998];
     const dotCD = rawCup[0] * eDir[0] + rawCup[1] * eDir[1] + rawCup[2] * eDir[2];
     const eCup = normalize3(rawCup[0] - eDir[0] * dotCD, rawCup[1] - eDir[1] * dotCD, rawCup[2] - eDir[2] * dotCD);
@@ -1157,7 +1218,7 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
         const absV = Math.abs(v);
         const env = u < 0.25
           ? mix(0.76, 1.0, safePow(u / 0.25, 0.72))
-          : safePow(clamp(1.0 - (u - 0.25) / 0.75, 0.0, 1.0), 0.78);
+          : safePow(clamp(1.0 - (u - 0.25) / 0.75, 0.0, 1.0), isVixen ? 0.86 : 0.78);
         const halfW = earMaxW * 0.5 * Math.max(0.05, env);
         const cupDepth = (1.0 - v * v) * 0.012 * Math.sin(clamp(0.08 + u * 0.92, 0.0, 1.0) * Math.PI);
 
@@ -1205,22 +1266,29 @@ export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
 
   // 3. SEAMLESS RICH RUSSET & CHARCOAL-BANDED WHITE-TIPPED BRUSH TAIL (starts inside croup -> ZERO pinch!)
   const tailZ0 = bzOff - 0.045;
+  const tLenMul = isVixen ? 0.966 : 1.00;
   const tailCtrl: Vec3[] = [
     xf(0.0, 0.340, tailZ0),
-    xf(0.0, 0.285, tailZ0 - 0.110),
-    xf(0.0, 0.185, tailZ0 - 0.225),
-    xf(0.0, 0.098, tailZ0 - 0.335),
-    xf(0.0, 0.072, tailZ0 - 0.445),
+    xf(0.0, 0.285, tailZ0 - 0.110 * tLenMul),
+    xf(0.0, 0.185, tailZ0 - 0.225 * tLenMul),
+    xf(0.0, 0.098, tailZ0 - 0.335 * tLenMul),
+    xf(0.0, 0.072, tailZ0 - 0.445 * tLenMul),
   ];
-  addAdultFoxBrushTail(b, rng, tailCtrl, sc, dna.whiteTipStart, C, seedTag);
+  addAdultFoxBrushTail(b, rng, tailCtrl, sc, dna.whiteTipStart, C, seedTag, isVixen ? 0.94 : 1.00);
 
   // 4. FOUR DIGITIGRADE JET-BLACK 4-TOED FOX PAWS AT y = 0.000
-  addFoxDigitigradePaw(b, rng, xf(-0.037, 0.000, fzOff + 0.004 + fStrideL), sc, 2, seedTag, C.sockBlack, C.whiteBib);
-  addFoxDigitigradePaw(b, rng, xf( 0.037, 0.000, fzOff + 0.004 + fStrideR), sc, 3, seedTag, C.sockBlack, C.whiteBib);
-  addFoxDigitigradePaw(b, rng, xf(-0.043, 0.000, bzOff - 0.056 + bStrideL), sc, 4, seedTag, C.sockBlack, C.whiteBib);
-  addFoxDigitigradePaw(b, rng, xf( 0.043, 0.000, bzOff - 0.056 + bStrideR), sc, 5, seedTag, C.sockBlack, C.whiteBib);
+  const pawX = isVixen ? 0.93 : 1.00;
+  const pawMul = isVixen ? 0.92 : 1.00;
+  addFoxDigitigradePaw(b, rng, xf(-0.037 * pawX, 0.000, fzOff + 0.004 + fStrideL), sc, 2, seedTag, C.sockBlack, C.whiteBib, pawMul);
+  addFoxDigitigradePaw(b, rng, xf( 0.037 * pawX, 0.000, fzOff + 0.004 + fStrideR), sc, 3, seedTag, C.sockBlack, C.whiteBib, pawMul);
+  addFoxDigitigradePaw(b, rng, xf(-0.043 * pawX, 0.000, bzOff - 0.056 + bStrideL), sc, 4, seedTag, C.sockBlack, C.whiteBib, pawMul);
+  addFoxDigitigradePaw(b, rng, xf( 0.043 * pawX, 0.000, bzOff - 0.056 + bStrideR), sc, 5, seedTag, C.sockBlack, C.whiteBib, pawMul);
 
   return b.build(seed);
+}
+
+export function generateStillAdultRedFox(seed: number): GeneratedRedFoxCloud {
+  return generateStillRedFox(seed, 'adult');
 }
 
 // =============================================================================
@@ -1613,13 +1681,14 @@ export class RedFoxLab {
 
   public state: RedFoxLabState = {
     seed: 20261220,
+    view: 'vixen',
     timePreset: 'studioGrey',
     camPreset: 'faceFront',
     isOrtho: false,
     asciiMode: 'pixel',
     pointCount: 0,
     fps: 60,
-    dnaLabel: 'ADULT · EUROPEAN RUSSET',
+    dnaLabel: 'VIXEN · RUSSET APRICOT',
   };
 
   constructor(canvas: HTMLCanvasElement, onState: (s: RedFoxLabState) => void) {
@@ -1697,9 +1766,9 @@ export class RedFoxLab {
   }
 
   private rebuildGeometry(): void {
-    const cloud = generateStillAdultRedFox(this.state.seed);
+    const cloud = generateStillRedFox(this.state.seed, this.state.view);
     this.state.pointCount = cloud.pointCount;
-    this.state.dnaLabel = deriveAdultRedFoxDNA(this.state.seed).dnaLabel;
+    this.state.dnaLabel = deriveRedFoxDNA(this.state.seed, this.state.view).dnaLabel;
     const gl = this.gl;
     gl.bindVertexArray(this.vao);
     gl.bindBuffer(gl.ARRAY_BUFFER, this.vbo);
@@ -1724,43 +1793,52 @@ export class RedFoxLab {
     this.rebuildGeometry();
   }
 
+  setView(view: RedFoxView): void {
+    this.state.view = view;
+    this.rebuildGeometry();
+    // Keep current camera angle for effortless side-by-side comparison; recenter portrait head views on active fox height
+    this.applyCamPreset(this.state.camPreset);
+    this.emitState();
+  }
+
   setTimePreset(preset: RedFoxTimePreset): void { this.state.timePreset = preset; this.emitState(); }
   setAsciiMode(mode: RedFoxAsciiMode): void { this.state.asciiMode = mode; this.emitState(); }
   setCamPreset(preset: RedFoxCamPreset): void { this.state.camPreset = preset; this.applyCamPreset(preset); this.emitState(); }
 
   private applyCamPreset(p: RedFoxCamPreset): void {
-    const sc = deriveAdultRedFoxDNA(this.state.seed).bodyScale;
+    const sc = deriveRedFoxDNA(this.state.seed, this.state.view).bodyScale;
+    const cmp = 1.0; // Fixed scale on full-body/ortho views so Adult vs Vixen size delta reads 1:1!
     switch (p) {
-      case 'faceFront':   // Snug telephoto front face portrait (like 11234_2.jpg!)
+      case 'faceFront':
         this.state.isOrtho = false;
         this.camYaw = 0.0; this.camPitch = 0.04; this.camDist = 0.44 * sc; this.camTarget = [0.0, 0.468 * sc, 0.30 * sc]; break;
-      case 'face34':      // Cute 3/4 face close-up (like 11216_2.jpg!)
+      case 'face34':
         this.state.isOrtho = false;
         this.camYaw = 0.56; this.camPitch = 0.04; this.camDist = 0.48 * sc; this.camTarget = [0.0, 0.464 * sc, 0.29 * sc]; break;
-      case 'faceSide':    // Clean side face profile showing forehead stop, eye socket, ears & snout!
+      case 'faceSide':
         this.state.isOrtho = false;
         this.camYaw = Math.PI * 0.5; this.camPitch = 0.02; this.camDist = 0.50 * sc; this.camTarget = [0.0, 0.458 * sc, 0.28 * sc]; break;
       case 'leftOrtho':
         this.state.isOrtho = true;
-        this.camYaw = Math.PI * 0.5; this.camPitch = 0.0; this.camDist = 1.60 * sc; this.camTarget = [0.0, 0.28 * sc, -0.09 * sc]; break;
+        this.camYaw = Math.PI * 0.5; this.camPitch = 0.0; this.camDist = 1.60 * cmp; this.camTarget = [0.0, 0.28 * cmp, -0.09 * cmp]; break;
       case 'rightOrtho':
         this.state.isOrtho = true;
-        this.camYaw = -Math.PI * 0.5; this.camPitch = 0.0; this.camDist = 1.60 * sc; this.camTarget = [0.0, 0.28 * sc, -0.09 * sc]; break;
+        this.camYaw = -Math.PI * 0.5; this.camPitch = 0.0; this.camDist = 1.60 * cmp; this.camTarget = [0.0, 0.28 * cmp, -0.09 * cmp]; break;
       case 'frontOrtho':
         this.state.isOrtho = true;
-        this.camYaw = 0.0; this.camPitch = 0.0; this.camDist = 1.15 * sc; this.camTarget = [0.0, 0.29 * sc, 0.05 * sc]; break;
+        this.camYaw = 0.0; this.camPitch = 0.0; this.camDist = 1.15 * cmp; this.camTarget = [0.0, 0.29 * cmp, 0.05 * cmp]; break;
       case 'rearOrtho':
         this.state.isOrtho = true;
-        this.camYaw = Math.PI; this.camPitch = 0.0; this.camDist = 1.15 * sc; this.camTarget = [0.0, 0.29 * sc, -0.15 * sc]; break;
+        this.camYaw = Math.PI; this.camPitch = 0.0; this.camDist = 1.15 * cmp; this.camTarget = [0.0, 0.29 * cmp, -0.15 * cmp]; break;
       case 'frontLeft34':
         this.state.isOrtho = false;
-        this.camYaw = 0.78; this.camPitch = 0.14; this.camDist = 1.54 * sc; this.camTarget = [0.0, 0.28 * sc, -0.04 * sc]; break;
+        this.camYaw = 0.78; this.camPitch = 0.14; this.camDist = 1.54 * cmp; this.camTarget = [0.0, 0.28 * cmp, -0.04 * cmp]; break;
       case 'rearLeft34':
         this.state.isOrtho = false;
-        this.camYaw = 2.36; this.camPitch = 0.16; this.camDist = 1.56 * sc; this.camTarget = [0.0, 0.28 * sc, -0.12 * sc]; break;
+        this.camYaw = 2.36; this.camPitch = 0.16; this.camDist = 1.56 * cmp; this.camTarget = [0.0, 0.28 * cmp, -0.12 * cmp]; break;
       case 'hero':
         this.state.isOrtho = false;
-        this.camYaw = 0.90; this.camPitch = 0.12; this.camDist = 1.52 * sc; this.camTarget = [0.0, 0.28 * sc, -0.05 * sc]; break;
+        this.camYaw = 0.90; this.camPitch = 0.12; this.camDist = 1.52 * cmp; this.camTarget = [0.0, 0.28 * cmp, -0.05 * cmp]; break;
     }
   }
 
@@ -1805,7 +1883,7 @@ export class RedFoxLab {
     gl.clearColor(0.80, 0.82, 0.84, 1.0);
     gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-    const dna = deriveAdultRedFoxDNA(this.state.seed);
+    const dna = deriveRedFoxDNA(this.state.seed, this.state.view);
     const sc = dna.bodyScale;
     const target = this.camTarget;
     const cosP = Math.cos(this.camPitch);
@@ -1820,7 +1898,7 @@ export class RedFoxLab {
     const fovY = isFaceView ? 0.56 : 0.72;
     const aspect = w / h;
     const halfH = this.camDist * Math.tan(fovY * 0.5);
-    const minHalfW = this.state.isOrtho ? 0.64 * sc : 0.0;
+    const minHalfW = this.state.isOrtho ? 0.64 : 0.0;
     const effHalfH = (aspect < 1.0 && halfH * aspect < minHalfW) ? (minHalfW / aspect) : halfH;
     const proj = this.state.isOrtho
       ? orthoMat(effHalfH * aspect, effHalfH, 0.03, 40.0)
@@ -1853,10 +1931,11 @@ export class RedFoxLab {
     gl.useProgram(this.shadowProg);
     gl.uniformMatrix4fv(gl.getUniformLocation(this.shadowProg, 'uViewProj'), false, vp);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uHalfExtent'), 0.95 * sc);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawFL'), -0.038 * sc, (0.165 + 0.022 + dna.fStrideL) * sc);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawFR'),  0.038 * sc, (0.165 + 0.022 + dna.fStrideR) * sc);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawBL'), -0.044 * sc, (-0.205 - 0.036 + dna.bStrideL) * sc);
-    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawBR'),  0.044 * sc, (-0.205 - 0.036 + dna.bStrideR) * sc);
+    const pxS = this.state.view === 'vixen' ? 0.93 : 1.0;
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawFL'), -0.037 * pxS * sc, (0.165 + 0.022 + dna.fStrideL) * sc);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawFR'),  0.037 * pxS * sc, (0.165 + 0.022 + dna.fStrideR) * sc);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawBL'), -0.043 * pxS * sc, (-0.205 - 0.036 + dna.bStrideL) * sc);
+    gl.uniform2f(gl.getUniformLocation(this.shadowProg, 'uPawBR'),  0.043 * pxS * sc, (-0.205 - 0.036 + dna.bStrideR) * sc);
     gl.uniform1f(gl.getUniformLocation(this.shadowProg, 'uStudioMode'), studioMode);
     gl.drawArrays(gl.TRIANGLES, 0, 6);
     gl.disable(gl.BLEND);

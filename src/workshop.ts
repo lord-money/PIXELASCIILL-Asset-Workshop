@@ -19,8 +19,8 @@ let lab: RedFoxLab;
 try {
   lab = new RedFoxLab(canvas, (s) => {
     if (statusChip) {
-      const projTag = s.isOrtho ? 'ORTHO' : 'PERSP';
-      statusChip.textContent = `STILL ADULT RED FOX v4 · ${s.dnaLabel} · ${projTag} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      const projTag = s.isOrtho ? 'ORTHO' : 'PORTRAIT';
+      statusChip.textContent = `ADULT RED FOX v5 · ${s.dnaLabel} · ${projTag} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {
@@ -32,7 +32,7 @@ dnaBtn?.addEventListener('click', () => lab.shuffleDNA());
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as RedFoxCamPreset) || 'leftOrtho';
+    const c = (btn.dataset.cam as RedFoxCamPreset) || 'faceFront';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

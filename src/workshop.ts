@@ -1,14 +1,14 @@
 import {
-  DEER_STATE_LABELS,
-  RedDeerLab,
-  type DeerAnimState,
-  type DeerTransitionEdge,
-  type RedDeerAsciiMode,
-  type RedDeerCamPreset,
-  type RedDeerSeason,
-  type RedDeerTimePreset,
-  type RedDeerView,
-} from './redDeerLab';
+  FOX_STATE_LABELS,
+  RedFoxLab,
+  type FoxAnimState,
+  type FoxTransitionEdge,
+  type RedFoxAsciiMode,
+  type RedFoxCamPreset,
+  type RedFoxSeason,
+  type RedFoxTimePreset,
+  type RedFoxView,
+} from './redFoxLab';
 import './workshop.css';
 
 const canvas = document.querySelector<HTMLCanvasElement>('#skyCanvas');
@@ -31,7 +31,7 @@ const camBtns = Array.from(document.querySelectorAll<HTMLButtonElement>('button[
 
 let lastEdgeKey = '';
 
-function renderTransitionButtons(edges: DeerTransitionEdge[], stillFreeze: boolean): void {
+function renderTransitionButtons(edges: FoxTransitionEdge[], stillFreeze: boolean): void {
   if (!fsmEdges) return;
   const key = `${stillFreeze ? '1' : '0'}:${edges.map((e) => e.trigger).join(',')}`;
   if (key === lastEdgeKey) return;
@@ -42,7 +42,7 @@ function renderTransitionButtons(edges: DeerTransitionEdge[], stillFreeze: boole
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'chip chip-edge';
-    btn.textContent = `${edge.label} → ${DEER_STATE_LABELS[edge.to]}`;
+    btn.textContent = `${edge.label} → ${FOX_STATE_LABELS[edge.to]}`;
     btn.addEventListener('click', () => {
       lab.triggerTransition(edge.trigger);
     });
@@ -50,13 +50,13 @@ function renderTransitionButtons(edges: DeerTransitionEdge[], stillFreeze: boole
   }
 }
 
-let lab: RedDeerLab;
+let lab: RedFoxLab;
 try {
-  lab = new RedDeerLab(canvas, (s) => {
-    const stateLabel = s.stillFreeze ? 'STILL' : DEER_STATE_LABELS[s.animState].toUpperCase();
+  lab = new RedFoxLab(canvas, (s) => {
+    const stateLabel = s.stillFreeze ? 'STILL' : FOX_STATE_LABELS[s.animState].toUpperCase();
     if (statusChip) {
       const dnaTag = s.dnaLabel ? ` · ${s.dnaLabel}` : '';
-      statusChip.textContent = `RED DEER v19 · ${s.view.toUpperCase()}${dnaTag} · ${stateLabel} · ${s.season.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `RED FOX v1 · ${s.view.toUpperCase()}${dnaTag} · ${stateLabel} · ${s.season.toUpperCase()} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
 
     autoAiBtn?.classList.toggle('active', s.autoMode && !s.stillFreeze);
@@ -66,7 +66,7 @@ try {
     });
 
     if (fsmDock) {
-      fsmDock.classList.toggle('is-hidden', s.view === 'herd');
+      fsmDock.classList.toggle('is-hidden', s.view === 'den');
     }
     if (fsmBadge) {
       fsmBadge.textContent = `${stateLabel} · ${s.lastTransition}`;
@@ -84,7 +84,7 @@ stillBtn?.addEventListener('click', () => lab.toggleStillFreeze());
 
 viewBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const v = (btn.dataset.view as RedDeerView) || 'stag';
+    const v = (btn.dataset.view as RedFoxView) || 'adult';
     lab.setView(v);
     viewBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -92,14 +92,14 @@ viewBtns.forEach((btn) => {
 
 animBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const target = (btn.dataset.anim as DeerAnimState) || 'idle';
+    const target = (btn.dataset.anim as FoxAnimState) || 'idle';
     lab.setAnimState(target, true);
   });
 });
 
 seasonBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const sn = (btn.dataset.season as RedDeerSeason) || 'summer';
+    const sn = (btn.dataset.season as RedFoxSeason) || 'summer';
     lab.setSeason(sn);
     seasonBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -107,7 +107,7 @@ seasonBtns.forEach((btn) => {
 
 asciiBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const mode = (btn.dataset.ascii as RedDeerAsciiMode) || 'pixel';
+    const mode = (btn.dataset.ascii as RedFoxAsciiMode) || 'pixel';
     lab.setAsciiMode(mode);
     asciiBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -115,7 +115,7 @@ asciiBtns.forEach((btn) => {
 
 timeBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const t = (btn.dataset.time as RedDeerTimePreset) || 'golden';
+    const t = (btn.dataset.time as RedFoxTimePreset) || 'golden';
     lab.setTimePreset(t);
     timeBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });
@@ -123,7 +123,7 @@ timeBtns.forEach((btn) => {
 
 camBtns.forEach((btn) => {
   btn.addEventListener('click', () => {
-    const c = (btn.dataset.cam as RedDeerCamPreset) || 'hero';
+    const c = (btn.dataset.cam as RedFoxCamPreset) || 'hero';
     lab.setCamPreset(c);
     camBtns.forEach((b) => b.classList.toggle('active', b === btn));
   });

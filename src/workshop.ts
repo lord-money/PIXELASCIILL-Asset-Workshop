@@ -20,7 +20,7 @@ try {
   lab = new RedFoxLab(canvas, (s) => {
     if (statusChip) {
       const projTag = s.isOrtho ? 'ORTHO' : 'PORTRAIT';
-      statusChip.textContent = `ADULT RED FOX v5 · ${s.dnaLabel} · ${projTag} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
+      statusChip.textContent = `ADULT RED FOX v6 · ${s.dnaLabel} · ${projTag} · ${(s.pointCount / 1000).toFixed(1)}K PTS · ${s.fps} FPS`;
     }
   });
 } catch (err) {
